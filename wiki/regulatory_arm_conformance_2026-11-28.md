@@ -8,7 +8,12 @@
 > AND PUSHED; everything below describing it as untracked was true when written and is no longer.**
 > `ac8cd7ce` preserved this lane (the plan folder, Steps 1-5 by the plan's own `Files:` lines, and
 > the human-locus trio), `66459ce1` preserved the separate `EncodeMultiBiosampleRegulatorySignal`
-> lane, and `b5500b23` added the bar-to-code pin described under *The one consequential exposure*.
+> lane, and `b5500b23` added a bar-to-code pin. **That pin addresses a defect this memo never
+> found and does not describe anywhere:** no code or test read
+> `wiki/regulatory_activity_acceptance_bar.json` at all, and the baseline-panel membership list sat
+> in three places agreeing only by coincidence, so a sixth baseline added to the bar alone would
+> leave the bar's own first check silently under-firing. *The one consequential exposure* below is a
+> different point — that an untracked bar has no history — and committing the lane answered that one.
 >
 > **Two things did NOT change.** The freeze evidence is still only the mtimes recorded below (bar
 > 16:58:01, the probe that undercut its forecast 17:18:03) — a commit dated 11-28 cannot witness a

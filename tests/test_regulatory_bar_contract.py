@@ -32,10 +32,12 @@ from dna_decode.eval.regulatory_baselines import panel_is_complete
 
 BAR_PATH = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_activity_acceptance_bar.json"
 
-#: The count this pin is written against. Growing the panel should be a deliberate act that
-#: updates this number, not something that silently widens a loop and leaves the new member
-#: unchecked.
-EXPECTED_PANEL_SIZE = 5
+# NO expected-panel-SIZE constant here, deliberately. An earlier draft pinned the count at 5, which
+# contradicted this module's own contract: a LEGITIMATE joint change -- a sixth baseline added to
+# both the bar and the code -- would have turned it red, and it was a snapshot of another lane's
+# file, the very shape this repo keeps retracting (see the `n_joined == 23064` conversion). The
+# checks below loop over the LIVE `panel_order`, so a new member is covered automatically and no
+# count needs maintaining.
 
 
 def _bar():
@@ -67,12 +69,6 @@ def test_the_bar_parses_and_declares_a_panel_order():
     panel = bar["panel_order"]
     assert isinstance(panel, list) and panel, "panel_order must be a non-empty list"
     assert len(set(panel)) == len(panel), "panel_order has duplicate members: {}".format(panel)
-    assert len(panel) == EXPECTED_PANEL_SIZE, (
-        "panel_order now declares {} members ({}) but this pin is written against {}. Changing "
-        "the declared panel is an acceptance-bar change: update EXPECTED_PANEL_SIZE deliberately, "
-        "having confirmed panel_is_complete requires the new member."
-        .format(len(panel), panel, EXPECTED_PANEL_SIZE)
-    )
 
 
 def test_a_record_holding_every_member_the_BAR_declares_is_complete_to_the_CODE():
