@@ -220,6 +220,17 @@
       "last_checked": "",
       "last_verdict": "",
       "resolved": false
+    },
+    "regulatory-data-path-random-read-throughput-unmeasured": {
+      "cid": "regulatory-data-path-random-read-throughput-unmeasured",
+      "blocked": "stating whether the regulatory data path is fast enough to feed training. The plan that built this arm created scripts/kaggle/gcsfuse_random_read_probe.py precisely to produce the first random-read throughput figure for this project, and it was NEVER RUN: no result artifact exists anywhere in wiki/. Its SINGLE_EXAMPLE_MIB_PER_S = 9.01 is the DERIVED requirement (9.27 MiB at 1028.3 ms), not a measurement, and the sequential arithmetic it replaces is trivially met and therefore teaches nothing -- which is why the probe was redesigned around random access in the first place. So every statement about the data path's adequacy rests on the sequential figure alone.",
+      "rationale": "Registered by a session that did NOT build this arm, after verifying read-only that the arm's other five steps were delivered on 2026-11-26 and left uncommitted. Distinct from the two sibling rows registered 2026-11-25: encode-roadmap-regulatory-goal-unsized-on-cloud is about COMPUTE sizing and regulatory-training-tensor-vs-unverified-cloud-storage is about the storage CEILING; neither is about read THROUGHPUT, so this is a third question rather than a duplicate owner. HONEST LIMIT ON THE EXPIRY TEST: the probe module hardcodes no output path -- probe_record() returns a dict for a Kaggle kernel to write -- so this file-exists test fires only if the runner writes exactly the named path. That is recorded as a weakness and doubles as the instruction for whoever runs it.",
+      "expiry_kind": "file-exists",
+      "expiry_arg": "wiki/gcsfuse_random_read_probe.json",
+      "registered_at": "2026-11-28T20:41:36Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": false
     }
   }
 }
