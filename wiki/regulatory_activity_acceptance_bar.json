@@ -1,0 +1,63 @@
+{
+  "schema": "regulatory-activity-acceptance-bar-v1",
+  "record": "regulatory-activity-acceptance-bar-v1",
+  "frozen": "2026-11-26",
+  "frozen_before": "any human regulatory-activity model score",
+  "question": "Does a sequence-to-activity predictor explain variation within a locus, after cancelling the locus main effect, beyond the mandatory null and baseline panel?",
+  "primary_measurement": {
+    "definition": "Spearman between the predictor and measured activity after residualizing BOTH variables by locus mean",
+    "function": "dna_decode.eval.regulatory_metric.regulatory_association",
+    "group": "locus",
+    "minimum_rows_per_locus": 30
+  },
+  "secondary_measurements": [
+    "pooled Spearman, reported as inflated",
+    "GC-content predictor",
+    "k-mer ridge",
+    "mean-profile predictor",
+    "locus-label-shuffled null",
+    "tissue-label-shuffled null"
+  ],
+  "panel_order": [
+    "gc_content",
+    "kmer_ridge",
+    "mean_profile",
+    "locus_label_shuffled",
+    "tissue_label_shuffled"
+  ],
+  "outcomes": [
+    "REGULATORY_SIGNAL",
+    "NO_CONDITIONED_SIGNAL",
+    "INDETERMINATE_GROUP_FLOOR",
+    "INDETERMINATE_PANEL_INCOMPLETE"
+  ],
+  "outcomes_ordered_first_match_wins": true,
+  "check_order": [
+    ["panel_complete", "INDETERMINATE_PANEL_INCOMPLETE"],
+    ["group_floor", "INDETERMINATE_GROUP_FLOOR"],
+    ["permutation_null", "NO_CONDITIONED_SIGNAL"],
+    ["primary_decision", ["REGULATORY_SIGNAL", "NO_CONDITIONED_SIGNAL"]]
+  ],
+  "thresholds_fixed_before_any_model_score": {
+    "rule": "No numeric effect-size tolerance is frozen here.",
+    "permutation_null_draws": 200,
+    "why": "The baseline and null settle the scale; freezing a numeric effect size before the first assay slice would guess its range."
+  },
+  "refused_comparisons": [
+    "Pooled Spearman versus another organism or assay",
+    "Absolute model score versus PromoterAtlas or bacterial GC baselines",
+    "Raw activity scale versus an oracle trained on a different split or geometry"
+  ],
+  "honest_limits_fixed_in_advance": [
+    "A conditioned association is one assay-family measurement, not endogenous function.",
+    "A negative result does not refute sequence models in general.",
+    "The 30-row locus floor may reduce usable loci.",
+    "Cell types are reported separately and are never pooled."
+  ],
+  "forecast": {
+    "p_regulatory_signal": 0.5,
+    "p_no_conditioned_signal": 0.4,
+    "p_indeterminate": 0.1,
+    "reasoning": "The lentiMPRA panel is constructed variation, but tissue specificity may still be weak and confounded. The bar records a prior, not a prediction."
+  }
+}
