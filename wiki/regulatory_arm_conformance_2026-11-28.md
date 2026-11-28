@@ -2,7 +2,30 @@
 <!-- measured-on: 2026-11-28 -->
 <!-- recheck-after: 2026-12-05 -->
 
-# The regulatory-metric arm is 5/6 built, correct where built, and entirely uncommitted
+# The regulatory-metric arm is 5/6 built, correct where built, and was entirely uncommitted
+
+> **SUPERSEDED ON THE COMMIT QUESTION, 2026-11-28 (later the same day). The arm is now COMMITTED
+> AND PUSHED; everything below describing it as untracked was true when written and is no longer.**
+> `ac8cd7ce` preserved this lane (the plan folder, Steps 1-5 by the plan's own `Files:` lines, and
+> the human-locus trio), `66459ce1` preserved the separate `EncodeMultiBiosampleRegulatorySignal`
+> lane, and `b5500b23` added the bar-to-code pin described under *The one consequential exposure*.
+>
+> **Two things did NOT change.** The freeze evidence is still only the mtimes recorded below (bar
+> 16:58:01, the probe that undercut its forecast 17:18:03) — a commit dated 11-28 cannot witness a
+> freeze dated 11-26, so this memo remains the only record of that ordering. And the arm is
+> **preserved, NOT ratified**: `preregistration.py` was still never run against the bar, Step 4 is
+> still built-but-never-run, Step 6 still never ran, the execute-plan step statuses are still
+> deliberately `pending`, and accepting the bar and the 2-of-5 definability split are still the
+> user's calls. The framing this memo argued from — that making another session's acceptance bar
+> durable is an acceptance-bar act — was **wrong on one point**: a commit preserves content without
+> approving it, losing the work was irreversible while committing it is revertible, and `86c72176`
+> had already put history in place citing two of these files. Preservation was the correct act;
+> ratification remains untaken.
+>
+> **One file was deliberately left out:** `wiki/encode_regulatory_cohort_probe_2026-11-27.json`,
+> 38.7 MB, about sixteen times the largest tracked file here. A blob that size survives any revert
+> on a public remote, so committing it is not the reversible act preserving the rest of this work
+> was. It is untracked and visible in `git status` rather than gitignored, and is a user decision.
 
 A READ-ONLY verification of the working-tree arm produced by
 `plans/Build_The_Metric_And_Its_Frozen_Bar_Before_Any_Regulatory_Model_Plan/`. Nothing in that arm
