@@ -1137,3 +1137,27 @@ nothing to remove.
 - Step 4 records the `regime.py` cell (`natural_organism_supervised`, `REQUIRES_DECONFOUNDING`) WITHOUT editing `regime.py`, and Step 5 leaves the old `local-gpu-vram-blocks-dna-lm-finetune` record's `resolved` flag untouched — both are separate authority calls.
 
 ---
+## [plan_file: Build_The_Metric_And_Its_Frozen_Bar_Before_Any_Regulatory_Model_Plan/] 2026-11-25
+**Summary:** Build the measuring instrument and its frozen bar BEFORE any regulatory-activity model, because one 9-hour session is 0.926 epochs (3.09/week) so a convergence-shaped bar is unreachable, and a pooled correlation over 128 bp bins is carried by the locus main effect — so a model could post a flattering number while learning no tissue specificity at all.
+**Status:** candidate
+
+**Key decisions:**
+- Step 1 BINDS to the existing owner `dna_decode/deconfound/deconfound.py` rather than reimplementing the statistic: `group_centered_association` already returns the pooled figure BESIDE the conditioned one in a single call, and `within_group_r2` / `permutation_null` supply the floor and the null.
+- The primary measurement is WITHIN-LOCUS across-tissue, never pooled — this project has measured the pooled failure twice (FBA pooled AUROC ~0.59 reachable with ZERO conditional signal; Arabidopsis within-group r² −0.13 against a pooled Spearman of 0.22).
+- The frozen bar is sub-epoch-settleable by construction, and `refused_comparisons` names the comparison to reference performance because its numerator (the reference's wall-clock and step count) is unpublished.
+- The bandwidth probe is redesigned around RANDOM access: the sequential requirement computes to 9.01 MiB/s and is trivially met, so a sequential probe would pass and teach nothing.
+- Deliberate non-goals: no model trained, the bigWig→tensor ingestion pipeline SCOPED not built, no third `intended_layer` added to `rejection_gates.py`, the five frozen files untouched.
+
+---
+
+## [plan_file: EncodeMultiBiosampleRegulatorySignal/] 2026-11-26
+**Summary:** Run a metadata-only ENCODE screen for a plausible same-assay, same-assembly, multi-biosample regulatory signal cohort, without downloading bigWigs or training a model.
+**Status:** candidate
+
+**Key decisions:**
+- Treat ENCODE as a candidate, not a confirmed substrate; a metadata shortlist does not establish shared-bin signal coverage.
+- Require at least 30 distinct biosample accessions and two tissue terms only as a necessary prefilter; report donors and replicates separately.
+- Keep histone targets separate and RNA-seq contextual; do not treat assays as interchangeable regulatory-region activity.
+- Do not change the frozen acceptance bar, rejection gates, or model code, and do not download signal tracks in this plan.
+
+---
