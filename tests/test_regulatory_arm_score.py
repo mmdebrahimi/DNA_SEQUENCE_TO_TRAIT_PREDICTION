@@ -172,6 +172,17 @@ def test_REGULATORY_SIGNAL_IS_REACHABLE_once_the_panel_can_reach_the_statistic(m
     assert out["decided_at_check"] == "primary_decision"
     assert all(c["passed"] for c in out["checks"])
 
+    # EXTENDED 2026-11-29. `all(...)` above is true over an empty set, so on its own this test
+    # could not tell a positive EARNED against five members from one passed over NONE -- which is
+    # exactly how the vacuous-pass defect survived 13 green tests. Pin that every declared member
+    # was actually in the comparison.
+    decision = [c for c in out["checks"] if c["check"] == "primary_decision"][0]
+    for member in _bar()["panel_order"]:
+        assert member in decision["detail"], (
+            "%s was not in the comparison, so this positive was not earned against the full "
+            "panel: %s" % (member, decision["detail"])
+        )
+
 
 def test_a_result_that_loses_to_a_panel_member_is_NO_CONDITIONED_SIGNAL(monkeypatch):
     monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
@@ -226,3 +237,199 @@ def test_the_amendment_left_every_decision_bearing_key_intact():
     assert [e[0] for e in bar["check_order"]] == [
         "panel_complete", "group_floor", "permutation_null", "primary_decision",
     ], "the amendment must not have changed the check order"
+
+
+# --- the adversarial cases that SHOULD have existed first (added 2026-11-29) -------------------
+#
+# Every test below reproduces a defect that shipped in this scorer on 2026-11-28 and was found by
+# PROBING it rather than by reading it. The original suite passed 13/13 against code carrying two
+# live false-positive paths, which is the measured cost of testing only the shapes you expect.
+#
+# Each was observed FAILING against the pre-fix scorer before being accepted; see
+# `test_the_non_vacuity_proof_is_recorded` for where that evidence lives.
+
+
+def _numeric_panel(value=0.10):
+    return {m: value for m in _bar()["panel_order"]}
+
+
+def test_an_ALL_NONE_panel_is_not_a_vacuous_pass(monkeypatch):
+    """C1. Every declared KEY present, every VALUE None -- the vacuous universal quantifier.
+
+    Pre-fix this returned REGULATORY_SIGNAL, because `_check_primary_decision` skipped None
+    members and a universal quantifier over the resulting EMPTY set is trivially true. The detail
+    string read "exceeds every scored member:" followed by nothing, which was the tell.
+
+    An empty-set universal passing is not a quirk to work around -- it is the commonest shape of
+    a check that cannot reject, which is the defect class this whole arm exists to catch.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    panel = {m: None for m in _bar()["panel_order"]}
+    out = S.score(_bar(), _scored(within=0.80), panel)
+
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE", (
+        "an unscored panel must never reach a positive verdict; got %r" % out["verdict"]
+    )
+    assert out["decided_at_check"] == "panel_complete"
+    detail = out["checks"][0]["detail"]
+    assert "PRESENT BUT UNSCORED" in detail, (
+        "the refusal must distinguish present-but-unscored from ABSENT, or a reader goes looking "
+        "for a missing key that is in fact there: %s" % detail
+    )
+    for member in _bar()["panel_order"]:
+        assert member in detail, "every unscored member should be named: %s" % detail
+
+
+def test_a_single_unscored_member_is_enough_to_block(monkeypatch):
+    """The boundary, not just the all-None extreme. Four scored members do not carry a fifth."""
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    panel = _numeric_panel(0.10)
+    panel["mean_profile"] = None
+    out = S.score(_bar(), _scored(within=0.80), panel)
+
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    detail = out["checks"][0]["detail"]
+    assert "mean_profile" in detail
+    assert "gc_content" not in detail, (
+        "only the unscored member should be named, so the reader knows which one to fix: %s"
+        % detail
+    )
+
+
+def test_a_NaN_panel_value_counts_as_unscored_too(monkeypatch):
+    """NaN is not a usable figure, and every comparison against it answers False either way.
+
+    Not raised in the review, but the same hole: `_member_value` treats NaN as unscored so a NaN
+    member cannot pass `panel_complete` and then lose every comparison by accident.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    panel = _numeric_panel(0.10)
+    panel["kmer_ridge"] = float("nan")
+    out = S.score(_bar(), _scored(within=0.80), panel)
+
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    assert "kmer_ridge" in out["checks"][0]["detail"]
+
+
+def test_an_ANTI_PREDICTIVE_result_is_not_a_positive(monkeypatch):
+    """C2. A conditioned Spearman of -0.80 against a 0.10 panel returned REGULATORY_SIGNAL.
+
+    The bar's `primary_measurement` says "Spearman", not "|Spearman|", so wrapping the observed
+    statistic in abs() was an unpre-registered liberty. Independently, this repo carries a
+    HIGH-salience lesson that an inverted metric is a BUG SIGNATURE -- calibration, label column,
+    row order, class mapping -- not an anti-predictive finding.
+
+    Signed comparison routes it to the pre-registered NO_CONDITIONED_SIGNAL with no invented
+    threshold, and the bug signature is surfaced as a non-verdict-bearing diagnostic.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    out = S.score(_bar(), _scored(within=-0.80), _numeric_panel(0.10))
+
+    assert out["verdict"] == "NO_CONDITIONED_SIGNAL", (
+        "a negative conditioned statistic must not read as the claimed regulatory signal; got %r"
+        % out["verdict"]
+    )
+    notes = " ".join(out.get("diagnostics") or [])
+    assert "bug signature" in notes, (
+        "the inverted metric must be surfaced to the reader, not silently routed: %r" % notes
+    )
+    assert "did not affect the verdict" in notes, (
+        "the diagnostic must state that it is not verdict-bearing"
+    )
+
+
+def test_the_negative_diagnostic_does_NOT_change_the_verdict(monkeypatch):
+    """Non-vacuity for the separation itself: the note rides along, it does not decide.
+
+    A clean POSITIVE must carry no diagnostic at all -- otherwise the field is just a second
+    verdict wearing a different name, which is the conflation this repo separates on purpose.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    positive = S.score(_bar(), _scored(within=0.80), _numeric_panel(0.10))
+    assert positive["verdict"] == "REGULATORY_SIGNAL"
+    assert not (positive.get("diagnostics") or []), (
+        "a clean positive must carry no diagnostic, or the field becomes noise"
+    )
+
+
+def test_the_comparison_set_must_cover_every_declared_member():
+    """The belt-and-braces guard, tested DIRECTLY because `panel_complete` makes it unreachable.
+
+    Unreachable code that is never exercised is decoration. This calls the helper past the gate
+    to prove the guard fires, so a future caller that bypasses `panel_complete` cannot resurrect
+    the vacuous pass.
+    """
+    bar = _bar()
+    short = {m: 0.10 for m in bar["panel_order"][:3]}
+    with pytest.raises(S.ScoreRefused) as exc:
+        S._check_primary_decision(bar, _scored(within=0.80), short)
+    assert exc.value.code == 4
+    assert "covered 3 of 5" in str(exc.value)
+    assert "compares nothing is not a comparison" in str(exc.value)
+
+
+def test_the_three_null_refusals_each_name_their_own_cause(monkeypatch):
+    """M1. One ambiguous message became three, each naming its own cause.
+
+    Pre-fix, a 200-draw null carrying 7 NaNs refused with "the null carries 193 draws but the bar
+    pre-registers 200" -- correct to fire, wrong about why. The count never was 193.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    bar = _bar()
+    panel = _numeric_panel(0.10)
+    rng = np.random.default_rng(5)
+    good = rng.normal(0, 0.05, 200).tolist()
+
+    seven_nan = good[:]
+    for i in range(7):
+        seven_nan[i] = float("nan")
+
+    cases = {}
+    for label, draws in [("short", good[:37]),
+                         ("partial", seven_nan),
+                         ("all_bad", [float("nan")] * 200),
+                         ("infinite", [float("inf")] + good[1:])]:
+        with pytest.raises(S.ScoreRefused) as exc:
+            S.score(bar, _scored(within=0.80, draws=draws), panel)
+        cases[label] = (exc.value.code, str(exc.value))
+
+    # The count-mismatch case is the ONLY one allowed to blame the bar's draw count.
+    assert cases["short"][0] == 3
+    assert "pre-registers" in cases["short"][1]
+
+    assert cases["partial"][0] == 4
+    assert "pre-registers" not in cases["partial"][1], (
+        "the NaN case must NOT blame the draw count -- that was the defect: %s"
+        % cases["partial"][1]
+    )
+    assert "7 of 200" in cases["partial"][1], "name how many were unusable"
+
+    assert cases["all_bad"][0] == 4
+    assert "no usable draws at all" in cases["all_bad"][1]
+
+    # An infinite draw slipped through the old NaN-only filter entirely and was scored silently.
+    assert cases["infinite"][0] == 4
+    assert "non-finite" in cases["infinite"][1]
+
+    bodies = [body for _, body in cases.values()]
+    assert len(set(bodies)) == len(bodies), "the refusals must be distinguishable by text alone"
+
+
+def test_the_non_vacuity_proof_is_recorded():
+    """Where the evidence lives that these tests fail against PRE-FIX code.
+
+    A test written after a fix and never observed red is not evidence it would have caught
+    anything. The plan required this proof, so the pointer is pinned here rather than left in a
+    terminal scrollback: `wiki/regulatory_scorer_fix_nonvacuity_2026-11-29.json` records, per
+    check, the pre-fix outcome and the post-fix one.
+    """
+    proof = Path(__file__).resolve().parents[1] / "wiki" / (
+        "regulatory_scorer_fix_nonvacuity_2026-11-29.json"
+    )
+    assert proof.exists(), (
+        "the non-vacuity proof artifact is missing: %s. Re-run the probe rather than deleting "
+        "this test -- the proof is what makes the tests above evidence." % proof
+    )
+    rec = json.loads(proof.read_text(encoding="utf-8"))
+    assert rec["all_new_checks_failed_pre_fix"] is True
+    assert len(rec["checks"]) >= 4
