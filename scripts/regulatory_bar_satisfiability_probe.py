@@ -6,12 +6,15 @@ FIRST check, `panel_complete`, requires every one of five declared panel members
 carry a usable conditioned figure. This probe asks the question nobody asked when the bar was ratified
 on 2026-11-28: how many of those five CAN carry a figure?
 
-The answer is three, and the two that cannot are unscorable for two DIFFERENT and permanent reasons:
+The answer is three, and the two that cannot are unscorable for two DIFFERENT reasons -- only
+ONE of which is permanent, a distinction that was wrong here until 2026-11-29:
 
   * `tissue_label_shuffled` -- the metric takes no tissue argument, so shuffling tissue labels cannot
     change its result. Recorded in `regulatory_baselines.UNREACHABLE_MEMBERS` on 2026-11-28, when a
-    tissue axis was deliberately declined for want of a scored multi-tissue substrate. The baseline's
-    INPUT does not exist here.
+    tissue axis was declined for want of a scored multi-tissue substrate. THAT REASON EXPIRED ON
+    2026-11-29: one was measured (30 ENCODE tracks over 23 tissue terms,
+    wiki/encode_rows_per_locus_2026-11-29.json). The blocker is now the missing metric argument --
+    non-frozen code -- and not the data, so this member is unscorable TODAY but not permanently.
   * `mean_profile` -- `mean_profile_predictor` predicts every row by the mean of its own locus, so it
     is constant within each locus by construction and its within-locus residual is identically zero.
     `regulatory_association` refuses it as `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` (a refusal added the
@@ -171,10 +174,13 @@ def main(argv=None) -> int:
             "This measures REACHABILITY of the bar's own outcomes, not whether the bar is correct. A "
             "bar that can only return INDETERMINATE is still a sound pre-registration; it is just "
             "not yet gradable to a signal verdict.",
-            "The two unscorable members fail for DIFFERENT reasons and only one could ever be fixed "
-            "by data: tissue_label_shuffled needs a tissue axis and a multi-tissue substrate, while "
-            "mean_profile is constant within every locus by construction and no substrate changes "
-            "that.",
+            "The two unscorable members fail for DIFFERENT reasons and only one is permanent. "
+            "tissue_label_shuffled needs a TISSUE ARGUMENT in the metric; the multi-tissue "
+            "substrate it also needed was measured on 2026-11-29 "
+            "(wiki/encode_rows_per_locus_2026-11-29.json, 30 tracks over 23 tissue terms), so "
+            "that half is discharged and the remaining blocker is non-frozen code. mean_profile "
+            "is constant within every locus by construction and no substrate or argument "
+            "changes that.",
             "`panel_order` is a decision-bearing key of a pre-registered bar, asserted byte-identical "
             "by tests/test_regulatory_arm_score.py. Changing it is a USER AUTHORITY call and this "
             "probe deliberately proposes no edit.",

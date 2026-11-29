@@ -1236,7 +1236,9 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
 `scripts/regulatory_scorer_airtightness_probe.py`.
 
 - **TWO LOCALLY-CORRECT DECISIONS COMPOSED INTO AN UNGRADABLE BAR, and nobody composed them.**
-  Declining a tissue axis was right (no scored multi-tissue substrate). Adding
+  Declining a tissue axis was right ON THE EVIDENCE THEN — **that premise expired the next day
+  and the correction is below in the 2026-11-29 (evening) section: a multi-tissue substrate was
+  measured, so the blocker moved from missing DATA to a missing metric ARGUMENT.** Adding
   `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` was right (it replaced a `SCORED` status carrying a NaN
   primary). Ratifying the bar was right (its relative rule is a complete decision procedure).
   **Together: two of the bar's five REQUIRED panel members are permanently unscorable** —

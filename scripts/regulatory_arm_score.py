@@ -22,10 +22,14 @@ REFUSALS, each because the alternative is a confident wrong answer:
   * a panel member present but UNABLE to reach the statistic -> INDETERMINATE_PANEL_INCOMPLETE
 
 That last one is the bar's own pre-registered outcome, not a new verdict. It fires today because
-`tissue_label_shuffled` cannot reach the metric (no tissue axis, and no scored multi-tissue
-substrate to add one against -- see `regulatory_baselines.UNREACHABLE_MEMBERS`). So the arm cannot
-currently reach REGULATORY_SIGNAL, and that is the honest reading rather than a silent pass on a
-control that cannot fail.
+two of the bar's five required members cannot reach the metric -- see
+`regulatory_baselines.UNREACHABLE_MEMBERS` -- and they are blocked for DIFFERENT reasons that must
+not be collapsed. `tissue_label_shuffled` is blocked by a MISSING METRIC ARGUMENT: the multi-tissue
+substrate it was once said to lack now exists and was measured on 2026-11-29 (30 ENCODE tracks over
+23 tissue terms), so only non-frozen code stands in the way. `mean_profile` is blocked BY
+CONSTRUCTION and no substrate or argument revives it. So the arm cannot currently reach
+REGULATORY_SIGNAL, and that is the honest reading rather than a silent pass on a control that
+cannot fail.
 
 Read-only: it never writes the bar, and `--out` is required before it writes anything at all.
 """

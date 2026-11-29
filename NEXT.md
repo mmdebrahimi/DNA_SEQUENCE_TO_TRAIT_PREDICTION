@@ -32,6 +32,15 @@ across-track sd 0.1794-4.0320, zero degenerate loci), against lentiMPRA's 2 rows
    regulatory-element locus set (the 9 probed windows are coverage samples, not elements) and
    two-axis residualization semantics. **Your call on whether to open it.**
 
+   **The authority line inside item 2, read off the bar rather than assumed (2026-11-29, evening).**
+   The bar PINS `primary_measurement.function` (`regulatory_association`) and
+   `primary_measurement.definition` ("Spearman ... after residualizing BOTH variables by locus
+   mean"). So the tissue work splits across the authority line and the two halves must not be
+   bundled: an ADDITIVE OPTIONAL `tissues=` argument consumed only by `tissue_label_shuffled_null`
+   leaves the pinned definition byte-true and is non-frozen code, whereas residualizing the PRIMARY
+   on a second axis changes the pinned definition and is a bar amendment — a user-authority call on
+   the same footing as item 1. The first is buildable without you; the second is not.
+
 3. **Known fragility, no decision needed yet:** `margin_above_floor` is exactly **+0** — the curated
    manifest holds 30 tracks against a floor of 30, so one unusable track fails a locus. The ceiling
    is not 30 (the metadata census found 4,087 distinct DNase-seq biosamples); widening the manifest

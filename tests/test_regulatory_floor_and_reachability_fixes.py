@@ -229,3 +229,43 @@ def test_a_malformed_unreachable_entry_is_REFUSED_not_rendered_as_a_dict(monkeyp
     monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {"gc_content": "a bare string"})
     with pytest.raises(TypeError, match="must be a dict carrying"):
         RB.panel_reachability({})
+
+
+# --- the 2026-11-29 constraint expiry: the reason must not outlive its evidence ------------------
+
+
+def test_the_tissue_reason_no_longer_claims_the_substrate_is_ABSENT():
+    """R9 constraint expiry, pinned where it can fire.
+
+    The 2026-11-28 entry gave TWO grounds: the metric takes no tissue argument, and no scored
+    multi-tissue substrate exists to add one against. The second was measured FALSE on 2026-11-29
+    (30 ENCODE tracks over 23 tissue terms, every probed locus at the bar's 30-row floor). A reason
+    string the scorer RENDERS is a live claim, not a comment, so leaving the expired half in place
+    would tell every reader to go acquire data that is already measured.
+
+    This guard is one-directional on purpose: it pins that the expired CLAIM is gone and that the
+    surviving one is still stated. It does not pin the whole sentence, which would turn any honest
+    rewording into a failure.
+    """
+    reason = RB.UNREACHABLE_MEMBERS["tissue_label_shuffled"]["reason"]
+    assert "no scored multi-tissue substrate exists" not in reason, reason
+    assert "takes no tissue argument" in reason, (
+        "the surviving blocker -- a missing METRIC ARGUMENT -- must still be stated, or the member "
+        "reads as unexplained"
+    )
+
+
+def test_the_two_blockers_do_not_both_read_as_PERMANENT():
+    """One awaits non-frozen code; the other is undefined by construction. Collapsing them misleads.
+
+    `kind` already separates the mechanisms. This pins the consequence a reader acts on: only
+    `mean_profile` may be described as unfixable, because a tissue argument is reachable work while
+    a within-locus-constant predictor has no within-locus residual at any substrate size.
+    """
+    tissue = RB.UNREACHABLE_MEMBERS["tissue_label_shuffled"]["reason"].lower()
+    mean_profile = RB.UNREACHABLE_MEMBERS["mean_profile"]["reason"].lower()
+    assert "no substrate can make it scorable" in mean_profile, mean_profile
+    assert "no substrate" not in tissue, (
+        "tissue_label_shuffled must NOT carry a no-substrate-can-fix-this claim: a substrate was "
+        "measured, so its blocker is reachable work"
+    )

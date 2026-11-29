@@ -77,12 +77,27 @@ PANEL_MEMBERS = ("gc_content", "kmer_ridge", "mean_profile", "locus_label_shuffl
 # all, so the metric returns a BIT-IDENTICAL result with and without the shuffle. The null's own
 # logic is correct; there is nowhere to feed it.
 #
-# A TISSUE AXIS WAS DELIBERATELY NOT ADDED (2026-11-28). There is no scored multi-tissue substrate
-# to populate one: wiki/encode_regulatory_cohort_probe_2026-11-27.json reports
+# A TISSUE AXIS WAS DELIBERATELY NOT ADDED (2026-11-28), AND THAT DECISION'S REASON HAS SINCE
+# EXPIRED (2026-11-29) -- the decision stands on a NARROWER ground, which is why both halves are
+# recorded here rather than the comment simply being deleted.
+#
+# The 2026-11-28 ground was that no scored multi-tissue substrate existed to populate an axis
+# against: wiki/encode_regulatory_cohort_probe_2026-11-27.json reported
 # overall_status=METADATA_CANDIDATE and signal_coverage_status=UNMEASURED, downloaded no payload,
-# and states in its own honest limits that its biosample-term count "is not evidence of tissue
-# diversity". Adding a parameter every caller must pass as a constant is how THIS inert control
-# came to exist; it would be a second inert thing added to excuse the first.
+# and said in its own honest limits that its biosample-term count "is not evidence of tissue
+# diversity". THAT GROUND IS NOW MEASURED FALSE. The signal substrate was measured on
+# 2026-11-29 (wiki/encode_rows_per_locus_2026-11-29.json): 30 donor-distinct ENCODE H3K27ac tracks
+# over 23 distinct tissue terms, every probed locus at 30 usable rows against the bar's frozen
+# 30-row floor. A multi-tissue substrate exists.
+#
+# WHAT STILL STANDS is the first clause alone: the METRIC takes no tissue argument. That is a
+# missing argument in non-frozen code, not missing data -- so this member's blocker moved from
+# "awaiting a substrate" to "awaiting a metric change", and the entry stays because the metric has
+# not changed. Adding a parameter every caller must pass as a constant is how THIS inert control
+# came to exist, so the fix is an axis the metric actually consumes, not a parameter to excuse it.
+# The bar PINS primary_measurement.function and its definition, so an additive optional argument
+# consumed only by the null leaves the pinned definition intact while residualizing on a second
+# axis would change it -- the latter is a bar amendment and therefore a user-authority call.
 # `mean_profile` ADDED 2026-11-29, and the two entries are unreachable for DIFFERENT reasons, so
 # each carries its own `kind`. Collapsing them under one undifferentiated flag is the same
 # contradiction `regulatory_arm_score._member_value` was fixed for: a single declaration that ends
@@ -103,7 +118,9 @@ UNREACHABLE_MEMBERS = {
         "kind": "perturbation-not-consumed",
         "reason": (
             "the metric takes no tissue argument, so shuffling tissue labels cannot change its "
-            "result; no scored multi-tissue substrate exists to add one against"
+            "result. A multi-tissue substrate now EXISTS (30 ENCODE tracks over 23 tissue terms, "
+            "wiki/encode_rows_per_locus_2026-11-29.json), so the blocker is the missing metric "
+            "argument and no longer the missing data"
         ),
     },
     "mean_profile": {
