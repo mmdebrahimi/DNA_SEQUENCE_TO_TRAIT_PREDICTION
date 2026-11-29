@@ -1,0 +1,79 @@
+{
+  "record": "gcsfuse-random-read-probe-run-v1",
+  "measured_on": "2026-11-29",
+  "chunk_bytes": 9720299,
+  "chunk_mib": 9.27,
+  "requested_spans": 40,
+  "seed": 20261128,
+  "notes": [
+    "mount fstype is 'fuse.gcsfuse', not 'gcsfuse' -- the figure is this mount's, and the record does not claim gcsfuse.",
+    "The verdict keys off the MEDIAN per-span random rate. A reported mount capacity is not a throughput claim, and this measures ONE session on ONE mount."
+  ],
+  "dataset_mounts": {
+    "/kaggle/input/datasets/wikimedia-foundation/wikipedia-structured-contents": {
+      "fstype": "fuse.gcsfuse",
+      "free_gib": 1048576.0,
+      "writable": false
+    }
+  },
+  "probed_mount": "/kaggle/input/datasets/wikimedia-foundation/wikipedia-structured-contents",
+  "probed_mount_fstype": "fuse.gcsfuse",
+  "files_eligible": 368,
+  "files_skipped_below_chunk": 2,
+  "files_stat_errors": 0,
+  "eligible_bytes": 47712520715,
+  "eligible_gib": 44.44,
+  "short_reads": 0,
+  "random": {
+    "n_spans": 40,
+    "median_mibs": 27.4907,
+    "p10_mibs": 20.273,
+    "mean_mibs": 27.7231,
+    "min_mibs": 12.4806,
+    "max_mibs": 55.6254,
+    "sustained_mibs_over_wall_clock": 25.9697,
+    "wall_seconds": 14.278,
+    "distinct_mib_read": 370.8
+  },
+  "sequential_control": {
+    "n_spans": 8,
+    "median_mibs": 36.5759,
+    "p10_mibs": 31.9815,
+    "mean_mibs": 39.5145,
+    "min_mibs": 24.4458,
+    "max_mibs": 67.2174,
+    "sustained_mibs_over_wall_clock": 36.3031
+  },
+  "verdict_record": {
+    "record": "gcsfuse-random-read-probe-v1",
+    "mount": "/kaggle/input/datasets/wikimedia-foundation/wikipedia-structured-contents",
+    "measured_mibs": 27.4907,
+    "required_mibs_single_example": 9.01,
+    "reference_mibs_tf_chip_inclusive": 125.2174,
+    "reference_source_mb_per_s": 131.3,
+    "verdict": "marginal"
+  },
+  "verdict": "marginal",
+  "provenance": {
+    "kernel": "emanueleebrahimi/gcsfuse-random-read-probe-20261128",
+    "accelerator": "none (CPU-only)",
+    "internet": false,
+    "attached_dataset": "wikimedia-foundation/wikipedia-structured-contents",
+    "produced_by": "scripts/kaggle/gcsfuse_random_read_probe.py",
+    "local_date": "2026-11-28",
+    "measured_on_note": "measured_on is the KERNEL's date (UTC, 2026-11-29); the session ran on 2026-11-28 local."
+  },
+  "honest_limits": [
+    "ONE session, ONE mount, 40 spans. Not a distribution over sessions, regions or times of day.",
+    "The substrate is a 44.44 GiB WIKIPEDIA PARQUET dataset, NOT ENCODE bigWigs. What transfers is the gcsfuse random-read path and the mount type; the file-size distribution does not.",
+    "Every span was read exactly once, so no read was served from the page cache -- but a cold read is also the WORST case, so a real training loop with any locality would do no worse.",
+    "The sequential control used 8 untouched files at offset 0, so it is a smaller sample than the random pass and is a comparator, not a headline.",
+    "A 9.27 MiB contiguous span models the per-example read the 9.01 MiB/s requirement was derived from. A real bigWig example may be assembled from several smaller scattered reads, which would be strictly harder."
+  ],
+  "readings": {
+    "single_example_requirement_cleared": "27.4907 MiB/s median against 9.01 MiB/s required = 3.05x. Even the p10 straggler (20.273) clears it 2.25x, and the slowest single span (12.4806) still clears it.",
+    "tf_chip_inclusive_requirement_NOT_met": "27.4907 MiB/s is 21.9% of the 125.2174 MiB/s a TF-ChIP-inclusive substrate implies. So the Step 5 assay-exclusion lever is LOAD-BEARING, not an optimisation: including TF ChIP would make the data path bandwidth-bound on this measurement.",
+    "random_access_is_not_catastrophic": "random median 27.4907 against sequential median 36.5759 = 0.75. Random access costs about a quarter of throughput here, not an order of magnitude -- which is the specific fear Step 4 was redesigned to test.",
+    "what_this_does_NOT_license": "It does not license a build. It retires one [unverified] flag: every prior statement about the data path rested on sequential arithmetic alone."
+  }
+}
