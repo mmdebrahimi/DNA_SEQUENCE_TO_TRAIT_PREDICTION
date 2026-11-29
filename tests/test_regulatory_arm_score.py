@@ -433,3 +433,321 @@ def test_the_non_vacuity_proof_is_recorded():
     rec = json.loads(proof.read_text(encoding="utf-8"))
     assert rec["all_new_checks_failed_pre_fix"] is True
     assert len(rec["checks"]) >= 4
+
+
+# --- the two signed-comparison sites, pinned SEPARATELY (added 2026-11-29) ---------------------
+#
+# WHY THESE EXIST, and it is a measured gap rather than a tidiness one. The C2 fix replaced
+# `abs(observed)` with a signed observed at TWO sites -- `_check_permutation_null` and
+# `_check_primary_decision` -- and `test_an_ANTI_PREDICTIVE_result_is_not_a_positive` was the only
+# test covering either. It cannot distinguish them: it asserts the VERDICT and not
+# `decided_at_check`, and a conditioned statistic of -0.80 is caught by whichever of the two sites
+# is still signed. Measured by reverting one site at a time against the 21-test suite:
+#
+#   revert abs() in `_check_primary_decision` only  -> 21 passed   (mutation SURVIVES)
+#   revert abs() in `_check_permutation_null` only  -> 21 passed   (mutation SURVIVES)
+#
+# So C2 was pinned only against reverting BOTH at once, which is the one way the regression is
+# least likely to come back. A single-site revert -- the realistic shape of the regression, e.g. a
+# later reader "restoring symmetry" at one call site -- was invisible.
+#
+# Both are therefore pinned by DIRECT helper calls, for the same reason
+# `test_the_comparison_set_must_cover_every_declared_member` is: routed through `score()` neither
+# site can be isolated, because the two-sided ceiling `quantile(|draws|, 0.95)` is non-negative,
+# so a negative observed ALWAYS fails `permutation_null` first and `_check_primary_decision` can
+# never see one. Its signed comparison is belt-and-braces, and untested belt-and-braces is
+# decoration.
+
+
+def test_the_signed_observed_at_the_PERMUTATION_NULL_is_pinned_on_its_own():
+    """A negative observed must FAIL this gate, not clear it on magnitude.
+
+    Called directly because `score()` cannot isolate this site from the one below. -0.80 against a
+    ceiling of about 0.094: signed it fails, and under `abs()` it would clear comfortably.
+    """
+    rng = np.random.default_rng(5)
+    draws = rng.normal(0, 0.05, 200).tolist()
+    ok, detail = S._check_permutation_null(_bar(), _scored(within=-0.80, draws=draws))
+
+    assert ok is False, (
+        "a conditioned statistic of -0.80 cleared the null, so the observed statistic is being "
+        "compared on MAGNITUDE here. The bar says 'Spearman', not '|Spearman|': %s" % detail
+    )
+    assert "-0.8000" in detail, (
+        "the detail must report the SIGNED observed value, or a reader cannot tell that an "
+        "inverted metric was what failed: %s" % detail
+    )
+
+
+def test_the_signed_observed_at_PRIMARY_DECISION_is_pinned_on_its_own():
+    """The same guarantee at the second site, which `score()` can never reach with a negative.
+
+    An anti-predictive statistic must not out-rank a positive panel. Under the pre-fix `abs()` this
+    returned True and the arm reported REGULATORY_SIGNAL for a conditioned Spearman of -0.80
+    against a panel of 0.10.
+    """
+    ok, detail = S._check_primary_decision(_bar(), _scored(within=-0.80), _numeric_panel(0.10))
+
+    assert ok is False, (
+        "-0.80 exceeded a panel of 0.10, so this site is still comparing on magnitude: %s" % detail
+    )
+    assert "-0.8000" in detail
+    assert "does not exceed" in detail
+
+
+def test_a_strongly_ANTI_CORRELATED_panel_member_is_a_genuine_bar_to_clear():
+    """The deliberate asymmetry: observed is SIGNED, panel members keep MAGNITUDE.
+
+    This is a design choice the scorer's docstring states and nothing tested. A baseline at -0.80
+    explains just as much within-locus variation as one at +0.80, so a model at +0.50 has NOT
+    beaten it. Comparing the member signed instead would let 0.50 > -0.80 read as a win, which is
+    the vacuous direction -- an anti-correlated baseline would become free to pass.
+    """
+    panel = _numeric_panel(0.10)
+    panel["locus_label_shuffled"] = -0.80
+    ok, detail = S._check_primary_decision(_bar(), _scored(within=0.50), panel)
+
+    assert ok is False, (
+        "0.50 beat an anti-correlated baseline of -0.80, so panel members are being compared "
+        "signed. A shuffled-label null that explains 0.80 of the variance is a real bar: %s"
+        % detail
+    )
+    assert "locus_label_shuffled 0.8000" in detail, (
+        "the member should be reported at its magnitude, which is what it was compared at: %s"
+        % detail
+    )
+
+
+# --- the accepted panel shapes and the mapped refusal status (added 2026-11-29) -----------------
+
+
+def test_a_panel_member_may_carry_its_figure_as_a_DICT(monkeypatch):
+    """`_member_value` documents two accepted shapes and only the bare number had coverage.
+
+    A dict carrying `within_locus` is the shape `regulatory_association` itself returns, so this is
+    the form a caller is most likely to hand over verbatim. Untested, it could have stopped working
+    without any test noticing -- and because an unreadable member reads as UNSCORED, the failure
+    mode is a silent INDETERMINATE rather than a crash.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    panel = {m: {"within_locus": 0.10, "pooled": 0.9} for m in _bar()["panel_order"]}
+    out = S.score(_bar(), _scored(within=0.80), panel)
+
+    assert out["verdict"] == "REGULATORY_SIGNAL"
+    assert out["decided_at_check"] == "primary_decision"
+    decision = [c for c in out["checks"] if c["check"] == "primary_decision"][0]
+    for member in _bar()["panel_order"]:
+        assert "%s 0.1000" % member in decision["detail"], (
+            "the dict form's within_locus figure was not the one compared: %s" % decision["detail"]
+        )
+
+
+def test_a_DICT_member_carrying_no_figure_is_UNSCORED_not_silently_zero(monkeypatch):
+    """The dict form's failure mode, which must route like any other unscored member.
+
+    A dict with no `within_locus` key is a member that was reported but not scored. Defaulting it
+    to 0.0 would be the worst case: a trivially-beaten member that makes the panel LOOK complete.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    panel = {m: {"within_locus": 0.10} for m in _bar()["panel_order"]}
+    panel["mean_profile"] = {"pooled": 0.9, "status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR"}
+    out = S.score(_bar(), _scored(within=0.80), panel)
+
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    assert out["decided_at_check"] == "panel_complete"
+    assert "PRESENT BUT UNSCORED" in out["checks"][0]["detail"]
+    assert "mean_profile" in out["checks"][0]["detail"]
+
+
+def test_a_REAL_refusal_record_routes_to_its_mapped_outcome_and_carries_no_note():
+    """`_STATUS_TO_OUTCOME` has exactly one entry and it had no test.
+
+    Built from the record `regulatory_metric.regulatory_association` ACTUALLY returns on its
+    group-floor refusal, not from a SCORED fixture with the status swapped: the real one carries
+    `within_locus: None` and `permutation_null: None`, and `_diagnostics` runs BEFORE the status
+    branch, so it reads those Nones on every refusal. The property is that the mapped outcome is
+    reached, no note is invented from a missing figure, and nothing raises on the way.
+    """
+    record = {
+        "status": "UNSCORABLE_GROUP_FLOOR",
+        "primary": None,
+        "pooled": None,
+        "within_locus": None,
+        "n_used": 120,
+        "n_loci": 6,
+        "n_loci_below_min": 2,
+        "min_n": 30,
+        "below_min": {"L1": 11, "L2": 4},
+        "permutation_null": None,
+    }
+    out = S.score(_bar(), record, _numeric_panel(0.10))
+
+    assert out["verdict"] == "INDETERMINATE_GROUP_FLOOR", (
+        "the bar's own outcome for a group-floor refusal was not reached; a status the scorer "
+        "cannot map is a refusal, so losing this mapping turns a pre-registered outcome into an "
+        "exit code"
+    )
+    assert out["decided_at_check"] == "metric_status"
+    assert out["checks"] == [
+        {"check": "metric_status", "passed": False, "detail": "UNSCORABLE_GROUP_FLOOR"}
+    ]
+    assert out["diagnostics"] == [], (
+        "a refusal record carries within_locus=None, which is absent rather than negative; "
+        "inventing a bug-signature note from it would cry wolf on every group-floor refusal: %s"
+        % out["diagnostics"]
+    )
+
+
+def test_a_NON_NUMERIC_within_locus_does_not_crash_the_diagnostic_pass():
+    """`_diagnostics` runs before every other branch, so a bad figure crashes the whole scorer.
+
+    Found by mutation: replacing `isinstance(within, (int, float)) and within == within` with a
+    plain `within is not None` survives every other test in this file, because the two predicates
+    agree on EVERY numeric input -- None, negatives, positives, NaN and both infinities. The one
+    input that separates them is a non-numeric one, where the loose version raises TypeError.
+
+    That input is reachable: `main()` reads the result record from a JSON file named on the command
+    line, so a hand-written or hand-edited record can carry `"within_locus": "-0.5"` as a string.
+    Under the loose guard that is an unhandled traceback from the diagnostics pass -- before the
+    scorer reaches any check, and bypassing the `ScoreRefused` contract entirely.
+    """
+    record = {
+        "status": "SCORED",
+        "within_locus": "-0.5",                      # a string, as a hand-edited record may be
+        "n_loci_below_min": 0,
+        "min_n": 30,
+        "permutation_null": [0.0] * 200,
+    }
+    # The property is ONLY that it returns rather than raising. Whether a stringified negative
+    # earns a note is incidental -- the checks go on to read it as -0.5 through `float()` -- and
+    # pinning that either way would be pinning an accident.
+    assert isinstance(S._diagnostics(record), list), (
+        "a non-numeric figure must be survivable rather than a crash: the guard has to check the "
+        "TYPE before comparing, not merely that the value is not None"
+    )
+    # The sibling shapes, pinned together so the guard's three clauses stay distinguishable.
+    assert S._diagnostics({"within_locus": None}) == []
+    assert S._diagnostics({}) == []
+    assert S._diagnostics({"within_locus": float("nan")}) == [], (
+        "NaN is not negative; a note claiming an inverted metric would be a false bug report"
+    )
+    assert len(S._diagnostics({"within_locus": -0.5})) == 1, (
+        "non-vacuity: the pass must still fire on a genuinely negative statistic"
+    )
+
+
+# --- the diagnostic must reach a HUMAN, not only the JSON (added 2026-11-29) --------------------
+
+
+def test_main_PRINTS_the_diagnostic_rather_than_only_serializing_it(tmp_path, capsys):
+    """The standing lesson in this repo, applied to the field added yesterday.
+
+    Two trust-surface disclosure layers once reached the artifact and never a human, because
+    nothing rendered them -- `score()` can put a note in the dict and `main()` can still drop it
+    silently. Nothing tested the rendering, so the `diagnostics` list was a disclosure only if the
+    reader happened to open the JSON.
+
+    Also pins that `--out` gates writing: the module docstring says it is read-only and writes
+    nothing at all without it.
+    """
+    result = tmp_path / "result.json"
+    panel = tmp_path / "panel.json"
+    result.write_text(json.dumps(_scored(within=-0.80)), encoding="utf-8")
+    panel.write_text(json.dumps(_numeric_panel(0.10)), encoding="utf-8")
+
+    code = S.main(["--result", str(result), "--panel", str(panel)])
+    printed = capsys.readouterr().out
+
+    assert code == 0
+    assert "DIAGNOSTIC:" in printed, (
+        "the negative-statistic note never reached stdout. A block carried only in JSON is not a "
+        "disclosure: %s" % printed
+    )
+    assert "bug signature" in printed
+    assert "did not affect the verdict" in printed, (
+        "the printed note must say it is not verdict-bearing, or a reader reads it as the verdict"
+    )
+    assert "wrote" not in printed, "nothing should be written without --out"
+    # Both sides sorted: `glob` returns filesystem order, which is stable on NTFS and not on ext4.
+    assert sorted(tmp_path.glob("*.json")) == sorted(
+        [result, panel]
+    ), "main() wrote a file despite --out being omitted"
+
+
+def test_main_prints_NO_diagnostic_line_on_a_clean_record(tmp_path, capsys):
+    """Non-vacuity for the test above: the line is conditional, not always printed.
+
+    If `DIAGNOSTIC:` appeared unconditionally the previous test would pass against a scorer that
+    had no diagnostic logic at all, and the field would be noise rather than a signal.
+    """
+    result = tmp_path / "result.json"
+    panel = tmp_path / "panel.json"
+    result.write_text(json.dumps(_scored(within=0.80)), encoding="utf-8")
+    panel.write_text(json.dumps(_numeric_panel(0.10)), encoding="utf-8")
+
+    code = S.main(["--result", str(result), "--panel", str(panel)])
+    printed = capsys.readouterr().out
+
+    assert code == 0
+    assert "DIAGNOSTIC:" not in printed, (
+        "a clean record printed a diagnostic, so the line is unconditional and carries no "
+        "information: %s" % printed
+    )
+    assert "VERDICT" in printed
+
+
+def test_main_returns_the_refusal_exit_code_rather_than_zero(tmp_path, capsys):
+    """A refusal that exits 0 is a silent pass to any caller that checks the exit status.
+
+    `main()` catches `ScoreRefused` and must propagate its code -- 3 for a disagreement with the
+    bar, 4 for a data fault. Pinned on the draw-count mismatch, which is the exit-3 case.
+    """
+    result = tmp_path / "result.json"
+    panel = tmp_path / "panel.json"
+    rng = np.random.default_rng(1)
+    result.write_text(
+        json.dumps(_scored(within=0.80, draws=rng.normal(0, 0.05, 37).tolist())), encoding="utf-8"
+    )
+    panel.write_text(json.dumps(_numeric_panel(0.10)), encoding="utf-8")
+
+    # The live bar stops at `panel_complete` before the null is read, so the refusal is reached
+    # through a bar whose check_order is the null alone. The bar FILE is never touched: it is
+    # loaded, edited in memory and written to tmp_path.
+    bar = _bar()
+    bar["check_order"] = [["permutation_null", "NO_CONDITIONED_SIGNAL"]]
+    bar_path = tmp_path / "bar.json"
+    bar_path.write_text(json.dumps(bar), encoding="utf-8")
+
+    code = S.main(["--result", str(result), "--panel", str(panel), "--bar", str(bar_path)])
+    printed = capsys.readouterr().out
+
+    assert code == 3, "a refusal must not exit 0; a caller checking the status would read it as a pass"
+    assert printed.startswith("REFUSED:")
+    assert "pre-registers" in printed
+
+
+def test_an_INFINITE_panel_value_counts_as_unscored_too(monkeypatch):
+    """The NaN/inf asymmetry this plan's own Step 1 introduced, found by mutation testing.
+
+    `_member_value` is meant to be the SINGLE definition of "scored", so rejecting NaN while
+    admitting +/-inf was a contradiction inside the helper written to end that disagreement. An
+    infinite member passed `panel_complete` and then beat every comparison, so the run landed on
+    NO_CONDITIONED_SIGNAL -- a wrong verdict reached for a plausible-looking reason, which is
+    harder to catch than a crash.
+
+    Reachable from the CLI, not hypothetical: `main()` parses --panel with plain `json.loads`,
+    which accepts the bare literals `Infinity` and `-Infinity` unless `parse_constant` is set.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    for bad in (float("inf"), float("-inf")):
+        panel = _numeric_panel(0.10)
+        panel["locus_label_shuffled"] = bad
+        out = S.score(_bar(), _scored(within=0.80), panel)
+        assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE", (
+            "an infinite panel member must be UNSCORED, not compared; got %r for %r"
+            % (out["verdict"], bad)
+        )
+        assert "locus_label_shuffled" in out["checks"][0]["detail"]
+    assert S._member_value({"m": float("inf")}, "m") is None
+    assert S._member_value({"m": float("-inf")}, "m") is None
+    assert S._member_value({"m": 0.10}, "m") == 0.10, "a finite figure must still pass through"

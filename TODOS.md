@@ -527,6 +527,40 @@ does not recommend pursuing the goal** — it prices what can be priced.
       per-file byte figures are themselves median-sampled estimates. Acquisition is a separate
       question from sizing, and neither is started.
 
+## Regulatory scorer — two residuals deferred ON PURPOSE, plus one unrecorded red (2026-11-29)
+
+Three defects in `scripts/regulatory_arm_score.py` were closed scorer-side (commits `074fac41`,
+`2e00a10e`, `599926f9`; 13 → 21 tests; proof `wiki/regulatory_scorer_fix_nonvacuity_2026-11-29.json`;
+lessons in `LESSONS_LEARNED.md` 2026-11-29). `wiki/regulatory_activity_acceptance_bar.json` is
+byte-unchanged at sha256 `5ea5e8ed…a099a58c2`, which is the point: the first two residuals are
+deferred *because* closing either would edit a pre-registered bar, and neither edit would be
+outcome-neutral the way the 2026-11-28 amendment was.
+
+- [ ] **[OPEN] Should a strongly negative observed statistic REFUSE rather than route to
+      `NO_CONDITIONED_SIGNAL`?** It currently routes, which is the conservative choice: refusing
+      needs a "how negative is too negative" threshold, the bar freezes none, and inventing one is
+      the bar-shopping this arm exists to prevent. The compromise shipped is the non-verdict-bearing
+      `diagnostics` list, which flags the inverted-metric bug signature and is PRINTED by the CLI
+      rather than only serialized, while `score()` never reads it. **Revisit only if a real run
+      produces one** — on the live bar every run still stops at `panel_complete`, so this is latent.
+- [ ] **[OPEN] `INDETERMINATE_PANEL_INCOMPLETE` now covers three distinct situations** — member
+      absent, member present-but-unscored, member present-but-inert. All three genuinely are "the
+      panel is not complete" and the detail string distinguishes them, but a reader who sees only
+      the verdict cannot. Splitting them means adding an outcome to a pre-registered bar, which is
+      **not** outcome-neutral (a new outcome can admit a reading the bar did not permit), so it is
+      deliberately not done. The sibling frame arm shows the cost of that drift the other way round:
+      9 grader outcomes against its bar's 8, open under "Two further red tests" (2026-11-24).
+- [ ] **[OPEN — a code edit, so flagged not taken] `tests/test_advertised_commands.py::test_every_flag_named_in_the_docs_is_declared_somewhere`
+      is RED and is in none of the recorded failure sets.** Measured 2026-11-29: `README.md` names
+      `--junit-xml` in backticks, the flag is declared nowhere in this repo, and the guard reads it
+      as an advertised promise. **Cause is a documentation pass, not a code change** — commit
+      `c7c2028c` ("documentation: six corrections") added the 4-chunk suite-measurement sentence,
+      and that same sentence is quoted in this file at the "Two further red tests" section.
+      **Remedy:** `--junit-xml` is *pytest's* flag, so it belongs in the `_FOREIGN_FLAGS` pytest
+      block beside `--ignore` / `--collect-only` / `--tb`, which exists for exactly this case. Do
+      **not** un-backtick it in README, which dodges the guard rather than answering it. Related and
+      already open above: that same block still whitelists `--ignore` for prose deleted 2026-10-19.
+
 ## Pre-existing known limitations (not bugs)
 
 - **Live BV-BRC API integration**: `pilot.fetch_bvbrc_drug_counts` raises `NotImplementedError` when no `--ast-tsv` flag / env var / config entry is provided. Live REST endpoint resolution deferred until first real-data run. Workaround: download an AST TSV/CSV from BV-BRC.

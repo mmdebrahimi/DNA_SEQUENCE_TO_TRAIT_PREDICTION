@@ -1161,3 +1161,17 @@ nothing to remove.
 - Do not change the frozen acceptance bar, rejection gates, or model code, and do not download signal tracks in this plan.
 
 ---
+
+## [plan_file: Close_Three_Scorer_Defects_Without_Touching_The_Frozen_Bar_Plan/] 2026-11-29
+**Status:** candidate
+**Summary:** Close two reproduced false-positive paths and one misattributing refusal in `scripts/regulatory_arm_score.py`, fixed scorer-side so the acceptance-bar amendment and its outcome-neutrality proof stand unchanged.
+
+**Key decisions:**
+- Fix scorer-side only and leave `wiki/regulatory_activity_acceptance_bar.json` untouched, so the amendment's byte-identical decision-key proof and its recorded pre-amendment sha256 remain valid.
+- Kill the vacuous-pass defect at `panel_complete` by treating a present-but-unscored member as unscored, rather than patching the comparison loop where it surfaced.
+- Compare the SIGNED observed statistic, matching the bar's own `primary_measurement` wording ("Spearman", not "|Spearman|"), which routes anti-predictive results to `NO_CONDITIONED_SIGNAL` without inventing a threshold the bar does not freeze.
+- Keep `quantile(|draws|, 0.95)` as the two-sided permutation-null ceiling, measured stricter than a signed one-sided gate (0.09379 vs 0.08691) and therefore the safe direction.
+- Carry a negative observed statistic as a non-verdict-bearing `diagnostics` note rather than adding a fifth outcome to a pre-registered bar, which would not be outcome-neutral.
+- Require every new test to be observed failing against pre-fix code, because a test written after the fix and never seen red is not evidence it would have caught the defect.
+
+---

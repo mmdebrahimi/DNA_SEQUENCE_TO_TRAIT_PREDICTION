@@ -1179,3 +1179,52 @@ computed; the cloud storage ceiling is unverified because every Kaggle-owned doc
 client-rendered and returned only its HTML title across 7 fetch attempts on 5 URLs, and **no number
 was recalled from memory** — the same refusal the absent wall-clock got, and the same shape as the
 ECOFF catalog's unsourced-value rejection. One browser lookup resolves it; see `TODOS.md`.
+
+## 2026-11-29 — three defects in the regulatory scorer
+
+All from `scripts/regulatory_arm_score.py`, the grader built 2026-11-28 to make
+`wiki/regulatory_activity_acceptance_bar.json` gradable. Every fix was scorer-side and the frozen bar
+is byte-unchanged. Commits `074fac41` / `2e00a10e` / `599926f9` carry the full reasoning; proof
+`wiki/regulatory_scorer_fix_nonvacuity_2026-11-29.json`; residuals in `TODOS.md`.
+
+- **"Exceeds EVERY member" over an empty set is TRUE, and the test asserted the same way.**
+  `panel_complete` checked the five declared baselines for KEY PRESENCE, so an all-`None` panel
+  passed it and the comparison loop then decided a universal quantifier over nothing —
+  `REGULATORY_SIGNAL` on a panel nothing had been scored on. The suite could not see it because the
+  positive-path test asserted `all(c["passed"] for c in out["checks"])`, also true over an empty
+  set, so 13 green tests could not distinguish a positive earned against five baselines from one
+  passed against none. **Reusable: assert a universal quantifier's domain SIZE beside it, in the
+  code and in the test — a completeness check over keys is not one over values.** Latest instance of
+  the recorded vacuous-guard class (ResFinder `POINT` rows, the unused `aac(3)` restriction, the HIV
+  operator-prefix guard, `verify_lock`'s empty-dict pass).
+- **`abs()` on an observed statistic converts a documented BUG SIGNATURE into a positive verdict.**
+  `wiki/decisions-log.md` already records an inverted metric as a calibration / label-column /
+  row-order / class-mapping signature rather than a result; the scorer took the magnitude of its own
+  primary, so a conditioned Spearman of **−0.80** against a panel of 0.10 returned
+  `REGULATORY_SIGNAL`. Comparing the SIGNED value needs no invented threshold — a negative simply
+  fails to exceed a positive panel and routes to the pre-registered `NO_CONDITIONED_SIGNAL`. The
+  asymmetry is the subtle part: observed is signed, panel members keep magnitude, because a strongly
+  anti-correlated baseline is a real bar to clear. **Reusable: recording a signature as a bug is not
+  enough — check that no grader downstream takes its absolute value.**
+- **Filtering before comparing makes a refusal misattribute its own cause.** NaN was stripped before
+  the surviving count was compared to the bar's pre-registered 200, so a 200-draw null carrying 7
+  NaNs refused with *"the null carries 193 draws but the bar pre-registers 200"*. The count never
+  was 193: 200 were produced and 7 were unusable. **The refusal was right to fire and wrong about
+  why**, which is the whole cost — it sends the next reader to the generator's draw count instead of
+  its numerics. Fixed by checking the RAW count first, then three separately-worded refusals, with
+  exit 3 meaning *the input disagrees with the bar* and 4 *the data cannot be scored*. The predicate
+  beside the message was wrong too: `~np.isnan` passes `±inf`, equally unusable in a quantile, so
+  `np.isfinite` replaced it. **Reusable: check whether a diagnostic names its own cause, not just
+  whether it fires — and when you fix the wording, re-examine the predicate next to it.**
+- **The pre/post side-by-side proof surfaced two boundaries the review had not named.** The pre-fix
+  scorer was extracted at `fbd3b9c1` and imported alongside the fixed module, each new check counting
+  as non-vacuous only where the two DIFFER; all seven differ. Beyond the three reviewed defects it
+  measured that a **single** unscored member was already a false positive, not just the all-`None`
+  extreme, and that an **infinite** draw returned `REGULATORY_SIGNAL` under the old NaN-only filter.
+  **The case worth reading twice: a NaN panel member returned `NO_CONDITIONED_SIGNAL` pre-fix, which
+  LOOKS safe** — it got there because every comparison against NaN answers `False`, losing by
+  accident rather than being refused, where the honest verdict is `INDETERMINATE_PANEL_INCOMPLETE`
+  with a different next action. **A right answer reached by accident is not a control.** The artifact
+  is pinned by `test_the_non_vacuity_proof_is_recorded`, so deleting it fails the suite rather than
+  quietly dropping the evidence. **Reusable: run the differ-check before writing the write-up — it
+  enumerates boundaries a review reasons past.**

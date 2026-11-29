@@ -85,7 +85,14 @@ def _member_value(panel: dict, member: str):
         value = float(value)
     except (TypeError, ValueError):
         return None
-    return None if value != value else value          # NaN is not a usable figure
+    # NaN AND +/-inf are both unusable, and the symmetry matters: this helper is the SINGLE
+    # definition of "scored", so rejecting one and admitting the other is a contradiction inside
+    # the thing meant to end disagreement. The first version of it rejected NaN only, which let an
+    # infinite panel member pass `panel_complete` and route to NO_CONDITIONED_SIGNAL instead of
+    # INDETERMINATE_PANEL_INCOMPLETE -- a wrong verdict reached for a plausible-looking reason.
+    if value != value or value in (float("inf"), float("-inf")):
+        return None
+    return value
 
 
 def _check_panel_complete(bar: dict, panel: dict) -> tuple[bool, str]:
