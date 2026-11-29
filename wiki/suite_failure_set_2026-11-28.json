@@ -1,0 +1,46 @@
+{
+  "record": "suite-failure-set-comparison-v1",
+  "measured_on": "2026-11-28",
+  "method": "4-chunk split over all 712 tests/test_*.py files, one junit XML per chunk, compared as a SET of test ids against wiki/baseline_junit_2026-11-24/. A single whole-suite run crashes this host at teardown (pluggy AttributeError in pytest_unconfigure, then 0xc0000374), and a piped exit code reports the pipeline's status rather than pytest's. The count has been mistaken for the set in this repo before, which is why this compares ids.",
+  "verification_item": "Item 3 of plans/Build_The_Metric_And_Its_Frozen_Bar_Before_Any_Regulatory_Model_Plan",
+  "totals": {
+    "baseline_2026-11-24": {"tests": 9924, "failures": 14, "errors": 0, "skipped": 172},
+    "current_2026-11-28": {"tests": 10053, "failures": 15, "errors": 0, "skipped": 183},
+    "test_count_delta": "+129, of which about 40 are this session's new regulatory-arm tests (13 -> 53 passing plus 3 strict-xfail); the remainder landed from other sessions' work between 2026-11-24 and now."
+  },
+  "per_chunk": [
+    {"chunk": 0, "failed": 11, "passed": 2587, "skipped": 32, "seconds": 831.76},
+    {"chunk": 1, "failed": 2, "passed": 2623, "skipped": 43, "seconds": 826.65},
+    {"chunk": 2, "failed": 1, "passed": 2337, "skipped": 54, "seconds": 447.07},
+    {"chunk": 3, "failed": 1, "passed": 2308, "skipped": 54, "seconds": 355.41}
+  ],
+  "set_changed": true,
+  "verdict": "THREE DELTAS, EACH ATTRIBUTED, NONE CAUSED BY THIS SESSION'S COMMITS.",
+  "deltas": [
+    {
+      "direction": "added",
+      "test": "tests.test_advertised_commands::test_every_flag_named_in_the_docs_is_declared_somewhere",
+      "attribution": "PRE-EXISTING, not mine. README.md names `--junit-xml`, which no argparse in the repo declares (it is pytest's own flag, in a paragraph describing how the suite was chunked). It entered in commit c7c2028c, dated 2026-11-24 -- the SAME DAY the baseline was captured, so the baseline snapshot was taken before that commit landed. c7c2028c is an ancestor of 126d47a1, this session's starting commit, verified with `git merge-base --is-ancestor`. Reproduced alone at HEAD.",
+      "would_my_commits_cause_it": false
+    },
+    {
+      "direction": "added",
+      "test": "tests.test_data_inventory::test_the_orphan_signal_is_alive_in_the_committed_artifact",
+      "attribution": "CAUSED BY THE UNCOMMITTED WORKING-TREE MODIFICATION, not by any commit. wiki/data_inventory.json is modified to a degraded census (5 orphans against the committed 49) because D:/dna_decode_cache lacks refseq. PROVEN by restoring both files from HEAD -- the test PASSES -- and putting the modification back -- it FAILS. The assertion is `5 > 20`.",
+      "would_my_commits_cause_it": false,
+      "correction_this_forces": "An earlier report called leaving wiki/data_inventory.{json,md} modified 'harmless'. It is not entirely harmless: it turns this guard red. Restoring from HEAD clears it and discards the degraded run; both remain user calls, but the cost is now measured rather than assumed."
+    },
+    {
+      "direction": "gone",
+      "test": "tests.test_human_natural::test_WTC11_still_refuses_with_the_loaders_own_reason",
+      "attribution": "RENAMED, NOT FIXED, and renamed BEFORE this session's work. In commit 126d47a1 (2026-11-28, this session's starting commit) it became test_WTC11_joins_by_the_resolved_forward_suffix_rule, because WTC11 is now a measured 23,064-row join rather than a refusal. Running the old id collects 0 items. The file holds 14 tests and all pass.",
+      "would_my_commits_cause_it": false,
+      "method_lesson": "A SET comparison cannot distinguish a FIXED test from a RENAMED or DELETED one -- both simply leave the set. Comparing ids is already stronger than comparing counts, which this repo learned the hard way, but a disappearance still has to be chased to its commit rather than read as a win."
+    }
+  ],
+  "honest_limits": [
+    "The memo and the execute-plan state file were edited while the run was in flight, so each delta was additionally re-run ALONE at HEAD rather than trusted from the chunk XML.",
+    "The two Rostam Suite CAD pytest processes were running concurrently in a different project and venv; they contend for CPU but cannot affect this suite's results.",
+    "Chunking is files[i::4], which is not the baseline run's chunking. That changes which chunk a test lands in, not whether it passes, and the comparison is over the union of all four chunks."
+  ]
+}
