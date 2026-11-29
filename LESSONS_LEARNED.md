@@ -1228,3 +1228,84 @@ is byte-unchanged. Commits `074fac41` / `2e00a10e` / `599926f9` carry the full r
   is pinned by `test_the_non_vacuity_proof_is_recorded`, so deleting it fails the suite rather than
   quietly dropping the evidence. **Reusable: run the differ-check before writing the write-up — it
   enumerates boundaries a review reasons past.**
+
+## 2026-11-29 (pm) — a contract review of the regulatory arm: the pins held and the bar cannot be satisfied
+
+A review pass, no code or bar edited. Full write-up `wiki/regulatory_arm_contract_review_2026-11-29.md`;
+evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
+`scripts/regulatory_scorer_airtightness_probe.py`.
+
+- **TWO LOCALLY-CORRECT DECISIONS COMPOSED INTO AN UNGRADABLE BAR, and nobody composed them.**
+  Declining a tissue axis was right (no scored multi-tissue substrate). Adding
+  `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` was right (it replaced a `SCORED` status carrying a NaN
+  primary). Ratifying the bar was right (its relative rule is a complete decision procedure).
+  **Together: two of the bar's five REQUIRED panel members are permanently unscorable** —
+  `tissue_label_shuffled` because the metric takes no tissue argument, `mean_profile` because
+  predicting every row by its own locus mean is constant within each locus BY CONSTRUCTION — and
+  `panel_complete` is the bar's first check, so **one of four declared outcomes is reachable** against
+  a frozen forecast assigning that outcome **0.1**. The amendment record, written the same day, saw
+  the input and drew the narrower consequence: *"the bar never receives a NaN to grade"* — true, and
+  about GRADING, while the COMPLETENESS consequence (a refused member carries no number, so the
+  first check fails forever) went unstated. **And the fact was not even unrecorded:** the plan's
+  own execution log named `mean_profile` as *"a second standing panel blocker"*, and the project
+  ledger's Action Log row 45 carries **both halves in ONE CELL** — it opens with *"RATIFY the
+  acceptance bar"* and later records that `mean_profile` *"now returns
+  UNSCORABLE_ZERO_VARIANCE_PREDICTOR carrying NO number"*. One row, one author, one day, and nothing
+  multiplied them together. **The failure is
+  COMPOSITION, not observation** — which is the worse of the two, because "write it down" was
+  already done. **Reusable: after a decision that makes something
+  unavailable, re-run the checks that REQUIRE it. A refusal added upstream is a missing input
+  downstream, and the two get decided in different sessions by different reasoning.**
+- **A contract test can tie the DECLARATION while the RUN goes unchecked.**
+  `test_the_group_floor_the_bar_names_matches_the_metrics_own_floor` ties the bar's
+  `minimum_rows_per_locus: 30` to `regulatory_metric.MIN_LOCUS_N` — a module **default**, where
+  `min_n` is an overridable keyword argument. Measured: `regulatory_association(..., min_n=2)` returns
+  `status=SCORED, min_n=2`; the scorer's `group_floor` PASSES printing *"every locus meets the 2-row
+  floor"*; the contract test stays green. The test does exactly what it says; the gap is that nothing
+  compares the bar's floor to the floor the SCORED RECORD actually used, and the scorer checks the
+  bar's `permutation_null_draws` while ignoring its `minimum_rows_per_locus`. **Reusable: pin the
+  value the run USED, not the value the module DECLARES — a default is not a commitment when the
+  parameter is overridable, and a green tie on the declaration reads like a tie on the run.** This is
+  the only path here reachable from the real producer with no hand-written file.
+- **A grader can validate its rulebook exhaustively and its input not at all.** The scorer refuses an
+  unknown check, an undeclared outcome and an unmapped status — and never validates the `result` or
+  `panel` record. Four measured wrong verdicts from one missing predicate, with two language traps
+  inside them: **`json.loads` accepts the bare literals `Infinity` / `-Infinity` / `NaN`**, so the
+  non-finite paths are CLI-reachable rather than hypothetical; and **Python `bool` subclasses `int`**,
+  so `float(False)` is `0.0` and a panel of five JSON `false` values reports *"all 5 declared members
+  present, scored"* — any positive observed then exceeds all five. **Reusable: the boundary that needs
+  a contract is the one carrying data you did not produce, and the predicate belongs where the value
+  is READ** — a validator scoped to the `result` record misses the `panel` side, which is where the
+  cleanest vacuous pass lived.
+- **A drift guard needs BOTH directions, and membership is not position.** `score()` refuses a check
+  the bar names that it cannot implement; nothing refused a bar that OMITS a check it does implement.
+  Measured on the live configuration: `check_order` minus `panel_complete` returns
+  `REGULATORY_SIGNAL`, and `check_order` with `primary_decision` moved first returns
+  `REGULATORY_SIGNAL` after one check — because that branch returns on success and short-circuits
+  every control behind it. **This is the one family that defeats the live blocker**, since
+  `_check_primary_decision` consults `_member_value` and never consults reachability. **Reusable: when
+  you refuse "a rule my code cannot implement", also refuse "a rule my code implements that the
+  document omits" — and where any step can short-circuit, ORDER is part of the contract, so a
+  set-membership guard passes the reordering.**
+- **The remedy was one artifact away and nothing carried it across.**
+  `wiki/glm_baseline_panel_definability_ratified_2026-11-28.md` had faced the identical shape a day
+  earlier on a DIFFERENT five-member panel — `mutation_count` and `blosum62` undefinable on a
+  cross-entropy readout because it has no variant and no residue — and resolved it as *regime-scoped,
+  not weakened*, replacing the two undefinable members IN KIND. That reasoning transfers to the
+  regulatory panel almost verbatim and was not transferred. **Reusable: search the repo for the SHAPE
+  of a problem ("my mandatory panel asks for an input this readout does not contain"), not for its
+  subject.** The near-miss worth naming: I almost recorded these as the same decision seen twice.
+  They are two distinct panels that share a pattern, and composing them would have been the
+  same-data/different-question confound.
+- **A probe's own verdict flag must be DECLARED per case, never derived from the output.** The first
+  run of the airtightness probe derived `wrong_verdict` from `verdict == "REGULATORY_SIGNAL"` and
+  reported nine; a record whose `within_locus` is the STRING `"0.80"` reaches that verdict and it is
+  the CORRECT answer for an observed of 0.80 against a panel of 0.10 — loose typing, not a wrong
+  verdict. Honest count is **eight of sixteen**. **Reusable: a severity flag computed from the thing
+  being measured will agree with itself** — same class as the PEAR normalizer-measured-against-itself
+  near-miss and the `n_joined == 23064` retraction.
+- **`preregistration.validate_bar` is NOT APPLICABLE here, which is different from unrun.** It takes
+  `Bar(value: float, derived_from: str)` and derives a numeric threshold by simulation; this bar
+  freezes no numeric effect-size tolerance by design. A grep for "never run against the regulatory
+  bar" was about to ship as a conformance gap. **Reusable: before filing "the project has a validator
+  and never pointed it at this", read the validator's signature — a shape mismatch is not a gap.**

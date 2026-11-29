@@ -1,0 +1,217 @@
+"""Which malformed inputs and which bar mutations can make the regulatory scorer return a verdict?
+
+WHY THIS EXISTS. `scripts/regulatory_arm_score.py` validates the BAR exhaustively -- an unknown check
+name refuses (exit 3), an undeclared outcome refuses (exit 3), an unmapped metric status refuses
+(exit 4) -- and validates the `result` and `panel` records it is handed NOT AT ALL. This probe
+enumerates what that asymmetry admits, by RUNNING each case rather than reasoning about it. Written
+2026-11-29 after a review round found three confirmed wrong-verdict paths that reading had missed.
+
+TWO FAMILIES, and they differ in how reachable they are:
+
+  * INPUT family -- a malformed `result` or `panel` record. Reachable from the shipped CLI, because
+    `main()` parses with plain `json.loads`, which accepts the bare literals `Infinity` / `-Infinity`
+    / `NaN`, and because Python's `bool` is a subclass of `int`, so `float(False)` is `0.0` and a
+    panel of five JSON `false` values reads as five SCORED members at zero.
+  * BAR family -- a `check_order` that omits a check, or reorders it. `--bar <path>` accepts any
+    file, and the canonical bar's byte-pins never see a substituted one.
+
+EVERY CASE HERE CLEARS `UNREACHABLE_MEMBERS` except where noted, and that matters for reading the
+result: on the LIVE configuration `panel_complete` fails first on `tissue_label_shuffled`, so most of
+the INPUT family is LATENT rather than live. The BAR family is the exception -- a bar missing
+`panel_complete` reaches a signal verdict on the live config, because `_check_primary_decision`
+consults `_member_value` and never consults reachability.
+
+Read-only with respect to the repo. Writes only its own report to --out.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+
+def _outcome(mod, bar, result, panel):
+    """Verdict string, or a refusal/raw-exception marker. Never raises."""
+    try:
+        return mod.score(bar, result, panel)["verdict"]
+    except mod.ScoreRefused as exc:
+        return "REFUSED(%d)" % exc.code
+    except Exception as exc:                                        # noqa: BLE001
+        return "RAW_%s" % type(exc).__name__
+
+
+def run(bar: dict) -> list[dict]:
+    import numpy as np
+
+    import regulatory_arm_score as scorer
+    from dna_decode.eval import regulatory_baselines as baselines
+
+    live_unreachable = dict(baselines.UNREACHABLE_MEMBERS)
+    draws = np.random.default_rng(5).normal(0, 0.05, 200).tolist()
+
+    def record(**over):
+        base = {"status": "SCORED", "primary": "within_locus", "pooled": 0.95,
+                "within_locus": 0.80, "n_used": 300, "n_loci": 6, "n_loci_below_min": 0,
+                "min_n": 30, "below_min": {}, "permutation_null": draws}
+        base.update(over)
+        return base
+
+    numeric = {m: 0.10 for m in bar["panel_order"]}
+    cases: list[dict] = []
+
+    def case(family, label, result, panel, use_bar=None, live=False, expected_safe=None,
+             wrong=False):
+        """`wrong` is DECLARED per case, never derived from the verdict.
+
+        Deriving it ("REGULATORY_SIGNAL means wrong") over-counts: a record whose `within_locus` is
+        the STRING "0.80" reaches REGULATORY_SIGNAL, and that is the CORRECT verdict for an observed
+        of 0.80 against a panel of 0.10 -- the defect there is loose typing, not a wrong answer.
+        Counting it as wrong inflated the headline by one on the first run of this probe.
+        """
+        baselines.UNREACHABLE_MEMBERS = live_unreachable if live else {}
+        verdict = _outcome(scorer, use_bar or bar, result, panel)
+        cases.append({
+            "family": family,
+            "case": label,
+            "live_config": live,
+            "verdict": verdict,
+            "reaches_a_signal_verdict": verdict in ("REGULATORY_SIGNAL", "NO_CONDITIONED_SIGNAL"),
+            "wrong_verdict": wrong,
+            "note": expected_safe,
+        })
+
+    # --- INPUT family: the record and the panel are never validated -------------------------
+    case("input", "within_locus = +inf (json.loads accepts bare Infinity)",
+         record(within_locus=float("inf")), numeric,
+         expected_safe="WRONG: inf <= upper is False so it CLEARS the null, then exceeds every member",
+         wrong=True)
+    case("input", "within_locus = NaN",
+         record(within_locus=float("nan")), numeric,
+         expected_safe="verdict is safe BY ACCIDENT of NaN comparison; permutation_null records "
+                       "passed=True with a detail string that is a false statement")
+    case("input", "within_locus = JSON true (bool is a subclass of int)",
+         record(within_locus=True), numeric,
+         expected_safe="WRONG: coerces to observed 1.0",
+         wrong=True)
+    case("input", "within_locus = the string '0.80'",
+         record(within_locus="0.80"), numeric,
+         expected_safe="right verdict for an observed of 0.80; the defect is loose typing, NOT a wrong "
+                       "answer -- declared wrong=False on purpose")
+    case("input", "panel of five JSON false (each coerces to 0.0)",
+         record(within_locus=0.1001), {m: False for m in bar["panel_order"]},
+         expected_safe="WRONG: panel_complete reports all five PRESENT AND SCORED at 0.0, so any "
+                       "positive observed exceeds all five",
+         wrong=True)
+    case("input", "min_n = 2 while the bar freezes minimum_rows_per_locus = 30",
+         record(min_n=2), numeric,
+         expected_safe="group_floor passes reporting 'every locus meets the 2-row floor'; the bar's "
+                       "floor is never compared against the record's. Reachable from the real "
+                       "producer: regulatory_association(min_n=...) is a plain keyword argument",
+         wrong=True)
+    missing = record()
+    del missing["n_loci_below_min"]
+    case("input", "n_loci_below_min key absent (int(None or 0) -> 0)",
+         missing, numeric, expected_safe="fails OPEN: an absent field reads as 'no locus below floor'", wrong=True)
+    case("input", "n_loci_below_min = 0 contradicting below_min = {2 loci}",
+         record(below_min={"locusA": 3, "locusB": 7}), numeric,
+         expected_safe="two fields of one record disagree and only the summary is read", wrong=True)
+    for bad, why in (("not-a-list", "a string"), ({"a": 1}, "a dict")):
+        case("input", "permutation_null is %s" % why,
+             record(permutation_null=bad), numeric,
+             expected_safe="raises a RAW exception out of score(); main() catches only ScoreRefused, "
+                           "so the CLI exits 1 with a traceback instead of the declared 3 or 4")
+    case("input", "permutation_null is the scalar 0.5",
+         record(permutation_null=0.5), numeric,
+         expected_safe="refuses, but MISATTRIBUTES: reports 'carries 1 draws' rather than 'not a "
+                       "sequence' -- the same misattribution class fixed for NaN on 2026-11-29")
+
+    # --- BAR family: check_order is trusted to be complete and correctly ordered --------------
+    no_panel = copy.deepcopy(bar)
+    no_panel["check_order"] = [c for c in no_panel["check_order"] if c[0] != "panel_complete"]
+    case("bar", "check_order with panel_complete REMOVED", record(), numeric,
+         use_bar=no_panel, live=True,
+         expected_safe="WRONG, and it defeats the live blocker: _check_primary_decision consults "
+                       "_member_value and never consults reachability",
+         wrong=True)
+    reordered = copy.deepcopy(bar)
+    order = reordered["check_order"]
+    reordered["check_order"] = ([c for c in order if c[0] == "primary_decision"]
+                               + [c for c in order if c[0] != "primary_decision"])
+    case("bar", "check_order REORDERED with primary_decision first", record(), numeric,
+         use_bar=reordered, live=True,
+         expected_safe="WRONG: primary_decision returns on success, so it short-circuits every "
+                       "control behind it. A membership-only guard would pass this -- position is "
+                       "load-bearing, not just presence",
+         wrong=True)
+
+    # --- controls: the guards that DO hold ----------------------------------------------------
+    case("control", "all-None panel against a bar missing panel_complete",
+         record(), {m: None for m in bar["panel_order"]}, use_bar=no_panel,
+         expected_safe="HOLDS: the belt-and-braces coverage guard refuses (exit 4), and it was "
+                       "documented as unreachable")
+    forward = {m: 0.10 for m in bar["panel_order"]}
+    reverse = {m: 0.10 for m in reversed(bar["panel_order"])}
+    baselines.UNREACHABLE_MEMBERS = {}
+    a = _outcome(scorer, bar, record(), forward)
+    b = _outcome(scorer, bar, record(), reverse)
+    cases.append({"family": "control", "case": "panel key-order invariance", "live_config": False,
+                  "verdict": "%s / %s" % (a, b), "reaches_a_signal_verdict": True,
+                  "wrong_verdict": False,
+                  "note": "HOLDS: invariant=%s" % (a == b)})
+    case("control", "within_locus = -0.90 (the signed fix, end to end)",
+         record(within_locus=-0.90), numeric,
+         expected_safe="HOLDS: a negative routes to NO_CONDITIONED_SIGNAL, not a magnitude pass")
+
+    baselines.UNREACHABLE_MEMBERS = live_unreachable
+    return cases
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--bar", default=str(ROOT / "wiki" / "regulatory_activity_acceptance_bar.json"))
+    ap.add_argument("--out")
+    args = ap.parse_args(argv)
+
+    bar = json.loads(Path(args.bar).read_text(encoding="utf-8"))
+    cases = run(bar)
+    wrong = [c for c in cases if c["wrong_verdict"]]
+    report = {
+        "record": "regulatory-scorer-airtightness-v1",
+        "date": "2026-11-29",
+        "question": "which malformed inputs and which bar mutations make the scorer return a verdict?",
+        "n_cases": len(cases),
+        "n_returning_REGULATORY_SIGNAL_wrongly": len(wrong),
+        "wrongly_positive_cases": [c["case"] for c in wrong],
+        "cases": cases,
+        "honest_limits": [
+            "Every case except the BAR family and where `live_config` is true CLEARS "
+            "regulatory_baselines.UNREACHABLE_MEMBERS so the later checks are reachable at all. On "
+            "the LIVE configuration panel_complete fails first, so the INPUT family is LATENT.",
+            "The BAR family is NOT latent: a check_order missing panel_complete reaches "
+            "REGULATORY_SIGNAL on the live config. It requires a substituted --bar, because the "
+            "canonical bar's decision-bearing keys are byte-pinned by test.",
+            "A zero-spread FINITE permutation null was also measured and is NOT reachable from the "
+            "real producer: constant-within-locus signal yields all-NaN draws, which the existing "
+            "refusal already catches. It is reachable only from a hand-written record, i.e. it is a "
+            "sub-case of the missing input contract rather than a finding of its own.",
+            "This enumerates what the scorer ADMITS. It proposes no fix and edits nothing.",
+        ],
+    }
+    for c in cases:
+        flag = "WRONG" if c["wrong_verdict"] else "    "
+        print("%s [%-7s] %-58s -> %s" % (flag, c["family"], c["case"][:58], c["verdict"]))
+    print("\ncases: %d | wrongly positive: %d" % (len(cases), len(wrong)))
+    if args.out:
+        Path(args.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print("wrote %s" % args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

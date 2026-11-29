@@ -701,3 +701,55 @@ outcome-neutral the way the 2026-11-28 amendment was.
   while `declare_arm` still has no `rationale` parameter and the next declaration could omit it
   silently. **Still open: whether `declare_arm` should take a blocker/`rationale` argument, and
   whether a test should require one** — that remains a schema question and a user call.
+
+## Regulatory arm - contract review findings (2026-11-29 pm)
+
+Full reasoning `wiki/regulatory_arm_contract_review_2026-11-29.md`; evidence re-runnable via
+`scripts/regulatory_bar_satisfiability_probe.py` and `scripts/regulatory_scorer_airtightness_probe.py`.
+Nothing below was implemented in that pass - it reviewed and recorded.
+
+- [ ] **[USER AUTHORITY] The frozen bar is UNSATISFIABLE as written, and its pins are intact.** Two
+      of its five required panel members can never carry a conditioned figure:
+      `tissue_label_shuffled` (the metric takes no tissue argument) and `mean_profile` (constant
+      within every locus BY CONSTRUCTION - no substrate fixes it). `panel_complete` is the first
+      check, so **`INDETERMINATE_PANEL_INCOMPLETE` is the only reachable outcome of four**, against
+      the bar's own frozen forecast of `p_indeterminate: 0.1`. Three options are costed in the memo;
+      the remedy that already exists in-repo is the GLM definability memo's - the panel is
+      regime-scoped, not weakened, and the undefinable members are replaced IN KIND. **Editing
+      `panel_order` is a decision-bearing-key change to a pre-registered bar, so it is the user's
+      call, not an implementation choice.**
+- [ ] **[OPEN, scorer-side] `_check_group_floor` ignores the bar.** It validates nothing against
+      `primary_measurement.minimum_rows_per_locus` while the sibling null check DOES validate
+      `permutation_null_draws`. Measured: `regulatory_association(..., min_n=2)` returns
+      `SCORED, min_n=2` and `group_floor` PASSES printing "every locus meets the 2-row floor".
+      Also fails open - `int(result.get("n_loci_below_min") or 0)` reads an absent or null field as
+      zero. Remedy: refuse (3) on floor disagreement, refuse (4) on an absent count. Outcome-neutral
+      (it can only withhold a claim).
+- [ ] **[OPEN, scorer-side] The bar's `check_order` is trusted to be complete and correctly
+      ordered.** Measured on the LIVE config: `check_order` minus `panel_complete` returns
+      `REGULATORY_SIGNAL`; `primary_decision` moved first returns it after one check. **This family
+      defeats the live blocker**, because `_check_primary_decision` consults `_member_value` and
+      never consults reachability. Remedy: a `_CHECKS` dict replacing the `if/elif` dispatch, so one
+      definition refuses an unimplemented check, an omitted check, and `primary_decision` not
+      terminal - no hand-listed second copy of the names.
+- [ ] **[OPEN, scorer-side] No input contract on the `result`/`panel` record** - 4 measured wrong
+      verdicts. **SUPERSEDES the earlier deferral reasoning**: those paths were left open because
+      "pinning current behaviour would freeze a defect as a contract", and the available fix is a
+      REFUSAL, which is neither a pin nor a change to the arithmetic. Remedy: one
+      `_require_real_number` predicate rejecting `bool` (before the `int` check), `str` and
+      non-finite, applied to `within_locus` AND inside `_member_value`.
+- [ ] **[OPEN, scorer-side] The refusal exit-code contract is incomplete.** A `permutation_null`
+      that is a string or dict raises a raw `ValueError`/`TypeError`; `main()` catches only
+      `ScoreRefused`, so the CLI exits 1 with a traceback rather than the declared 3 or 4. A scalar
+      refuses but MISATTRIBUTES ("carries 1 draws" rather than "not a sequence") - the same
+      misattribution class fixed for NaN on 2026-11-29, in the adjacent branch.
+- [x] **[SETTLED 2026-11-29, mine] A minimum-locus-COUNT check is a DIAGNOSTIC, not a refusal** (the
+      bar names no outcome for a single-locus run, so refusing would invent a fifth outcome for a
+      pre-registered bar), and **a substituted `--bar` gets STAMPED (`bar_is_canonical`), not
+      refused** (refusing breaks legitimate testing, and the structural guard above is the stronger
+      protection because it constrains whatever bar is loaded). Neither is implemented yet.
+- [ ] **[TRIPWIRE, not a gap today] The arm has no `cell_registry` contract and no route** - correct,
+      because it is an evaluation surface and not a decoder, so the repo's routability and
+      evidence-contract guards rightly do not fire. The day it becomes CLI-routable it needs both a
+      contract and a regime declaration; that is exactly how HCMV shipped five routable drugs with
+      zero contracts.

@@ -24,3 +24,22 @@ Commit: 074fac41 → 2e00a10e → 599926f9 (the three plan steps), then 5c649734
 **Three non-finite paths measured and deliberately left open** (pinning current behaviour would freeze a defect as a contract): an infinite `within_locus` returns `REGULATORY_SIGNAL`; a NaN `within_locus` records `permutation_null` as `passed: True` with a detail string that is a false statement, reaching a safe verdict only by accident; and `mean_profile` is about to become a second standing panel blocker worded "PRESENT BUT UNSCORED", which is true but files a by-construction fact as a fixable data gap. All three are pre-existing in class.
 
 **`CLAUDE.md` got nothing:** 35,454 words against a 35,460 ceiling, six words of headroom, ceiling not raised. Fourth consecutive documentation pass to decline for that reason.
+
+**SUPERSEDED IN PART, 2026-11-29 (pm), by `wiki/regulatory_arm_contract_review_2026-11-29.md`.** Two
+corrections to the paragraph above, and the second is the larger one.
+
+1. **"Pinning current behaviour would freeze a defect as a contract" does not justify leaving the
+   non-finite paths open, because the available fix is a REFUSAL, not a pin.** Refusing an
+   out-of-contract input neither freezes the arithmetic nor asserts an expected value for it. The
+   reasoning was sound against writing `assert verdict == REGULATORY_SIGNAL` for an infinite
+   observed; it was never an argument against rejecting the input. Measured the same day: `inf`
+   returns `REGULATORY_SIGNAL`, JSON `true` coerces to observed 1.0 and returns it, and a panel of
+   five JSON `false` values reads as five members "present, scored" at 0.0 — all CLI-reachable,
+   because `json.loads` accepts bare `Infinity`/`NaN` and Python `bool` subclasses `int`.
+2. **This log named `mean_profile` as "a second standing panel blocker" and the consequence was
+   still not drawn.** With `tissue_label_shuffled` already unreachable, a second permanently-unscored
+   member means the bar's FIRST check can never pass, so **one of its four declared outcomes is
+   reachable** — against a frozen forecast assigning that outcome `0.1`. Both halves of that were on
+   paper (here, and in the bar's own `amendment_record`, which wrote *"the bar never receives a NaN
+   to grade"*). Neither surface composed them. That is the lesson, and it is not that the fact went
+   unnoticed.
