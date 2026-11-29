@@ -19,6 +19,9 @@
 > 16:58:01, the probe that undercut its forecast 17:18:03) — a commit dated 11-28 cannot witness a
 > freeze dated 11-26, so this memo remains the only record of that ordering. And the arm is
 > **preserved, NOT ratified**: `preregistration.py` was still never run against the bar, Step 4 is
+> **CORRECTED LATER THE SAME DAY -- see the Step 4 block below: Step 4 was not built-but-never-run,
+> its MEASUREMENT HALF WAS NEVER BUILT, and it has now been built and RUN (verdict `marginal`, random
+> median 27.4907 MiB/s). Step 6 has now also run.** As originally written, that clause read: Step 4 is
 > still built-but-never-run, Step 6 still never ran, the execute-plan step statuses are still
 > deliberately `pending`, and accepting the bar and the 2-of-5 definability split are still the
 > user's calls. The framing this memo argued from — that making another session's acceptance bar
@@ -89,6 +92,21 @@ live peer in this working directory. So the arm is a sibling session's, left mid
 
 ## What is NOT done
 
+- **RETRACTED AND REPLACED, 2026-11-28 (evening). Step 4 was NOT "built but unrun" -- its measurement
+  half was NEVER BUILT, and it has since been built and run.** The file was 60 lines of pure helpers
+  whose own docstring promised "plus a manual Kaggle random-read-throughput probe": there was no
+  runner, no file read and no timing code anywhere in it, and `probe_record()` took the measured
+  throughput as an *argument*. This memo asserted presence from a docstring, which is the same error
+  class the rest of it exists to catch. "Unrun" also mis-frames the fix as scheduling when the real
+  state was that there was nothing to run. **Now measured** (commit `3e2afa9d`, artifact
+  `wiki/gcsfuse_random_read_probe_2026-11-28.json`): CPU-only Kaggle kernel, 44.44 GiB `fuse.gcsfuse`
+  mount, 40 spans of 9.27 MiB each read exactly once so nothing came from the page cache -- random
+  median **27.4907 MiB/s**, p10 20.273, slowest span 12.4806, sequential control 36.5759, verdict
+  **`marginal`**. It clears the 9.01 MiB/s single-example requirement 3.05x, reaches only 21.9% of the
+  TF-ChIP-inclusive 125.2174 MiB/s, and costs 0.75x sequential. A unit defect was fixed before any
+  number existed: the TF-ChIP figure is the plan's *decimal* 131.3 MB/s while the constant was named
+  `TF_CHIP_MIB_PER_S`, putting the marginal/comfortable boundary 4.9% too high. The paragraph below is
+  the original text, kept so the retraction has something to point at.
 - **Step 4 is built but UNRUN.** `scripts/kaggle/gcsfuse_random_read_probe.py` is a manual Kaggle
   probe and no result artifact exists anywhere in `wiki/`. Its `SINGLE_EXAMPLE_MIB_PER_S = 9.01` is
   the DERIVED requirement (9.27 MiB at 1028.3 ms), never a measured throughput. Every statement
