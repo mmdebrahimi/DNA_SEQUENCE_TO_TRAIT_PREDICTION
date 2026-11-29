@@ -186,7 +186,7 @@
       "registered_at": "2026-11-25T00:46:33Z",
       "last_checked": "2026-11-25T00:46:33Z",
       "last_verdict": "EXPIRED",
-      "resolved": false
+      "resolved": true
     },
     "regulatory-training-tensor-vs-unverified-cloud-storage": {
       "cid": "regulatory-training-tensor-vs-unverified-cloud-storage",
@@ -197,7 +197,7 @@
       "registered_at": "2026-11-25T00:46:33Z",
       "last_checked": "2026-11-25T00:46:33Z",
       "last_verdict": "still-binding",
-      "resolved": false
+      "resolved": true
     },
     "glm-months-scale-readout-arms-deferred": {
       "cid": "glm-months-scale-readout-arms-deferred",
@@ -231,6 +231,17 @@
       "last_checked": "2026-11-29T01:14:22Z",
       "last_verdict": "EXPIRED",
       "resolved": true
+    },
+    "kaggle-dataset-upload-ceiling-unmeasured": {
+      "cid": "kaggle-dataset-upload-ceiling-unmeasured",
+      "blocked": "Knowing whether the ENCODE/Roadmap regulatory TRAINING TENSOR can be placed on Kaggle at all. Giving up: a data-feasibility verdict for the regulatory goal. Capacity and bandwidth are both now measured and neither binds -- an attached dataset is a gcsfuse mount reporting 1.0 PiB and costing no local disk (wiki/kaggle_storage_limits.md), and the per-example read requirement is cleared on the single-stream median (wiki/gcsfuse_read_probe_r2_2026-11-28.json). What is NOT measured is the per-dataset and per-account UPLOAD ceiling, so the ~302 GiB tensor (301.7 GiB target + 6.2 GiB input) may simply be un-uploadable. This is the SUCCESSOR to regulatory-training-tensor-vs-unverified-cloud-storage, which is resolved by it rather than by the question being answered.",
+      "rationale": "Registered 2026-11-28 as the narrowed remainder of two constraints that EXPIRED the same day. Both expired on file-exists tests that were genuinely satisfied -- wiki/encode_roadmap_cloud_sizing.md (2026-11-24) and wiki/kaggle_storage_limits.md (2026-11-25) -- so the expiry is correct and is leftover bookkeeping from those two days, NOT a blocker lifting today. The storage memo names this ceiling as its own honest limit 1 and is explicit that a mounted dataset costing no disk is NOT evidence an arbitrarily large one can be uploaded; the largest dataset in this account is 186 MB, which is evidence about what HAS been uploaded, not about the ceiling. Registering the successor BEFORE resolving the predecessor so the chain is never momentarily empty.",
+      "expiry_kind": "manual",
+      "expiry_arg": "Measure the ceiling rather than look it up, the way the storage limits themselves were measured: attempt a staged upload of increasing size through the Kaggle API and record where it refuses, or find the per-dataset limit stated in Kaggle documentation WITH a source_url and a verbatim quote. Do NOT fill this from memory or from a search paraphrase -- a wrong ceiling yields a self-consistent feasibility verdict that is entirely wrong, the same failure the ECOFF catalog refuses. NEVER re-push an existing Kaggle slug while probing: pushing to a slug destroys retrieved output, and a wrong constraint once pointed a reader at exactly that move.",
+      "registered_at": "2026-11-29T03:09:19Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": false
     }
   }
 }

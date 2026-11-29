@@ -214,3 +214,29 @@ now the open empirical question, and it is a different one from the question thi
 **Not addressed here either way:** nothing has been downloaded, the per-file byte figures in the
 census are themselves median-sampled estimates, and the pipeline that would turn released bigWigs
 into a binned training tensor does not exist in this repo.
+
+---
+
+## SUPERSEDED 2026-11-28 — the open empirical question is MEASURED; read r2 first
+
+This memo closes by naming read bandwidth over a gcsfuse mount as "now the open empirical question,
+and it is a different one from the question this memo was asked". **That question has since been
+measured twice on a real Kaggle dataset mount.** Read
+`wiki/gcsfuse_read_probe_r2_2026-11-28.json` for every number. The earlier r1 artifact
+`wiki/gcsfuse_random_read_probe_2026-11-28.json` withdraws two of its own three readings, and
+`wiki/gcsfuse_random_read_probe.json` is a deliberately number-free pointer to both.
+
+**No figure in this memo changes, and the 302 GiB-per-epoch framing resolves to a requirement the
+probe already reports.** The identity: 9.27 MiB per training example x 34,021 sourced sequences =
+307.98 GiB, matching this memo's 301.7 GiB target tensor plus its 6.2 GiB input sequence to within
+0.03%. An epoch is one pass over every example, so the per-epoch and per-example bandwidth
+requirements are one quantity, and the probe reports the single-example requirement as cleared on
+the single-stream median with no concurrency assumed.
+
+**The verdict recorded in `wiki/regulatory_ingestion_scope_2026-11-26.md` is `marginal` and stays
+there.** Do not upgrade it to "bandwidth does not bind" in this memo — a sibling surface restating a
+verdict in stronger words is the cross-surface drift the retractions above exist to correct.
+
+**This memo's two DECISION NEEDED calls are UNCHANGED and are not among the four regulatory-arm
+decisions** pending elsewhere: whether a reduced-width variant is still "the goal"
+(`same-premise-instantiation` drafted), and whether anything should be built at all.

@@ -70,3 +70,28 @@ on the per-path figure.**
    and for a 302 GiB tensor streamed per epoch, **bandwidth is the untested question** — plausibly
    the real constraint, and not one this probe touched.
 5. Measured on CPU deliberately, so none of the 30-hour GPU allowance was spent establishing it.
+
+---
+
+## SUPERSEDED 2026-11-28 — honest limit 4 is MEASURED; read `wiki/gcsfuse_read_probe_r2_2026-11-28.json` first
+
+Honest limit 4 above calls read bandwidth over the gcsfuse mount "the untested question" for a
+302 GiB tensor streamed per epoch. **It has since been measured twice on a real Kaggle dataset
+mount**, and no figure in this memo changes. Read the r2 artifact for every number; the r1 artifact
+`wiki/gcsfuse_random_read_probe_2026-11-28.json` withdraws two of its own three readings.
+
+**The 302 GiB-per-epoch question is not a new question — it is the per-example requirement the probe
+already reports.** The identity: 9.27 MiB per training example x 34,021 sourced sequences = 307.98
+GiB, which is this memo's own 301.7 GiB target tensor plus its 6.2 GiB input sequence to within
+0.03%. One epoch IS one pass over every example, so a per-epoch bandwidth requirement and a
+per-example one are the same quantity expressed per unit time, and the probe reports the
+single-example requirement as cleared on the single-stream median with no concurrency assumed.
+
+**The recorded verdict stays `marginal`.** Do not restate it as "bandwidth does not bind" — the
+r1/r2 pair is one mount, one session, and r2's own file flags a defect in its internal
+random-versus-sequential ratio.
+
+**What is still unmeasured is honest limit 1, not limit 4:** the per-dataset and per-account UPLOAD
+ceiling. A mounted dataset costs no local disk, which is what limit 4's 1.0 PiB figure establishes;
+whether a ~302 GiB dataset can be uploaded at all is a separate and still-open question, now
+registered as constraint `kaggle-dataset-upload-ceiling-unmeasured`.
