@@ -140,16 +140,47 @@ def _check_permutation_null(bar: dict, result: dict) -> tuple[bool, str]:
     """
     import numpy as np
 
-    draws = np.asarray(result["permutation_null"], dtype=float)
-    draws = draws[~np.isnan(draws)]
-    if draws.size == 0:
-        raise ScoreRefused("the permutation null produced no usable draws", 4)
+    # THREE REFUSALS, EACH NAMING ITS OWN CAUSE, AND THE ORDER IS THE FIX (2026-11-29).
+    #
+    # This used to strip NaN FIRST and then compare the surviving count to the bar's
+    # pre-registered draw count, so a null of 200 draws carrying 7 NaNs refused with "the null
+    # carries 193 draws but the bar pre-registers 200". The count never was 193: 200 were produced
+    # and 7 were unusable. A diagnostic that misattributes its own cause sends the next reader to
+    # the wrong place -- so the RAW count is checked against the bar before any filtering, and the
+    # unusable-draw case gets its own separate wording.
+    #
+    # `np.isfinite` rather than `~np.isnan` on purpose: +/-inf is equally unusable in a quantile
+    # and slipped through the old NaN-only filter.
+    raw = np.asarray(result["permutation_null"], dtype=float)
     declared = int(bar["thresholds_fixed_before_any_model_score"]["permutation_null_draws"])
-    if draws.size != declared:
+
+    # (1) Disagrees with the bar's design parameter.
+    if raw.size != declared:
         raise ScoreRefused(
             "the null carries %d draws but the bar pre-registers %d; a draw count that does not "
-            "match the bar is not the test the bar describes" % (draws.size, declared),
+            "match the bar is not the test the bar describes" % (raw.size, declared),
             3,
+        )
+
+    draws = raw[np.isfinite(raw)]
+
+    # (2) Nothing usable at all.
+    if draws.size == 0:
+        raise ScoreRefused(
+            "all %d of the null's draws are non-finite (NaN or infinite), so the null produced no "
+            "usable draws at all. This is a data fault, NOT a disagreement with the bar's "
+            "pre-registered draw count of %d, which was met" % (raw.size, declared),
+            4,
+        )
+
+    # (3) Partially usable -- refused rather than quietly scored on a thinner null.
+    if draws.size != raw.size:
+        raise ScoreRefused(
+            "non-finite draws (NaN or infinite): %d of %d, leaving only %d usable. The bar's "
+            "pre-registered count of %d WAS met, so this is a data fault and not a count "
+            "mismatch; scoring on the survivors would silently test a thinner null than the bar "
+            "describes" % (raw.size - draws.size, raw.size, draws.size, declared),
+            4,
         )
     # SIGNED observed against a TWO-SIDED ceiling, and the asymmetry is deliberate.
     #
