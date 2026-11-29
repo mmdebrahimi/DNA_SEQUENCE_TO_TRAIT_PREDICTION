@@ -69,19 +69,58 @@ def bar_sha256(path: Path = BAR_PATH) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _member_value(panel: dict, member: str):
+    """A member's conditioned figure, or None when it carries no usable number.
+
+    ONE definition, consumed by both `_check_panel_complete` and `_check_primary_decision`, so
+    the two can never disagree about what counts as a scored member. Accepts either a bare number
+    or a dict carrying `within_locus`.
+    """
+    value = (panel or {}).get(member)
+    if isinstance(value, dict):
+        value = value.get("within_locus")
+    if value is None:
+        return None
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if value != value else value          # NaN is not a usable figure
+
+
 def _check_panel_complete(bar: dict, panel: dict) -> tuple[bool, str]:
-    """Present AND reachable. Both failures route to the same pre-registered outcome."""
+    """Present AND scored AND reachable. All three failures route to the same outcome.
+
+    The `unscored` arm was added 2026-11-29 to close a reproduced false positive: a panel whose
+    five declared KEYS were all present but whose VALUES were all None passed this check on
+    presence alone, and `_check_primary_decision` then compared the observed statistic against an
+    EMPTY set, where "exceeds every member" is trivially true. Verdict came out REGULATORY_SIGNAL
+    on a panel nothing had been scored on.
+
+    It is fixed HERE rather than in the comparison loop because that is what the defect actually
+    is: a declared member carrying no figure is a panel that is not complete in substance, and
+    `panel_complete` is the check the bar runs first.
+    """
     declared = list(bar["panel_order"])
     missing = [m for m in declared if m not in (panel or {})]
     if missing:
         return False, "panel members absent: %s" % ", ".join(missing)
+    unscored = [m for m in declared if _member_value(panel, m) is None]
+    if unscored:
+        return False, (
+            "panel members PRESENT BUT UNSCORED (no usable conditioned figure): %s. A declared "
+            "member carrying no number is not a member this panel can be compared against"
+            % ", ".join(unscored)
+        )
     status = panel_reachability(panel)
     inert = {m: v["reason"] for m, v in status.items() if not v["reachable"]}
     if inert:
         return False, "panel members present but UNABLE to reach the statistic: %s" % "; ".join(
             "%s (%s)" % (m, why) for m, why in sorted(inert.items())
         )
-    return True, "all %d declared members present and able to reach the statistic" % len(declared)
+    return True, "all %d declared members present, scored and able to reach the statistic" % len(
+        declared
+    )
 
 
 def _check_group_floor(bar: dict, result: dict) -> tuple[bool, str]:
@@ -112,14 +151,25 @@ def _check_permutation_null(bar: dict, result: dict) -> tuple[bool, str]:
             "match the bar is not the test the bar describes" % (draws.size, declared),
             3,
         )
-    observed = abs(float(result["within_locus"]))
+    # SIGNED observed against a TWO-SIDED ceiling, and the asymmetry is deliberate.
+    #
+    # Observed is signed for the same reason as in `_check_primary_decision`: the bar says
+    # "Spearman", not "|Spearman|", and an inverted metric is a bug signature in this repo. A
+    # negative observed therefore fails this gate rather than clearing it on magnitude.
+    #
+    # The CEILING stays `quantile(|draws|, 0.95)`. `preregistration.validate_bar` warns that
+    # taking abs() turns a one-sided test into a two-sided one, so this is recorded rather than
+    # left for a reader to re-derive: measured on a real null it is STRICTER, not looser --
+    # quantile(|draws|, .95) = 0.09379 against a signed quantile(draws, .95) = 0.08691. Stricter
+    # is the safe direction for a gate, so the two-sided ceiling is kept on purpose.
+    observed = float(result["within_locus"])
     upper = float(np.quantile(np.abs(draws), 0.95))
     if observed <= upper:
         return False, (
-            "|observed| %.4f does not clear the null's 95th percentile %.4f over %d draws"
+            "observed %.4f does not clear the null's two-sided 95th percentile %.4f over %d draws"
             % (observed, upper, draws.size)
         )
-    return True, "|observed| %.4f clears the null's 95th percentile %.4f over %d draws" % (
+    return True, "observed %.4f clears the null's two-sided 95th percentile %.4f over %d draws" % (
         observed, upper, draws.size,
     )
 
@@ -130,26 +180,71 @@ def _check_primary_decision(bar: dict, result: dict, panel: dict) -> tuple[bool,
     No numeric margin, because the bar freezes none and inventing one here would be the
     bar-shopping this arm exists to prevent. The comparison is strict `>` against each member's
     own conditioned figure.
+
+    THE OBSERVED STATISTIC IS SIGNED (changed 2026-11-29). It used to be wrapped in `abs()`, which
+    returned REGULATORY_SIGNAL for a conditioned Spearman of -0.80 against a panel of 0.10. Two
+    reasons that was wrong: the bar's `primary_measurement` says "Spearman", not "|Spearman|", so
+    the abs() was an unpre-registered liberty; and in this repo an inverted metric is a documented
+    BUG SIGNATURE (calibration / label-column / row-order / class-mapping), not a result. Signed
+    comparison needs no threshold -- a negative observed simply fails to exceed a positive panel
+    and routes to the pre-registered NO_CONDITIONED_SIGNAL.
+
+    PANEL members keep MAGNITUDE comparison, deliberately: a strongly anti-correlated baseline
+    explains real within-locus variation and is a genuine bar to clear.
     """
-    observed = abs(float(result["within_locus"]))
+    observed = float(result["within_locus"])
     beaten, lost = [], []
     for member in bar["panel_order"]:
-        value = panel.get(member)
-        if isinstance(value, dict):
-            value = value.get("within_locus")
+        value = _member_value(panel, member)
         if value is None:
             continue
-        if observed > abs(float(value)):
-            beaten.append("%s %.4f" % (member, abs(float(value))))
+        if observed > abs(value):
+            beaten.append("%s %.4f" % (member, abs(value)))
         else:
-            lost.append("%s %.4f" % (member, abs(float(value))))
+            lost.append("%s %.4f" % (member, abs(value)))
+
+    # BELT AND BRACES. Unreachable once `panel_complete` rejects unscored members, and kept so a
+    # caller that bypasses `panel_complete` cannot resurrect the vacuous pass: `all()` over an
+    # empty set is True, so an empty comparison set must never be allowed to read as a pass.
+    covered = len(beaten) + len(lost)
+    if covered != len(bar["panel_order"]):
+        raise ScoreRefused(
+            "the comparison covered %d of %d declared panel members, so 'exceeds every member' "
+            "would be decided over an incomplete set. A comparison that compares nothing is not a "
+            "comparison; either score every declared member or let `panel_complete` refuse first"
+            % (covered, len(bar["panel_order"])),
+            4,
+        )
+
     if lost:
-        return False, "|observed| %.4f does not exceed: %s" % (observed, ", ".join(lost))
-    return True, "|observed| %.4f exceeds every scored member: %s" % (observed, ", ".join(beaten))
+        return False, "observed %.4f does not exceed: %s" % (observed, ", ".join(lost))
+    return True, "observed %.4f exceeds every scored member: %s" % (observed, ", ".join(beaten))
+
+
+def _diagnostics(result: dict) -> list:
+    """Notes for the reader that MUST NOT influence the verdict.
+
+    This exists because of a standing discipline in this repo: keep what was MEASURED and what to
+    DO about it in separate fields, because conflating them invites motivated reasoning at
+    decision time. A negative conditioned statistic is the case in point -- it is a documented bug
+    signature here, which is worth saying loudly and is NOT grounds for a different verdict.
+    `score()` never reads this list.
+    """
+    notes = []
+    within = result.get("within_locus")
+    if isinstance(within, (int, float)) and within == within and within < 0:
+        notes.append(
+            "the conditioned statistic is NEGATIVE (%.4f). In this repo an inverted metric is a "
+            "documented bug signature -- calibration, label column, row order or class mapping -- "
+            "rather than an anti-predictive finding. Inspect the pipeline before reading this "
+            "verdict as a result. This note did not affect the verdict." % float(within)
+        )
+    return notes
 
 
 def score(bar: dict, result: dict, panel: dict) -> dict:
     """Walk the bar's OWN check_order, first match wins. Refuses on anything it cannot read."""
+    diagnostics = _diagnostics(result)
     status = str(result.get("status"))
     if status != "SCORED":
         mapped = _STATUS_TO_OUTCOME.get(status)
@@ -163,6 +258,7 @@ def score(bar: dict, result: dict, panel: dict) -> dict:
             "verdict": mapped,
             "decided_at_check": "metric_status",
             "checks": [{"check": "metric_status", "passed": False, "detail": status}],
+            "diagnostics": diagnostics,
         }
 
     checks: list[dict] = []
@@ -192,10 +288,12 @@ def score(bar: dict, result: dict, panel: dict) -> dict:
                     % (name, outcome),
                     3,
                 )
-            return {"verdict": outcome, "decided_at_check": name, "checks": checks}
+            return {"verdict": outcome, "decided_at_check": name, "checks": checks,
+                    "diagnostics": diagnostics}
         if name == "primary_decision":
             outcome = on_fail[0] if isinstance(on_fail, list) else on_fail
-            return {"verdict": outcome, "decided_at_check": name, "checks": checks}
+            return {"verdict": outcome, "decided_at_check": name, "checks": checks,
+                    "diagnostics": diagnostics}
 
     raise ScoreRefused("the bar's check_order ended without reaching a decision", 3)
 
@@ -230,6 +328,11 @@ def main(argv=None) -> int:
     print("VERDICT %s (decided at %s)" % (verdict["verdict"], verdict["decided_at_check"]))
     for c in verdict["checks"]:
         print("  [%s] %s: %s" % ("PASS" if c["passed"] else "FAIL", c["check"], c["detail"]))
+    # PRINTED, not just serialized. A standing lesson in this repo is that a block carried only in
+    # JSON is not a disclosure -- two trust-surface layers once reached the artifact and never a
+    # human for exactly this reason. Silent when empty, so it is never noise.
+    for note in verdict.get("diagnostics") or []:
+        print("  DIAGNOSTIC: %s" % note)
     if args.out:
         Path(args.out).write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
         print("wrote %s" % args.out)
