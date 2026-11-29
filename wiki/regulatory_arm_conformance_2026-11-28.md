@@ -102,8 +102,17 @@ live peer in this working directory. So the arm is a sibling session's, left mid
   `wiki/gcsfuse_random_read_probe_2026-11-28.json`): CPU-only Kaggle kernel, 44.44 GiB `fuse.gcsfuse`
   mount, 40 spans of 9.27 MiB each read exactly once so nothing came from the page cache -- random
   median **27.4907 MiB/s**, p10 20.273, slowest span 12.4806, sequential control 36.5759, verdict
-  **`marginal`**. It clears the 9.01 MiB/s single-example requirement 3.05x, reaches only 21.9% of the
-  TF-ChIP-inclusive 125.2174 MiB/s, and costs 0.75x sequential. A unit defect was fixed before any
+  **`marginal`**. **A SECOND RUN (r2, `wiki/gcsfuse_read_probe_r2_2026-11-28.json`, 900 spans across
+  1/4/8 threads plus a true whole-file sequential pass) WITHDREW TWO OF THAT RUN'S THREE READINGS, so
+  the figures in this bullet are superseded except the first.** What stands: the single-example
+  requirement is cleared **3.66x** (r2, 300 spans). **Withdrawn:** "reaches only 21.9% of the
+  TF-ChIP-inclusive figure" -- that was a SINGLE-STREAM rate answering an AGGREGATE question (one pass
+  per weekly 30 h allowance); at 8 threads the mount delivers **221.09 MB/s = 1.68x** the 131.30 MB/s
+  needed, so the TF-ChIP-inclusive substrate is **NOT bandwidth-bound** and the assay-exclusion lever
+  is not load-bearing on bandwidth grounds. **Withdrawn:** "costs 0.75x sequential" -- r1's
+  "sequential control" read 9.27 MiB at *offset 0* of eight files, the same operation as its random
+  pass, so it compared start offsets at n=8; the like-for-like figure is **0.323x**, about two thirds
+  rather than a quarter. A unit defect was fixed before any
   number existed: the TF-ChIP figure is the plan's *decimal* 131.3 MB/s while the constant was named
   `TF_CHIP_MIB_PER_S`, putting the marginal/comfortable boundary 4.9% too high. The paragraph below is
   the original text, kept so the retraction has something to point at.

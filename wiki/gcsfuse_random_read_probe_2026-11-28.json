@@ -75,5 +75,12 @@
     "tf_chip_inclusive_requirement_NOT_met": "27.4907 MiB/s is 21.9% of the 125.2174 MiB/s a TF-ChIP-inclusive substrate implies. So the Step 5 assay-exclusion lever is LOAD-BEARING, not an optimisation: including TF ChIP would make the data path bandwidth-bound on this measurement.",
     "random_access_is_not_catastrophic": "random median 27.4907 against sequential median 36.5759 = 0.75. Random access costs about a quarter of throughput here, not an order of magnitude -- which is the specific fear Step 4 was redesigned to test.",
     "what_this_does_NOT_license": "It does not license a build. It retires one [unverified] flag: every prior statement about the data path rested on sequential arithmetic alone."
+  },
+  "SUPERSEDED_READINGS_2026-11-28": {
+    "superseded_by": "wiki/gcsfuse_read_probe_r2_2026-11-28.json",
+    "what_still_stands": "The MEASUREMENT: single-stream random median 27.4907 MiB/s at 9.27 MiB spans, 40 spans each read once. r2 reproduces it (32.9446 on 300 spans) and the verdict `marginal` is unchanged.",
+    "reading_2_WITHDRAWN": "The claim that the TF-ChIP-inclusive requirement is 'NOT met' and that the assay-exclusion lever is therefore 'LOAD-BEARING' is WITHDRAWN. It used this single-stream rate to answer an AGGREGATE question (one pass over the substrate per weekly 30 h allowance). r2 at 8 threads reaches 221.09 MB/s = 1.68x the 131.30 MB/s needed.",
+    "reading_3_WITHDRAWN": "The 0.75x random-versus-sequential ratio is WITHDRAWN. The 'sequential control' here read 9.27 MiB at OFFSET 0 of eight files, which is the SAME operation as the random pass with a different start offset -- it compared start offsets at n=8, not random against sequential. The true like-for-like figure is 0.323x.",
+    "note_on_fstype": "This artifact's note says the record 'does not claim gcsfuse' because the strict equality check rejected `fuse.gcsfuse`. The mount IS gcsfuse; Linux namespaces FUSE filesystems. Fixed in the module and re-confirmed by r2's probed_mount_is_gcsfuse=true."
   }
 }

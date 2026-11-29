@@ -1,38 +1,10 @@
 {
   "record": "gcsfuse-random-read-probe-pointer-v1",
-  "canonical_artifact": "wiki/gcsfuse_random_read_probe_2026-11-28.json",
-  "why_this_file_exists": "The constraint register row regulatory-data-path-random-read-throughput-unmeasured set its expiry test to `file-exists: wiki/gcsfuse_random_read_probe.json`, and flagged that choice as a weakness in its own rationale: 'the probe module hardcodes no output path -- probe_record() returns a dict for a Kaggle kernel to write -- so this file-exists test fires only if the runner writes exactly the named path. That is recorded as a weakness and doubles as the instruction for whoever runs it.' The probe has now run. Every sibling artifact in this directory is date-suffixed, so the measurement itself landed at the dated path above. This file honours the registered instruction at the path the registering session named, rather than editing that row's expiry test to match the output it happened to get -- a test quietly rewritten to fit its result is no longer a test. ConstraintRegister.register() is idempotent by cid and has no update method, so the expiry_arg could not have been corrected through the API in any case.",
-  "headline": {
-    "verdict": "marginal",
-    "random_median_mibs": 27.4907,
-    "random_p10_mibs": 20.273,
-    "random_slowest_span_mibs": 12.4806,
-    "sequential_control_median_mibs": 36.5759,
-    "required_mibs_single_example": 9.01,
-    "reference_mibs_tf_chip_inclusive": 125.2174,
-    "n_spans": 40,
-    "chunk_mib": 9.27,
-    "distinct_mib_read": 370.8
-  },
-  "readings": {
-    "single_example_requirement": "CLEARED 3.05x at the median, and the slowest single span still clears it. This is what retires the [unverified] flag on random-read throughput.",
-    "tf_chip_inclusive_requirement": "NOT MET -- 21.9% of it. The Step 5 assay-exclusion lever is load-bearing, not an optimisation.",
-    "random_versus_sequential": "0.75x. Random access costs about a quarter of throughput on this mount, not an order of magnitude."
-  },
-  "provenance": {
-    "kernel": "emanueleebrahimi/gcsfuse-random-read-probe-20261128",
-    "accelerator": "none (CPU-only)",
-    "internet": false,
-    "attached_dataset": "wikimedia-foundation/wikipedia-structured-contents",
-    "mount_fstype": "fuse.gcsfuse",
-    "produced_by": "scripts/kaggle/gcsfuse_random_read_probe.py",
-    "local_date": "2026-11-28"
-  },
-  "honest_limits": [
-    "ONE session, ONE mount, 40 spans. Not a distribution over sessions, regions or times of day.",
-    "The substrate is a 44.44 GiB Wikipedia parquet dataset, NOT ENCODE bigWigs. What transfers is the gcsfuse random-read path and the mount type; the file-size distribution does not.",
-    "Every span was read exactly once, so nothing came from the page cache -- which also makes this the cold-read worst case.",
-    "A real bigWig example assembled from several scattered smaller reads would be strictly harder than one 9.27 MiB contiguous span.",
-    "This retires an [unverified] flag. It does not license a build, and the bigWig-to-tensor ingestion pipeline still does not exist."
-  ]
+  "canonical_artifacts": [
+    "wiki/gcsfuse_read_probe_r2_2026-11-28.json",
+    "wiki/gcsfuse_random_read_probe_2026-11-28.json"
+  ],
+  "read_r2_first": "wiki/gcsfuse_read_probe_r2_2026-11-28.json supersedes two of r1's three readings. r1's MEASUREMENT stands; its TF-ChIP-inclusive conclusion and its random-versus-sequential ratio are withdrawn in r1's own file.",
+  "why_this_file_exists": "The constraint register row regulatory-data-path-random-read-throughput-unmeasured set its expiry test to `file-exists: wiki/gcsfuse_random_read_probe.json`, and flagged that choice as a weakness in its own rationale: 'the probe module hardcodes no output path -- probe_record() returns a dict for a Kaggle kernel to write -- so this file-exists test fires only if the runner writes exactly the named path. That is recorded as a weakness and doubles as the instruction for whoever runs it.' The probe has now run. Every sibling artifact in this directory is date-suffixed, so the measurements landed at the dated paths above. This file honours the registered instruction at the path the registering session named, rather than editing that row's expiry test to match the output it happened to get -- a test quietly rewritten to fit its result is no longer a test. ConstraintRegister.register() is idempotent by cid and has no update method, so the expiry_arg could not have been corrected through the API in any case.",
+  "deliberately_carries_no_numbers": "An earlier version of this pointer restated the headline figures. It is a pointer, and a restated number is a number that can go stale while nothing re-syncs it -- which is the same failure as a prose surface naming a retired lock manifest. Read the dated artifacts for every figure."
 }
