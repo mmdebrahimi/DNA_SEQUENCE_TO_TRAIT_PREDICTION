@@ -131,12 +131,56 @@ def _check_panel_complete(bar: dict, panel: dict) -> tuple[bool, str]:
 
 
 def _check_group_floor(bar: dict, result: dict) -> tuple[bool, str]:
+    """Does every locus meet the floor the BAR pre-registers -- and did the run USE that floor?
+
+    THE SECOND HALF WAS MISSING UNTIL 2026-11-29, and this function did not read `bar` at all.
+    `regulatory_metric.regulatory_association` takes `min_n` as an ORDINARY KEYWORD ARGUMENT
+    defaulting to `MIN_LOCUS_N`, so `regulatory_association(..., min_n=2)` returns a SCORED record
+    and this check passed it while printing "every locus meets the 2-row floor" -- a sentence that
+    states the defect and reads as a pass. The only guard was
+    `tests/test_regulatory_activity_bar_schema.py`, which ties the bar's number to the module
+    DEFAULT; a default is not the value a run used, so that test stayed green throughout.
+    It is enforced HERE, at grade time, for the reason the fix belongs at the grading seam: a test
+    that calls the metric itself can only pin the kwarg the TEST passed.
+
+    It RAISES rather than returning False, following `_check_permutation_null`'s precedent for a
+    record that disagrees with the bar's design parameters. Returning False would route to
+    INDETERMINATE_GROUP_FLOOR, whose meaning is "this substrate's loci are too thin" -- a claim
+    about the DATA. A record produced under a floor the bar never pre-registered is a claim about
+    PROVENANCE, and filing the second as the first would publish a substrate finding that the
+    substrate never supported.
+    """
+    declared = int(bar["primary_measurement"]["minimum_rows_per_locus"])
+    used = result.get("min_n")
+
+    if used is None:
+        raise ScoreRefused(
+            "the scored record carries no `min_n`, so the floor it was produced under cannot be "
+            "compared to the %d rows the bar pre-registers; an unstated floor is not a floor"
+            % declared,
+            3,
+        )
+    try:
+        used_int = int(used)
+    except (TypeError, ValueError):
+        raise ScoreRefused(
+            "the scored record's `min_n` is %r, which is not a row count" % (used,), 3
+        ) from None
+    # `used_int != used` catches a non-integral float (30.7 would otherwise truncate to a passing
+    # 30), and because bool subclasses int a `min_n` of True arrives as 1 and is refused by the
+    # comparison below rather than reading as a set floor.
+    if used_int != used or used_int != declared:
+        raise ScoreRefused(
+            "the scored record was produced with a %r-row locus floor but the bar pre-registers "
+            "%d; the bar's floor is a decision-bearing parameter and a record graded against a "
+            "different one is not the measurement the bar describes" % (used, declared),
+            3,
+        )
+
     below = int(result.get("n_loci_below_min") or 0)
     if below:
-        return False, "%d locus/loci below the minimum of %s rows" % (
-            below, result.get("min_n"),
-        )
-    return True, "every locus meets the %s-row floor" % result.get("min_n")
+        return False, "%d locus/loci below the minimum of %d rows" % (below, declared)
+    return True, "every locus meets the %d-row floor the bar pre-registers" % declared
 
 
 def _check_permutation_null(bar: dict, result: dict) -> tuple[bool, str]:

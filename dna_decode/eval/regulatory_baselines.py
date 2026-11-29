@@ -83,26 +83,63 @@ PANEL_MEMBERS = ("gc_content", "kmer_ridge", "mean_profile", "locus_label_shuffl
 # and states in its own honest limits that its biosample-term count "is not evidence of tissue
 # diversity". Adding a parameter every caller must pass as a constant is how THIS inert control
 # came to exist; it would be a second inert thing added to excuse the first.
+# `mean_profile` ADDED 2026-11-29, and the two entries are unreachable for DIFFERENT reasons, so
+# each carries its own `kind`. Collapsing them under one undifferentiated flag is the same
+# contradiction `regulatory_arm_score._member_value` was fixed for: a single declaration that ends
+# disagreement must not hide two mechanisms behind one word.
+#
+# Until now this dict named ONE blocker while the panel had TWO, so a reader of the module whose
+# job is to record inert members saw half the problem. `mean_profile` was unscorable only as a
+# RUNTIME consequence of the metric's refusal, which meant it was invisible to anyone who had not
+# actually run it -- and the composition that follows (two of five required members permanently
+# unscorable, so the bar's FIRST check can never pass) went unnoticed for exactly that reason.
+#
+# `mean_profile`'s case is the STRONGER of the two: tissue-label shuffling awaits a substrate that
+# could in principle exist, whereas `mean_profile_predictor` predicts every row by the mean of its
+# own locus, so it is constant within each locus BY CONSTRUCTION, its within-locus residual is
+# identically zero, and Spearman against it is undefined. No substrate changes that.
 UNREACHABLE_MEMBERS = {
-    "tissue_label_shuffled": (
-        "the metric takes no tissue argument, so shuffling tissue labels cannot change its "
-        "result; no scored multi-tissue substrate exists to add one against"
-    ),
+    "tissue_label_shuffled": {
+        "kind": "perturbation-not-consumed",
+        "reason": (
+            "the metric takes no tissue argument, so shuffling tissue labels cannot change its "
+            "result; no scored multi-tissue substrate exists to add one against"
+        ),
+    },
+    "mean_profile": {
+        "kind": "metric-refuses-predictor",
+        "reason": (
+            "mean_profile_predictor is constant within every locus by construction, so its "
+            "within-locus residual is identically zero and regulatory_association refuses it as "
+            "UNSCORABLE_ZERO_VARIANCE_PREDICTOR; no substrate can make it scorable"
+        ),
+    },
 }
 
 
 def panel_reachability(record):
-    """Per-member {present, reachable, reason}. Separates 'absent' from 'present but inert'."""
+    """Per-member {present, reachable, kind, reason}. Separates 'absent' from 'present but inert'.
+
+    `reachable` and `reason` keep the exact shape the acceptance scorer and the contract test
+    already consume; `kind` is additive and names WHICH mechanism makes a member inert.
+    """
     if not isinstance(record, dict):
         raise TypeError("record must be a dict keyed by panel member name")
-    return {
-        m: {
+    out = {}
+    for m in PANEL_MEMBERS:
+        entry = UNREACHABLE_MEMBERS.get(m)
+        if entry is not None and not isinstance(entry, dict):
+            raise TypeError(
+                "UNREACHABLE_MEMBERS[%r] must be a dict carrying 'kind' and 'reason', got %s"
+                % (m, type(entry).__name__)
+            )
+        out[m] = {
             "present": m in record,
-            "reachable": m not in UNREACHABLE_MEMBERS,
-            "reason": UNREACHABLE_MEMBERS.get(m),
+            "reachable": entry is None,
+            "kind": entry["kind"] if entry else None,
+            "reason": entry["reason"] if entry else None,
         }
-        for m in PANEL_MEMBERS
-    }
+    return out
 
 
 def panel_is_complete(record):

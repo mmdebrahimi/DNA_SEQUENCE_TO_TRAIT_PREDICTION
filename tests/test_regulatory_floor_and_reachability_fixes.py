@@ -1,0 +1,231 @@
+"""The two 2026-11-29 fixes, each shown to FIRE rather than merely to pass.
+
+Both changes left the existing 54-test regulatory suite green, which is exactly why these exist: a
+test that passes before and after a fix is evidence of nothing. Each test below names the wrong
+behaviour it would have accepted beforehand.
+
+FIX C-2 -- the locus floor is enforced at GRADE TIME.
+`_check_group_floor` did not read `bar` at all. `regulatory_association` takes `min_n` as an
+ordinary keyword argument, so a record produced with `min_n=2` was graded as a pass whose own
+detail string read "every locus meets the 2-row floor". The only guard,
+`test_the_group_floor_the_bar_names_matches_the_metrics_own_floor`, pins the bar's number to the
+module DEFAULT `MIN_LOCUS_N` -- and a default is not the value a run used, so it stayed green.
+
+FIX M-2 -- `mean_profile` is DECLARED unreachable.
+`UNREACHABLE_MEMBERS` named one blocker while the panel had two. `mean_profile` was unscorable only
+as a runtime consequence of the metric's refusal, so it was invisible to any reader who had not run
+it, and the composition that follows -- two of five required members permanently unscorable, so the
+bar's first check can never pass -- went unnoticed for that reason.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import regulatory_arm_score as S  # noqa: E402
+
+from dna_decode.eval import regulatory_baselines as RB  # noqa: E402
+
+
+def _bar():
+    return S.load_bar()
+
+
+def _scored(min_n=30, n_below=0, within=0.60):
+    rng = np.random.default_rng(5)
+    rec = {
+        "status": "SCORED",
+        "primary": "within_locus",
+        "pooled": 0.95,
+        "within_locus": within,
+        "n_used": 300,
+        "n_loci": 6,
+        "n_loci_below_min": n_below,
+        "min_n": min_n,
+        "below_min": {"L1": 11} if n_below else {},
+        "permutation_null": rng.normal(0, 0.05, 200).tolist(),
+    }
+    if min_n is None:
+        del rec["min_n"]
+    return rec
+
+
+def _panel(value=0.10):
+    return {m: value for m in _bar()["panel_order"]}
+
+
+# --- FIX C-2: the floor the RUN used, not the default it declares -------------------------------
+
+
+def test_a_record_produced_under_a_smaller_floor_is_REFUSED(monkeypatch):
+    """The live defect. `regulatory_association(min_n=2)` returned SCORED and the scorer passed it.
+
+    This is the only one of the probed wrong-verdict paths reachable from the REAL producer with no
+    hand-written file: `min_n` is a plain kwarg on the shipped function.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), _scored(min_n=2), _panel())
+    assert exc.value.code == 3
+    message = str(exc.value)
+    assert "2" in message and "30" in message, message
+
+
+def test_the_old_PASSING_detail_string_can_no_longer_be_produced(monkeypatch):
+    """Verify by what should no longer be there, not by what should now be there.
+
+    Before the fix this exact input produced a PASSED group_floor check whose detail read
+    "every locus meets the 2-row floor" -- a sentence that states the defect and reads as a pass.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    try:
+        out = S.score(_bar(), _scored(min_n=2), _panel())
+    except S.ScoreRefused as exc:
+        assert "2-row floor" not in str(exc)
+        return
+    rendered = str(out)
+    raise AssertionError(
+        "scoring a min_n=2 record should refuse; it returned %r" % rendered[:200]
+    )
+
+
+def test_a_record_carrying_no_floor_at_all_is_REFUSED(monkeypatch):
+    """An unstated floor is not a floor. Absence must not read as agreement."""
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    with pytest.raises(S.ScoreRefused, match="no `min_n`"):
+        S.score(_bar(), _scored(min_n=None), _panel())
+
+
+def test_a_non_integral_floor_is_REFUSED_rather_than_truncated(monkeypatch):
+    """30.7 must not pass by truncating to the 30 the bar names."""
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), _scored(min_n=30.7), _panel())
+    assert exc.value.code == 3
+
+
+def test_a_boolean_floor_is_REFUSED_because_bool_subclasses_int(monkeypatch):
+    """`True` arrives as 1 through int(), so it must be caught by the comparison, not admitted."""
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    with pytest.raises(S.ScoreRefused):
+        S.score(_bar(), _scored(min_n=True), _panel())
+
+
+def test_a_non_numeric_floor_is_REFUSED_with_its_own_wording(monkeypatch):
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    with pytest.raises(S.ScoreRefused, match="not a row count"):
+        S.score(_bar(), _scored(min_n="thirty"), _panel())
+
+
+def test_the_MATCHING_floor_still_grades_the_control_that_proves_non_vacuity(monkeypatch):
+    """The guard must admit the right record, or it is refusing everything and proving nothing."""
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    out = S.score(_bar(), _scored(min_n=30), _panel())
+    floor_checks = [c for c in out["checks"] if c["check"] == "group_floor"]
+    assert floor_checks and floor_checks[0]["passed"] is True
+    assert "30-row floor" in floor_checks[0]["detail"]
+
+
+def test_thin_loci_under_the_RIGHT_floor_still_route_to_the_substrate_outcome(monkeypatch):
+    """The substrate meaning is preserved: a correct floor with thin loci is NOT a refusal.
+
+    This is the distinction the fix exists to keep. "loci are too thin" is a claim about the DATA
+    and keeps its pre-registered outcome; "the run used a floor the bar never named" is a claim
+    about PROVENANCE and raises. Collapsing them would publish a provenance error as a substrate
+    finding.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    out = S.score(_bar(), _scored(min_n=30, n_below=1), _panel())
+    assert out["verdict"] == "INDETERMINATE_GROUP_FLOOR"
+    assert out["decided_at_check"] == "group_floor"
+
+
+def test_the_floor_check_now_actually_reads_the_bar(monkeypatch):
+    """Directly pins that `bar` is consulted -- the function used to ignore its own first argument.
+
+    A bar whose floor is moved must change the verdict on an unchanged record. If the check still
+    ignored `bar`, this record would pass against both.
+    """
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
+    bar = _bar()
+    bar["primary_measurement"]["minimum_rows_per_locus"] = 99
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(bar, _scored(min_n=30), _panel())
+    assert "99" in str(exc.value)
+
+
+# --- FIX M-2: mean_profile is declared, and the two mechanisms stay distinct --------------------
+
+
+def test_mean_profile_is_now_DECLARED_unreachable():
+    """Before the fix this returned True and the module recorded one blocker for a two-blocker panel."""
+    status = RB.panel_reachability({m: 1.0 for m in RB.PANEL_MEMBERS})
+    assert status["mean_profile"]["reachable"] is False
+    assert "zero" in status["mean_profile"]["reason"].lower() or (
+        "constant" in status["mean_profile"]["reason"].lower()
+    )
+
+
+def test_both_permanently_inert_members_are_declared_and_the_rest_are_not():
+    status = RB.panel_reachability({m: 1.0 for m in RB.PANEL_MEMBERS})
+    inert = sorted(m for m, v in status.items() if not v["reachable"])
+    assert inert == ["mean_profile", "tissue_label_shuffled"]
+    assert sorted(m for m, v in status.items() if v["reachable"]) == [
+        "gc_content",
+        "kmer_ridge",
+        "locus_label_shuffled",
+    ]
+
+
+def test_the_two_inert_members_carry_DIFFERENT_kinds():
+    """One mechanism per member. A single undifferentiated flag would hide that they differ.
+
+    `tissue_label_shuffled` awaits a substrate that could exist; `mean_profile` is undefined by
+    construction and no substrate changes it. A reader who cannot tell these apart will think
+    acquiring data fixes both.
+    """
+    status = RB.panel_reachability({})
+    kinds = {m: status[m]["kind"] for m in ("mean_profile", "tissue_label_shuffled")}
+    assert kinds["mean_profile"] != kinds["tissue_label_shuffled"]
+    assert kinds["mean_profile"] == "metric-refuses-predictor"
+    assert kinds["tissue_label_shuffled"] == "perturbation-not-consumed"
+    assert all(status[m]["kind"] is None for m in ("gc_content", "kmer_ridge"))
+
+
+def test_panel_reachability_keeps_the_shape_its_two_consumers_read():
+    """`reachable` and `reason` are consumed by the scorer and by the contract test; `kind` is additive."""
+    status = RB.panel_reachability({"gc_content": 1.0})
+    for member, entry in status.items():
+        assert set(entry) == {"present", "reachable", "kind", "reason"}, member
+        assert isinstance(entry["present"], bool)
+        assert isinstance(entry["reachable"], bool)
+    assert status["gc_content"]["present"] is True
+    assert status["kmer_ridge"]["present"] is False
+
+
+def test_a_mean_profile_carrying_a_NUMBER_now_fails_panel_complete():
+    """Closes one of the probed wrongly-positive paths.
+
+    `mean_profile_predictor` can never legitimately produce a figure, so a panel presenting one is
+    a hand-written or mis-wired input. Before the fix the number satisfied `panel_complete` on
+    presence-and-scored and the comparison ran against it.
+    """
+    out = S.score(_bar(), _scored(min_n=30), _panel(value=0.10))
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    detail = out["checks"][0]["detail"]
+    assert "mean_profile" in detail
+    assert "tissue_label_shuffled" in detail
+
+
+def test_a_malformed_unreachable_entry_is_REFUSED_not_rendered_as_a_dict(monkeypatch):
+    """A legacy bare-string entry would otherwise be formatted into the scorer's reason text."""
+    monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {"gc_content": "a bare string"})
+    with pytest.raises(TypeError, match="must be a dict carrying"):
+        RB.panel_reachability({})
