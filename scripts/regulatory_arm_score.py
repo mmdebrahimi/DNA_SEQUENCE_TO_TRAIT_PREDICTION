@@ -1,0 +1,240 @@
+"""Score the regulatory arm against its frozen acceptance bar. Built 2026-11-28.
+
+WHY THIS EXISTS. The bar was PRESERVED but not RATIFIED, and the reason it could not be ratified
+was misdiagnosed as "it freezes no numeric effect-size tolerance". That is true and it is not the
+blocker: the bar's rule is RELATIVE -- clear the permutation null at 200 draws, then clear the
+panel -- and a relative rule is a complete decision procedure. What was missing was a SCORER. This
+repo held 8 `freeze_*_bar.py` scripts and 9 `*_score.py` scorers on the day this was written and
+NONE of them was regulatory, so `primary_decision` named two outcome branches that no code
+implemented. The bar was unratifiable because it was ungradable, not because it lacked a number.
+
+THE CHECK ORDER IS READ FROM THE ARTIFACT, NEVER HARDCODED, and that is the load-bearing design
+choice. A sibling arm in this repo already drifted exactly that way: `glm.frame_verdict.CHECK_ORDER`
+grew a ninth outcome while `wiki/promoteratlas_frame_acceptance_bar.json` still named eight, so the
+grader could return a verdict its own pre-registered bar gave no reading for -- and the
+self-consistency test could not see it, because it checked the artifact against itself. Here the
+bar is the only source of the order, and an outcome this module cannot implement is a REFUSAL
+rather than a default, so the same drift surfaces as an error instead of a plausible verdict.
+
+REFUSALS, each because the alternative is a confident wrong answer:
+  * an unknown check name or outcome in the bar          -> exit 3 (the drift guard above)
+  * a metric status the bar has no outcome for           -> exit 4
+  * a panel member present but UNABLE to reach the statistic -> INDETERMINATE_PANEL_INCOMPLETE
+
+That last one is the bar's own pre-registered outcome, not a new verdict. It fires today because
+`tissue_label_shuffled` cannot reach the metric (no tissue axis, and no scored multi-tissue
+substrate to add one against -- see `regulatory_baselines.UNREACHABLE_MEMBERS`). So the arm cannot
+currently reach REGULATORY_SIGNAL, and that is the honest reading rather than a silent pass on a
+control that cannot fail.
+
+Read-only: it never writes the bar, and `--out` is required before it writes anything at all.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from dna_decode.eval.regulatory_baselines import panel_reachability  # noqa: E402
+
+BAR_PATH = ROOT / "wiki" / "regulatory_activity_acceptance_bar.json"
+
+# Metric statuses this module knows how to route. A status outside this map is a refusal (exit 4),
+# never a guess -- `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` is deliberately NOT given an outcome here,
+# because the bar names none for a degenerate predictor and inventing a fifth outcome for a
+# pre-registered bar would not be outcome-neutral.
+_STATUS_TO_OUTCOME = {
+    "UNSCORABLE_GROUP_FLOOR": "INDETERMINATE_GROUP_FLOOR",
+}
+
+
+class ScoreRefused(Exception):
+    """Raised when scoring cannot proceed honestly. Carries an exit code."""
+
+    def __init__(self, message: str, code: int):
+        super().__init__(message)
+        self.code = code
+
+
+def load_bar(path: Path = BAR_PATH) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def bar_sha256(path: Path = BAR_PATH) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _check_panel_complete(bar: dict, panel: dict) -> tuple[bool, str]:
+    """Present AND reachable. Both failures route to the same pre-registered outcome."""
+    declared = list(bar["panel_order"])
+    missing = [m for m in declared if m not in (panel or {})]
+    if missing:
+        return False, "panel members absent: %s" % ", ".join(missing)
+    status = panel_reachability(panel)
+    inert = {m: v["reason"] for m, v in status.items() if not v["reachable"]}
+    if inert:
+        return False, "panel members present but UNABLE to reach the statistic: %s" % "; ".join(
+            "%s (%s)" % (m, why) for m, why in sorted(inert.items())
+        )
+    return True, "all %d declared members present and able to reach the statistic" % len(declared)
+
+
+def _check_group_floor(bar: dict, result: dict) -> tuple[bool, str]:
+    below = int(result.get("n_loci_below_min") or 0)
+    if below:
+        return False, "%d locus/loci below the minimum of %s rows" % (
+            below, result.get("min_n"),
+        )
+    return True, "every locus meets the %s-row floor" % result.get("min_n")
+
+
+def _check_permutation_null(bar: dict, result: dict) -> tuple[bool, str]:
+    """Does the observed conditioned statistic clear its own within-locus permutation null?
+
+    One-sided on |observed| against the null's upper quantile. The draw count is the bar's, not
+    this module's: `permutation_null_draws` is a pre-registered design parameter.
+    """
+    import numpy as np
+
+    draws = np.asarray(result["permutation_null"], dtype=float)
+    draws = draws[~np.isnan(draws)]
+    if draws.size == 0:
+        raise ScoreRefused("the permutation null produced no usable draws", 4)
+    declared = int(bar["thresholds_fixed_before_any_model_score"]["permutation_null_draws"])
+    if draws.size != declared:
+        raise ScoreRefused(
+            "the null carries %d draws but the bar pre-registers %d; a draw count that does not "
+            "match the bar is not the test the bar describes" % (draws.size, declared),
+            3,
+        )
+    observed = abs(float(result["within_locus"]))
+    upper = float(np.quantile(np.abs(draws), 0.95))
+    if observed <= upper:
+        return False, (
+            "|observed| %.4f does not clear the null's 95th percentile %.4f over %d draws"
+            % (observed, upper, draws.size)
+        )
+    return True, "|observed| %.4f clears the null's 95th percentile %.4f over %d draws" % (
+        observed, upper, draws.size,
+    )
+
+
+def _check_primary_decision(bar: dict, result: dict, panel: dict) -> tuple[bool, str]:
+    """Does the conditioned statistic exceed every REACHABLE panel member?
+
+    No numeric margin, because the bar freezes none and inventing one here would be the
+    bar-shopping this arm exists to prevent. The comparison is strict `>` against each member's
+    own conditioned figure.
+    """
+    observed = abs(float(result["within_locus"]))
+    beaten, lost = [], []
+    for member in bar["panel_order"]:
+        value = panel.get(member)
+        if isinstance(value, dict):
+            value = value.get("within_locus")
+        if value is None:
+            continue
+        if observed > abs(float(value)):
+            beaten.append("%s %.4f" % (member, abs(float(value))))
+        else:
+            lost.append("%s %.4f" % (member, abs(float(value))))
+    if lost:
+        return False, "|observed| %.4f does not exceed: %s" % (observed, ", ".join(lost))
+    return True, "|observed| %.4f exceeds every scored member: %s" % (observed, ", ".join(beaten))
+
+
+def score(bar: dict, result: dict, panel: dict) -> dict:
+    """Walk the bar's OWN check_order, first match wins. Refuses on anything it cannot read."""
+    status = str(result.get("status"))
+    if status != "SCORED":
+        mapped = _STATUS_TO_OUTCOME.get(status)
+        if mapped is None:
+            raise ScoreRefused(
+                "the metric returned status %r and the bar names no outcome for it. Refusing "
+                "rather than defaulting: %s" % (status, result.get("refusal_reason") or ""),
+                4,
+            )
+        return {
+            "verdict": mapped,
+            "decided_at_check": "metric_status",
+            "checks": [{"check": "metric_status", "passed": False, "detail": status}],
+        }
+
+    checks: list[dict] = []
+    for entry in bar["check_order"]:
+        name, on_fail = entry[0], entry[1]
+        if name == "panel_complete":
+            ok, detail = _check_panel_complete(bar, panel)
+        elif name == "group_floor":
+            ok, detail = _check_group_floor(bar, result)
+        elif name == "permutation_null":
+            ok, detail = _check_permutation_null(bar, result)
+        elif name == "primary_decision":
+            ok, detail = _check_primary_decision(bar, result, panel)
+        else:
+            raise ScoreRefused(
+                "the bar names check %r, which this scorer does not implement. Refusing rather "
+                "than skipping it: an unimplemented check silently passed is how a grader comes "
+                "to disagree with its own bar" % name,
+                3,
+            )
+        checks.append({"check": name, "passed": ok, "detail": detail})
+        if not ok:
+            outcome = on_fail[1] if isinstance(on_fail, list) else on_fail
+            if outcome not in bar["outcomes"]:
+                raise ScoreRefused(
+                    "check %r fails to outcome %r which is not in the bar's own outcomes list"
+                    % (name, outcome),
+                    3,
+                )
+            return {"verdict": outcome, "decided_at_check": name, "checks": checks}
+        if name == "primary_decision":
+            outcome = on_fail[0] if isinstance(on_fail, list) else on_fail
+            return {"verdict": outcome, "decided_at_check": name, "checks": checks}
+
+    raise ScoreRefused("the bar's check_order ended without reaching a decision", 3)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--result", required=True,
+                    help="JSON from regulatory_metric.regulatory_association")
+    ap.add_argument("--panel", required=True,
+                    help="JSON mapping each panel member to its own conditioned figure")
+    ap.add_argument("--bar", default=str(BAR_PATH))
+    ap.add_argument("--out", help="write the verdict here; omitted means print only")
+    args = ap.parse_args(argv)
+
+    bar_path = Path(args.bar)
+    bar = load_bar(bar_path)
+    result = json.loads(Path(args.result).read_text(encoding="utf-8"))
+    panel = json.loads(Path(args.panel).read_text(encoding="utf-8"))
+
+    try:
+        verdict = score(bar, result, panel)
+    except ScoreRefused as exc:
+        print("REFUSED: %s" % exc)
+        return exc.code
+
+    verdict["bar_sha256"] = bar_sha256(bar_path)
+    verdict["bar_frozen"] = bar.get("frozen")
+    verdict["bar_amended"] = bar.get("amended")
+    verdict["panel_members_declared"] = list(bar["panel_order"])
+    verdict["scorer"] = "scripts/regulatory_arm_score.py"
+
+    print("VERDICT %s (decided at %s)" % (verdict["verdict"], verdict["decided_at_check"]))
+    for c in verdict["checks"]:
+        print("  [%s] %s: %s" % ("PASS" if c["passed"] else "FAIL", c["check"], c["detail"]))
+    if args.out:
+        Path(args.out).write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+        print("wrote %s" % args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

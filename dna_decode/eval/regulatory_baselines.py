@@ -66,7 +66,56 @@ def tissue_label_shuffled_null(signal, loci, tissues, seed=0):
     return y, t
 
 
+PANEL_MEMBERS = ("gc_content", "kmer_ridge", "mean_profile", "locus_label_shuffled",
+                 "tissue_label_shuffled")
+
+# MEASURED 2026-11-28. A panel member is UNREACHABLE when the metric cannot consume the thing the
+# member perturbs, so running it changes nothing and it can never fail.
+#
+# `tissue_label_shuffled` is unreachable: it permutes TISSUE labels, and
+# `regulatory_metric.regulatory_association(signal, predicted, loci)` takes no tissue argument at
+# all, so the metric returns a BIT-IDENTICAL result with and without the shuffle. The null's own
+# logic is correct; there is nowhere to feed it.
+#
+# A TISSUE AXIS WAS DELIBERATELY NOT ADDED (2026-11-28). There is no scored multi-tissue substrate
+# to populate one: wiki/encode_regulatory_cohort_probe_2026-11-27.json reports
+# overall_status=METADATA_CANDIDATE and signal_coverage_status=UNMEASURED, downloaded no payload,
+# and states in its own honest limits that its biosample-term count "is not evidence of tissue
+# diversity". Adding a parameter every caller must pass as a constant is how THIS inert control
+# came to exist; it would be a second inert thing added to excuse the first.
+UNREACHABLE_MEMBERS = {
+    "tissue_label_shuffled": (
+        "the metric takes no tissue argument, so shuffling tissue labels cannot change its "
+        "result; no scored multi-tissue substrate exists to add one against"
+    ),
+}
+
+
+def panel_reachability(record):
+    """Per-member {present, reachable, reason}. Separates 'absent' from 'present but inert'."""
+    if not isinstance(record, dict):
+        raise TypeError("record must be a dict keyed by panel member name")
+    return {
+        m: {
+            "present": m in record,
+            "reachable": m not in UNREACHABLE_MEMBERS,
+            "reason": UNREACHABLE_MEMBERS.get(m),
+        }
+        for m in PANEL_MEMBERS
+    }
+
+
 def panel_is_complete(record):
-    members = ("gc_content", "kmer_ridge", "mean_profile", "locus_label_shuffled",
-               "tissue_label_shuffled")
-    return isinstance(record, dict) and all(m in record for m in members)
+    """Is every declared member PRESENT? Presence only -- deliberately NOT reachability.
+
+    KEPT presence-only 2026-11-28, after trying the other way and reverting. Folding reachability
+    in here looked like the tidy fix and was wrong twice over: it made a function named
+    `..._is_complete` answer a different question, and it silently voided the pre-existing
+    bar-to-code drift guard in tests/test_regulatory_bar_contract.py, which exists to catch the
+    acceptance bar and this module declaring different panels. Accommodating my own change by
+    rewriting that test is the failure this arm exists to prevent.
+
+    Completeness and reachability are separate facts and are reported separately:
+    `panel_reachability` carries the second one, and the SCORER is what refuses on it.
+    """
+    return isinstance(record, dict) and all(m in record for m in PANEL_MEMBERS)

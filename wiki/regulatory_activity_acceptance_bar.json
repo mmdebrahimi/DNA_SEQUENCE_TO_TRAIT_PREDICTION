@@ -33,20 +33,41 @@
   ],
   "outcomes_ordered_first_match_wins": true,
   "check_order": [
-    ["panel_complete", "INDETERMINATE_PANEL_INCOMPLETE"],
-    ["group_floor", "INDETERMINATE_GROUP_FLOOR"],
-    ["permutation_null", "NO_CONDITIONED_SIGNAL"],
-    ["primary_decision", ["REGULATORY_SIGNAL", "NO_CONDITIONED_SIGNAL"]]
+    [
+      "panel_complete",
+      "INDETERMINATE_PANEL_INCOMPLETE"
+    ],
+    [
+      "group_floor",
+      "INDETERMINATE_GROUP_FLOOR"
+    ],
+    [
+      "permutation_null",
+      "NO_CONDITIONED_SIGNAL"
+    ],
+    [
+      "primary_decision",
+      [
+        "REGULATORY_SIGNAL",
+        "NO_CONDITIONED_SIGNAL"
+      ]
+    ]
   ],
   "thresholds_fixed_before_any_model_score": {
     "rule": "No numeric effect-size tolerance is frozen here.",
     "permutation_null_draws": 200,
-    "why": "The baseline and null settle the scale; freezing a numeric effect size before the first assay slice would guess its range."
+    "why": "The baseline and null settle the scale; freezing a numeric effect size before the first assay slice would guess its range.",
+    "settleability": {
+      "criterion_must_be_settleable_within_epochs": 0.926,
+      "statement": "This bar's criterion is settleable in UNDER ONE EPOCH and must stay so. One 9-hour session is 0.926 epochs on the measured per-step cost, and a week's allowance is about 3.09 epochs, so any convergence-shaped criterion would be unreachable on this hardware. The criterion here is deliberately not convergence-shaped: it asks whether the conditioned statistic clears the tissue-label-shuffled null and the mean-profile baseline, which is decidable from a single scored pass.",
+      "why_stated_rather_than_left_implicit": "The criterion was already sub-epoch in SUBSTANCE but the bar never said so, which left nothing stopping a later reader from reading a convergence requirement into it. Keyed off the measured 0.926 epochs-per-session figure rather than a restated constant."
+    }
   },
   "refused_comparisons": [
     "Pooled Spearman versus another organism or assay",
     "Absolute model score versus PromoterAtlas or bacterial GC baselines",
-    "Raw activity scale versus an oracle trained on a different split or geometry"
+    "Raw activity scale versus an oracle trained on a different split or geometry",
+    "Our conditioned statistic versus the reference model's reported performance, at any step count or wall-clock budget. REASON: the reference's main-run step count and wall-clock are both UNPUBLISHED, so that ratio has no numerator. A comparison whose denominator is sourced and whose numerator is not is not a comparison; it is a number with a citation attached to half of it."
   ],
   "honest_limits_fixed_in_advance": [
     "A conditioned association is one assay-family measurement, not endogenous function.",
@@ -59,5 +80,27 @@
     "p_no_conditioned_signal": 0.4,
     "p_indeterminate": 0.1,
     "reasoning": "The lentiMPRA panel is constructed variation, but tissue specificity may still be weak and confounded. The bar records a prior, not a prediction."
+  },
+  "amended": "2026-11-28",
+  "amendment_record": {
+    "pre_amendment_sha256": "699ed14de1594297c6269b622cceccff2dea8b878b3e0661654c24b29a4cf463",
+    "what_changed": [
+      "refused_comparisons gained one entry: the comparison to reference performance, with the unpublished step count and wall-clock named as the reason it is refused.",
+      "thresholds_fixed_before_any_model_score gained a `settleability` block stating that the criterion is settleable in under one epoch, keyed off the measured 0.926 epochs-per-session figure."
+    ],
+    "what_did_not_change": [
+      "check_order",
+      "outcomes",
+      "outcomes_ordered_first_match_wins",
+      "panel_order",
+      "primary_measurement",
+      "secondary_measurements",
+      "thresholds_fixed_before_any_model_score.rule (still freezes NO numeric effect-size tolerance)",
+      "thresholds_fixed_before_any_model_score.permutation_null_draws",
+      "frozen (still 2026-11-26) and frozen_before"
+    ],
+    "why_this_is_not_bar_shopping": "No model score exists against this bar -- the arm had no scorer until 2026-11-28 -- so `frozen_before: any human regulatory-activity model score` is still true after the amendment. Both additions can only constrain: a refused comparison removes a permissible claim and can never admit one, and the settleability block makes explicit a property the criterion already had. Every decision-bearing key is asserted byte-identical by the script that wrote this, and pinned by test thereafter.",
+    "both_additions_were_contracted_not_invented": "Step 3 of the plan contracted both: that refused_comparisons name the unpublished reference budget with its reason, and that the bar name a criterion settleable in under one epoch keyed off 0.926. Each was carried as an xfail(strict) marker until now, so the gap was visible and could not silently resolve.",
+    "not_closed_by_this_amendment": "The bar still has no named outcome for a DEGENERATE predictor. regulatory_association now refuses that case itself (UNSCORABLE_ZERO_VARIANCE_PREDICTOR), so the bar never receives a NaN to grade, which is why no outcome was invented here -- adding a fifth outcome to a pre-registered bar would not have been outcome-neutral."
   }
 }

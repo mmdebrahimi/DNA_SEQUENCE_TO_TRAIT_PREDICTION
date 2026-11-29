@@ -101,37 +101,44 @@ def test_the_group_floor_the_bar_names_matches_the_metrics_own_floor():
     assert _bar()["primary_measurement"]["minimum_rows_per_locus"] == MIN_LOCUS_N
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="THE FROZEN BAR DOES NOT CARRY THIS. Step 3 contracts that refused_comparisons 'names, "
-           "with its reason, the comparison to reference performance -- the reference's main-run step "
-           "count and wall-clock are both unpublished, so that ratio has no numerator', and that the "
-           "test assert it 'mentions the unpublished reference budget'. Measured: the bar contains "
-           "ZERO occurrences of unpublished, step count, wall-clock, reference or Enformer. Its three "
-           "refused_comparisons are about pooled-versus-other-assay, absolute-versus-PromoterAtlas, "
-           "and raw-activity-versus-a-differently-split-oracle. Amending a frozen bar to make a test "
-           "pass is a USER authority call, so this is reported, not fixed.",
-)
 def test_refused_comparisons_names_the_unpublished_reference_budget():
+    """CLOSED 2026-11-28 by amendment. Was xfail(strict) from the moment it was written.
+
+    Step 3 contracts that refused_comparisons "names, with its reason, the comparison to reference
+    performance -- the reference's main-run step count and wall-clock are both unpublished, so that
+    ratio has no numerator". When first written the bar contained ZERO occurrences of unpublished,
+    step count, wall-clock, reference or Enformer, and the marker was deliberately strict so that
+    closing the gap would turn XPASS into a failure and force the contract to be re-read instead of
+    silently resolving. That is exactly what happened: the amendment made this XPASS, pytest
+    reported it as a FAILURE, and the marker was removed on purpose rather than by accident.
+
+    The amendment is additive and outcome-neutral -- a refused comparison can only ever REMOVE a
+    permissible claim, never admit one -- and `wiki/regulatory_activity_acceptance_bar.json`
+    carries the proof in its `amendment_record`, including the pre-amendment sha256.
+    """
     blob = _blob(_bar()["refused_comparisons"])
     assert any(t in blob for t in ("unpublished", "step count", "wall-clock", "wall clock")), (
         "refused_comparisons does not name the unpublished reference budget: {}".format(blob)
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="THE FROZEN BAR DOES NOT CARRY THIS. Step 3 contracts 'a test that the bar names a "
-           "criterion settleable in under one epoch, keyed off the measured 0.926-epochs-per-session "
-           "figure rather than a restated constant', because one 9-hour session is 0.926 epochs and "
-           "3.09 epochs/week make any convergence-shaped bar unreachable here. Measured: the bar "
-           "contains ZERO occurrences of epoch or 0.926 anywhere. Its criterion is sub-epoch in "
-           "SUBSTANCE -- it asks whether the conditioned statistic clears the tissue-label-shuffled "
-           "null and the mean-profile baseline, which needs no convergence -- but it never says so, "
-           "so nothing stops a later reader from reading a convergence requirement into it. "
-           "Amending a frozen bar is a USER authority call.",
-)
 def test_the_bar_names_a_criterion_settleable_in_under_one_epoch():
+    """CLOSED 2026-11-28 by amendment. Was xfail(strict) from the moment it was written.
+
+    Step 3 contracts "a test that the bar names a criterion settleable in under one epoch, keyed
+    off the measured 0.926-epochs-per-session figure rather than a restated constant", because one
+    9-hour session is 0.926 epochs and about 3.09 epochs a week make any convergence-shaped bar
+    unreachable on this hardware. When first written the bar contained ZERO occurrences of epoch or
+    0.926 anywhere.
+
+    THE SUBSTANCE WAS ALREADY TRUE AND THAT IS WHY THE AMENDMENT IS OUTCOME-NEUTRAL: the criterion
+    asks whether the conditioned statistic clears the tissue-label-shuffled null and the
+    mean-profile baseline, which is decidable from a single scored pass and needs no convergence.
+    The bar simply never SAID so, which left nothing stopping a later reader from reading a
+    convergence requirement into it. The amendment states the property the criterion already had;
+    it does not change the decision rule, and every decision-bearing key was asserted
+    byte-identical when it was written.
+    """
     blob = _blob(_bar())
     assert "epoch" in blob, "the bar never mentions the epoch budget it must be settleable within"
     assert str(EPOCHS_PER_SESSION) in blob, (

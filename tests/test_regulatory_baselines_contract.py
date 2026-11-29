@@ -29,6 +29,7 @@ from dna_decode.eval.regulatory_baselines import (
     kmer_ridge_predictor,
     locus_label_shuffled_null,
     panel_is_complete,
+    panel_reachability,
     tissue_label_shuffled_null,
 )
 from dna_decode.eval.regulatory_metric import mean_profile_predictor, regulatory_association
@@ -70,23 +71,41 @@ def test_the_mean_profile_baseline_scored_THROUGH_the_metric_returns_BOTH_figure
     pred = mean_profile_predictor(signal, loci)
     result = regulatory_association(signal, pred, loci, permutation_draws=100)
 
-    assert result["status"] == "SCORED"
-    assert result["pooled"] is not None and result["within_locus"] is not None, (
-        "the panel contract requires BOTH figures for every member"
+    # UPDATED 2026-11-28 (later, same day) TO PIN THE FIX THIS TEST'S FIRST VERSION DISCOVERED.
+    # It originally asserted status SCORED with a NaN `within_locus`, recording the defect as the
+    # expectation. The metric now REFUSES that case instead, so the expectation moves with it.
+    # Keeping the original reasoning visible below rather than deleting it.
+    #
+    # Step 1 contracts "mean_profile_predictor on that fixture: pooled approximately 1, conditioned
+    # approximately 0". The conditioned figure is not 0 -- it is UNDEFINED.
+    # mean_profile_predictor returns one value per locus BY CONSTRUCTION (verified below),
+    # so residualizing it by the locus mean leaves x_resid identically zero and Spearman has no
+    # defined value. The old behaviour returned SCORED and propagated NaN, so a reader branching on
+    # SCORED would publish NaN and a NaN threshold comparison reads as "no signal" rather than
+    # "undefined".
+    assert result["status"] == "UNSCORABLE_ZERO_VARIANCE_PREDICTOR", (
+        "a within-locus-constant predictor must be REFUSED, not scored; got {!r}".format(
+            result["status"]
+        )
     )
-    assert result["primary"] == "within_locus", "the primary must be the conditioned statistic"
+    assert result["within_locus"] is None, (
+        "a refused statistic must carry NO number -- not NaN, which arithmetic silently propagates"
+    )
+    assert result["primary"] is None, "a refusal names no primary measurement"
+    assert result["permutation_null"] is None, "a refusal runs no null"
+    assert "constant within every locus" in result["refusal_reason"], (
+        "the refusal must say WHY, so a reader need not re-derive it"
+    )
+
+    # POOLED is still reported, because it is still DEFINED -- and it is the diagnostic this member
+    # exists for: near-perfect pooled against a refused conditioned figure is the clearest possible
+    # statement that pooled Spearman measures the locus main effect and nothing else.
+    assert result["pooled"] is not None, "pooled is defined here and must still be reported"
     assert abs(result["pooled"]) > 0.8, "mean-profile should be near-perfect POOLED"
 
-    # MEASURED 2026-11-28, AND IT CONTRADICTS THE PLAN. Step 1 contracts "mean_profile_predictor on
-    # that fixture: pooled approximately 1, conditioned approximately 0". The conditioned figure is
-    # not 0 -- it is UNDEFINED. mean_profile_predictor returns one value per locus BY CONSTRUCTION
-    # (verified below: 1 distinct predicted value per locus), so residualizing it by the locus mean
-    # leaves x_resid identically zero and Spearman has no defined value. scipy warns
-    # ConstantInputWarning and the metric propagates NaN.
-    assert np.isnan(result["within_locus"]), (
-        "expected an UNDEFINED conditioned statistic for a within-locus-constant predictor, got "
-        "{!r}".format(result["within_locus"])
-    )
+    # MEASURED CONSEQUENCE FOR STEP 2'S CONTRACT, recorded rather than quietly dropped: that step
+    # requires BOTH figures for every panel member. This member STRUCTURALLY cannot supply the
+    # conditioned one, so the item is unsatisfiable as worded for mean_profile -- not unwritten.
     for locus in np.unique(loci)[:3]:
         assert len(np.unique(pred[loci == locus])) == 1, (
             "mean_profile_predictor is meant to be constant within a locus"
@@ -153,27 +172,52 @@ def test_the_tissue_shuffled_null_IS_INERT_THROUGH_THE_METRIC_and_this_is_the_de
     or a predictor re-derived from the shuffled labels before scoring. Either is a design change to
     a preserved-not-ratified arm, so it is reported.
     """
-    signal, loci, tissues = _locus_main_effect_only()
-    pred = mean_profile_predictor(signal, loci)
+    # REBUILT 2026-11-28 (later, same day) ON A PREDICTOR THAT ACTUALLY SCORES. The first version
+    # used mean_profile_predictor, which is within-locus constant -- so once the metric learned to
+    # REFUSE that case, both sides of the comparison became the same refusal and "nothing moved"
+    # would have been true of two non-results. Demonstrating inertness requires a LIVE statistic to
+    # be inert ABOUT: this fixture carries genuine within-locus signal, the precondition below
+    # asserts the metric really scores it, and the shuffle is then shown to leave that live number
+    # bit-identical.
+    rng = np.random.default_rng(23)
+    n_loci, per_locus = 6, 50
+    loci = np.repeat(np.arange(n_loci), per_locus)
+    tissues = np.tile(np.arange(per_locus), n_loci).astype(str)
+    offset = np.repeat(rng.normal(0, 5, n_loci), per_locus)
+    tissue_effect = rng.normal(0, 1, n_loci * per_locus)
+    signal = offset + 2.0 * tissue_effect + rng.normal(0, 0.2, n_loci * per_locus)
+    pred = tissue_effect
 
     before = regulatory_association(signal, pred, loci, permutation_draws=50)
     y, shuffled_tissue = tissue_label_shuffled_null(signal, loci, tissues, seed=3)
     after = regulatory_association(y, pred, loci, permutation_draws=50)
 
+    # PRECONDITION: there must be something for the control to destroy.
+    assert before["status"] == "SCORED", (
+        "fixture is degenerate, so this test could pass on two non-results: {!r}".format(
+            before["status"]
+        )
+    )
+    assert before["within_locus"] > 0.5, (
+        "the conditioned statistic is already low before any shuffle, so 'the null collapsed it' "
+        "would be vacuous; got {!r}".format(before["within_locus"])
+    )
     assert not np.array_equal(tissues, shuffled_tissue), "the shuffle did not change any label"
     assert np.array_equal(signal, y), "the null altered the value vector, which it must not"
-    # NaN-AWARE, because the mean-profile predictor's conditioned statistic is UNDEFINED (see the
-    # test above) and `nan == nan` is False -- the first version of this test failed for that reason
-    # rather than because anything moved.
-    def same(a, b):
-        return (np.isnan(a) and np.isnan(b)) or a == b
 
-    assert same(before["pooled"], after["pooled"]), "pooled moved -- re-read this test's premise"
-    assert same(before["within_locus"], after["within_locus"]), (
+    assert after["status"] == before["status"], "the shuffle changed the metric's STATUS"
+    assert after["within_locus"] == before["within_locus"], (
         "the tissue shuffle MOVED the conditioned statistic. That would mean the metric gained a "
         "tissue axis, which is the fix this test documents the absence of -- update it rather than "
         "deleting it."
     )
+    assert after["pooled"] == before["pooled"], "pooled moved -- re-read this test's premise"
+
+    # And the inertness is now DECLARED in code, not merely measured here, so the acceptance
+    # scorer can refuse on it instead of every reader re-deriving it.
+    assert panel_reachability({m: 1.0 for m in _declared_panel()})["tissue_label_shuffled"][
+        "reachable"
+    ] is False
 
 
 @pytest.mark.xfail(
