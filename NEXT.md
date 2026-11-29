@@ -2,6 +2,41 @@
 
 
 
+## DECISIONS NEEDED 2026-11-29 (evening) — the regulatory arm has a gradable substrate
+
+Evidence: `wiki/regulatory_substrate_measurement_2026-11-29.md` +
+`wiki/encode_rows_per_locus_2026-11-29.json`. Ledger row 48.
+
+**Two of the three `panel_order` options costed on 2026-11-29 (pm) are MOOT.** The ENCODE substrate
+clears the bar's frozen 30-row locus floor (30 of 30 tracks usable, 9 of 9 loci at 30 rows,
+across-track sd 0.1794-4.0320, zero degenerate loci), against lentiMPRA's 2 rows per locus and 0 of
+7,321 loci. The bar was never the problem; the substrate was.
+
+1. **THE ONE REMAINING AUTHORITY CALL, and it is narrower than yesterday's three.**
+   `panel_complete` requires all five declared panel members to carry a figure, and `mean_profile`
+   can never carry one — the primary measurement already residualizes both variables by locus mean,
+   which is the exact quantity that baseline was meant to test, so it is vacuous by construction and
+   no substrate revives it. Either it leaves the required set, or the bar returns
+   `INDETERMINATE_PANEL_INCOMPLETE` forever on an otherwise gradable substrate.
+   **Two premises are now measured rather than argued:** no model score exists against this bar
+   (zero non-test callers of `regulatory_association`, no verdict artifact, `--out` required before
+   any write), so `frozen_before` is still literally true and an amendment is pre-registration
+   repair; and the bar is in NO prospective lock manifest (both pin only the five AMR surface files),
+   so editing it cannot retire the lock.
+
+2. **The tissue axis is UNBLOCKED and the decline's reason has expired.** It was declined
+   2026-11-28 because *"no scored multi-tissue substrate exists to add one against"*; the ENCODE
+   tracks carry **23 distinct tissue terms across 30 donors**. Wiring a tissue argument into
+   `regulatory_association` is a change to NON-FROZEN code, not a bar amendment, and it is what would
+   make `tissue_label_shuffled` fire. It is scoped as its own build, not a loose end: it needs a real
+   regulatory-element locus set (the 9 probed windows are coverage samples, not elements) and
+   two-axis residualization semantics. **Your call on whether to open it.**
+
+3. **Known fragility, no decision needed yet:** `margin_above_floor` is exactly **+0** — the curated
+   manifest holds 30 tracks against a floor of 30, so one unusable track fails a locus. The ceiling
+   is not 30 (the metadata census found 4,087 distinct DNase-seq biosamples); widening the manifest
+   is curation work nobody has done.
+
 ## DECISIONS NEEDED 2026-11-28 — read `wiki/decisions_pending_2026-11-28.md`
 
 Three authority calls, with evidence and limits in that memo:

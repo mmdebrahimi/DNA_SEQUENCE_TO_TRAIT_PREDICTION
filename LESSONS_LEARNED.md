@@ -1331,3 +1331,66 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   times while changing nothing. **Reusable: verify a mutation by what should no longer be there, not
   by what should now be there** — and enumerate every route to a verdict, not just the one the
   document declares. See [[feedback_confirm_the_mutation_landed_in_a_non_vacuity_check]].
+
+## 2026-11-29 (evening) — the substrate was the problem, not the bar
+
+- **A metadata census is not a signal measurement, and the artifact's own field said so.**
+  `wiki/encode_regulatory_cohort_probe_2026-11-27.json` shipped with
+  `overall_status: METADATA_CANDIDATE` and `signal_coverage_status: "UNMEASURED"`. For three days a
+  decision about amending a pre-registered bar rested on that substrate, and three costed options
+  were written against it, while the probe's own status field named exactly what had never been
+  read. Measuring it took one afternoon and inverted the conclusion: the bar was never the problem.
+  **Reusable: a status field saying something is unmeasured is a WORK ITEM, not a caveat.** It had
+  already been read and quoted — in the memo that declined the tissue axis, as evidence FOR the
+  decline — without anyone noticing that the same field made the decline's premise untested.
+  **And the sharper half: `NEXT.md` had carried the remedy verbatim since 2026-11-26** — *"acquire
+  or find a true multi-tissue/multi-biosample assay before revisiting the within-locus across-tissue
+  metric"* — alongside the `0 loci` result itself. Two later passes re-derived that blocker by a
+  different route and presented it as new. **Reusable: before filing a finding as new, read the
+  project's own in-flight file for the SHAPE of it, not just its subject.** What was actually
+  missing was never the insight; it was the one measurement that would discharge the redirect.
+
+- **The scope cut that expired carried no expiry test, and measurement found it rather than a
+  check.** `regulatory_baselines.UNREACHABLE_MEMBERS` recorded, in prose, that a tissue axis was
+  declined because *"no scored multi-tissue substrate exists to add one against"*. That reason was
+  false within three days — the ENCODE tracks carry 23 distinct tissue terms across 30 donors — and
+  **nothing could have noticed**: this project has 22 registered constraints in
+  `soraya_runs/constraint-expiry.json` and not one of them covers this cut. The only tissue-adjacent
+  entry, `local-gpu-vram-blocks-dna-lm-finetune`, is the unrelated COMPUTE case.
+  **Reusable: a cut recorded only as a comment beside the code it cuts is invisible to every
+  mechanism that looks for expiries.** The prose was honest and well-argued; that is precisely what
+  made it feel finished.
+
+- **A hand-built fixture that agrees with a buggy parser is green while the parser is broken.**
+  Three of 26 bigWig-reader tests failed because my test builder packed the R-tree index header as
+  52 bytes (`reserved` as u64) where the format's is 48 (`itemsPerSlot` u32 + `reserved` u32). The
+  READER was right; the FIXTURE was wrong. Had I built the fixture first and adjusted the reader
+  until they matched, the suite would have been green against a parser that fails on the first real
+  byte. **Reusable: when a hand-built fixture disagrees with a spec-derived parser, resolve it
+  against the SPEC's arithmetic, not by making the two agree.** The tell was that the failure was
+  isolated to block lookup while all 23 pure-parsing tests passed — a layout error, not a logic one.
+
+- **I ranked two rules as decision-critical on the prediction that they would diverge, and they
+  agreed.** The filter-versus-global-refusal question on the locus floor was filed as the critical
+  issue because the two semantics would supposedly return different verdicts on this substrate.
+  Measured: **both return `SCORED`**, because every probed locus received all 30 tracks, so no locus
+  is thin and there is nothing to disagree about. **Reusable: "these two rules disagree" is a claim
+  about the DATA's heterogeneity, not about the rules.** It cannot be ranked critical before the data
+  exists. It stays live in principle, and the probe now reports both semantics permanently so the
+  first real divergence is visible rather than inferred.
+
+- **A registry of blockers recorded half its blockers, and that is why the composition went
+  unnoticed.** `UNREACHABLE_MEMBERS` named `tissue_label_shuffled` while the panel had TWO
+  permanently-inert members; `mean_profile` was inert only as a runtime consequence of the metric's
+  refusal, so it was invisible to any reader who had not actually run it. The module whose single job
+  is to record inert members recorded one of two. **Reusable: check a blocker registry for
+  COMPLETENESS against the thing it describes — a registry with entries in it reads as complete.**
+  The two now carry distinct `kind` values, because one awaits a substrate and the other is undefined
+  by construction, and a reader who cannot tell them apart will think acquiring data fixes both.
+
+- **Both fixes left the existing 54-test suite green, which is the whole argument for the 15
+  separate non-vacuity tests.** A test that passes before and after a change is evidence about
+  neither. Each new test names the wrong behaviour it would have accepted beforehand — including the
+  one that pins the detail string *"every locus meets the 2-row floor"* as no longer producible,
+  since verifying by what should no longer be there is stronger than verifying by what should now
+  appear.

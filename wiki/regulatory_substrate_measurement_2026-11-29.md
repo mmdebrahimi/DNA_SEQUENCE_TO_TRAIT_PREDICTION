@@ -66,6 +66,31 @@ a usable value. One unusable track fails a locus. The substrate ceiling is not 3
 census found 4,087 distinct DNase-seq biosamples — but 30 is what is curated, so the current
 configuration has no tolerance at all. Reported as `margin_above_floor: +0`.
 
+## WHAT WAS ALREADY ON RECORD — this measurement DISCHARGES a redirect, it does not discover a problem
+
+`NEXT.md` has carried a section headed **"HUMAN LOCUS-CAPABILITY RESULT 2026-11-26 — redirect the
+regulatory arm"** since 2026-11-26. It already records *"Loci meeting the `min_n=30` locus floor:
+**0**"*, already concludes *"The HepG2/K562 panel cannot answer within-locus across-tissue
+conditioning"*, and already names the remedy verbatim:
+
+> acquire or find a true multi-tissue/multi-biosample assay before revisiting the within-locus
+> across-tissue metric
+
+So the lentiMPRA blocker and the correct next step were **both on record, in the file this project
+designates for in-flight work, three days before** the 2026-11-29 review and brainstorm framed the
+substrate problem as a new finding. Those two passes reached the same conclusion by a different
+route (the panel-completeness check rather than the locus floor) and presented it as novel. **It was
+novel to the reader, not to the record** — the same pattern as ledger row 44, where
+`preregistration.validate_bar`'s inapplicability was re-derived after already being recorded.
+
+**What was genuinely missing is narrower and is what this measurement supplies:** the 11-26 redirect
+said *acquire or find* such an assay; the ENCODE lane was the candidate; and nobody ever measured
+whether it delivers. Its own probe said so in its own status field (`signal_coverage_status:
+"UNMEASURED"`). The contribution here is the measurement that discharges that redirect — plus the
+two fixes below and the C-1 correction — not the observation that lentiMPRA was inadequate.
+
+Stated plainly because the alternative is a tidier story than the record supports.
+
 ## What was measured
 
 `scripts/encode_rows_per_locus_probe.py` → `wiki/encode_rows_per_locus_2026-11-29.json`.
