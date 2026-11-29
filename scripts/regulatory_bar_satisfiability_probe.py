@@ -18,9 +18,13 @@ The answer is three, and the two that cannot are unscorable for two DIFFERENT an
     SAME DAY the bar was ratified) and returns `within_locus: None`. This one is not input-absence but
     MATHEMATICAL impossibility -- no substrate could fix it.
 
-So `panel_complete` fails on two members forever, and the only reachable outcome is
-`INDETERMINATE_PANEL_INCOMPLETE`. The bar's own forecast assigns that outcome **0.1**, and 0.9 to
-outcomes it cannot reach. The pins are intact and the bar is UNSATISFIABLE AS WRITTEN.
+So `panel_complete` fails on two members forever and `INDETERMINATE_PANEL_INCOMPLETE` is the
+only outcome the CHECK_ORDER route can reach. `INDETERMINATE_GROUP_FLOOR` is separately reachable
+through `score()`'s metric-status short-circuit (see `reachable_outcomes`), so **two of four outcomes
+are reachable and BOTH are INDETERMINATE** -- neither `REGULATORY_SIGNAL` nor
+`NO_CONDITIONED_SIGNAL` can be reached by any input, which is the sense in which the bar is
+UNSATISFIABLE AS WRITTEN while its pins are intact. The bar's own forecast assigns the indeterminate
+case **0.1** and 0.9 to the two it cannot reach.
 
 NOT a claim that the bar is wrong, and NOT an edit: `panel_order` is a decision-bearing key of a
 pre-registered bar, so changing it is a user authority call. This probe only measures the reachability
@@ -88,21 +92,38 @@ def measure(bar: dict) -> dict:
 
 
 def reachable_outcomes(bar: dict, members: dict) -> list[str]:
-    """Which of the bar's declared outcomes can its OWN check_order still reach?
+    """Which of the bar's declared outcomes can the SCORER still reach?
 
-    `panel_complete` is first and fails whenever any declared member carries no figure, so an
-    unscorable member makes every later check unreachable. Derived from the bar's check_order rather
-    than hardcoded, for the same reason the scorer derives it: a hardcoded order drifts.
+    CORRECTED 2026-11-29 (pm), and the first version of this function was wrong in the flattering
+    direction -- it read ONLY the bar's `check_order` and reported one reachable outcome where there
+    are two. `score()` resolves a non-`SCORED` metric status through `_STATUS_TO_OUTCOME` and returns
+    BEFORE it walks `check_order` at all, so every outcome a status maps to is reachable regardless of
+    the completeness gate. Verified by one real call: a record with `status:
+    UNSCORABLE_GROUP_FLOOR` returns `INDETERMINATE_GROUP_FLOOR` at `decided_at_check: metric_status`,
+    with `panel_complete` never run -- which is also NOT the order the bar declares.
+
+    So there are two reachability routes and the gate blocks only one of them:
+      * the STATUS route (above check_order) -- unaffected by panel completeness;
+      * the CHECK_ORDER route -- where `panel_complete` is first and fails whenever any declared
+        member carries no figure, making every later check unreachable.
+    Both are derived from the artifacts rather than hardcoded, for the reason the scorer derives its
+    order: a hardcoded copy drifts.
     """
+    import regulatory_arm_score as scorer
+
+    # Route 1: statuses the scorer maps straight to an outcome, short-circuiting check_order.
+    via_status = sorted({o for o in scorer._STATUS_TO_OUTCOME.values() if o in bar["outcomes"]})
+
+    # Route 2: the check_order walk, which only a SCORED record reaches.
     order = [entry[0] for entry in bar["check_order"]]
-    if "panel_complete" not in order:
-        return sorted(bar["outcomes"])  # no completeness gate -> nothing is blocked by it
     unscorable = [m for m, v in members.items() if not v["scorable"]]
-    if not unscorable:
-        return sorted(bar["outcomes"])
-    first = order.index("panel_complete")
-    on_fail = bar["check_order"][first][1]
-    return [on_fail if isinstance(on_fail, str) else on_fail[1]]
+    if "panel_complete" not in order or not unscorable:
+        via_checks = sorted(bar["outcomes"])
+    else:
+        on_fail = bar["check_order"][order.index("panel_complete")][1]
+        via_checks = [on_fail if isinstance(on_fail, str) else on_fail[1]]
+
+    return sorted(set(via_status) | set(via_checks))
 
 
 def main(argv=None) -> int:
@@ -129,10 +150,21 @@ def main(argv=None) -> int:
         "declared_outcomes": list(bar["outcomes"]),
         "reachable_outcomes": reachable,
         "unreachable_outcomes": [o for o in bar["outcomes"] if o not in reachable],
-        "satisfiable_as_written": len(reachable) > 1,
+        # The question is NOT "is more than one outcome reachable" -- two INDETERMINATE outcomes are
+        # reachable and neither is a verdict about regulatory signal. Satisfiability here means: can
+        # the bar reach an outcome that ANSWERS its own question?
+        "signal_outcomes": sorted(
+            o for o in bar["outcomes"] if not o.startswith("INDETERMINATE")
+        ),
+        "reachable_signal_outcomes": sorted(
+            o for o in reachable if not o.startswith("INDETERMINATE")
+        ),
+        "satisfiable_as_written": any(
+            not o.startswith("INDETERMINATE") for o in reachable
+        ),
         "forecast_mass_on_reachable_outcomes": (
             round(float(forecast.get("p_indeterminate", 0.0)), 4)
-            if reachable == ["INDETERMINATE_PANEL_INCOMPLETE"]
+            if all(o.startswith("INDETERMINATE") for o in reachable)
             else None
         ),
         "honest_limits": [
@@ -160,8 +192,10 @@ def main(argv=None) -> int:
     print("reachable outcomes     : %s" % ", ".join(reachable))
     print("unreachable outcomes   : %s" % ", ".join(report["unreachable_outcomes"]))
     print("satisfiable as written : %s" % report["satisfiable_as_written"])
+    print("reachable SIGNAL outcomes: %s"
+          % (", ".join(report["reachable_signal_outcomes"]) or "NONE"))
     if report["forecast_mass_on_reachable_outcomes"] is not None:
-        print("the bar's OWN forecast assigns %.2f to the only reachable outcome"
+        print("every reachable outcome is INDETERMINATE; the bar's OWN forecast assigns %.2f to that"
               % report["forecast_mass_on_reachable_outcomes"])
     if args.out:
         Path(args.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

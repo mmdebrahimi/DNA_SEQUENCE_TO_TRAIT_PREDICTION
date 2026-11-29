@@ -28,11 +28,24 @@ never carry one.** Measured, not argued:
 | `tissue_label_shuffled` | **no** | the metric takes no tissue argument, so shuffling tissue labels cannot change its result (`regulatory_baselines.UNREACHABLE_MEMBERS`) |
 
 `panel_complete` is the bar's FIRST check and fails whenever any declared member carries no figure.
-So of the bar's four declared outcomes, **exactly one is reachable** —
-`INDETERMINATE_PANEL_INCOMPLETE`. `REGULATORY_SIGNAL`, `NO_CONDITIONED_SIGNAL` and
-`INDETERMINATE_GROUP_FLOOR` cannot be reached by any input. **The bar's own frozen forecast assigns
-`p_indeterminate: 0.1`** — ten percent to the only outcome it can produce, ninety to outcomes it
-cannot.
+So **neither of the bar's two SIGNAL outcomes is reachable** —
+`REGULATORY_SIGNAL` and `NO_CONDITIONED_SIGNAL` cannot be reached by any input, so the bar
+cannot answer its own question. **The bar's own frozen forecast assigns `p_indeterminate: 0.1`** —
+ten percent to the only KIND of outcome it can produce, ninety to the two it cannot.
+
+**CORRECTED 2026-11-29 (pm), after this memo was first pushed: two of the four outcomes are
+reachable, not one, and the first version of the probe got it wrong in the flattering direction.**
+`INDETERMINATE_GROUP_FLOOR` IS reachable — `score()` resolves a non-`SCORED` metric status through
+`_STATUS_TO_OUTCOME` and RETURNS before it walks `check_order` at all, so `panel_complete` never
+runs for such a record. Verified by one call: a record with `status: UNSCORABLE_GROUP_FLOOR` returns
+`INDETERMINATE_GROUP_FLOOR` at `decided_at_check: metric_status`. The probe's `reachable_outcomes`
+read only `check_order` and so could not see the route above it. **The finding that matters is
+unchanged** — both reachable outcomes are INDETERMINATE and neither is a verdict about regulatory
+signal — and the forecast line survives, because `p_indeterminate` covers both. **A side finding
+this surfaced:** the scorer answers group-floor BEFORE `panel_complete`, which is not the order the
+bar declares; harmless here (the status route is the metric's own refusal, not a check) but it means
+`check_order` is not the whole of the scorer's decision structure, which is exactly the assumption
+that produced the wrong count.
 
 The two members fail for different reasons and only one could ever be fixed by data:
 `tissue_label_shuffled` needs a tissue axis and a scored multi-tissue substrate (deliberately

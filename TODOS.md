@@ -712,7 +712,10 @@ Nothing below was implemented in that pass - it reviewed and recorded.
       of its five required panel members can never carry a conditioned figure:
       `tissue_label_shuffled` (the metric takes no tissue argument) and `mean_profile` (constant
       within every locus BY CONSTRUCTION - no substrate fixes it). `panel_complete` is the first
-      check, so **`INDETERMINATE_PANEL_INCOMPLETE` is the only reachable outcome of four**, against
+      check, so **NEITHER signal outcome (`REGULATORY_SIGNAL`, `NO_CONDITIONED_SIGNAL`) is
+      reachable** and the bar cannot answer its own question. (Corrected 2026-11-29 pm: **two** of
+      the four outcomes are reachable, both INDETERMINATE — `INDETERMINATE_GROUP_FLOOR` arrives via
+      `score()`'s status short-circuit, which returns before `check_order` is walked.) Against
       the bar's own frozen forecast of `p_indeterminate: 0.1`. Three options are costed in the memo;
       the remedy that already exists in-repo is the GLM definability memo's - the panel is
       regime-scoped, not weakened, and the undefinable members are replaced IN KIND. **Editing

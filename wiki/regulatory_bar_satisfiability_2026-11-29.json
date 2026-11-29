@@ -50,13 +50,18 @@
     "INDETERMINATE_PANEL_INCOMPLETE"
   ],
   "reachable_outcomes": [
+    "INDETERMINATE_GROUP_FLOOR",
     "INDETERMINATE_PANEL_INCOMPLETE"
   ],
   "unreachable_outcomes": [
     "REGULATORY_SIGNAL",
-    "NO_CONDITIONED_SIGNAL",
-    "INDETERMINATE_GROUP_FLOOR"
+    "NO_CONDITIONED_SIGNAL"
   ],
+  "signal_outcomes": [
+    "NO_CONDITIONED_SIGNAL",
+    "REGULATORY_SIGNAL"
+  ],
+  "reachable_signal_outcomes": [],
   "satisfiable_as_written": false,
   "forecast_mass_on_reachable_outcomes": 0.1,
   "honest_limits": [

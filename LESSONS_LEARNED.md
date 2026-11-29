@@ -1242,8 +1242,14 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   **Together: two of the bar's five REQUIRED panel members are permanently unscorable** —
   `tissue_label_shuffled` because the metric takes no tissue argument, `mean_profile` because
   predicting every row by its own locus mean is constant within each locus BY CONSTRUCTION — and
-  `panel_complete` is the bar's first check, so **one of four declared outcomes is reachable** against
-  a frozen forecast assigning that outcome **0.1**. The amendment record, written the same day, saw
+  `panel_complete` is the bar's first check, so **NEITHER of the bar's two SIGNAL outcomes is
+  reachable** -- the bar cannot answer its own question -- against a frozen forecast assigning the
+  indeterminate case **0.1**. (**Corrected after first writing: TWO of the four outcomes are
+  reachable, not one.** `score()` resolves a non-`SCORED` status through `_STATUS_TO_OUTCOME` and
+  returns BEFORE walking `check_order`, so `INDETERMINATE_GROUP_FLOOR` is reachable and
+  `panel_complete` never runs for such a record. My probe read only `check_order` and could not see
+  the route above it -- **a reachability claim is only as wide as the control flow you modelled**,
+  and the error ran in the flattering direction.) The amendment record, written the same day, saw
   the input and drew the narrower consequence: *"the bar never receives a NaN to grade"* — true, and
   about GRADING, while the COMPLETENESS consequence (a refused member carries no number, so the
   first check fails forever) went unstated. **And the fact was not even unrecorded:** the plan's
@@ -1309,3 +1315,19 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   freezes no numeric effect-size tolerance by design. A grep for "never run against the regulatory
   bar" was about to ship as a conformance gap. **Reusable: before filing "the project has a validator
   and never pointed it at this", read the validator's signature — a shape mismatch is not a gap.**
+- **A reachability claim is only as wide as the control flow you modelled, and an idempotency guard
+  keyed on the REPLACEMENT cannot tell "done" from "about to be done".** Two errors from correcting
+  the first error, both mine, both found on review rather than by a test. (1) The satisfiability
+  probe reported ONE reachable outcome where there are TWO: `score()` resolves a non-`SCORED` metric
+  status through `_STATUS_TO_OUTCOME` and RETURNS before walking `check_order`, so
+  `INDETERMINATE_GROUP_FLOOR` is reachable with `panel_complete` never run. The probe read only the
+  bar's declared `check_order` and could not see the dispatch route above it — **so the scorer's
+  decision structure is not the document's list, which is also a second reason a bar-completeness
+  guard should constrain the dispatch rather than only the list.** The substantive finding was
+  unchanged (both reachable outcomes are INDETERMINATE, so no signal verdict is reachable) and the
+  count was wrong in the *flattering* direction. (2) The script applying that correction guarded with
+  `new_text[:48] in file`; four of six replacements OPEN WITH THE SAME WORDS as the text they
+  replace, so the prefix matched the unchanged file and it printed `SKIP (already patched)` four
+  times while changing nothing. **Reusable: verify a mutation by what should no longer be there, not
+  by what should now be there** — and enumerate every route to a verdict, not just the one the
+  document declares. See [[feedback_confirm_the_mutation_landed_in_a_non_vacuity_check]].
