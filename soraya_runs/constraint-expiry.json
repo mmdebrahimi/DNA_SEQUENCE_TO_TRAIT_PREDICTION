@@ -228,9 +228,9 @@
       "expiry_kind": "file-exists",
       "expiry_arg": "wiki/gcsfuse_random_read_probe.json",
       "registered_at": "2026-11-28T20:41:36Z",
-      "last_checked": "",
-      "last_verdict": "",
-      "resolved": false
+      "last_checked": "2026-11-29T01:14:22Z",
+      "last_verdict": "EXPIRED",
+      "resolved": true
     }
   }
 }
