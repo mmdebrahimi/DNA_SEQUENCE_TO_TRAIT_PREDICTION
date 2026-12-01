@@ -1539,3 +1539,39 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   disk**, which independently explained the `ssh server2` failure I had just hit and removed a host I
   was about to treat as the fallback. **A coordination message is worth sending for what comes back
   that you were not asking about.**
+
+- **A CONTROL EARNS ITS KEEP WHEN TWO MEASUREMENTS WITH 2,000-FOLD DIFFERENT INFLATION AGREE TO 3%.**
+  The locus-confound excess is **+0.0208** on lentiMPRA at 100 kb (19,874 groups over 98,332 rows,
+  size-matched null **0.2023** — 91% of the raw value was design inflation) and **+0.0214** on the
+  ENCODE tiled design (90 groups over 1,350,000 rows, null **0.0001** — essentially none). Ratio
+  **1.03**. Reported RAW the same data reads as *"lentiMPRA has 10x the locus confound of ENCODE"*
+  (0.2231 vs 0.0215), which is purely a function of how many groups each grouping produced.
+  **Reusable: when the same quantity is measured under two very different designs, the agreement of
+  the de-biased statistic is the strongest available evidence that the de-biasing works — stronger
+  than any argument about the estimator. Seek that contrast deliberately rather than measuring twice
+  the same way.**
+
+- **TWO UNRELATED ASSAYS CONVERGING ON THE SAME SMALL NUMBER TURNS A DATASET PROBLEM INTO AN
+  INSTRUMENT PROBLEM.** An episomal reporter activity readout and an endogenous chromatin mark, with
+  different biology and different row geometry, both put ~2% of variance in the locus mean. After one
+  substrate that is a property of that substrate; after two it is a property of the QUESTION. The
+  arm's conditioning was a sound precaution against a confound that is small, and no further
+  re-binning of anything on this host can change it. **Reusable: before building more apparatus to
+  cancel a confound, measure the confound on a SECOND, unrelated substrate — convergence tells you
+  whether you are fixing the data or discovering something about your own method.**
+
+- **THE STATISTIC A BAR FORBIDS CAN TURN OUT TO BE BARELY WORSE THAN THE ONE IT MANDATES, AND THAT IS
+  MEASURABLE.** The bar labels pooled Spearman "reported as inflated" and refuses it as a headline;
+  measured, de-confounding moved the best baseline 0.2958 -> 0.2884, an inflation of **0.0074**. So
+  the mandated statistic cannot be meaningfully better than the forbidden one. **A pre-registered
+  precaution deserves the same empirical check as a result: quantify what it is protecting against
+  before treating its output as more trustworthy than the thing it replaced.**
+
+- **"USE THE NIGHT" WAS A RESOURCE I DECLINED ON A FALSE PREMISE, AND THE USER HAD TO ASK WHY.** I
+  told them nothing could run between turns. Background jobs DO run across turns and re-invoke the
+  session on completion — I had used that mechanism three times the same evening. What is genuinely
+  unavailable is an unattended autonomous DECISION loop; I let that true limit stand in for a false
+  one about COMPUTE and ended a turn with an idle machine and the next job already identified in my
+  own message. **Reusable: when declining a resource, name the exact capability that is missing and
+  check whether it is the one the task needs — an 8-hour decision loop and an 8-hour compute job are
+  different asks, and conflating them silently wastes what was offered.**

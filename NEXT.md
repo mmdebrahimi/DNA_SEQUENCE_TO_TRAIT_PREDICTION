@@ -4,6 +4,26 @@
 
 ## DECISIONS NEEDED 2026-11-30 — ONE amendment, and the blocker was never the substrate
 
+**SETTLED 2026-12-01 (`wiki/encode_tiled_confound_2026-12-01.md`) — the conditioning premise fails
+on BOTH substrates, so this is a finding about the bar and not about either dataset.** The ENCODE
+tiled design (locus = 100 kb region, row = 200 bp bin x tissue, 1,350,000 rows, 90 regions, 30
+tracks, zero thin bins) gives a genuine locus-confound excess of **+0.0214** against region-grouped
+lentiMPRA's **+0.0208** at the same scale — **ratio 1.03**. Two unrelated assays, an episomal
+reporter readout and an endogenous chromatin mark, converge on ~2%. The tissue axis is NOT the
+hidden confound either: track excess **+0.0023**, an order of magnitude below region, so a
+region-conditioned statistic is not cancelling the smaller of two. **THE INVERSION THIS FORCES:**
+the bar forbids pooled Spearman as inflated, and the measured inflation is **0.0074** — under a
+hundredth of a Spearman — so the statistic the bar refuses is barely worse than the one it mandates,
+and the conditioned statistic cannot be meaningfully better than pooled on any substrate here.
+**METHOD VALIDATED EN ROUTE:** the two measurements' design inflation differed ~2,000-fold (null
+0.2023 vs 0.0001) and the excess agreed to within 3%, which is the size-matched null demonstrated
+rather than argued; reported raw, the same data would have read as "lentiMPRA has 10x the confound
+of ENCODE" (0.2231 vs 0.0215), a pure group-count artifact. **WHAT IS LEFT, and neither is code:**
+(1) the amendment, still yours; (2) a geometry where a locus is ONE element and the rows are its own
+VARIANTS, where the locus effect is large by construction — CHECKED and NOT on disk, since Table S7
+"joint library" is one row per element like S3; and (3) a domain-aware grouping (TADs / insulators),
+also data. **No further re-binning or re-substrating of what is on this host will change this.**
+
 **CORRECTED AGAIN 2026-12-01 (`wiki/regulatory_locus_confound_curve_2026-12-01.md`) — the
 "floor versus de-confounding tension" framing below is WRONG in the way that matters.** Measured
 across a 500-fold range of locus sizes, against a size-matched shuffled null that holds group count
