@@ -260,3 +260,50 @@ def test_the_precomputed_path_would_FAIL_this_check_under_a_different_alpha():
     assert not np.allclose(wrong, shipped, rtol=1e-9, atol=1e-9), (
         "alpha=1.0 must NOT match the shipped alpha=10.0, or the equivalence check proves nothing"
     )
+
+
+def test_build_report_survives_a_NUMPY_permutation_null():
+    """The bug that discarded a completed 24-minute scoring run.
+
+    `regulatory_association` returns `permutation_null` as a numpy ARRAY, while hand-built fixtures
+    use a list. `array or []` raises ValueError on a multi-element array, so the old emptiness test
+    blew up in the REPORT BUILDER after every expensive stage had already succeeded. The cheap
+    formatting step is where the bug was and the costly compute is what paid for it.
+    """
+    import numpy as np
+
+    rows = _rows({"chr1": 40, "chr2": 35})
+    sub = S.build_substrate(rows, 500_000, floor=30)
+    folds = S.chromosome_folds(sub["rows"], n_folds=2)
+    bar = {"primary_measurement": {"minimum_rows_per_locus": 30},
+           "thresholds_fixed_before_any_model_score": {"permutation_null_draws": 10}}
+    panel = {"members": {"gc_content": {"status": "SCORED", "within_locus": 0.2, "pooled": 0.3,
+                                        "n_used": 75, "n_loci": 2, "permutation_null": None},
+                         "kmer_ridge": {"status": "SCORED", "within_locus": 0.9, "pooled": 0.5,
+                                        "n_used": 75, "n_loci": 2,
+                                        "permutation_null": np.linspace(-0.1, 0.1, 10)},
+                         "mean_profile": {"status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR",
+                                          "within_locus": None, "pooled": 0.1},
+                         "locus_label_shuffled": {"status": "SCORED", "within_locus": 0.01,
+                                                  "pooled": 0.0, "n_used": 75, "n_loci": 2},
+                         "tissue_label_shuffled": None},
+             "seconds": {"gc": 1.0, "kmer": 2.0}}
+    report = S.build_report(bar, rows, [{"bin_bp": 500_000, "coverage": 0.9}], 500_000,
+                            sub, folds, panel, floor=30, draws=10)
+    null = report["permutation_null_vs_primary"]
+    assert null is not None, "a numpy null must still produce the summary, not be silently dropped"
+    assert null["draws"] == 10
+    assert null["observed"] == 0.9
+    assert null["exceeds_null_max_abs"] is True, (
+        "0.9 is outside a null spanning -0.1..0.1, so this must be True or the comparison is wrong"
+    )
+    assert report["panel"]["tissue_label_shuffled"]["status"] == "ABSENT_NO_SUBSTRATE"
+
+
+def test_a_panel_cache_built_for_a_DIFFERENT_substrate_is_refused(tmp_path):
+    """A cache that silently applied to the wrong substrate would publish numbers from other rows."""
+    cache = tmp_path / "panel.json"
+    S.save_panel_cache(cache, {"members": {}}, {"bin_bp": 500_000, "n_rows": 10})
+    assert S.load_panel_cache(cache, {"bin_bp": 500_000, "n_rows": 10}) == {"members": {}}
+    with pytest.raises(S.ScoreError, match="different substrate"):
+        S.load_panel_cache(cache, {"bin_bp": 1_000_000, "n_rows": 10})

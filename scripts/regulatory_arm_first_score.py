@@ -324,6 +324,46 @@ def score_panel(rows: list[dict], folds: dict, floor: int, draws: int) -> dict:
             "seconds": {"gc": round(t1 - t0, 1), "kmer": round(t2 - t1, 1)}}
 
 
+def _jsonable(obj):
+    if isinstance(obj, dict):
+        return {k: _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(v) for v in obj]
+    if isinstance(obj, np.ndarray):
+        return [float(v) for v in obj.ravel()]
+    if isinstance(obj, (np.floating, np.integer)):
+        return obj.item()
+    return obj
+
+
+def panel_fingerprint(bin_bp: int, substrate: dict, folds: dict, floor: int, draws: int) -> dict:
+    """What a cached panel is only valid FOR. A cache without this is a silent wrong-substrate risk."""
+    return {"bin_bp": bin_bp, "n_rows": len(substrate["rows"]), "n_loci": substrate["n_loci"],
+            "rows_per_fold": list(folds["rows_per_fold"]), "floor": floor, "draws": draws,
+            "cell_type": CELL}
+
+
+def save_panel_cache(path: Path, panel: dict, fingerprint: dict) -> None:
+    """Persist the EXPENSIVE half immediately after it is computed, before any formatting runs.
+
+    Earned: the first full run died mid-scoring and the second COMPLETED both scoring stages and
+    then lost every number to a truthiness check in the report builder. The scoring is ~24 minutes;
+    the formatting is microseconds and is where the bugs were.
+    """
+    path.write_text(json.dumps({"fingerprint": fingerprint, "panel": _jsonable(panel)}, indent=2)
+                    + "\n", encoding="utf-8")
+
+
+def load_panel_cache(path: Path, fingerprint: dict) -> dict:
+    cached = json.loads(path.read_text(encoding="utf-8"))
+    if cached.get("fingerprint") != fingerprint:
+        raise ScoreError(
+            "panel cache at %s was built for a different substrate and is REFUSED.\ncached: %r\n"
+            "now:    %r" % (path, cached.get("fingerprint"), fingerprint)
+        )
+    return cached["panel"]
+
+
 def build_report(bar: dict, rows_all: list[dict], ladder_table: list[dict], bin_bp: int,
                  substrate: dict, folds: dict, panel: dict, floor: int, draws: int) -> dict:
     members = panel["members"]
@@ -339,9 +379,14 @@ def build_report(bar: dict, rows_all: list[dict], ladder_table: list[dict], bin_
     scored = {k: v for k, v in members.items()
               if v is not None and v["status"] == "SCORED"}
     primary = members.get("kmer_ridge")
-    null_draws = (primary or {}).get("permutation_null") or []
+    # `permutation_null` is a numpy ARRAY from the live metric and a list from hand-built fixtures.
+    # `array or []` raises ValueError on a multi-element array, so the emptiness test must be
+    # explicit. This cost a completed 24-minute scoring run: both stages finished and the numbers
+    # were discarded by a truthiness check in the REPORT BUILDER, after all the real work was done.
+    raw_null = (primary or {}).get("permutation_null")
+    null_draws = [] if raw_null is None else list(np.asarray(raw_null, dtype=float).ravel())
     null_summary = None
-    if null_draws and primary and primary.get("within_locus") is not None:
+    if len(null_draws) and primary and primary.get("within_locus") is not None:
         arr = np.asarray(null_draws, dtype=float)
         arr = arr[np.isfinite(arr)]
         if arr.size:
@@ -487,6 +532,10 @@ def main(argv=None) -> int:
     parser.add_argument("--out")
     parser.add_argument("--permutation-draws", type=int, default=None,
                         help="default: the bar's own permutation_null_draws")
+    parser.add_argument("--panel-cache", default=None,
+                        help="where to persist the expensive panel; defaults beside --out")
+    parser.add_argument("--reuse-panel-cache", action="store_true",
+                        help="skip scoring and rebuild the report from a cached panel")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args(argv)
 
@@ -514,7 +563,21 @@ def main(argv=None) -> int:
     print("folds (held-out chromosomes)   : %s over %d chromosomes"
           % (folds["rows_per_fold"], folds["n_chromosomes"]))
 
-    panel = score_panel(substrate["rows"], folds, floor, draws)
+    fingerprint = panel_fingerprint(bin_bp, substrate, folds, floor, draws)
+    cache_path = Path(args.panel_cache) if args.panel_cache else (
+        Path(str(args.out) + ".panel-cache.json") if args.out else None)
+
+    if args.reuse_panel_cache:
+        if cache_path is None or not cache_path.exists():
+            raise ScoreError("--reuse-panel-cache given but no cache at %s" % cache_path)
+        panel = load_panel_cache(cache_path, fingerprint)
+        print("reused panel cache          : %s" % cache_path)
+    else:
+        panel = score_panel(substrate["rows"], folds, floor, draws)
+        if cache_path is not None:
+            save_panel_cache(cache_path, panel, fingerprint)
+            print("panel cached                : %s" % cache_path)
+
     report = build_report(bar, rows, table, bin_bp, substrate, folds, panel, floor, draws)
 
     print("\n--- panel ---")
