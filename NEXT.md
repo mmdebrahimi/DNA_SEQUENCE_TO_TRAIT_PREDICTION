@@ -4,6 +4,24 @@
 
 ## DECISIONS NEEDED 2026-11-30 — ONE amendment, and the blocker was never the substrate
 
+**UPDATED after the first score ran (`wiki/regulatory_arm_first_score_2026-11-30.md`): the
+amendment below is NECESSARY BUT NOT SUFFICIENT.** The arm now has numbers, and they say the bar's
+conditioning is nearly inert at the grouping its own floor forces. De-confounding moves the best
+baseline from pooled 0.2958 to within-locus 0.2884, a change of **-0.0074**; and the
+locus-label-shuffled null, which randomizes only the grouping, lands at **0.2976** against its own
+pooled 0.2958 (+0.0018) — so destroying the grouping does not change the statistic. `within_locus`
+is therefore within about one part in thirty of the POOLED figure the bar itself calls inflated and
+forbids as a headline. **The 30-row floor is what forces this:** at 100 kb, fine enough for a locus
+mean to be local, only 5 loci and 0.2% of the substrate clear the floor. So the floor and the
+de-confounding purpose are in direct tension on this substrate — satisfying one costs the other.
+Practical consequence: the scorer requires the primary to exceed EVERY scored panel member, and the
+best baseline (0.2884) sits just under the locus-shuffled null (0.2976), so a model scoring like
+k-mer routes to `NO_CONDITIONED_SIGNAL` whatever the panel says. **That ordering is a point
+comparison with no confidence interval and the gap is 0.0092 — read it as indistinguishable, not as
+a defeat.** What IS solid: the association is real (observed 0.2884 against a 200-draw permutation
+null with mean 0.0027 and maximum absolute 0.0156, roughly 18x), and k-mer beats GC 0.2884 to
+0.1771 by a margin an order of magnitude larger than any delta above.
+
 Supersedes the 2026-11-29 (evening) block below, which is kept for the record and is wrong in one
 specific way. Evidence: `wiki/regulatory_substrate_measurement_2026-11-29.md` (now led by a
 correction block), `wiki/encode_rows_per_locus_on_elements_2026-11-29.json`,

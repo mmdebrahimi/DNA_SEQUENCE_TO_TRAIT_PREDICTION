@@ -1465,3 +1465,41 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   PRIMARY — one check EARLIER than the panel. Defining `locus` alone leaves `panel_complete` failing.
   **When a decision is parked, re-derive whether it is still the binding one; a question can stay
   open while the thing it was blocking moves.**
+
+- **A FLOOR AND A DE-CONFOUNDING PURPOSE CAN BE IN DIRECT TENSION, AND SATISFYING THE FLOOR CAN
+  MAKE THE WHOLE MEASUREMENT VACUOUS.** The arm's first score landed and the number diagnoses the
+  bar rather than any model. The bar exists to cancel the locus main effect; at the grouping its own
+  30-row floor forces there is almost nothing to cancel. Two independent views agree: de-confounding
+  moves the best baseline from pooled **0.2958** to within-locus **0.2884** (**-0.0074**), and the
+  locus-label-shuffled null — which keeps the values and the predictions and randomizes only the
+  grouping — lands at **0.2976** against its own pooled **0.2958** (**+0.0018**). If the grouping
+  carried structure, destroying it would have moved the statistic. So `within_locus` is within about
+  one part in thirty of the POOLED figure the bar itself labels inflated and forbids as a headline.
+  The floor is the forcing term: at 100 kb, fine enough for a locus mean to be local, **5 loci and
+  0.2% of the substrate** clear 30 rows. **Reusable: when a pre-registered bar carries both a
+  minimum-group-size floor and a within-group conditioning purpose, measure whether the grouping the
+  floor permits still has a confound worth removing — a floor can be met at a scale where the
+  conditioning is inert, and the statistic then silently reverts to the one the bar forbids.**
+
+- **THE PANEL MEMBER WHOSE JOB IS TO PROVE THE GROUPING MATTERS IS THE ONE THAT SHOWED IT DOES NOT.**
+  I expected `locus_label_shuffled` to be a formality. It is the sharpest instrument in the panel:
+  because it randomizes only the grouping, its statistic is an estimate of what the conditioning is
+  worth. Reading it as a pass/fail control would have thrown that away. **A null is a measurement,
+  not a checkbox — read its VALUE, not just whether it was beaten.**
+
+- **AND THE ORDERING IT PRODUCES MUST NOT BE OVER-READ.** The best baseline (0.2884) sits just under
+  that null (0.2976). The scorer requires the primary to exceed every scored member, so mechanically
+  that is `NO_CONDITIONED_SIGNAL` — but the gap is **0.0092** with **no confidence interval on
+  either figure**, so the honest statement is that they are indistinguishable, which is the finding,
+  rather than that the baseline was defeated, which is a story the numbers do not support. The one
+  comparison here that is NOT knife-edge is k-mer over GC, 0.2884 against 0.1771.
+
+- **TWO RUNS DIED AND BOTH FAILURES WERE IN THE CHEAP HALF.** Scoring cost about 24 minutes; the
+  formatting cost microseconds and is where both bugs were. The first run ended in `| grep | tail`,
+  so the reported exit status belonged to `tail` and a crashed run looked like a short clean log —
+  the recorded piped-kill trap, walked into anyway. The second completed every expensive stage and
+  then lost every number to `array or []`, which raises on a multi-element numpy array, in the
+  report builder. **Persist the expensive half the moment it exists, before any formatting runs, and
+  never let a pipe own the exit code of the thing you care about.** The cache carries a substrate
+  fingerprint and refuses on mismatch, because a cache that silently applied to the wrong rows would
+  publish numbers from a different measurement.
