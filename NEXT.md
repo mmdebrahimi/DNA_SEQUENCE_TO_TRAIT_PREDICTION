@@ -2,7 +2,73 @@
 
 
 
-## DECISIONS NEEDED 2026-11-29 (evening) — the regulatory arm has a gradable substrate
+## DECISIONS NEEDED 2026-11-30 — ONE amendment, and the blocker was never the substrate
+
+Supersedes the 2026-11-29 (evening) block below, which is kept for the record and is wrong in one
+specific way. Evidence: `wiki/regulatory_substrate_measurement_2026-11-29.md` (now led by a
+correction block), `wiki/encode_rows_per_locus_on_elements_2026-11-29.json`,
+`wiki/regulatory_arm_first_score_2026-11-30.json`.
+
+**THE CORRECTION FIRST, because it changes what the decision is about.** A locus in this arm was one
+200 nt element and its rows were the CELL TYPES measured for it, so the DNA is byte-identical in
+every row of a locus. A predictor that reads sequence alone therefore emits one number per locus,
+residualizes to identically zero, and the metric refuses it as
+`UNSCORABLE_ZERO_VARIANCE_PREDICTOR` — the same mechanism that makes `mean_profile` vacuous.
+Measured: sequence-only → refused, tissue-aware → `SCORED` on identical signal and loci. So
+**acquiring more tissues raised rows-per-locus from 2 to 30 and left within-locus SEQUENCE variation
+at exactly zero.** The 2026-11-26 redirect ("acquire a true multi-tissue assay") fixed the floor and
+could never fix estimability. And the substrate that does make the arm scorable was already on disk:
+K562 alone carries **98,332** elements with measured activity against **7,321** measured in both
+cell types, and region-grouping them gives 1,251 loci of ≥30 distinct elements at 500 kb.
+
+1. **THE ONE AUTHORITY CALL, now consolidated — amend the bar ONCE, not twice.** Two keys need
+   settling together and deciding either alone buys nothing:
+
+   **(a) DEFINE `locus`.** The bar pins `primary_measurement.function`, its `definition`,
+   `group: "locus"` and `minimum_rows_per_locus: 30` — and never says what a locus IS. That silence
+   is outcome-determinative: one reading (locus = element, rows = tissues) makes every sequence-only
+   model unscorable, the other (locus = region, rows = elements) makes the primary estimable. The
+   hole should be CLOSED by definition, not quietly exploited. The run used the rule *"the finest bin
+   in a pre-declared ladder (50 kb / 100 kb / 500 kb / 1 Mb) at which more than half the substrate
+   lies in floor-clearing loci"*, which selects **500 kb** and is a function of coordinates only,
+   never of any score. Fixing that rule in the bar is the amendment.
+
+   **(b) SETTLE THE TWO INERT MEMBERS.** `panel_complete` is the FIRST check and requires all five
+   to carry a figure. `mean_profile` can never carry one — the primary already residualizes both
+   variables by locus mean, which is exactly what that baseline tested. `tissue_label_shuffled` has
+   no tissue column to permute in a one-cell design. So the bar returns
+   `INDETERMINATE_PANEL_INCOMPLETE` forever on an otherwise gradable substrate.
+
+   **Why (a) and (b) are one decision:** removing `mean_profile` alone leaves a sequence-only model
+   refusing at the PRIMARY under the old locus reading — one check earlier than the panel — so the
+   amendment accomplishes nothing. Defining `locus` alone leaves `panel_complete` failing. Both, or
+   neither.
+
+   **Both premises are measured, not argued.** No model score exists against this bar (re-verified
+   2026-11-30: every caller of `regulatory_association` is a test or a probe), so `frozen_before:
+   any human regulatory-activity model score` is still literally true and this is pre-registration
+   repair rather than bar-shopping. And the bar is in NO prospective lock manifest — both pin only
+   the five AMR surface files — so editing it cannot retire the lock.
+
+   **The anti-bar-shopping conditions, stated so they can be checked:** the grouping rule is
+   justified on ESTIMABILITY (a conditioned correlation needs variation in both variables inside a
+   group; zero variation is undefined, not merely hard), it was fixed before any score, the failed
+   reading is recorded beside it, and no bin size was selected by comparing scores.
+
+2. **A genuine tradeoff for you, not a technical question.** One cell type (K562, 98,332 elements)
+   makes the primary estimable on a large substrate but has NO tissue dimension at all, so the arm's
+   tissue-specificity question goes unaddressed. Two cell types (7,321 shared) admit a tissue axis
+   but need 5 Mb loci to reach 30 rows, at which scale residualizing by the locus mean removes
+   almost nothing. A third option keeps ENCODE and tiles INSIDE a locus (rows = 200 bp bin × tissue),
+   which makes both axes live and four of five panel members reachable, at the cost of asking a
+   weaker question — a bin's histone signal is not element activity and most bins are background.
+
+3. **Unchanged and still open:** whether the tissue axis is built at all. An additive optional
+   `tissues=` argument consumed only by the null leaves the bar's pinned definition byte-true and is
+   ordinary code; residualizing the PRIMARY on a second axis changes that definition and is itself a
+   bar amendment.
+
+## SUPERSEDED 2026-11-30 — DECISIONS NEEDED 2026-11-29 (evening) — the regulatory arm has a gradable substrate
 
 Evidence: `wiki/regulatory_substrate_measurement_2026-11-29.md` +
 `wiki/encode_rows_per_locus_2026-11-29.json`. Ledger row 48.
@@ -61,6 +127,8 @@ Leak DiD re-measured at 500 windows/half (**arms ledger unchanged at 0.6535**):
 **LEAK_NOT_IDENTIFIABLE**, pre-registered -0.0054 now excluded. `run2_reseed_seed1` is the
 CONTROL, which a first pass misread — retracted in `800de831`.
 ## HUMAN LOCUS-CAPABILITY RESULT 2026-11-26 — redirect the regulatory arm
+
+**CORRECTED 2026-11-30 — THIS BLOCK'S REMEDY CANNOT WORK, and acting on it cost four days.** The `0 of 7,321 loci` measurement is correct. The remedy it recorded — *acquire or find a true multi-tissue/multi-biosample assay* — cannot unblock the metric: within a locus the rows are tissues of the SAME element, so more tissues add rows that carry no sequence variation, and a sequence-only predictor still residualizes to identically zero. The usable fix is a ROW definition this project already owns (locus = genomic region, rows = distinct elements). See the 2026-11-30 decisions block at the top.
 
 The real two-cell lentiMPRA substrate probe ran on 2026-11-26 and returned
 `WITHIN_LOCUS_SUBSTRATE_UNAVAILABLE`.

@@ -1,8 +1,62 @@
-# The regulatory arm has a gradable substrate — measured
+# The regulatory arm's substrate, and the row definition that made it unscorable
 
 doc-status: active
 recheck-after: 2026-12-13
 record: regulatory-substrate-measurement-2026-11-29
+amended: 2026-11-30
+
+## CORRECTION 2026-11-30 — READ THIS BEFORE ANYTHING BELOW IT
+
+**This memo's original headline was "the regulatory arm has a gradable substrate" and its opening
+line was "the frozen bar was never the problem." Both are now known to be misleading, and the
+specific way they mislead is the most important thing in this file.**
+
+The substrate does clear the floor. That is measured and it stands. But clearing the floor does not
+make the arm gradable, for two reasons measured on 2026-11-30:
+
+**1. The floor is not a discriminating gate on this substrate.** All 60 MATCHED RANDOM windows in
+`wiki/encode_rows_per_locus_on_elements_2026-11-29.json` also return 30 rows. On genome-wide
+continuous signal tracks the row-count floor is satisfied by any interval at all, so it measures
+COVERAGE, not whether a locus is an element or whether anything there needs explaining.
+`FLOOR_REACHABLE` is a weaker claim than it reads.
+
+**2. A SEQUENCE-ONLY PREDICTOR IS STRUCTURALLY UNSCORABLE ON THIS DESIGN, and that — not the
+substrate — is what was blocking the arm.** A locus here was one genomic interval and its 30 rows
+were 30 TISSUES of that interval, so the DNA is byte-identical in every row of a locus. Any
+predictor that is a function of sequence alone therefore emits one number per locus, repeated 30
+times; residualizing by the locus mean makes its within-locus residual identically zero, and
+`regulatory_association` refuses it as `UNSCORABLE_ZERO_VARIANCE_PREDICTOR`. This is the same
+mechanism that already makes `mean_profile` vacuous — it was never a quirk of one panel member, it
+disqualifies the entire predictor class on this row definition.
+
+Measured rather than argued, on the real per-locus values from the 60-element run (1,800 rows / 60
+loci / 30 rows each): a **sequence-only** predictor returns `UNSCORABLE_ZERO_VARIANCE_PREDICTOR`
+with no number; a **tissue-aware** predictor on the same signal and the same loci returns `SCORED`,
+within-locus −0.035. Only whether the prediction varies inside a locus differs.
+
+**3. So the 2026-11-26 remedy could never have worked, and this memo helped carry it.** That note
+said *"acquire or find a true multi-tissue/multi-biosample assay."* More tissues raise rows-per-locus
+from 2 to 30 and leave within-locus **sequence** variation at exactly zero. The ENCODE acquisition
+satisfied the rule being measured and not the thing that was blocking.
+
+**4. The substrate that makes the arm scorable was already on disk and had been since 2026-11-16.**
+Measured 2026-11-30: HepG2 carries **61,463** elements with activity, K562 **98,332**, and only
+**7,321** are measured in BOTH. The 2026-11-26 probe used the *shared* set because it needed two
+tissues per element, which is exactly where "2 rows per locus" came from. Define a locus as a
+genomic REGION and let the rows be the many DISTINCT ELEMENTS inside it, and with K562 alone
+(all 98,332 joined to hg38 coordinates, 100%, none unjoined): at **500 kb, 1,251 loci hold ≥30
+elements covering 52.5%** of the substrate; at 1 Mb, 1,422 loci covering 83.5%; at 100 kb only 5
+loci, 0.2%. Nothing needed acquiring.
+
+**What this does NOT retract.** The ENCODE measurement is correct and re-usable the day a
+tissue-aware model exists. The bigWig reader, the grade-time floor enforcement and the declaration
+of both inert panel members all stand. The bar's pins held and the frozen five were never touched.
+
+**What it does retract:** the claim that the substrate was the blocker, and with it the framing that
+one more acquisition would unblock the arm. The blocker was the ROW DEFINITION, which is ours and
+costs nothing to change. Everything below this block is the 2026-11-29 text, kept as written.
+
+---
 
 The one unmeasured fact that gated every other decision in this arm is now measured. The frozen bar
 was never the problem.

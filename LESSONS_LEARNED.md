@@ -1336,6 +1336,8 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
 
 ## 2026-11-29 (evening) — the substrate was the problem, not the bar
 
+**CORRECTED 2026-11-30 — this heading is wrong. The substrate was NOT the problem; the ROW DEFINITION was. See the 2026-11-30 section at the end of this file.** The section below is kept as written.
+
 - **A metadata census is not a signal measurement, and the artifact's own field said so.**
   `wiki/encode_regulatory_cohort_probe_2026-11-27.json` shipped with
   `overall_status: METADATA_CANDIDATE` and `signal_coverage_status: "UNMEASURED"`. For three days a
@@ -1396,3 +1398,70 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   one that pins the detail string *"every locus meets the 2-row floor"* as no longer producible,
   since verifying by what should no longer be there is stronger than verifying by what should now
   appear.
+
+## 2026-11-30 — the row definition, not the substrate: four days on an axis that could not unblock anything
+
+- **A HEADCOUNT RULE AND AN ESTIMABILITY REQUIREMENT ARE DIFFERENT THINGS, AND SATISFYING THE FIRST
+  CAN LEAVE THE SECOND AT EXACTLY ZERO.** The regulatory bar's floor says *30 rows per locus*. The
+  arm defined a locus as one 200 nt element and its rows as the CELL TYPES measured for it, so the
+  DNA is byte-identical in every row of a locus. A predictor that reads sequence alone therefore
+  emits one number per locus; residualizing by the locus mean makes its within-locus residual
+  identically zero, and `regulatory_association` refuses it as
+  `UNSCORABLE_ZERO_VARIANCE_PREDICTOR`. **Measured, not argued**, on the real per-locus values:
+  sequence-only → refused with no number; tissue-aware, same signal and same loci → `SCORED` at
+  −0.035. So **going from 2 tissues to 30 satisfied the floor and left within-locus SEQUENCE
+  variation at exactly zero.** The 2026-11-26 remedy — *acquire a true multi-tissue assay* — was
+  aimed at the rule being measured rather than at the thing that was blocking, and four days of
+  ENCODE acquisition followed it.
+  **Reusable:** before acquiring data to clear a threshold, check that the quantity the threshold
+  gates is even DEFINED on the data you already have. A conditioned statistic needs variation in
+  BOTH variables inside a group; a group with zero predictor variance is not a hard case, it is an
+  undefined one, and no amount of the axis you are adding will change that.
+
+- **THE SAME GEOMETRY DISQUALIFIED ONE PANEL MEMBER AND THEN THE WHOLE PREDICTOR CLASS, AND IT WAS
+  FILED AS A QUIRK OF THE MEMBER.** `mean_profile` was recorded on 2026-11-29 as vacuous *by
+  construction* — constant within every locus, residual identically zero. That is the identical
+  mechanism that refuses every sequence-only predictor on the old row definition. The arm had the
+  diagnosis in hand, scoped to one of five panel members, and never asked whether the mechanism was
+  a property of the member or of the design. **When a refusal is traced to a mechanism, ask what
+  else that mechanism covers before scoping it to the thing you found it on.**
+
+- **A FLOOR THAT EVERY CANDIDATE PASSES IS NOT A GATE, AND THE CONTROL I BUILT FOR SOMETHING ELSE IS
+  WHAT SHOWED IT.** The element probe drew a matched random window per element purely as a
+  coordinate-plausibility check. All 60 random windows returned 30 rows too. On genome-wide
+  continuous signal tracks the row-count floor is satisfied by ANY interval, so it measures coverage,
+  not element-ness and not whether anything there needs explaining — `FLOOR_REACHABLE` is weaker than
+  it reads. **A control added for one purpose can answer a question you did not pose; read it for
+  more than the reason you built it.** The same control also reversed a claim I had made hours
+  earlier: I demoted filter-vs-global-refusal to *live in principle, not demonstrated*, when in fact
+  it cannot bite on a substrate whose tracks carry a value at every base.
+
+- **"WE NEED TO ACQUIRE DATA" WAS FALSE WHILE THE DATA SAT IN THE REPO, AND THE MEASUREMENT THAT
+  SHOWED IT TOOK ONE COMMAND.** Measured 2026-11-30: HepG2 **61,463** elements with activity, K562
+  **98,332**, in BOTH only **7,321**. The 2026-11-26 probe used the *shared* set because the design
+  needed two tissues per element — which is precisely where "2 rows per locus" came from. Define a
+  locus as a genomic REGION and let the rows be the many DISTINCT elements inside it, and K562 alone
+  gives 1,251 loci of ≥30 elements at 500 kb. **An availability claim is a measurement, not a
+  recollection** — this repo already carries that lesson for datasets, and it applies to a SUBSET of
+  a dataset you have already loaded.
+
+- **I ALMOST REPORTED 87% FEASIBILITY FROM THE WRONG FILE.** The first binning run measured the
+  library DESIGN workbook (121,376 elements) and reported 83–87% of bins clearing 30. The metric
+  needs measured ACTIVITY, which is a different and smaller set. Caught before reporting, and only
+  because the number looked better than the earlier probe's wall. **A feasibility figure must be
+  computed over the rows that will actually be scored, not over the catalogue they were drawn from.**
+
+- **A PRE-REGISTERED BAR CAN BE SILENT ON THE ONE PARAMETER THAT DECIDES ITS VERDICT.** The bar pins
+  the function, the formula, `group: "locus"` and the floor, and never defines what a locus IS. Two
+  admissible readings give opposite outcomes — one makes every sequence-only model unscorable, the
+  other makes the primary estimable. Choosing between them AFTER seeing that one fails has the shape
+  of bar-shopping even when the justification is mechanical. **The honest move is to CLOSE the hole
+  by amendment, with the rule fixed before any score, the failed reading recorded beside it, and no
+  parameter chosen by comparing scores — not to pick the reading that works and say nothing.**
+
+- **TWO AMENDMENTS THAT LOOK INDEPENDENT WERE ONE DECISION, AND I HAD PARKED ONLY HALF OF IT.** For
+  two days the user was asked to settle `mean_profile`'s removal from `panel_order`. Measured: that
+  alone buys nothing, because under the old locus reading a sequence-only model refuses at the
+  PRIMARY — one check EARLIER than the panel. Defining `locus` alone leaves `panel_complete` failing.
+  **When a decision is parked, re-derive whether it is still the binding one; a question can stay
+  open while the thing it was blocking moves.**
