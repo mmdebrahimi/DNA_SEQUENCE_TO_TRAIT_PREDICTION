@@ -1503,3 +1503,39 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   never let a pipe own the exit code of the thing you care about.** The cache carries a substrate
   fingerprint and refuses on mismatch, because a cache that silently applied to the wrong rows would
   publish numbers from a different measurement.
+
+## 2026-12-01 — a statistic that is 96% design, and a frozen vocabulary that asked the wrong question
+
+- **ETA-SQUARED IS MOSTLY A FUNCTION OF GROUP COUNT, AND THE SIZE-MATCHED NULL IS THE ONLY THING
+  THAT SEPARATES DATA FROM DESIGN.** Asking how much of lentiMPRA activity variance the locus mean
+  explains, at 10 kb bins: raw **0.7033**, size-matched shuffled null **0.6739**. **96% of the
+  headline was inflation** — 66,259 groups for 98,332 points, median rows per locus **one**, so group
+  means fit noise. The raw curve across 10 kb to 5 Mb falls 0.7033 -> 0.0193 and reads as a strong
+  scale-dependent confound; the GENUINE excess is **+0.0294 -> +0.0132**, nearly flat. **Reusable: a
+  variance-explained statistic over groups you chose is partly a measurement of your own design.
+  Match the null on group COUNT and group-SIZE DISTRIBUTION, randomize only membership, and report
+  the excess — the raw value belongs beside it so the inflation stays visible.**
+
+- **I FROZE A VERDICT VOCABULARY BEFORE THE RUN, WHICH WAS RIGHT, AND FROZE THE WRONG QUESTION.** The
+  classifier asks whether a confound EXCEEDS ITS NULL and prints `CONFOUND_AND_FLOOR_COMPATIBLE`. At
+  n=98,332 a +0.018 excess clears any null's maximum, so the label certifies **detectability** while
+  the decision turns on **materiality**. The verdict is mechanically correct and substantively
+  misleading, and it is the same failure this project keeps recording in the acceptance bar itself —
+  committed before the mechanism was understood. **Pre-registration protects against fitting the
+  rule to the result; it does NOT protect against asking the wrong thing. Left unedited in the
+  artifact with the caveat beside it, because retro-fitting it to agree with me is the worse error.**
+
+- **MY OWN FRAMING FROM THE NIGHT BEFORE WAS OVERTURNED BY ONE CHEAP MEASUREMENT.** I had written
+  that the floor and the de-confounding purpose were in direct tension — satisfy one or the other.
+  That implies a finer grouping would buy a real confound. Measured: 50x finer buys **1.6x** more
+  genuine confound and costs the entire substrate. The tension is real and is NOT the binding
+  problem; the binding problem is that the confound is ~2% at every scale. **Before building around
+  a tension, measure what resolving it would actually buy — a trade-off whose good side is worth
+  nothing is not a trade-off.**
+
+- **COORDINATE ON A MEASUREMENT, NOT ON SILENCE — AND THE PEER KNEW SOMETHING I DID NOT.** Told to
+  clear laptop memory with a parallel session, I messaged it and committed to staying small if it did
+  not answer. It answered: go ahead under ~3 GB — and added that **server2 has a failing system
+  disk**, which independently explained the `ssh server2` failure I had just hit and removed a host I
+  was about to treat as the fallback. **A coordination message is worth sending for what comes back
+  that you were not asking about.**

@@ -4,6 +4,24 @@
 
 ## DECISIONS NEEDED 2026-11-30 — ONE amendment, and the blocker was never the substrate
 
+**CORRECTED AGAIN 2026-12-01 (`wiki/regulatory_locus_confound_curve_2026-12-01.md`) — the
+"floor versus de-confounding tension" framing below is WRONG in the way that matters.** Measured
+across a 500-fold range of locus sizes, against a size-matched shuffled null that holds group count
+and group sizes fixed: the GENUINE locus confound is **+0.0294 of activity variance at 10 kb falling
+to +0.0132 at 5 Mb** — between 1.3% and 2.9% everywhere, barely scale-dependent. Going 50x finer
+buys **1.6x** more real confound and costs **the whole substrate** (floor coverage 52.5% at 500 kb
+-> 0.0% at 10 kb). So there is no scale to retreat to: **this substrate has almost no locus main
+effect to cancel at any usable grouping, and the 500 kb choice was never the cause.** The control is
+the result — at 10 kb the raw eta-squared is 0.7033 against a null of 0.6739, so **96% of the
+headline number is design inflation** and the raw curve would have reported a strong scale-dependent
+confound that does not exist. ALSO NAMED: the script's own frozen verdict reads
+`CONFOUND_AND_FLOOR_COMPATIBLE`, which is mechanically right and misleading — at n=98,332 a +0.018
+excess is trivially DETECTABLE, and I had frozen a vocabulary asking about detectability when the
+decision turns on MATERIALITY. Do not quote that label. **Consequence: a finer grouping will not
+restore a meaningful confound, so the conditioned statistic will stay close to the pooled one
+whatever `locus` is set to.** The amendment is still necessary and still yours; what changed is the
+reason to expect it to pay off.
+
 **UPDATED after the first score ran (`wiki/regulatory_arm_first_score_2026-11-30.md`): the
 amendment below is NECESSARY BUT NOT SUFFICIENT.** The arm now has numbers, and they say the bar's
 conditioning is nearly inert at the grouping its own floor forces. De-confounding moves the best
