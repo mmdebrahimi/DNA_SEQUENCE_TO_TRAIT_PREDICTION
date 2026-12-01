@@ -236,20 +236,73 @@ def cross_val_predict(rows: list[dict], folds: dict, predictor) -> np.ndarray:
     return out
 
 
+def kmer_matrix(seqs, k: int = 4) -> np.ndarray:
+    """Featurize ONCE using the shipped `kmer_counts`, not a local re-implementation.
+
+    WHY THIS EXISTS. `kmer_ridge_predictor` takes SEQUENCES, so a 5-fold loop re-featurizes the
+    whole corpus five times. `kmer_counts` is a pure-Python loop over every position of every
+    sequence, so on ~51,600 elements that was the dominant cost and the first attempt ran ~50
+    minutes and then died without writing anything. Features do not depend on the fold, so they are
+    computed once here and the per-fold work is reduced to the Ridge fit.
+
+    The seam is gated, not assumed: `test_the_precomputed_path_matches_the_shipped_predictor`
+    asserts this path reproduces `kmer_ridge_predictor` exactly. A re-implemented harness that is
+    not checked against its runner is how a quiet divergence gets published as a result.
+    """
+    from dna_decode.eval.regulatory_baselines import kmer_counts
+
+    return np.asarray([kmer_counts(s, k=k) for s in seqs], dtype=float)
+
+
+def ridge_cv_on_matrix(X: np.ndarray, y: np.ndarray, fold_of: np.ndarray,
+                       alpha: float = 10.0) -> np.ndarray:
+    """Out-of-fold Ridge predictions over a PRECOMPUTED design matrix.
+
+    `alpha=10.0` mirrors `regulatory_baselines.kmer_ridge_predictor` and
+    `gc_baseline_predictor`; changing it here would silently score a different baseline than the
+    bar's panel names.
+    """
+    from sklearn.linear_model import Ridge
+
+    out = np.full(len(y), np.nan)
+    for f in sorted(set(fold_of.tolist())):
+        test = np.flatnonzero(fold_of == f)
+        train = np.flatnonzero(fold_of != f)
+        if len(train) == 0:
+            raise ScoreError("fold %d has an empty training set, so nothing can be fit" % f)
+        if len(test) == 0:
+            continue
+        out[test] = Ridge(alpha=alpha).fit(X[train], y[train]).predict(X[test])
+    if np.any(np.isnan(out)):
+        raise ScoreError("%d rows received no out-of-fold prediction" % int(np.sum(np.isnan(out))))
+    return out
+
+
 def score_panel(rows: list[dict], folds: dict, floor: int, draws: int) -> dict:
     y = np.array([r["activity"] for r in rows], dtype=float)
     loci = np.array([r["locus"] for r in rows])
     members = {}
 
+    from dna_decode.eval.regulatory_baselines import gc_content
+
+    fold_of = np.array([folds["assignment"][r["chrom"]] for r in rows])
+    seqs = [r["seq"] for r in rows]
+
     t0 = time.monotonic()
-    gc_pred = cross_val_predict(rows, folds, gc_baseline_predictor)
+    gc_x = np.asarray([[gc_content(s)] for s in seqs], dtype=float)
+    gc_pred = ridge_cv_on_matrix(gc_x, y, fold_of)
     members["gc_content"] = regulatory_association(y, gc_pred, loci, min_n=floor,
                                                    permutation_draws=draws)
     t1 = time.monotonic()
-    kmer_pred = cross_val_predict(rows, folds, kmer_ridge_predictor)
+    print("   gc_content scored in %.1fs" % (t1 - t0), flush=True)
+    kmer_x = kmer_matrix(seqs)
+    t_feat = time.monotonic()
+    print("   k-mer features built in %.1fs (%s)" % (t_feat - t1, kmer_x.shape), flush=True)
+    kmer_pred = ridge_cv_on_matrix(kmer_x, y, fold_of)
     members["kmer_ridge"] = regulatory_association(y, kmer_pred, loci, min_n=floor,
                                                     permutation_draws=draws)
     t2 = time.monotonic()
+    print("   kmer_ridge scored in %.1fs" % (t2 - t_feat), flush=True)
 
     # mean_profile predicts every row by its own locus mean, so its within-locus residual is
     # identically zero BY CONSTRUCTION. Run it anyway: the refusal is the evidence that the

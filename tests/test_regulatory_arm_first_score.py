@@ -207,3 +207,56 @@ def test_a_split_that_cannot_hold_out_anything_is_REFUSED():
         S.chromosome_folds(sub["rows"], n_folds=1)
     with pytest.raises(S.ScoreError, match="cannot fill"):
         S.chromosome_folds(sub["rows"], n_folds=5)
+
+
+def test_the_precomputed_path_matches_the_shipped_predictor_exactly():
+    """Gate the re-implemented harness against its runner, or a divergence ships as a result.
+
+    The first full run re-featurized the whole corpus once PER FOLD, because
+    `kmer_ridge_predictor` takes sequences and features do not depend on the fold. It ran about
+    fifty minutes and then died without writing anything. Precomputing the matrix once is a 5x
+    saving and is also a SECOND IMPLEMENTATION of the same baseline -- so it is only admissible if
+    it reproduces the shipped one. `alpha` is the thing most likely to drift silently: the bar names
+    `kmer_ridge`, and a different alpha is a different baseline wearing that name.
+    """
+    import numpy as np
+    from dna_decode.eval.regulatory_baselines import kmer_ridge_predictor
+
+    rng = np.random.default_rng(11)
+    seqs = ["".join(rng.choice(list("ACGT"), size=200)) for _ in range(80)]
+    y = rng.normal(0, 1, 80)
+    fold_of = np.array([i % 2 for i in range(80)])
+
+    fast = S.ridge_cv_on_matrix(S.kmer_matrix(seqs), y, fold_of)
+
+    shipped = np.full(80, np.nan)
+    for f in (0, 1):
+        test = np.flatnonzero(fold_of == f)
+        train = np.flatnonzero(fold_of != f)
+        shipped[test] = kmer_ridge_predictor(
+            [seqs[i] for i in train], y[train], [seqs[i] for i in test])
+
+    assert not np.any(np.isnan(shipped))
+    np.testing.assert_allclose(fast, shipped, rtol=1e-9, atol=1e-9)
+
+
+def test_the_precomputed_path_would_FAIL_this_check_under_a_different_alpha():
+    """Non-vacuity: the equivalence test above must be able to detect a drifted hyperparameter."""
+    import numpy as np
+    from dna_decode.eval.regulatory_baselines import kmer_ridge_predictor
+
+    rng = np.random.default_rng(12)
+    seqs = ["".join(rng.choice(list("ACGT"), size=200)) for _ in range(80)]
+    y = rng.normal(0, 1, 80)
+    fold_of = np.array([i % 2 for i in range(80)])
+
+    wrong = S.ridge_cv_on_matrix(S.kmer_matrix(seqs), y, fold_of, alpha=1.0)
+    shipped = np.full(80, np.nan)
+    for f in (0, 1):
+        test = np.flatnonzero(fold_of == f)
+        train = np.flatnonzero(fold_of != f)
+        shipped[test] = kmer_ridge_predictor(
+            [seqs[i] for i in train], y[train], [seqs[i] for i in test])
+    assert not np.allclose(wrong, shipped, rtol=1e-9, atol=1e-9), (
+        "alpha=1.0 must NOT match the shipped alpha=10.0, or the equivalence check proves nothing"
+    )
