@@ -80,15 +80,24 @@ def tissue_label_shuffled_null(signal, loci, tissues, seed=0):
 # that out here.
 PANEL_MEMBERS = ("gc_content", "kmer_ridge", "locus_label_shuffled")
 
-#: Members required only when the substrate makes them meaningful. The SCORER enforces this (see
-#: `regulatory_arm_score._check_panel_complete`); it is not enforced by `panel_is_complete`, which
-#: answers the unconditional question and whose contract test would read a conditional member as
-#: declared-but-unenforced. Set-equal to the bar's `conditional_panel_members`, tied by test.
-CONDITIONAL_PANEL_MEMBERS = ("tissue_label_shuffled",)
+#: EMPTY as of 2026-12-02, and deliberately still a declared category.
+#:
+#: `tissue_label_shuffled` was made conditional on 2026-12-01 and RETIRED on 2026-12-02: the
+#: contracted control is unsatisfiable under the locus definition the bar pins, so the gate could
+#: never fire on anything it could also grade (`wiki/tissue_null_infeasible_2026-12-02.md`).
+#:
+#: The MECHANISM is kept in `regulatory_arm_score._check_conditional_members` with no declared
+#: members, following the doubt-layer precedent in this repo: don't ship speculative output, but
+#: make its absence DETECTABLE when it starts mattering. A tripwire test runs the mechanism against
+#: a SIMULATED bar carrying a conditional member, so the cell-type-count requirement stays proven
+#: to fire and a future bar that declares one cannot have it silently waived.
+CONDITIONAL_PANEL_MEMBERS = ()
 
-#: Retired 2026-12-01, kept so the name resolves for a reader of an older artifact. Set-equal to
-#: the bar's `retired_panel_members`, tied by test.
-RETIRED_PANEL_MEMBERS = ("mean_profile",)
+#: Retired members, kept so the name resolves for a reader of an older artifact, and so the REASON
+#: each left survives the member. Set-equal to the bar's `retired_panel_members`, tied by test.
+#: `mean_profile` retired 2026-12-01 (vacuous by construction, constraint subsumed by the primary);
+#: `tissue_label_shuffled` retired 2026-12-02 (control undefined under the pinned locus reading).
+RETIRED_PANEL_MEMBERS = ("mean_profile", "tissue_label_shuffled")
 
 # MEASURED 2026-11-28. A panel member is UNREACHABLE when the metric cannot consume the thing the
 # member perturbs, so running it changes nothing and it can never fail.
@@ -136,16 +145,26 @@ RETIRED_PANEL_MEMBERS = ("mean_profile",)
 # identically zero, and Spearman against it is undefined. No substrate changes that.
 UNREACHABLE_MEMBERS = {
     "tissue_label_shuffled": {
-        "kind": "perturbation-not-consumed",
+        # `kind` CORRECTED 2026-12-02. It read "perturbation-not-consumed", which named the metric's
+        # missing tissue argument as the blocker. That was a MIS-DIAGNOSIS, wrong when written: a
+        # null reaches the statistic by perturbing something the metric already consumes -- exactly
+        # what `locus_label_shuffled_null` does with the locus vector -- and a within-locus
+        # permutation of the PREDICTOR drives the conditioned statistic +0.9929 -> -0.0098 with the
+        # metric untouched. The metric was never the obstacle.
+        "kind": "undefined-under-the-pinned-locus-definition",
         "reason": (
-            "TWO code blockers, not one. (1) the metric takes no tissue argument, so shuffling "
-            "tissue labels cannot change its result. (2) `tissue_label_shuffled_null` permutes "
-            "labels WITHIN each locus, while the 2026-12-01 amendment requires the null to permute "
-            "cell-type labels ACROSS separately reported per-cell-type scores -- because "
-            "honest_limits[3] forbids pooling cell types inside a locus group. So satisfying this "
-            "member needs a new null as well as a new metric signature. A multi-tissue substrate "
-            "EXISTS (30 ENCODE tracks over 23 tissue terms, "
-            "wiki/encode_rows_per_locus_2026-11-29.json), so neither blocker is missing data"
+            "the contracted control and this bar's locus definition CANNOT BOTH HOLD. Step 2 of the "
+            "arm's plan contracts the control's defining behaviour as driving the CONDITIONED "
+            "statistic to approximately 0 while leaving POOLED substantially intact, which requires "
+            "rows inside a locus to be distinguished by tissue (locus = element, rows = tissues). "
+            "That is the reading the bar REJECTS, because under it a sequence-only predictor is "
+            "constant within its locus and the primary is UNDEFINED. Under the pinned reading, "
+            "honest_limits[3] forbids pooling cell types, so every locus group holds exactly one "
+            "cell type and a within-group permutation of cell-type labels is the identity. The "
+            "cross-cell-type swap that looked like a way out fails the contract twice: on "
+            "realistically correlated cell types it moves the statistic only +0.9820 -> +0.7717, "
+            "and on a sequence-only candidate it is EXACTLY the identity so the member ties and a "
+            "tie loses. RETIRED 2026-12-02; evidence wiki/tissue_null_infeasible_2026-12-02.md"
         ),
     },
     "mean_profile": {

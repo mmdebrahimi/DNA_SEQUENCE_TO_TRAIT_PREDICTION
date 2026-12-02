@@ -100,15 +100,20 @@ def test_the_members_the_amendment_removed_are_exactly_those_that_carried_NO_num
     """The complement, so the check above cannot pass by both sides being wrong together."""
     carried_nothing = {m for m, v in _committed_panel().items()
                        if v.get("within_locus") is None}
-    removed = set(_bar()["retired_panel_members"]) | set(_bar()["conditional_panel_members"])
+    removed = (set(_bar()["retired_panel_members"])
+               | set(_bar().get("conditional_panel_members", {})))
     assert removed == carried_nothing, (
         "removed %s but the unscored members were %s"
         % (sorted(removed), sorted(carried_nothing))
     )
     # And each removed member must say WHY in the bar, not merely be absent from the panel.
+    # Every retirement must state a REASON. The subsumption key is specific to mean_profile,
+    # whose constraint moved into the primary; tissue_label_shuffled's constraint did not move
+    # anywhere -- it is lost, which its own entry and honest limit 7 both say.
     for name, entry in _bar()["retired_panel_members"].items():
-        assert entry["reason"] and entry["where_the_constraint_now_LIVES"], name
-    for name, entry in _bar()["conditional_panel_members"].items():
+        assert entry["reason"], name
+    assert _bar()["retired_panel_members"]["mean_profile"]["where_the_constraint_now_LIVES"]
+    for name, entry in _bar().get("conditional_panel_members", {}).items():
         assert entry["required_when"] and entry["waived_when"], name
 
 
@@ -146,90 +151,134 @@ def test_a_primary_that_IS_a_panel_member_fails_against_itself():
     assert "kmer_ridge" in out["checks"][-1]["detail"]
 
 
-# --- the conditional gate cannot be waived silently ----------------------------------------------
+# --- the conditional gate: RETIRED 2026-12-02, and the mechanism kept provable ------------------
+#
+# This section used to pin a LIVE conditional member. `tissue_label_shuffled` was made conditional
+# on 2026-12-01 and retired on 2026-12-02, because the contracted control is unsatisfiable under
+# the locus definition the bar pins -- so the gate could never fire on anything it could also
+# grade. See wiki/tissue_null_infeasible_2026-12-02.md.
+#
+# The MECHANISM is still in the scorer with no declared members, on the doubt-layer precedent: do
+# not ship speculative output, but make its absence detectable when it starts mattering. So the
+# tests below run it against a SIMULATED bar. Deleting them would leave the cell-type-count
+# requirement unproven, and a future bar that declares a conditional member would get it silently
+# waived -- which is the single failure the requirement exists to prevent.
 
-def test_the_cell_type_count_is_REQUIRED_and_never_DEFAULTED():
-    """A default of 1 would waive a mandatory control on every run and look like a pass.
 
-    This is the whole reason the conditional form is safe. If the count could be omitted, every
-    caller that forgot it would silently get the single-cell-type waiver, including on a substrate
-    that has a tissue axis.
+def _bar_with_a_conditional_member():
+    """A COPY of the live bar carrying one conditional member. The real bar is never written."""
+    bar = _bar()
+    bar["conditional_panel_members"] = {
+        "__simulated_member__": {
+            "required_when": "the substrate carries 2 or more cell types",
+            "waived_when": "the substrate carries exactly 1 cell type",
+        }
+    }
+    return bar
+
+
+def test_the_bar_now_declares_NO_conditional_members():
+    """The retirement, asserted on the artifact rather than taken from the memo."""
+    bar = _bar()
+    assert "conditional_panel_members" not in bar, (
+        "the key must be REMOVED, not emptied: the schema test requires every declared key to be "
+        "non-empty, so an empty dict would turn it red"
+    )
+    assert RB.CONDITIONAL_PANEL_MEMBERS == ()
+    assert set(bar["retired_panel_members"]) == {"mean_profile", "tissue_label_shuffled"}
+
+
+def test_with_no_conditional_member_the_gate_is_INERT_and_the_count_is_NOT_required():
+    """A record with no cell-type count must now grade, where yesterday it refused.
+
+    This is the one behavioural consequence of the retirement, and it is asserted rather than
+    assumed: the required-input refusal was correct while a conditional member existed and would be
+    dead weight now.
     """
-    record = _scored(0.80)
+    record = _scored(0.95)
+    del record["n_cell_types"]
+    out = S.score(_bar(), record, _real_panel())
+    assert out["verdict"] == "REGULATORY_SIGNAL"
+    assert "no conditional panel members" in out["checks"][0]["detail"]
+
+
+def test_TRIPWIRE_a_bar_that_declares_a_conditional_member_REQUIRES_the_count():
+    """The mechanism must still fire. Run against a simulated bar, never the real one.
+
+    If this ever goes red, the cell-type-count requirement has rotted and any future conditional
+    member would be waived silently on every run -- reported identically to the control passing.
+    """
+    record = _scored(0.95)
     del record["n_cell_types"]
     with pytest.raises(S.ScoreRefused) as exc:
-        S.score(_bar(), record, _real_panel())
+        S.score(_bar_with_a_conditional_member(), record, _real_panel())
     assert exc.value.code == 4
     assert "n_cell_types" in str(exc.value)
     assert "WAIVE" in str(exc.value)
 
 
 @pytest.mark.parametrize("bad", [0, -1, "two", None, 1.5])
-def test_a_nonsensical_cell_type_count_is_REFUSED_rather_than_coerced(bad):
-    record = _scored(0.80)
+def test_TRIPWIRE_a_nonsensical_count_is_REFUSED_rather_than_coerced(bad):
+    """1.5 is the load-bearing case: int() truncates it to 1, which BUYS the waiver."""
+    record = _scored(0.95)
     record["n_cell_types"] = bad
     with pytest.raises(S.ScoreRefused) as exc:
-        S.score(_bar(), record, _real_panel())
+        S.score(_bar_with_a_conditional_member(), record, _real_panel())
     assert exc.value.code == 4
 
 
-def test_a_single_cell_type_substrate_WAIVES_the_member_and_SAYS_SO_in_the_detail():
-    """The waiver must be visible. An invisible waiver is the defect, not the waiver itself."""
-    out = S.score(_bar(), _scored(0.80, n_cell_types=1), _real_panel())
-    assert out["verdict"] == "REGULATORY_SIGNAL"
-    detail = out["checks"][0]["detail"]
-    assert "WAIVED" in detail
-    assert "tissue_label_shuffled" in detail
-    assert "NO tissue-specificity claim" in detail
+def test_TRIPWIRE_one_cell_type_WAIVES_and_says_so_while_two_REQUIRE_and_refuse():
+    """Both arms of the mechanism, on the simulated bar. An invisible waiver is the defect."""
+    sim = _bar_with_a_conditional_member()
+
+    waived = S.score(sim, _scored(0.95, n_cell_types=1), _real_panel())
+    assert waived["verdict"] == "REGULATORY_SIGNAL"
+    assert "WAIVED" in waived["checks"][0]["detail"]
+    assert "NO tissue-specificity claim" in waived["checks"][0]["detail"]
+
+    required = S.score(sim, _scored(0.95, n_cell_types=2), _real_panel())
+    assert required["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    assert required["decided_at_check"] == "panel_complete"
+    assert "ABSENT" in required["checks"][0]["detail"]
 
 
-def test_a_MULTI_cell_type_substrate_REQUIRES_the_member_and_currently_refuses():
-    """The conditional member binds where it can bind, and today it cannot be satisfied.
+def test_the_retired_members_carry_DIFFERENT_reasons_and_neither_is_the_metric():
+    """Two retirements, two mechanisms, and the second one's first diagnosis was WRONG.
 
-    `regulatory_association` takes no tissue argument, so on a multi-cell-type substrate the member
-    is present-but-unreachable and the bar's FIRST check fails. That is the honest state: a code
-    gap is not a reason to waive a control, and the gap is named in the detail.
+    `mean_profile` is vacuous by construction and its constraint is subsumed by the primary.
+    `tissue_label_shuffled` is undefined under the pinned locus reading. Neither is blocked by the
+    metric lacking a tissue argument, which is what the 2026-12-01 record claimed -- a null reaches
+    the statistic by perturbing something the metric already consumes.
     """
-    panel = _real_panel()
-    panel["tissue_label_shuffled"] = 0.05
-    out = S.score(_bar(), _scored(0.80, n_cell_types=2), panel)
-    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
-    assert out["decided_at_check"] == "panel_complete"
-    detail = out["checks"][0]["detail"]
-    assert "REQUIRED" in detail and "tissue_label_shuffled" in detail
-    assert "UNABLE to reach" in detail
+    retired = _bar()["retired_panel_members"]
+    mp, ts = retired["mean_profile"], retired["tissue_label_shuffled"]
+    assert mp["reason"] != ts["reason"]
+    assert "subsumed" in mp["where_the_constraint_now_LIVES"].lower()
+    assert "cannot both hold" in ts["reason"].lower()
+    assert "wrong when written" in ts["the_2026_12_01_record_NAMED_THE_WRONG_BLOCKER"].lower()
+    assert RB.UNREACHABLE_MEMBERS["tissue_label_shuffled"]["kind"] == (
+        "undefined-under-the-pinned-locus-definition"
+    ), "the corrected kind must not drift back to naming the metric"
 
 
-def test_an_ABSENT_conditional_member_on_a_multi_cell_substrate_also_blocks():
-    """Absence must not be cheaper than presence. Omitting the member is the easy way to dodge it."""
-    out = S.score(_bar(), _scored(0.80, n_cell_types=4), _real_panel())
-    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
-    assert "ABSENT" in out["checks"][0]["detail"]
-
-
-def test_a_required_conditional_member_can_never_reach_the_PRIMARY_comparison():
-    """Pins the invariant that lets `_check_primary_decision` keep reading `panel_order` only.
-
-    A conditional member is not in `panel_order`, so it never joins the comparison set. That is
-    safe ONLY because `panel_complete` refuses first whenever the member is required. If someone
-    later gives the metric a tissue argument and the member becomes satisfiable, this test turns red
-    and the comparison set has to be revisited -- which is the point.
-    """
-    panel = _real_panel()
-    panel["tissue_label_shuffled"] = 0.05
-    out = S.score(_bar(), _scored(0.80, n_cell_types=2), panel)
-    assert out["decided_at_check"] == "panel_complete", (
-        "a required conditional member reached a later check, so it may be absent from the primary "
-        "comparison while counting as satisfied -- re-read _check_primary_decision"
-    )
+def test_the_bar_records_what_the_retirement_COSTS():
+    """The loss must be in the bar, not only in a memo nobody is required to open."""
+    limits = " ".join(_bar()["honest_limits_fixed_in_advance"])
+    assert "NO TISSUE CONTROL" in limits
+    assert "does not answer it" in limits
 
 
 # --- bar and code must agree, and the ties must be shown to fire ---------------------------------
 
 def test_the_bar_and_the_code_agree_on_conditional_and_retired_members():
-    """Set equality in BOTH directions, like the panel_order tie in test_regulatory_bar_contract."""
+    """Set equality in BOTH directions, like the panel_order tie in test_regulatory_bar_contract.
+
+    `conditional_panel_members` is ABSENT from the bar since 2026-12-02, so the bar side is the
+    empty set and the code side must match. Reading it with `.get(..., {})` rather than `[...]` is
+    deliberate: the category is legitimately absent, not missing.
+    """
     bar = _bar()
-    assert set(bar["conditional_panel_members"]) == set(RB.CONDITIONAL_PANEL_MEMBERS)
+    assert set(bar.get("conditional_panel_members", {})) == set(RB.CONDITIONAL_PANEL_MEMBERS) == set()
     assert set(bar["retired_panel_members"]) == set(RB.RETIRED_PANEL_MEMBERS)
     assert set(bar["panel_order"]) == set(RB.PANEL_MEMBERS)
     # No member may be in two categories at once.
@@ -247,7 +296,7 @@ def _categories_agree(bar, code_panel, code_conditional, code_retired):
     """
     return (
         set(bar["panel_order"]) == set(code_panel)
-        and set(bar["conditional_panel_members"]) == set(code_conditional)
+        and set(bar.get("conditional_panel_members", {})) == set(code_conditional)
         and set(bar["retired_panel_members"]) == set(code_retired)
     )
 
@@ -265,21 +314,19 @@ def test_the_category_tie_is_NON_VACUOUS():
         RB.CONDITIONAL_PANEL_MEMBERS, RB.RETIRED_PANEL_MEMBERS
     ), "a panel member declared only in CODE was not caught"
     assert not _categories_agree(
-        bar, RB.PANEL_MEMBERS, (), RB.RETIRED_PANEL_MEMBERS
-    ), "a conditional member dropped from CODE was not caught"
+        bar, RB.PANEL_MEMBERS, ("__ghost__",), RB.RETIRED_PANEL_MEMBERS
+    ), "a conditional member declared only in CODE was not caught"
     assert not _categories_agree(
         bar, RB.PANEL_MEMBERS, RB.CONDITIONAL_PANEL_MEMBERS, ()
     ), "a retired member dropped from CODE was not caught"
 
 
-def test_the_CLI_accepts_the_cell_type_count_and_REFUSES_without_it(tmp_path):
-    """The seam that makes the amended bar gradable from its CANONICAL producer.
+def test_the_CLI_grades_WITHOUT_a_cell_type_count_and_still_accepts_one(tmp_path):
+    """The CLI seam, after the retirement left no conditional member to gate on.
 
-    `regulatory_association(signal, predicted, loci)` takes no tissue argument, so the metric record
-    it emits CANNOT carry `n_cell_types`. Requiring the field in the record alone would have left
-    the amended bar gradable only from hand-built JSON -- so the operator states it on the command
-    line and it is stamped onto the record. This test exercises the real `main()`, because the
-    refusal lives there and not in `score()`.
+    The flag is KEPT rather than removed. It costs nothing, it is the only way an operator can state
+    a substrate property the metric cannot report, and a future bar declaring a conditional member
+    needs it on the day it lands rather than a release later.
     """
     record = _scored(0.95)
     del record["n_cell_types"]
@@ -289,14 +336,16 @@ def test_the_CLI_accepts_the_cell_type_count_and_REFUSES_without_it(tmp_path):
     pp.write_text(json.dumps(_real_panel()), encoding="utf-8")
     argv = ["--result", str(rp), "--panel", str(pp)]
 
-    assert S.main(argv) == 4, "a run with no cell-type count anywhere must refuse"
-    assert S.main(argv + ["--n-cell-types", "1"]) == 0, (
-        "stating the count on the command line must make the run gradable"
-    )
+    assert S.main(argv) == 0, "with no conditional member the count must not be required"
+    assert S.main(argv + ["--n-cell-types", "1"]) == 0, "stating it anyway must still grade"
 
 
 def test_the_CLI_REFUSES_when_the_flag_and_the_record_DISAGREE(tmp_path):
-    """Two sources disagreeing about the substrate is not something to resolve silently."""
+    """Two sources disagreeing about the substrate is not something to resolve silently.
+
+    Still live after the retirement: the contradiction check runs on the stamping path, which does
+    not depend on whether any conditional member is declared.
+    """
     rp = tmp_path / "result.json"
     pp = tmp_path / "panel.json"
     rp.write_text(json.dumps(_scored(0.95, n_cell_types=1)), encoding="utf-8")
@@ -357,7 +406,9 @@ def test_honest_limit_index_3_still_means_what_every_other_artifact_cites():
     """
     limits = _bar()["honest_limits_fixed_in_advance"]
     assert limits[3] == "Cell types are reported separately and are never pooled."
-    assert len(limits) == 7, "three limits were appended; got {}".format(len(limits))
+    assert len(limits) == 8, (
+        "three limits were appended 2026-12-01 and one more 2026-12-02; got {}".format(len(limits))
+    )
     appended = " ".join(limits[4:])
     assert "NO tissue-specificity claim" in appended
     assert "ENCODE tiled" in appended and "distinct donor" in appended

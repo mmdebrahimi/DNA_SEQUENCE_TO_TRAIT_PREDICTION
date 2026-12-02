@@ -281,7 +281,15 @@ def test_both_amendments_left_every_decision_bearing_key_intact():
     assert "set of numbers a primary must EXCEED is unchanged" in true_instead
     assert "Delegated user authority" in rec2["authority"]
     assert bar["frozen"] == "2026-11-26", "the original freeze date must not move"
-    assert bar["amended"] == "2026-12-01"
+    rec3 = bar["amendment_record_2026_12_02"]
+    assert rec3["pre_amendment_sha256"] == (
+        "325dafcaffbffb6bb958797e9ca180f7ac40081807fefaf86adfeb9c870226ae"
+    )
+    assert rec3["date"] == "2026-12-02"
+    # The third amendment RETIRED a member, so the key assertion is that panel_order did NOT move:
+    # that is what proves the set of figures a primary must exceed is unchanged.
+    assert "panel_order" in " ".join(rec3["what_did_not_change"])
+    assert bar["amended"] == "2026-12-02"
     assert bar["thresholds_fixed_before_any_model_score"]["rule"].startswith(
         "No numeric effect-size tolerance"
     ), "the amendment must not have introduced an effect-size threshold"

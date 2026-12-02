@@ -11,6 +11,20 @@ artifacts: `wiki/regulatory_activity_acceptance_bar.json` (amended; pre `5ea5e8e
 supersedes: the hold recorded in `wiki/regulatory_arm_c_decision_2026-12-01.md` — its trigger was
 an authorisation event, and the authorisation came the same day
 
+## HALF OF ITEM (b) WAS REVERSED THE NEXT DAY — read this first
+
+**`tissue_label_shuffled` was RETIRED on 2026-12-02, not left conditional:**
+`wiki/tissue_null_infeasible_2026-12-02.md`, bar sha256 `325dafca` -> `a62c1af9`. The
+conditional judgement recorded below assumed the control was AVAILABLE in the design this
+amendment pinned. It is not: the contracted control requires rows inside a locus to be
+distinguished by tissue, which is the reading this amendment REJECTED, and under the reading it
+pinned every locus group holds exactly one cell type so there is nothing to shuffle. **This
+memo also named the wrong blocker** — it says the metric lacking a tissue argument is what
+stops the member, and that was wrong when written: a null reaches the statistic by perturbing
+something the metric already consumes. Item (a) and item (c), and everything else below, stand.
+**Consequence: the bar now has NO tissue control at all, so no verdict it returns carries a
+tissue-specificity claim.**
+
 ## WHAT A READER MUST NOT TAKE FROM THIS
 
 **No model has been scored. This is not a result.** The amendment makes the bar *gradable*; it

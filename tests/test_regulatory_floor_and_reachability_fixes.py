@@ -212,9 +212,14 @@ def test_the_two_historical_blockers_still_carry_DIFFERENT_kinds():
              for m in ("mean_profile", "tissue_label_shuffled")}
     assert kinds["mean_profile"] != kinds["tissue_label_shuffled"]
     assert kinds["mean_profile"] == "metric-refuses-predictor"
-    assert kinds["tissue_label_shuffled"] == "perturbation-not-consumed"
+    assert kinds["tissue_label_shuffled"] == "undefined-under-the-pinned-locus-definition", (
+        "the kind was CORRECTED 2026-12-02: 'perturbation-not-consumed' blamed the metric for "
+        "having no tissue argument, which was wrong when written"
+    )
     assert "mean_profile" in RB.RETIRED_PANEL_MEMBERS
-    assert "tissue_label_shuffled" in RB.CONDITIONAL_PANEL_MEMBERS
+    assert "tissue_label_shuffled" in RB.RETIRED_PANEL_MEMBERS, (
+        "retired 2026-12-02; it was CONDITIONAL for one day and that call was reversed"
+    )
 
 
 def test_panel_reachability_keeps_the_shape_its_two_consumers_read():
@@ -277,8 +282,18 @@ def test_the_tissue_reason_no_longer_claims_the_substrate_is_ABSENT():
     """
     reason = RB.UNREACHABLE_MEMBERS["tissue_label_shuffled"]["reason"]
     assert "no scored multi-tissue substrate exists" not in reason, reason
-    assert "takes no tissue argument" in reason, (
-        "the surviving blocker -- a missing METRIC ARGUMENT -- must still be stated, or the member "
+    # CORRECTED 2026-12-02. This used to require that "takes no tissue argument" still be stated as
+    # the SURVIVING blocker. That claim was itself wrong: a null reaches the statistic by perturbing
+    # something the metric already consumes, so the metric was never the obstacle. Both of the
+    # 2026-11-28 grounds are now expired -- one measured false on 11-29, one mis-diagnosed -- and
+    # the live reason is the locus-definition incompatibility.
+    assert "takes no tissue argument" not in reason, (
+        "the MIS-DIAGNOSED blocker is back: a null does not need a tissue argument to reach the "
+        "statistic, and saying so sends the next reader to change the metric for nothing"
+    )
+    assert "cannot both hold" in reason.lower(), (
+        "the live blocker -- the contracted control and the pinned locus definition are mutually "
+        "exclusive -- must be stated, or the member "
         "reads as unexplained"
     )
 

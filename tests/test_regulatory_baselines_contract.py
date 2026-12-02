@@ -220,14 +220,27 @@ def test_the_tissue_shuffled_null_IS_INERT_THROUGH_THE_METRIC_and_this_is_the_de
     # test cares about, and it did not move.
     from dna_decode.eval.regulatory_baselines import (
         CONDITIONAL_PANEL_MEMBERS,
+        RETIRED_PANEL_MEMBERS,
         UNREACHABLE_MEMBERS,
     )
 
     assert "tissue_label_shuffled" in UNREACHABLE_MEMBERS
-    assert UNREACHABLE_MEMBERS["tissue_label_shuffled"]["kind"] == "perturbation-not-consumed"
-    assert "tissue_label_shuffled" in CONDITIONAL_PANEL_MEMBERS, (
-        "the member is inert through the metric AND no longer unconditionally required, so it must "
-        "be declared conditional -- otherwise the control has silently vanished"
+    # KIND CORRECTED 2026-12-02. It read "perturbation-not-consumed", which blamed the metric for
+    # having no tissue argument. That diagnosis was WRONG WHEN WRITTEN: a null reaches the statistic
+    # by perturbing something the metric already consumes, and a within-locus permutation of the
+    # PREDICTOR drives the conditioned statistic +0.9929 -> -0.0098 with the metric untouched. The
+    # real obstacle is that the contracted control is undefined under the pinned locus definition.
+    assert UNREACHABLE_MEMBERS["tissue_label_shuffled"]["kind"] == (
+        "undefined-under-the-pinned-locus-definition"
+    )
+    assert "tissue_label_shuffled" in RETIRED_PANEL_MEMBERS, (
+        "the member is RETIRED as of 2026-12-02 -- unsatisfiable under the pinned locus reading, "
+        "not merely unreachable today. If it is neither retired nor required, the control has "
+        "silently vanished instead of being recorded as lost"
+    )
+    assert CONDITIONAL_PANEL_MEMBERS == (), (
+        "the conditional category must be empty; a live conditional member here would mean the "
+        "retirement was reverted without this test being re-read"
     )
 
 

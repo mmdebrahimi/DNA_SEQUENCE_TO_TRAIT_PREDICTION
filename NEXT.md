@@ -2,6 +2,33 @@
 
 
 
+## RETIRED THE TISSUE CONTROL 2026-12-02 — it was unsatisfiable, and the bar now makes NO tissue claim
+
+**Record: `wiki/tissue_null_infeasible_2026-12-02.md`.** Bar sha256 325dafca -> a62c1af9;
+`panel_order` UNCHANGED, which is the proof that what a primary must EXCEED did not move.
+**THE TISSUE AXIS WAS NEVER A CODE PROBLEM, and yesterday's record named the wrong blocker.**
+A null reaches the statistic by perturbing something the metric already consumes -- a
+within-locus permutation of the PREDICTOR drives the conditioned statistic +0.9929 to -0.0098
+with the metric untouched -- so 'the metric takes no tissue argument' was a MIS-DIAGNOSIS,
+wrong when written. The real obstacle is structural: the frozen Step-2 contract requires the
+null to drive the CONDITIONED statistic to ~0 while leaving POOLED intact, which needs rows
+inside a locus distinguished by tissue (locus = element) -- the reading the amendment REJECTED,
+because there a sequence-only predictor is UNSCORABLE_ZERO_VARIANCE_PREDICTOR. Under the pinned
+reading honest_limits[3] forbids pooling cell types, so every group holds ONE cell type and a
+within-group permutation is the identity. **The cross-cell-type swap fails the contract twice,
+measured:** on realistically correlated cell types (+0.9888) it moves the statistic only
++0.9820 to +0.7717, and on a sequence-only candidate it is EXACTLY the identity (+0.8620
+unchanged) so the member ties and a tie loses on strict greater-than -- the verdict would be
+fixed by predictor class, the mean_profile pathology again. **I did NOT build the null** (~20
+lines, would have passed its own tests, inert on the realistic case and outcome-determining on
+the degenerate one) and **did NOT redefine the frozen contract** so an achievable control would
+satisfy it. **WHAT IS LOST, stated not buffered: this bar has NO tissue control, so NO verdict
+it returns -- on one cell type or many -- carries any tissue-specificity claim. The arm's
+originating question needs a DIFFERENT bar, not a further amendment.** Honest limit 7 says so
+in the bar. The conditional MECHANISM stays in the scorer with no declared members plus a
+tripwire test, so a future conditional member cannot be silently waived; `--n-cell-types` is
+therefore no longer required. 138 regulatory tests pass.
+
 ## AMENDED + RATIFIED 2026-12-01 — the bar is GRADABLE; nothing is scored yet
 
 **Record: `wiki/regulatory_bar_amendment_2026-12-01.md`.** The three-item amendment is authored and ratified on delegated user authority, so the hold recorded below lasted one message. (a) `locus` is DEFINED by the ladder rule the 2026-11-30 run already used, which returns 500 kb on the committed coverage table, so the measured 0.2976 threshold stands without a re-score. (b) `mean_profile` is RETIRED (constant within every locus by construction; its constraint is subsumed by the primary's own residualization) and `tissue_label_shuffled` is CONDITIONAL on 2+ cell types rather than deleted. (c) `honest_limits[3]` is KEPT, and now records that the ENCODE tiled design is not a permissible panel route. **IT IS NOT OUTCOME-NEUTRAL and the bar says so**: it makes REGULATORY_SIGNAL reachable for the first time. What IS true: no candidate model has been scored, and the set of numbers a primary must EXCEED is unchanged -- the members kept are exactly those that carried a figure on 2026-11-30. The independent 11-29 reachability probe now reports 3 of 3 scorable and 0 unreachable outcomes. Bar sha256 5ea5e8ed -> 325dafca; frozen five byte-unchanged; the active prospective lock still verifies. **THE NEXT PERSON TO SCORE A PREDICTOR IS THE FIRST** -- and scoring one needs `--n-cell-types N` on scripts/regulatory_arm_score.py, a NEW REQUIRED INPUT: the conditional member has to know how many cell types the substrate carried, `regulatory_association` has no tissue argument so it cannot report it, and it is never defaulted because a default of 1 waives a mandatory control silently. **ALSO CLOSED IN THE SAME CHANGE, and not foreseen:** making the panel satisfiable removed the `panel_complete` shield that had kept five unvalidated-input paths LATENT, so they became live false positives to REGULATORY_SIGNAL and were hardened (observed statistic must be a finite real in [-1, 1]; a bool panel figure reads as UNSCORED; an absent or self-contradicting thin-locus count is refused). Found by re-running scripts/regulatory_scorer_airtightness_probe.py afterwards, which is the case for keeping a probe runnable after its findings are fixed. **STILL OPEN:** the tissue axis needs TWO code changes, not one -- a tissue argument in the metric AND a null that permutes cell-type labels ACROSS separately reported per-cell-type scores, since the existing null shuffles WITHIN a locus and `honest_limits[3]` forbids pooling cell types inside a locus group.
