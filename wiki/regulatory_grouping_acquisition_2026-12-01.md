@@ -57,6 +57,13 @@ BCL11A shows 8.9 distinct variants per position where four is the single-base ce
 That is the plasmid **cloning host**. The assay cell line lives on the count GSMs; three checked
 (BCL11A, HBB, GP1BB) are all **HEL 92.1.7**, and 21 are unchecked.
 
+**4. "Third INDEPENDENT route" was an over-claim of my own, and it propagated.** Fixed bins and
+contact domains are two groupings of ONE cohort — the same 98,332 K562 lentiMPRA elements — so the
+three figures are two views of one assay plus one genuinely separate assay (ENCODE tiled H3K27ac),
+never three independent routes. Corrected in place below. The same sentence reached the main ledger
+as Action Log row 692 and is corrected there by row 693; `wiki/regulatory_locus_confound_curve_2026-12-01.md`
+never made the claim and needs no correction.
+
 ## THE RESULT: a real domain definition behaves like any contiguous window
 
 ENCODE Arrowhead `contact domains` for K562 GRCh38 — the same cell type as the lentiMPRA substrate —
@@ -81,9 +88,12 @@ locus sizes (1.3%–2.9%). Verdict `DOMAIN_BOUNDARIES_BEHAVE_AS_ANY_CONTIGUOUS_W
 
 So **the one open avenue both 2026-12-01 memos named is now closed, and it closed negative.** Both
 recorded the same caveat — *"a real domain definition (TADs, insulator boundaries) could carry
-structure that an arbitrary bin boundary splits"* — and it does not. This is the **third independent
-route to the same ~2%**: lentiMPRA fixed bins +0.0208, ENCODE tiled +0.0214, contact domains
-+0.021 to +0.026.
+structure that an arbitrary bin boundary splits"* — and it does not. This is the **third
+measurement landing at ~2%, and the three are NOT independent**: fixed bins (+0.0208) and contact
+domains (+0.021 to +0.026) are two GROUPINGS OF THE SAME 98,332-element K562 lentiMPRA cohort, and
+only ENCODE tiled H3K27ac (+0.0214) is a separate assay. All three are η² while the bar's statistic
+is Spearman, and all three measure the locus confound AVAILABLE TO CANCEL — not whether any
+predictor explains within-locus variation, which remains the arm's actual question.
 
 All nine released files were scored rather than one chosen: `preferred_default` is True on three and
 two of those sit in one experiment, so it is not a selection rule.

@@ -2,7 +2,25 @@
 
 
 
-## DECISIONS NEEDED 2026-11-30 — ONE amendment, and the blocker was never the substrate
+## DECIDED 2026-12-01 — option C: the arm HOLDS at INDETERMINATE_PANEL_INCOMPLETE; the amendment is DEFERRED with its trigger written down
+
+**Record: `wiki/regulatory_arm_c_decision_2026-12-01.md`.** The A-versus-C fork is settled (user,
+verbatim: "lets go with C"). The arm does NOT terminate; it holds at the bar's own first-match
+outcome. **The one thing still blocked on you is authoring or declining the three-item amendment
+specified below.** The ordering matters and C's literal wording was not available: `frozen_before`
+is `any human regulatory-activity model score` and is still literally true ONLY while no such score
+exists, so "amend once a predictor plausibly clears 0.2976" would require scoring first and the
+amendment would postdate its own freeze. **The amendment must therefore be ratified BEFORE any
+candidate model is scored, and NO predictor result re-opens the arm.** If the amendment redefines
+`locus`, the 0.2976 threshold must be recomputed under the new definition before anything is graded.
+The hold converts to termination if the amendment is declined, if a ratified amendment is followed by
+a predictor that fails the recomputed threshold, or if nothing is authored by **2026-03-01** (a
+backstop against silent dormancy, yours to move). **Also corrected 2026-12-01:** the "third
+INDEPENDENT route to ~2%" headline was over-scoped — fixed bins and contact domains are two
+GROUPINGS OF ONE lentiMPRA cohort, and ENCODE tiled H3K27ac is the only separate assay; fixed in
+`wiki/regulatory_grouping_acquisition_2026-12-01.md` and by main-ledger Action Log row 693.
+
+## DEFERRED SPEC (was DECISIONS NEEDED) 2026-11-30 — ONE amendment, and the blocker was never the substrate
 
 **SETTLED 2026-12-01 (`wiki/encode_tiled_confound_2026-12-01.md`) — the conditioning premise fails
 on BOTH substrates, so this is a finding about the bar and not about either dataset.** The ENCODE
