@@ -83,6 +83,11 @@ curve adds what the score could not say, namely that **this is not a property of
 
 ## Consequence for the parked decision
 
+**SETTLED 2026-12-01 — the decision is now HELD under option C with its re-open trigger written
+down: `wiki/regulatory_arm_c_decision_2026-12-01.md`. One option named below is also CLOSED: the ENCODE tiling design cannot
+carry the panel, because its 30 tracks are 30 distinct tissues each from a distinct donor, so a
+region group pools cell types against `honest_limits[3]` and tissue is 1:1 confounded with donor.**
+
 The amendment (define `locus`, settle the two inert panel members) is still necessary and still
 yours. What changed is the *reason to expect it to pay off*: a finer grouping will not restore a
 meaningful confound, so the conditioned statistic on this substrate will stay close to the pooled one

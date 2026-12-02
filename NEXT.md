@@ -13,9 +13,12 @@ exists, so "amend once a predictor plausibly clears 0.2976" would require scorin
 amendment would postdate its own freeze. **The amendment must therefore be ratified BEFORE any
 candidate model is scored, and NO predictor result re-opens the arm.** If the amendment redefines
 `locus`, the 0.2976 threshold must be recomputed under the new definition before anything is graded.
-The hold converts to termination if the amendment is declined, if a ratified amendment is followed by
-a predictor that fails the recomputed threshold, or if nothing is authored by **2026-03-01** (a
-backstop against silent dormancy, yours to move). **Also corrected 2026-12-01:** the "third
+**HOW THE HOLD ENDS, none of it automatic, and terminating the arm stays your call:** you decline,
+and the arm terminates at INDETERMINATE_PANEL_INCOMPLETE with the design finding published as it
+stands; or you ratify and a predictor is scored, in which case the verdict is the bar's OWN graded
+outcome under check_order, and a failing predictor is a scored NO_CONDITIONED_SIGNAL rather than a
+close at INDETERMINATE_PANEL_INCOMPLETE; or the question returns to you at the **2027-03-01**
+review date, a guard against silent dormancy and not a deadline. **Also corrected 2026-12-01:** the "third
 INDEPENDENT route to ~2%" headline was over-scoped — fixed bins and contact domains are two
 GROUPINGS OF ONE lentiMPRA cohort, and ENCODE tiled H3K27ac is the only separate assay; fixed in
 `wiki/regulatory_grouping_acquisition_2026-12-01.md` and by main-ledger Action Log row 693.
@@ -136,6 +139,10 @@ cell types, and region-grouping them gives 1,251 loci of ≥30 distinct elements
    almost nothing. A third option keeps ENCODE and tiles INSIDE a locus (rows = 200 bp bin × tissue),
    which makes both axes live and four of five panel members reachable, at the cost of asking a
    weaker question — a bin's histone signal is not element activity and most bins are background.
+   **CORRECTED 2026-12-01 (`wiki/regulatory_arm_c_decision_2026-12-01.md`): that third option does
+   NOT make four of five panel members reachable.** Its 30 tracks are 30 distinct tissues each from
+   a DISTINCT DONOR, so grouping by region pools cell types, which `honest_limits[3]` forbids
+   outright, and tissue is 1:1 confounded with donor; `mean_profile` stays unscorable regardless.
 
 3. **Unchanged and still open:** whether the tissue axis is built at all. An additive optional
    `tissues=` argument consumed only by the null leaves the bar's pinned definition byte-true and is

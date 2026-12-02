@@ -8,6 +8,8 @@ rebuild: `uv run python scripts/regulatory_arm_first_score.py --out wiki/regulat
 
 ## THE DECISION THIS CHANGES — the parked amendment is NECESSARY BUT NOT SUFFICIENT
 
+**SETTLED 2026-12-01 — the parked decision is now HELD under option C: `wiki/regulatory_arm_c_decision_2026-12-01.md`.**
+
 The arm has never scored anything. It now has numbers, and they move the parked decision rather
 than discharging it. **Fixing the panel would not produce a signal verdict on this substrate.**
 

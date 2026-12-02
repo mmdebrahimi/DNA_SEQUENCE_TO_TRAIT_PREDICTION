@@ -11,7 +11,11 @@ rebuild: `uv run python scripts/fetch_regulatory_grouping_substrates.py --select
 `uv run python scripts/regulatory_domain_grouping_probe.py --out wiki/regulatory_domain_grouping_2026-12-01.json`
 (~12 min; every script has `--self-check`)
 
-## DECISION YOU STILL OWN — unchanged, and nothing here forces it
+## DECISION YOU STILL OWN — SETTLED 2026-12-01 under option C; the text below predates that
+
+**The fork is settled: the arm HOLDS at `INDETERMINATE_PANEL_INCOMPLETE` and the amendment is
+DEFERRED with its re-open trigger written down — `wiki/regulatory_arm_c_decision_2026-12-01.md`. The paragraph below was
+written before that and is kept as the record of the question it answered.**
 
 The parked question is untouched: whether to **amend the frozen bar** (its `settleability.statement`
 makes the two uncomputable panel members the entire decision criterion) or to **let the arm

@@ -15,7 +15,8 @@ evidence: `wiki/regulatory_locus_confound_curve_2026-12-01.md` (the fixed-bin cu
 ## THE RESIDUAL AUTHORITY CALL — the only thing still blocked on you
 
 **Author and ratify the three-item amendment, or decline it.** Nothing else in this arm is blocked.
-The amendment's content is already drafted in `NEXT.md`'s 2026-11-30 block and is not restated here.
+Items (a) and (b) below are already drafted in `NEXT.md`'s DEFERRED SPEC block and are not restated
+here; item (c) is named there but **not** drafted.
 Under C it is *deferred*, not abandoned, and the trigger below says exactly what must happen first.
 
 ## THE DECISION
@@ -26,8 +27,9 @@ three-item amendment is deferred to a separate authorisation.
 
 ## THE TRIGGER — and C's literal wording could not be used
 
-C was offered as *"amend only once a predictor plausibly clears the threshold."* **That ordering is
-not available, and the bar's own freeze clause is the reason.** `frozen_before` is `any human
+C's framing was to amend only once a predictor plausibly clears the threshold (paraphrased from the
+option as I put it, not quoted). **That ordering is not available, and the bar's own freeze clause is
+the reason.** `frozen_before` is `any human
 regulatory-activity model score`, and it is still literally true only because no such score exists
 (re-verified 2026-11-30: every caller of `regulatory_association` is a test or a probe). Evaluating
 *"a predictor plausibly clears 0.2976"* requires scoring a predictor. An amendment authored after
@@ -53,19 +55,24 @@ Two rails on that amendment, both measured rather than argued:
   that governs it. The scorer requires the primary to exceed every scored panel member
   (`observed > abs(value)`), so this figure is the binding one.
 
-## CONVERSION TO TERMINATION — C is a hold, not an indefinite park
+## HOW THE HOLD ENDS — C is a hold, not an indefinite park
 
-The hold converts to termination (publish the design finding, record the arm closed at
-`INDETERMINATE_PANEL_INCOMPLETE`) if **any** of the following holds:
+The hold is not self-perpetuating. None of these endings is automatic, and terminating the arm stays
+your call:
 
-1. the amendment is declined;
-2. the amendment is ratified and the best predictor then fails to exceed the recomputed threshold;
-3. no amendment has been authored by **2026-03-01** — a backstop so the hold cannot become silent
-   dormancy, and yours to move.
+1. **You decline the amendment.** The arm then terminates at `INDETERMINATE_PANEL_INCOMPLETE` and
+   the bar-design finding publishes as it stands.
+2. **You ratify the amendment and a predictor is then scored.** The arm leaves the hold either way,
+   and the verdict is the bar's OWN graded outcome under `check_order` — `REGULATORY_SIGNAL` or
+   `NO_CONDITIONED_SIGNAL` against the recomputed threshold. A predictor that fails is a scored
+   negative, **not** a close at `INDETERMINATE_PANEL_INCOMPLETE`.
+3. **Review date 2027-03-01.** If no amendment has been authored by then the question returns to
+   you rather than resolving itself — a guard against silent dormancy, not a deadline, and yours to
+   move.
 
 ## CORRECTION — the ~2% headline was over-scoped on two surfaces, and both are now fixed
 
-`wiki/regulatory_grouping_acquisition_2026-12-01.md:84` and main-ledger Action Log row 692 both read
+`wiki/regulatory_grouping_acquisition_2026-12-01.md` and main-ledger Action Log row 692 both read
 *"the THIRD independent route to ~2 pct."* They are not three independent routes. Corrected in the
 memo in place (plus a new CORRECTIONS item 4) and in the ledger by row 693, which cites 692. The
 curve memo never made the claim. No other surface carries it: a repo-wide grep for
@@ -119,8 +126,9 @@ whether the confound is DETECTABLE when the decision turns on whether it is MATE
 ## HONEST LIMITS OF THIS RECORD
 
 * **Nothing was scored and nothing was amended today.** The bar is byte-unchanged and was read only.
-* **The 2026-03-01 backstop is asserted, not derived.** It guards against silent dormancy; it is not
-  a measured horizon.
+* **The 2027-03-01 review date is asserted, not derived.** It guards against silent dormancy; it is
+  not a measured horizon. It was first written as 2026-03-01, a date already nine months past, which
+  by its own clause would have expired the hold on the day it was recorded.
 * **The conversion rule's clause 2 is untestable until the trigger's authorisation event occurs**, so
   for now the hold rests on that event alone.
 * **One cell type for the two lentiMPRA groupings**, episomal reporter activity rather than
