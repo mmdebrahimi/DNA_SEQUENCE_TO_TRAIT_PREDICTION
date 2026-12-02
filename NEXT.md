@@ -33,196 +33,30 @@ therefore no longer required. 138 regulatory tests pass.
 
 **Record: `wiki/regulatory_bar_amendment_2026-12-01.md`.** The three-item amendment is authored and ratified on delegated user authority, so the hold recorded below lasted one message. (a) `locus` is DEFINED by the ladder rule the 2026-11-30 run already used, which returns 500 kb on the committed coverage table, so the measured 0.2976 threshold stands without a re-score. (b) `mean_profile` is RETIRED (constant within every locus by construction; its constraint is subsumed by the primary's own residualization) and `tissue_label_shuffled` is CONDITIONAL on 2+ cell types rather than deleted. (c) `honest_limits[3]` is KEPT, and now records that the ENCODE tiled design is not a permissible panel route. **IT IS NOT OUTCOME-NEUTRAL and the bar says so**: it makes REGULATORY_SIGNAL reachable for the first time. What IS true: no candidate model has been scored, and the set of numbers a primary must EXCEED is unchanged -- the members kept are exactly those that carried a figure on 2026-11-30. The independent 11-29 reachability probe now reports 3 of 3 scorable and 0 unreachable outcomes. Bar sha256 5ea5e8ed -> 325dafca; frozen five byte-unchanged; the active prospective lock still verifies. **THE NEXT PERSON TO SCORE A PREDICTOR IS THE FIRST** -- and scoring one needs `--n-cell-types N` on scripts/regulatory_arm_score.py, a NEW REQUIRED INPUT: the conditional member has to know how many cell types the substrate carried, `regulatory_association` has no tissue argument so it cannot report it, and it is never defaulted because a default of 1 waives a mandatory control silently. **ALSO CLOSED IN THE SAME CHANGE, and not foreseen:** making the panel satisfiable removed the `panel_complete` shield that had kept five unvalidated-input paths LATENT, so they became live false positives to REGULATORY_SIGNAL and were hardened (observed statistic must be a finite real in [-1, 1]; a bool panel figure reads as UNSCORED; an absent or self-contradicting thin-locus count is refused). Found by re-running scripts/regulatory_scorer_airtightness_probe.py afterwards, which is the case for keeping a probe runnable after its findings are fixed. **STILL OPEN:** the tissue axis needs TWO code changes, not one -- a tissue argument in the metric AND a null that permutes cell-type labels ACROSS separately reported per-cell-type scores, since the existing null shuffles WITHIN a locus and `honest_limits[3]` forbids pooling cell types inside a locus group.
 
-## SUPERSEDED 2026-12-01 (same day) — option C: the arm HOLDS at INDETERMINATE_PANEL_INCOMPLETE; the amendment is DEFERRED with its trigger written down
+## PRUNED — option C, the one-message hold (2026-12-01)
 
-**Record: `wiki/regulatory_arm_c_decision_2026-12-01.md`.** The A-versus-C fork is settled (user,
-verbatim: "lets go with C"). The arm does NOT terminate; it holds at the bar's own first-match
-outcome. **The one thing still blocked on you is authoring or declining the three-item amendment
-specified below.** The ordering matters and C's literal wording was not available: `frozen_before`
-is `any human regulatory-activity model score` and is still literally true ONLY while no such score
-exists, so "amend once a predictor plausibly clears 0.2976" would require scoring first and the
-amendment would postdate its own freeze. **The amendment must therefore be ratified BEFORE any
-candidate model is scored, and NO predictor result re-opens the arm.** If the amendment redefines
-`locus`, the 0.2976 threshold must be recomputed under the new definition before anything is graded.
-**HOW THE HOLD ENDS, none of it automatic, and terminating the arm stays your call:** you decline,
-and the arm terminates at INDETERMINATE_PANEL_INCOMPLETE with the design finding published as it
-stands; or you ratify and a predictor is scored, in which case the verdict is the bar's OWN graded
-outcome under check_order, and a failing predictor is a scored NO_CONDITIONED_SIGNAL rather than a
-close at INDETERMINATE_PANEL_INCOMPLETE; or the question returns to you at the **2027-03-01**
-review date, a guard against silent dormancy and not a deadline. **Also corrected 2026-12-01:** the "third
-INDEPENDENT route to ~2%" headline was over-scoped — fixed bins and contact domains are two
-GROUPINGS OF ONE lentiMPRA cohort, and ENCODE tiled H3K27ac is the only separate assay; fixed in
-`wiki/regulatory_grouping_acquisition_2026-12-01.md` and by main-ledger Action Log row 693.
+Full record, including the re-open trigger and why C's literal wording was unavailable:
+`wiki/regulatory_arm_c_decision_2026-12-01.md` (doc-status: superseded). The hold ended the
+same day when the amendment was authorised; see the two blocks above.
 
-## EXECUTED SPEC (was DECISIONS NEEDED) 2026-11-30 — ONE amendment, and the blocker was never the substrate
+## PRUNED — the amendment spec (2026-11-30), EXECUTED 2026-12-01
 
-**SETTLED 2026-12-01 (`wiki/encode_tiled_confound_2026-12-01.md`) — the conditioning premise fails
-on BOTH substrates, so this is a finding about the bar and not about either dataset.** The ENCODE
-tiled design (locus = 100 kb region, row = 200 bp bin x tissue, 1,350,000 rows, 90 regions, 30
-tracks, zero thin bins) gives a genuine locus-confound excess of **+0.0214** against region-grouped
-lentiMPRA's **+0.0208** at the same scale — **ratio 1.03**. Two unrelated assays, an episomal
-reporter readout and an endogenous chromatin mark, converge on ~2%. The tissue axis is NOT the
-hidden confound either: track excess **+0.0023**, an order of magnitude below region, so a
-region-conditioned statistic is not cancelling the smaller of two. **THE INVERSION THIS FORCES:**
-the bar forbids pooled Spearman as inflated, and the measured inflation is **0.0074** — under a
-hundredth of a Spearman — so the statistic the bar refuses is barely worse than the one it mandates,
-and the conditioned statistic cannot be meaningfully better than pooled on any substrate here.
-**METHOD VALIDATED EN ROUTE:** the two measurements' design inflation differed ~2,000-fold (null
-0.2023 vs 0.0001) and the excess agreed to within 3%, which is the size-matched null demonstrated
-rather than argued; reported raw, the same data would have read as "lentiMPRA has 10x the confound
-of ENCODE" (0.2231 vs 0.0215), a pure group-count artifact. **WHAT IS LEFT, and neither is code:**
-(1) the amendment, still yours; (2) a geometry where a locus is ONE element and the rows are its own
-VARIANTS, where the locus effect is large by construction — CHECKED and NOT on disk, since Table S7
-"joint library" is one row per element like S3; and (3) a domain-aware grouping (TADs / insulators),
-also data. **No further re-binning or re-substrating of what is on this host will change this.**
+All three items are now IN the bar and need no restatement here: (a) as
+`primary_measurement.locus_definition`, (b) as `retired_panel_members`, (c) as the
+consequence clause on `honest_limits_fixed_in_advance[3]`. The reasoning, the
+outcome-neutrality accounting and the limits are in the bar's `amendment_record_2026_12_01`
+and `amendment_record_2026_12_02`, with narrative at
+`wiki/regulatory_bar_amendment_2026-12-01.md` and
+`wiki/tissue_null_infeasible_2026-12-02.md`. The spec's item 2 (one cell type versus two) is
+settled by the pinned locus rule; its item 3 (build the tissue axis at all) is CLOSED by the
+2026-12-02 retirement — the control is unsatisfiable under the pinned reading, so the bar
+makes no tissue-specificity claim and the arm's original question needs a different bar.
 
-**CORRECTED AGAIN 2026-12-01 (`wiki/regulatory_locus_confound_curve_2026-12-01.md`) — the
-"floor versus de-confounding tension" framing below is WRONG in the way that matters.** Measured
-across a 500-fold range of locus sizes, against a size-matched shuffled null that holds group count
-and group sizes fixed: the GENUINE locus confound is **+0.0294 of activity variance at 10 kb falling
-to +0.0132 at 5 Mb** — between 1.3% and 2.9% everywhere, barely scale-dependent. Going 50x finer
-buys **1.6x** more real confound and costs **the whole substrate** (floor coverage 52.5% at 500 kb
--> 0.0% at 10 kb). So there is no scale to retreat to: **this substrate has almost no locus main
-effect to cancel at any usable grouping, and the 500 kb choice was never the cause.** The control is
-the result — at 10 kb the raw eta-squared is 0.7033 against a null of 0.6739, so **96% of the
-headline number is design inflation** and the raw curve would have reported a strong scale-dependent
-confound that does not exist. ALSO NAMED: the script's own frozen verdict reads
-`CONFOUND_AND_FLOOR_COMPATIBLE`, which is mechanically right and misleading — at n=98,332 a +0.018
-excess is trivially DETECTABLE, and I had frozen a vocabulary asking about detectability when the
-decision turns on MATERIALITY. Do not quote that label. **Consequence: a finer grouping will not
-restore a meaningful confound, so the conditioned statistic will stay close to the pooled one
-whatever `locus` is set to.** The amendment is still necessary and still yours; what changed is the
-reason to expect it to pay off.
+## PRUNED — the 2026-11-29 substrate decision, superseded 2026-11-30
 
-**UPDATED after the first score ran (`wiki/regulatory_arm_first_score_2026-11-30.md`): the
-amendment below is NECESSARY BUT NOT SUFFICIENT.** The arm now has numbers, and they say the bar's
-conditioning is nearly inert at the grouping its own floor forces. De-confounding moves the best
-baseline from pooled 0.2958 to within-locus 0.2884, a change of **-0.0074**; and the
-locus-label-shuffled null, which randomizes only the grouping, lands at **0.2976** against its own
-pooled 0.2958 (+0.0018) — so destroying the grouping does not change the statistic. `within_locus`
-is therefore within about one part in thirty of the POOLED figure the bar itself calls inflated and
-forbids as a headline. **The 30-row floor is what forces this:** at 100 kb, fine enough for a locus
-mean to be local, only 5 loci and 0.2% of the substrate clear the floor. So the floor and the
-de-confounding purpose are in direct tension on this substrate — satisfying one costs the other.
-Practical consequence: the scorer requires the primary to exceed EVERY scored panel member, and the
-best baseline (0.2884) sits just under the locus-shuffled null (0.2976), so a model scoring like
-k-mer routes to `NO_CONDITIONED_SIGNAL` whatever the panel says. **That ordering is a point
-comparison with no confidence interval and the gap is 0.0092 — read it as indistinguishable, not as
-a defeat.** What IS solid: the association is real (observed 0.2884 against a 200-draw permutation
-null with mean 0.0027 and maximum absolute 0.0156, roughly 18x), and k-mer beats GC 0.2884 to
-0.1771 by a margin an order of magnitude larger than any delta above.
-
-Supersedes the 2026-11-29 (evening) block below, which is kept for the record and is wrong in one
-specific way. Evidence: `wiki/regulatory_substrate_measurement_2026-11-29.md` (now led by a
-correction block), `wiki/encode_rows_per_locus_on_elements_2026-11-29.json`,
-`wiki/regulatory_arm_first_score_2026-11-30.json`.
-
-**THE CORRECTION FIRST, because it changes what the decision is about.** A locus in this arm was one
-200 nt element and its rows were the CELL TYPES measured for it, so the DNA is byte-identical in
-every row of a locus. A predictor that reads sequence alone therefore emits one number per locus,
-residualizes to identically zero, and the metric refuses it as
-`UNSCORABLE_ZERO_VARIANCE_PREDICTOR` — the same mechanism that makes `mean_profile` vacuous.
-Measured: sequence-only → refused, tissue-aware → `SCORED` on identical signal and loci. So
-**acquiring more tissues raised rows-per-locus from 2 to 30 and left within-locus SEQUENCE variation
-at exactly zero.** The 2026-11-26 redirect ("acquire a true multi-tissue assay") fixed the floor and
-could never fix estimability. And the substrate that does make the arm scorable was already on disk:
-K562 alone carries **98,332** elements with measured activity against **7,321** measured in both
-cell types, and region-grouping them gives 1,251 loci of ≥30 distinct elements at 500 kb.
-
-1. **THE ONE AUTHORITY CALL, now consolidated — amend the bar ONCE, not twice.** Two keys need
-   settling together and deciding either alone buys nothing:
-
-   **(a) DEFINE `locus`.** The bar pins `primary_measurement.function`, its `definition`,
-   `group: "locus"` and `minimum_rows_per_locus: 30` — and never says what a locus IS. That silence
-   is outcome-determinative: one reading (locus = element, rows = tissues) makes every sequence-only
-   model unscorable, the other (locus = region, rows = elements) makes the primary estimable. The
-   hole should be CLOSED by definition, not quietly exploited. The run used the rule *"the finest bin
-   in a pre-declared ladder (50 kb / 100 kb / 500 kb / 1 Mb) at which more than half the substrate
-   lies in floor-clearing loci"*, which selects **500 kb** and is a function of coordinates only,
-   never of any score. Fixing that rule in the bar is the amendment.
-
-   **(b) SETTLE THE TWO INERT MEMBERS.** `panel_complete` is the FIRST check and requires all five
-   to carry a figure. `mean_profile` can never carry one — the primary already residualizes both
-   variables by locus mean, which is exactly what that baseline tested. `tissue_label_shuffled` has
-   no tissue column to permute in a one-cell design. So the bar returns
-   `INDETERMINATE_PANEL_INCOMPLETE` forever on an otherwise gradable substrate.
-
-   **Why (a) and (b) are one decision:** removing `mean_profile` alone leaves a sequence-only model
-   refusing at the PRIMARY under the old locus reading — one check earlier than the panel — so the
-   amendment accomplishes nothing. Defining `locus` alone leaves `panel_complete` failing. Both, or
-   neither.
-
-   **Both premises are measured, not argued.** No model score exists against this bar (re-verified
-   2026-11-30: every caller of `regulatory_association` is a test or a probe), so `frozen_before:
-   any human regulatory-activity model score` is still literally true and this is pre-registration
-   repair rather than bar-shopping. And the bar is in NO prospective lock manifest — both pin only
-   the five AMR surface files — so editing it cannot retire the lock.
-
-   **The anti-bar-shopping conditions, stated so they can be checked:** the grouping rule is
-   justified on ESTIMABILITY (a conditioned correlation needs variation in both variables inside a
-   group; zero variation is undefined, not merely hard), it was fixed before any score, the failed
-   reading is recorded beside it, and no bin size was selected by comparing scores.
-
-2. **A genuine tradeoff for you, not a technical question.** One cell type (K562, 98,332 elements)
-   makes the primary estimable on a large substrate but has NO tissue dimension at all, so the arm's
-   tissue-specificity question goes unaddressed. Two cell types (7,321 shared) admit a tissue axis
-   but need 5 Mb loci to reach 30 rows, at which scale residualizing by the locus mean removes
-   almost nothing. A third option keeps ENCODE and tiles INSIDE a locus (rows = 200 bp bin × tissue),
-   which makes both axes live and four of five panel members reachable, at the cost of asking a
-   weaker question — a bin's histone signal is not element activity and most bins are background.
-   **CORRECTED 2026-12-01 (`wiki/regulatory_arm_c_decision_2026-12-01.md`): that third option does
-   NOT make four of five panel members reachable.** Its 30 tracks are 30 distinct tissues each from
-   a DISTINCT DONOR, so grouping by region pools cell types, which `honest_limits[3]` forbids
-   outright, and tissue is 1:1 confounded with donor; `mean_profile` stays unscorable regardless.
-
-3. **Unchanged and still open:** whether the tissue axis is built at all. An additive optional
-   `tissues=` argument consumed only by the null leaves the bar's pinned definition byte-true and is
-   ordinary code; residualizing the PRIMARY on a second axis changes that definition and is itself a
-   bar amendment.
-
-## SUPERSEDED 2026-11-30 — DECISIONS NEEDED 2026-11-29 (evening) — the regulatory arm has a gradable substrate
-
-Evidence: `wiki/regulatory_substrate_measurement_2026-11-29.md` +
-`wiki/encode_rows_per_locus_2026-11-29.json`. Ledger row 48.
-
-**Two of the three `panel_order` options costed on 2026-11-29 (pm) are MOOT.** The ENCODE substrate
-clears the bar's frozen 30-row locus floor (30 of 30 tracks usable, 9 of 9 loci at 30 rows,
-across-track sd 0.1794-4.0320, zero degenerate loci), against lentiMPRA's 2 rows per locus and 0 of
-7,321 loci. The bar was never the problem; the substrate was.
-
-1. **THE ONE REMAINING AUTHORITY CALL, and it is narrower than yesterday's three.**
-   `panel_complete` requires all five declared panel members to carry a figure, and `mean_profile`
-   can never carry one — the primary measurement already residualizes both variables by locus mean,
-   which is the exact quantity that baseline was meant to test, so it is vacuous by construction and
-   no substrate revives it. Either it leaves the required set, or the bar returns
-   `INDETERMINATE_PANEL_INCOMPLETE` forever on an otherwise gradable substrate.
-   **Two premises are now measured rather than argued:** no model score exists against this bar
-   (zero non-test callers of `regulatory_association`, no verdict artifact, `--out` required before
-   any write), so `frozen_before` is still literally true and an amendment is pre-registration
-   repair; and the bar is in NO prospective lock manifest (both pin only the five AMR surface files),
-   so editing it cannot retire the lock.
-
-2. **The tissue axis is UNBLOCKED and the decline's reason has expired.** It was declined
-   2026-11-28 because *"no scored multi-tissue substrate exists to add one against"*; the ENCODE
-   tracks carry **23 distinct tissue terms across 30 donors**. Wiring a tissue argument into
-   `regulatory_association` is a change to NON-FROZEN code, not a bar amendment, and it is what would
-   make `tissue_label_shuffled` fire. It is scoped as its own build, not a loose end: it needs a real
-   regulatory-element locus set (the 9 probed windows are coverage samples, not elements) and
-   two-axis residualization semantics. **Your call on whether to open it.**
-
-   **The authority line inside item 2, read off the bar rather than assumed (2026-11-29, evening).**
-   The bar PINS `primary_measurement.function` (`regulatory_association`) and
-   `primary_measurement.definition` ("Spearman ... after residualizing BOTH variables by locus
-   mean"). So the tissue work splits across the authority line and the two halves must not be
-   bundled: an ADDITIVE OPTIONAL `tissues=` argument consumed only by `tissue_label_shuffled_null`
-   leaves the pinned definition byte-true and is non-frozen code, whereas residualizing the PRIMARY
-   on a second axis changes the pinned definition and is a bar amendment — a user-authority call on
-   the same footing as item 1. The first is buildable without you; the second is not.
-
-3. **Known fragility, no decision needed yet:** `margin_above_floor` is exactly **+0** — the curated
-   manifest holds 30 tracks against a floor of 30, so one unusable track fails a locus. The ceiling
-   is not 30 (the metadata census found 4,087 distinct DNase-seq biosamples); widening the manifest
-   is curation work nobody has done.
+Superseded twice over: by the first score (`wiki/regulatory_arm_first_score_2026-11-30.md`)
+and then by the amendment. Its live residue is that `mean_profile` is unscorable by
+construction, which the bar now records under `retired_panel_members`.
 
 ## DECISIONS NEEDED 2026-11-28 — read `wiki/decisions_pending_2026-11-28.md`
 

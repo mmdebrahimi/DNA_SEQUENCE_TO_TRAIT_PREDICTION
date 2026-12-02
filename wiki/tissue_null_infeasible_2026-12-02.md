@@ -116,11 +116,12 @@ exists to catch that. **I scored no candidate.**
 
 ## HONEST LIMITS
 
-* **Synthetic, not real.** The cross-cell-type correlation of +0.9888 is a constructed figure
-  chosen to resemble K562/HepG2; it is not a measurement of them. What the synthetic run
-  establishes is the *mechanism* — a swap between correlated cell types cannot reach ~0, and on a
-  sequence-only candidate it is the identity — and the identity result is exact arithmetic, not an
-  estimate.
+* **The mechanism is synthetic; the premise it rests on is MEASURED on the real pair.** The
+  constructed +0.9888 is not a measurement of K562/HepG2 — but the real figure was already on disk
+  and is close enough to carry the argument: `wiki/human_locus_capability_probe_2026-11-26.json`
+  reports **cross-tissue HepG2/K562 Spearman 0.8595** over the 7,321 shared elements. So "real cell
+  types are strongly correlated, therefore the swap is nearly a no-op" is grounded, not assumed. The
+  identity result for a sequence-only candidate is exact arithmetic either way.
 * **The pooled half of the contract is fixture-dependent.** Reading A drove the conditioned
   statistic to ~0 but also collapsed pooled (+0.5044 → +0.0240), so it fails my operationalisation
   of "pooled substantially intact" too. That is a property of a fixture whose predictor is the
@@ -128,3 +129,17 @@ exists to catch that. **I scored no candidate.**
   survives is about the CONDITIONED half, which is the half the contract makes load-bearing.
 * **One pair of readings.** A third design might satisfy both; none is on this host, and the two
   measured here are the two the bar and its plan actually name.
+
+## A SECOND, INDEPENDENT REASON — the only permissible two-cell-type substrate cannot be GROUPED
+
+Found while pruning `NEXT.md`, in a measurement that predates all of this and was already
+committed. Even if the control were definable, the substrate is not there:
+`wiki/human_locus_capability_probe_2026-11-26.json` reports **7,321 shared K562/HepG2 elements,
+exactly 2 observations per shared element, and `n_loci_meeting_min_n: 0`** — not one locus clears
+the bar's frozen 30-row floor. Every element is measured in both cell types and nowhere else, so a
+locus holding one element holds two rows.
+
+So the tissue axis fails **twice over and for unrelated reasons**: the control is undefined under
+the pinned locus reading, and the only cell-type pair that could host it has zero floor-clearing
+loci. Either alone is sufficient. That the two are independent is why the retirement is not a
+judgement call that a better substrate would reverse.
