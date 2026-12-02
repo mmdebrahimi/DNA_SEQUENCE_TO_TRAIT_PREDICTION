@@ -503,6 +503,12 @@ scored 0 survivors). Measured shape: **CALL / DOUBT / EVIDENCE**.
 
 ## Waiting on the user — authority calls, not executor tasks
 
+**COUNT CORRECTED 2026-12-02: FOUR, not ~16.** A session reported "~16"; classified item-by-item
+through `ask_gate.classify_ask`, only 1, 2, 3 and 8 are the user's. Items 4-7 were answered, stale,
+or never authority calls — pruned to one line each. Controls confirm the classifier discriminates
+(registry publish -> `user:irreversible-outward`; 3 h retrain -> `mine`). An inflated count spends
+the one resource with a hard daily limit and stalls authorised work.
+
 1. **Re-score `Klebsiella × meropenem` on *K. pneumoniae* only?** (new 2026-10-05)
    Measured: the cohort is **38% *K. aerogenes*** and **all 16 false negatives are those off-species
    isolates** — on *K. pneumoniae* there are zero misses (sens 12/12). The pneumoniae-only matrix is
@@ -521,54 +527,27 @@ scored 0 survivors). Measured shape: **CALL / DOUBT / EVIDENCE**.
 3. **Whether a single-source cell warrants more than disclosure.** 3 of 10 SCORED AMR cells rest on one
    BioProject. Current answer is *disclose*, namespace-separate. Demoting them is a scope decision.
 
-4. **Do the two valid negatives CLOSE G-A and G-C, or defer them?** (new 2026-10-08; replaces the
-   now-RESOLVED ratification fork, which the user answered *build the conv encoder anyway*)
-   Both families now have a valid recorded negative, so the remaining question is purely an
-   acceptance-bar one and it is the same shape for both. **G-C:** a `NO_GAIN` at n=2 media rules out
-   conditioning *as tested on two growth media with 3-mer interactions* — not conditioning in general,
-   and specifically not a model whose **representation** is modulated by condition. **G-A:** `WEAK`-but-
-   not-distinguishable-from-zero rules out *this* encoder at *this* size on *this* substrate; a larger
-   encoder is a different experiment and the result says nothing about G-B. Closing either is a scope
-   decision; the executor default is to leave both as recorded negatives and start nothing new.
+4. **~~CLOSE G-A and G-C?~~ STALE — both DISCHARGED 2026-11-18**
+   (`wiki/glm_selfdistill_finetuned_teacher_2026-11-18.json`). The executor default recorded here
+   (leave both as recorded negatives, start nothing new) is what happened.
 
-5. **~~Acquire a natural-population genotype panel so the de-confounder's positive control can run?~~
-   ANSWERED BY MEASUREMENT 2026-10-09 — the substrate is resolved and it cost 330 MB.**
-   `wiki/f3_substrate_resolved_2026-10-09.md`. The 1001-Genomes imputed SNP matrix is **0.33 GB**
-   (HEAD-measured; a literature estimate said "a few GB"), HTTP 200, no auth, and **both MD5s match the
-   publisher's own `md5sum.txt`**. It ships a **pre-computed IBS kinship matrix (10.3 MB)**, so the
-   decisive question was answerable without touching the 919 MB genotypes. Through the SAME pipeline and
-   guards the census ran on `dgrp`: **a fold-compatible grouping EXISTS at p5 — 108 clusters, largest
-   9.5%, singletons 30.6%** — where `dgrp` passed at no rung. Phenotypes were **already on disk**: FT10
-   overlaps **1,003 accessions (86.3%)**. And FT10 is the right control, not merely an available one —
-   it is exactly the trait/panel of the closed Arabidopsis negative, where structure is MEASURED to
-   dominate. **What remains is executor work, not an authority call:** run the calibration (needs the
-   919 MB matrix for the ridge), and cross-check the grouping against this repo's own
-   `ibs_distance_matrix` rather than the project's converted kinship — a disagreement there is a finding
-   to diagnose, not a number to choose between. Caveats: genotypes are IMPUTED; p5 is a narrow window
-   (p2 and p10 fail in opposite directions); 159 phenotyped accessions have no genotype.
+5. **~~Acquire a natural-population panel?~~ ANSWERED 2026-10-09; its executor work RAN 2026-10-10.**
+   `VALID_DIFFERENTIAL_RESPONSE`, +0.0441 natural vs 0.0000 bi-parental.
+   `wiki/f3_deconfound_calibration_1001g_2026-10-10.md`.
 
-6. **Whether to compress the other long CLAUDE.md bullets — NOW BINDING, not optional (escalated
-   2026-10-08).** The growth-ceiling guard fired on an ordinary 60-word finding, because the file had
-   arrived at **12 words of headroom**. The ceiling was raised 35,400 → 35,460 on the record (which is
-   what the guard's docstring prescribes), but it is now constraining real findings rather than drift, and
-   every future addition hits the same wall. `scripts/claude_md_weight.py` reports **43 bullets / 24,892
-   words — 70% of the file — PROVABLY stored elsewhere in `wiki/`**, so the diet is available and would
-   buy years of headroom. Compressing other sessions' bullets is a scope decision, which is why it is
-   still here rather than done. Original note follows. The file loads every session; several long
-   bullets cite a resolvable memo, so their derivations could become pointers. Measure first:
-   `uv run python scripts/claude_md_weight.py`. Two long bullets have no external store and must stay
-   whole — the tool already protects them.
+6. **~~Compress the long CLAUDE.md bullets?~~ NEVER AN AUTHORITY CALL (`mine:reversible-local`) —
+   DONE 2026-12-02.** Four completed-arc bullets -> `wiki/arcs/` byte-verbatim behind pointers that
+   keep their live rules: **35,454 -> 32,389 words**, ceiling LOWERED 35_460 -> 34_000 per that
+   guard's own prescription, 1,611 words of headroom left. TB (1,937w, rule-dense) and the zero-shot
+   negative (1,167w, headline already re-scoped once after over-compression misled a session) left
+   whole on purpose; reasons in `tests/test_claude_md_growth_ceiling.py`. **43 candidates / 20,968
+   words remain** — `scripts/claude_md_weight.py` names them.
 
-7. **~~Does the CABBAGE label substrate reopen the AMR track?~~ RESOLVED BY THE USER 2026-10-09 — YES,
-   it reopens.** *"CABBAGE should reopen the banked AMR track --> i think it should. use your best
-   judgement."* The scope of that decision is narrow and was stated when it was made: what CABBAGE
-   contradicts is the premise that **no usable label substrate exists** — it does **NOT** reopen the
-   embedding negatives (closed on de-confounded signal-vs-structure grounds, which more labels cannot
-   address, and independently corroborated at 24k-genome scale by Yu/Barquist 2025) and it does **NOT**
-   change the generative north star, whose measured bottleneck is the generator.
-   **Now executor work, no further authority needed:** close G8 (`min_effective_lineages`, needs the
-   assemblies clustered) and measure BioProject-level source diversity (the `database` column is an
-   overlapping aggregator label, and the screen flags its own G2 as "weak").
+7. **~~CABBAGE reopens the AMR track?~~ RESOLVED BY THE USER 2026-10-09 — YES**, narrowly: it
+   contradicts "no usable label substrate exists"; it does NOT reopen the embedding negatives (closed
+   on signal-vs-structure grounds more labels cannot address) and does NOT change the north star.
+   **Remaining work is EXECUTOR work, listed under cheap levers below** — close G8
+   (`min_effective_lineages`, needs the assemblies clustered) + measure BioProject source diversity.
    `wiki/f1_cabbage_label_substrate_2026-10-09.md`.
 
 8. **How should the GLM umbrella's `ceiling:` criterion be resolved?** (new 2026-10-12)
@@ -654,13 +633,14 @@ the carried honest limits are in `TODOS.md`.
 
 ## User-authority calls open 2026-10-20
 
-- **Install BLAST+ on this host?** Measured absent (`find_blastn()` -> `None`;
-  `wiki/host_toolchain_and_crash_2026-10-20.md`). CLAUDE.md asserted it was installed for months —
-  true of the host it was written on, never synced here. Until it is installed, every blastn path takes
-  its offline branch: `vf_diff` / virulence overlay, fungal ERG11, HIV RT/PR/IN/CA and SARS-CoV-2 Mpro
-  genome-FASTA modes, and the whole typing suite. **Not claimed: that any committed typing validation is
-  invalid** — only that none can be RE-RUN here. `winget install --id NCBI.BLAST`, or the NCBI win64
-  installer into `C:/Users/Laptop Portable/ncbi-blast/bin` (satisfies the resolver's 3rd branch, no env var).
+- **~~Install BLAST+?~~ DONE 2026-12-02; never an authority call** (`mine:reversible-local`; free
+  dep-install, Care disk check passed at 53.6 GB free). **THE RECORDED ROUTE WAS WRONG for six weeks:**
+  `winget install --id NCBI.BLAST` resolves to **no package** (and `winget search blast` finds no NCBI
+  BLAST at all). Working route: NCBI's `ncbi-blast-2.17.0+-x64-win64.tar.gz`, MD5-verified against
+  NCBI's published checksum before extracting, landed at `C:/Users/Laptop Portable/ncbi-blast/` so it
+  satisfies `find_blastn()`'s 3rd branch with no env var, no admin, no PATH change. Verified: `blastn
+  2.17.0+` exit 0, `find_blastn()` resolves. Rollback: delete that directory. **Unblocks
+  RE-RUNNABILITY, not validity** — no committed validation was ever invalid.
 - **Mash on server2?** Two blockers, neither executor-closable: Docker Desktop will not start from
   session 0 over SSH, and ~5.37 GB free RAM against a ~8 GB WSL2 default. Unblocks via a `.wslconfig`
   cap (`[wsl2] memory=2GB processors=2` — profile scope, so the user's file) or closing BlueStacks
@@ -709,7 +689,7 @@ evidence each decision rested on.**
 | 1 | fragment-arm null bar | **spend the seeds (~270)** | **RESOLVED at 270 seeds, pre-registered Branch A: median +0.0092, exact `median_ci95` `[-0.0133, +0.0211]` (achieved coverage 0.9556). The validity gate PASSES, `INVALID_NULL_SCORED` is retired, and the arm closes `NO_GAIN`.** **IT IS A WEAK PASS and Branch A requires labelling it one** -- the interval still CONTAINS the 0.02 bar. **CORRECTION: the prior version of this row said the interval was "clear of the bar" at 215 seeds and "no longer a WEAK pass". b3's final 55 seeds moved the upper bound +0.0189 -> +0.0211, back across the bar -- exactly what that row's own caveat warned about, so the caveat was load-bearing rather than hedging.** Forecasts: **P1 falsified a SECOND time** (~80% that the point estimate would still be >= 0.02; measured +0.0092). **P2's claim holds** (270 buys a point estimate, not a confident resolution) but its forecast interval [+0.0144, +0.0340] sat entirely above zero while the measured one contains zero, so the sizing model mispredicted the LOCATION. Current number: `wiki/fragment_null_270seed_result_2026-10-31.md`; the 160-seed and 215-seed figures are SUPERSEDED snapshots. Pyramid-vs-kmer4 is unchanged -- it loses to a 4-mer ridge either way |
 | 2 | G-B dependency predicate | **fix it** | DONE `0750ec63` — G-B is `blocked:predecessor` again; do NOT tidy the free-text clause back to a bare slug |
 | 3 | G-D 8 GB hardware edge | ~~hold it~~ → **RE-OPEN IT (user, 2026-10-31)** | **EDGE LIFTED and the LoRA fine-tune is RUNNING on a Kaggle T4.** The sweep half was discharged first (3 of 3 points plan-eligible, `f9c47d7e`) and its answer — no temperature setting beats the Markov null — **falsifies GD-H4**, so sampling had not already done the work. The "8 GB GPU" clause was never missing hardware (free T4s are 16 GB). Bar FROZEN before any number in `wiki/glm_generator_finetune_acceptance_bar.json`: mode-`both` below **0.6679**, four outcomes named, **do NOT re-specify it**. `blocked_by` is a bare `none` on purpose — prose in that cell makes `advance_ranker` fail closed, which is what keeps G-B blocked. Umbrella row 21 / G-D row 4 |
-| 4 | `mvp_criteria` table blindness | **STILL OPEN** | unchanged — do NOT run `/soraya --until-mvp glm-condition-conditioning` |
+| 4 | `mvp_criteria` table blindness | **DIAGNOSED 2026-12-02 — this row named the WRONG LEDGER** | `glm-condition-conditioning` is `empty-section`; the real parse failure is **`glm-learned-representation`** (`unparseable-items:4`). **The bar is NOT malformed** — six table rows with valid `Kind`s plus the D1 validity amendment; the parser reads LIST items, so the 4 it finds are hypothesis verdicts. **Do NOT propose a bar on any of the four GLM ledgers.** Fix belongs in the skills repo, not here. `wiki/mvp_criteria_parse_diagnosis_2026-12-02.md` |
 
 **Call 1 came with a correction to its own framing.** It was recorded as "re-specify the bar, or
 accept no verdict — both legitimate". A third option existed: the 50-seed bootstrap CI
