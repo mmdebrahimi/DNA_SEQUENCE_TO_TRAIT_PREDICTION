@@ -51,6 +51,12 @@ def _scored(min_n=30, n_below=0, within=0.60):
         "min_n": min_n,
         "below_min": {"L1": 11} if n_below else {},
         "permutation_null": rng.normal(0, 0.05, 200).tolist(),
+        # ADDED 2026-12-01 with the amendment. A scored record must now declare how many cell
+        # types it covers, because the bar has a CONDITIONAL panel member that is required at 2+
+        # and waived at 1. The scorer refuses when it is absent rather than defaulting to 1,
+        # which would waive a mandatory control silently; these fixtures model a one-cell-type
+        # substrate, which is what every substrate measured for this arm so far has been.
+        "n_cell_types": 1,
     }
     if min_n is None:
         del rec["min_n"]
@@ -164,19 +170,29 @@ def test_the_floor_check_now_actually_reads_the_bar(monkeypatch):
 # --- FIX M-2: mean_profile is declared, and the two mechanisms stay distinct --------------------
 
 
-def test_mean_profile_is_now_DECLARED_unreachable():
-    """Before the fix this returned True and the module recorded one blocker for a two-blocker panel."""
-    status = RB.panel_reachability({m: 1.0 for m in RB.PANEL_MEMBERS})
-    assert status["mean_profile"]["reachable"] is False
-    assert "zero" in status["mean_profile"]["reason"].lower() or (
-        "constant" in status["mean_profile"]["reason"].lower()
-    )
+def test_the_mechanism_that_retired_mean_profile_is_STILL_RECORDED():
+    """REWRITTEN 2026-12-01. The member left the panel; the reason it had to must not leave too.
+
+    It was required and permanently unscorable for five days, which is why the bar was ungradable.
+    `UNREACHABLE_MEMBERS` is deliberately NOT pruned by the amendment, so a reader who finds the
+    shorter panel can still find out why it is shorter. Pruning it would make the amendment look
+    like a free simplification.
+    """
+    entry = RB.UNREACHABLE_MEMBERS["mean_profile"]
+    assert "zero" in entry["reason"].lower() or "constant" in entry["reason"].lower()
+    assert "mean_profile" in RB.RETIRED_PANEL_MEMBERS
+    assert "mean_profile" not in RB.PANEL_MEMBERS
 
 
-def test_both_permanently_inert_members_are_declared_and_the_rest_are_not():
+def test_NO_live_panel_member_is_inert_which_is_what_the_amendment_bought():
+    """The amendment's whole purpose, asserted rather than assumed.
+
+    Before it, 2 of 5 required members could never carry a figure, so check_order's first row
+    returned INDETERMINATE_PANEL_INCOMPLETE on every possible run. If a live member were inert
+    again the bar would be ungradable again and every verdict artifact would be a refusal.
+    """
     status = RB.panel_reachability({m: 1.0 for m in RB.PANEL_MEMBERS})
-    inert = sorted(m for m, v in status.items() if not v["reachable"])
-    assert inert == ["mean_profile", "tissue_label_shuffled"]
+    assert sorted(m for m, v in status.items() if not v["reachable"]) == []
     assert sorted(m for m, v in status.items() if v["reachable"]) == [
         "gc_content",
         "kmer_ridge",
@@ -184,19 +200,21 @@ def test_both_permanently_inert_members_are_declared_and_the_rest_are_not():
     ]
 
 
-def test_the_two_inert_members_carry_DIFFERENT_kinds():
-    """One mechanism per member. A single undifferentiated flag would hide that they differ.
+def test_the_two_historical_blockers_still_carry_DIFFERENT_kinds():
+    """One mechanism per member, read from the RECORD now that neither is in the live panel.
 
-    `tissue_label_shuffled` awaits a substrate that could exist; `mean_profile` is undefined by
-    construction and no substrate changes it. A reader who cannot tell these apart will think
-    acquiring data fixes both.
+    `tissue_label_shuffled` awaits a metric argument and is CONDITIONAL; `mean_profile` is
+    undefined by construction and is RETIRED. A reader who cannot tell these apart will think the
+    same fix applies to both -- and will think acquiring data fixes the second one, which nothing
+    can.
     """
-    status = RB.panel_reachability({})
-    kinds = {m: status[m]["kind"] for m in ("mean_profile", "tissue_label_shuffled")}
+    kinds = {m: RB.UNREACHABLE_MEMBERS[m]["kind"]
+             for m in ("mean_profile", "tissue_label_shuffled")}
     assert kinds["mean_profile"] != kinds["tissue_label_shuffled"]
     assert kinds["mean_profile"] == "metric-refuses-predictor"
     assert kinds["tissue_label_shuffled"] == "perturbation-not-consumed"
-    assert all(status[m]["kind"] is None for m in ("gc_content", "kmer_ridge"))
+    assert "mean_profile" in RB.RETIRED_PANEL_MEMBERS
+    assert "tissue_label_shuffled" in RB.CONDITIONAL_PANEL_MEMBERS
 
 
 def test_panel_reachability_keeps_the_shape_its_two_consumers_read():
@@ -210,18 +228,28 @@ def test_panel_reachability_keeps_the_shape_its_two_consumers_read():
     assert status["kmer_ridge"]["present"] is False
 
 
-def test_a_mean_profile_carrying_a_NUMBER_now_fails_panel_complete():
-    """Closes one of the probed wrongly-positive paths.
+def test_a_RETIRED_member_carrying_a_NUMBER_is_IGNORED_and_never_rejoins_the_comparison():
+    """REPLACES the pre-amendment version, which asserted that such a number blocked the panel.
 
     `mean_profile_predictor` can never legitimately produce a figure, so a panel presenting one is
-    a hand-written or mis-wired input. Before the fix the number satisfied `panel_complete` on
-    presence-and-scored and the comparison ran against it.
+    a hand-written or mis-wired input. Before 2026-12-01 it was a DECLARED member, so the number
+    made the panel look complete and the comparison ran against it; the fix then was to block.
+    Now it is retired, and the risk inverts: a stale caller still emitting the key must not be able
+    to re-admit it to the comparison, where a low value would be a free member for the primary to
+    beat.
     """
-    out = S.score(_bar(), _scored(min_n=30), _panel(value=0.10))
-    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
-    detail = out["checks"][0]["detail"]
-    assert "mean_profile" in detail
-    assert "tissue_label_shuffled" in detail
+    panel = _panel(value=0.10)
+    panel["mean_profile"] = 0.0001
+    out = S.score(_bar(), _scored(min_n=30), panel)
+    assert out["verdict"] == "REGULATORY_SIGNAL", (
+        "a retired member carrying a number should change nothing; got %s" % out["verdict"]
+    )
+    comparison = out["checks"][-1]["detail"]
+    assert "mean_profile" not in comparison, (
+        "the retired member re-entered the primary comparison: %s" % comparison
+    )
+    for member in _bar()["panel_order"]:
+        assert member in comparison, "declared member %s missing from the comparison" % member
 
 
 def test_a_malformed_unreachable_entry_is_REFUSED_not_rendered_as_a_dict(monkeypatch):

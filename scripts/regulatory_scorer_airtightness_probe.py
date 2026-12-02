@@ -53,12 +53,25 @@ def run(bar: dict) -> list[dict]:
     from dna_decode.eval import regulatory_baselines as baselines
 
     live_unreachable = dict(baselines.UNREACHABLE_MEMBERS)
+    # Prefix for a case whose path has since been CLOSED. Kept as one constant so the six
+    # notes cannot drift apart, and so a reader can grep for what this probe no longer finds.
+    CLOSED = (
+        "CLOSED 2026-12-01 -- now REFUSED. Was wrong=True while the path was live; the "
+        "amendment that made the bar gradable removed the panel_complete shield that had kept "
+        "it latent, so it was hardened in the same change. "
+    )
     draws = np.random.default_rng(5).normal(0, 0.05, 200).tolist()
 
     def record(**over):
+        # `n_cell_types` ADDED 2026-12-01 with the amendment. Without it every case below refuses
+        # at the conditional-panel gate, which turned this probe's controls into uniform REFUSED(4)
+        # and destroyed its diagnostic value -- a probe whose cases all error looks like a finding.
+        # 1 models the single-cell-type substrate every run of this arm has used; the conditional
+        # member is then waived, which is the state the other cases are designed to probe.
         base = {"status": "SCORED", "primary": "within_locus", "pooled": 0.95,
                 "within_locus": 0.80, "n_used": 300, "n_loci": 6, "n_loci_below_min": 0,
-                "min_n": 30, "below_min": {}, "permutation_null": draws}
+                "min_n": 30, "below_min": {}, "n_cell_types": 1,
+                "permutation_null": draws}
         base.update(over)
         return base
 
@@ -86,41 +99,56 @@ def run(bar: dict) -> list[dict]:
             "note": expected_safe,
         })
 
-    # --- INPUT family: the record and the panel are never validated -------------------------
+    # --- INPUT family -------------------------------------------------------------------------
+    #
+    # HISTORY MATTERS FOR READING THIS SECTION. When this probe was written (2026-11-29) the
+    # record and panel were validated NOT AT ALL, and every case below returned a verdict. They
+    # were nonetheless LATENT on the live configuration, because `panel_complete` failed first on
+    # a permanently inert panel member, so nothing downstream was reachable. The 2026-12-01
+    # amendment retired that member and made the bar gradable -- which made all of these LIVE in
+    # the same stroke, so they were hardened in the same change. Every INPUT case now REFUSES.
+    # The declarations below were updated with the fixes; `wrong=True` survives only where a path
+    # is still open, which is now the BAR family alone.
+    # --- INPUT family: all CLOSED as of 2026-12-01 -------------------------
     case("input", "within_locus = +inf (json.loads accepts bare Infinity)",
          record(within_locus=float("inf")), numeric,
-         expected_safe="WRONG: inf <= upper is False so it CLEARS the null, then exceeds every member",
-         wrong=True)
+         expected_safe=CLOSED + "inf <= upper was False so it CLEARED the null, then exceeded "
+                       "every member; score() now validates the observed statistic as a finite "
+                       "real in [-1, 1] before any check reads it")
     case("input", "within_locus = NaN",
          record(within_locus=float("nan")), numeric,
          expected_safe="verdict is safe BY ACCIDENT of NaN comparison; permutation_null records "
                        "passed=True with a detail string that is a false statement")
     case("input", "within_locus = JSON true (bool is a subclass of int)",
          record(within_locus=True), numeric,
-         expected_safe="WRONG: coerces to observed 1.0",
-         wrong=True)
+         expected_safe=CLOSED + "bool subclasses int, so this coerced to an observed of 1.0 "
+                       "which exceeds every panel member; bool is now rejected before float()")
     case("input", "within_locus = the string '0.80'",
          record(within_locus="0.80"), numeric,
          expected_safe="right verdict for an observed of 0.80; the defect is loose typing, NOT a wrong "
                        "answer -- declared wrong=False on purpose")
     case("input", "panel of five JSON false (each coerces to 0.0)",
          record(within_locus=0.1001), {m: False for m in bar["panel_order"]},
-         expected_safe="WRONG: panel_complete reports all five PRESENT AND SCORED at 0.0, so any "
-                       "positive observed exceeds all five",
-         wrong=True)
+         expected_safe=CLOSED + "panel_complete reported every member PRESENT AND SCORED at "
+                       "0.0, which any positive observed exceeds; _member_value now rejects bool, "
+                       "so these read as UNSCORED and the panel is incomplete")
     case("input", "min_n = 2 while the bar freezes minimum_rows_per_locus = 30",
          record(min_n=2), numeric,
          expected_safe="group_floor passes reporting 'every locus meets the 2-row floor'; the bar's "
                        "floor is never compared against the record's. Reachable from the real "
-                       "producer: regulatory_association(min_n=...) is a plain keyword argument",
-         wrong=True)
+                       "producer: regulatory_association(min_n=...) is a plain keyword argument. "
+                       "CLOSED 2026-11-29 by the floor-vs-bar comparison; this case has refused "
+                       "since then and the wrong=True declaration was simply never updated")
     missing = record()
     del missing["n_loci_below_min"]
     case("input", "n_loci_below_min key absent (int(None or 0) -> 0)",
-         missing, numeric, expected_safe="fails OPEN: an absent field reads as 'no locus below floor'", wrong=True)
+         missing, numeric,
+         expected_safe=CLOSED + "failed OPEN -- an absent field read as 'no locus below floor', "
+                       "the one value that makes any substrate look clean; the key is now required")
     case("input", "n_loci_below_min = 0 contradicting below_min = {2 loci}",
          record(below_min={"locusA": 3, "locusB": 7}), numeric,
-         expected_safe="two fields of one record disagree and only the summary is read", wrong=True)
+         expected_safe=CLOSED + "two fields of one record disagreed and only the summary was "
+                       "read; n_loci_below_min is now cross-checked against the below_min mapping")
     for bad, why in (("not-a-list", "a string"), ({"a": 1}, "a dict")):
         case("input", "permutation_null is %s" % why,
              record(permutation_null=bad), numeric,

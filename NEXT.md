@@ -2,7 +2,11 @@
 
 
 
-## DECIDED 2026-12-01 — option C: the arm HOLDS at INDETERMINATE_PANEL_INCOMPLETE; the amendment is DEFERRED with its trigger written down
+## AMENDED + RATIFIED 2026-12-01 — the bar is GRADABLE; nothing is scored yet
+
+**Record: `wiki/regulatory_bar_amendment_2026-12-01.md`.** The three-item amendment is authored and ratified on delegated user authority, so the hold recorded below lasted one message. (a) `locus` is DEFINED by the ladder rule the 2026-11-30 run already used, which returns 500 kb on the committed coverage table, so the measured 0.2976 threshold stands without a re-score. (b) `mean_profile` is RETIRED (constant within every locus by construction; its constraint is subsumed by the primary's own residualization) and `tissue_label_shuffled` is CONDITIONAL on 2+ cell types rather than deleted. (c) `honest_limits[3]` is KEPT, and now records that the ENCODE tiled design is not a permissible panel route. **IT IS NOT OUTCOME-NEUTRAL and the bar says so**: it makes REGULATORY_SIGNAL reachable for the first time. What IS true: no candidate model has been scored, and the set of numbers a primary must EXCEED is unchanged -- the members kept are exactly those that carried a figure on 2026-11-30. The independent 11-29 reachability probe now reports 3 of 3 scorable and 0 unreachable outcomes. Bar sha256 5ea5e8ed -> 325dafca; frozen five byte-unchanged; the active prospective lock still verifies. **THE NEXT PERSON TO SCORE A PREDICTOR IS THE FIRST.** Open: the metric still takes no tissue argument, so a multi-cell-type claim cannot be graded at all.
+
+## SUPERSEDED 2026-12-01 (same day) — option C: the arm HOLDS at INDETERMINATE_PANEL_INCOMPLETE; the amendment is DEFERRED with its trigger written down
 
 **Record: `wiki/regulatory_arm_c_decision_2026-12-01.md`.** The A-versus-C fork is settled (user,
 verbatim: "lets go with C"). The arm does NOT terminate; it holds at the bar's own first-match

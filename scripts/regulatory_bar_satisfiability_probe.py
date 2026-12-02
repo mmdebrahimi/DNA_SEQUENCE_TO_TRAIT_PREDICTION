@@ -174,16 +174,24 @@ def main(argv=None) -> int:
             "This measures REACHABILITY of the bar's own outcomes, not whether the bar is correct. A "
             "bar that can only return INDETERMINATE is still a sound pre-registration; it is just "
             "not yet gradable to a signal verdict.",
-            "The two unscorable members fail for DIFFERENT reasons and only one is permanent. "
-            "tissue_label_shuffled needs a TISSUE ARGUMENT in the metric; the multi-tissue "
-            "substrate it also needed was measured on 2026-11-29 "
-            "(wiki/encode_rows_per_locus_2026-11-29.json, 30 tracks over 23 tissue terms), so "
-            "that half is discharged and the remaining blocker is non-frozen code. mean_profile "
-            "is constant within every locus by construction and no substrate or argument "
-            "changes that.",
-            "`panel_order` is a decision-bearing key of a pre-registered bar, asserted byte-identical "
-            "by tests/test_regulatory_arm_score.py. Changing it is a USER AUTHORITY call and this "
-            "probe deliberately proposes no edit.",
+            "AMENDED 2026-12-01: the two members that made this bar unsatisfiable are no longer "
+            "in `panel_order`. mean_profile is RETIRED (constant within every locus by "
+            "construction, so no substrate or metric argument revives it; its constraint is "
+            "subsumed by the primary's own residualization), and tissue_label_shuffled is now "
+            "CONDITIONAL on a substrate carrying 2+ cell types. This probe reads `panel_order` "
+            "live, so it reports the amended panel; a run of it against the pre-amendment bar "
+            "returns 3 of 5 scorable and INDETERMINATE-only reachability.",
+            "The conditional member is OUT OF THIS PROBE'S SCOPE and its absence here is not "
+            "evidence it is satisfied. It is enforced by the scorer at grade time, where it is "
+            "required at 2+ cell types and still blocked by the metric having no tissue argument. "
+            "So a multi-cell-type run remains ungradable even though this probe reports the bar "
+            "satisfiable, which is a statement about the unconditional panel only.",
+            "`forecast_mass_on_reachable_outcomes` is null BY DESIGN once a graded outcome is "
+            "reachable: the field exists to quantify an INDETERMINATE-only bar against its own "
+            "forecast. Null here means the bar is gradable, not that the figure was lost.",
+            "`panel_order` is a decision-bearing key of a pre-registered bar. It was amended on "
+            "2026-12-01 under delegated user authority, with the pre-amendment sha256 recorded in "
+            "the bar; this probe still proposes no edit of its own.",
             "The third scorable member set (gc_content, kmer_ridge, locus_label_shuffled) is asserted "
             "from the declarations, not re-measured end-to-end here; "
             "tests/test_regulatory_baselines_contract.py already scores them through the metric.",

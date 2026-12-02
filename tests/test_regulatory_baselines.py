@@ -41,8 +41,14 @@ def test_locus_shuffle_changes_labels_not_values():
 
 def test_panel_completion_requires_every_declared_member():
     assert not panel_is_complete({})
-    complete = {name: object() for name in (
-        "gc_content", "kmer_ridge", "mean_profile",
-        "locus_label_shuffled", "tissue_label_shuffled",
-    )}
-    assert panel_is_complete(complete)
+    # Read from PANEL_MEMBERS rather than restated. The literal five-name tuple that used to live
+    # here survived the 2026-12-01 amendment GREEN while naming two members the panel no longer
+    # requires -- a superset still satisfies an all() -- so it had stopped testing the thing it
+    # names. See [[feedback_pin_the_source_when_the_defect_is_duplication]].
+    from dna_decode.eval.regulatory_baselines import PANEL_MEMBERS
+
+    assert panel_is_complete({name: object() for name in PANEL_MEMBERS})
+    for omitted in PANEL_MEMBERS:
+        assert not panel_is_complete(
+            {name: object() for name in PANEL_MEMBERS if name != omitted}
+        ), "omitting %s still read as complete" % omitted

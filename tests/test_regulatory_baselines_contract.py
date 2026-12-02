@@ -213,11 +213,22 @@ def test_the_tissue_shuffled_null_IS_INERT_THROUGH_THE_METRIC_and_this_is_the_de
     )
     assert after["pooled"] == before["pooled"], "pooled moved -- re-read this test's premise"
 
-    # And the inertness is now DECLARED in code, not merely measured here, so the acceptance
-    # scorer can refuse on it instead of every reader re-deriving it.
-    assert panel_reachability({m: 1.0 for m in _declared_panel()})["tissue_label_shuffled"][
-        "reachable"
-    ] is False
+    # And the inertness is DECLARED in code, not merely measured here, so the acceptance scorer
+    # can refuse on it instead of every reader re-deriving it. READ FROM UNREACHABLE_MEMBERS since
+    # 2026-12-01: the amendment made this member CONDITIONAL, so it left `panel_order` and
+    # `PANEL_MEMBERS` and `panel_reachability` no longer reports it. The declaration is what this
+    # test cares about, and it did not move.
+    from dna_decode.eval.regulatory_baselines import (
+        CONDITIONAL_PANEL_MEMBERS,
+        UNREACHABLE_MEMBERS,
+    )
+
+    assert "tissue_label_shuffled" in UNREACHABLE_MEMBERS
+    assert UNREACHABLE_MEMBERS["tissue_label_shuffled"]["kind"] == "perturbation-not-consumed"
+    assert "tissue_label_shuffled" in CONDITIONAL_PANEL_MEMBERS, (
+        "the member is inert through the metric AND no longer unconditionally required, so it must "
+        "be declared conditional -- otherwise the control has silently vanished"
+    )
 
 
 @pytest.mark.xfail(

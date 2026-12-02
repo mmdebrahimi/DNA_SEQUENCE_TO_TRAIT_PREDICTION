@@ -66,8 +66,29 @@ def tissue_label_shuffled_null(signal, loci, tissues, seed=0):
     return y, t
 
 
-PANEL_MEMBERS = ("gc_content", "kmer_ridge", "mean_profile", "locus_label_shuffled",
-                 "tissue_label_shuffled")
+# AMENDED 2026-12-01 under delegated user authority, together with the acceptance bar's
+# `panel_order`. This tuple is the UNCONDITIONALLY required panel and must stay set-equal to the
+# bar's `panel_order` -- tests/test_regulatory_bar_contract.py ties the two in both directions, so
+# shrinking one without the other turns it red rather than silently changing which runs are graded.
+#
+# Two members left: `mean_profile` RETIRED (its constraint is subsumed by the primary, which
+# already residualizes both variables by locus mean), `tissue_label_shuffled` made CONDITIONAL on a
+# multi-cell-type substrate rather than deleted. Both reasons live in the bar under
+# `retired_panel_members` and `conditional_panel_members`; the mechanisms stay recorded in
+# UNREACHABLE_MEMBERS below, which is deliberately NOT pruned -- it is the record of why the panel
+# was ungradable for five days, and a reader who finds the shorter panel should be able to find
+# that out here.
+PANEL_MEMBERS = ("gc_content", "kmer_ridge", "locus_label_shuffled")
+
+#: Members required only when the substrate makes them meaningful. The SCORER enforces this (see
+#: `regulatory_arm_score._check_panel_complete`); it is not enforced by `panel_is_complete`, which
+#: answers the unconditional question and whose contract test would read a conditional member as
+#: declared-but-unenforced. Set-equal to the bar's `conditional_panel_members`, tied by test.
+CONDITIONAL_PANEL_MEMBERS = ("tissue_label_shuffled",)
+
+#: Retired 2026-12-01, kept so the name resolves for a reader of an older artifact. Set-equal to
+#: the bar's `retired_panel_members`, tied by test.
+RETIRED_PANEL_MEMBERS = ("mean_profile",)
 
 # MEASURED 2026-11-28. A panel member is UNREACHABLE when the metric cannot consume the thing the
 # member perturbs, so running it changes nothing and it can never fail.

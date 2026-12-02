@@ -1,0 +1,400 @@
+"""The 2026-12-01 three-item amendment, pinned on its own terms.
+
+WHY A SEPARATE FILE. The amendment makes `REGULATORY_SIGNAL` reachable for the first time, so the
+things worth pinning are not the things the pre-amendment suite pins. They are: that the set of
+numbers a primary must EXCEED did not change; that the new conditional gate cannot be waived
+silently; that the bar and the code agree about which members are conditional and which retired;
+and that the pinned locus rule still returns the bin size the already-measured threshold belongs to.
+
+THE PROOF THAT MATTERS IS THE COMPARISON SET, and it is taken from the COMMITTED 2026-11-30 record
+rather than asserted. A first draft of this file planned to prove outcome-neutrality by scoring the
+committed panel and showing the verdict is NO_CONDITIONED_SIGNAL. That proof is VACUOUS: on that
+run the primary WAS `kmer_ridge`, which is also a panel member, and a member compared against
+itself fails the strict `>` in `_check_primary_decision` whatever the amendment did. So the verdict
+would have come out negative for a reason that has nothing to do with the amendment.
+
+NOTHING HERE SCORES A CANDIDATE MODEL, and nothing here writes a verdict artifact. Observed values
+are synthetic fixtures chosen to sit either side of the measured threshold.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import regulatory_arm_score as S  # noqa: E402
+
+from dna_decode.eval import regulatory_baselines as RB  # noqa: E402
+
+BAR_PATH = ROOT / "wiki" / "regulatory_activity_acceptance_bar.json"
+FIRST_SCORE = ROOT / "wiki" / "regulatory_arm_first_score_2026-11-30.json"
+
+#: The locus-label-shuffled figure measured 2026-11-30. It is the BINDING member -- the largest of
+#: the three -- so it is the threshold a primary has to clear. Lives here as the value this file
+#: checks the scorer AGAINST, never as something written into the bar.
+MEASURED_BINDING_THRESHOLD = 0.29756785525266455
+
+
+def _bar():
+    return json.loads(BAR_PATH.read_text(encoding="utf-8"))
+
+
+def _committed_panel():
+    if not FIRST_SCORE.exists():  # pragma: no cover - the artifact is tracked
+        pytest.skip("the 2026-11-30 first-score artifact is absent")
+    return json.loads(FIRST_SCORE.read_text(encoding="utf-8"))["panel"]
+
+
+def _scored(within, n_cell_types=1, draws=None):
+    """A metric record shaped like regulatory_association's SCORED return."""
+    if draws is None:
+        draws = np.random.default_rng(5).normal(0, 0.05, 200).tolist()
+    return {
+        "status": "SCORED",
+        "primary": "within_locus",
+        "pooled": 0.95,
+        "within_locus": within,
+        "n_used": 51620,
+        "n_loci": 1251,
+        "n_loci_below_min": 0,
+        "min_n": 30,
+        "below_min": {},
+        "n_cell_types": n_cell_types,
+        "permutation_null": draws,
+    }
+
+
+def _real_panel():
+    """The three members that carried a number on 2026-11-30, at their measured values."""
+    return {m: v["within_locus"] for m, v in _committed_panel().items()
+            if v.get("within_locus") is not None}
+
+
+# --- the comparison set did not change -----------------------------------------------------------
+
+def test_the_amended_panel_is_EXACTLY_the_set_that_carried_a_number_on_2026_11_30():
+    """THE load-bearing check on the amendment's central claim.
+
+    `what_is_true_instead` says "the set of numbers a primary must EXCEED is unchanged". That is
+    checkable against the committed record rather than arguable: the members the amendment kept
+    must be precisely those that carried a usable figure before it, so no threshold was dropped and
+    none was added.
+    """
+    carried_a_number = {m for m, v in _committed_panel().items()
+                        if v.get("within_locus") is not None}
+    assert carried_a_number == set(_bar()["panel_order"]), (
+        "the amended panel is not the set that carried a figure: kept-but-unscored %s, "
+        "dropped-but-scored %s"
+        % (sorted(set(_bar()["panel_order"]) - carried_a_number),
+           sorted(carried_a_number - set(_bar()["panel_order"])))
+    )
+
+
+def test_the_members_the_amendment_removed_are_exactly_those_that_carried_NO_number():
+    """The complement, so the check above cannot pass by both sides being wrong together."""
+    carried_nothing = {m for m, v in _committed_panel().items()
+                       if v.get("within_locus") is None}
+    removed = set(_bar()["retired_panel_members"]) | set(_bar()["conditional_panel_members"])
+    assert removed == carried_nothing, (
+        "removed %s but the unscored members were %s"
+        % (sorted(removed), sorted(carried_nothing))
+    )
+    # And each removed member must say WHY in the bar, not merely be absent from the panel.
+    for name, entry in _bar()["retired_panel_members"].items():
+        assert entry["reason"] and entry["where_the_constraint_now_LIVES"], name
+    for name, entry in _bar()["conditional_panel_members"].items():
+        assert entry["required_when"] and entry["waived_when"], name
+
+
+def test_the_verdict_FLIPS_either_side_of_the_measured_threshold():
+    """The amendment is only meaningful if the bar now DECIDES, and decides on the right number.
+
+    Both halves matter. If nothing cleared the panel the amendment would have bought nothing; if
+    everything cleared it, the panel would not be a bar. The threshold is the largest member
+    measured on 2026-11-30, and it is read from the committed artifact rather than restated.
+    """
+    panel = _real_panel()
+    assert max(panel.values()) == pytest.approx(MEASURED_BINDING_THRESHOLD), (
+        "the binding member moved; re-read this test's premise before changing the constant"
+    )
+
+    below = S.score(_bar(), _scored(MEASURED_BINDING_THRESHOLD - 0.001), panel)
+    above = S.score(_bar(), _scored(MEASURED_BINDING_THRESHOLD + 0.001), panel)
+    assert below["verdict"] == "NO_CONDITIONED_SIGNAL", below
+    assert above["verdict"] == "REGULATORY_SIGNAL", above
+    assert below["decided_at_check"] == "primary_decision"
+    assert above["decided_at_check"] == "primary_decision"
+
+
+def test_a_primary_that_IS_a_panel_member_fails_against_itself():
+    """Pins why the obvious proof of outcome-neutrality was vacuous, so nobody re-derives it.
+
+    On the 2026-11-30 run the primary was `kmer_ridge`, which is also a panel member. The
+    comparison is a strict `>`, so a member cannot exceed itself and the verdict is negative
+    regardless of the amendment. Scoring that record proves nothing about this amendment, and this
+    test exists so that reasoning is recorded rather than rediscovered.
+    """
+    panel = _real_panel()
+    out = S.score(_bar(), _scored(panel["kmer_ridge"]), panel)
+    assert out["verdict"] == "NO_CONDITIONED_SIGNAL"
+    assert "kmer_ridge" in out["checks"][-1]["detail"]
+
+
+# --- the conditional gate cannot be waived silently ----------------------------------------------
+
+def test_the_cell_type_count_is_REQUIRED_and_never_DEFAULTED():
+    """A default of 1 would waive a mandatory control on every run and look like a pass.
+
+    This is the whole reason the conditional form is safe. If the count could be omitted, every
+    caller that forgot it would silently get the single-cell-type waiver, including on a substrate
+    that has a tissue axis.
+    """
+    record = _scored(0.80)
+    del record["n_cell_types"]
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), record, _real_panel())
+    assert exc.value.code == 4
+    assert "n_cell_types" in str(exc.value)
+    assert "WAIVE" in str(exc.value)
+
+
+@pytest.mark.parametrize("bad", [0, -1, "two", None, 1.5])
+def test_a_nonsensical_cell_type_count_is_REFUSED_rather_than_coerced(bad):
+    record = _scored(0.80)
+    record["n_cell_types"] = bad
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), record, _real_panel())
+    assert exc.value.code == 4
+
+
+def test_a_single_cell_type_substrate_WAIVES_the_member_and_SAYS_SO_in_the_detail():
+    """The waiver must be visible. An invisible waiver is the defect, not the waiver itself."""
+    out = S.score(_bar(), _scored(0.80, n_cell_types=1), _real_panel())
+    assert out["verdict"] == "REGULATORY_SIGNAL"
+    detail = out["checks"][0]["detail"]
+    assert "WAIVED" in detail
+    assert "tissue_label_shuffled" in detail
+    assert "NO tissue-specificity claim" in detail
+
+
+def test_a_MULTI_cell_type_substrate_REQUIRES_the_member_and_currently_refuses():
+    """The conditional member binds where it can bind, and today it cannot be satisfied.
+
+    `regulatory_association` takes no tissue argument, so on a multi-cell-type substrate the member
+    is present-but-unreachable and the bar's FIRST check fails. That is the honest state: a code
+    gap is not a reason to waive a control, and the gap is named in the detail.
+    """
+    panel = _real_panel()
+    panel["tissue_label_shuffled"] = 0.05
+    out = S.score(_bar(), _scored(0.80, n_cell_types=2), panel)
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    assert out["decided_at_check"] == "panel_complete"
+    detail = out["checks"][0]["detail"]
+    assert "REQUIRED" in detail and "tissue_label_shuffled" in detail
+    assert "UNABLE to reach" in detail
+
+
+def test_an_ABSENT_conditional_member_on_a_multi_cell_substrate_also_blocks():
+    """Absence must not be cheaper than presence. Omitting the member is the easy way to dodge it."""
+    out = S.score(_bar(), _scored(0.80, n_cell_types=4), _real_panel())
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    assert "ABSENT" in out["checks"][0]["detail"]
+
+
+def test_a_required_conditional_member_can_never_reach_the_PRIMARY_comparison():
+    """Pins the invariant that lets `_check_primary_decision` keep reading `panel_order` only.
+
+    A conditional member is not in `panel_order`, so it never joins the comparison set. That is
+    safe ONLY because `panel_complete` refuses first whenever the member is required. If someone
+    later gives the metric a tissue argument and the member becomes satisfiable, this test turns red
+    and the comparison set has to be revisited -- which is the point.
+    """
+    panel = _real_panel()
+    panel["tissue_label_shuffled"] = 0.05
+    out = S.score(_bar(), _scored(0.80, n_cell_types=2), panel)
+    assert out["decided_at_check"] == "panel_complete", (
+        "a required conditional member reached a later check, so it may be absent from the primary "
+        "comparison while counting as satisfied -- re-read _check_primary_decision"
+    )
+
+
+# --- bar and code must agree, and the ties must be shown to fire ---------------------------------
+
+def test_the_bar_and_the_code_agree_on_conditional_and_retired_members():
+    """Set equality in BOTH directions, like the panel_order tie in test_regulatory_bar_contract."""
+    bar = _bar()
+    assert set(bar["conditional_panel_members"]) == set(RB.CONDITIONAL_PANEL_MEMBERS)
+    assert set(bar["retired_panel_members"]) == set(RB.RETIRED_PANEL_MEMBERS)
+    assert set(bar["panel_order"]) == set(RB.PANEL_MEMBERS)
+    # No member may be in two categories at once.
+    assert not set(RB.PANEL_MEMBERS) & set(RB.CONDITIONAL_PANEL_MEMBERS)
+    assert not set(RB.PANEL_MEMBERS) & set(RB.RETIRED_PANEL_MEMBERS)
+    assert not set(RB.CONDITIONAL_PANEL_MEMBERS) & set(RB.RETIRED_PANEL_MEMBERS)
+
+
+def test_the_conditional_tie_is_NON_VACUOUS():
+    """Show the tie above can fail. A declaration nothing can reject is not a tie."""
+    declared = set(_bar()["conditional_panel_members"])
+    assert declared != declared | {"__simulated_conditional_member__"}
+
+
+def test_the_LADDER_lives_in_two_places_and_they_agree():
+    """The amendment copied the ladder into the bar, so it now exists twice.
+
+    Two copies that agree by coincidence is the exact defect `test_regulatory_bar_contract` was
+    written for (the panel membership list in three places). This ties them.
+    """
+    import regulatory_arm_first_score as F
+
+    locus = _bar()["primary_measurement"]["locus_definition"]
+    assert tuple(locus["ladder_bp"]) == tuple(F.BIN_LADDER_BP), (
+        "the bar's ladder %s disagrees with the script's %s"
+        % (locus["ladder_bp"], list(F.BIN_LADDER_BP))
+    )
+    assert locus["coverage_rule"] == pytest.approx(F.COVERAGE_RULE)
+
+
+def test_the_pinned_rule_still_RETURNS_500_kb_on_the_committed_coverage_table():
+    """So the already-measured 0.2976 threshold stands without a re-score.
+
+    The amendment pins a RULE, not a bin size. If the rule applied to the committed coverage table
+    returned anything other than 500 kb, every panel figure would belong to a different grouping
+    and would have to be re-measured before any predictor could be graded.
+    """
+    record = json.loads(FIRST_SCORE.read_text(encoding="utf-8"))
+    grouping = record["grouping_rule_fixed_before_any_score"]
+    locus = _bar()["primary_measurement"]["locus_definition"]
+
+    table = sorted(grouping["ladder_measurements"], key=lambda e: e["bin_bp"])
+    selected = next(e["bin_bp"] for e in table if e["coverage"] > locus["coverage_rule"])
+    assert selected == locus["returns_on_the_k562_lentimpra_substrate"] == 500000
+    assert selected == grouping["selected_bin_bp"], (
+        "the pinned rule selects a different bin than the run that measured the panel"
+    )
+
+
+def test_the_rule_is_SENSITIVE_to_the_coverage_table_it_reads():
+    """Non-vacuity for the check above: a different table must select a different bin."""
+    locus = _bar()["primary_measurement"]["locus_definition"]
+    fake = [{"bin_bp": 50000, "coverage": 0.9}, {"bin_bp": 500000, "coverage": 0.99}]
+    selected = next(e["bin_bp"] for e in fake if e["coverage"] > locus["coverage_rule"])
+    assert selected == 50000, "the rule ignored its input, so the test above proves nothing"
+
+
+# --- the amendment's own discipline --------------------------------------------------------------
+
+def test_honest_limit_index_3_still_means_what_every_other_artifact_cites():
+    """`honest_limits[3]` is cited BY INDEX across this arm's memos and in the bar's own new text.
+
+    The amendment appends, so indices 0-3 keep their meaning. Inserting instead would silently
+    repoint every citation at a different sentence.
+    """
+    limits = _bar()["honest_limits_fixed_in_advance"]
+    assert limits[3] == "Cell types are reported separately and are never pooled."
+    assert len(limits) == 7, "three limits were appended; got {}".format(len(limits))
+    appended = " ".join(limits[4:])
+    assert "NO tissue-specificity claim" in appended
+    assert "ENCODE tiled" in appended and "distinct donor" in appended
+    assert "0.0074" in appended
+
+
+def test_the_settleability_criterion_no_longer_names_the_gates_the_bar_dropped():
+    """It defined the criterion as clearing the tissue null and the mean-profile baseline.
+
+    Those are the two members the amendment retired and made conditional, so left alone the bar
+    would have defined its own criterion in terms of gates it no longer requires.
+    """
+    stmt = _bar()["thresholds_fixed_before_any_model_score"]["settleability"]["statement"]
+    criterion = stmt.split("AMENDED 2026-12-01")[0]
+    assert "tissue-label-shuffled null" not in criterion
+    assert "mean-profile baseline" not in criterion
+    assert "permutation null" in criterion and "baseline panel" in criterion
+    # The two tokens the schema test checks for must survive the rewrite.
+    assert "0.926" in stmt and "epoch" in stmt.lower()
+
+
+def test_the_amendment_introduced_NO_numeric_effect_size_tolerance():
+    """The one thing that would make this bar-shopping outright."""
+    th = _bar()["thresholds_fixed_before_any_model_score"]
+    assert th["rule"].startswith("No numeric effect-size tolerance")
+    blob = json.dumps(_bar()["primary_measurement"])
+    assert "0.2976" not in blob and "0.2884" not in blob, (
+        "a measured panel figure was written into the primary measurement, which would freeze a "
+        "threshold the bar says it does not freeze: {}".format(blob)
+    )
+
+
+# --- the input-validation paths the amendment made REACHABLE ------------------------------------
+#
+# These were all LATENT before 2026-12-01 and none of them was a test. `panel_complete` failed
+# first on a permanently inert panel member, so no malformed record could reach a verdict however
+# badly formed it was. Making the bar gradable removed that shield, so every one of these became a
+# live false-positive path to REGULATORY_SIGNAL -- the project's headline outcome -- and they were
+# hardened in the same change. `scripts/regulatory_scorer_airtightness_probe.py` enumerates them by
+# RUNNING them; it is a diagnostic and not a gate, which is why they are pinned here too.
+
+@pytest.mark.parametrize("bad,why", [
+    (float("inf"), "json.loads accepts the bare literal Infinity"),
+    (float("-inf"), "and -Infinity"),
+    (float("nan"), "and NaN"),
+    (True, "bool subclasses int, so float(True) is 1.0 and exceeds every member"),
+    ("0.80", "a string coerces through float()"),
+    (1.5, "above the Spearman range"),
+    (-1.5, "below the Spearman range"),
+    (None, "absent"),
+])
+def test_a_malformed_OBSERVED_statistic_is_REFUSED_not_coerced(bad, why):
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), _scored(bad), _real_panel())
+    assert exc.value.code == 4, why
+
+
+def test_a_panel_of_BOOLEANS_reads_as_UNSCORED_rather_than_scored_at_zero():
+    """`float(False)` is 0.0, so a panel of JSON `false` used to read as fully scored at zero --
+    which ANY positive observed exceeds. It must read as unscored instead."""
+    out = S.score(_bar(), _scored(0.80), {m: False for m in _bar()["panel_order"]})
+    assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
+    assert "UNSCORED" in out["checks"][0]["detail"]
+
+
+def test_an_ABSENT_thin_locus_count_is_REFUSED_rather_than_read_as_zero():
+    """A missing count is the single value that makes any substrate look clean."""
+    record = _scored(0.80)
+    del record["n_loci_below_min"]
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), record, _real_panel())
+    assert exc.value.code == 3
+    assert "n_loci_below_min" in str(exc.value)
+
+
+def test_a_record_that_CONTRADICTS_ITSELF_about_thin_loci_is_REFUSED():
+    """0 thin loci claimed while `below_min` enumerates two. Only the summary used to be read."""
+    record = _scored(0.80)
+    record["below_min"] = {"locusA": 3, "locusB": 7}
+    with pytest.raises(S.ScoreRefused) as exc:
+        S.score(_bar(), record, _real_panel())
+    assert exc.value.code == 3
+    assert "contradicts itself" in str(exc.value)
+    assert "locusA" in str(exc.value)
+
+
+def test_the_hardening_did_NOT_make_a_WELL_FORMED_record_unscoreable():
+    """Non-vacuity for all of the above. Validation that rejects everything is not validation.
+
+    A clean record at each end of the decision must still reach the verdict it should.
+    """
+    panel = _real_panel()
+    assert S.score(_bar(), _scored(0.95), panel)["verdict"] == "REGULATORY_SIGNAL"
+    assert S.score(_bar(), _scored(0.05), panel)["verdict"] == "NO_CONDITIONED_SIGNAL"
+    assert S.score(_bar(), _scored(-0.90), panel)["verdict"] == "NO_CONDITIONED_SIGNAL"
+    # The boundaries of the Spearman range are VALID, not malformed.
+    for edge in (1.0, -1.0, 0.0):
+        assert S.score(_bar(), _scored(edge), panel)["verdict"] in (
+            "REGULATORY_SIGNAL", "NO_CONDITIONED_SIGNAL"
+        )

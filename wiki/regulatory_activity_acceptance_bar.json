@@ -8,7 +8,23 @@
     "definition": "Spearman between the predictor and measured activity after residualizing BOTH variables by locus mean",
     "function": "dna_decode.eval.regulatory_metric.regulatory_association",
     "group": "locus",
-    "minimum_rows_per_locus": 30
+    "minimum_rows_per_locus": 30,
+    "locus_definition": {
+      "rule": "the FINEST bin size in the pre-declared ladder whose share of the substrate lying in floor-clearing loci EXCEEDS the coverage rule",
+      "ladder_bp": [
+        50000,
+        100000,
+        500000,
+        1000000
+      ],
+      "coverage_rule": 0.5,
+      "selection_inputs": "genomic coordinates and the row count of each candidate locus, and nothing else. Never a model score, and never a comparison between scores.",
+      "code": "scripts/regulatory_arm_first_score.py::select_bin, over BIN_LADDER_BP and COVERAGE_RULE. The ladder now lives in two places and is tied by test; it is not restated anywhere else.",
+      "returns_on_the_k562_lentimpra_substrate": 500000,
+      "recorded_as_a_measurement_not_a_constant": "500000 is what the rule RETURNS on that substrate given its committed coverage table (50 kb 0.0000, 100 kb 0.0018, 500 kb 0.5250, 1 Mb 0.8348); it is not a bin size frozen independently of the rule. On a different substrate the same rule may return a different size, and that is the intended behaviour.",
+      "the_reading_this_rejects": "locus = one element with rows = tissues. Under that reading a sequence-only predictor is constant within every locus, so the primary is UNDEFINED rather than merely hard to estimate. It is recorded here because the choice was outcome-determinative and belongs in the bar rather than in a later reader's judgement.",
+      "if_this_definition_is_ever_changed": "every panel figure must be RE-SCORED under the new definition before any predictor is graded. The panel values are a function of the grouping, so a threshold measured at one grouping says nothing at another. They are constant across MODELS at a fixed grouping, which is a different statement."
+    }
   },
   "secondary_measurements": [
     "pooled Spearman, reported as inflated",
@@ -21,9 +37,7 @@
   "panel_order": [
     "gc_content",
     "kmer_ridge",
-    "mean_profile",
-    "locus_label_shuffled",
-    "tissue_label_shuffled"
+    "locus_label_shuffled"
   ],
   "outcomes": [
     "REGULATORY_SIGNAL",
@@ -59,7 +73,7 @@
     "why": "The baseline and null settle the scale; freezing a numeric effect size before the first assay slice would guess its range.",
     "settleability": {
       "criterion_must_be_settleable_within_epochs": 0.926,
-      "statement": "This bar's criterion is settleable in UNDER ONE EPOCH and must stay so. One 9-hour session is 0.926 epochs on the measured per-step cost, and a week's allowance is about 3.09 epochs, so any convergence-shaped criterion would be unreachable on this hardware. The criterion here is deliberately not convergence-shaped: it asks whether the conditioned statistic clears the tissue-label-shuffled null and the mean-profile baseline, which is decidable from a single scored pass.",
+      "statement": "This bar's criterion is settleable in UNDER ONE EPOCH and must stay so. One 9-hour session is 0.926 epochs on the measured per-step cost, and a week's allowance is about 3.09 epochs, so any convergence-shaped criterion would be unreachable on this hardware. The criterion here is deliberately not convergence-shaped: it asks whether the conditioned statistic clears the permutation null at the frozen draw count and then exceeds every scored member of the baseline panel, which is decidable from a single scored pass. AMENDED 2026-12-01: this sentence previously named the criterion as clearing \"the tissue-label-shuffled null and the mean-profile baseline\". Those were the two members the 2026-12-01 amendment retired and made conditional, so the sentence would otherwise have defined the criterion in terms of gates the bar no longer requires. The property it asserts -- settleable in one scored pass -- is unchanged, and no numeric tolerance is introduced here or anywhere else.",
       "why_stated_rather_than_left_implicit": "The criterion was already sub-epoch in SUBSTANCE but the bar never said so, which left nothing stopping a later reader from reading a convergence requirement into it. Keyed off the measured 0.926 epochs-per-session figure rather than a restated constant."
     }
   },
@@ -73,7 +87,10 @@
     "A conditioned association is one assay-family measurement, not endogenous function.",
     "A negative result does not refute sequence models in general.",
     "The 30-row locus floor may reduce usable loci.",
-    "Cell types are reported separately and are never pooled."
+    "Cell types are reported separately and are never pooled.",
+    "A verdict reached on a single-cell-type substrate makes NO tissue-specificity claim. The tissue-label-shuffled null is waived there because there are no tissue labels to permute, not because tissue specificity was demonstrated.",
+    "Limit 3 forecloses any design whose rows pool cell types inside a locus group. The ENCODE tiled H3K27ac design is the concrete case and is NOT a permissible panel route under this bar: its 30 tracks are 30 distinct tissues each from a distinct donor, so a 100 kb region group pools cell types and tissue is one-to-one confounded with donor.",
+    "At the grouping the locus definition selects on the K562 lentiMPRA substrate, the conditioned statistic sits within 0.0074 Spearman of the pooled one, so on that substrate the conditioning cancels very little. Clearing this bar there is not evidence that the conditioning did substantial work."
   ],
   "forecast": {
     "p_regulatory_signal": 0.5,
@@ -81,7 +98,7 @@
     "p_indeterminate": 0.1,
     "reasoning": "The lentiMPRA panel is constructed variation, but tissue specificity may still be weak and confounded. The bar records a prior, not a prediction."
   },
-  "amended": "2026-11-28",
+  "amended": "2026-12-01",
   "amendment_record": {
     "pre_amendment_sha256": "699ed14de1594297c6269b622cceccff2dea8b878b3e0661654c24b29a4cf463",
     "what_changed": [
@@ -102,5 +119,64 @@
     "why_this_is_not_bar_shopping": "No model score exists against this bar -- the arm had no scorer until 2026-11-28 -- so `frozen_before: any human regulatory-activity model score` is still true after the amendment. Both additions can only constrain: a refused comparison removes a permissible claim and can never admit one, and the settleability block makes explicit a property the criterion already had. Every decision-bearing key is asserted byte-identical by the script that wrote this, and pinned by test thereafter.",
     "both_additions_were_contracted_not_invented": "Step 3 of the plan contracted both: that refused_comparisons name the unpublished reference budget with its reason, and that the bar name a criterion settleable in under one epoch keyed off 0.926. Each was carried as an xfail(strict) marker until now, so the gap was visible and could not silently resolve.",
     "not_closed_by_this_amendment": "The bar still has no named outcome for a DEGENERATE predictor. regulatory_association now refuses that case itself (UNSCORABLE_ZERO_VARIANCE_PREDICTOR), so the bar never receives a NaN to grade, which is why no outcome was invented here -- adding a fifth outcome to a pre-registered bar would not have been outcome-neutral."
+  },
+  "conditional_panel_members": {
+    "tissue_label_shuffled": {
+      "required_when": "the substrate carries 2 or more cell types",
+      "waived_when": "the substrate carries exactly 1 cell type, where there are no tissue labels to permute and the null could not change the statistic even in principle",
+      "cell_type_count_is_a_REQUIRED_input": "the scorer REFUSES when the count is absent and never defaults it. A default of 1 would waive this member silently on every run, which is the failure this conditional form exists to avoid.",
+      "pooling_is_still_forbidden": "honest_limits_fixed_in_advance[3] is unchanged, so a multi-cell-type substrate must report cell types SEPARATELY. The null permutes cell-type labels ACROSS separately reported per-cell-type scores; pooling cell types inside one locus group to create a tissue axis is NOT a permissible way to satisfy this member.",
+      "still_blocked_in_code_and_that_is_not_waived": "regulatory_metric.regulatory_association takes no tissue argument, so on a multi-cell-type substrate this member cannot reach the statistic until the metric gains one. The bar names the requirement and the scorer refuses; a code gap is not a reason to waive a control.",
+      "why_conditional_rather_than_retired": "the control is real wherever a tissue axis exists. Deleting it would discard it permanently to fix a substrate-specific blockage, which is the weakening this form avoids: it binds wherever it can bind, and is waived only where it provably cannot."
+    }
+  },
+  "retired_panel_members": {
+    "mean_profile": {
+      "retired": "2026-12-01",
+      "reason": "mean_profile_predictor is constant within every locus BY CONSTRUCTION, so its within-locus residual is identically zero and regulatory_association refuses it as UNSCORABLE_ZERO_VARIANCE_PREDICTOR. No substrate and no metric argument revives it.",
+      "where_the_constraint_now_LIVES": "primary_measurement residualizes BOTH variables by locus mean, which is exactly the quantity this baseline was meant to test. The locus-mean baseline is removed from the primary BY CONSTRUCTION rather than by comparison, so the constraint is SUBSUMED, not dropped. Retiring the member removes a duplicate of the primary's own definition.",
+      "it_never_carried_a_number_to_EXCEED": "on the 2026-11-30 pass it returned UNSCORABLE_ZERO_VARIANCE_PREDICTOR carrying no figure, so it contributed nothing to the set the primary must exceed. Retiring it does not lower that set. What it did do was block check_order row 1 forever.",
+      "it_remains_in_secondary_measurements": "deliberately. A secondary is a reporting item that gates nothing, and removing it would edit a key this amendment has no need to touch."
+    }
+  },
+  "amendment_record_2026_12_01": {
+    "date": "2026-12-01",
+    "pre_amendment_sha256": "5ea5e8edc40edfec492ac156cc85c1c9c183983e895e0d5d36c6fc1a099a58c2",
+    "authority": "Delegated user authority, 2026-12-01. The instruction, verbatim: \"Author and ratify the three-item amendment. but use your best judgement.\" The three items had been standing as an open user-authority call since 2026-11-29.",
+    "what_changed": [
+      "primary_measurement gained `locus_definition`, pinning the ladder rule that the 2026-11-30 run already used. `locus` had never been defined, and the two available readings disagreed about whether the primary is even estimable.",
+      "panel_order dropped `mean_profile` (retired; see retired_panel_members) and `tissue_label_shuffled` (now conditional; see conditional_panel_members), leaving the three members that can carry a figure.",
+      "The bar gained `conditional_panel_members` and `retired_panel_members`, each recording the mechanism rather than only the decision.",
+      "thresholds_fixed_before_any_model_score.settleability.statement was amended, because it defined the criterion in terms of the two members this amendment retired and conditioned.",
+      "honest_limits_fixed_in_advance gained three entries at the END, so indices 0-3 keep the meaning every other artifact cites them by."
+    ],
+    "what_did_not_change": [
+      "check_order",
+      "outcomes",
+      "outcomes_ordered_first_match_wins",
+      "question",
+      "primary_measurement.definition",
+      "primary_measurement.function",
+      "primary_measurement.group",
+      "primary_measurement.minimum_rows_per_locus (still 30, still tied to MIN_LOCUS_N)",
+      "secondary_measurements",
+      "refused_comparisons",
+      "thresholds_fixed_before_any_model_score.rule (still freezes NO numeric tolerance)",
+      "thresholds_fixed_before_any_model_score.permutation_null_draws",
+      "frozen (still 2026-11-26) and frozen_before",
+      "forecast (left as the audit record of a prediction made against outcomes that were then unreachable; rewriting it would destroy the finding)",
+      "amendment_record (the 2026-11-28 record is kept beside this one, not replaced)",
+      "honest_limits_fixed_in_advance[0..3], indices included"
+    ],
+    "this_amendment_is_NOT_outcome_neutral": "It makes REGULATORY_SIGNAL reachable for the first time. Before it, two of five required panel members could never carry a figure, so check_order's first row returned INDETERMINATE_PANEL_INCOMPLETE on every possible run and the bar was ungradable by construction. The 2026-11-28 amendment could honestly claim that both of its additions could only CONSTRAIN; this one cannot, and reusing that wording here would be false.",
+    "what_is_true_instead": [
+      "It was authored AFTER the baseline panel was scored on 2026-11-30, and after the within-locus figures 0.2884 (kmer_ridge) and 0.2976 (locus_label_shuffled) were known.",
+      "NO candidate model has been scored against this bar. `frozen_before: any human regulatory-activity model score` is literally true for candidate models at the moment this was written; what had been scored were the bar's own baseline panel members.",
+      "The set of numbers a primary must EXCEED is unchanged. gc_content, kmer_ridge and locus_label_shuffled keep their comparison at their measured values; the retired member never carried a number, and the conditional member never carried one either.",
+      "No numeric effect-size tolerance was introduced. The rule stays relative.",
+      "The locus definition pins a rule that is a function of coordinates and row counts only, and it is the rule the 2026-11-30 run had already declared and used."
+    ],
+    "the_part_a_reader_should_be_most_SUSPICIOUS_of": "Item (a) pins the reading under which the primary is ESTIMABLE. The competing reading makes every sequence-only predictor unscorable, so choosing the estimable one is choosing the reading in which this arm can produce a verdict at all. That is a real liberty, even though the selection rule itself consults no score and was declared before any was taken. A reader who wants to discount this bar should start there.",
+    "what_this_amendment_does_NOT_close": "The bar still names no outcome for a DEGENERATE predictor; regulatory_association refuses that case itself, so the bar never receives a NaN to grade, and inventing a fifth outcome would have been a larger change than this amendment needs. The tissue axis also remains unreachable in code: the metric takes no tissue argument, so a multi-cell-type claim cannot yet be graded at all."
   }
 }

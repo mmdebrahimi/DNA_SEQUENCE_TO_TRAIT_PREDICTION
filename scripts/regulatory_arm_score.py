@@ -44,7 +44,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from dna_decode.eval.regulatory_baselines import panel_reachability  # noqa: E402
+from dna_decode.eval.regulatory_baselines import (  # noqa: E402
+    UNREACHABLE_MEMBERS,
+    panel_reachability,
+)
 
 BAR_PATH = ROOT / "wiki" / "regulatory_activity_acceptance_bar.json"
 
@@ -85,6 +88,13 @@ def _member_value(panel: dict, member: str):
         value = value.get("within_locus")
     if value is None:
         return None
+    # BOOL IS REJECTED BEFORE float(). `bool` subclasses `int`, so `float(False)` is 0.0 and a
+    # panel of JSON `false` values reads as fully SCORED members sitting at zero -- which any
+    # observed value beats, so it is a false-positive path straight to REGULATORY_SIGNAL. It was
+    # LATENT until 2026-12-01: `panel_complete` used to fail first on a permanently inert member,
+    # so nothing downstream was reachable. The amendment removed that shield and made it live.
+    if isinstance(value, bool):
+        return None
     try:
         value = float(value)
     except (TypeError, ValueError):
@@ -99,7 +109,81 @@ def _member_value(panel: dict, member: str):
     return value
 
 
-def _check_panel_complete(bar: dict, panel: dict) -> tuple[bool, str]:
+def _check_conditional_members(bar: dict, panel: dict, result: dict) -> tuple[bool, str]:
+    """Members the amended bar requires only when the substrate makes them meaningful.
+
+    Folded INTO `panel_complete` on purpose (2026-12-01). A separate `check_order` row would have
+    been the obvious shape and was rejected: it changes `check_order`, which every other guard and
+    artifact pins byte-identical, to express a condition that routes to the SAME pre-registered
+    outcome. So this is an additional way for the bar's FIRST check to fail, not a new check.
+
+    THE CELL-TYPE COUNT IS A REQUIRED INPUT AND IS NEVER DEFAULTED. A default of 1 would waive the
+    tissue null silently on every run, including runs on a substrate that has a tissue axis -- a
+    waiver nobody asked for, reported as a pass. Absent count is a REFUSAL.
+    """
+    conditional = bar.get("conditional_panel_members") or {}
+    if not conditional:
+        return True, "the bar declares no conditional panel members"
+
+    if "n_cell_types" not in (result or {}):
+        raise ScoreRefused(
+            "the bar declares conditional panel members %s, which are required only on a substrate "
+            "carrying 2 or more cell types -- and the result carries no `n_cell_types`. Refusing "
+            "rather than defaulting: a default of 1 would WAIVE a mandatory control silently on "
+            "every run, which is indistinguishable in the output from the control having passed"
+            % sorted(conditional),
+            4,
+        )
+    # NON-INTEGRAL IS REFUSED, NOT TRUNCATED. `int(1.5)` is 1, which would WAIVE the conditional
+    # member -- so a malformed count would buy the waiver silently, the one outcome this check
+    # exists to prevent. Same defect class as `_check_group_floor`'s non-integral floor, which this
+    # scorer already refuses; found by test rather than by reading.
+    raw_count = result["n_cell_types"]
+    if isinstance(raw_count, bool) or not isinstance(raw_count, (int, float)):
+        raise ScoreRefused(
+            "`n_cell_types` is %r, which is not a numeric count of cell types" % (raw_count,), 4,
+        )
+    if float(raw_count) != int(raw_count):
+        raise ScoreRefused(
+            "`n_cell_types` is %r, which is not a whole number. Refusing rather than truncating: "
+            "int() would round it DOWN, and rounding down toward 1 is exactly the value that "
+            "waives the conditional panel member" % (raw_count,), 4,
+        )
+    n_cell_types = int(raw_count)
+    if n_cell_types < 1:
+        raise ScoreRefused(
+            "`n_cell_types` is %d; a scored substrate carries at least one cell type"
+            % n_cell_types, 4,
+        )
+
+    if n_cell_types < 2:
+        return True, (
+            "conditional members %s WAIVED: the substrate carries %d cell type, so there are no "
+            "cell-type labels to permute. Per the bar's honest limits this verdict therefore makes "
+            "NO tissue-specificity claim" % (sorted(conditional), n_cell_types)
+        )
+
+    failures = []
+    for member in sorted(conditional):
+        if member not in (panel or {}):
+            failures.append("%s ABSENT" % member)
+        elif _member_value(panel, member) is None:
+            failures.append("%s present but UNSCORED" % member)
+        elif member in UNREACHABLE_MEMBERS:
+            failures.append("%s present but UNABLE to reach the statistic (%s)"
+                            % (member, UNREACHABLE_MEMBERS[member]["reason"]))
+    if failures:
+        return False, (
+            "the substrate carries %d cell types, so conditional members are REQUIRED: %s"
+            % (n_cell_types, "; ".join(failures))
+        )
+    return True, (
+        "conditional members %s required at %d cell types, and all are present, scored and "
+        "reachable" % (sorted(conditional), n_cell_types)
+    )
+
+
+def _check_panel_complete(bar: dict, panel: dict, result: dict) -> tuple[bool, str]:
     """Present AND scored AND reachable. All three failures route to the same outcome.
 
     The `unscored` arm was added 2026-11-29 to close a reproduced false positive: a panel whose
@@ -129,9 +213,14 @@ def _check_panel_complete(bar: dict, panel: dict) -> tuple[bool, str]:
         return False, "panel members present but UNABLE to reach the statistic: %s" % "; ".join(
             "%s (%s)" % (m, why) for m, why in sorted(inert.items())
         )
-    return True, "all %d declared members present, scored and able to reach the statistic" % len(
-        declared
+    unconditional = (
+        "all %d unconditionally declared members present, scored and able to reach the statistic"
+        % len(declared)
     )
+    # The conditional members are the SECOND way this check can fail (added 2026-12-01). Evaluated
+    # last so an unconditional failure is reported as itself rather than as a conditional one.
+    ok, detail = _check_conditional_members(bar, panel, result)
+    return ok, "%s; %s" % (unconditional, detail)
 
 
 def _check_group_floor(bar: dict, result: dict) -> tuple[bool, str]:
@@ -181,7 +270,40 @@ def _check_group_floor(bar: dict, result: dict) -> tuple[bool, str]:
             3,
         )
 
-    below = int(result.get("n_loci_below_min") or 0)
+    # AN ABSENT COUNT IS NOT ZERO, AND IT MUST AGREE WITH `below_min` (2026-12-01).
+    # `int(result.get("n_loci_below_min") or 0)` read a MISSING key as "no thin loci" and passed,
+    # and it never cross-checked the `below_min` mapping that enumerates them -- so a record
+    # claiming 0 while listing 2 thin loci graded as a clean substrate. Both were LATENT while
+    # `panel_complete` failed first on a permanently inert member; the amendment that made this bar
+    # gradable made them reachable, so they are closed in the same change.
+    if "n_loci_below_min" not in result:
+        raise ScoreRefused(
+            "the scored record carries no `n_loci_below_min`, so the number of loci under the "
+            "%d-row floor is unstated. Refusing rather than reading absence as zero: a missing "
+            "count is the one value that makes any substrate look clean" % declared,
+            3,
+        )
+    raw_below = result["n_loci_below_min"]
+    if isinstance(raw_below, bool) or not isinstance(raw_below, (int, float)):
+        raise ScoreRefused(
+            "`n_loci_below_min` is %r, which is not a locus count" % (raw_below,), 3
+        )
+    if float(raw_below) != int(raw_below) or int(raw_below) < 0:
+        raise ScoreRefused(
+            "`n_loci_below_min` is %r, which is not a whole non-negative count" % (raw_below,), 3
+        )
+    below = int(raw_below)
+
+    enumerated = result.get("below_min")
+    if isinstance(enumerated, dict) and len(enumerated) != below:
+        raise ScoreRefused(
+            "the record says %d locus/loci are below the %d-row floor but `below_min` enumerates "
+            "%d (%s). The record contradicts itself, and the direction that matters is 0 against a "
+            "non-empty mapping: that grades a thin substrate as a clean one"
+            % (below, declared, len(enumerated), ", ".join(sorted(enumerated))),
+            3,
+        )
+
     if below:
         return False, "%d locus/loci below the minimum of %d rows" % (below, declared)
     return True, "every locus meets the %d-row floor the bar pre-registers" % declared
@@ -347,11 +469,40 @@ def score(bar: dict, result: dict, panel: dict) -> dict:
             "diagnostics": diagnostics,
         }
 
+    # THE OBSERVED STATISTIC IS VALIDATED ONCE, HERE, BEFORE ANY CHECK READS IT (2026-12-01).
+    # `main()` parses with plain `json.loads`, which accepts the bare literals `Infinity` and
+    # `NaN`, and `float(True)` is 1.0 -- so `within_locus: Infinity` or `true` exceeded every panel
+    # member and returned REGULATORY_SIGNAL. Those paths were LATENT while `panel_complete` failed
+    # first on a permanently inert member; the amendment that made this bar gradable also made them
+    # reachable, which is why they are closed in the same change rather than left as findings.
+    #
+    # The bound is the bar's own: `primary_measurement` is a Spearman correlation, so a magnitude
+    # above 1 is not a strong result, it is a malformed record.
+    observed_raw = result.get("within_locus")
+    if isinstance(observed_raw, bool) or not isinstance(observed_raw, (int, float)):
+        raise ScoreRefused(
+            "`within_locus` is %r, which is not a numeric correlation. Refusing rather than "
+            "coercing: float() would turn True into 1.0, which exceeds every panel member"
+            % (observed_raw,), 4,
+        )
+    observed_raw = float(observed_raw)
+    if observed_raw != observed_raw or observed_raw in (float("inf"), float("-inf")):
+        raise ScoreRefused(
+            "`within_locus` is %r. json.loads accepts the bare literals NaN and Infinity, and an "
+            "infinite observed statistic exceeds every panel member" % (observed_raw,), 4,
+        )
+    if not -1.0 <= observed_raw <= 1.0:
+        raise ScoreRefused(
+            "`within_locus` is %.6f, outside [-1, 1]. The bar's primary measurement is a Spearman "
+            "correlation, so a magnitude above 1 is a malformed record, not a strong result"
+            % observed_raw, 4,
+        )
+
     checks: list[dict] = []
     for entry in bar["check_order"]:
         name, on_fail = entry[0], entry[1]
         if name == "panel_complete":
-            ok, detail = _check_panel_complete(bar, panel)
+            ok, detail = _check_panel_complete(bar, panel, result)
         elif name == "group_floor":
             ok, detail = _check_group_floor(bar, result)
         elif name == "permutation_null":

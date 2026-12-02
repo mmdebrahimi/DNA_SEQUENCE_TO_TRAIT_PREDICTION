@@ -42,6 +42,12 @@ def _scored(within=0.60, draws=None, n_below=0):
         "min_n": 30,
         "below_min": {"L1": 11} if n_below else {},
         "permutation_null": draws,
+        # ADDED 2026-12-01 with the amendment. A scored record must now declare how many cell
+        # types it covers, because the bar has a CONDITIONAL panel member that is required at 2+
+        # and waived at 1. The scorer refuses when it is absent rather than defaulting to 1,
+        # which would waive a mandatory control silently; these fixtures model a one-cell-type
+        # substrate, which is what every substrate measured for this arm so far has been.
+        "n_cell_types": 1,
     }
 
 
@@ -139,21 +145,42 @@ def test_an_absent_panel_member_is_PANEL_INCOMPLETE():
     assert "kmer_ridge" in out["checks"][0]["detail"]
 
 
-def test_a_PRESENT_BUT_INERT_member_is_also_PANEL_INCOMPLETE_and_this_is_todays_real_state():
-    """The measured state of the arm on 2026-11-28, and the point of the whole change.
+def test_a_PRESENT_BUT_INERT_member_is_also_PANEL_INCOMPLETE(monkeypatch):
+    """REWRITTEN 2026-12-01. The behaviour is unchanged; what changed is that it is no longer the
+    arm's real state, so the test can no longer rely on the live panel to exercise it.
 
-    Every declared member is present, so a presence-only check calls the panel complete. But
-    `tissue_label_shuffled` cannot reach the metric -- it permutes tissue labels and the metric has
-    no tissue argument -- so it is a control that CANNOT FAIL, and counting it as satisfied is a
-    false clean bill. It now routes to the bar's own INDETERMINATE_PANEL_INCOMPLETE.
+    Until the 2026-12-01 amendment this fired on the REAL panel: `tissue_label_shuffled` and
+    `mean_profile` were both required and neither could reach the metric, so a presence-only check
+    called the panel complete while two controls could not fail. The amendment retired one and made
+    the other conditional, so no CURRENT member is inert -- which would leave this path untested
+    and therefore decorative if the test were simply deleted.
 
-    So the arm cannot currently reach REGULATORY_SIGNAL. That is deliberate and is a refusal, not
-    a negative result about sequence models.
+    So the inertness is now INJECTED onto a live member. This is the honest shape: the guard must
+    still demonstrably fire, because any future member can become inert the same way, and the
+    original defect was invisible precisely because nobody had run it.
     """
+    monkeypatch.setitem(
+        RB.UNREACHABLE_MEMBERS, "gc_content",
+        {"kind": "injected-for-test", "reason": "injected inertness, not a real property"},
+    )
     out = S.score(_bar(), _scored(within=0.9), _panel())
     assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
     assert "UNABLE to reach" in out["checks"][0]["detail"]
-    assert "tissue_label_shuffled" in out["checks"][0]["detail"]
+    assert "gc_content" in out["checks"][0]["detail"]
+
+
+def test_with_NO_member_inert_the_same_panel_now_grades(monkeypatch):
+    """Non-vacuity for the test above: without the injection the same inputs reach a verdict.
+
+    If this returned INDETERMINATE too, the test above would be passing for some unrelated reason
+    and would be evidence of nothing.
+    """
+    assert not set(RB.PANEL_MEMBERS) & set(RB.UNREACHABLE_MEMBERS), (
+        "a live panel member is declared inert, so the arm is ungradable and the amendment did not "
+        "achieve what its record claims"
+    )
+    out = S.score(_bar(), _scored(within=0.9), _panel())
+    assert out["verdict"] == "REGULATORY_SIGNAL"
 
 
 # --- non-vacuity: the positive outcome must be reachable ----------------------------------------
@@ -221,15 +248,40 @@ def test_every_outcome_the_scorer_can_emit_is_declared_in_the_bar(monkeypatch):
     assert len(seen) >= 3, "this test is too weak to be evidence: only reached %s" % seen
 
 
-def test_the_amendment_left_every_decision_bearing_key_intact():
-    """Pins the outcome-neutrality claim the amendment_record makes, so it cannot rot."""
+def test_both_amendments_left_every_decision_bearing_key_intact():
+    """Pins what each amendment record CLAIMS, so neither claim can rot.
+
+    EXTENDED 2026-12-01 for the second amendment. The two make DIFFERENT claims and must not be
+    pinned as though they made the same one: 2026-11-28 claimed its additions could only
+    CONSTRAIN, which was true of it; 2026-12-01 makes REGULATORY_SIGNAL reachable for the first
+    time and says so in `this_amendment_is_NOT_outcome_neutral`. A test asserting
+    outcome-neutrality across both would assert something the bar itself denies.
+    """
     bar = _bar()
     rec = bar["amendment_record"]
     assert rec["pre_amendment_sha256"] == (
         "699ed14de1594297c6269b622cceccff2dea8b878b3e0661654c24b29a4cf463"
     )
+    rec2 = bar["amendment_record_2026_12_01"]
+    assert rec2["pre_amendment_sha256"] == (
+        "5ea5e8edc40edfec492ac156cc85c1c9c183983e895e0d5d36c6fc1a099a58c2"
+    )
+    assert rec2["date"] == "2026-12-01"
+    # Assert the SUBSTANCE of the non-neutrality claim, not the key name. A first version checked
+    # for the phrase "NOT outcome neutral" and found it only in the key, so it would have passed on
+    # a record whose text said the opposite.
+    not_neutral = rec2["this_amendment_is_NOT_outcome_neutral"]
+    assert "REGULATORY_SIGNAL reachable" in not_neutral, not_neutral
+    assert "this one cannot" in not_neutral, (
+        "the record must say plainly that the 2026-11-28 constrain-only claim does NOT carry over"
+    )
+    # And the narrower things that ARE true must be stated beside it, or the admission is unusable.
+    true_instead = " ".join(rec2["what_is_true_instead"])
+    assert "NO candidate model has been scored" in true_instead
+    assert "set of numbers a primary must EXCEED is unchanged" in true_instead
+    assert "Delegated user authority" in rec2["authority"]
     assert bar["frozen"] == "2026-11-26", "the original freeze date must not move"
-    assert bar["amended"] == "2026-11-28"
+    assert bar["amended"] == "2026-12-01"
     assert bar["thresholds_fixed_before_any_model_score"]["rule"].startswith(
         "No numeric effect-size tolerance"
     ), "the amendment must not have introduced an effect-size threshold"
@@ -284,12 +336,14 @@ def test_a_single_unscored_member_is_enough_to_block(monkeypatch):
     """The boundary, not just the all-None extreme. Four scored members do not carry a fifth."""
     monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
     panel = _numeric_panel(0.10)
-    panel["mean_profile"] = None
+    # Was `mean_profile` until the 2026-12-01 amendment retired it. Any DECLARED member exercises
+    # the same boundary; the point is that one unscored member of N blocks, not which one.
+    panel["locus_label_shuffled"] = None
     out = S.score(_bar(), _scored(within=0.80), panel)
 
     assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
     detail = out["checks"][0]["detail"]
-    assert "mean_profile" in detail
+    assert "locus_label_shuffled" in detail
     assert "gc_content" not in detail, (
         "only the unscored member should be named, so the reader knows which one to fix: %s"
         % detail
@@ -360,11 +414,16 @@ def test_the_comparison_set_must_cover_every_declared_member():
     the vacuous pass.
     """
     bar = _bar()
-    short = {m: 0.10 for m in bar["panel_order"][:3]}
+    # Sized from the LIVE panel rather than a literal, so the 2026-12-01 amendment (5 members -> 3)
+    # could not silently make this vacuous. A hardcoded [:3] became the WHOLE panel on that day and
+    # the guard stopped having anything to refuse -- which is how a count literal rots.
+    declared = bar["panel_order"]
+    assert len(declared) >= 2, "this guard needs at least one member left out"
+    short = {m: 0.10 for m in declared[:-1]}
     with pytest.raises(S.ScoreRefused) as exc:
         S._check_primary_decision(bar, _scored(within=0.80), short)
     assert exc.value.code == 4
-    assert "covered 3 of 5" in str(exc.value)
+    assert "covered %d of %d" % (len(declared) - 1, len(declared)) in str(exc.value)
     assert "compares nothing is not a comparison" in str(exc.value)
 
 
@@ -550,13 +609,15 @@ def test_a_DICT_member_carrying_no_figure_is_UNSCORED_not_silently_zero(monkeypa
     """
     monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
     panel = {m: {"within_locus": 0.10} for m in _bar()["panel_order"]}
-    panel["mean_profile"] = {"pooled": 0.9, "status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR"}
+    # Was `mean_profile` until the 2026-12-01 amendment retired it from `panel_order`; a dict
+    # carrying no figure must route the same way whichever DECLARED member it belongs to.
+    panel["locus_label_shuffled"] = {"pooled": 0.9, "status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR"}
     out = S.score(_bar(), _scored(within=0.80), panel)
 
     assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
     assert out["decided_at_check"] == "panel_complete"
     assert "PRESENT BUT UNSCORED" in out["checks"][0]["detail"]
-    assert "mean_profile" in out["checks"][0]["detail"]
+    assert "locus_label_shuffled" in out["checks"][0]["detail"]
 
 
 def test_a_REAL_refusal_record_routes_to_its_mapped_outcome_and_carries_no_note():

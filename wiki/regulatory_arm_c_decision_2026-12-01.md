@@ -12,7 +12,9 @@ evidence: `wiki/regulatory_locus_confound_curve_2026-12-01.md` (the fixed-bin cu
 `wiki/regulatory_activity_acceptance_bar.json` (READ ONLY — byte-unchanged, sha256
 `5ea5e8edc40edfec492ac156cc85c1c9c183983e895e0d5d36c6fc1a099a58c2`)
 
-## THE RESIDUAL AUTHORITY CALL — the only thing still blocked on you
+## THE RESIDUAL AUTHORITY CALL — DISCHARGED 2026-12-01, the same day
+
+**AMENDED AND RATIFIED: `wiki/regulatory_bar_amendment_2026-12-01.md`.** The trigger below was an AUTHORISATION event rather than a measurement, and the authorisation arrived within the hour (verbatim: "Author and ratify the three-item amendment. but use your best judgement."). So the hold recorded here lasted one message, and the arm is no longer held: the bar is gradable, with 3 of 3 panel members scorable and 0 unreachable outcomes (`wiki/regulatory_bar_satisfiability_2026-12-01.json`). **Still true, and the thing to carry forward: no model has been scored.** The rest of this memo is kept verbatim as the record of the hold and of the reasoning that set the trigger.
 
 **Author and ratify the three-item amendment, or decline it.** Nothing else in this arm is blocked.
 Items (a) and (b) below are already drafted in `NEXT.md`'s DEFERRED SPEC block and are not restated
