@@ -19,17 +19,28 @@ rather than a default, so the same drift surfaces as an error instead of a plaus
 REFUSALS, each because the alternative is a confident wrong answer:
   * an unknown check name or outcome in the bar          -> exit 3 (the drift guard above)
   * a metric status the bar has no outcome for           -> exit 4
+  * a malformed observed statistic, panel figure or floor field -> exit 3 or 4 (see below)
+  * an absent cell-type count when the bar declares a conditional member -> exit 4
   * a panel member present but UNABLE to reach the statistic -> INDETERMINATE_PANEL_INCOMPLETE
 
-That last one is the bar's own pre-registered outcome, not a new verdict. It fires today because
-two of the bar's five required members cannot reach the metric -- see
-`regulatory_baselines.UNREACHABLE_MEMBERS` -- and they are blocked for DIFFERENT reasons that must
-not be collapsed. `tissue_label_shuffled` is blocked by a MISSING METRIC ARGUMENT: the multi-tissue
-substrate it was once said to lack now exists and was measured on 2026-11-29 (30 ENCODE tracks over
-23 tissue terms), so only non-frozen code stands in the way. `mean_profile` is blocked BY
-CONSTRUCTION and no substrate or argument revives it. So the arm cannot currently reach
-REGULATORY_SIGNAL, and that is the honest reading rather than a silent pass on a control that
-cannot fail.
+UPDATED 2026-12-01. This docstring used to end "so the arm cannot currently reach
+REGULATORY_SIGNAL", which was true until the bar was amended that day and is now FALSE. Two of the
+five required members could never carry a figure -- `mean_profile` by construction, and
+`tissue_label_shuffled` for want of a tissue argument in the metric -- so `panel_complete` refused
+every possible run. The amendment retired the first and made the second CONDITIONAL on a substrate
+carrying 2+ cell types, so the bar is now gradable and all four of its outcomes are reachable
+(`wiki/regulatory_bar_satisfiability_2026-12-01.json`). No model has been scored.
+
+THAT ALSO MADE THE INPUT FAMILY LIVE, which is why this module now validates records as well as
+bars. It used to validate the BAR exhaustively and the `result`/`panel` records not at all, and
+that asymmetry was tolerable only because `panel_complete` failed first on a permanently inert
+member -- so no malformed record could reach a verdict. Removing that shield made five
+wrong-verdict paths reachable on a bar that can now return REGULATORY_SIGNAL, and they are closed
+here: the observed statistic must be a finite real in [-1, 1] (json.loads accepts bare `Infinity`
+and `NaN`, and `float(True)` is 1.0); a `bool` panel figure reads as UNSCORED rather than as 0.0;
+an absent `n_loci_below_min` is refused rather than read as zero; and a record whose
+`n_loci_below_min` contradicts its own `below_min` mapping is refused.
+`scripts/regulatory_scorer_airtightness_probe.py` enumerates all of this by RUNNING it.
 
 Read-only: it never writes the bar, and `--out` is required before it writes anything at all.
 """
@@ -542,6 +553,11 @@ def main(argv=None) -> int:
     ap.add_argument("--panel", required=True,
                     help="JSON mapping each panel member to its own conditioned figure")
     ap.add_argument("--bar", default=str(BAR_PATH))
+    ap.add_argument("--n-cell-types", type=int, default=None,
+                    help="how many cell types the scored substrate carries. REQUIRED when the bar "
+                         "declares conditional panel members, because `regulatory_association` "
+                         "has no tissue argument and so cannot report it. Stated by the operator, "
+                         "never inferred")
     ap.add_argument("--out", help="write the verdict here; omitted means print only")
     args = ap.parse_args(argv)
 
@@ -549,6 +565,28 @@ def main(argv=None) -> int:
     bar = load_bar(bar_path)
     result = json.loads(Path(args.result).read_text(encoding="utf-8"))
     panel = json.loads(Path(args.panel).read_text(encoding="utf-8"))
+
+    # THE COUNT IS A PROPERTY OF THE SUBSTRATE, NOT OF THE METRIC (2026-12-01). The bar's
+    # conditional member needs to know how many cell types were scored, and
+    # `regulatory_association(signal, predicted, loci)` takes no tissue argument, so the metric
+    # record it produces cannot carry the field. Requiring it there would have made the amended bar
+    # ungradable from its own canonical producer -- the field would exist only in hand-built
+    # records. So the operator states it here and it is stamped onto the record, which keeps it an
+    # EXPLICIT input rather than a default while leaving the metric alone.
+    if args.n_cell_types is not None:
+        if "n_cell_types" in result and result["n_cell_types"] != args.n_cell_types:
+            print("REFUSED: --n-cell-types %d contradicts the record's own n_cell_types %r. Two "
+                  "sources disagreeing about the substrate is not something to silently resolve"
+                  % (args.n_cell_types, result["n_cell_types"]))
+            return 4
+        result["n_cell_types"] = args.n_cell_types
+    elif bar.get("conditional_panel_members") and "n_cell_types" not in result:
+        print("REFUSED: the bar declares conditional panel members %s, which are required on a "
+              "substrate carrying 2 or more cell types, and neither the record nor --n-cell-types "
+              "states how many there are. Pass --n-cell-types N. It is not defaulted: a default "
+              "of 1 would waive a mandatory control silently on every run"
+              % sorted(bar["conditional_panel_members"]))
+        return 4
 
     try:
         verdict = score(bar, result, panel)

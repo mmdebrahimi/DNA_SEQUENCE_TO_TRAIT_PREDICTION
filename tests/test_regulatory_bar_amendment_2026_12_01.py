@@ -238,10 +238,70 @@ def test_the_bar_and_the_code_agree_on_conditional_and_retired_members():
     assert not set(RB.CONDITIONAL_PANEL_MEMBERS) & set(RB.RETIRED_PANEL_MEMBERS)
 
 
-def test_the_conditional_tie_is_NON_VACUOUS():
-    """Show the tie above can fail. A declaration nothing can reject is not a tie."""
-    declared = set(_bar()["conditional_panel_members"])
-    assert declared != declared | {"__simulated_conditional_member__"}
+def _categories_agree(bar, code_panel, code_conditional, code_retired):
+    """Pure predicate, so the tie can be run against a SIMULATED disagreement.
+
+    Written as a function because the first version of the non-vacuity check below asserted
+    `declared != declared | {"x"}` -- true for any set, so it could not fail and proved nothing
+    about the tie it claimed to guard.
+    """
+    return (
+        set(bar["panel_order"]) == set(code_panel)
+        and set(bar["conditional_panel_members"]) == set(code_conditional)
+        and set(bar["retired_panel_members"]) == set(code_retired)
+    )
+
+
+def test_the_category_tie_is_NON_VACUOUS():
+    """Show the tie can FAIL. A check that cannot reject anything is not a control."""
+    bar = _bar()
+    assert _categories_agree(
+        bar, RB.PANEL_MEMBERS, RB.CONDITIONAL_PANEL_MEMBERS, RB.RETIRED_PANEL_MEMBERS
+    ), "precondition: the real bar and the real code should agree"
+
+    # Each mutation is the real drift shape: one side gains or loses a member.
+    assert not _categories_agree(
+        bar, tuple(RB.PANEL_MEMBERS) + ("__sixth__",),
+        RB.CONDITIONAL_PANEL_MEMBERS, RB.RETIRED_PANEL_MEMBERS
+    ), "a panel member declared only in CODE was not caught"
+    assert not _categories_agree(
+        bar, RB.PANEL_MEMBERS, (), RB.RETIRED_PANEL_MEMBERS
+    ), "a conditional member dropped from CODE was not caught"
+    assert not _categories_agree(
+        bar, RB.PANEL_MEMBERS, RB.CONDITIONAL_PANEL_MEMBERS, ()
+    ), "a retired member dropped from CODE was not caught"
+
+
+def test_the_CLI_accepts_the_cell_type_count_and_REFUSES_without_it(tmp_path):
+    """The seam that makes the amended bar gradable from its CANONICAL producer.
+
+    `regulatory_association(signal, predicted, loci)` takes no tissue argument, so the metric record
+    it emits CANNOT carry `n_cell_types`. Requiring the field in the record alone would have left
+    the amended bar gradable only from hand-built JSON -- so the operator states it on the command
+    line and it is stamped onto the record. This test exercises the real `main()`, because the
+    refusal lives there and not in `score()`.
+    """
+    record = _scored(0.95)
+    del record["n_cell_types"]
+    rp = tmp_path / "result.json"
+    pp = tmp_path / "panel.json"
+    rp.write_text(json.dumps(record), encoding="utf-8")
+    pp.write_text(json.dumps(_real_panel()), encoding="utf-8")
+    argv = ["--result", str(rp), "--panel", str(pp)]
+
+    assert S.main(argv) == 4, "a run with no cell-type count anywhere must refuse"
+    assert S.main(argv + ["--n-cell-types", "1"]) == 0, (
+        "stating the count on the command line must make the run gradable"
+    )
+
+
+def test_the_CLI_REFUSES_when_the_flag_and_the_record_DISAGREE(tmp_path):
+    """Two sources disagreeing about the substrate is not something to resolve silently."""
+    rp = tmp_path / "result.json"
+    pp = tmp_path / "panel.json"
+    rp.write_text(json.dumps(_scored(0.95, n_cell_types=1)), encoding="utf-8")
+    pp.write_text(json.dumps(_real_panel()), encoding="utf-8")
+    assert S.main(["--result", str(rp), "--panel", str(pp), "--n-cell-types", "4"]) == 4
 
 
 def test_the_LADDER_lives_in_two_places_and_they_agree():

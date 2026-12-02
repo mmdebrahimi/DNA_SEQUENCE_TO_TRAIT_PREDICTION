@@ -1,8 +1,12 @@
 # The regulatory arm HOLDS at INDETERMINATE_PANEL_INCOMPLETE — option C, with the trigger written down
 
-doc-status: active
+doc-status: superseded
 recheck-after: 2026-12-15
 record: regulatory-arm-c-decision-2026-12-01
+superseded-by: `wiki/regulatory_bar_amendment_2026-12-01.md` (same day) — the amendment this
+memo deferred was authored and ratified within the hour, so every statement below that nothing
+was amended and that the bar is byte-unchanged was TRUE AS WRITTEN and is FALSE NOW. Kept as
+the record of the hold and of the reasoning that set its trigger.
 decided-by: user, 2026-12-01 (verbatim: "lets go with C")
 evidence: `wiki/regulatory_locus_confound_curve_2026-12-01.md` (the fixed-bin curve) ·
 `wiki/regulatory_domain_grouping_2026-12-01.json` (contact domains) ·

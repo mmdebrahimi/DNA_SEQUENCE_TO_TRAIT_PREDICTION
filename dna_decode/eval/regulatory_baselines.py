@@ -138,10 +138,14 @@ UNREACHABLE_MEMBERS = {
     "tissue_label_shuffled": {
         "kind": "perturbation-not-consumed",
         "reason": (
-            "the metric takes no tissue argument, so shuffling tissue labels cannot change its "
-            "result. A multi-tissue substrate now EXISTS (30 ENCODE tracks over 23 tissue terms, "
-            "wiki/encode_rows_per_locus_2026-11-29.json), so the blocker is the missing metric "
-            "argument and no longer the missing data"
+            "TWO code blockers, not one. (1) the metric takes no tissue argument, so shuffling "
+            "tissue labels cannot change its result. (2) `tissue_label_shuffled_null` permutes "
+            "labels WITHIN each locus, while the 2026-12-01 amendment requires the null to permute "
+            "cell-type labels ACROSS separately reported per-cell-type scores -- because "
+            "honest_limits[3] forbids pooling cell types inside a locus group. So satisfying this "
+            "member needs a new null as well as a new metric signature. A multi-tissue substrate "
+            "EXISTS (30 ENCODE tracks over 23 tissue terms, "
+            "wiki/encode_rows_per_locus_2026-11-29.json), so neither blocker is missing data"
         ),
     },
     "mean_profile": {

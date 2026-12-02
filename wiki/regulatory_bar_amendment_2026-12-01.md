@@ -94,7 +94,7 @@ substrate the member is required and currently **unsatisfiable**, because the me
 argument — so a multi-cell claim remains ungradable, and a code gap is not treated as a reason to
 waive a control.
 
-## THE AMENDMENT MADE EIGHT LATENT WRONG-VERDICT PATHS LIVE, AND THEY ARE CLOSED IN THE SAME CHANGE
+## THE AMENDMENT MADE FIVE LATENT WRONG-VERDICT PATHS LIVE, AND THEY ARE CLOSED IN THE SAME CHANGE
 
 This was not foreseen when the amendment was written; it was found by running
 `scripts/regulatory_scorer_airtightness_probe.py` afterwards, and it is the most important
@@ -104,9 +104,17 @@ That probe was written 2026-11-29 and its own header records why its findings we
 *"on the LIVE configuration `panel_complete` fails first on `tissue_label_shuffled`, so most of the
 INPUT family is LATENT rather than live."* **The amendment removed exactly that shield.** By making
 the panel satisfiable it also made every unvalidated-input path reachable — on a bar that can now
-return `REGULATORY_SIGNAL`. Measured: the probe went from 8 wrongly-positive cases to **2**, and
-the 2 that remain are the `--bar <substituted file>` family, a different threat model the probe
-documents separately.
+return `REGULATORY_SIGNAL`. Measured: **five** input-family cases returned a wrong positive before the
+hardening and all five now refuse.
+
+**The probe's own headline fell from 8 to 2, and that figure needs care rather than quoting.**
+Its `wrong` flag is DECLARED per case, not derived from the verdict — deliberately, so the
+tally is not inflated by cases whose verdict is right for a loose reason. That made it stale in
+the other direction: the 8 included `min_n = 2`, which had been refusing since 2026-11-29, and
+two BAR-family cases that were never latent at all. So the honest statement is **five paths
+made live and closed**, with **two still open** — the `--bar <substituted file>` family, which
+needs an operator to grade against a pre-registration that is not the canonical one, whose
+bytes are pinned by test. The six stale declarations were updated with the fixes.
 
 Closed, each because it manufactured a false positive rather than merely a loose type:
 
@@ -141,11 +149,18 @@ artifact cites it by. `forecast` is deliberately untouched: it is the audit reco
 that put 0.9 of its mass on outcomes that were then unreachable, and rewriting it would destroy the
 finding. The writer refuses to run against a bar whose hash is not the one it was written against.
 
-**135 regulatory tests pass** (plus one pre-existing xfail), including 34 new ones specific to this amendment (22 on the three items, 12 on the input paths it made reachable). Four pre-existing
-tests pinned the pre-amendment state and were rewritten deliberately rather than relaxed — the
-inert-member path now *injects* inertness onto a live member so the guard still demonstrably fires,
-and a panel-membership literal that had silently survived the amendment while naming two retired
-members is now derived from `PANEL_MEMBERS`. The frozen five are byte-unchanged and the active
+**137 regulatory tests pass** (plus one pre-existing xfail), including 36 written for this
+amendment — 22 on the three items, 12 on the input paths it made reachable, and 2 on the
+command-line seam that supplies the cell-type count.
+
+**Eleven pre-existing tests across four files** pinned the pre-amendment state and were changed
+deliberately rather than relaxed, and two shared fixture factories gained the new required
+field. Two are worth naming. The inert-member path now *injects* inertness onto a live member,
+so the guard still demonstrably fires even though no current member is inert. And a five-name
+panel literal that survived the amendment GREEN while naming two retired members — a superset
+still satisfies an `all()` — is now derived from `PANEL_MEMBERS`. One test written for this
+amendment was itself vacuous (`declared != declared | {x}`, true for any set) and was replaced
+with a predicate run against three simulated disagreements. The frozen five are byte-unchanged and the active
 prospective lock still verifies; the acceptance bar is in no lock manifest.
 
 ## HONEST LIMITS
@@ -158,7 +173,19 @@ prospective lock still verifies; the acceptance bar is in no lock manifest.
   500 kb is a *good* locus scale is not. At that grouping the conditioned statistic sits within
   0.0074 Spearman of the pooled one, which is now an honest limit in the bar: clearing this bar on
   that substrate is not evidence the conditioning did substantial work.
-* **The tissue axis is still unreachable in code**, so the arm's original tissue-specificity
-  question cannot be graded at all today.
+* **The tissue axis is still unreachable in code, and for TWO reasons rather than one.** The
+  metric takes no tissue argument; and `tissue_label_shuffled_null` permutes labels WITHIN a
+  locus, while this amendment requires the null to permute cell-type labels ACROSS separately
+  reported per-cell-type scores — because `honest_limits[3]` forbids pooling cell types inside
+  a locus group. So that member needs a new null as well as a new metric signature. The first
+  draft of this record named only the first blocker; both are now in `UNREACHABLE_MEMBERS`.
+* **The cell-type count has no producer, and that was nearly a silent wall.** The count is a
+  property of the substrate, but the canonical producer of the record the scorer grades is
+  `regulatory_association(signal, predicted, loci)`, which has no tissue argument and cannot
+  emit it. Requiring it in the record alone would have left the amended bar gradable only from
+  hand-built JSON — "gradable" in principle and refused on every real run. The operator now
+  states it as `--n-cell-types N`, which is stamped onto the record, and a flag contradicting a
+  count already in the record is refused rather than reconciled. Found by grepping for
+  producers after the fact, not by design.
 * **No outcome was added for a degenerate predictor.** The metric refuses that case itself, so the
   bar never receives a NaN to grade.

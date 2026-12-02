@@ -4,22 +4,32 @@ WHY THIS EXISTS. `scripts/regulatory_arm_score.py` validates the BAR exhaustivel
 name refuses (exit 3), an undeclared outcome refuses (exit 3), an unmapped metric status refuses
 (exit 4) -- and validates the `result` and `panel` records it is handed NOT AT ALL. This probe
 enumerates what that asymmetry admits, by RUNNING each case rather than reasoning about it. Written
-2026-11-29 after a review round found three confirmed wrong-verdict paths that reading had missed.
+2026-11-29 after a review round found three confirmed wrong-verdict paths that reading had missed;
+it then caught five more on 2026-12-01 that an amendment had just made reachable, which is the case
+for keeping a probe runnable rather than retiring it once its findings are fixed.
 
 TWO FAMILIES, and they differ in how reachable they are:
 
-  * INPUT family -- a malformed `result` or `panel` record. Reachable from the shipped CLI, because
-    `main()` parses with plain `json.loads`, which accepts the bare literals `Infinity` / `-Infinity`
-    / `NaN`, and because Python's `bool` is a subclass of `int`, so `float(False)` is `0.0` and a
-    panel of five JSON `false` values reads as five SCORED members at zero.
+  * INPUT family -- a malformed `result` or `panel` record. CLOSED 2026-12-01; every case in this
+    family now REFUSES. It was reachable from the shipped CLI, because `main()` parses with plain
+    `json.loads`, which accepts the bare literals `Infinity` / `-Infinity` / `NaN`, and because
+    Python's `bool` is a subclass of `int`, so `float(False)` is `0.0` and a panel of JSON `false`
+    values read as SCORED members at zero.
   * BAR family -- a `check_order` that omits a check, or reorders it. `--bar <path>` accepts any
     file, and the canonical bar's byte-pins never see a substituted one.
 
-EVERY CASE HERE CLEARS `UNREACHABLE_MEMBERS` except where noted, and that matters for reading the
-result: on the LIVE configuration `panel_complete` fails first on `tissue_label_shuffled`, so most of
-the INPUT family is LATENT rather than live. The BAR family is the exception -- a bar missing
-`panel_complete` reaches a signal verdict on the live config, because `_check_primary_decision`
-consults `_member_value` and never consults reachability.
+READ THE DATES, BECAUSE THE THREAT MODEL CHANGED UNDER THIS PROBE. When it was written the
+`result` and `panel` records were validated NOT AT ALL, yet the INPUT family was LATENT rather than
+live: on the live configuration `panel_complete` failed first on a permanently inert member, so
+nothing downstream was reachable however malformed the record. **The 2026-12-01 amendment retired
+that member to make the bar gradable, and in the same stroke made five INPUT paths LIVE on a bar
+that can now return REGULATORY_SIGNAL.** They were hardened in that change, so this family now
+refuses throughout and its `wrong` declarations were updated with the fixes.
+
+The BAR family was never latent and is still open -- a bar missing `panel_complete` reaches a signal
+verdict, because `_check_primary_decision` consults `_member_value` and never consults
+reachability. It is a different threat model: it needs `--bar <substituted file>`, i.e. an operator
+grading against a pre-registration that is not the canonical one, whose bytes are pinned by test.
 
 Read-only with respect to the repo. Writes only its own report to --out.
 """
