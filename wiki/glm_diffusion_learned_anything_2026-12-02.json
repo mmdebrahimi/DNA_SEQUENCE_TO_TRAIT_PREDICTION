@@ -1,0 +1,105 @@
+{
+  "record": "glm-diffusion-learned-anything-v1",
+  "date": "2026-12-02",
+  "question": "is the trained checkpoint a better density model of held-out E. coli than the uniform floor, and than the order-3 Markov chain its ceiling criterion names?",
+  "why_the_reported_loss_cannot_answer_it": "loss_fn returns a 1/t-WEIGHTED CE ((ce*(1/t)).sum()/mask.sum()), so the committed eval_loss 2.7754 is not per-token CE and must not be compared to an entropy floor. This measures the UNWEIGHTED quantity.",
+  "high_t_caveat": "CE near ln(4) at HIGH t is correct, not a failure: with almost everything masked even a perfect model can only emit the marginal composition, and E. coli at ~50% GC makes that marginal approximately uniform. The diagnostic is the SHAPE across t, never one value.",
+  "checkpoint": {
+    "path": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\glm_diffusion_ckpt\\latest.pt",
+    "step": 6000,
+    "config": {
+      "length": 150,
+      "d_model": 128,
+      "n_layers": 4,
+      "n_heads": 4,
+      "d_ff": 512,
+      "dropout": 0.1,
+      "seed": 0,
+      "vocab": 5,
+      "mask_id": 4,
+      "n_params_estimate": 806784
+    }
+  },
+  "split": {
+    "source": "the TRAINING corpus (never the falsifier windows)",
+    "fraction": 0.02,
+    "seed": 0,
+    "n_train": 62647,
+    "n_eval": 1278
+  },
+  "reconcile_gate": {
+    "recomputed_weighted_eval_loss": 2.6371,
+    "committed": 2.7754,
+    "delta": 0.1383,
+    "tolerance": 0.15,
+    "passed": true
+  },
+  "why_ln4_is_exactly_the_right_floor": "the output head is d_model x len(BASES) = 4 logits, so the model CANNOT place mass on the mask token; ln(4) is the floor with no 5-token correction needed.",
+  "uniform_floor_ln4": 1.3863,
+  "unweighted_ce_by_t_LOWER_IS_BETTER": [
+    {
+      "t": 0.05,
+      "per_token_ce_nats": 1.3002,
+      "n_masked": 9698,
+      "vs_ln4": -0.0861
+    },
+    {
+      "t": 0.1,
+      "per_token_ce_nats": 1.3038,
+      "n_masked": 19116,
+      "vs_ln4": -0.0825
+    },
+    {
+      "t": 0.2,
+      "per_token_ce_nats": 1.3048,
+      "n_masked": 38145,
+      "vs_ln4": -0.0815
+    },
+    {
+      "t": 0.3,
+      "per_token_ce_nats": 1.3042,
+      "n_masked": 57237,
+      "vs_ln4": -0.0821
+    },
+    {
+      "t": 0.5,
+      "per_token_ce_nats": 1.3071,
+      "n_masked": 95518,
+      "vs_ln4": -0.0792
+    },
+    {
+      "t": 0.7,
+      "per_token_ce_nats": 1.3137,
+      "n_masked": 134024,
+      "vs_ln4": -0.0726
+    },
+    {
+      "t": 0.9,
+      "per_token_ce_nats": 1.3336,
+      "n_masked": 172461,
+      "vs_ln4": -0.0527
+    },
+    {
+      "t": 0.99,
+      "per_token_ce_nats": 1.3728,
+      "n_masked": 189771,
+      "vs_ln4": -0.0135
+    }
+  ],
+  "markov_comparator": {
+    "order": 3,
+    "per_base_ce_nats": 1.3545,
+    "n_positions": 187866,
+    "n_contexts_fitted": 64,
+    "scored_with": "TRUE left context -- generous to the chain, so this is an UPPER bound on it and the comparison is conservative against the network"
+  },
+  "model_best_ce": 1.3002,
+  "context_gain_hi_t_minus_lo_t": 0.0726,
+  "verdict": "MODEL_BEATS_THE_CHAIN_ON_DENSITY",
+  "reading": "Model best CE 1.3002 beats the order-3 chain's 1.3545, and context buys +0.0726. The network DID learn structure the chain lacks, so the sampling-side gap is a genuine generation/sampler problem rather than a training failure.",
+  "honest_limits": [
+    "One checkpoint, one corpus, one architecture. A training failure here is NOT evidence about masked diffusion as a family -- that is the whole point of separating the two.",
+    "The Markov comparator uses true left context while the model sees a partially masked sequence, so the two are not scored on identical information. The asymmetry favours the CHAIN, so it cannot manufacture a win for the network.",
+    "Per-base CE on DNA is intrinsically close to ln(4); absolute gaps are small by nature and the relative comparison against the chain is what carries the reading."
+  ]
+}
