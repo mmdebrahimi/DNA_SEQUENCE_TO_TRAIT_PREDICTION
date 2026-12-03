@@ -1,0 +1,246 @@
+{
+  "record": "glm-temperature-sweep",
+  "date": "2026-12-02",
+  "question": "does sampling temperature move the diffusion generator's samples toward natural 4-mer composition, measured on the scale-free floor-to-uniform position",
+  "verdict": "TEMPERATURE_ONLY_HURTS_SOME_SETTINGS_CATASTROPHICALLY_NONE_HELP",
+  "k": 4,
+  "n_per_cell": 40,
+  "steps": 256,
+  "reference_temperature": 1.0,
+  "reference_position": -0.099523,
+  "best_temperature": 1.0,
+  "best_position": -0.099523,
+  "improvement_over_reference": 0.0,
+  "gate_spread_widest_within_temperature": 1.505113,
+  "temperatures_worse_than_reference_beyond_spread": [
+    0.5,
+    0.7
+  ],
+  "floor_l1": 0.260884,
+  "uniform_anchor_l1": 0.344048,
+  "natural_gc": 0.484167,
+  "knob_contract": {
+    "low": 0.3,
+    "high": 1.8,
+    "n_compared": 8,
+    "n_identical": 0,
+    "seed": 0,
+    "verdict": "TEMPERATURE_IS_LIVE"
+  },
+  "per_temperature": {
+    "0.5": {
+      "temperature": 0.5,
+      "n_seeds": 3,
+      "position_mean": 6.959782,
+      "position_min": 6.130879,
+      "position_max": 7.635992,
+      "position_spread": 1.505113,
+      "gc_mean": 0.452
+    },
+    "0.7": {
+      "temperature": 0.7,
+      "n_seeds": 3,
+      "position_mean": 1.814587,
+      "position_min": 1.392638,
+      "position_max": 2.104294,
+      "position_spread": 0.711656,
+      "gc_mean": 0.483722
+    },
+    "0.85": {
+      "temperature": 0.85,
+      "n_seeds": 3,
+      "position_mean": 0.231766,
+      "position_min": 0.083845,
+      "position_max": 0.361963,
+      "position_spread": 0.278118,
+      "gc_mean": 0.498944
+    },
+    "1.0": {
+      "temperature": 1.0,
+      "n_seeds": 3,
+      "position_mean": -0.099523,
+      "position_min": -0.343558,
+      "position_max": 0.208589,
+      "position_spread": 0.552147,
+      "gc_mean": 0.500889
+    },
+    "1.2": {
+      "temperature": 1.2,
+      "n_seeds": 3,
+      "position_mean": 0.221541,
+      "position_min": -0.010225,
+      "position_max": 0.582822,
+      "position_spread": 0.593047,
+      "gc_mean": 0.505945
+    }
+  },
+  "cells": [
+    {
+      "temperature": 0.5,
+      "seed": 0,
+      "n": 40,
+      "kmer_l1": 0.770748,
+      "position": 6.130879,
+      "gc": 0.523333
+    },
+    {
+      "temperature": 0.5,
+      "seed": 1,
+      "n": 40,
+      "kmer_l1": 0.852381,
+      "position": 7.112474,
+      "gc": 0.4425
+    },
+    {
+      "temperature": 0.5,
+      "seed": 2,
+      "n": 40,
+      "kmer_l1": 0.895918,
+      "position": 7.635992,
+      "gc": 0.390167
+    },
+    {
+      "temperature": 0.7,
+      "seed": 0,
+      "n": 40,
+      "kmer_l1": 0.376701,
+      "position": 1.392638,
+      "gc": 0.553
+    },
+    {
+      "temperature": 0.7,
+      "seed": 1,
+      "n": 40,
+      "kmer_l1": 0.422789,
+      "position": 1.94683,
+      "gc": 0.4875
+    },
+    {
+      "temperature": 0.7,
+      "seed": 2,
+      "n": 40,
+      "kmer_l1": 0.435884,
+      "position": 2.104294,
+      "gc": 0.410667
+    },
+    {
+      "temperature": 0.85,
+      "seed": 0,
+      "n": 40,
+      "kmer_l1": 0.290986,
+      "position": 0.361963,
+      "gc": 0.543333
+    },
+    {
+      "temperature": 0.85,
+      "seed": 1,
+      "n": 40,
+      "kmer_l1": 0.267857,
+      "position": 0.083845,
+      "gc": 0.493833
+    },
+    {
+      "temperature": 0.85,
+      "seed": 2,
+      "n": 40,
+      "kmer_l1": 0.281633,
+      "position": 0.249489,
+      "gc": 0.459667
+    },
+    {
+      "temperature": 1.0,
+      "seed": 0,
+      "n": 40,
+      "kmer_l1": 0.278231,
+      "position": 0.208589,
+      "gc": 0.536667
+    },
+    {
+      "temperature": 1.0,
+      "seed": 1,
+      "n": 40,
+      "kmer_l1": 0.232313,
+      "position": -0.343558,
+      "gc": 0.484333
+    },
+    {
+      "temperature": 1.0,
+      "seed": 2,
+      "n": 40,
+      "kmer_l1": 0.247279,
+      "position": -0.163599,
+      "gc": 0.481667
+    },
+    {
+      "temperature": 1.2,
+      "seed": 0,
+      "n": 40,
+      "kmer_l1": 0.309354,
+      "position": 0.582822,
+      "gc": 0.542
+    },
+    {
+      "temperature": 1.2,
+      "seed": 1,
+      "n": 40,
+      "kmer_l1": 0.260034,
+      "position": -0.010225,
+      "gc": 0.486667
+    },
+    {
+      "temperature": 1.2,
+      "seed": 2,
+      "n": 40,
+      "kmer_l1": 0.268537,
+      "position": 0.092025,
+      "gc": 0.489167
+    }
+  ],
+  "elapsed_minutes": 25.92,
+  "statistic": "position = (observed_l1 - floor_l1) / (uniform_l1 - floor_l1); 0 = indistinguishable from natural at this N, 1 = as far as uniform random. NOT a multiple of the noise floor -- see dna_decode/glm/kmer.py for why a multiple is not comparable across k or across natural sets.",
+  "honest_limits": [
+    "Three generation seeds per temperature. The verdict is gated on the WIDEST within-temperature spread observed, so a difference smaller than that is reported as flat rather than as a trend -- but three seeds is enough to bound a claim, not enough to estimate a standard deviation. Step 8 measures each axis's resolution properly.",
+    "One step count (the pre-registration's best rung). Temperature and step count could interact; this sweep holds steps fixed and cannot see that.",
+    "top_k / nucleus sampling is NOT swept -- sample() exposes only temperature. A negative here is a result about temperature, not about sampling in general.",
+    "4-mer composition only. A generator could match 4-mers and still fail on longer-range structure, which is the axis the distinguishability arm covers.",
+    "The floor and the uniform anchor are re-measured at this N, so the position is comparable to the pre-registration's figures only at matching N."
+  ],
+  "verdict_as_first_computed": "FLAT_WITHIN_SEED_SPREAD_TEMPERATURE_IS_NOT_A_LEVER_HERE",
+  "decision": {
+    "verdict": "TEMPERATURE_ONLY_HURTS_SOME_SETTINGS_CATASTROPHICALLY_NONE_HELP",
+    "reference_position": -0.099523,
+    "reference_spread": 0.552147,
+    "best_temperature": 1.0,
+    "best_position": -0.099523,
+    "improvement_over_reference": 0.0,
+    "gate_is_per_comparison": true,
+    "temperatures_better_than_reference": [],
+    "temperatures_worse_than_reference": [
+      0.5,
+      0.7
+    ],
+    "temperatures_indistinguishable_from_reference": [
+      0.85,
+      1.2
+    ],
+    "temperatures_WORSE_THAN_UNIFORM_RANDOM": [
+      0.5,
+      0.7
+    ]
+  },
+  "resolution": {
+    "floor_to_uniform_span": 0.083164,
+    "reference_seed_spread": 0.552147,
+    "span_over_reference_spread": 0.1506,
+    "resolves_catastrophic_differences": true,
+    "resolves_small_differences": false,
+    "what_this_means": "The span is 0.15 of the reference's seed spread, so only gross effects are readable. The catastrophic rungs clear that by a wide margin -- T=0.5 sits about 84 spans from the reference -- but the 'indistinguishable' finding for T=0.85 and T=1.2 reflects this instrument's resolution and is NOT evidence that those settings have no effect."
+  },
+  "correction": {
+    "corrected": "2026-12-03, before publication, by the author",
+    "first_computed_verdict": "FLAT_WITHIN_SEED_SPREAD_TEMPERATURE_IS_NOT_A_LEVER_HERE",
+    "why_it_was_wrong": "Two defects, both in my own grading logic rather than in the measurement. (1) The gate used the widest within-temperature seed spread ANYWHERE in the grid as the bar for every comparison. T=0.5 produces garbage scattering 6.13 to 7.64, so its spread of 1.5051 became the bar for judging rungs whose own spreads are 0.28 and 0.55 -- 2.7x the reference's own. One pathological rung vetoed every comparison. I had tested the symmetric risk, that a quiet reference could manufacture a lever, and justified the global bar on exactly that ground; the opposite failure is what occurred. The gate is now PER-COMPARISON: each candidate is judged against max(its own spread, the reference's), which keeps the original protection because the candidate's own scatter still counts. (2) The verdict vocabulary had no word for 'only hurts'. EVERY_NON_DEFAULT_WORSE required ALL non-default points to be worse and only two of four were, so a grid where two settings are catastrophic and two are indistinguishable fell through to 'flat' -- and 'TEMPERATURE_IS_NOT_A_LEVER_HERE' is false as prose about a model where temperature moves the output by seven times the whole natural-to-uniform range.",
+    "what_did_not_change": "No number moved. The cells, the floor, the uniform anchor and the knob-liveness check are the same measurement; only the grading of those stored cells was redone, offline, with no model re-run."
+  },
+  "headline": "Temperature only ever hurts, and below about 0.85 it hurts catastrophically. T=0.5 and T=0.7 produce samples FARTHER from natural 4-mer composition than uniform-random DNA (position 6.96 and 1.81, where 1.0 IS uniform random). T=0.85 and T=1.2 are indistinguishable from the default at this instrument's resolution. NO setting improves on the default T=1.0. So sampling temperature is not the lever that closes this checkpoint's sample-fidelity gap."
+}

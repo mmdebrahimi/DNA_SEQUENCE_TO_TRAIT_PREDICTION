@@ -75,32 +75,60 @@ def _gc(seqs) -> float:
 def compute_verdict(by_t: dict, reference_t: float, grid) -> dict:
     """Decide the sweep's verdict from the per-temperature aggregate. Pure, so it is testable.
 
-    The gate is the WIDEST within-temperature spread observed across the grid, not a pooled standard
-    deviation: with three seeds a standard deviation is barely estimated, while the widest observed
-    spread is a conservative bound on how much a single-seed difference could be noise. A temperature
-    must beat the reference by MORE than that to count as a lever.
+    THE GATE IS PER-COMPARISON, NOT GLOBAL, and that was changed after the first real run. Each
+    candidate temperature is judged against max(its own seed spread, the reference's). The earlier
+    version used the widest spread anywhere in the grid, on the reasoning that a quiet reference must
+    not manufacture a lever out of scatter the grid has already demonstrated. That reasoning survives
+    here -- the candidate's own spread still counts, so a quiet reference alone cannot clear the bar --
+    but the global version let one pathological rung veto every comparison: on the 2026-12-02 run
+    T=0.5 scattered 6.13 to 7.64 and its spread of 1.5051 became the bar for judging rungs whose own
+    spreads were 0.28 and 0.55.
+
+    WORSE THAN UNIFORM IS REPORTED SEPARATELY. A position above 1.0 means the samples are farther from
+    natural composition than uniform-random DNA, which is a different claim from "worse than default"
+    and deserves to be visible rather than folded into a margin.
     """
     ref_key = str(reference_t)
     if ref_key not in by_t:
         raise KeyError(f"reference temperature {reference_t} absent from the grid {sorted(by_t)}")
-    gate_spread = max(v["position_spread"] for v in by_t.values())
     ref = by_t[ref_key]["position_mean"]
+    ref_spread = by_t[ref_key]["position_spread"]
+
+    better, worse, indistinguishable = [], [], []
+    for v in by_t.values():
+        if v["temperature"] == reference_t:
+            continue
+        bar = max(v["position_spread"], ref_spread)
+        delta = v["position_mean"] - ref          # positive = farther from natural = worse
+        if delta < -bar:
+            better.append(v["temperature"])
+        elif delta > bar:
+            worse.append(v["temperature"])
+        else:
+            indistinguishable.append(v["temperature"])
+
+    worse_than_uniform = sorted(v["temperature"] for v in by_t.values()
+                                if v["position_mean"] > 1.0)
     best = min(by_t.values(), key=lambda v: v["position_mean"])
     improvement = ref - best["position_mean"]
-    worse = sorted(v["temperature"] for v in by_t.values()
-                   if v["temperature"] != reference_t and v["position_mean"] - ref > gate_spread)
 
-    if best["temperature"] != reference_t and improvement > gate_spread:
+    if better:
         verdict = "TEMPERATURE_IS_A_LEVER_ON_SAMPLE_FIDELITY"
-    elif len(worse) == len(grid) - 1 and len(grid) > 1:
+    elif worse and not indistinguishable:
         verdict = "EVERY_NON_DEFAULT_TEMPERATURE_IS_WORSE"
+    elif worse:
+        verdict = "TEMPERATURE_ONLY_HURTS_SOME_SETTINGS_CATASTROPHICALLY_NONE_HELP"
     else:
         verdict = "FLAT_WITHIN_SEED_SPREAD_TEMPERATURE_IS_NOT_A_LEVER_HERE"
 
-    return {"verdict": verdict, "reference_position": ref, "best_temperature": best["temperature"],
-            "best_position": best["position_mean"], "improvement_over_reference": improvement,
-            "gate_spread_widest_within_temperature": gate_spread,
-            "temperatures_worse_than_reference_beyond_spread": worse}
+    return {"verdict": verdict, "reference_position": ref, "reference_spread": ref_spread,
+            "best_temperature": best["temperature"], "best_position": best["position_mean"],
+            "improvement_over_reference": improvement,
+            "gate_is_per_comparison": True,
+            "temperatures_better_than_reference": sorted(better),
+            "temperatures_worse_than_reference": sorted(worse),
+            "temperatures_indistinguishable_from_reference": sorted(indistinguishable),
+            "temperatures_WORSE_THAN_UNIFORM_RANDOM": worse_than_uniform}
 
 
 def main() -> int:
@@ -228,10 +256,30 @@ def main() -> int:
     # observed spread is the conservative bound on what a single-seed difference could be.
     decision = compute_verdict(by_t, REFERENCE_T, TEMP_GRID)
     verdict = decision["verdict"]
-    ref, gate_spread = decision["reference_position"], decision["gate_spread_widest_within_temperature"]
+    ref, gate_spread = decision["reference_position"], decision["reference_spread"]
     best_t = by_t[str(decision["best_temperature"])]
     improvement = decision["improvement_over_reference"]
-    worse_than_ref = decision["temperatures_worse_than_reference_beyond_spread"]
+    worse_than_ref = decision["temperatures_worse_than_reference"]
+
+    # What this sweep can and cannot resolve, stated before its own conclusions are read. The
+    # floor-to-uniform span is the unit the position statistic is denominated in; the reference's
+    # seed spread is the noise on a single temperature. When the span is smaller than that spread,
+    # differences of order one span are invisible, so an "indistinguishable" result at that scale is
+    # a statement about the instrument and not about the model.
+    span = uniform_l1 - floor
+    ref_spread = by_t[str(REFERENCE_T)]["position_spread"]
+    resolution = {
+        "floor_to_uniform_span": round(span, 6),
+        "reference_seed_spread": round(ref_spread, 6),
+        "span_over_reference_spread": round(span / ref_spread, 4) if ref_spread else None,
+        "resolves_catastrophic_differences": True,
+        "resolves_small_differences": bool(ref_spread and span / ref_spread >= 1.0),
+        "what_this_means": (
+            "A difference must exceed the reference's seed spread to be readable. Where that spread "
+            "is larger than the whole floor-to-uniform span, only gross effects are detectable and "
+            "an 'indistinguishable' verdict at the one-span scale reflects the instrument's "
+            "resolution rather than a measured absence of effect."),
+    }
 
     out = {
         "record": "glm-temperature-sweep",
@@ -245,8 +293,10 @@ def main() -> int:
         "best_temperature": best_t["temperature"],
         "best_position": best_t["position_mean"],
         "improvement_over_reference": round(improvement, 6),
-        "gate_spread_widest_within_temperature": round(gate_spread, 6),
-        "temperatures_worse_than_reference_beyond_spread": worse_than_ref,
+        "reference_seed_spread": round(gate_spread, 6),
+        "resolution": resolution,
+        "decision": decision,
+        "temperatures_worse_than_reference": worse_than_ref,
         "floor_l1": round(floor, 6), "uniform_anchor_l1": round(uniform_l1, 6),
         "natural_gc": round(_gc(half_a + half_b), 6),
         "knob_contract": knob,
