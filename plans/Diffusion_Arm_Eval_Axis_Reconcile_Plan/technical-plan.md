@@ -339,4 +339,19 @@ Depends on: Step 1
 7. Confirm `wiki/data_inventory.json` and `wiki/data_inventory.md` are not staged.
 8. Run the standing contract-number audit read-only and confirm `NOTHING_TO_ADJUDICATE` still holds —
    no cell contract should cite a number Step 2 or Step 3 moved.
+
+## Save-time amendments
+
+Captured at: 2026-12-03
+Source: `/save-plan` arguments
+
+These are AUDIT NOTES, not executable instructions. `/execute-plan` reads only
+`## Implementation Steps` for work to perform. If an amendment changes a Step's contract (its
+file list, its dependencies, or its structure), re-run `/technical-plan` before `/execute-plan`:
+the toolkit footer below would have fired, and the executable body would otherwise be out of
+sync with the amendment's intent.
+
+- scoped to in-distribution after finding glm_beyond_kmer already answers the density question out-of-distribution
+- 11 steps, 2 waves
+
 <!-- toolkit: check=clean waves=clean gate=fired:open-questions -->
