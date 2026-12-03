@@ -27,10 +27,36 @@ WORST POSSIBLE generator, which is how a bar can be written that no data can sat
     position = (observed - floor) / (uniform - floor)
 
 0.0 means indistinguishable from natural at this sample size; 1.0 means as far from natural as a
-uniform-random generator. It is invariant to k, to N and to which natural set was used, because both
-endpoints are measured on the same set at the same N as the observation. Report this, and report the
-raw L1 beside it so nothing is lost -- but do not report a floor multiple, and never compare one run's
-multiple against another's.
+uniform-random generator. Report this, and report the raw L1 beside it so nothing is lost -- but do
+not report a floor multiple, and never compare one run's multiple against another's.
+
+IT IS INVARIANT TO k. IT IS *NOT* INVARIANT TO N, AND AN EARLIER VERSION OF THIS DOCSTRING CLAIMED IT
+WAS. Measured 2026-12-02 on a generator whose true distance from natural is constant by construction
+(natural windows with 35% of bases randomised), holding everything but the sample size fixed:
+
+    N=24   3,528 k-mers   floor 0.3209   position 0.0556
+    N=48   7,056 k-mers   floor 0.2605   position 0.1473
+    N=60   8,820 k-mers   floor 0.2061   position 0.2602
+    N=120 17,640 k-mers   floor 0.1558   position 0.4600
+    N=400 58,800 k-mers   floor 0.0753   position 0.4557
+
+An eight-fold swing with nothing about the generator changing. The cause: the observed L1 and the
+floor carry the SAME sampling noise, and L1 distances combine closer to in-quadrature than
+additively, so at small N the observed L1 collapses onto the floor and the numerator goes to zero
+whatever the real difference is. The bias is TOWARD ZERO, and zero reads as "indistinguishable from
+natural" -- so it is FLATTERING, which is the direction that matters.
+
+TWO CONSEQUENCES, both of which bit real artifacts here.
+
+(1) NEVER compare positions measured at different N. The infill ladder's 48-window t0=1.0 rung
+reported 0.1833 where the 120-window pre-registration reported 0.688 for the same quantity, and the
+whole gap is this bias -- both instruments' floors were independently verified correct for their own N.
+
+(2) RECOMPUTING THE FLOOR PER RUNG IS NECESSARY BUT NOT SUFFICIENT. If a sweep's counted k-mer total
+varies across its rungs, the per-rung floor makes each floor correct while leaving the positions
+incomparable, so the sweep's SHAPE is partly the bias above. Hold the counted k-mer total CONSTANT
+across rungs -- subsample the counted positions to a fixed budget -- or the curve measures sample
+size as much as it measures the model.
 """
 
 from __future__ import annotations

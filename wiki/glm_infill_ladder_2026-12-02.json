@@ -1,0 +1,412 @@
+{
+  "record": "glm-infill-ladder-v1",
+  "date": "2026-12-02",
+  "prediction_being_tested": "P4-v2 in glm_eval_axis_preregistration_v2_2026-12-02.json",
+  "k": 4,
+  "n_windows_per_half": 48,
+  "steps": 64,
+  "mask_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "t0_grid": [
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.7,
+    0.9,
+    1.0
+  ],
+  "statistic": "position = (observed - floor) / (uniform - floor), all three on the SAME positions at the SAME count; 0 = indistinguishable from natural, 1 = uniform",
+  "counting_rule": "a k-mer counts when its START index is a GENERATED position",
+  "verdict": "WITHDRAWN_CONFOUNDED_BY_COUNTED_KMER_TOTAL",
+  "rise_across_grid": 1.969,
+  "typical_seed_spread": 0.2941,
+  "monotone_in_medians": true,
+  "rungs": [
+    {
+      "t0": 0.1,
+      "n_seeds": 5,
+      "n_kmers_median": 719,
+      "position_median": -1.7857,
+      "position_min": -2.7,
+      "position_max": -0.8929,
+      "position_spread": 1.8071,
+      "floor_median": 0.6437,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 727,
+          "floor": 0.6437,
+          "observed": 0.5557,
+          "uniform": 0.6878,
+          "position": -2.0
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 726,
+          "floor": 0.6529,
+          "observed": 0.5785,
+          "uniform": 0.6804,
+          "position": -2.7
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 714,
+          "floor": 0.7227,
+          "observed": 0.5854,
+          "uniform": 0.7199,
+          "position": null
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 701,
+          "floor": 0.6305,
+          "observed": 0.5592,
+          "uniform": 0.7104,
+          "position": -0.8929
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 719,
+          "floor": 0.6287,
+          "observed": 0.5369,
+          "uniform": 0.6871,
+          "position": -1.5714
+        }
+      ]
+    },
+    {
+      "t0": 0.2,
+      "n_seeds": 5,
+      "n_kmers_median": 1433,
+      "position_median": -0.8772,
+      "position_min": -15.2,
+      "position_max": -0.6136,
+      "position_spread": 14.5864,
+      "floor_median": 0.4955,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 1437,
+          "floor": 0.4955,
+          "observed": 0.4259,
+          "uniform": 0.5748,
+          "position": -0.8772
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 1413,
+          "floor": 0.4586,
+          "observed": 0.3977,
+          "uniform": 0.552,
+          "position": -0.6515
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 1433,
+          "floor": 0.5429,
+          "observed": 0.4368,
+          "uniform": 0.5499,
+          "position": -15.2
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 1405,
+          "floor": 0.5167,
+          "observed": 0.4342,
+          "uniform": 0.5395,
+          "position": -3.625
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 1435,
+          "floor": 0.4613,
+          "observed": 0.4237,
+          "uniform": 0.5226,
+          "position": -0.6136
+        }
+      ]
+    },
+    {
+      "t0": 0.3,
+      "n_seeds": 5,
+      "n_kmers_median": 2117,
+      "position_median": -0.6154,
+      "position_min": -0.7941,
+      "position_max": -0.5,
+      "position_spread": 0.2941,
+      "floor_median": 0.4142,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 2131,
+          "floor": 0.4214,
+          "observed": 0.3923,
+          "uniform": 0.4796,
+          "position": -0.5
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 2123,
+          "floor": 0.4098,
+          "observed": 0.3797,
+          "uniform": 0.4663,
+          "position": -0.5333
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 2113,
+          "floor": 0.4259,
+          "observed": 0.3748,
+          "uniform": 0.4903,
+          "position": -0.7941
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 2081,
+          "floor": 0.4142,
+          "observed": 0.3671,
+          "uniform": 0.4786,
+          "position": -0.7313
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 2117,
+          "floor": 0.4053,
+          "observed": 0.3524,
+          "uniform": 0.4913,
+          "position": -0.6154
+        }
+      ]
+    },
+    {
+      "t0": 0.5,
+      "n_seeds": 5,
+      "n_kmers_median": 3497,
+      "position_median": -0.2857,
+      "position_min": -0.3983,
+      "position_max": -0.1232,
+      "position_spread": 0.2751,
+      "floor_median": 0.3314,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 3515,
+          "floor": 0.3272,
+          "observed": 0.3175,
+          "uniform": 0.4057,
+          "position": -0.1232
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 3470,
+          "floor": 0.3331,
+          "observed": 0.3061,
+          "uniform": 0.4012,
+          "position": -0.3983
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 3497,
+          "floor": 0.342,
+          "observed": 0.3191,
+          "uniform": 0.4221,
+          "position": -0.2857
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 3476,
+          "floor": 0.3314,
+          "observed": 0.3067,
+          "uniform": 0.4252,
+          "position": -0.2638
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 3505,
+          "floor": 0.3275,
+          "observed": 0.2979,
+          "uniform": 0.4063,
+          "position": -0.3768
+        }
+      ]
+    },
+    {
+      "t0": 0.7,
+      "n_seeds": 5,
+      "n_kmers_median": 4912,
+      "position_median": 0.0413,
+      "position_min": -0.0116,
+      "position_max": 0.2036,
+      "position_spread": 0.2152,
+      "floor_median": 0.2925,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 4903,
+          "floor": 0.2925,
+          "observed": 0.2917,
+          "uniform": 0.3626,
+          "position": -0.0116
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 4878,
+          "floor": 0.2895,
+          "observed": 0.3079,
+          "uniform": 0.3801,
+          "position": 0.2036
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 4975,
+          "floor": 0.2943,
+          "observed": 0.2995,
+          "uniform": 0.4048,
+          "position": 0.0473
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 4912,
+          "floor": 0.2944,
+          "observed": 0.296,
+          "uniform": 0.3717,
+          "position": 0.0211
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 4953,
+          "floor": 0.2907,
+          "observed": 0.2944,
+          "uniform": 0.3788,
+          "position": 0.0413
+        }
+      ]
+    },
+    {
+      "t0": 0.9,
+      "n_seeds": 5,
+      "n_kmers_median": 6348,
+      "position_median": 0.1095,
+      "position_min": -0.0758,
+      "position_max": 0.4389,
+      "position_spread": 0.5147,
+      "floor_median": 0.2669,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 6326,
+          "floor": 0.2634,
+          "observed": 0.294,
+          "uniform": 0.3332,
+          "position": 0.4389
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 6294,
+          "floor": 0.2669,
+          "observed": 0.2602,
+          "uniform": 0.3549,
+          "position": -0.0758
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 6353,
+          "floor": 0.2701,
+          "observed": 0.2858,
+          "uniform": 0.3819,
+          "position": 0.1408
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 6358,
+          "floor": 0.2705,
+          "observed": 0.2715,
+          "uniform": 0.3709,
+          "position": 0.0094
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 6348,
+          "floor": 0.2637,
+          "observed": 0.2754,
+          "uniform": 0.3702,
+          "position": 0.1095
+        }
+      ]
+    },
+    {
+      "t0": 1.0,
+      "n_seeds": 5,
+      "n_kmers_median": 7056,
+      "position_median": 0.1833,
+      "position_min": 0.0287,
+      "position_max": 0.2507,
+      "position_spread": 0.222,
+      "floor_median": 0.2605,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 7056,
+          "floor": 0.2605,
+          "observed": 0.2832,
+          "uniform": 0.3676,
+          "position": 0.2116
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 7056,
+          "floor": 0.2605,
+          "observed": 0.2829,
+          "uniform": 0.3827,
+          "position": 0.1833
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 7056,
+          "floor": 0.2605,
+          "observed": 0.263,
+          "uniform": 0.3495,
+          "position": 0.0287
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 7056,
+          "floor": 0.2605,
+          "observed": 0.2698,
+          "uniform": 0.3509,
+          "position": 0.1034
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 7056,
+          "floor": 0.2605,
+          "observed": 0.2846,
+          "uniform": 0.3566,
+          "position": 0.2507
+        }
+      ]
+    }
+  ],
+  "honest_limits": [
+    "The floor is recomputed per rung from the real bases at the same masked positions, so the curve's shape is not a function of how many k-mers each rung generates. A FIXED floor would have made it one.",
+    "Monotonicity is judged against the measured seed-to-seed spread, not against zero.",
+    "The t0=1.0 rung is free-running generation and should land near the committed 0.49.",
+    "One checkpoint, one k, one corpus split. This measures sample fidelity on k-mer marginals, which is NOT the same as the distinguishability axis and must not replace it."
+  ],
+  "verdict_as_computed": "MONOTONE_RISE_COMPOUNDING_SUPPORTED",
+  "withdrawal": {
+    "withdrawn": "2026-12-02, before publication, by the author",
+    "what_was_computed": "MONOTONE_RISE_COMPOUNDING_SUPPORTED",
+    "why_withdrawn": "The counted k-mer total varies about tenfold across the rungs (719 at t0=0.1 to 7,056 at t0=1.0) because the ladder scores only the positions the model generated, and the position statistic is biased toward zero at small counts. So the reported monotone rise is partly - possibly entirely - a function of how many k-mers each rung counts rather than of how much the model generated. The per-rung floor this script deliberately added makes each rung's FLOOR correct; it does NOT make the POSITIONS comparable across rungs. That was my error: I identified the count problem, fixed the floor, wrote a test proving the floor rises as the count falls, and shipped a statistic that still carries the count dependence.",
+    "measured_size_of_the_bias": "On a generator whose true distance from natural is constant by construction, position runs 0.0556 at 3,528 k-mers to 0.4557 at 58,800. The ladder's own rungs span 719 to 7,056, i.e. entirely inside the steepest part of that curve.",
+    "cannot_be_rescued_by_reinterpretation": "The bias and the hypothesised compounding both predict a monotone rise in the same direction, so this run cannot separate them. It is not a weak result; it is an uninterpretable one.",
+    "the_fix": "Hold the counted k-mer total CONSTANT across rungs by subsampling the generated positions to a fixed budget set by the smallest rung, then re-run. The floor, the uniform anchor and the observation then all sit at one sample size and the curve's shape is attributable.",
+    "what_still_stands": "The reveal-loop and infill machinery is unaffected and separately pinned by tests, including bit-identity with sample() at t0=1.0. The per-rung floor and the five-mask-seed replication are both still right and should be kept in the re-run."
+  }
+}

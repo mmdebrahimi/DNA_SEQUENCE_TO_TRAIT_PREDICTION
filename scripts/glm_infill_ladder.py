@@ -74,12 +74,39 @@ def _l1(p, q, vocab):
     return sum(abs(p[v] - q[v]) for v in vocab)
 
 
+def match_counts(pos_lists, budget, seed):
+    """Subsample each window's counted positions down to exactly `budget`, deterministically.
+
+    WHY THIS EXISTS. The ladder scores only the positions the model generated, so the counted k-mer
+    total rises about tenfold from the lowest rung to the highest. The position statistic is biased
+    toward zero at small counts (measured: 0.0556 at 3,528 k-mers to 0.4557 at 58,800 for a generator
+    whose true distance from natural is constant by construction), so an unmatched ladder's SHAPE is
+    partly a function of its own counting rather than of the model. Recomputing the floor per rung --
+    which this script already did, and which a test already justified -- makes each floor correct and
+    leaves the positions incomparable. Equal counts is what makes them comparable.
+
+    Returns (subsampled, n_skipped). A window holding fewer than `budget` positions is DROPPED rather
+    than padded or counted short, because either would reintroduce the count variation this removes.
+    """
+    rng = random.Random(seed)
+    out, skipped = [], 0
+    for pos in pos_lists:
+        if len(pos) < budget:
+            skipped += 1
+            continue
+        out.append(sorted(rng.sample(list(pos), budget)))
+    return out, skipped
+
+
 def main() -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-windows", type=int, default=48)
     ap.add_argument("--steps", type=int, default=64)
     ap.add_argument("--k", type=int, default=K)
+    ap.add_argument("--no-match-counts", action="store_true",
+                    help="legacy behaviour: let the counted k-mer total vary across rungs. "
+                         "The resulting curve is NOT interpretable -- see match_counts().")
     a = ap.parse_args()
 
     if not PREREG.exists():
@@ -117,6 +144,24 @@ def main() -> int:
 
     print(f"infill ladder: k={a.k}, {half}+{half} held-out windows, steps={a.steps}, "
           f"{len(MASK_SEEDS)} mask seeds, grid {T0_GRID}")
+    # The budget is the per-window counted-position floor set by the SMALLEST rung, measured on
+    # real masks rather than assumed from t0 * length, because masking is stochastic per position.
+    budget = None
+    if not a.no_match_counts:
+        t_min = min(T0_GRID)
+        counts = []
+        for ms in MASK_SEEDS:
+            g = torch.Generator().manual_seed(ms + 7)
+            _, m = corrupt(x_all[:half], torch.full((half,), float(t_min)), generator=g)
+            counts.extend(int(r.sum()) for r in m)
+        budget = min(counts)
+        print(f"  count matching ON: budget {budget} positions/window, set by the smallest rung "
+              f"t0={t_min} (min over {len(counts)} real masks); every rung subsampled to it")
+        if budget < a.k:
+            print(f"REFUSING: budget {budget} < k={a.k}, so no k-mer fits in a matched window",
+                  file=sys.stderr)
+            return 6
+
     rungs, t_start = [], time.time()
     for t0 in T0_GRID:
         per_seed = []
@@ -135,6 +180,18 @@ def main() -> int:
             pos_b = [[int(i) for i in row.nonzero().flatten().tolist()] for row in mask_b]
             real_b = decode(x_all[half:2 * half])
 
+            n_dropped_a = n_dropped_b = 0
+            if budget is not None:
+                # One seed for both halves: the subsample must not become a difference between them.
+                keep_a, n_dropped_a = match_counts(pos_a, budget, 1000 + ms)
+                keep_b, n_dropped_b = match_counts(pos_b, budget, 1000 + ms)
+                gen_a = [g for g, pos in zip(gen_a, pos_a) if len(pos) >= budget]
+                real_a = [r for r, pos in zip(real_a, pos_a) if len(pos) >= budget]
+                real_b = [r for r, pos in zip(real_b, pos_b) if len(pos) >= budget]
+                pos_a, pos_b = keep_a, keep_b
+                if not pos_a or not pos_b:
+                    continue
+
             f_gen, n_gen, vocab = _freq(list(zip(gen_a, pos_a)), a.k)
             f_ra, n_ra, _ = _freq(list(zip(real_a, pos_a)), a.k)
             f_rb, _, _ = _freq(list(zip(real_b, pos_b)), a.k)
@@ -148,6 +205,8 @@ def main() -> int:
             span = uniform - floor
             per_seed.append({
                 "mask_seed": ms, "n_kmers": n_gen, "floor": round(floor, 4),
+                "counts_matched": budget is not None, "budget_per_window": budget,
+                "n_windows_dropped_a": n_dropped_a, "n_windows_dropped_b": n_dropped_b,
                 "observed": round(observed, 4), "uniform": round(uniform, 4),
                 "position": (round((observed - floor) / span, 4) if span > 1e-9 else None),
             })

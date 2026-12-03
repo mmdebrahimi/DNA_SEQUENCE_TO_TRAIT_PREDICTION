@@ -21,7 +21,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from glm_infill_ladder import _freq, _l1  # noqa: E402
+from glm_infill_ladder import _freq, _l1, match_counts  # noqa: E402
+
+SCRIPT = ROOT / "scripts" / "glm_infill_ladder.py"
 
 
 def test_a_kmer_counts_only_when_its_start_index_is_generated():
@@ -87,3 +89,76 @@ def test_the_floor_rises_as_the_counted_kmer_count_falls():
         f"the floor must RISE as the count falls; got {floors} at counts {counts}. If this ever "
         f"stops holding, the per-rung floor is unnecessary and the method note should be revised."
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# Count matching, added 2026-12-02 after the first ladder run was WITHDRAWN as confounded.
+#
+# The per-rung floor (tested above) was necessary and NOT sufficient. The position statistic is
+# biased toward zero at small counted totals, so a ladder whose counted total rises tenfold across
+# its rungs produces a rising curve whether or not the model's behaviour changes at all. These tests
+# pin the fix: every rung must count exactly the same number of positions per window.
+# ---------------------------------------------------------------------------------------------
+
+
+def test_every_matched_window_holds_exactly_the_budget():
+    """The whole point: equal counts per window, so the counted total is equal across rungs."""
+    pos = [list(range(20)), list(range(50)), list(range(7, 100))]
+    kept, dropped = match_counts(pos, budget=15, seed=0)
+    assert dropped == 0
+    assert [len(p) for p in kept] == [15, 15, 15]
+
+
+def test_a_window_below_the_budget_is_dropped_and_counted_not_padded():
+    """Padding or counting a window short would reintroduce exactly the variation this removes."""
+    pos = [list(range(5)), list(range(30)), list(range(2))]
+    kept, dropped = match_counts(pos, budget=10, seed=0)
+    assert dropped == 2, "both short windows must be dropped"
+    assert [len(p) for p in kept] == [10]
+
+
+def test_matching_is_deterministic_for_a_seed_and_responsive_to_it():
+    """Deterministic, or a rung is not reproducible; seed-responsive, or it is not really sampling."""
+    pos = [list(range(100)) for _ in range(4)]
+    a1, _ = match_counts(pos, budget=12, seed=5)
+    a2, _ = match_counts(pos, budget=12, seed=5)
+    b, _ = match_counts(pos, budget=12, seed=6)
+    assert a1 == a2, "same seed must give the same subsample"
+    assert a1 != b, "a different seed must give a different subsample"
+
+
+def test_matched_positions_stay_sorted_and_remain_a_subset_of_the_input():
+    """The k-mer counter walks start indices, so order matters; and no position may be invented."""
+    src = [3, 9, 14, 22, 31, 40, 55, 61]
+    kept, _ = match_counts([src], budget=4, seed=1)
+    assert kept[0] == sorted(kept[0])
+    assert set(kept[0]) <= set(src)
+    assert len(set(kept[0])) == 4, "sampling must be without replacement"
+
+
+def test_matching_equalises_a_deliberately_unequal_set_of_rungs():
+    """The non-vacuity check: show the counted total really does vary without matching, then equalise.
+
+    This is the confound in miniature -- three rungs whose natural counted totals differ 10x, which
+    is the range the withdrawn ladder run actually spanned.
+    """
+    rungs = {0.1: [list(range(15)) for _ in range(6)],
+             0.5: [list(range(75)) for _ in range(6)],
+             1.0: [list(range(150)) for _ in range(6)]}
+    unmatched = {t: sum(len(p) for p in v) for t, v in rungs.items()}
+    assert len(set(unmatched.values())) == 3, "control: unmatched totals must genuinely differ"
+    assert max(unmatched.values()) / min(unmatched.values()) == 10.0
+
+    matched = {}
+    for t, v in rungs.items():
+        kept, dropped = match_counts(v, budget=15, seed=0)
+        assert dropped == 0
+        matched[t] = sum(len(p) for p in kept)
+    assert len(set(matched.values())) == 1, f"matched totals must be equal, got {matched}"
+
+
+def test_the_script_defaults_to_matching_and_names_the_legacy_curve_uninterpretable():
+    """A flag that silently restores a confounded measurement is a trap; it must say what it does."""
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert '"--no-match-counts"' in src, "the opt-out must be the flag, so matching is the default"
+    assert "NOT interpretable" in src, "the legacy path must be labelled where it is selected"
