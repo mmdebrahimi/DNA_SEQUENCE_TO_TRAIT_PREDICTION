@@ -82,17 +82,39 @@ def bootstrap_ci(xs: list[float], n_draws: int, seed: int,
 
 
 def sign_test_two_sided(n_pos: int, n_total: int) -> float:
-    """Exact two-sided binomial sign test at p=0.5. Pure, so it needs no SciPy.
+    """Exact two-sided binomial sign test at p=0.5, computed in LOG space. Pure, no SciPy.
 
-    Weaker than a bootstrap -- it discards the magnitudes -- and anti-conservative when the units
-    are not independent, which cuts AGAINST significance and so cannot manufacture a result.
+    Weaker than a bootstrap -- it discards the magnitudes -- and anti-conservative when the units are
+    not independent, which cuts AGAINST significance and so cannot manufacture a result.
+
+    LOG SPACE IS NOT A STYLE CHOICE. The direct form, math.comb(n, k) * 0.5 ** n, is exact at n=120
+    and raises OverflowError at n=1278: the coefficient is a 384-digit integer and 0.5 ** 1278
+    underflows to exactly 0.0, which Python will not multiply. The full-scale run died on precisely
+    that, having already spent its expensive forward passes, because every test of this function used
+    a sample size from the ledger (85/120, 22/55) rather than the size the call site passes -- the
+    number of held-out windows.
     """
-    if n_total == 0:
+    if n_total <= 0:
         return 1.0
-    def pmf(k: int) -> float:
-        return math.comb(n_total, k) * 0.5 ** n_total
-    obs = pmf(n_pos)
-    return min(1.0, sum(pmf(k) for k in range(n_total + 1) if pmf(k) <= obs * (1 + 1e-12)))
+    if not 0 <= n_pos <= n_total:
+        raise ValueError(f"n_pos {n_pos} outside 0..{n_total}")
+
+    log_half_n = n_total * math.log(0.5)
+    lg_n1 = math.lgamma(n_total + 1)
+
+    def log_pmf(k: int) -> float:
+        return lg_n1 - math.lgamma(k + 1) - math.lgamma(n_total - k + 1) + log_half_n
+
+    obs = log_pmf(n_pos)
+    # Terms at most as probable as the observed one, summed. exp() of a very negative log underflows
+    # to 0.0, which is the correct contribution for a negligible tail rather than an error.
+    tol = 1e-9                      # lgamma is symmetric, so exact ties land within this
+    total = 0.0
+    for k in range(n_total + 1):
+        lk = log_pmf(k)
+        if lk <= obs + tol:
+            total += math.exp(lk)
+    return min(1.0, total)
 
 
 def per_window_markov_nll(fit_seqs: list[str], eval_seqs: list[str], order: int,

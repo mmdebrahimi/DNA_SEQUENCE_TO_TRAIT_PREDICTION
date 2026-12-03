@@ -160,3 +160,49 @@ def test_the_script_does_no_generation_because_the_axis_never_calls_the_generato
     assert "sample" not in import_line, f"generation imported: {import_line!r}"
     assert "corrupt" in import_line and "encode" in import_line, "real imports must be there"
     assert "sample(" not in src, "no call to the generator anywhere in the script"
+
+
+def test_the_sign_test_survives_the_size_the_CALL_SITE_actually_passes():
+    """THE COVERAGE GAP THAT LET A CRASH THROUGH A GREEN SUITE.
+
+    Every earlier test here used a sample size taken from the ledger -- 85/120, 22/55, and a couple of
+    small cases -- and cross-checked them against SciPy. All of them sit in the regime where the
+    original implementation worked. The script's real call site passes the number of held-out windows,
+    1278, which no test exercised. The full-scale run therefore died AFTER spending its expensive
+    forward passes, on `math.comb(1278, 639) * 0.5 ** 1278`: a 384-digit integer times a float that
+    has underflowed to exactly 0.0, which Python will not multiply.
+
+    A test pinned to recorded values is not a test of the argument the call site passes.
+    """
+    m = _load()
+    for n in (1278, 2000, 5000):
+        for k in (n // 2, int(n * 0.55), n):
+            p = m.sign_test_two_sided(k, n)
+            assert 0.0 <= p <= 1.0, f"out of range at {k}/{n}: {p}"
+
+
+def test_the_naive_implementation_WOULD_have_failed_at_that_size():
+    """Non-vacuity. If the direct form also worked at 1278, the test above would prove nothing."""
+    import math
+    with pytest.raises(OverflowError):
+        _ = math.comb(1278, 639) * 0.5 ** 1278
+    # and it does work at the sizes the old tests used, which is exactly why they passed
+    assert math.comb(120, 60) * 0.5 ** 120 > 0
+
+
+def test_the_sign_test_matches_scipy_at_LARGE_n_too():
+    scipy_stats = pytest.importorskip("scipy.stats")
+    m = _load()
+    for k, n in ((639, 1278), (700, 1278), (400, 1278), (2500, 5000)):
+        mine = m.sign_test_two_sided(k, n)
+        theirs = scipy_stats.binomtest(k, n, 0.5).pvalue
+        assert mine == pytest.approx(theirs, rel=1e-9, abs=1e-300), f"disagrees at {k}/{n}"
+
+
+def test_the_sign_test_rejects_an_impossible_count_instead_of_returning_a_number():
+    m = _load()
+    with pytest.raises(ValueError, match="outside"):
+        m.sign_test_two_sided(50, 10)
+    with pytest.raises(ValueError, match="outside"):
+        m.sign_test_two_sided(-1, 10)
+    assert m.sign_test_two_sided(0, 0) == 1.0, "no units is not an error, it is p=1"
