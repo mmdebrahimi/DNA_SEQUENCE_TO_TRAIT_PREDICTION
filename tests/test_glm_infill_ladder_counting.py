@@ -162,3 +162,75 @@ def test_the_script_defaults_to_matching_and_names_the_legacy_curve_uninterpreta
     src = SCRIPT.read_text(encoding="utf-8")
     assert '"--no-match-counts"' in src, "the opt-out must be the flag, so matching is the default"
     assert "NOT interpretable" in src, "the legacy path must be labelled where it is selected"
+
+
+# ---------------------------------------------------------------------------------------------
+# The power guard, added 2026-12-03 after the COUNT-MATCHED re-run turned out to be unreadable for
+# the opposite reason to the first one. Matching the counts worked -- 329 to 331 k-mers at every rung
+# against 719 to 7,056 before -- but the matched budget collapsed to 7 positions per window, leaving
+# 1.29 observations per 4-mer cell. At that density natural-vs-natural (0.93) and uniform-vs-natural
+# (0.98) are nearly equidistant, the floor-to-uniform span collapses, and `position` divides by a
+# number 20x to 330x smaller than its own seed spread. The resulting flat curve is blindness, and
+# flat-because-blind and flat-because-no-effect are the same output.
+# ---------------------------------------------------------------------------------------------
+
+
+def _rung(t0, n_kmers, spread, floor=0.15, uniform=0.31):
+    return {"t0": t0, "n_kmers_median": n_kmers, "position_spread": spread,
+            "per_seed": [{"floor": floor, "uniform": uniform}]}
+
+
+def test_the_guard_rejects_too_few_observations_per_kmer_cell():
+    """The real failure: 329 k-mers over 256 cells is 1.29 per cell and resolves nothing."""
+    from glm_infill_ladder import power_check
+    reason = power_check([_rung(t, 329, 0.05) for t in (0.1, 0.5, 1.0)], 4)
+    assert reason is not None
+    assert "obs/cell" in reason and "1.29" in reason
+
+
+def test_the_guard_rejects_a_span_smaller_than_the_seed_spread_even_when_counts_are_ample():
+    """The second, independent failure mode: plenty of data, but the denominator is noise.
+
+    40,000 k-mers is 156 observations per cell, so the count check passes outright. The span here is
+    0.16 against a seed spread of 3.0 -- the shape of the real run, where the ratio ran 0.003 to 0.055.
+    """
+    from glm_infill_ladder import power_check
+    rungs = [_rung(t, 40000, 3.0) for t in (0.1, 0.5, 1.0)]
+    reason = power_check(rungs, 4)
+    assert reason is not None
+    assert "span" in reason and "obs/cell" not in reason, (
+        "this case must be caught by the span check alone, or the two modes are not independent"
+    )
+
+
+def test_the_guard_passes_an_adequately_powered_ladder():
+    """Non-vacuity in the other direction: a guard that rejects everything is not a guard."""
+    from glm_infill_ladder import power_check
+    assert power_check([_rung(t, 40000, 0.05) for t in (0.1, 0.5, 1.0)], 4) is None
+
+
+def test_the_guard_rejects_the_real_committed_underpowered_run():
+    """Measured, not synthetic: the guard must reject the artifact that motivated it."""
+    import json
+    from glm_infill_ladder import power_check
+    art = ROOT / "wiki" / "glm_infill_ladder_2026-12-02.json"
+    if not art.exists():
+        pytest.skip("ladder artifact absent")
+    d = json.loads(art.read_text(encoding="utf-8"))
+    reason = power_check(d["rungs"], d.get("k", 4))
+    assert reason is not None, "the guard must reject the run it was written for"
+    assert d["verdict"].startswith("UNDERPOWERED"), (
+        "and the committed artifact must carry the withheld verdict, not the arithmetic one"
+    )
+    assert d.get("verdict_as_computed") or d.get("power_diagnosis"), (
+        "the arithmetic verdict must be preserved beside the override, not erased"
+    )
+
+
+def test_the_guard_overrides_the_verdict_BEFORE_the_artifact_is_written():
+    """Ordering is the whole point: a guard that runs after the write cannot withhold anything."""
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert src.index("power_check(rungs") < src.index("OUT.write_text"), (
+        "the guard must be evaluated before the artifact is serialised"
+    )
+    assert "verdict_as_computed" in src, "the computed verdict must be recorded, not discarded"

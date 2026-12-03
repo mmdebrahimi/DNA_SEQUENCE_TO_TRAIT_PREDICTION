@@ -74,6 +74,46 @@ def _l1(p, q, vocab):
     return sum(abs(p[v] - q[v]) for v in vocab)
 
 
+def power_check(rungs, k, min_obs_per_cell=8.0, min_span_over_spread=1.0):
+    """Refuse a verdict the instrument cannot support. Returns None when powered, else a reason.
+
+    TWO FAILURE MODES, BOTH MEASURED HERE RATHER THAN FEARED.
+
+    (1) OBSERVATIONS PER CELL. A 4-mer vocabulary has 4**k = 256 cells. At ~1.3 observations per cell
+    every distribution is a sparse random sample, so natural-vs-natural and uniform-vs-natural come
+    out nearly equidistant: measured floor ~0.93 against a uniform anchor of ~0.98 on the 2026-12-02
+    count-matched run. Both endpoints pile up near the maximum and nothing can sit between them.
+
+    (2) SPAN OVER SEED SPREAD. `position` divides by (uniform - floor). When that span is smaller
+    than the spread across mask seeds, the denominator is noise. On that same run the ratio was 0.003
+    to 0.055 at every rung -- the span was 20x to 330x smaller than the spread.
+
+    Either one makes a FLAT curve unreadable, because flat-because-blind and flat-because-no-effect
+    are the same output. This project has the lesson on record from a scorer that printed a confident
+    negative off zero resolved calls; the guard exists so that cannot recur on this axis.
+    """
+    vocab_cells = 4 ** k
+    worst = []
+    for r in rungs:
+        obs = r.get("n_kmers_median") or 0
+        per_cell = obs / vocab_cells
+        if per_cell < min_obs_per_cell:
+            worst.append(f"t0={r['t0']}: {obs} k-mers over {vocab_cells} cells = "
+                         f"{per_cell:.2f} obs/cell (need >= {min_obs_per_cell})")
+        spread = r.get("position_spread")
+        spans = [s["uniform"] - s["floor"] for s in r.get("per_seed", [])
+                 if s.get("uniform") is not None and s.get("floor") is not None]
+        if spread and spans:
+            span = statistics.median(spans)
+            if span / spread < min_span_over_spread:
+                worst.append(f"t0={r['t0']}: span {span:.4f} / seed spread {spread:.4f} = "
+                             f"{span / spread:.4f} (need >= {min_span_over_spread})")
+    if not worst:
+        return None
+    return ("UNDERPOWERED_CANNOT_SUPPORT_A_VERDICT: " + "; ".join(worst[:6])
+            + (f"; and {len(worst) - 6} more" if len(worst) > 6 else ""))
+
+
 def match_counts(pos_lists, budget, seed):
     """Subsample each window's counted positions down to exactly `budget`, deterministically.
 
@@ -243,6 +283,15 @@ def main() -> int:
     else:
         verdict = "FALLS_WITH_T0_UNEXPECTED"
 
+    # The power guard runs LAST and OVERRIDES. Every verdict above is a statement about the model,
+    # and none of them is available if the instrument cannot resolve: a flat curve from a blind
+    # instrument and a flat curve from a real null are the same output. So the guard sits between the
+    # arithmetic and the artifact rather than beside it.
+    verdict_as_computed = verdict
+    underpowered = power_check(rungs, a.k)
+    if underpowered:
+        verdict = underpowered
+
     OUT.write_text(json.dumps({
         "record": "glm-infill-ladder-v1", "date": "2026-12-02",
         "prediction_being_tested": "P4-v2 in " + str(PREREG.name),
@@ -252,6 +301,8 @@ def main() -> int:
                      "positions at the SAME count; 0 = indistinguishable from natural, 1 = uniform",
         "counting_rule": "a k-mer counts when its START index is a GENERATED position",
         "verdict": verdict,
+        "verdict_as_computed": verdict_as_computed,
+        "underpowered_reason": underpowered,
         "rise_across_grid": rise, "typical_seed_spread": typ_spread,
         "monotone_in_medians": monotone,
         "rungs": rungs,
@@ -265,7 +316,16 @@ def main() -> int:
             "marginals, which is NOT the same as the distinguishability axis and must not replace it.",
         ],
     }, indent=2), encoding="utf-8")
-    print(f"\nverdict: {verdict}  (rise {rise}, typical seed spread {typ_spread})\nwrote {OUT}")
+    if underpowered:
+        print("")
+        print(f"VERDICT WITHHELD: {verdict}")
+        print(f"  (the arithmetic said {verdict_as_computed}; rise {rise}, typical seed "
+              f"spread {typ_spread} -- but the instrument cannot resolve, so that is "
+              f"blindness rather than a finding)")
+    else:
+        print("")
+        print(f"verdict: {verdict}  (rise {rise}, typical seed spread {typ_spread})")
+    print(f"wrote {OUT}")
     return 0
 
 
