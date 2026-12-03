@@ -1,0 +1,307 @@
+{
+  "record": "glm-density-eval-set-reconcile-v1",
+  "date": "2026-12-02",
+  "status": "scored",
+  "question": "does the sign of the model-minus-chain density delta depend on the EVAL SET, holding arm, sample size and null-fitting fixed?",
+  "verdict": "SIGN_DEPENDS_ON_EVAL_SET",
+  "verdict_note": "NO single headline figure is emitted, deliberately. The whole finding is that the number depends on which set it is measured on, so a scalar would erase it.",
+  "matched_null_per_set": {
+    "in_distribution": "markov_pooled",
+    "ecoli_heldout": "markov_ecoli",
+    "orthology_free": "markov_ecoli"
+  },
+  "null_fitting": {
+    "both_chains_fit_on": "the TRAIN split only",
+    "why": "the in-distribution eval set is held out of the same corpus, so a full-corpus fit would have let the chain see every window it grades",
+    "pooled_fit_windows": 62647,
+    "ecoli_fit_windows": 3481,
+    "differs_from_committed_artifact": true
+  },
+  "left_only_is_primary_because": "it masks position i and everything right of it, so the model and the chain predict from the SAME left prefix; bidirectional gives the model both flanks and is reported as a secondary, model-favourable framing",
+  "reconcile_gate": {
+    "geometry": {
+      "n_windows": 6,
+      "positions_per_window": 8
+    },
+    "note": "the committed grid was produced with FULL-CORPUS chains; this run fits on the train split, so markov_* cells are EXPECTED to differ. Only the arms' own model_ce and the uniform cells are exact-reproduction checks.",
+    "comparisons": {
+      "left_only|markov_ecoli": {
+        "committed_delta": 0.0192,
+        "this_run_delta": 0.019,
+        "delta_diff": 0.0002,
+        "model_ce_diff": 0.0001,
+        "exact_check": false,
+        "status": "ok"
+      },
+      "left_only|markov_pooled": {
+        "committed_delta": 0.0349,
+        "this_run_delta": 0.0348,
+        "delta_diff": 0.0001,
+        "model_ce_diff": 0.0,
+        "exact_check": false,
+        "status": "ok"
+      },
+      "left_only|uniform": {
+        "committed_delta": -0.0235,
+        "this_run_delta": -0.0235,
+        "delta_diff": 0.0,
+        "model_ce_diff": 0.0,
+        "exact_check": true,
+        "status": "ok"
+      },
+      "bidirectional|markov_ecoli": {
+        "committed_delta": 0.0095,
+        "this_run_delta": 0.0093,
+        "delta_diff": 0.0002,
+        "model_ce_diff": 0.0,
+        "exact_check": false,
+        "status": "ok"
+      },
+      "bidirectional|markov_pooled": {
+        "committed_delta": 0.0252,
+        "this_run_delta": 0.0251,
+        "delta_diff": 0.0001,
+        "model_ce_diff": 0.0001,
+        "exact_check": false,
+        "status": "ok"
+      },
+      "bidirectional|uniform": {
+        "committed_delta": -0.0333,
+        "this_run_delta": -0.0333,
+        "delta_diff": 0.0,
+        "model_ce_diff": 0.0,
+        "exact_check": true,
+        "status": "ok"
+      }
+    },
+    "ok": true
+  },
+  "per_set": {
+    "in_distribution": {
+      "status": "scored",
+      "n_windows": 120,
+      "positions_per_window": 30,
+      "n_predictions": 3600,
+      "n_available": 1278,
+      "selection": "the first n of the model's OWN held-out split (fraction 0.02, seed 0)",
+      "composition": "18 lineages, GC 0.24-0.72",
+      "matched_null": "markov_pooled",
+      "cells": {
+        "left_only|markov_pooled": {
+          "arm": "left_only",
+          "null": "markov_pooled",
+          "n_windows": 120,
+          "model_ce_nats": 1.3094,
+          "null_ce_nats": 1.356,
+          "paired_delta_nats": 0.0467,
+          "n_windows_diffusion_better": 85,
+          "null_role": "matched"
+        },
+        "left_only|markov_ecoli": {
+          "arm": "left_only",
+          "null": "markov_ecoli",
+          "n_windows": 120,
+          "model_ce_nats": 1.3094,
+          "null_ce_nats": 1.3828,
+          "paired_delta_nats": 0.0734,
+          "n_windows_diffusion_better": 92,
+          "null_role": "diagnostic_distribution_shift"
+        },
+        "left_only|uniform": {
+          "arm": "left_only",
+          "null": "uniform",
+          "n_windows": 120,
+          "model_ce_nats": 1.3094,
+          "null_ce_nats": 1.3863,
+          "paired_delta_nats": 0.0769,
+          "n_windows_diffusion_better": 95,
+          "null_role": "floor"
+        },
+        "bidirectional|markov_pooled": {
+          "arm": "bidirectional",
+          "null": "markov_pooled",
+          "n_windows": 120,
+          "model_ce_nats": 1.2996,
+          "null_ce_nats": 1.356,
+          "paired_delta_nats": 0.0564,
+          "n_windows_diffusion_better": 87,
+          "null_role": "matched"
+        },
+        "bidirectional|markov_ecoli": {
+          "arm": "bidirectional",
+          "null": "markov_ecoli",
+          "n_windows": 120,
+          "model_ce_nats": 1.2996,
+          "null_ce_nats": 1.3828,
+          "paired_delta_nats": 0.0832,
+          "n_windows_diffusion_better": 95,
+          "null_role": "diagnostic_distribution_shift"
+        },
+        "bidirectional|uniform": {
+          "arm": "bidirectional",
+          "null": "uniform",
+          "n_windows": 120,
+          "model_ce_nats": 1.2996,
+          "null_ce_nats": 1.3863,
+          "paired_delta_nats": 0.0867,
+          "n_windows_diffusion_better": 100,
+          "null_role": "floor"
+        }
+      }
+    },
+    "ecoli_heldout": {
+      "status": "scored",
+      "n_windows": 55,
+      "positions_per_window": 30,
+      "n_predictions": 1650,
+      "n_available": 55,
+      "selection": "held-out-split windows that are draft E. coli",
+      "composition": "E. coli only (draft GCA_059754755.1)",
+      "matched_null": "markov_ecoli",
+      "cells": {
+        "left_only|markov_pooled": {
+          "arm": "left_only",
+          "null": "markov_pooled",
+          "n_windows": 55,
+          "model_ce_nats": 1.3728,
+          "null_ce_nats": 1.3775,
+          "paired_delta_nats": 0.0048,
+          "n_windows_diffusion_better": 29,
+          "null_role": "diagnostic_distribution_shift"
+        },
+        "left_only|markov_ecoli": {
+          "arm": "left_only",
+          "null": "markov_ecoli",
+          "n_windows": 55,
+          "model_ce_nats": 1.3728,
+          "null_ce_nats": 1.3631,
+          "paired_delta_nats": -0.0097,
+          "n_windows_diffusion_better": 22,
+          "null_role": "matched"
+        },
+        "left_only|uniform": {
+          "arm": "left_only",
+          "null": "uniform",
+          "n_windows": 55,
+          "model_ce_nats": 1.3728,
+          "null_ce_nats": 1.3863,
+          "paired_delta_nats": 0.0135,
+          "n_windows_diffusion_better": 34,
+          "null_role": "floor"
+        },
+        "bidirectional|markov_pooled": {
+          "arm": "bidirectional",
+          "null": "markov_pooled",
+          "n_windows": 55,
+          "model_ce_nats": 1.365,
+          "null_ce_nats": 1.3775,
+          "paired_delta_nats": 0.0125,
+          "n_windows_diffusion_better": 33,
+          "null_role": "diagnostic_distribution_shift"
+        },
+        "bidirectional|markov_ecoli": {
+          "arm": "bidirectional",
+          "null": "markov_ecoli",
+          "n_windows": 55,
+          "model_ce_nats": 1.365,
+          "null_ce_nats": 1.3631,
+          "paired_delta_nats": -0.0019,
+          "n_windows_diffusion_better": 27,
+          "null_role": "matched"
+        },
+        "bidirectional|uniform": {
+          "arm": "bidirectional",
+          "null": "uniform",
+          "n_windows": 55,
+          "model_ce_nats": 1.365,
+          "null_ce_nats": 1.3863,
+          "paired_delta_nats": 0.0213,
+          "n_windows_diffusion_better": 34,
+          "null_role": "floor"
+        }
+      }
+    },
+    "orthology_free": {
+      "status": "scored",
+      "n_windows": 120,
+      "positions_per_window": 30,
+      "n_predictions": 3600,
+      "n_available": 648,
+      "selection": "the first n in MG1655 coordinate order (glm_beyond_kmer's committed slice)",
+      "composition": "E. coli only (MG1655 GCF_000005845.2), ABSENT from the corpus",
+      "matched_null": "markov_ecoli",
+      "cells": {
+        "left_only|markov_pooled": {
+          "arm": "left_only",
+          "null": "markov_pooled",
+          "n_windows": 120,
+          "model_ce_nats": 1.3726,
+          "null_ce_nats": 1.3777,
+          "paired_delta_nats": 0.0052,
+          "n_windows_diffusion_better": 64,
+          "null_role": "diagnostic_distribution_shift"
+        },
+        "left_only|markov_ecoli": {
+          "arm": "left_only",
+          "null": "markov_ecoli",
+          "n_windows": 120,
+          "model_ce_nats": 1.3726,
+          "null_ce_nats": 1.3535,
+          "paired_delta_nats": -0.0191,
+          "n_windows_diffusion_better": 48,
+          "null_role": "matched"
+        },
+        "left_only|uniform": {
+          "arm": "left_only",
+          "null": "uniform",
+          "n_windows": 120,
+          "model_ce_nats": 1.3726,
+          "null_ce_nats": 1.3863,
+          "paired_delta_nats": 0.0137,
+          "n_windows_diffusion_better": 66,
+          "null_role": "floor"
+        },
+        "bidirectional|markov_pooled": {
+          "arm": "bidirectional",
+          "null": "markov_pooled",
+          "n_windows": 120,
+          "model_ce_nats": 1.3573,
+          "null_ce_nats": 1.3777,
+          "paired_delta_nats": 0.0205,
+          "n_windows_diffusion_better": 76,
+          "null_role": "diagnostic_distribution_shift"
+        },
+        "bidirectional|markov_ecoli": {
+          "arm": "bidirectional",
+          "null": "markov_ecoli",
+          "n_windows": 120,
+          "model_ce_nats": 1.3573,
+          "null_ce_nats": 1.3535,
+          "paired_delta_nats": -0.0038,
+          "n_windows_diffusion_better": 60,
+          "null_role": "matched"
+        },
+        "bidirectional|uniform": {
+          "arm": "bidirectional",
+          "null": "uniform",
+          "n_windows": 120,
+          "model_ce_nats": 1.3573,
+          "null_ce_nats": 1.3863,
+          "paired_delta_nats": 0.029,
+          "n_windows_diffusion_better": 84,
+          "null_role": "floor"
+        }
+      }
+    }
+  },
+  "sign_by_set": {
+    "in_distribution": 1,
+    "ecoli_heldout": -1,
+    "orthology_free": -1
+  },
+  "honest_limits": [
+    "A sign difference between in_distribution and orthology_free is still consistent with TWO stories: the model failed to generalise off its corpus, or it scores E. coli differently from the other 17 lineages. The ecoli_heldout row exists to separate them and is what makes the three-row design worth more than the committed pair.",
+    "Positions start at index 3 so the order-3 chain always has full left context; the model is given the same positions, so the pairing is exact.",
+    "This measures DENSITY -- infilling and scoring skill. It is not generation quality, and a model can score well here and sample badly, which is exactly what this checkpoint does on the k-mer axis."
+  ]
+}
