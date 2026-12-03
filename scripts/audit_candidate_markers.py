@@ -9,22 +9,44 @@ has TWO mechanisms and they are not equivalent:
   * ADVISORY -- a LEXICAL term-overlap ratio, used only when no marker matches. The skill's own
     text says it "over-flags and is never sufficient to skip on."
 
-MEASURED 2026-12-03, and the number is the point of this script: of 97 advisory flags across 13
-ledgers, only 6 sat on rows that independently assert completion. The other 91 -- 94% -- are LIVE
-PENDING WORK ("Acquire a non-public wet-lab/clinical measured-label source", "G0 -- fungal BLAST
-caller works", "sequence_withheld re-score of both preserved v5 checkpoints"). So a bulk re-journal
-driven by the advisory count would add markers to live rows and make the ranker skip them
-DETERMINISTICALLY -- silently deleting pending work from the project's own plan. That is strictly
-worse than the defect it would fix: a stale row costs one redo, a falsely retired row loses the work.
+WHAT THIS MEASURES, STATED PRECISELY -- and an earlier version of this docstring got it wrong.
+For each advisory-flagged row it asks only whether the ROW ITSELF asserts completion (strikethrough,
+or a bold DELIVERED / RAN / DISCHARGED note). A row that fails that test is UN-ANNOTATED. It is NOT
+thereby "live pending work", and reporting it as such was an overclaim: this script has no way to
+know whether an un-annotated row is done. The false-positive rate of the lexical matcher is
+UNMEASURED here.
 
-THE RULE THIS ENFORCES. Re-journal a candidate ONLY on evidence carried by the ROW ITSELF
-(strikethrough, or an explicit bold DELIVERED / RAN / DISCHARGED note). Never on the advisory ratio.
+SPOT-CHECKED 2026-12-03, and the check went AGAINST the overclaim. Two rows this audit flagged as
+lacking evidence were checked against the repo record and BOTH are done: "G0 - fungal BLAST caller
+works" (`fungal_erg11_caller` ships and `CLAUDE.md` records `G1-validated 2026-06-08`, for which G0
+was the precondition) and "(ACTIVE) Populate NT cache for N=40 cipro cohort" (`nt_n40_cipro.h5` is a
+populated cache with a committed Stage-1 result packet, so the `(ACTIVE)` label is STALE). On those
+the lexical matcher was RIGHT and the ledger was merely un-annotated.
 
-AND THE DEFECT THAT MOTIVATED IT. `candidate_id` hashes the candidate's ACTION TEXT, so annotating a
-row changes its id. `glm-generator-finetune` journaled four ids in the same commit (b4a387a6) that
+THE RULE, which does not depend on that rate. Re-journal a candidate ONLY on evidence you have
+actually checked -- the row's own annotation, or the artifact. Never on the ratio alone. The reason is
+the ASYMMETRY, not the error rate: a marker added to a row that is still pending makes
+`advance_ranker` skip it DETERMINISTICALLY and deletes it from the plan, while leaving a done row
+listed costs one redo. Guessing in the retire direction is the expensive mistake.
+
+THE DEFECT THAT MOTIVATED IT. `candidate_id` hashes the candidate's ACTION TEXT, so annotating a row
+changes its id. `glm-generator-finetune` journaled four ids in the same commit (b4a387a6) that
 rewrote those rows as struck-through DELIVERED, so the ids were stale the moment they were written
 and the family served delivered work as `next_action` for a month. Journal the row as it will be
 LEFT, not the action as you completed it.
+
+A PARSER TRAP THIS SCRIPT HAD TO FIX. Several ledgers QUOTE the string `### Candidate next actions`
+in prose (the finetune ledger does it 4 times, condition-conditioning 5). `text.split(HEADING)[1]`
+then returns only the text between the first two occurrences, which for those two ledgers is EMPTY --
+so an earlier sweep silently reported 13 ledgers and dropped the two families this audit is about.
+`split(HEADING, 1)[1]` is correct, and `--check-parser` cross-checks the row set against the ranker's
+own `_section_slice` so a future divergence is visible rather than silent.
+
+AND THE GATE FIRED ON ITS FIRST RUN, so the totals are an UPPER BOUND. `--check-parser` reports
+1 divergence of 15 ledgers: on `eukaryotic-trait-decoding-cycle` this audit finds 38 candidate
+rows where the ranker's own `_section_slice` returns about 3. That slicer anchors on an EXACT
+line (`^### Candidate next actions[ 	]*$`), so a heading carrying any suffix reads differently.
+For that ledger the audit's row set is a SUPERSET of what `advance_ranker` would ever rank.
 
 Read-only. No network. Exit 0 always -- this is a report, not a gate.
 """
@@ -75,7 +97,58 @@ def row_asserts_completion(row: str) -> bool:
     return ("~~" in row) or bool(DONE_WORDS.search(row))
 
 
+def check_parser_against_ranker() -> int:
+    """Cross-check `candidate_rows` against the ranker's own section slicer.
+
+    The audit is only meaningful if it reads the SAME rows `advance_ranker` ranks. An earlier sweep
+    silently dropped two whole families because its slicer stopped at a prose mention of the heading,
+    so this divergence must be visible rather than silent. Returns the number of divergences.
+    """
+    sys.path.insert(0, str(SORAYA_SCRIPTS))
+    import advance_ranker as ar  # noqa: PLC0415
+
+    slicer = getattr(ar, "_section_slice", None)
+    if not callable(slicer):
+        print("  ranker exposes no _section_slice; cannot cross-check")
+        return 0
+
+    divergences = 0
+    for path in sorted(glob.glob("project_state/*.md")):
+        text = Path(path).read_text(encoding="utf-8")
+        if CANDIDATE_HEADING not in text:
+            continue
+        mine = candidate_rows(text)
+        try:
+            theirs_text = slicer(text, CANDIDATE_HEADING, CANDIDATE_END)
+        except TypeError:
+            try:
+                theirs_text = slicer(text, CANDIDATE_HEADING)
+            except Exception as exc:  # noqa: BLE001
+                print(f"  {Path(path).name}: slicer signature unknown ({exc})")
+                continue
+        theirs = len(
+            [
+                ln
+                for ln in str(theirs_text).split(chr(10))
+                if ln.strip().startswith("|") and not set(ln.strip()) <= set("|- ")
+            ]
+        )
+        # their count includes header + separator rows; allow that fixed offset
+        if theirs and abs(len(mine) - (theirs - 2)) > 1:
+            divergences += 1
+            print(f"  DIVERGES {Path(path).name}: audit={len(mine)} ranker~={theirs - 2}")
+    print(f"  parser cross-check: {divergences} divergence(s)")
+    return divergences
+
+
 def main() -> int:
+    if "--check-parser" in sys.argv:
+        print('=== parser cross-check vs advance_ranker._section_slice ===')
+        if not SORAYA_SCRIPTS.is_dir():
+            print(f"UNAVAILABLE: {SORAYA_SCRIPTS}")
+            return 0
+        check_parser_against_ranker()
+        return 0
     if not SORAYA_SCRIPTS.is_dir():
         print(f"UNAVAILABLE: candidate_replay not found at {SORAYA_SCRIPTS}")
         print("  This audit reads the soraya skill's guard; it cannot run without it.")
@@ -83,7 +156,7 @@ def main() -> int:
     sys.path.insert(0, str(SORAYA_SCRIPTS))
     import candidate_replay as cr  # noqa: PLC0415  (resolved only after the path check above)
 
-    safe_total = unsafe_total = deterministic_total = 0
+    safe_total = unsafe_total = deterministic_total = n_ledgers = 0
     print("=== candidate `[done:]` marker audit ===")
     print()
     for path in sorted(glob.glob("project_state/*.md")):
@@ -94,9 +167,10 @@ def main() -> int:
         rows = candidate_rows(text)
         if not rows:
             continue
+        n_ledgers += 1
         journaled = cr.journaled_ids(log)
-        safe: list[tuple[str, str]] = []
-        unsafe: list[str] = []
+        with_evidence: list[tuple[str, str]] = []
+        no_evidence: list[str] = []
         deterministic = 0
         for row in rows:
             status = cr.replay_status(row, log, journaled)
@@ -106,34 +180,39 @@ def main() -> int:
             if status.status != "likely-done":
                 continue
             if row_asserts_completion(row):
-                safe.append((cr.done_marker(row), row))
+                with_evidence.append((cr.done_marker(row), row))
             else:
-                unsafe.append(row)
-        if not (safe or unsafe or deterministic):
+                no_evidence.append(row)
+        if not (with_evidence or no_evidence or deterministic):
             continue
-        safe_total += len(safe)
-        unsafe_total += len(unsafe)
+        safe_total += len(with_evidence)
+        unsafe_total += len(no_evidence)
         deterministic_total += deterministic
         print(f"  {Path(path).name}")
-        print(f"    deterministic (already retired):      {deterministic}")
-        print(f"    SAFE to re-journal (row says done):   {len(safe)}")
-        for marker, row in safe:
-            print(f"      {marker}  {row[:70]}")
-        print(f"    UNSAFE -- advisory only, DO NOT TOUCH: {len(unsafe)}")
-        for row in unsafe:
-            print(f"      (reported) {row[:70]}")
+        print(f"  {Path(path).name}")
+        print(f"    deterministic (already retired):          {deterministic}")
+        print(f"    row ASSERTS completion -> re-journalable:  {len(with_evidence)}")
+        for marker, row in with_evidence:
+            print(f"      {marker}  {row[:68]}")
+        print(f"    NO row evidence -> status UNKNOWN:         {len(no_evidence)}")
+        for row in no_evidence:
+            print(f"      (verify before journaling) {row[:62]}")
         print()
 
     advisory_total = safe_total + unsafe_total
-    pct = (100.0 * unsafe_total / advisory_total) if advisory_total else 0.0
     print("=== TOTALS ===")
-    print(f"  deterministic (retired):  {deterministic_total}")
-    print(f"  advisory flags:           {advisory_total}")
-    print(f"    safe to re-journal:     {safe_total}")
-    print(f"    LIVE pending work:      {unsafe_total}  ({pct:.0f}% of advisory flags)")
+    print(f"  ledgers with a candidate table:  {n_ledgers}")
+    print(f"  rows already retired (marker):   {deterministic_total}")
+    print(f"  advisory-flagged rows:           {advisory_total}")
+    print(f"    row asserts completion:        {safe_total}  -> re-journalable from the row alone")
+    print(f"    NO row evidence:               {unsafe_total}  -> status UNKNOWN from the row")
     print()
-    print("  Re-journal ONLY the safe set. The advisory ratio over-flags; acting on it in bulk")
-    print("  would make advance_ranker deterministically skip real pending work.")
+    print("  The second bucket is UN-ANNOTATED, not known-pending: this script cannot tell whether")
+    print("  those rows are done, and spot-checks have found some that ARE (see the module docstring).")
+    print("  Re-journal only on evidence you have checked -- the row's annotation or the artifact.")
+    print("  Never on the lexical ratio alone, because the mistake is ASYMMETRIC: a marker on a still")
+    print("  -pending row makes advance_ranker skip it deterministically and deletes it from the plan,")
+    print("  while leaving a done row listed costs one redo.")
     return 0
 
 

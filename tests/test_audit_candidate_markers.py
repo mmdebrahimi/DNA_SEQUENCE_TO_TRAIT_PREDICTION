@@ -37,9 +37,9 @@ class TestRowEvidence:
     @pytest.mark.parametrize(
         "row",
         [
-            # The measured real cases. The first is labelled ACTIVE by the ledger itself and the
-            # advisory matcher still reports it as already-done -- the reason this audit refuses to
-            # act on that matcher.
+            # Real rows carrying no completion annotation. The first is labelled `(ACTIVE)` by its
+            # ledger and is in fact DONE (stale label), so this list is 'un-annotated', NOT
+            # 'pending' -- the distinction an earlier version of this file got wrong.
             "(ACTIVE) Populate NT cache for N=40 cipro cohort",
             "If Stage 1 PASS: Databricks setup + N=150 cohort build",
             "RefSeq vs Bakta vs Roary annotation source decision",
@@ -53,8 +53,15 @@ class TestRowEvidence:
             "**Prospective-lock accrual** **FIRED 2026-08-24**",
         ],
     )
-    def test_a_live_row_is_NEVER_called_safe(self, row: str) -> None:
-        """The dangerous direction. Bold alone must not count -- only a bold DONE-WORD does."""
+    def test_an_unannotated_row_is_NEVER_called_re_journalable(self, row: str) -> None:
+        """The dangerous direction. Bold alone must not count -- only a bold DONE-WORD does.
+
+        NAMED CAREFULLY. These rows carry no completion annotation, which is NOT the same as
+        being pending: two of them were later checked against the repo record and ARE done
+        (G0's caller ships and gated G1; the N=40 cache is populated with a result packet, so
+        its `(ACTIVE)` label is stale). The assertion is about the ROW's evidence, not its
+        truth -- which is exactly why a marker must never be added from the ratio alone.
+        """
         assert aud.row_asserts_completion(row) is False
 
     def test_bold_emphasis_is_not_evidence_of_completion(self) -> None:
