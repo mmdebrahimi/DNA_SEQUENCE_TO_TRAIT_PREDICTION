@@ -1,0 +1,71 @@
+{
+  "record": "glm-eval-axis-preregistration-v2",
+  "date": "2026-12-02",
+  "supersedes": "wiki/glm_eval_axis_preregistration_2026-12-02.json (v1, committed 6a74bfc4)",
+  "supersedes_scope": "P2, P3 and P4 ONLY. P1, P5, P6, all four standing commitments and all three axis definitions carry over from v1 UNCHANGED.",
+  "why_a_superseding_record_and_not_an_edit": "v1 says a prediction must not be edited once a measurement lands, and that a superseding record is the only honest way to change one. This is that record. The trigger was ARITHMETIC, measured model-free BEFORE any chain or model k=5 number existed, so the restatement cannot be a fit to a result it grades.",
+
+  "WHAT_WAS_WRONG": {
+    "defect": "v1's P2 and P3 state thresholds as a MULTIPLE OF THE NOISE FLOOR, but the floor is sampling noise and scales roughly as sqrt(4^k / N) -- it RISES with k at fixed sample size -- while the uniform-random distance is a fixed distributional quantity that does not. So the uniform anchor expressed as a multiple of the floor SHRINKS as k rises, mechanically.",
+    "measured_model_free": {
+      "script": "scripts/glm_kmer_floor_scale_probe.py",
+      "setup": "natural vs natural for the floor, natural vs uniform random for the anchor; 20 draws, N=120 windows of 150 bp each, ~17,500 k-mers per draw; NO model, NO Markov chain, NO checkpoint",
+      "k4": {"floor_median": 0.1542, "uniform": 0.3105, "uniform_multiple": 2.01},
+      "k5": {"floor_median": 0.2822, "uniform": 0.4406, "uniform_multiple": 1.56},
+      "k6": {"floor_median": 0.5287, "uniform": 0.6756, "uniform_multiple": 1.28}
+    },
+    "consequence": "At k=5 the uniform-random anchor is 1.56x the floor, which is BELOW P3's 1.96x threshold. No generator whatsoever -- not even uniform random, the worst possible one -- could have satisfied P3 at k=5. The threshold was a property of the METRIC'S SCALE, not of any model, and v1 would have returned 'P3 falsified, drop k=5' on arithmetic while reading as evidence about the model. P2's 1.15x sat below the same scale shift and was likewise not a real bar.",
+    "second_finding_recorded_because_it_bounds_every_multiple_in_this_project": "The k=4 uniform anchor measured HERE is 2.01x, against the 2.96x committed in wiki/glm_kmer_divergence_probe_2026-12-02.json. Both are correct for their own natural set: this probe samples the whole 18-lineage training corpus (GC 0.24-0.72), whose heterogeneity puts the floor at 0.1542, while the committed probe's natural set has a floor of 0.1008. So a 'multiple of the noise floor' is specific to BOTH k AND the natural set it was computed against, and multiples from different runs must never be compared. This is the same class of error, found by the same check."
+  },
+
+  "THE_FIX_a_scale_free_statistic": {
+    "name": "floor_to_uniform_position",
+    "definition": "position = (observed_L1 - floor_L1) / (uniform_L1 - floor_L1), with floor and uniform measured on the SAME natural set, the SAME k, and the SAME sample size as the observation",
+    "reading": "0.00 = indistinguishable from natural on this statistic. 1.00 = as far from natural as uniform random is. It is a FRACTION OF THE DISTANCE FROM NATURAL TO RANDOM, so it is invariant to the k-and-N scale shift that broke v1 and is comparable across k, across N and across natural sets.",
+    "the_committed_k4_numbers_restated": {
+      "note": "the SAME underlying L1 values, re-expressed; nothing re-measured",
+      "markov_order3": 0.0,
+      "diffusion_64_steps": 0.688,
+      "diffusion_256_steps": 0.487,
+      "diffusion_512_steps": 0.506,
+      "diffusion_1024_steps": 0.497,
+      "uniform_random": 1.0
+    }
+  },
+
+  "RESTATED_PREDICTIONS": [
+    {
+      "id": "P2-v2",
+      "supersedes": "P2",
+      "claim": "The order-3 Markov chain moves OFF the floor at k=5. It is optimal-by-construction only at k<=4, because an order-3 conditional exactly determines the 4-mer distribution and does NOT determine the 5-mer distribution.",
+      "predicted": "chain floor_to_uniform_position at k=5 > 0.05 (it is 0.00 at k=4)",
+      "falsified_if": "the chain's k=5 position stays at or below 0.05, in which case k=5 buys no headroom over k=4 and must be DROPPED as a grading axis.",
+      "what_changed": "the threshold is now a scale-free position rather than a multiple of a floor that moves with k."
+    },
+    {
+      "id": "P3-v2",
+      "supersedes": "P3",
+      "claim": "WE ALSO LOSE AT k=5. This is still the prediction that makes adopting k=5 not metric-shopping.",
+      "predicted": "diffusion position at k=5 >= its k=4 position of 0.487 (at the best step count) AND diffusion position at k=5 > chain position at k=5",
+      "falsified_if": "the model's k=5 position is LOWER than its k=4 position, or the model's position is below the chain's at k=5. Either outcome means k=5 flatters us, and k=5 must then be REJECTED as a grading axis regardless of how principled its derivation looked.",
+      "what_changed": "ONLY the absolute threshold, which was mis-scaled. The COMPARATIVE clause -- model worse than chain -- was never affected by the scale defect, because both sides are measured on the same floor and the same uniform anchor, so the scale cancels. That clause stands exactly as frozen in v1."
+    },
+    {
+      "id": "P4-v2",
+      "supersedes": "P4",
+      "claim": "The sample-fidelity failure is compounding self-conditioning error: generating from real context degrades as the fraction of self-generated context rises.",
+      "predicted": "generated-positions-only position rises MONOTONICALLY with t0 across the swept grid, approaching the free-running position (~0.49) as t0 -> 1",
+      "falsified_if": "the curve is flat, or non-monotone beyond the measured seed-to-seed spread. A flat curve refutes compounding error and points at the per-position marginals instead, which is a different defect with a different fix.",
+      "what_changed_and_WHY_IT_MATTERS": "TWO method fixes, both of which would have produced a curve shape that was an artifact of the method. (1) The number of GENERATED k-mers varies by orders of magnitude across t0 -- a t0=0.1 rung generates ~10% as many positions as t0=0.9 -- so a FIXED floor makes the curve's shape partly a function of count rather than of fidelity. The floor and the uniform anchor are therefore recomputed AT EVERY RUNG from the REAL bases at the SAME masked positions, which matches the count by construction. (2) ONE mask seed gives NESTED masks across rungs, which is a single draw dressed as a sweep; monotonicity is therefore read across SEVERAL mask seeds with the spread reported, and 'monotone' means monotone beyond that spread."
+    }
+  ],
+
+  "carried_over_from_v1_unchanged": ["P1", "P5", "P6", "all four standing commitments", "the three axis definitions", "the cross-architecture density non-comparability note"],
+
+  "honest_limits": [
+    "The restatement was triggered by an arithmetic defect, not by a result. But the person who wrote the defective bar is the person restating it, and that is a real conflict however the timing fell -- which is why the model-free measurement, the superseded file and the original thresholds are all preserved rather than overwritten.",
+    "P3-v2's absolute clause is still a judgement about what counts as 'no better'. Its comparative clause is the load-bearing half and is the one that cannot be gamed by a scale choice.",
+    "floor_to_uniform_position inherits the floor's own sampling noise in its denominator, so a position is only as resolved as the floor's spread at that k. The floor's max across 20 draws ships beside its median at every k for exactly this reason.",
+    "Nothing here sets a threshold for SUCCESS. What counts as good enough remains a user authority decision."
+  ]
+}
