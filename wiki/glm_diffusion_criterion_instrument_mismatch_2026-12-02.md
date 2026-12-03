@@ -1,9 +1,57 @@
-# SUPERSEDED HEADLINE: the density win is a MIXTURE EFFECT, not a better density model. Samples still fail by a large margin. Four of my own claims from this day are retracted.
+# SUPERSEDED HEADLINE: the density win is SCOPED, not general -- real on the 18-lineage mixture, absent against a lineage-matched null. Samples still fail by a large margin. FIVE of my own claims from this day are retracted, the fifth being an over-claim inside the fourth.
 
 Measured 2026-12-02, corrected the same day after review. Artifacts:
 `wiki/glm_diffusion_learned_anything_2026-12-02.json` (schema v2, supersedes the v1 written hours
 earlier at the same path) · `wiki/glm_kmer_divergence_2026-12-02.json`.
 Scripts: `scripts/glm_diffusion_learned_anything.py` · `scripts/glm_kmer_divergence_probe.py`.
+
+## CORRECTION TO THE CORRECTION BELOW -- read this before the block it corrects
+
+Artifacts: `wiki/glm_density_mixture_claim_reading_rule_2026-12-02.json` (reading rule, frozen before
+any value was read) + `wiki/glm_density_mixture_claim_checks_2026-12-02.json` (results).
+
+**5. The word "loses" is RETRACTED for three of the four negative cells. They are statistical TIES.**
+
+The block below leans on the middle row and says the model "loses" on E. coli. An exact two-sided
+binomial sign test on the stored per-cell win counts says otherwise:
+
+| cell | delta | windows better | p | verdict |
+|---|---|---|---|---|
+| `in_distribution` left_only | +0.0467 | 85/120 | <0.0001 | **WINS** |
+| `in_distribution` bidirectional | +0.0564 | 87/120 | <0.0001 | **WINS** |
+| `ecoli_heldout` left_only | -0.0097 | 22/55 | 0.177 | **TIE** |
+| `ecoli_heldout` bidirectional | -0.0019 | 27/55 | 1.000 | **TIE** |
+| `orthology_free` left_only | -0.0191 | 48/120 | 0.035 | LOSES (marginal) |
+| `orthology_free` bidirectional | -0.0038 | 60/120 | 1.000 | **TIE** |
+
+So the supportable statement is weaker and more precise than the one below: the model **clearly beats
+the pooled chain on the mixture** and **does not beat a lineage-matched chain on E. coli**. It does
+not lose to one. I applied a weaker standard to my own result than this project applies elsewhere --
+it declined to quote a +0.0122 encoder gain whose paired interval included zero, and three of these
+four cells are in exactly that position.
+
+**The MECHANISM claim is a LEADING HYPOTHESIS, not a finding -- and the confound was one I wrote down
+and then walked past.** Before running the reconcile I recorded that composition and null choice
+co-vary by design of the matched-null rule. I then wrote the block below as though the third eval row
+had settled it. What that row settled was seen-versus-unseen. Those are different confounds.
+
+What the free check DOES add, on identical windows with composition held exactly constant: the delta
+sign flips by **null choice alone in 4 of 4 cells** -- positive against `markov_pooled`, negative
+against `markov_ecoli`, in both E. coli sets and both arms. The consistency is the evidence. Each
+individual flip is small (+0.0048 to +0.0205) and would itself be a tie, so this is consistent
+direction across four cells, not four significant results. One lineage carries the whole
+single-lineage side; E. coli is the only lineage with its own fitted chain.
+
+**The discriminating test has not run.** Grading the 120 in-distribution windows against a chain fit
+on each window's OWN lineage needs a model rerun. Until it lands: the scoped negative stands, the
+mechanism does not.
+
+**What survives from the block below, unchanged:** the headline retraction (the checkpoint is not the
+better density model in general -- a win confined to one eval set against one handicapped null is not
+a general claim), the scoping of +0.0467, the finding that the sign does not track seen-versus-unseen,
+and the sample-side failure.
+
+---
 
 ## AMENDED LATER THE SAME DAY — the headline above is withdrawn, and the fourth retraction is the big one
 
@@ -27,8 +75,8 @@ committed grid's model side to four decimals before any new cell was reported.
 
 **The middle row is what settles it, and it is the row nobody had.** `ecoli_heldout` comes out of the
 same corpus the model trained on, so on a seen-versus-unseen axis it belongs with the top row. The
-model loses on it anyway. So the sign does **not** track whether the model saw the data — it tracks
-**what the data is**. The model wins on the eighteen-lineage mixture and loses on E. coli alone,
+model loses on it anyway. [SUPERSEDED: it TIES -- 22/55, p=0.177; see correction 5 above] So the sign does **not** track whether the model saw the data — it tracks
+**what the data is**. The model wins on the eighteen-lineage mixture and [SUPERSEDED: does not BEAT, rather than loses to, a lineage-matched null on] E. coli alone,
 whether or not that E. coli came from its own corpus.
 
 **Why, and it is in the committed scorer's own notes.** `scripts/glm_beyond_kmer.py` records that the
@@ -36,7 +84,7 @@ pooled chain barely beats uniform *"because the corpus spans 18 lineages at GC 0
 flattens the conditionals."* A model conditioned on local context can infer which lineage it is in
 and adapt; one pooled Markov chain cannot. So the positive in-distribution number is substantially
 the model beating a null **handicapped by heterogeneity**, not evidence that it learned promoter
-grammar. Against a null matched to a single lineage, it loses.
+grammar. Against a null matched to a single lineage, it loses. [SUPERSEDED: it fails to beat one; three of four negative cells are ties -- see correction 5 above]
 
 **This explains the number at the top of this memo.** The 1.3134 bound against a best Markov order of
 1.3367 was measured against chains fit on the whole heterogeneous corpus, so the same mixture effect

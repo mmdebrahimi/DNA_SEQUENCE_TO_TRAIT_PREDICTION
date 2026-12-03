@@ -1,13 +1,16 @@
 """Did the masked-diffusion checkpoint learn ANYTHING, or is it sitting at the uniform-random floor?
 
-SCOPE, AND IT IS LOAD-BEARING: THIS MEASURES THE 18-LINEAGE MIXTURE ONLY, AND ITS MARGIN IS A
-MIXTURE EFFECT. The eval set is the model's own held-out split of a corpus spanning 18 lineages at
-GC 0.24-0.72. `scripts/glm_density_eval_set_reconcile.py` scored the same checkpoint on three sets
-with eval set the only free variable: +0.0467 nats on this mixture, but -0.0097 on E. coli held out
-of the SAME corpus and -0.0191 on E. coli absent from it. Since the middle set is in-corpus, the sign
-tracks WHAT THE DATA IS, not whether the model saw it -- the model beats a POOLED chain handicapped
-by heterogeneity and loses to a chain matched to one lineage. So do NOT read this script's margin as
-learned promoter grammar.
+SCOPE, AND IT IS LOAD-BEARING: THIS MEASURES THE 18-LINEAGE MIXTURE ONLY, AND ITS MARGIN DOES NOT
+GENERALISE OFF THAT MIXTURE. The eval set is the model's own held-out split of a corpus spanning 18
+lineages at GC 0.24-0.72. `scripts/glm_density_eval_set_reconcile.py` scored the same checkpoint on
+three sets with eval set the only free variable: +0.0467 nats on this mixture (85/120 windows,
+p<0.0001 - a real win), and NOT better on E. coli against a lineage-matched chain (-0.0097 on 22/55,
+p=0.177, a TIE; -0.0191 on 48/120, p=0.035). The middle set is in-corpus, so the sign does not track
+whether the model saw the data. So do NOT read this script's margin as learned promoter grammar --
+but note the precise wording: the model FAILS TO BEAT a lineage-matched null, it does not LOSE to
+one, and an earlier version of this header said it did. Why the margin appears here at all is a
+LEADING HYPOTHESIS (a pooled chain handicapped by heterogeneity), not a measured mechanism; see
+`wiki/glm_density_mixture_claim_checks_2026-12-02.json`.
 
 THIS IS THE SECONDARY INSTRUMENT. `scripts/glm_beyond_kmer.py` shipped 2026-11-22, asks the same
 question, and uses a `left_only` arm that masks position i AND everything right of it so the model
