@@ -77,6 +77,25 @@ def _sd(xs) -> float | None:
     return statistics.stdev(xs) if len(xs) > 1 else None
 
 
+def _mark_derived(ax: dict, derived_from: str) -> dict:
+    """Flag an axis that is another axis rescaled by a constant, so it is not read as corroboration.
+
+    position = (observed - floor) / (uniform - floor), with the floor and the anchor each estimated
+    ONCE for the whole run. So across generation seeds only the numerator moves, and position_sd is
+    exactly l1_sd divided by the span -- measured: 0.014517 / 0.127664 = 0.11371, the reported
+    position_sd to five decimals. It carries no information the L1 row does not, and the floor's and
+    anchor's own sampling noise is omitted from it entirely, so the TRUE spread is LARGER than shown.
+    """
+    ax["is_derived_not_independent"] = True
+    ax["derived_from"] = derived_from
+    ax["do_not_read_as_corroboration"] = (
+        f"This is {derived_from} divided by a span estimated once, so across generation seeds only "
+        "the numerator varies and its spread is the other axis's spread rescaled by a constant. It "
+        "is not a second measurement. The floor's and the anchor's own sampling noise is NOT "
+        "propagated into it, so the true spread is LARGER than the value reported here.")
+    return ax
+
+
 def summarise(name: str, values: list[float], noise_source: str, lower_is_better: bool) -> dict:
     """One axis's resolution. `noise_source` is REQUIRED because it is the whole point.
 
@@ -103,33 +122,87 @@ def summarise(name: str, values: list[float], noise_source: str, lower_is_better
     }
 
 
-def score_distinguishability(seqs: list[str], tag: str) -> dict:
-    """Invoke the COMMITTED scorer. No scoring logic here, and a failure is NEVER a silent drop.
+DIFFUSION_CANDIDATE = "diffusion-masked-150bp"   # the row this axis is ABOUT
+FEATURE_MODE = "both"                            # the mode the reading rule is written against
 
-    The smoke-runner lesson in CLAUDE.md is explicit: a `try/except Exception` that swallows a
-    variant's failure produced result tables silently missing a third of their rows. So a scorer
-    failure returns an INDETERMINATE row carrying the exit code and stderr tail, and the caller
-    reports it as a row rather than dropping the axis.
+
+def select_diffusion_row(art: dict, candidate: str = DIFFUSION_CANDIDATE,
+                         mode: str = FEATURE_MODE) -> dict:
+    """Pick the ONE row this axis is about, and REFUSE rather than guess.
+
+    THE SCORER ARTIFACT CARRIES SIX ROWS -- three candidates (markov-k3, uniform, the diffusion
+    model) crossed with two feature modes -- and the FIRST row whose feature_mode is "both" is
+    `markov-k3`, the NULL. An earlier version of this function returned the first mode match, which
+    would have reported the null's distinguishability for every generation seed: a value that barely
+    moves across seeds, reads as a precise axis, and is not the quantity being named. Requiring the
+    candidate as well as the mode, and refusing on absence or ambiguity, is the whole fix.
     """
-    with tempfile.TemporaryDirectory() as td:
-        spath, opath = Path(td) / f"samples_{tag}.txt", Path(td) / f"score_{tag}.json"
-        spath.write_text("\n".join(seqs) + "\n", encoding="utf-8")
-        proc = subprocess.run(
-            [sys.executable, str(SCORER), "--samples", str(spath), "--out", str(opath)],
-            cwd=str(ROOT), capture_output=True, text=True,
-        )
-        if not opath.exists():
-            return {"status": f"INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_{proc.returncode}",
-                    "stderr_tail": proc.stderr[-600:]}
-        art = json.loads(opath.read_text(encoding="utf-8"))
-    rows = art.get("rows") or art.get("candidates") or []
-    for row in rows:
-        if row.get("feature_mode") == "both":
-            d = row.get("distinguishability_auroc_LOWER_IS_BETTER")
-            if d is not None:
-                return {"status": "ok", "distinguishability_both": float(d)}
-    return {"status": "INDETERMINATE_NO_BOTH_MODE_ROW_IN_SCORER_ARTIFACT",
-            "modes_seen": [r.get("feature_mode") for r in rows]}
+    rows = art.get("rows")
+    if not isinstance(rows, list) or not rows:
+        raise KeyError("scorer artifact has no `rows` list")
+    hits = [r for r in rows
+            if r.get("candidate") == candidate and r.get("feature_mode") == mode]
+    if not hits:
+        seen = sorted({(r.get("candidate"), r.get("feature_mode")) for r in rows})
+        raise KeyError(f"no row for candidate={candidate!r} mode={mode!r}; artifact has {seen}")
+    if len(hits) > 1:
+        raise KeyError(f"{len(hits)} rows match candidate={candidate!r} mode={mode!r}; "
+                       "ambiguous, refusing to pick one")
+    return hits[0]
+
+
+def check_null_reproduction(art: dict) -> None:
+    """The gate that licenses placing one run's number beside another's. Now actually checked.
+
+    This was cited as the reason the scorer's sample-size refusal is a contract rather than a defect,
+    and it was never verified here. The sibling step sweep read the key `null_reproduced` while the
+    scorer writes `null_reproduction`, so its own version of this check ran zero times on every
+    committed artifact.
+    """
+    repro = art.get("null_reproduction")
+    if not repro:
+        raise KeyError("scorer artifact carries no `null_reproduction` block, so the cross-run "
+                       "comparison it licenses cannot be checked")
+    bad = {m: r for m, r in repro.items() if not r.get("reproduces")}
+    if bad:
+        raise KeyError(f"the Markov null did not reproduce in mode(s) {sorted(bad)}; "
+                       "this run is not comparable to the committed rows")
+
+
+def score_distinguishability(seqs: list[str], tag: str, keep_dir: Path) -> dict:
+    """Invoke the COMMITTED scorer. A failure is NEVER a silent drop, and the artifact is KEPT.
+
+    The smoke-runner lesson in CLAUDE.md is explicit: a `try/except Exception` that swallowed a
+    variant's failure produced result tables silently missing a third of their rows. So a scorer
+    failure returns an INDETERMINATE row carrying the exit code and stderr tail.
+
+    ARTIFACTS ARE KEPT rather than written to a TemporaryDirectory. They used to be deleted with the
+    temp dir, which meant a mis-parse could not be audited or repaired after a run -- and a mis-parse
+    is exactly what this function had.
+    """
+    keep_dir.mkdir(parents=True, exist_ok=True)
+    spath, opath = keep_dir / f"samples_{tag}.txt", keep_dir / f"score_{tag}.json"
+    spath.write_text("\n".join(seqs) + "\n", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(SCORER), "--samples", str(spath), "--out", str(opath)],
+        cwd=str(ROOT), capture_output=True, text=True,
+    )
+    if not opath.exists():
+        return {"status": f"INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_{proc.returncode}",
+                "stderr_tail": proc.stderr[-600:], "artifact": None}
+    art = json.loads(opath.read_text(encoding="utf-8"))
+    try:
+        check_null_reproduction(art)
+        row = select_diffusion_row(art)
+    except KeyError as e:
+        return {"status": f"INDETERMINATE_{type(e).__name__}", "reason": str(e),
+                "artifact": str(opath)}
+    d = row.get("distinguishability_auroc_LOWER_IS_BETTER")
+    if d is None:
+        return {"status": "INDETERMINATE_ROW_CARRIES_NO_AUROC", "artifact": str(opath)}
+    return {"status": "ok", "distinguishability_both": float(d),
+            "candidate": row.get("candidate"), "markov_null": row.get("markov_null_distinguishability"),
+            "scorer_verdict": row.get("verdict"), "artifact": str(opath)}
 
 
 def main() -> int:
@@ -153,6 +226,9 @@ def main() -> int:
         if not pth.exists():
             print(f"REFUSING: no {what} at {pth}", file=sys.stderr)
             return 2
+    # READ the pre-registration rather than merely confirming it exists. An existence check on a
+    # record of predictions verifies nothing about whether this run is on the same scale as them.
+    prereg = json.loads(PREREG.read_text(encoding="utf-8"))
 
     import torch
     import torch.nn.functional as F
@@ -185,6 +261,32 @@ def main() -> int:
     print(f"k={a.k} N={a.n} steps={a.steps} seeds={a.seeds}")
     print(f"  floor {floor:.4f}   uniform anchor {unif_l1:.4f}   span {unif_l1 - floor:.4f}")
 
+    # Is this run on the pre-registration's SCALE? Compared, not assumed. The prereg's own text
+    # warns that a multiple of the noise floor is specific to both k and the natural set it was
+    # computed against, so a matching N does not make two positions comparable -- a matching floor
+    # and anchor would. Reported either way; this never gates the run.
+    pre_k = ((prereg.get("WHAT_WAS_WRONG") or {}).get("measured_model_free") or {}).get(f"k{a.k}")
+    scale_match = None
+    if pre_k:
+        pf, pu = pre_k.get("floor_median"), pre_k.get("uniform")
+        if pf is not None and pu is not None:
+            d_f, d_u = abs(floor - pf), abs(unif_l1 - pu)
+            scale_match = {
+                "prereg_floor": pf, "this_run_floor": round(floor, 6), "floor_delta": round(d_f, 6),
+                "prereg_uniform": pu, "this_run_uniform": round(unif_l1, 6),
+                "uniform_delta": round(d_u, 6),
+                "same_scale": bool(d_f < 0.01 and d_u < 0.01),
+                "why_it_matters": (
+                    "A position is denominated in THIS run's floor-to-uniform span. Where the floor "
+                    "or the anchor differs from the pre-registered one, the positions are not on the "
+                    "same scale and must not be compared to the pre-registered values -- the "
+                    "pre-registration says so itself. Matching N does NOT establish this; matching "
+                    "the natural set does."),
+            }
+            print(f"  prereg k={a.k} scale: floor {pf} vs {floor:.4f} (delta {d_f:.4f}), "
+                  f"uniform {pu} vs {unif_l1:.4f} (delta {d_u:.4f}) -> "
+                  f"{'SAME scale' if scale_match['same_scale'] else 'DIFFERENT scale, positions NOT comparable'}")
+
     # ---- timed projection on ONE replicate, before committing to the rest -------------------
     t0 = time.time()
     first = sample(model, a.n, cfg, steps=a.steps, seed=0)
@@ -192,7 +294,8 @@ def main() -> int:
     dist_secs = 0.0
     if not a.no_distinguishability:
         t1 = time.time()
-        first_dist = score_distinguishability(first, "probe")
+        keep_dir = ROOT / "wiki" / f".axis_resolution_scores_n{a.n}"
+        first_dist = score_distinguishability(first, "probe", keep_dir)
         dist_secs = time.time() - t1
         print(f"  scorer probe: {first_dist.get('status')} in {dist_secs:.1f}s")
     projected = (gen_secs + dist_secs) * a.seeds / 60.0
@@ -213,7 +316,7 @@ def main() -> int:
         if p is not None:
             kmer_pos.append(p)
         if not a.no_distinguishability:
-            row = first_dist if s == 0 else score_distinguishability(gen, f"s{s}")
+            row = first_dist if s == 0 else score_distinguishability(gen, f"s{s}", keep_dir)
             row["seed"] = s
             dist_rows.append(row)
             if row.get("status") == "ok":
@@ -255,8 +358,10 @@ def main() -> int:
 
     axes = [
         summarise("kmer_l1_vs_natural", kmer_vals, "generation seed (sample(seed=...))", True),
-        summarise("kmer_position_floor_to_uniform", kmer_pos,
-                  "generation seed (sample(seed=...))", True),
+        _mark_derived(
+            summarise("kmer_position_floor_to_uniform", kmer_pos,
+                      "generation seed (sample(seed=...))", True),
+            derived_from="kmer_l1_vs_natural"),
         summarise("density_bound_E_t_c_t_nats", dens_vals,
                   "MASK seed (corrupt generator) -- NOT the generation seed", True),
     ]
@@ -297,6 +402,7 @@ def main() -> int:
         "question": "for each eval axis, how large must a difference be before the axis can see it",
         "declared_seeds": a.seeds, "k": a.k, "n_per_replicate": a.n, "steps": a.steps,
         "artifact_is_keyed_on_n": True,
+        "prereg_scale_comparison": scale_match,
         "verdict": ("RESOLUTION_MEASURED" if not underpowered
                     else "INCOMPLETE_FEWER_REPLICATES_THAN_DECLARED: " + ", ".join(underpowered)),
         "floor_l1": round(floor, 6), "uniform_anchor_l1": round(unif_l1, 6),

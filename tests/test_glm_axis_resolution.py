@@ -83,7 +83,11 @@ def test_a_scorer_failure_is_an_INDETERMINATE_row_not_a_silent_drop():
     """CLAUDE.md records a smoke runner whose try/except dropped a third of its rows silently."""
     src = SCRIPT.read_text(encoding="utf-8")
     assert "INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT" in src
-    assert "INDETERMINATE_NO_BOTH_MODE_ROW_IN_SCORER_ARTIFACT" in src
+    # The original INDETERMINATE_NO_BOTH_MODE_ROW status is gone on purpose: mode alone was the
+    # defect, since the first "both" row is the markov null. The replacements carry their REASON,
+    # which the old flat status did not.
+    assert "INDETERMINATE_{type(e).__name__}" in src and '"reason": str(e)' in src
+    assert "INDETERMINATE_ROW_CARRIES_NO_AUROC" in src
     assert "n_indeterminate" in src, "indeterminate rows must be counted, not merely recorded"
 
 
@@ -131,3 +135,110 @@ def test_a_scorer_size_refusal_names_the_remedy_not_just_the_failure():
     assert _re.search(hit.group(1), "REFUSED sample-shape: expected 120 sequences, found 60"), (
         "the remedy regex must match the scorer's actual refusal string"
     )
+
+
+# --------------------------------------------------------------------------- the parser fixes
+_REAL_ARTIFACT = ROOT / "wiki" / ".step_sweep_work" / "score_steps256.json"
+
+
+def _real_art():
+    import json
+    if not _REAL_ARTIFACT.exists():
+        pytest.skip(f"no committed scorer artifact at {_REAL_ARTIFACT}")
+    return json.loads(_REAL_ARTIFACT.read_text(encoding="utf-8"))
+
+
+def test_the_parser_picks_the_diffusion_row_and_NOT_the_markov_null():
+    """THE LOAD-BEARING REGRESSION. The scorer artifact carries six rows -- three candidates crossed
+    with two feature modes -- and the FIRST row whose feature_mode is "both" is `markov-k3`, the
+    NULL. The original parser took the first mode match, so it would have reported the null's
+    distinguishability on every generation seed: a value that barely moves, reads as a precise axis,
+    and is not the quantity named. Measured on the real artifact: old rule 0.6679, new rule 0.905.
+    """
+    art = _real_art()
+    first_mode_match = [r for r in art["rows"] if r.get("feature_mode") == "both"][0]
+    assert first_mode_match["candidate"] == "markov-k3", (
+        "the premise of this test is that the first mode-match is the NULL; if the artifact's row "
+        "order changed, re-check the parser rather than relaxing this"
+    )
+    picked = _load().select_diffusion_row(art)
+    assert picked["candidate"] == "diffusion-masked-150bp"
+    assert picked["distinguishability_auroc_LOWER_IS_BETTER"] != \
+        first_mode_match["distinguishability_auroc_LOWER_IS_BETTER"], (
+        "the two rules must give DIFFERENT numbers, or this test proves nothing"
+    )
+
+
+def test_the_parser_refuses_an_absent_or_ambiguous_row_rather_than_guessing():
+    m, art = _load(), _real_art()
+    with pytest.raises(KeyError, match="no row for candidate"):
+        m.select_diffusion_row(art, candidate="no-such-candidate")
+    dup = {"rows": [r for r in art["rows"]
+                    if r.get("candidate") == "diffusion-masked-150bp"
+                    and r.get("feature_mode") == "both"] * 2}
+    with pytest.raises(KeyError, match="ambiguous"):
+        m.select_diffusion_row(dup)
+    with pytest.raises(KeyError, match="no `rows` list"):
+        m.select_diffusion_row({})
+
+
+def test_the_null_reproduction_gate_passes_real_data_and_refuses_an_absent_block():
+    """Shown in BOTH directions: a gate only demonstrated to pass has not been demonstrated."""
+    m, art = _load(), _real_art()
+    m.check_null_reproduction(art)                       # must not raise on real data
+    with pytest.raises(KeyError, match="no `null_reproduction` block"):
+        m.check_null_reproduction({"rows": art["rows"]})
+    faked = {"null_reproduction": {"both": {"reproduces": False, "measured": 0.9,
+                                            "recorded": 0.6679}}}
+    with pytest.raises(KeyError, match="did not reproduce"):
+        m.check_null_reproduction(faked)
+
+
+def test_the_step_sweep_reads_the_key_the_scorer_actually_writes():
+    """THE VACUOUS-GUARD REGRESSION, as a cross-file contract.
+
+    The step sweep read `null_reproduced` while the scorer writes `null_reproduction`, so
+    `art.get("null_reproduced", {})` returned an empty dict and the for-loop below it ran ZERO times
+    on every one of the four committed artifacts. A guard documented as "what licenses cross-run
+    comparison" had never compared anything -- a universal quantifier over an empty set. This
+    compares the two files rather than either file to itself.
+    """
+    sweep = (ROOT / "scripts" / "glm_diffusion_step_sweep.py").read_text(encoding="utf-8")
+    scorer = (ROOT / "scripts" / "glm_diffusion_first_score.py").read_text(encoding="utf-8")
+    assert 'art.get("null_reproduction"' in sweep
+    assert 'art.get("null_reproduced"' not in sweep, "the vacuous key is back"
+    assert '"null_reproduction"' in scorer, "the scorer no longer writes the key the sweep reads"
+    art = _real_art()
+    assert art.get("null_reproduction"), "a real artifact must carry the block the sweep now reads"
+
+
+def test_position_is_marked_derived_because_it_is_the_l1_axis_rescaled():
+    """position_sd == l1_sd / span exactly, the span being estimated once, so it is not a second
+    measurement. Verified against the preserved N=60 run: 0.014517 / 0.127664 == 0.113711.
+    """
+    import json
+    m = _load()
+    ax = m._mark_derived(m.summarise("kmer_position_floor_to_uniform", [0.1, 0.2],
+                                     "generation seed", True), derived_from="kmer_l1_vs_natural")
+    assert ax["is_derived_not_independent"] is True
+    assert ax["derived_from"] == "kmer_l1_vs_natural"
+    assert "LARGER" in ax["do_not_read_as_corroboration"], (
+        "it must say the true spread is larger, since floor/anchor noise is not propagated"
+    )
+    real = ROOT / "wiki" / "glm_axis_resolution_n60_2026-12-03.json"
+    if real.exists():
+        d = json.loads(real.read_text(encoding="utf-8"))
+        a = {x["axis"]: x for x in d["axes"]}
+        assert abs(a["kmer_l1_vs_natural"]["sd"] / d["floor_to_uniform_span"]
+                   - a["kmer_position_floor_to_uniform"]["sd"]) < 1e-5
+
+
+def test_the_prereg_is_read_and_its_scale_compared_not_merely_existence_checked():
+    """Reading it refuted half my reason for the N=120 re-run: comparability is a property of the
+    natural SET, not of N. The prereg records k=4 floor 0.1542 / uniform 0.3105; the run measured
+    0.2061 / 0.3338. The prereg's own text says multiples from different runs must never be compared.
+    """
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert "PREREG.read_text" in src, "the pre-registration must be READ"
+    assert "prereg_scale_comparison" in src and "same_scale" in src
+    assert src.index("PREREG.read_text") < src.index("prereg_scale_comparison")

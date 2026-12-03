@@ -118,7 +118,14 @@ def score_file(samples_path: Path, out_path: Path) -> dict:
 
     # The scorer's own null-reproduction gate is what licenses cross-run comparison. If it did not
     # reproduce, this row cannot be placed beside the committed rows -- surface, never silently use.
-    repro = art.get("null_reproduced", {})
+    # The scorer writes `null_reproduction`; this read said `null_reproduced` and so returned
+    # an empty dict, making the loop below run zero times. The gate never checked anything in
+    # any of the four committed artifacts. Fixing the key changes no recorded verdict: all of
+    # them carry reproduces=True for both modes, which is why this is safe to correct in place.
+    repro = art.get("null_reproduction", {})
+    if not repro:
+        raise Refusal("REFUSED: scorer artifact carries no `null_reproduction` block, so the "
+                      "cross-run comparison it licenses cannot be checked")
     for mode, rec in repro.items():
         if not rec.get("reproduces"):
             raise Refusal(f"REFUSED: the Markov null did not reproduce in mode {mode} "
