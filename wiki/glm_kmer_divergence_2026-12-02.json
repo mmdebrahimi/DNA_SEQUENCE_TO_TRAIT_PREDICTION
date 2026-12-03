@@ -24,6 +24,13 @@
       "multiple_of_noise_floor": 1.0
     },
     {
+      "generator": "uniform-random",
+      "n_seqs": 120,
+      "l1_vs_natural": 0.2989,
+      "js_vs_natural": 0.01793,
+      "multiple_of_noise_floor": 2.96
+    },
+    {
       "generator": "diffusion-steps-64",
       "n_seqs": 120,
       "l1_vs_natural": 0.2372,
@@ -52,6 +59,7 @@
       "multiple_of_noise_floor": 1.98
     }
   ],
+  "why_the_uniform_row_is_here": "it is the UPPER anchor. The chain gives the floor (1.00x, correct by construction) and uniform random gives the ceiling, so a model's multiple can be read as a FRACTION of the distance from natural to random rather than as a bare number.",
   "honest_limits": [
     "This shows the chain is at the noise floor for 4-mers; it does NOT show the chain is a good model. Its held-out conditional CE is 1.3545 nats against the network's 1.3002 (wiki/glm_diffusion_learned_anything_2026-12-02.json) -- it is the WORSE density model while being indistinguishable on this statistic. That gap is the finding.",
     "One k. 4 is used because it is the deployed discriminator's k; a k>=5 feature is NOT determined by an order-3 chain and would not be matched by construction.",

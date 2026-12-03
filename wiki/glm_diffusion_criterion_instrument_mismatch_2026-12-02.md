@@ -1,99 +1,112 @@
-# The diffusion arm's criterion is answered YES on density and NO on samples — and the NO comes from an instrument that cannot say YES
+# The diffusion checkpoint is the better density model by a SMALL margin, its samples fail by a LARGE one, and three of my own claims from earlier today are retracted below
 
-Measured 2026-12-02. Two new artifacts:
-`wiki/glm_diffusion_learned_anything_2026-12-02.json` · `wiki/glm_kmer_divergence_2026-12-02.json`.
+Measured 2026-12-02, corrected the same day after review. Artifacts:
+`wiki/glm_diffusion_learned_anything_2026-12-02.json` (schema v2, supersedes the v1 written hours
+earlier at the same path) · `wiki/glm_kmer_divergence_2026-12-02.json`.
 Scripts: `scripts/glm_diffusion_learned_anything.py` · `scripts/glm_kmer_divergence_probe.py`.
 
-## DECISION NEEDED (the only one here, and it is an acceptance-bar call)
+## CORRECTIONS — three claims I committed in `02dcfe36` and am withdrawing
 
-The arm's open ceiling criterion reads: **"does the masked-diffusion promoter generator capture
-structure an order-3 Markov chain cannot?"** It now has two measured answers that point opposite ways,
-and which one the criterion MEANS is an acceptance-bar decision, not a technical one:
+**1. The density margin was overstated roughly 2.3x, and against the wrong comparator.**
+I reported the model's *best single t-rung* CE (1.3002) against an *order-3* chain (1.3545) for a
+margin of 0.054 nats and "2.7x the structure". Both halves were wrong. The best rung is not
+like-for-like: at a low masking fraction the network sees ~95% of both flanks while the chain sees
+three left bases, so that rung flatters the network. The like-for-like quantity is the **per-token NLL
+upper bound** `E_t[c(t)]`, which for the absorbing/masked process is what the model's own objective
+bounds — and the comparator should be the **best** Markov order, not an arbitrary one.
 
-- **On held-out conditional likelihood: YES.** The network reaches **1.3002 nats** per base; the
-  order-3 chain reaches **1.3545** on the identical held-out sequences (uniform floor
-  ln 4 = **1.3863**). The network captures 0.0861 nats of structure against the chain's 0.0318 —
-  about **2.7x as much**.
-- **On sample distinguishability: NO.** The network sits at **0.905–0.957** (mode `both`) against the
-  chain's **0.6679**.
+| quantity | nats per base |
+|---|---|
+| uniform floor, ln 4 | 1.3863 |
+| **diffusion per-token NLL upper bound** `E_t[c(t)]` | **1.3134** |
+| best Markov order (**7**; 16,384 contexts) | 1.3367 |
+| order 3, the comparator I used | 1.3545 |
+| order 8 — worse than 7, the overfitting turn | 1.3402 |
 
-Both were measured against the same corpus and the same split. Nothing here is a tie-break.
+**Corrected margin: 0.0233 nats against the best chain.** Structure captured above the uniform
+floor is 0.0729 for the model against 0.0496 for the best chain — **1.47x, not 2.7x.** The win is
+real and it is small. The model's figure is an upper *bound*, so the margin is a floor, which is the
+one direction that favours the finding.
 
-## The instrument cannot reward what the criterion asks
+**2. The "plateau" does not exist as a measurable thing, and I told it to the user as fact.**
+I claimed `eval_loss` moving 2.7994 to 2.7754 over the last 4,250 of 6,000 steps was a
+capacity/schedule plateau. The trainer's eval (`scripts/glm_train_diffusion.py:205-210`) scores **one
+batch of <=256 windows with one random `t` per window**, and the `1/t` weights are heavy-tailed, so
+that is a high-variance estimate of a ratio. Replicated across **40 seeds on the identical windows in
+eval mode: mean 2.6138, sd 0.1068, range 2.3994-2.8932.** The late movement in the history is
+**0.0198 = 0.19 sd of its own estimator**. That history can support **neither "plateaued" nor "still
+improving"**. Consequently **"train to a larger budget" is an UNTESTED lever here, not a retired
+one** — my earlier "this retires UNDERTRAINED" was wrong twice over, since beating a Markov chain on
+density says nothing about whether more training helps.
 
-`falsifier.kmer_features` keys on **4-mer** frequencies (`KMER_K = 4`). An order-3 chain's conditional
-`P(x_i | x_{i-3..i-1})` **exactly determines the 4-mer distribution**, so a chain fitted on real
-sequence reproduces natural 4-mer frequencies *by construction*, however little it understands.
+**3. I called this a user-facing acceptance-bar fork. It is not, and I had already been told so by
+the code.** `ask_gate` classified "decide what the ceiling criterion means" as `mine`; I overrode it
+toward the user. The override was wrong: the criterion names a **generator**, so the sample reading
+is the answer and the density number is a **diagnostic** that localises where the generator is fine.
+Nothing here needs the user to adjudicate. Related over-claim, also withdrawn: I wrote that the metric
+"cannot say YES". Mode `both` demonstrably retains headroom — natural-vs-natural ceiling 0.5864,
+chain 0.6679, samples 0.905+ — and sitting at ~2x the noise floor on a statistic natural sequence
+*has* is a genuine generator failure, correctly reported by the instrument.
 
-Measured, with the control that makes it readable — natural held-out sequence subsampled against
-itself 20 times at the same n=120 to derive the noise floor:
+**What survives unchanged:** the checkpoint is **not a broken run** — it is the better density model
+on held-out windows, and the reconcile gap that worried me (recomputed 2.6371 against committed
+2.7754) is the estimator's own noise, the committed value sitting **1.51 sd** from its mean.
+Self-consistency holds to 0.013: `2 x 1.3134 = 2.6269` against the replicated mean 2.6138, which
+independently confirms that the weighted loss is ~2x the unweighted bound.
 
-| generator | 4-mer L1 vs natural | multiple of the noise floor |
-|---|---|---|
-| natural vs natural (floor) | 0.1008 median (0.1322 max) | 1.00x by definition |
-| **order-3 Markov** | **0.1007** | **1.00x** |
-| diffusion, 64 steps | 0.2372 | 2.35x |
-| diffusion, 256 steps | 0.1973 | 1.96x |
-| diffusion, 512 steps | 0.2010 | 1.99x |
-| diffusion, 1024 steps | 0.1993 | 1.98x |
+## Where the gap actually is: samples, not weights
 
-**The chain is statistically indistinguishable from natural on the discriminator's primary feature.**
-So on that feature the metric has no headroom in which to reward anything: it rewards matching the one
-statistic an order-3 chain matches perfectly, which is by definition *not* structure the chain cannot
-capture. This is the same ceiling effect `positional_features` was built for — its own docstring says a
-trivial null "very nearly SATURATES a k-mer discriminator … a ceiling effect in the instrument, not a
-property of the generator" — and mode `both` only partly relieves it (chain 0.6679 against a
-natural-vs-natural ceiling of 0.5864).
+The 4-mer comparison, with **both** anchors — the chain gives the lower one (an order-3 chain's
+conditional exactly determines the 4-mer distribution, so it matches natural *by construction*) and
+uniform random the upper one:
 
-## Where the gap actually is: sampling, not weights
+| generator | 4-mer L1 vs natural | multiple of noise floor | fraction of the way natural -> random |
+|---|---|---|---|
+| natural vs natural (floor, n=120, 20 subsamples) | 0.1008 median (0.1322 max) | 1.00x | 0% |
+| **order-3 Markov** | **0.1007** | **1.00x** | **0%** |
+| diffusion, 256 steps (best) | 0.1973 | 1.96x | **49%** |
+| diffusion, 1024 steps | 0.1993 | 1.98x | 50% |
+| diffusion, 64 steps | 0.2372 | 2.35x | 70% |
+| uniform random (ceiling) | 0.2989 | 2.96x | 100% |
 
-The network has the better conditionals **given true context** and drifts to ~2x the noise floor on
-4-mer marginals **when sampled** — the signature of ancestral sampling compounding small conditional
-errors into biased marginals. Density evaluation conditions on real sequence; the sampler conditions on
-its own output, so the former cannot see the latter's error.
+So the model knows slightly more than the chain about conditional structure while its **samples' 4-mer
+marginals sit about halfway between natural sequence and random noise**, and the chain's sit exactly
+on natural. That is the shape of ancestral sampling compounding small conditional errors into biased
+marginals: density evaluation conditions on real sequence, the sampler conditions on its own output.
 
-**Falsification attempt, survived:** if the 4-mer drift drives distinguishability, the two should rank
-the step counts together. They rank all four **identically** (256 < 1024 < 512 < 64; 1 in 24 by
-chance). **Caveat that keeps this short of evidence:** the distinguishability spread across those rungs
-is itself inside the unmeasured resolution of that metric
-(`wiki/glm_diffusion_step_sweep_resolution_2026-12-02.md`), so this is concordance of two rankings one
-of which is noisy. Suggestive; not established.
+**Falsification attempt, survived:** the 4-mer divergence and the distinguishability rank the four
+step counts **identically** (256 < 1024 < 512 < 64; 1 in 24 by chance). **Still short of evidence** —
+the distinguishability spread across those rungs is itself inside that metric's unmeasured resolution
+(`wiki/glm_diffusion_step_sweep_resolution_2026-12-02.md`). **Step count is not the lever**: 1.96x at
+256 against 1.98x at 1024.
 
-**Step count does not fix it** — 1.96x at 256 steps against 1.98x at 1024. More steps is not the lever.
-
-## What this retires
-
-**"UNDERTRAINED" is contradicted by measurement.** The arm's evidence field reasoned that the model
-"misses the GC of its OWN training corpus" and prescribed training to a larger budget. But the
-cross-entropy curve rises monotonically with masking fraction (1.3002 at t=0.05 to 1.3728 at t=0.99),
-which is exactly the shape of a model *using its context*, and it beats the chain on density. The
-plateau in `eval_loss` (2.7994 to 2.7754 over the last 4,250 of 6,000 steps) is a capacity/schedule
-plateau, not a broken run.
-
-**The reported `eval_loss` could never have answered this.** `loss_fn` returns a `1/t`-WEIGHTED
-cross-entropy, so 2.7754 is not per-token CE and must not be compared to an entropy floor. The
-unweighted quantity had to be measured separately; a reconcile gate reproduced the weighted number
-first (2.6371 against the committed 2.7754, delta 0.1383 against a 0.15 tolerance — **close to the
-limit**, and the committed figure is a single-minibatch estimate while this is the full eval half).
+**What the step sweep does NOT support.** At 150 positions, any step count at or above 150 already
+unmasks at most ~1 position per step, so samples at 256/512/1024 steps come from the model's own
+joint and the sweep cannot separate "sampler" from "weights". Two unswept knobs discriminate and
+neither has been tried: **`temperature`** in `sample()`, and **infill from real sequence** masked at a
+chosen `t` (which localises where samples leave the natural manifold).
 
 ## The better optimisation target, derived rather than asserted
 
-**4-mer L1 divergence as a multiple of the natural-vs-natural noise floor.** It beats the GC target on
-every axis that matters: it has a principled destination (1.00x), the chain *demonstrates* that
-destination is reachable, the model is at a clear 1.96x, it is pure counting with no discriminator and
-no GPU, and it is the deployed discriminator's own primary feature so improving it moves the headline
-number directly. Contrast GC, where passing is near-uninformative because E. coli sits at ~50% GC and
-uniform random is therefore near-optimal by coincidence of the organism.
+**4-mer L1 divergence as a multiple of the natural-vs-natural noise floor.** It has a principled
+destination (1.00x), the chain *demonstrates* that destination is reachable, uniform random bounds the
+other end so any value reads as a fraction, the model is at a clear 1.96x, it is pure counting with no
+discriminator and no GPU, and it is the deployed discriminator's own primary feature. Contrast corpus
+GC, where passing is near-uninformative because E. coli sits at ~50% GC and uniform random is
+therefore near-optimal by coincidence of the organism.
 
 ## Honest limits
 
 - **One checkpoint, one corpus, one architecture.** Nothing here is a claim about masked diffusion as
-  a family.
-- **The density advantage is small in absolute terms** — 0.054 nats. DNA is close to incompressible at
-  this scale; the 2.7x is a ratio of two small numbers above a high floor.
-- **Better density model does not mean better generator.** The two findings are not reconciled into a
-  single verdict here precisely because they disagree.
-- **The comparators see different information.** The chain is scored with true left context, which
-  favours the chain, so it cannot manufacture the network's win.
-- **The causal step is untested.** Nothing here shows that *fixing* the 4-mer drift would lower
-  distinguishability — only that the two move together across four rungs.
+  a family, and a training failure or success here would not be one either.
+- **The density win is 0.0233 nats.** DNA is close to incompressible at this scale; this is a small
+  margin above a high floor, and it is a *bound*, not an exact likelihood.
+- **Better density model does not mean better generator** — on this checkpoint the two disagree, which
+  is the finding rather than a problem to reconcile away.
+- **Leakage was checked, not assumed:** of 1,278 held-out windows, **0** are byte-identical to a
+  training window and **12 (0.94%)** share an aligned 50 bp block; the corpus manifest had already
+  dropped 426 duplicates and withheld 1,389 windows for the falsifier. Too small to move 1.3134.
+- **The comparators see different information** — the chain is scored with true left context and
+  cannot use right context at all, so the two are not scored on identical evidence at any single rung.
+- **The causal step is untested.** Nothing shows that *fixing* the 4-mer drift would lower
+  distinguishability; only that the two move together across four rungs.

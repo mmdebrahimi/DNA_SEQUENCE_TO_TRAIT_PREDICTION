@@ -76,6 +76,11 @@ def main() -> int:
 
     mk = MarkovGenerator(order=ORDER, seed=SEED).fit(tr)
     gens = {f"markov-{ORDER}": mk.generate(N_SAMPLE, 150)}
+    # UNIFORM-RANDOM calibration row. Without it, "1.96x the noise floor" has no upper anchor:
+    # the reader cannot tell whether that is most of the way to random or a small fraction of it.
+    rr = random.Random(SEED + 1)
+    gens["uniform-random"] = ["".join(rr.choice("ACGT") for _ in range(150))
+                              for _ in range(N_SAMPLE)]
     for st in (64, 256, 512, 1024):
         p = WORK / f"samples_steps{st}.txt"
         if p.exists():
@@ -102,6 +107,10 @@ def main() -> int:
                         "why": "a raw divergence is uninterpretable without the divergence pure "
                                "sampling noise produces at the same n"},
         "generators": rows,
+        "why_the_uniform_row_is_here":
+            "it is the UPPER anchor. The chain gives the floor (1.00x, correct by construction) and "
+            "uniform random gives the ceiling, so a model's multiple can be read as a FRACTION of "
+            "the distance from natural to random rather than as a bare number.",
         "honest_limits": [
             "This shows the chain is at the noise floor for 4-mers; it does NOT show the chain is a "
             "good model. Its held-out conditional CE is 1.3545 nats against the network's 1.3002 "
