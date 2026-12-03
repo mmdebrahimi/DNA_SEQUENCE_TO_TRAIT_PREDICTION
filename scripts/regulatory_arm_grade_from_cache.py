@@ -41,6 +41,30 @@ OUT = ROOT / "wiki" / "regulatory_arm_graded_from_cache_2026-12-02.json"
 PRIMARY_MEMBER = "kmer_ridge"   # regulatory_arm_first_score.build_report's own choice
 
 
+def primary_is_its_own_baseline(bar: dict, primary_member: str) -> str | None:
+    """Return a refusal detail when the primary sits inside the panel it must beat, else None.
+
+    `regulatory_arm_score._check_primary_decision` requires `observed > abs(value)` for EVERY member
+    of `panel_order`. If the primary is itself a member, that set contains `observed > observed`,
+    false for every possible dataset -- so the check can never pass, the bar can never return
+    REGULATORY_SIGNAL, and whatever it does return is a property of the wiring rather than of the
+    measurement. Pure and total so it can be shown to FIRE on the configuration that motivated it
+    and to STAY SILENT on one where the primary is outside the panel; a guard that cannot be shown
+    to discriminate is not a guard.
+    """
+    order = list(bar.get("panel_order") or [])
+    if primary_member not in order:
+        return None
+    return (
+        "the producer's designated primary %r is ALSO a member of the bar's panel_order %s. "
+        "primary_decision requires the observed statistic to exceed EVERY panel member, so the "
+        "comparison set contains the primary against itself, which no data can satisfy. The "
+        "bar therefore cannot return REGULATORY_SIGNAL in this configuration, and any verdict "
+        "it does return is a property of the wiring rather than of the measurement."
+        % (primary_member, order)
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--report", default=str(DEFAULT_REPORT))
@@ -82,15 +106,8 @@ def main() -> int:
     # 2026-11-29 fix closed (an empty comparison set, where "exceeds every member" is trivially
     # true): same defect class, opposite direction, and the earlier fix did not reach it because
     # it hardened the panel's COMPLETENESS, not its MEMBERSHIP.
-    if PRIMARY_MEMBER in list(bar.get("panel_order") or []):
-        detail = (
-            "the producer's designated primary %r is ALSO a member of the bar's panel_order %s. "
-            "primary_decision requires the observed statistic to exceed EVERY panel member, so the "
-            "comparison set contains the primary against itself, which no data can satisfy. The "
-            "bar therefore cannot return REGULATORY_SIGNAL in this configuration, and any verdict "
-            "it does return is a property of the wiring rather than of the measurement."
-            % (PRIMARY_MEMBER, list(bar["panel_order"]))
-        )
+    detail = primary_is_its_own_baseline(bar, PRIMARY_MEMBER)
+    if detail is not None:
         print(f"REFUSING: {detail}", file=sys.stderr)
         Path(a.out).write_text(json.dumps({
             "record": "regulatory-arm-graded-from-cache-v1", "date": "2026-12-02",
