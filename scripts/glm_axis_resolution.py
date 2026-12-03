@@ -35,6 +35,7 @@ Read-only with respect to every frozen file. No network, no Docker, CPU.
 from __future__ import annotations
 
 import json
+import re
 import statistics
 import subprocess
 import sys
@@ -50,7 +51,15 @@ from dna_decode.glm.kmer import BASES, freq, l1, position  # noqa: E402
 CKPT = ROOT / "data" / "glm_diffusion_ckpt" / "latest.pt"
 SCORER = ROOT / "scripts" / "glm_diffusion_first_score.py"
 PREREG = ROOT / "wiki" / "glm_eval_axis_preregistration_v2_2026-12-02.json"
-OUT = ROOT / "wiki" / "glm_axis_resolution_2026-12-03.json"
+def out_path(n: int) -> Path:
+    """The artifact path CARRIES N, deliberately.
+
+    A resolution is a function of N -- that is this script's entire subject -- so a fixed path lets a
+    run at one N silently overwrite a run at another, which is the shared-key overwrite trap applied
+    to the one variable that changes the answer. The first N=60 run was clobber-bound by the N=120
+    re-run before this existed.
+    """
+    return ROOT / "wiki" / f"glm_axis_resolution_n{n}_2026-12-03.json"
 
 K = 4
 STEPS = 256                 # the pre-registration's best rung; held fixed, this is not a sweep
@@ -260,6 +269,24 @@ def main() -> int:
                        "generation seed (sample(seed=...))", True)
         ax["scorer_rows"] = dist_rows
         ax["n_indeterminate"] = sum(1 for r in dist_rows if r.get("status") != "ok")
+        # The scorer REFUSES a sample size other than the one its null-reproduction gate was
+        # calibrated on, which is a contract rather than a defect: that gate is what licenses
+        # cross-run comparison. Extract the required size and name the remedy, so a reader is not
+        # left to re-derive it from a stderr tail.
+        want = None
+        for r in dist_rows:
+            m = re.search(r"expected (\d+) sequences, found (\d+)", r.get("stderr_tail") or "")
+            if m:
+                want = int(m.group(1))
+                break
+        if want is not None and want != a.n:
+            ax["remedy"] = (
+                f"the committed scorer requires exactly {want} sequences and REFUSES other sizes "
+                f"(its null-reproduction gate is calibrated at that size and is what licenses "
+                f"cross-run comparison); this run passed --n {a.n}. Re-run with --n {want}. Do NOT "
+                f"relax the scorer: a sample scored against calibrations built for a different size "
+                f"is not comparable to anything.")
+            ax["scorer_required_n"] = want
         axes.insert(0, ax)
 
     underpowered = [ax["axis"] for ax in axes
@@ -269,6 +296,7 @@ def main() -> int:
         "date": "2026-12-03",
         "question": "for each eval axis, how large must a difference be before the axis can see it",
         "declared_seeds": a.seeds, "k": a.k, "n_per_replicate": a.n, "steps": a.steps,
+        "artifact_is_keyed_on_n": True,
         "verdict": ("RESOLUTION_MEASURED" if not underpowered
                     else "INCOMPLETE_FEWER_REPLICATES_THAN_DECLARED: " + ", ".join(underpowered)),
         "floor_l1": round(floor, 6), "uniform_anchor_l1": round(unif_l1, 6),
@@ -303,7 +331,8 @@ def main() -> int:
             "includes that scorer's own variation, which is not separable here.",
         ],
     }
-    OUT.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    dest = out_path(a.n)
+    dest.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\nVERDICT: {out['verdict']}")
     for ax in axes:
         if "status" in ax and "n_replicates" not in ax:
@@ -313,7 +342,7 @@ def main() -> int:
         print(f"  {ax['axis']:<34} mean {ax['mean']}  sd {sd}  range {ax['observed_range']}"
               f"   [over {ax['noise_source']}]")
     print(f"  wrong-source control: density bound sd over a FIXED mask seed = {wrong_sd}")
-    print(f"wrote {OUT}")
+    print(f"wrote {dest}")
     return 0
 
 

@@ -98,3 +98,36 @@ def test_the_artifact_states_that_deviations_are_never_pooled():
     src = SCRIPT.read_text(encoding="utf-8")
     assert "standard_deviations_are_never_pooled" in src
     assert "different units" in src, "the reason pooling is meaningless must be stated"
+
+
+def test_the_artifact_path_is_keyed_on_N_so_two_runs_cannot_clobber_each_other():
+    """A resolution is a FUNCTION of N -- that is this script's subject -- so a fixed output path
+    lets a run at one N silently overwrite a run at another. That is the documented shared-key
+    overwrite trap landing on the single variable that changes the answer, and it nearly cost the
+    N=60 measurement when the N=120 re-run was launched.
+    """
+    m = _load()
+    a, b = m.out_path(60), m.out_path(120)
+    assert a != b, "two different N must not resolve to the same artifact"
+    assert "n60" in a.name and "n120" in b.name
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert "artifact_is_keyed_on_n" in src, "the artifact must declare this property"
+
+
+def test_a_scorer_size_refusal_names_the_remedy_not_just_the_failure():
+    """The scorer REFUSES any sample size but the one its null-reproduction gate was calibrated on.
+
+    That is a contract, not a defect -- scoring a differently-sized sample against those
+    calibrations is not comparable to anything -- so the output must name the required size and
+    must NOT suggest relaxing the scorer.
+    """
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert "scorer_required_n" in src and '"remedy"' in src
+    assert "Do NOT " in src and "relax the scorer" in src
+    # the pattern must match the REAL refusal text the scorer emits, not a paraphrase of it
+    import re as _re
+    hit = _re.search(r're\.search\(r"([^"]+)"', src)
+    assert hit, "remedy regex not found"
+    assert _re.search(hit.group(1), "REFUSED sample-shape: expected 120 sequences, found 60"), (
+        "the remedy regex must match the scorer's actual refusal string"
+    )
