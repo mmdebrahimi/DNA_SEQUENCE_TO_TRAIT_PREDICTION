@@ -1,9 +1,62 @@
-# The diffusion checkpoint is the better density model by a SMALL margin, its samples fail by a LARGE one, and three of my own claims from earlier today are retracted below
+# SUPERSEDED HEADLINE: the density win is a MIXTURE EFFECT, not a better density model. Samples still fail by a large margin. Four of my own claims from this day are retracted.
 
 Measured 2026-12-02, corrected the same day after review. Artifacts:
 `wiki/glm_diffusion_learned_anything_2026-12-02.json` (schema v2, supersedes the v1 written hours
 earlier at the same path) · `wiki/glm_kmer_divergence_2026-12-02.json`.
 Scripts: `scripts/glm_diffusion_learned_anything.py` · `scripts/glm_kmer_divergence_probe.py`.
+
+## AMENDED LATER THE SAME DAY — the headline above is withdrawn, and the fourth retraction is the big one
+
+Artifact: `wiki/glm_density_eval_set_reconcile_2026-12-02.json`.
+Script: `scripts/glm_density_eval_set_reconcile.py`.
+
+**4. "The checkpoint is the better density model" is withdrawn. The win is a MIXTURE EFFECT.**
+
+One scorer, eval set the only free variable, 120 windows x 30 positions per set, each set graded
+against the null that models IT, and both chains fit on the train split only so no null had seen the
+windows it grades:
+
+| eval set | composition | seen by the model? | delta vs matched null | windows better |
+|---|---|---|---|---|
+| `in_distribution` | 18 lineages, GC 0.24-0.72 | held out | **+0.0467** | 85/120 |
+| `ecoli_heldout` | E. coli only (draft) | held out of the **SAME corpus** | **-0.0097** | 22/55 |
+| `orthology_free` | E. coli only (MG1655) | absent from the corpus | **-0.0191** | 48/120 |
+
+The third row reproduces the committed figure exactly, and the reconcile gate reproduced the
+committed grid's model side to four decimals before any new cell was reported.
+
+**The middle row is what settles it, and it is the row nobody had.** `ecoli_heldout` comes out of the
+same corpus the model trained on, so on a seen-versus-unseen axis it belongs with the top row. The
+model loses on it anyway. So the sign does **not** track whether the model saw the data — it tracks
+**what the data is**. The model wins on the eighteen-lineage mixture and loses on E. coli alone,
+whether or not that E. coli came from its own corpus.
+
+**Why, and it is in the committed scorer's own notes.** `scripts/glm_beyond_kmer.py` records that the
+pooled chain barely beats uniform *"because the corpus spans 18 lineages at GC 0.24-0.72 and pooling
+flattens the conditionals."* A model conditioned on local context can infer which lineage it is in
+and adapt; one pooled Markov chain cannot. So the positive in-distribution number is substantially
+the model beating a null **handicapped by heterogeneity**, not evidence that it learned promoter
+grammar. Against a null matched to a single lineage, it loses.
+
+**This explains the number at the top of this memo.** The 1.3134 bound against a best Markov order of
+1.3367 was measured against chains fit on the whole heterogeneous corpus, so the same mixture effect
+inflated it. The margin is real arithmetic about those two models; what it is NOT is evidence of
+learned sequence structure. "Do NOT read the in-distribution margin as promoter learning" is the
+durable lesson, and it is the third time today a number has turned out to be a property of the
+comparison rather than of the model.
+
+**A fifth retraction, smaller.** Earlier today I observed that the bidirectional arm looked worse
+than left-only on the committed six-window geometry (+0.0095 against +0.0192) and suggested the
+single-position mask sits at a corruption level the model rarely saw in training. At 3,600
+predictions that reverses on every eval set -- bidirectional beats left-only throughout (+0.0564,
+-0.0019, -0.0038 against +0.0467, -0.0097, -0.0191). The information argument holds and my
+explanation was built on a 48-prediction artifact.
+
+**What SURVIVES unchanged.** The sample-side failure. The checkpoint sits at 0.49 of the distance from
+natural to uniform-random on 4-mer frequencies while an order-3 chain sits at 0.00. Nothing above
+touches that, and it remains the arm's largest measured problem.
+
+---
 
 ## CORRECTIONS — three claims I committed in `02dcfe36` and am withdrawing
 
