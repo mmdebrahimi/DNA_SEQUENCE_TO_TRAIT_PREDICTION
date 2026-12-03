@@ -1175,3 +1175,19 @@ nothing to remove.
 - Require every new test to be observed failing against pre-fix code, because a test written after the fix and never seen red is not evidence it would have caught the defect.
 
 ---
+## [plan_file: Diffusion_Arm_Eval_Axis_Reconcile_Plan/] 2026-12-02
+**Status:** candidate
+**Summary:** Reconcile two density measurements of the SAME masked-diffusion checkpoint that disagree in sign (in-distribution +0.0233 nats ahead of the best Markov order; orthology-free -0.0191 behind at n=3600), then pre-register and measure the sample-fidelity and resolution axes the arm has never had. 11 steps, 2 waves, max parallelism 4.
+
+**Key decisions:**
+- REUSE `scripts/glm_beyond_kmer.py` rather than re-deriving its eval-set construction or its `left_only` arm. It shipped 2026-11-22, already records the k=4-saturation insight, and already solved the information-asymmetry problem; today's `glm_diffusion_learned_anything.py` is a partial duplicate using the framing that script ranks second.
+- Score the 2x2 of {in-distribution, orthology-free} x {left_only, bidirectional} from ONE scorer with eval set as the only free variable, and emit NO single headline figure.
+- Gate the whole plan on a pre-registration (`wiki/glm_eval_axis_preregistration_2026-12-02.json`, committed 6a74bfc4) whose P3 predicts we also LOSE at k=5 -- so adopting k=5 cannot be metric-shopping, and a falsified P3 means dropping k=5 rather than celebrating it.
+- Never retire the distinguishability axis; new axes are reported beside it, never in place of it.
+- Do NOT compare density across architectures: the diffusion figure is an ELBO upper bound while an autoregressive one is exact, and tokenizer scale differs.
+- Compute the infill-ladder statistic over GENERATED POSITIONS ONLY. Measuring the whole sequence at a low masking fraction returns the noise floor trivially, because the sequence is then mostly real -- a false clean result.
+- Keep the `sample()` refactor behaviour-preserving, pinned by the existing CPU bit-identity test; CUDA bit-identity is asserted nowhere and is named as an undetectable risk.
+- Treat a `REGULATORY_SIGNAL` verdict from the arm re-grade as a headline claim needing its own falsification pass, not a result to publish from this plan.
+- Four open questions are left as user authority: whether k=5 joins the grading, which eval set grades the arm, whether the duplicate instrument is deleted or subordinated, and when the regulatory ledger is seeded.
+
+---
