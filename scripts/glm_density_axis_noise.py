@@ -45,7 +45,15 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 CKPT = ROOT / "data" / "glm_diffusion_ckpt" / "latest.pt"
 COMMITTED = ROOT / "wiki" / "glm_diffusion_learned_anything_2026-12-02.json"
-OUT = ROOT / "wiki" / "glm_density_axis_noise_2026-12-03.json"
+def out_path(n_windows: int) -> Path:
+    """The artifact path CARRIES the window count.
+
+    The sibling scripts/glm_axis_resolution.py was given this fix hours earlier and this script was
+    not, so a 40-window smoke sat in the name a 1278-window run would write to -- and the window
+    count is precisely what decides whether the reconcile gate can pass, so the two artifacts make
+    opposite claims under one filename.
+    """
+    return ROOT / "wiki" / f"glm_density_axis_noise_w{n_windows}_2026-12-03.json"
 
 # The committed artifact's own figures, for the reconcile gate. Read from the artifact, never typed.
 RECONCILE_TOL_BOUND = 0.002     # nats; the bound is a mean over many rungs and should match closely
@@ -264,7 +272,7 @@ def main() -> int:
           f"{reconcile['margin_delta']}) -> "
           f"{'REPRODUCES' if reconcile['reproduces'] else 'DOES NOT REPRODUCE'}")
     if not reconcile["reproduces"] and not a.limit_windows:
-        OUT.write_text(json.dumps({
+        out_path(len(heldout)).write_text(json.dumps({
             "record": "glm-density-axis-noise", "date": "2026-12-03",
             "verdict": "REFUSED_DOES_NOT_REPRODUCE_THE_COMMITTED_QUANTITY",
             "reconcile": reconcile, "config_read_from_runner": cfg_src,
@@ -304,6 +312,7 @@ def main() -> int:
         "verdict": "WINDOW_CHOICE_GOVERNS" if (ratio or 0) > 1.0 else "MASK_DRAW_GOVERNS",
         "config_read_from_runner": cfg_src,
         "n_heldout_windows": len(heldout),
+        "artifact_is_keyed_on_window_count": True,
         "aggregate_bound_nats": round(agg_bound, 6),
         "best_markov": {"order": best["order"], "per_base_nll_nats": best["per_base_nll_nats"]},
         "aggregate_margin_nats": round(agg_margin, 6),
@@ -347,11 +356,12 @@ def main() -> int:
             "configures it, not the density bound in general.",
         ],
     }
-    OUT.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    dest = out_path(len(heldout))
+    dest.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\nVERDICT: {out['verdict']}")
     print(f"  window-choice standard error {window_row['standard_error_of_mean']} vs mask-draw sd "
           f"{round(mask_sd, 6) if mask_sd else None} -> ratio {out['standard_error_ratio_window_over_mask']}")
-    print(f"wrote {OUT}")
+    print(f"wrote {dest}")
     return 0
 
 

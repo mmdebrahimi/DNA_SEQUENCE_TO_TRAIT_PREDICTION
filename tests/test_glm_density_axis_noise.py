@@ -206,3 +206,21 @@ def test_the_sign_test_rejects_an_impossible_count_instead_of_returning_a_number
     with pytest.raises(ValueError, match="outside"):
         m.sign_test_two_sided(-1, 10)
     assert m.sign_test_two_sided(0, 0) == 1.0, "no units is not an error, it is p=1"
+
+
+def test_the_artifact_path_carries_the_window_count():
+    """A 40-window smoke must not occupy the name a 1278-window run writes to.
+
+    The window count is exactly what decides whether the reconcile gate can pass -- 40 windows cannot
+    reproduce the committed aggregate by construction -- so under one filename the two artifacts make
+    opposite claims about whether this script measures the committed quantity. The sibling
+    scripts/glm_axis_resolution.py was given this fix hours earlier; this script was not, and a smoke
+    result did end up sitting in the shared name.
+    """
+    m = _load()
+    a, b = m.out_path(40), m.out_path(1278)
+    assert a != b
+    assert "w40" in a.name and "w1278" in b.name
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert "artifact_is_keyed_on_window_count" in src
+    assert "OUT.write_text" not in src, "a fixed-path write remains"
