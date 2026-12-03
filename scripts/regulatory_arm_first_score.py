@@ -372,9 +372,17 @@ def build_report(bar: dict, rows_all: list[dict], ladder_table: list[dict], bin_
         rec = members.get(name)
         if rec is None:
             return {"status": "ABSENT_NO_SUBSTRATE", "within_locus": None, "pooled": None}
+        # min_n / n_loci_below_min / below_min are the FLOOR PROVENANCE the grader requires and
+        # this helper used to drop. They were computed by `regulatory_association` on every call and
+        # survived only in the panel-cache sidecar, so the committed report could not be graded at
+        # all: `regulatory_arm_score` refused with "the metric returned status 'None'" because none
+        # of them existed at top level. They are three scalars and an almost-always-empty mapping,
+        # so recording them costs nothing and not recording them cost the arm its first verdict.
         return {"status": rec["status"], "within_locus": rec.get("within_locus"),
                 "pooled": rec.get("pooled"), "n_used": rec.get("n_used"),
-                "n_loci": rec.get("n_loci")}
+                "n_loci": rec.get("n_loci"), "min_n": rec.get("min_n"),
+                "n_loci_below_min": rec.get("n_loci_below_min"),
+                "below_min": rec.get("below_min")}
 
     scored = {k: v for k, v in members.items()
               if v is not None and v["status"] == "SCORED"}
@@ -447,6 +455,33 @@ def build_report(bar: dict, rows_all: list[dict], ladder_table: list[dict], bin_
         "panel": {name: fig(name) for name in
                   ("gc_content", "kmer_ridge", "mean_profile",
                    "locus_label_shuffled", "tissue_label_shuffled")},
+        # EVERYTHING `regulatory_arm_score` reads off a result record, in ONE place, so a report is
+        # gradeable without reaching into the panel-cache sidecar.
+        #
+        # DELIBERATELY NOT SPREAD ACROSS THE REPORT'S TOP LEVEL. Putting `status` and `within_locus`
+        # up there would make the report gradeable by passing it straight in, and would thereby
+        # ENSHRINE this member as THE primary. Which member is the primary is an unresolved
+        # authority call: `panel_order` lists gc_content, kmer_ridge and locus_label_shuffled, all
+        # three of which are baselines or controls, and `primary` below selects one of them -- so
+        # `primary_decision`, which requires the observed statistic to exceed EVERY panel member,
+        # compares the primary against itself and can never pass. The data belongs in the report;
+        # the claim that this is the arm's primary does not.
+        "primary_record_for_grading": (
+            None if primary is None else {
+                "member": "kmer_ridge",
+                "member_is_also_in_panel_order": True,
+                "so_this_record_is_NOT_the_arms_verdict_input_until_that_is_resolved": True,
+                "status": primary.get("status"),
+                "within_locus": primary.get("within_locus"),
+                "min_n": primary.get("min_n"),
+                "n_loci_below_min": primary.get("n_loci_below_min"),
+                "below_min": primary.get("below_min"),
+                "refusal_reason": primary.get("refusal_reason"),
+                "permutation_null": null_draws,
+                "n_cell_types": 1,
+                "n_cell_types_note": f"the substrate is a single cell type ({CELL})",
+            }
+        ),
         "n_panel_members_scored": len(scored),
         "permutation_null_vs_primary": null_summary,
         "permutation_draws": draws,
