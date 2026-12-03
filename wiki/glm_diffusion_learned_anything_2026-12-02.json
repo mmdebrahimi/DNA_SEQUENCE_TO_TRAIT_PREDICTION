@@ -362,5 +362,15 @@
     "At a low masking fraction the network sees both flanks while the chain sees only k left bases, so per-rung CE is NOT like-for-like; only the t-averaged bound is, which is why the headline is E_t[c(t)] and not the best rung.",
     "Held-out NLL says nothing about sample quality, and the samples separately fail: 1.96-2.35x the 4-mer noise floor against the chain's 1.00x.",
     "Beating a chain on density does NOT mean more training would not help."
-  ]
+  ],
+  "verdict_scope_REQUIRED_READING": {
+    "the_verdict_above_is_TRUE_ONLY_OF": "a held-out split of the 18-lineage training corpus (GC 0.24-0.72); it is NOT a general density claim",
+    "the_margin_is_a_MIXTURE_EFFECT": "the same checkpoint scored on three eval sets with eval set the only free variable: +0.0467 nats on this mixture, -0.0097 on E. coli held out of the SAME corpus, -0.0191 on E. coli absent from it. The middle set is in-corpus, so the sign tracks what the data IS, not whether the model saw it. The model beats a POOLED chain handicapped by heterogeneity and loses to a chain matched to a single lineage.",
+    "do_not_read_the_margin_as": "evidence of learned promoter grammar",
+    "measured_by": "wiki/glm_density_eval_set_reconcile_2026-12-02.json",
+    "the_primary_instrument_is": "scripts/glm_beyond_kmer.py, shipped 2026-11-22, whose left_only arm matches the information budget between model and chain",
+    "what_this_artifact_still_uniquely_owns": "the trainer-estimator replication: mean 2.6138, sd 0.1068 over 40 seeds, which shows the committed eval_loss of 2.7754 sits 1.51 sd out and is pure estimator noise",
+    "verdict_as_originally_recorded": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_HELD_OUT_NLL",
+    "verdict_restated_with_its_scope": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_A_HELD_OUT_18_LINEAGE_MIXTURE"
+  }
 }

@@ -1,5 +1,21 @@
 """Did the masked-diffusion checkpoint learn ANYTHING, or is it sitting at the uniform-random floor?
 
+SCOPE, AND IT IS LOAD-BEARING: THIS MEASURES THE 18-LINEAGE MIXTURE ONLY, AND ITS MARGIN IS A
+MIXTURE EFFECT. The eval set is the model's own held-out split of a corpus spanning 18 lineages at
+GC 0.24-0.72. `scripts/glm_density_eval_set_reconcile.py` scored the same checkpoint on three sets
+with eval set the only free variable: +0.0467 nats on this mixture, but -0.0097 on E. coli held out
+of the SAME corpus and -0.0191 on E. coli absent from it. Since the middle set is in-corpus, the sign
+tracks WHAT THE DATA IS, not whether the model saw it -- the model beats a POOLED chain handicapped
+by heterogeneity and loses to a chain matched to one lineage. So do NOT read this script's margin as
+learned promoter grammar.
+
+THIS IS THE SECONDARY INSTRUMENT. `scripts/glm_beyond_kmer.py` shipped 2026-11-22, asks the same
+question, and uses a `left_only` arm that masks position i AND everything right of it so the model
+and the chain predict from the same left prefix -- a matched information budget this script does not
+have. Prefer it. What this script still owns is the trainer-estimator replication (mean 2.6138, sd
+0.1068 over 40 seeds), which nothing else does.
+
+
 WHY THIS EXISTS. Every number recorded about this arm is a statement about SAMPLES
 (distinguishability 0.905-0.957 against a uniform control at 0.9641; GC near 0.5). None of them ask
 the prior question: is the trained network a better DENSITY MODEL of held-out E. coli than a trivial
@@ -179,7 +195,7 @@ def main() -> int:
 
     margin = best_mk["per_base_nll_nats"] - nll_bound
     if margin > 0:
-        verdict = "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_HELD_OUT_NLL"
+        verdict = "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_A_HELD_OUT_18_LINEAGE_MIXTURE"
         reading = (f"Per-token NLL bound {nll_bound:.4f} beats the best chain "
                    f"(order {best_mk['order']}, {best_mk['per_base_nll_nats']:.4f}) by {margin:.4f} "
                    f"nats on identical held-out windows. The checkpoint is NOT a broken run: it is "
@@ -187,7 +203,7 @@ def main() -> int:
                    f"and nothing about sample quality -- its samples are separately measured at "
                    f"1.96-2.35x the 4-mer noise floor.")
     else:
-        verdict = "BEST_MARKOV_ORDER_MATCHES_OR_BEATS_THE_MODEL_ON_HELD_OUT_NLL"
+        verdict = "BEST_MARKOV_ORDER_MATCHES_OR_BEATS_THE_MODEL_ON_A_HELD_OUT_18_LINEAGE_MIXTURE"
         reading = (f"Per-token NLL bound {nll_bound:.4f} does NOT beat the best chain "
                    f"(order {best_mk['order']}, {best_mk['per_base_nll_nats']:.4f}). The density "
                    f"advantage claimed on 2026-12-02 against order 3 alone does not survive a "
