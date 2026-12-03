@@ -3,6 +3,49 @@
 **Date:** 2026-12-02. Read-only investigation; nothing was scored, no artifact was graded, and no
 frozen file was touched.
 
+## AMENDED LATER THE SAME DAY — both decisions below are SUPERSEDED, and the real finding is worse
+
+Written after the sections below, which are kept verbatim as the record of how this was reached.
+
+**The measurement was never missing. It was in the file next to the one everybody read.** The panel
+cache `wiki/regulatory_arm_first_score_2026-11-30.json.panel-cache.json` persists each member's FULL
+`regulatory_association` record, including every field the grader requires — `min_n`,
+`n_loci_below_min`, `below_min` and `permutation_null`. The report's own `fig()` helper keeps five
+keys and drops the rest. So decision 1 below is moot: `n_loci_below_min` is not mine to define,
+because the metric computes it and the cache stored it. No workbook read, no re-run and no compute
+was needed; `scripts/regulatory_arm_grade_from_cache.py` grades from the cache.
+
+**Decision 2 below asked whether grading a baseline as the primary is acceptable. It is not, and the
+reason is structural rather than a matter of taste.** `_check_primary_decision` requires the observed
+statistic to exceed EVERY member of `panel_order`. The producer designates `kmer_ridge` as the primary
+(`regulatory_arm_first_score.build_report` sets `primary = members["kmer_ridge"]`) and the bar lists
+`kmer_ridge` in `panel_order`. So the comparison set contains the primary against itself —
+`0.2884 > 0.2884` — which no dataset can satisfy. **The bar cannot return `REGULATORY_SIGNAL` in this
+configuration at all.** Any verdict it returns is a property of the wiring, not of the data.
+
+Run before the guard was added, the bar returned `NO_CONDITIONED_SIGNAL` at `primary_decision`, with
+`panel_complete`, `group_floor` and `permutation_null` all genuinely passing. **That verdict is NOT
+the arm's verdict** and is not published as one. `regulatory_arm_grade_from_cache.py` now REFUSES
+(exit 5, `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE`) rather than emit a number that reads like a result.
+
+This is the MIRROR of the defect the 2026-11-29 fix closed. That one was a vacuous PASS — an empty
+comparison set, where "exceeds every member" is trivially true, routing to `REGULATORY_SIGNAL` on a
+panel nothing had been scored on. This is a vacuous FAIL. The earlier fix did not reach it because it
+hardened the panel's COMPLETENESS, not its MEMBERSHIP.
+
+**One real failure survives the structural one and is worth keeping.** `locus_label_shuffled` at
+0.2976 also exceeds the observed 0.2884, so even with the self-comparison removed the check would
+still fail — but for a measured reason rather than a forced one. That distinction is the whole point.
+
+**What is now the authority call.** Not the semantics of a count, but what the arm measures. Either
+`panel_order` is the mandatory baseline panel and the primary should be a learned predictor that beats
+all three, in which case the arm has no primary yet and `primary = members["kmer_ridge"]` is a
+stand-in; or the bar should not list its own primary among its baselines, which edits `panel_order`, a
+field every other guard pins byte-identical. The first reading looks likelier — all three members are
+baselines or controls.
+
+---
+
 ## DECISIONS NEEDED (two, and only the first blocks progress)
 
 **1. What does `n_loci_below_min` mean — loci below the floor in the SUBSTRATE, or among the loci
