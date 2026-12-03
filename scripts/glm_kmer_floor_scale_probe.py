@@ -82,4 +82,5 @@ def main():
     return 0
 
 
-sys.exit(main())
+if __name__ == "__main__":          # guard added 2026-12-02: without it this file cannot be
+    sys.exit(main())                # imported at all, so nothing could test or reuse its math.
