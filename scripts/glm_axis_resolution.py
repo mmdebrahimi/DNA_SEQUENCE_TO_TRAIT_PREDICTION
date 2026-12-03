@@ -96,11 +96,19 @@ def _mark_derived(ax: dict, derived_from: str) -> dict:
     return ax
 
 
-def summarise(name: str, values: list[float], noise_source: str, lower_is_better: bool) -> dict:
+def summarise(name: str, values: list[float], noise_source: str, lower_is_better: bool,
+              scope: str = "comparisons that vary exactly this noise source") -> dict:
     """One axis's resolution. `noise_source` is REQUIRED because it is the whole point.
 
     A standard deviation is meaningless without the question "over what?", and this project has
     already seen an axis whose variation over the WRONG source is exactly zero.
+
+    `scope` EXISTS BECAUSE THE GENERIC WORDING MISLED ME ON THIS SCRIPT'S OWN OUTPUT. The density
+    row varies the MASK seed, so its spread is the error of re-scoring the same model on the same
+    windows -- and I read that spread as the axis's resolution against a model-versus-chain margin,
+    which is governed instead by WHICH WINDOWS were drawn. A resolution is only a resolution for
+    comparisons that vary the same thing the replicates varied, and now every row has to say which.
+    See scripts/glm_density_axis_noise.py for the window-level measurement.
     """
     sd = _sd(values)
     mean = statistics.mean(values) if values else None
@@ -118,7 +126,9 @@ def summarise(name: str, values: list[float], noise_source: str, lower_is_better
         "smallest_resolvable_difference": (
             "a difference must exceed roughly this axis's own replicate spread to be readable; "
             "below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the "
-            "same as having no effect"),
+            "same as having no effect -- AND IT IS READABLE ONLY FOR COMPARISONS THAT VARY THE "
+            f"SAME THING THIS ROW VARIED, namely: {noise_source}"),
+        "resolution_scope": scope,
     }
 
 
@@ -363,7 +373,13 @@ def main() -> int:
                       "generation seed (sample(seed=...))", True),
             derived_from="kmer_l1_vs_natural"),
         summarise("density_bound_E_t_c_t_nats", dens_vals,
-                  "MASK seed (corrupt generator) -- NOT the generation seed", True),
+                  "MASK seed (corrupt generator) -- NOT the generation seed", True,
+                  scope=("ONLY the reproducibility of re-scoring THE SAME model on THE SAME "
+                         "windows. It does NOT license a model-vs-chain or eval-set-vs-eval-set "
+                         "comparison -- those are governed by WHICH WINDOWS were drawn, measured "
+                         "separately in scripts/glm_density_axis_noise.py. Reading this spread as "
+                         "the axis's resolution overstates it: the 0.0233-nat Markov margin is 14x "
+                         "this sd but its window-level interval spans zero at 40 windows.")),
     ]
     if a.no_distinguishability:
         axes.insert(0, {"axis": "distinguishability_both", "status": "NOT_MEASURED_BY_REQUEST",

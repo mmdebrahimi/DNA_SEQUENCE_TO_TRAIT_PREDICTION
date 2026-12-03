@@ -242,3 +242,41 @@ def test_the_prereg_is_read_and_its_scale_compared_not_merely_existence_checked(
     assert "PREREG.read_text" in src, "the pre-registration must be READ"
     assert "prereg_scale_comparison" in src and "same_scale" in src
     assert src.index("PREREG.read_text") < src.index("prereg_scale_comparison")
+
+
+def test_every_axis_row_carries_a_resolution_SCOPE():
+    """A resolution is only a resolution for comparisons that vary what the replicates varied.
+
+    The generic wording misled me on this script's own output: the density row varies the MASK seed,
+    so its spread is the error of re-scoring the same model on the same windows, and I read it as the
+    axis's resolution against a model-versus-chain margin -- which is governed by which WINDOWS were
+    drawn. Every row must now state its own scope.
+    """
+    m = _load()
+    out = m.summarise("x", [0.1, 0.2], "generation seed", True)
+    assert "resolution_scope" in out
+    assert noise_in_text(out), "the smallest-resolvable text must name the source it varied"
+
+
+def noise_in_text(ax: dict) -> bool:
+    return ax["noise_source"] in ax["smallest_resolvable_difference"]
+
+
+def test_the_density_row_DISCLAIMS_the_model_vs_chain_comparison_it_does_not_license():
+    """The specific over-claim this fixes, pinned as text in the shipped artifact."""
+    src = SCRIPT.read_text(encoding="utf-8")
+    i = src.index('summarise("density_bound_E_t_c_t_nats"')
+    block = src[i:i + 1200]
+    assert "does NOT license" in block
+    assert "WHICH WINDOWS" in block
+    assert "glm_density_axis_noise.py" in block, "it must point at the measurement that does"
+    assert "overstates it" in block, "it must say the direction of the error"
+
+
+def test_a_scope_naming_the_wrong_source_would_be_visible_not_silent():
+    """Non-vacuity: the scope must actually vary with the argument, or the field is decoration."""
+    m = _load()
+    a = m.summarise("x", [0.1, 0.2], "mask seed", True, scope="only same-model same-windows")
+    b = m.summarise("x", [0.1, 0.2], "generation seed", True)
+    assert a["resolution_scope"] != b["resolution_scope"]
+    assert "same-windows" in a["resolution_scope"]
