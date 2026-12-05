@@ -119,3 +119,62 @@ class TestRealCorpus:
     def test_verdict_vocabulary_is_closed(self, idx):
         for q in ("GENERator distinguishability", "zzzqqq xylophone wombat"):
             assert pm.report(q, idx=idx)["verdict"] in {"prior-measurement-found", "nothing-found"}
+
+
+class TestMarkdownIsIndexed:
+    """wiki/ is 758 markdown memos and 939 JSON artifacts. The first version of the index globbed
+    only *.json, so every memo was unreachable while the tool reported "71% coverage" -- a figure
+    computed over JSON alone. Measured 2026-12-05 on 12 questions written WITHOUT looking at the
+    index: top-5 recall 2/12 = 0.17 before markdown, 6/12 = 0.50 after.
+
+    The 14 tests above could not catch this: their queries were written after seeing their hits, so
+    they measure that scoring works, never that the right document is reachable.
+    """
+
+    def test_markdown_files_are_in_the_index(self):
+        idx = pm.build_index()
+        md = [d for d in idx.docs if d.path.endswith(".md")]
+        assert len(md) > 100, f"only {len(md)} markdown docs indexed; the *.md glob regressed"
+
+    def test_a_markdown_only_memo_is_reachable(self):
+        # This memo has NO .json sibling, so before markdown indexing it could not be found at all.
+        idx = pm.build_index()
+        paths = {d.path for d in idx.docs}
+        assert "wiki/meropenem_fn16_diagnosis_2026-10-05.md" in paths
+
+    def test_markdown_projection_keeps_headings_and_drops_tables(self):
+        body = "# The Real Headline\n\nOpening verdict sentence.\n\n| a | b |\n| 1 | 2 |\n```\ncode\n```\n"
+        out = pm.markdown_text(Path("wiki/some_memo_2026-01-01.md"), body)
+        assert "Real Headline" in out
+        assert "Opening verdict sentence" in out
+        assert "| a | b |" not in out, "table rows would dilute every query"
+
+    def test_projection_is_pure_and_degrades_without_a_body(self):
+        p = Path("wiki/tb_independent_mash_lineage_2026-07-09.md")
+        stem_only = pm.markdown_text(p, None)
+        assert "tb independent mash lineage" in stem_only
+        assert len(pm.markdown_text(p, "# x\n\nbody text here\n")) > len(stem_only)
+
+
+class TestUnseenQueryRegressionGuard:
+    """A REGRESSION GUARD, not a recall measurement. These four queries were written for the
+    2026-12-05 audit before the markdown fix and all four MISSED; they now hit. Pinning them keeps
+    the fix from silently reverting. It does NOT establish recall -- recall on the full 12-question
+    set is 6/12, and a guard built from queries that pass cannot measure the ones that do not.
+    """
+
+    CASES = [
+        ("did the serotype selection fix replicate on held-out data", "serotype_heldout"),
+        ("why does the meropenem rule have false negatives", "meropenem_fn16"),
+        ("can tuberculosis lineages be collapsed with Mash distance", "tb_independent_mash"),
+        ("did changing the pneumococcus allele rule move any calls", "pneumo_selection_rule"),
+    ]
+
+    def test_each_unseen_query_still_surfaces_its_artifact(self):
+        idx = pm.build_index()
+        missed = []
+        for query, expect in self.CASES:
+            names = [Path(h.path).name for h in pm.search(idx, query, k=5)]
+            if not any(expect in n for n in names):
+                missed.append((query, expect, names))
+        assert not missed, f"these regressed: {missed}"

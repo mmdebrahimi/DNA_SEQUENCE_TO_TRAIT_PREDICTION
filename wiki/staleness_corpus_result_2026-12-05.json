@@ -70,7 +70,7 @@
    "model_verdict": "STALE",
    "item": "b025_2_test_models_cache",
    "adjudication": "FALSE_POSITIVE",
-   "why": "The file has 27 matches for verify_complete/all_complete/CompletenessReport and six named tests covering all/partial/absent/corrupt. The model said it had none; the 6000-char excerpt cut before them."
+   "why": "The file has 27 matches for verify_complete/all_complete/CompletenessReport and eight named tests (recounted 2026-12-05; the original said six) covering all/partial/absent/corrupt. The model said it had none; the 6000-char excerpt cut before them."
   },
   {
    "model_verdict": "STALE",

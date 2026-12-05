@@ -114,6 +114,36 @@ class Index:
         return sum(1 for d in self.docs if d.indexable)
 
 
+# Markdown carries no question FIELDS, so it needs its own projection. Headings are the
+# question-shaped part of a memo ("## What this measures", "## CORRECTED ...") and the opening prose
+# carries the verdict. Indexing whole bodies would make every query match everything -- the same
+# reason QUESTION_FIELDS exists for JSON.
+#
+# WHY THIS EXISTS AT ALL (measured 2026-12-05): the first version of this index globbed only *.json,
+# so ZERO of wiki/'s 758 markdown memos were reachable and the tool reported "71% coverage" while
+# really covering 664/1697 = 39% of the directory. Top-5 recall on 12 questions written WITHOUT
+# looking at the index was 2/12. The 14 unit tests could not see this because their queries were
+# written after seeing their hits.
+_MD_BODY_CHARS = 1500
+
+
+def markdown_text(path: Path, body: str | None) -> str:
+    """Question-shaped projection of a markdown memo. PURE -- body is passed in, not read."""
+    stem = path.stem.replace("_", " ").replace("-", " ")
+    if body is None:
+        return stem
+    headings, prose = [], []
+    for line in body.splitlines():
+        t = line.strip()
+        if t.startswith("#"):
+            headings.append(t.lstrip("#").strip())
+        elif t and not t.startswith(("|", "```", "<!--")):
+            prose.append(t)
+    head = " ".join(headings)
+    opening = " ".join(prose)[:_MD_BODY_CHARS]
+    return f"{stem} {head} {opening}".strip()
+
+
 def build_index(wiki_dir: Path = WIKI) -> Index:
     docs: list[Doc] = []
     for p in sorted(wiki_dir.glob("*.json")):
@@ -123,6 +153,15 @@ def build_index(wiki_dir: Path = WIKI) -> Index:
             doc = None
         stem_only = question_text(p, None)
         full = question_text(p, doc)
+        docs.append(Doc(path=f"wiki/{p.name}", tokens=set(tokenize(full)),
+                        indexable=len(full) > len(stem_only), text=full))
+    for p in sorted(wiki_dir.glob("*.md")):
+        try:
+            body = p.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            body = None
+        stem_only = markdown_text(p, None)
+        full = markdown_text(p, body)
         docs.append(Doc(path=f"wiki/{p.name}", tokens=set(tokenize(full)),
                         indexable=len(full) > len(stem_only), text=full))
     df: dict[str, int] = {}
@@ -173,12 +212,22 @@ def report(query: str, idx: Index | None = None, k: int = 5) -> dict:
             "artifacts_scanned": idx.n,
             "with_question_fields": idx.n_indexable,
             "fraction_indexable": round(idx.n_indexable / idx.n, 4) if idx.n else 0.0,
+            "json_scanned": sum(1 for d in idx.docs if d.path.endswith(".json")),
+            "md_scanned": sum(1 for d in idx.docs if d.path.endswith(".md")),
+            "what_fraction_indexable_MEANS": (
+                "the share of SCANNED artifacts carrying enough projected text to be matchable. It is "
+                "NOT a recall figure and NOT a statement about how much of wiki/ is searchable."
+            ),
         },
         "scope_limit": (
             "A 'nothing-found' means no prior artifact was found BY THIS SCAN -- never that none "
             "exists. Only a question-shaped projection is indexed (filename + record/question/"
             "verdict/claim fields), so an artifact that answers this without naming it in those "
-            "fields is invisible here. Advisory: this never blocks or skips work."
+            "fields is invisible here. MEASURED RECALL (2026-12-05, 12 questions written without "
+            "looking at the index): top-5 2/12 = 0.17 and top-1 0/12 BEFORE markdown was indexed, "
+            "when .md was excluded entirely. Re-measure after any change; the unit tests cannot "
+            "measure recall because their queries were written after seeing their hits. "
+            "Advisory: this never blocks or skips work."
         ),
     }
 
