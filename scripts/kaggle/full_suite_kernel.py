@@ -109,8 +109,17 @@ else:
 
     # A parseable junit is not a COMPLETE one. Run 1 wrote 8 testcases for a 10,324-test suite.
     coll = rep.get("collected")
+    # A module skipped AT COLLECTION gets a junit entry but is NOT counted by --collect-only, so
+    # junit legitimately exceeds `collected` by the number of such skips. Measured on run 2: 10,350
+    # collected + 8 collection-level skips = 10,358 junit entries. Subtract them BY NAME rather than
+    # widening the tolerance, so a genuinely truncated run still refuses.
+    coll_skips = sum(1 for tc in root.iter("testcase")
+                     for sk in tc.findall("skipped")
+                     if "collection skipped" in (sk.get("message") or ""))
     rep["completeness"] = {"collected": coll, "junit_tests": tot["tests"],
-                           "counts_agree": (coll is not None and abs(coll - tot["tests"]) <= 1)}
+                           "collection_level_skips": coll_skips,
+                           "counts_agree": (coll is not None
+                                            and abs(coll - (tot["tests"] - coll_skips)) <= 1)}
     if not rep["completeness"]["counts_agree"]:
         rep["verdict"] = "REFUSED_INCOMPLETE_RUN__junit_count_disagrees_with_collected"
     elif rep["collect_errors"]:
