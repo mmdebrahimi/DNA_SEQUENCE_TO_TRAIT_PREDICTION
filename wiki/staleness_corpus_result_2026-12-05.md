@@ -53,6 +53,37 @@ meets the superseded clause first.
 **Widening the excerpt is not the remedy.** Shrinking it 6000 → 3000 previously halved recall, so the
 trade runs the wrong way. The remedy is document-side ordering, which is a user-authority call.
 
+## CORRECTED 2026-12-05 — the mechanism above is wrong, and the ordering remedy is withdrawn
+
+The two paragraphs above are kept as the record. Their diagnosis does not survive reading the claim
+text the model was actually sent (recovered verbatim from `scripts/kaggle/staleness_corpus_items.json`).
+
+**At most one of the six is a window cut.** Four contained the correction in full, one contained the
+fix announcement with only its numbers cut, and one genuinely lost it. The decisive case is
+`b086_1_tb_registry_gap`, whose shipped claim *opens* with "BUILT, VALIDATED, AND UNREACHABLE —
+`dna-tb` shipped 2026-10-04": problem and resolution forty-five characters apart in the first
+sentence, and the model still returned STALE. One is not truncation in any form —
+`b080_1_test_typing_cli_threshold_drift` cites the test **as its own guard**, and the model read the
+guard as a contradiction.
+
+**Why the first diagnosis was wrong:** it rested on marker substrings rather than the shipped text,
+and two markers were bad. For `b080` the marker was the artifact *path*, which sits inside a
+path-centred extraction window by construction and so could never be absent. For `b100` the marker
+was not a correction at all.
+
+**The geometry that matters is the extractor's, not the artifact's.** `staleness_corpus._LOCAL_WINDOW`
+is 400 characters around the cited path, and `scripts/staleness_corpus.py:88` says outright that the
+claim shipped is "the LOCAL region around the citation, not the whole bullet". The original text
+blamed the 6000-char artifact head instead.
+
+**Consequence: do not spend a user decision on document ordering.** It would not have changed five of
+the six. What would help is narrower and extractor-side: stop a claim from beginning mid-sentence
+inside a defect description (`b100`), and decline to pair a claim with a path it cites as its own
+guard (`b080`). For the four in-view misreads, nothing document-side or extractor-side applies —
+that is a detector-capability limit and is recorded as one.
+
+Full per-item classification: `mechanism_correction_2026-12-05` in the JSON sidecar.
+
 Two further flags were category errors (`powered: false` is not `NOT_CENSUSED`; a script existing on
 disk is not a script in the current workflow), and two were plain misreads of the artifact — including
 one whose title literally reads "(Step-6 run, **LOCAL**)". Two UNCLEARs were parser artifacts, one of

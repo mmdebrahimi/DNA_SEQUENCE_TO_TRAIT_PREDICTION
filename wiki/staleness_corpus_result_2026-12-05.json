@@ -181,5 +181,54 @@
   "One real finding is ONE CASE, not a rate. Nothing here establishes how many stale claims CLAUDE.md contains -- only that the scan surfaced one that nothing mechanical could reach.",
   "The scan covers claims that cite a repo path AND make a status claim: 79 of 120 bullets, 154 of 260 candidate pairs, 7 further pairs dropped for an absent artifact. A stale claim citing no path is invisible to it.",
   "Adjudication was done by the same session that wrote much of the document being audited. An independent adjudicator would be a stronger check."
- ]
+ ],
+ "mechanism_correction_2026-12-05": {
+  "record": "the dominant-mechanism claim above is WRONG; it is retained as the record",
+  "what_was_claimed": "6 of 11 false positives are 'sentence-truncation across an in-bullet correction', remedied by document ORDERING (a user-authority call).",
+  "what_is_true": "At most ONE of the six is a window cut. The claim text the model received was recovered verbatim from the shipped corpus (scripts/kaggle/staleness_corpus_items.json) and checked item by item: FOUR contained the correction IN FULL, one contained the fix announcement with only its numbers cut, and one genuinely lost the correction to the window.",
+  "how_it_was_caught": "The first diagnosis rested on marker substrings, not on the shipped text. Two markers were bad: for b080 the marker was the artifact PATH, which sits inside a path-centred extraction window BY CONSTRUCTION and so could never be absent; for b100 the marker was not a correction at all. Reading the claims verbatim inverted the conclusion.",
+  "the_extraction_window_is_the_real_geometry": "staleness_corpus._LOCAL_WINDOW = 400 chars around the cited path, NOT the whole bullet (scripts/staleness_corpus.py:88 says so). So the cut that matters is the claim window, not the 6000-char ARTIFACT head the original text blamed. Shipped claims here run 533-845 chars.",
+  "per_item": {
+   "b056_2_glm_alphabet_headroom": {
+    "class": "IN_VIEW_MISREAD",
+    "evidence": "the shipped claim reads 'The SUPERVISED sibling was never run, and when it was -- ... 0.8142 ... PASS against the bar this arm FAILED' in ONE sentence."
+   },
+   "b086_1_tb_registry_gap": {
+    "class": "IN_VIEW_MISREAD",
+    "evidence": "the claim OPENS 'BUILT, VALIDATED, AND UNREACHABLE -- dna-tb shipped 2026-10-04'; problem and resolution are 45 chars apart in the first sentence."
+   },
+   "b108_2_target_site_completeness": {
+    "class": "IN_VIEW_MISREAD",
+    "evidence": "'NOT yet wired into the shipped doubt block' is followed, in the shipped claim, by 'WIRED into the shipped doubt block the same day'."
+   },
+   "b080_1_test_typing_cli_threshold_drift": {
+    "class": "ROLE_CONFUSION",
+    "evidence": "not truncation in any form. The claim cites the test AS ITS OWN GUARD and the model read the guard's existence as contradicting the claim."
+   },
+   "b075_1_runner": {
+    "class": "IN_VIEW_PARTIAL",
+    "evidence": "'the fix was never propagated' IS followed by 'FIXED + MEASURED on the S' -- the fix announcement is in view; only the 0.770->0.926 numbers are cut."
+   },
+   "b100_1_pear_forward_replication": {
+    "class": "WINDOW_CUT",
+    "evidence": "the only genuine one: the 'Library gap found and fixed' header is absent from the shipped claim, which begins mid-sentence inside the defect description."
+   }
+  },
+  "revised_tally": {
+   "in_view_misread": 4,
+   "in_view_partial": 1,
+   "window_cut": 1
+  },
+  "consequence_the_ordering_ASK_IS_WITHDRAWN": "Reordering CLAUDE.md so corrections precede superseded text would NOT have changed 5 of the 6. b086 is the proof: its correction already comes FIRST, 45 characters into the opening sentence, and the model still returned STALE. The remedy named above was aimed at the wrong cause and the user should not spend a decision on it.",
+  "what_WOULD_help": [
+   "b100 only: widen or re-anchor _LOCAL_WINDOW (400) so a claim cannot start mid-sentence inside a defect description. This is an EXTRACTOR change, cheap, and does not touch the 6000-char artifact head whose shrink previously halved recall.",
+   "b080 only: the extractor could decline to pair a claim with a path the claim cites as its own GUARD -- that pairing asks the model to read a fix as a contradiction.",
+   "the 4 in-view misreads: nothing document-side or extractor-side addresses these. They are a detector-capability limit and should be recorded as such, not papered over."
+  ],
+  "limits_of_this_correction": [
+   "6 of 11 false positives were re-read verbatim. Dismissals 2, 3 and 10-12 were re-checked only by grep, not by recovering their shipped claim text, so their CLASSIFICATION is less firm than their VERDICT.",
+   "The verdicts themselves are unchanged: all 11 remain false positives and precision stays 1/12. Only the MECHANISM attribution is corrected.",
+   "Classification into in-view-misread vs window-cut is a judgment on text, made by the same session that first got it wrong."
+  ]
+ }
 }
