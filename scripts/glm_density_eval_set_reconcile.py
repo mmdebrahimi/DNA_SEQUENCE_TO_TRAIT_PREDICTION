@@ -60,7 +60,27 @@ GATE_TOL = 5e-4           # the committed cells carry 4 decimals; this is one un
 
 EVAL_SETS = ("in_distribution", "ecoli_heldout", "orthology_free")
 MATCHED_NULL = {
-    "in_distribution": "markov_pooled",   # 18-lineage eval -> the pooled chain models it
+    # MEASURED FALSE 2026-12-05 -- the comment on the next line is the reason this map produced a
+    # SIGN DISAGREEMENT, and it is left in place deliberately rather than corrected, because
+    # re-pointing it would move this artifact's headline cell (an authority call, not an edit).
+    #
+    # "the pooled chain models it" was the premise. Check 3
+    # (wiki/glm_density_per_lineage_chains_2026-12-05.json) swapped ONLY this null, on the SAME 120
+    # windows with the SAME model predictions at the SAME positions, for a chain fit on each
+    # window's OWN lineage. The +0.0467 nats advantage (85/120 windows) became -0.0097 with a
+    # paired CI of [-0.0204, +0.0008] (47/120). So the pooled chain does NOT model an 18-lineage
+    # mixture -- it is HANDICAPPED by it, and that handicap is the entire in-distribution win.
+    #
+    # Why the handicap is large here, measured: the 120 windows carry all 18 lineages with a
+    # largest share of 15.8% and GC spanning 0.234 to 0.685, and the single most-represented
+    # lineage is Streptomyces at GC 0.686 -- the corpus maximum. One chain near the corpus mean is
+    # worst exactly where the eval set is heaviest.
+    #
+    # Consequence for reading this grid: in_distribution is the ONLY cell whose null is mismatched
+    # to what it grades, and it is the only positive cell in the grid. The other two are negative
+    # against their matched nulls (-0.0097 and -0.0191). Do not cite the in_distribution delta as
+    # evidence the model beats order-3 without saying the null is one pooled chain over 18 lineages.
+    "in_distribution": "markov_pooled",   # NOT matched -- see the block above
     "ecoli_heldout": "markov_ecoli",      # E. coli eval -> the E. coli-fit chain models it
     "orthology_free": "markov_ecoli",     # MG1655 eval -> ditto; this is glm_beyond_kmer's choice
 }

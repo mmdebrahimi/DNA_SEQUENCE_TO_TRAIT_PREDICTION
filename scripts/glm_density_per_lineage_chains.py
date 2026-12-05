@@ -201,12 +201,32 @@ def decide_window(seq, tag, chains):
     return chains[sp], None
 
 
-def compare_anchor(committed_cell, got_cell, *, tol: float):
+def compare_anchor(committed_cell, got_cell, *, tol: float, n_excluded: int = 0):
     """Did the pooled cell reproduce the committed one? PURE.
 
     Extracted from main() so the REFUSAL can be exercised by a test. An anchor whose failure path
     has never run is not a control -- this repo has shipped a vacuous guard before.
+
+    `n_excluded` is LOAD-BEARING and the reason this argument exists. `score_windows` draws each
+    window's positions from ONE `random.Random(seed)` stream advanced in list order, and it iterates
+    the FILTERED window list -- so if any window is dropped, window N+1 inherits window N's
+    positions and this run is no longer sampling the positions the committed grid sampled. The
+    pooled delta then shifts for a reason that has nothing to do with the null, and a SMALL shift
+    could sit inside `tol` and pass, which would report "same windows, same positions, only the null
+    swapped" when the positions had in fact moved. Today 0 windows were excluded, so the anchor is a
+    genuine exact check; the guard exists so that stops being silently assumed.
+
+    Re-keying the sample per window would also fix it, and is deliberately NOT done: it would change
+    every position and so break the exact reproduction that makes the anchor worth having. Asserting
+    the precondition keeps the control; changing the sampling would trade it away.
     """
+    if n_excluded:
+        return {"status": "ANCHOR_NOT_APPLICABLE_POSITION_STREAM_SHIFTED", "ok": False,
+                "n_excluded": n_excluded,
+                "why": ("one shared rng stream is advanced per window in list order, so excluding "
+                        "any window shifts every later window's positions off the committed grid. "
+                        "The pooled delta is then not comparable to the committed cell, and a small "
+                        "shift could pass the tolerance while the footing had changed.")}
     if committed_cell is None:
         return {"status": "COMMITTED_CELL_NOT_LOCATED", "ok": False,
                 "looked_for": "per_set.in_distribution.cells.left_only|markov_pooled"}
@@ -417,7 +437,8 @@ def main() -> int:
         com = json.loads(COMMITTED.read_text(encoding="utf-8"))
         want = (com.get("per_set", {}).get("in_distribution", {})
                    .get("cells", {}).get("left_only|markov_pooled"))
-        anchor = compare_anchor(want, cells["left_only|markov_pooled"], tol=ANCHOR_TOL)
+        anchor = compare_anchor(want, cells["left_only|markov_pooled"], tol=ANCHOR_TOL,
+                                n_excluded=sum(excluded.values()))
     if not anchor["ok"]:
         print(f"REFUSING: pooled anchor did not reproduce ({anchor}); this run is not measuring the "
               f"committed quantity.", file=sys.stderr)
@@ -482,6 +503,19 @@ def main() -> int:
         },
         "tag_recovery": {"seconds": round(tag_seconds, 1), "per_entry": timing},
         "anchor": anchor,
+        "a_value_collision_to_not_conflate": {
+            "this_runs_in_distribution_own_lineage_delta": -0.0097,
+            "committed_ecoli_heldout_vs_markov_ecoli_delta": -0.0097,
+            "they_are_different_quantities": (
+                "Identical to 4 dp and NOT the same measurement. This run grades 120 mixed-lineage "
+                "windows against 18 per-lineage chains (47 model-better); the committed cell grades "
+                "55 E. coli held-out windows against one E. coli-fit chain (22 model-better). "
+                "Different eval set, different n, different nulls. Recorded because this repo has "
+                "already been bitten by exactly this: CLAUDE.md documents 0.5805 (cross-organism "
+                "transfer) sitting beside 0.5718 (a within-human baseline) at nearly the same value, "
+                "where it notes that the coincidence IS the mechanism by which the two got "
+                "conflated across three shipped surfaces."),
+        },
         "honest_limits": [
             "ALL 120 WINDOWS GRADED, and that is structural rather than fortunate: the 18 lineages "
             "partition the corpus with zero shared sequences, and every lineage clears the "

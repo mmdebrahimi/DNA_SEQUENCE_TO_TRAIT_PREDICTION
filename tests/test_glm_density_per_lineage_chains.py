@@ -255,3 +255,42 @@ class TestCountsReconcileAfterDeduplication:
         assert set(d["both_arms"]) == {"left_only", "bidirectional", "reading"}
         assert "NO POSITIVE EFFECT SURVIVES" in d["both_arms"]["reading"]
         assert "'the model is worse' is not supported" in d["both_arms"]["reading"]
+
+
+class TestTheAnchorRefusesWhenThePositionStreamShifted:
+    """One rng stream advanced per window in list order means an exclusion moves later positions.
+
+    The danger is not a loud failure but a QUIET pass: a small shift can sit inside the tolerance
+    while the run claims "same windows, same positions, only the null swapped".
+    """
+
+    WANT = {"paired_delta_nats": 0.0467, "n_windows": 120, "n_windows_diffusion_better": 85}
+    GOT = {"paired_delta_nats": 0.0467, "n_windows": 120, "n_windows_model_better": 85}
+
+    def test_zero_exclusions_still_reproduces(self):
+        a = m.compare_anchor(self.WANT, self.GOT, tol=m.ANCHOR_TOL, n_excluded=0)
+        assert a["ok"] is True and a["status"] == "REPRODUCED"
+
+    def test_any_exclusion_makes_the_anchor_NOT_APPLICABLE_even_on_an_exact_match(self):
+        """The numbers agreeing is exactly the case that would otherwise pass silently."""
+        a = m.compare_anchor(self.WANT, self.GOT, tol=m.ANCHOR_TOL, n_excluded=1)
+        assert a["ok"] is False
+        assert a["status"] == "ANCHOR_NOT_APPLICABLE_POSITION_STREAM_SHIFTED"
+        assert a["n_excluded"] == 1
+
+    def test_the_committed_artifact_recorded_zero_exclusions_so_its_anchor_is_genuine(self):
+        art = ROOT / "wiki" / "glm_density_per_lineage_chains_2026-12-05.json"
+        if not art.exists():
+            pytest.skip("artifact absent on this host")
+        d = json.loads(art.read_text(encoding="utf-8"))
+        assert sum(d["excluded_windows"].values()) == 0
+        assert d["anchor"]["status"] == "REPRODUCED"
+
+    def test_the_value_collision_is_recorded_with_both_quantities_named(self):
+        art = ROOT / "wiki" / "glm_density_per_lineage_chains_2026-12-05.json"
+        if not art.exists():
+            pytest.skip("artifact absent on this host")
+        c = json.loads(art.read_text(encoding="utf-8"))["a_value_collision_to_not_conflate"]
+        assert c["this_runs_in_distribution_own_lineage_delta"] == -0.0097
+        assert c["committed_ecoli_heldout_vs_markov_ecoli_delta"] == -0.0097
+        assert "NOT the same measurement" in c["they_are_different_quantities"]
