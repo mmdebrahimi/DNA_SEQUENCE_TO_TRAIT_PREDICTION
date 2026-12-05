@@ -1185,7 +1185,7 @@ nothing to remove.
 
 ---
 ## [plan_file: Diffusion_Arm_Eval_Axis_Reconcile_Plan/] 2026-12-02
-**Status:** active — execution in flight 2026-12-02/03; Steps 0-7 and 10 delivered, Step 8 (axis resolution) not written, Step 9 (regulatory re-grade) BLOCKED on a user authority call (the bar's `panel_order` lists its own designated primary `kmer_ridge`, so the primary is compared against itself). Save-time amendments appended 2026-12-03.
+**Status:** active — execution in flight 2026-12-02/03; Steps 0-7 and 10 delivered; Step 8 (axis resolution) IS delivered -- scripts/glm_axis_resolution.py + tests committed and wiki/glm_axis_resolution_n120_2026-12-03.json reads RESOLUTION_MEASURED (the n60 replicate stopped short and its own guard fired, verdict INCOMPLETE_FEWER_REPLICATES_THAN_DECLARED), so this line's 'not written' was stale from 2026-12-03; Step 9 (regulatory re-grade) BLOCKED on a user authority call (the bar's `panel_order` lists its own designated primary `kmer_ridge`, so the primary is compared against itself). Save-time amendments appended 2026-12-03.
 **Summary:** Reconcile two density measurements of the SAME masked-diffusion checkpoint that disagree in sign (in-distribution +0.0233 nats ahead of the best Markov order; orthology-free -0.0191 behind at n=3600), then pre-register and measure the sample-fidelity and resolution axes the arm has never had. 11 steps, 2 waves, max parallelism 4.
 
 **Key decisions:**

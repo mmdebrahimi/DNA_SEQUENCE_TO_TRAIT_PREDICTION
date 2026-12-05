@@ -1,0 +1,437 @@
+{
+  "record": "glm-density-per-lineage-chains-v1",
+  "date": "2026-12-05",
+  "question": "Check 3 of the frozen mixture reading rule: grade the in-distribution windows against a chain fit on each window's OWN lineage, train split only.",
+  "reading_rule": "wiki/glm_density_mixture_claim_reading_rule_2026-12-02.json",
+  "reading_rule_frozen_before_any_value_was_read": true,
+  "frozen_branches": {
+    "MIXTURE_EFFECT_STANDS": "delta near zero or negative - the in-distribution win was the pooled chain's handicap.",
+    "MIXTURE_EFFECT_FAILS": "delta still clearly positive - the retitle is wrong and the result is E. coli-specific."
+  },
+  "verdict": "MIXTURE_EFFECT_STANDS",
+  "reading": "paired CI [-0.0203, 0.0009] INCLUDES zero (point -0.0096), which is the frozen rule's 'near zero' case: no positive effect survives own-lineage nulls. Reported as STANDS because the frozen branch is 'near zero OR negative' - NOT as a measured negative.",
+  "primary_cell": {
+    "arm": "left_only",
+    "null": "markov_own_lineage",
+    "n_windows": 120,
+    "model_ce_nats": 1.3094,
+    "null_ce_nats": 1.2997,
+    "paired_delta_nats": -0.0096,
+    "paired_ci95": [
+      -0.0203,
+      0.0009
+    ],
+    "n_windows_model_better": 47
+  },
+  "checkpoint": {
+    "path": "data/glm_diffusion_ckpt/latest.pt",
+    "step": 6000
+  },
+  "geometry": {
+    "n_windows_attempted": 120,
+    "n_windows_graded": 120,
+    "positions_per_window": 30,
+    "markov_order": 3,
+    "boot": 2000,
+    "seed": 0
+  },
+  "excluded_windows": {
+    "untagged": 0,
+    "ambiguous": 0,
+    "lineage_excluded": 0
+  },
+  "cells": {
+    "left_only|markov_own_lineage": {
+      "arm": "left_only",
+      "null": "markov_own_lineage",
+      "n_windows": 120,
+      "model_ce_nats": 1.3094,
+      "null_ce_nats": 1.2997,
+      "paired_delta_nats": -0.0096,
+      "paired_ci95": [
+        -0.0203,
+        0.0009
+      ],
+      "n_windows_model_better": 47
+    },
+    "left_only|markov_pooled": {
+      "arm": "left_only",
+      "null": "markov_pooled",
+      "n_windows": 120,
+      "model_ce_nats": 1.3094,
+      "null_ce_nats": 1.356,
+      "paired_delta_nats": 0.0467,
+      "paired_ci95": [
+        0.0335,
+        0.0604
+      ],
+      "n_windows_model_better": 85
+    },
+    "left_only|uniform": {
+      "arm": "left_only",
+      "null": "uniform",
+      "n_windows": 120,
+      "model_ce_nats": 1.3094,
+      "null_ce_nats": 1.3863,
+      "paired_delta_nats": 0.0769,
+      "paired_ci95": [
+        0.0599,
+        0.0941
+      ],
+      "n_windows_model_better": 95
+    },
+    "bidirectional|markov_own_lineage": {
+      "arm": "bidirectional",
+      "null": "markov_own_lineage",
+      "n_windows": 120,
+      "model_ce_nats": 1.2996,
+      "null_ce_nats": 1.2997,
+      "paired_delta_nats": 0.0001,
+      "paired_ci95": [
+        -0.0109,
+        0.0107
+      ],
+      "n_windows_model_better": 55
+    },
+    "bidirectional|markov_pooled": {
+      "arm": "bidirectional",
+      "null": "markov_pooled",
+      "n_windows": 120,
+      "model_ce_nats": 1.2996,
+      "null_ce_nats": 1.356,
+      "paired_delta_nats": 0.0564,
+      "paired_ci95": [
+        0.0422,
+        0.0715
+      ],
+      "n_windows_model_better": 87
+    },
+    "bidirectional|uniform": {
+      "arm": "bidirectional",
+      "null": "uniform",
+      "n_windows": 120,
+      "model_ce_nats": 1.2996,
+      "null_ce_nats": 1.3863,
+      "paired_delta_nats": 0.0867,
+      "paired_ci95": [
+        0.0687,
+        0.1043
+      ],
+      "n_windows_model_better": 100
+    }
+  },
+  "per_lineage_fit": {
+    "Aquifex aeolicus": {
+      "n_in_corpus": 1771,
+      "n_in_train_split": 1734,
+      "manifest_n_windows_kept": 1769,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Bacillus subtilis": {
+      "n_in_corpus": 4240,
+      "n_in_train_split": 4151,
+      "manifest_n_windows_kept": 4240,
+      "rebuilt_matches_manifest": true,
+      "status": "ok"
+    },
+    "Bacteroides thetaiotaomicron": {
+      "n_in_corpus": 4802,
+      "n_in_train_split": 4704,
+      "manifest_n_windows_kept": 4780,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Borreliella burgdorferi": {
+      "n_in_corpus": 1330,
+      "n_in_train_split": 1297,
+      "manifest_n_windows_kept": 1252,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Campylobacter jejuni": {
+      "n_in_corpus": 1930,
+      "n_in_train_split": 1887,
+      "manifest_n_windows_kept": 1882,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Caulobacter vibrioides": {
+      "n_in_corpus": 3886,
+      "n_in_train_split": 3818,
+      "manifest_n_windows_kept": 3869,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Chlamydia trachomatis": {
+      "n_in_corpus": 888,
+      "n_in_train_split": 870,
+      "manifest_n_windows_kept": 888,
+      "rebuilt_matches_manifest": true,
+      "status": "ok"
+    },
+    "Clostridioides difficile": {
+      "n_in_corpus": 3610,
+      "n_in_train_split": 3540,
+      "manifest_n_windows_kept": 3609,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Deinococcus radiodurans": {
+      "n_in_corpus": 3153,
+      "n_in_train_split": 3093,
+      "manifest_n_windows_kept": 3142,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Escherichia coli": {
+      "n_in_corpus": 3536,
+      "n_in_train_split": 3481,
+      "manifest_n_windows_kept": 3463,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Fusobacterium nucleatum": {
+      "n_in_corpus": 1887,
+      "n_in_train_split": 1844,
+      "manifest_n_windows_kept": 1883,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Mycobacterium tuberculosis": {
+      "n_in_corpus": 3905,
+      "n_in_train_split": 3828,
+      "manifest_n_windows_kept": 3897,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Myxococcus xanthus": {
+      "n_in_corpus": 7310,
+      "n_in_train_split": 7157,
+      "manifest_n_windows_kept": 7304,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Pseudomonas aeruginosa": {
+      "n_in_corpus": 5572,
+      "n_in_train_split": 5470,
+      "manifest_n_windows_kept": 5567,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Staphylococcus aureus": {
+      "n_in_corpus": 2767,
+      "n_in_train_split": 2700,
+      "manifest_n_windows_kept": 2767,
+      "rebuilt_matches_manifest": true,
+      "status": "ok"
+    },
+    "Streptomyces coelicolor": {
+      "n_in_corpus": 8199,
+      "n_in_train_split": 8033,
+      "manifest_n_windows_kept": 8082,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Synechocystis sp. PCC 6803": {
+      "n_in_corpus": 3700,
+      "n_in_train_split": 3618,
+      "manifest_n_windows_kept": 3666,
+      "rebuilt_matches_manifest": false,
+      "status": "ok"
+    },
+    "Thermotoga maritima": {
+      "n_in_corpus": 1865,
+      "n_in_train_split": 1834,
+      "manifest_n_windows_kept": 1865,
+      "rebuilt_matches_manifest": true,
+      "status": "ok"
+    }
+  },
+  "n_lineages_rebuilt_count_differs_from_manifest": 14,
+  "tag_recovery": {
+    "seconds": 31.6,
+    "per_entry": [
+      {
+        "species": "Bacillus subtilis",
+        "accession": "GCF_000009045.1",
+        "status": "ok",
+        "n_rebuilt": 4240,
+        "n_in_corpus": 4240,
+        "manifest_n_windows_kept": 4240,
+        "seconds": 2.8
+      },
+      {
+        "species": "Clostridioides difficile",
+        "accession": "GCF_018885085.1",
+        "status": "ok",
+        "n_rebuilt": 3610,
+        "n_in_corpus": 3610,
+        "manifest_n_windows_kept": 3609,
+        "seconds": 1.6
+      },
+      {
+        "species": "Staphylococcus aureus",
+        "accession": "GCF_000013425.1",
+        "status": "ok",
+        "n_rebuilt": 2767,
+        "n_in_corpus": 2767,
+        "manifest_n_windows_kept": 2767,
+        "seconds": 1.1
+      },
+      {
+        "species": "Mycobacterium tuberculosis",
+        "accession": "GCF_000195955.2",
+        "status": "ok",
+        "n_rebuilt": 3905,
+        "n_in_corpus": 3905,
+        "manifest_n_windows_kept": 3897,
+        "seconds": 1.6
+      },
+      {
+        "species": "Streptomyces coelicolor",
+        "accession": "GCF_000203835.1",
+        "status": "ok",
+        "n_rebuilt": 8199,
+        "n_in_corpus": 8199,
+        "manifest_n_windows_kept": 8082,
+        "seconds": 6.5
+      },
+      {
+        "species": "Bacteroides thetaiotaomicron",
+        "accession": "GCF_014131755.1",
+        "status": "ok",
+        "n_rebuilt": 4802,
+        "n_in_corpus": 4802,
+        "manifest_n_windows_kept": 4780,
+        "seconds": 2.5
+      },
+      {
+        "species": "Synechocystis sp. PCC 6803",
+        "accession": "GCF_000009725.1",
+        "status": "ok",
+        "n_rebuilt": 3700,
+        "n_in_corpus": 3700,
+        "manifest_n_windows_kept": 3666,
+        "seconds": 1.4
+      },
+      {
+        "species": "Borreliella burgdorferi",
+        "accession": "GCF_002151505.1",
+        "status": "ok",
+        "n_rebuilt": 1330,
+        "n_in_corpus": 1330,
+        "manifest_n_windows_kept": 1252,
+        "seconds": 0.2
+      },
+      {
+        "species": "Chlamydia trachomatis",
+        "accession": "GCF_000008725.1",
+        "status": "ok",
+        "n_rebuilt": 888,
+        "n_in_corpus": 888,
+        "manifest_n_windows_kept": 888,
+        "seconds": 0.1
+      },
+      {
+        "species": "Deinococcus radiodurans",
+        "accession": "GCF_020546685.1",
+        "status": "ok",
+        "n_rebuilt": 3153,
+        "n_in_corpus": 3153,
+        "manifest_n_windows_kept": 3142,
+        "seconds": 0.9
+      },
+      {
+        "species": "Thermotoga maritima",
+        "accession": "GCF_000230655.2",
+        "status": "ok",
+        "n_rebuilt": 1865,
+        "n_in_corpus": 1865,
+        "manifest_n_windows_kept": 1865,
+        "seconds": 0.5
+      },
+      {
+        "species": "Fusobacterium nucleatum",
+        "accession": "GCF_019552005.1",
+        "status": "ok",
+        "n_rebuilt": 1887,
+        "n_in_corpus": 1887,
+        "manifest_n_windows_kept": 1883,
+        "seconds": 0.6
+      },
+      {
+        "species": "Pseudomonas aeruginosa",
+        "accession": "GCF_000006765.1",
+        "status": "ok",
+        "n_rebuilt": 5572,
+        "n_in_corpus": 5572,
+        "manifest_n_windows_kept": 5567,
+        "seconds": 3.1
+      },
+      {
+        "species": "Caulobacter vibrioides",
+        "accession": "GCF_000022005.1",
+        "status": "ok",
+        "n_rebuilt": 3886,
+        "n_in_corpus": 3886,
+        "manifest_n_windows_kept": 3869,
+        "seconds": 1.7
+      },
+      {
+        "species": "Myxococcus xanthus",
+        "accession": "GCF_000012685.1",
+        "status": "ok",
+        "n_rebuilt": 7310,
+        "n_in_corpus": 7310,
+        "manifest_n_windows_kept": 7304,
+        "seconds": 5.9
+      },
+      {
+        "species": "Aquifex aeolicus",
+        "accession": "GCF_000008625.1",
+        "status": "ok",
+        "n_rebuilt": 1771,
+        "n_in_corpus": 1771,
+        "manifest_n_windows_kept": 1769,
+        "seconds": 0.4
+      },
+      {
+        "species": "Escherichia coli",
+        "accession": "GCA_059754755.1",
+        "status": "ok",
+        "n_rebuilt": 4925,
+        "n_in_corpus": 3536,
+        "manifest_n_windows_kept": 3463,
+        "seconds": 0.5
+      },
+      {
+        "species": "Campylobacter jejuni",
+        "accession": "GCA_060772745.1",
+        "status": "ok",
+        "n_rebuilt": 1930,
+        "n_in_corpus": 1930,
+        "manifest_n_windows_kept": 1882,
+        "seconds": 0.2
+      }
+    ]
+  },
+  "anchor": {
+    "status": "REPRODUCED",
+    "ok": true,
+    "committed_delta_nats": 0.0467,
+    "this_run_delta_nats": 0.0467,
+    "delta_diff": 0.0,
+    "committed_n_windows": 120,
+    "this_run_n_windows": 120,
+    "committed_n_model_better": 85,
+    "this_run_n_model_better": 85,
+    "why_it_is_load_bearing": "the own-lineage delta is interpretable as 'the same measurement with only the null swapped' ONLY if the pooled delta on these very windows reproduces the committed one. It does, to 4 dp, so the two nulls are being compared on identical windows and identical model predictions."
+  },
+  "honest_limits": [
+    "SUBSET, NOT THE COMMITTED 120. Only windows that rebuild into exactly ONE lineage whose train-split fitting set clears 500 windows are gradeable, so this delta is measured on a subset of the slice the committed cell graded. The excluded counts are reported per reason rather than folded into one number.",
+    "THE OWN-LINEAGE CHAIN IS FIT ON LESS DATA THAN THE POOLED CHAIN BY CONSTRUCTION - roughly 1/18 of the train split. A weaker-because-smaller null would bias the delta UPWARD, i.e. toward MIXTURE_EFFECT_FAILS, so a STANDS verdict here is conservative and a FAILS verdict is NOT safe from this confound. Per-lineage fitting counts ship above so the size gap is readable rather than assumed.",
+    "THE TAG IS RECOVERED, NOT READ. The corpus carries no species column, so membership is reconstructed by rebuilding each genome's promoter windows; a window whose sequence is identical across two genomes is excluded as ambiguous rather than assigned.",
+    "ONE CHECKPOINT, ONE CORPUS, ONE EVAL SET. This grades the mechanism behind one sign disagreement; it is not a claim about the generator's quality."
+  ]
+}
