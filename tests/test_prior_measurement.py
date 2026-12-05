@@ -156,6 +156,30 @@ class TestMarkdownIsIndexed:
         assert len(pm.markdown_text(p, "# x\n\nbody text here\n")) > len(stem_only)
 
 
+# The retrieval benchmark, COMMITTED so its figure is reproducible. The 2026-12-05 audit's
+# original twelve questions were NOT committed, so its "6/12" cannot be re-derived and is
+# SUPERSEDED by this set rather than improved on -- they are different sets, and comparing the
+# two numbers would be comparing different measurements.
+# Measured 2026-12-05 on this set: top-5 recall 8/12. One caveat kept in view: the last entry
+# targets an artifact written in the same session as the measurement, so the set is marginally
+# favourable; it is kept because dropping a question after seeing its result is worse.
+RETRIEVAL_BENCHMARK = [
+    ("did the serotype selection fix replicate on held-out data", "serotype_heldout"),
+    ("why does the meropenem rule have false negatives", "meropenem_fn16"),
+    ("can tuberculosis lineages be collapsed with Mash distance", "tb_independent_mash"),
+    ("did changing the pneumococcus allele rule move any calls", "pneumo_selection_rule"),
+    ("is the gentamicin rule blind to a determinant family", "gentamicin_v2_lock"),
+    ("does the forward variant-effect cell transfer to another beta-lactamase", "pear_forward_replication"),
+    ("how concentrated are the sources behind each validated cell", "provdisjoint_source_concentration"),
+    ("what does the doubt layer flag and what does it refuse to flag", "doubt_layer"),
+    ("does ESM2 get better with more parameters", "proteingym_esm2_650m_full"),
+    ("which rejection gates block a candidate dataset", "rejection_gate_screen"),
+    ("did the E. coli allele selection fix survive a lineage split", "serotype_lineage_disjoint"),
+    ("what happened when the clean-clone suite ran off this host", "clean_clone_suite_run"),
+]
+RETRIEVAL_BENCHMARK_RECALL_AT_5 = 8  # of 12, measured 2026-12-05
+
+
 class TestUnseenQueryRegressionGuard:
     """A REGRESSION GUARD, not a recall measurement. These four queries were written for the
     2026-12-05 audit before the markdown fix and all four MISSED; they now hit. Pinning them keeps

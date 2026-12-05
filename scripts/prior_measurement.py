@@ -38,9 +38,11 @@ WHAT A CLEAN RESULT DOES *NOT* MEAN
 This indexes a question-shaped projection of each artifact: for JSON, the filename, record id and
 the question/verdict/claim fields; for MARKDOWN, the filename, every heading and the opening prose.
 An artifact that answers a question WITHOUT naming it in its projection is invisible here.
-Two further limits, both measured 2026-12-05: top-5 recall on twelve questions written without
-looking at the index is 6/12, so a null is weak evidence; and scoring has NO length normalisation,
-so the longer markdown projections now dominate the top of most result lists. Measured coverage ships in every report; read it before trusting a
+Two further limits, both measured 2026-12-05: top-5 recall is 8/12 on the COMMITTED benchmark in
+`tests/test_prior_measurement.py::RETRIEVAL_BENCHMARK`, so a null here is weak evidence; and scoring
+has NO length normalisation, so the longer markdown projections now dominate most result lists. An
+earlier 6/12 came from a question set that was never committed and so is not reproducible -- these
+are different sets, not two readings of one. Measured coverage ships in every report; read it before trusting a
 null. Advisory only: it reports, it never blocks and never skips work.
 """
 
@@ -269,7 +271,8 @@ def main() -> int:
     print(f"coverage: {c['with_question_fields']}/{c['artifacts_scanned']} artifacts are MATCHABLE "
           f"({c['fraction_indexable']:.0%}) = {c['json_matchable']} of {c['json_scanned']} json "
           f"(question fields) + {c['md_matchable']} of {c['md_scanned']} md (headings). NOT a recall "
-          f"figure -- measured top-5 recall on unseen questions is 0.50.")
+          f"figure -- top-5 recall measured 8/12 on the committed 12-question benchmark in "
+          f"tests/test_prior_measurement.py (2026-12-05).")
     for h in rep["hits"]:
         print(f"  {h['score']:>8.3f}  {h['path']}")
         print(f"            matched: {', '.join(h['matched'])}")

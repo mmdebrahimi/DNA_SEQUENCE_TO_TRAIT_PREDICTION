@@ -1103,11 +1103,87 @@
     },
     "scope_limit_on_the_only_this_machine_claim": "The four files were ADDED 2026-10-19 (x2), 2026-11-02 and 2026-11-16, so the collection abort dates from 2026-10-19. Figures BEFORE it -- including the README's all-green 6,566 passed on 2026-10-14 -- were collectable elsewhere. Figures from 2026-10-19 onward were not.",
     "what_this_does_NOT_establish": [
-      "Not a clean bill: 32 candidate_code_defect + 109 data_absent failures remain.",
-      "Collected totals are DATA-DEPENDENT (many files parametrize over discovered artifacts), so run2 and run3 differ by 5 collected / 6 passed on nearly the same tree. Read the failure SET.",
-      "Linux-and-root changes outcomes: tests asserting drive letters, .bat launches, or an unwritable directory fail here and pass on Windows. Those are host facts, not defects.",
-      "Two failures were run locally to decide and are REAL and pre-existing: the advertised-flag guard (fixed in 041a09a5) and NEXT.md at 9,559 words over its own 9,000 ceiling (NOT fixed -- pruning a transient store is a user judgement about what is resolved)."
+      "Not a clean bill: 32 candidate_code_defect + 109 data_absent failures remain in run 3.",
+      "It answers COLLECTABILITY and gives a failure SET. It is NOT a regression check by itself -- that comes from the separate cross-check against wiki/suite_baseline_2026-12-02.txt recorded above.",
+      "Linux-and-root changes outcomes, but for most such failures the specific cause was NOT read; see host_dependent_cause_NOT_established.",
+      "THREE real findings, not two: the advertised-flag guard (fixed), NEXT.md (user call), and the EOL-dependent crosscheck_bar hash (user call)."
     ],
-    "the_14_plus_2_correction": "The 33 candidates in run 2 included 16 I attributed to one cause by a REGEX over file names. Reading the messages: 9 import 'big_idea' and 5 reach 'arms_ledger' at RUNTIME, neither covered by the module-level skip, and 2 are not module errors at all (test_plan_state_hygiene and test_record_successor_arm_results::test_the_live_dry_run) and remain UNTRIAGED."
+    "the_14_plus_2_correction": "The 33 candidates in run 2 included 16 I attributed to one cause by a REGEX over file names. Reading the messages: 9 import 'big_idea' and 5 reach 'arms_ledger' at RUNTIME, neither covered by the module-level skip, and 2 are not module errors at all (test_plan_state_hygiene and test_record_successor_arm_results::test_the_live_dry_run) and remain UNTRIAGED.",
+    "CORRECTED_the_run2_to_run3_delta_is_NOT_data_dependence": {
+      "what_I_wrote_first": "That run 2 and run 3 differ by 5 collected / 6 passed because many test files parametrize over DISCOVERED artifacts, so the pass count is not a stable quantity.",
+      "why_that_was_wrong": "Run 3's tree is three commits past run 2's, and commit a7cc9012 took tests/test_prior_measurement.py from 14 tests to 19. That is the whole delta.",
+      "measured_by_diffing_the_junit_test_ids": {
+        "run2_ids": 10358,
+        "run3_ids": 10363,
+        "added_in_run3": 5,
+        "removed_in_run3": 0,
+        "the_5_added": [
+          "TestMarkdownIsIndexed::test_a_markdown_only_memo_is_reachable",
+          "TestMarkdownIsIndexed::test_markdown_files_are_in_the_index",
+          "TestMarkdownIsIndexed::test_markdown_projection_keeps_headings_and_drops_tables",
+          "TestMarkdownIsIndexed::test_projection_is_pure_and_degrades_without_a_body",
+          "TestUnseenQueryRegressionGuard::test_each_unseen_query_still_surfaces_its_artifact"
+        ],
+        "failures_run2": 142,
+        "failures_run3": 141,
+        "failures_closed_in_run3": [
+          "test_advertised_commands::test_every_flag_named_in_the_docs_is_declared_somewhere"
+        ],
+        "failures_new_in_run3": 0
+      },
+      "the_stronger_result_this_gives": "The two runs have an IDENTICAL failure set except for the one failure the fix closed. That is a clean before/after, which is better evidence than the data-dependence story I replaced it with. Data-dependence IS real in this suite generally (README records two runs of the SAME commit giving 6,974 and 7,000) -- it is simply not what happened here, and invoking it hid a clean result behind a plausible excuse."
+    },
+    "CORRECTED_the_soraya_pinned_surface_is_9_files_and_about_140_tests": {
+      "what_I_wrote_first": "18 tests across 6 files.",
+      "why_that_was_wrong": "It counted each collection-skipped MODULE as one test (that is what junit records for a module-level skip) and it missed two files entirely.",
+      "measured": "grep for the hardcoded soraya path over tests/*.py finds 8 files, plus test_arms_invariant_guards_non_vacuous.py which inherits transitively = 9 files. pytest --collect-only on the 8 LOCALLY (where the path exists) collects 140 tests.",
+      "the_9_files": [
+        "tests/test_arms_ledger_name_and_unit_hygiene.py",
+        "tests/test_arms_ledger_stack_arm.py",
+        "tests/test_mission_gap_predicates.py",
+        "tests/test_mission_prose_claims.py",
+        "tests/test_positional_arm_record.py",
+        "tests/test_record_successor_arm_results.py",
+        "tests/test_standing_position_adoption.py",
+        "tests/test_successor_arms_declared.py",
+        "tests/test_arms_invariant_guards_non_vacuous.py"
+      ],
+      "why_it_matters": "This is the decision put to the user, and its size was wrong by ~8x. ~140 tests across 9 files is a materially different scope question from 18 across 6."
+    },
+    "per_candidate_disposition": {
+      "method": "Each Kaggle candidate was cross-checked against wiki/suite_baseline_2026-12-02.txt, a LOCAL full-suite run from three days BEFORE this session. Appearing there = it fails on Windows too, so it is pre-existing and not host-specific. Absent there = it passed locally three days ago, so the Kaggle failure is host-dependent -- which is EVIDENCE, not assertion.",
+      "REAL_and_pre_existing_confirmed_by_the_baseline": {
+        "test_advertised_commands::test_every_flag_named_in_the_docs_is_declared_somewhere": "in baseline. FIXED in 041a09a5 (README named pytest's own flag; the guard scans this repo's argparse, so neither of its remedies applied).",
+        "test_claude_md_growth_ceiling[NEXT.md]": "in baseline. NOT FIXED -- NEXT.md is 9,559 words against its own 9,000 ceiling and pruning a transient store is a user judgement about what is resolved.",
+        "test_freeze_frame_bar::test_the_check_order_MATCHES_the_graders_check_order_exactly": "in baseline. The known CHECK_ORDER 9-vs-8 item already open in TODOS.md; a frozen pre-registration and its grader disagree and neither can be edited without a user call.",
+        "test_essentiality_report_card_ladder (x3)": "in baseline. Absent D: ladder data."
+      },
+      "A_THIRD_REAL_FINDING_the_crosscheck_bar_hash_is_EOL_dependent": {
+        "tests": [
+          "test_crosscheck_bar::test_committed_bar_sha256_matches_the_live_lineage_table",
+          "test_crosscheck_bar::test_build_bar_reproduces_the_committed_artifact"
+        ],
+        "absent_from_the_baseline": true,
+        "measured": "git ls-files --eol wiki/provdisjoint_lineage_metrics.json -> 'i/lf w/crlf attr/' (LF in the index, CRLF in the working tree, NO gitattributes pin), and the test hashes that file with read_bytes(). So the committed sha256 can only verify on ONE of the two checkouts -- it passes on Windows and fails on Linux.",
+        "same_class_as": "the data/raw/tb_lineage_barcode/barcode.bed CRLF failure already fixed with an eol=lf attribute, and the standing hash-pin-is-checkout-dependent lesson.",
+        "why_NOT_fixed_here": "Adding eol=lf would flip which checkout verifies, changing a FROZEN bar's verification. That is a user authority call, not a cleanup."
+      },
+      "host_dependent_cause_NOT_established": {
+        "note": "Absent from the baseline, so they pass on Windows -- but WHY each fails on Linux/root was NOT read. Listing them as 'Linux artifacts' as a class was an over-claim.",
+        "tests": [
+          "test_glm_mode_contract (x2, DID NOT RAISE)",
+          "test_advertised_env_vars (scanned an empty set)",
+          "test_glm_seed_role_ceilings::test_the_anchor_gate_is_non_vacuous",
+          "test_promcalc_dir_resolution (DID NOT RAISE SystemExit -- plausibly because root can write anywhere, but unverified)",
+          "test_promcalc_toolchain_probe + test_external_root (no drive letters on Linux -- the clearest of these, still unread)",
+          "test_detached_launch (.bat on Linux)",
+          "test_cohort_manifest_coverage (x2, absent cohort files)"
+        ]
+      },
+      "UNTRIAGED": [
+        "test_plan_state_hygiene::test_a_superseded_plans_record_is_PRESERVED",
+        "test_record_successor_arm_results::test_the_live_dry_run_records_the_two_finish"
+      ]
+    }
   }
 }
