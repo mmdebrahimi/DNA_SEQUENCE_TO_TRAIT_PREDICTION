@@ -76,8 +76,10 @@ is 400 characters around the cited path, and `scripts/staleness_corpus.py:88` sa
 claim shipped is "the LOCAL region around the citation, not the whole bullet". The original text
 blamed the 6000-char artifact head instead.
 
-**Consequence: do not spend a user decision on document ordering.** It would not have changed five of
-the six. What would help is narrower and extractor-side: stop a claim from beginning mid-sentence
+**Consequence, narrowly: do not spend a user decision on document ordering AS A FIX FOR THIS
+DETECTOR.** It would not have changed five of the six. This says nothing about ordering for HUMAN readers --
+the standing corrections-first preference rests on a different argument (a wrong belief a reader still
+holds is actively costing them) which this measurement neither tests nor touches. What would help is narrower and extractor-side: stop a claim from beginning mid-sentence
 inside a defect description (`b100`), and decline to pair a claim with a path it cites as its own
 guard (`b080`). For the four in-view misreads, nothing document-side or extractor-side applies —
 that is a detector-capability limit and is recorded as one.

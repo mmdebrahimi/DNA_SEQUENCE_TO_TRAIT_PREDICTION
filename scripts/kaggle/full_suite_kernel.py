@@ -24,7 +24,7 @@ from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
-SHA = "25a4a1c4e7a15575e254c38742383c210ffdc3eb"
+SHA = "041a09a51789f347036bdf039b834ee850e8bbc0"
 REPO = "https://github.com/mmdebrahimi/DNA_SEQUENCE_TO_TRAIT_PREDICTION.git"
 SRC = Path("/kaggle/temp/repo")          # NOT under /kaggle/working
 WORK = Path("/kaggle/working")

@@ -35,9 +35,12 @@ inflated every rate 4-10x. Tokenisation here is on word boundaries for the same 
 WHAT A CLEAN RESULT DOES *NOT* MEAN
 -----------------------------------
 `nothing-found` means NO PRIOR ARTIFACT WAS FOUND BY THIS SCAN. It never means "no prior art exists".
-This indexes a question-shaped projection of each artifact -- filename, record id, and the
-question/verdict/claim fields -- so an artifact that answers a question WITHOUT naming it in any of
-those fields is invisible here. Measured coverage ships in every report; read it before trusting a
+This indexes a question-shaped projection of each artifact: for JSON, the filename, record id and
+the question/verdict/claim fields; for MARKDOWN, the filename, every heading and the opening prose.
+An artifact that answers a question WITHOUT naming it in its projection is invisible here.
+Two further limits, both measured 2026-12-05: top-5 recall on twelve questions written without
+looking at the index is 6/12, so a null is weak evidence; and scoring has NO length normalisation,
+so the longer markdown projections now dominate the top of most result lists. Measured coverage ships in every report; read it before trusting a
 null. Advisory only: it reports, it never blocks and never skips work.
 """
 
@@ -214,6 +217,8 @@ def report(query: str, idx: Index | None = None, k: int = 5) -> dict:
             "fraction_indexable": round(idx.n_indexable / idx.n, 4) if idx.n else 0.0,
             "json_scanned": sum(1 for d in idx.docs if d.path.endswith(".json")),
             "md_scanned": sum(1 for d in idx.docs if d.path.endswith(".md")),
+            "json_matchable": sum(1 for d in idx.docs if d.path.endswith(".json") and d.indexable),
+            "md_matchable": sum(1 for d in idx.docs if d.path.endswith(".md") and d.indexable),
             "what_fraction_indexable_MEANS": (
                 "the share of SCANNED artifacts carrying enough projected text to be matchable. It is "
                 "NOT a recall figure and NOT a statement about how much of wiki/ is searchable."
@@ -233,7 +238,20 @@ def report(query: str, idx: Index | None = None, k: int = 5) -> dict:
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    # Drop BOTH the flag and its value. Filtering only on the "--" prefix left `--k 3`'s value in the
+    # query string ("...held-out data 3"), silently changing what was searched.
+    argv, args = sys.argv[1:], []
+    skip_next = False
+    for a in argv:
+        if skip_next:
+            skip_next = False
+            continue
+        if a == "--k":
+            skip_next = True
+            continue
+        if a.startswith("--"):
+            continue
+        args.append(a)
     if not args:
         print(__doc__)
         print("usage: uv run python scripts/prior_measurement.py \"<question>\" [--json] [--k N]")
@@ -248,8 +266,10 @@ def main() -> int:
     c = rep["coverage"]
     print(f"query   : {rep['query']}")
     print(f"verdict : {rep['verdict']}")
-    print(f"coverage: {c['with_question_fields']}/{c['artifacts_scanned']} artifacts carry question "
-          f"fields ({c['fraction_indexable']:.0%})")
+    print(f"coverage: {c['with_question_fields']}/{c['artifacts_scanned']} artifacts are MATCHABLE "
+          f"({c['fraction_indexable']:.0%}) = {c['json_matchable']} of {c['json_scanned']} json "
+          f"(question fields) + {c['md_matchable']} of {c['md_scanned']} md (headings). NOT a recall "
+          f"figure -- measured top-5 recall on unseen questions is 0.50.")
     for h in rep["hits"]:
         print(f"  {h['score']:>8.3f}  {h['path']}")
         print(f"            matched: {', '.join(h['matched'])}")
