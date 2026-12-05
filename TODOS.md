@@ -301,9 +301,10 @@ Plan `plans/Discharge_The_Queued_Sampling_Sweep_G_D_Unblock_Trigger_Plan/technic
 - [ ] **Carried honest limit, unchanged by this work:** `baselines.py:92` has no conditional Markov variant, so the null is unconditional while the GLM is conditioned. The comparison **handicaps the null**, which means a GLM loss is understated, not overstated.
 - [ ] **Do not quote the 2026-10-19 headline (GLM 0.8141 vs null 0.3876) for anything.** Doubly invalid: inert sampling knobs AND `conditional=False` against the aligned promoter set. The valid baseline is `wiki/glm_generator_falsifier_REAL_2026-10-07.json`.
 
-## A red count rail, pre-existing and NOT absent data — a user call, not executor work (2026-11-01)
+## A red count rail — RESOLVED 2026-11-24, by the schema fix this item proposed (2026-11-01)
 
-- [ ] **`tests/test_tile_chain_constraint_registered.py::test_the_eleven_pre_existing_constraints_are_still_present` ends in `assert len(rows) == 12`; the constraint registry now holds **14**.** Measured on a full suite 2026-11-01 (13 failed / 7,238 passed / 180 skipped, 9m48s): this is **the only one of the 13 that is not absent DATA**, so the standing `README.md` / `CLAUDE.md` claim that *all* remaining failures are environment and *none* is a code defect was wrong about this row — and had been for some time. **It is pre-existing**: `git status dna_decode/constraints/` is empty for the 2026-11-01 work, which registers no constraint. **The eleven NAMED constraints are all still present** — the test's `cid in rows` loop passes; only the trailing total has drifted, by two added constraints (`expiry: register the promcalc blocker` is the most recent commit to the rail's own file). **Deliberately NOT re-pinned.** Per the standing rule, a guard that is red because its subject legitimately moved is a record-and-escalate, and a count rail is part of the project's guard structure: bumping `12` → `14` is the single edit that makes it green and is also exactly the "tidying" the rail exists to interrupt. The open question is a schema one — whether a total-count assertion earns its keep next to the named-membership loop that already carries the real invariant, or whether it should be replaced by a *minimum* plus a named roster derived from the registry (the repo's recorded fix for hand-enumerated lists beside the data that defines them).
+- [x] **`tests/test_tile_chain_constraint_registered.py::test_the_eleven_pre_existing_constraints_are_still_present` ends in `assert len(rows) == 12`; the constraint registry now holds **14**.** Measured on a full suite 2026-11-01 (13 failed / 7,238 passed / 180 skipped, 9m48s): this is **the only one of the 13 that is not absent DATA**, so the standing `README.md` / `CLAUDE.md` claim that *all* remaining failures are environment and *none* is a code defect was wrong about this row — and had been for some time. **It is pre-existing**: `git status dna_decode/constraints/` is empty for the 2026-11-01 work, which registers no constraint. **The eleven NAMED constraints are all still present** — the test's `cid in rows` loop passes; only the trailing total has drifted, by two added constraints (`expiry: register the promcalc blocker` is the most recent commit to the rail's own file). **Deliberately NOT re-pinned.** Per the standing rule, a guard that is red because its subject legitimately moved is a record-and-escalate, and a count rail is part of the project's guard structure: bumping `12` → `14` is the single edit that makes it green and is also exactly the "tidying" the rail exists to interrupt. The open question is a schema one — whether a total-count assertion earns its keep next to the named-membership loop that already carries the real invariant, or whether it should be replaced by a *minimum* plus a named roster derived from the registry (the repo's recorded fix for hand-enumerated lists beside the data that defines them).
+- [x] **[DONE] Resolved as the schema question rather than as the bump — measured green 2026-11-24** (`pytest tests/test_tile_chain_constraint_registered.py` → **12 passed**, 0.65 s). Commit `d550809b` replaced `assert len(rows) == 12` with `assert len(rows) >= len(NAMED_CONSTRAINTS)` and NAMED the two appended rows (`gd-sweep-weights-absent`, `mvp-bar-parser-blind-to-table-format`) rather than absorbing them into a looser bound, so the file keeps the named-individually property its own docstring argues for and the total is a floor TIED to the named list instead of a literal that drifts on the next append. An earlier draft of a hardcoded `>= 12` was superseded for exactly that reason, and the 12 → 14 bump was never taken. The rail is therefore **out of the failure set**; `README.md` is corrected in place.
 
 ## Frame-conditioning / corpus-window residuals (2026-11-01)
 
@@ -385,6 +386,180 @@ blocked on compute, and both of those have a decision attached that expires when
   pin.** Both are expected, not drift: the as-given arm's 0.5086 displaces 0.5076, so the leader
   changes by 0.0010 on an arm whose own verdict is TIES with a zero-containing interval. Re-pin and
   say so; do not relax the pin, and do not let `best` be read as "the best approach".
+
+## Two further red tests — measured 2026-11-24, neither absent DATA nor from this plan (2026-11-24)
+
+The `README.md` / `CLAUDE.md` classification of the failure set says **one** remaining failure is not
+absent data — the count rail above, which has since been REPAIRED and measured green. That
+classification is superseded twice over: measured directly on this host 2026-11-24
+(`pytest tests/test_freeze_frame_bar.py tests/test_human_natural.py` -> 2 failed / 37 passed, 123 s),
+two DIFFERENT failures are neither absent data nor the count rail, and both pre-date this plan's
+commits.
+**[UPDATED 2026-11-24] The suite totals HAVE since been re-measured, and this classification is now confirmed by NAME rather than left to arithmetic**: a 4-chunk `--junit-xml` run (the one-shot run crashes at teardown with no summary — `LESSONS_LEARNED.md` 2026-11-24 (b)) gives 9,924 collected / 9,738 passed / **14 failed** / 172 skipped, of which 12 are absent DATA (cyp4f2 7, essentiality-ladder 3, pneumo 1, README-quickstart 1) and the other 2 are exactly the two below. **Read from the junit `<failure>` messages, not from file names** — 11 of the 12 name the missing path or the literal `D: data absent`, but `test_essentiality_report_card_ladder::test_the_committed_card_kept_its_two_original_rows_field_identical` asserts a committed-card field (`NOT_EVALUATED` != `TRANSFER_SCORED`), which is consistent with the same absent rung but does not say so itself.
+README has been corrected in place; `CLAUDE.md` has ~one word of headroom and was left alone.
+
+- [ ] **`tests/test_freeze_frame_bar.py::test_the_check_order_MATCHES_the_graders_check_order_exactly`
+  — a FROZEN artifact and its grader disagree, so neither side can be edited to match without a user
+  call.** `dna_decode/glm/frame_verdict.CHECK_ORDER` now carries **9** states against the 8 in
+  `wiki/promoteratlas_frame_acceptance_bar.json::verdict_check_order`; the single extra is
+  `INDETERMINATE_CONTROL_PREMISE_UNMET`, added to the grader by commit `8b193c2e` ("Settle both
+  frame-conditioning calls"). The sibling `test_the_check_order_lists_every_outcome_exactly_once`
+  PASSES, because it checks the bar against its own outcomes — so the bar is internally consistent
+  and the divergence is strictly bar-versus-grader. **Order is semantic here** (first match wins, and
+  the module's own comment records that an earlier draft had two states reversed and its ordering test
+  caught it), so this is not a cosmetic set mismatch. Editing the frozen bar to add the state is a
+  retro-fit of a pre-registration; deleting the state from the grader removes a gate that the
+  commit's message says fired on a completed run. Both are authority calls, which is why it is
+  recorded rather than taken.
+- [ ] **`tests/test_human_natural.py::test_WTC11_still_refuses_with_the_loaders_own_reason` fails
+  `DID NOT RAISE`, and the test itself says what that means.** Its docstring: *"A sudden WTC11 pass
+  would mean the join-rate guard had broken, not that data improved."* So the failure is a signal
+  that `human_natural_set("WTC11", ...)` no longer raises `HumanNaturalError` where it must — a
+  candidate defect and **not absent data** — the test is `@needs_data` and it RAN, so the data it needs
+  is present. **Cause unverified, and it could be either side**: the loader may have stopped raising,
+  or the data under it may have changed in a way that now satisfies the join-rate guard; this run
+  showed the data is THERE, not that it is UNCHANGED. the last commits to `dna_decode/glm/human_natural.py` and the test
+  (`f7d23006`, `f421320c`) both pre-date this plan, so nothing here changed it. Diagnose before
+  touching the guard — a guard that stopped firing and a precondition that legitimately stopped
+  applying print the same red.
+
+## Beyond-k-mer eval sets — the refusal is RETIRED; five residuals are open (2026-11-24)
+
+Plan `plans/Score_The_Checkpoint_On_Both_Eval_Sets_And_Measure_What_The_Orthology_Filter_Costs_Plan/technical-plan.md`.
+The committed 2026-11-22 `EVAL_SET_UNINFORMATIVE_BELOW_UNIFORM` verdict was a **48-prediction**
+artifact: at the scorer's own defaults (120 windows x 30 positions) all four candidate sets are
+ADMISSIBLE, and the order-3 chain beats the generator on 3 of 4. Artifacts
+`wiki/glm_eval_set_inventory_2026-11-23.json`, `wiki/glm_two_set_reading_rule_2026-11-24.json`,
+`wiki/glm_beyond_kmer_two_sets_2026-11-23.json`; narrative in `LESSONS_LEARNED.md` 2026-11-24. The
+committed 2026-11-22 artifact is deliberately **unedited** and keeps its verdict.
+
+- [ ] **The near-ortholog leak contrast is UNRESOLVED, and it must NOT be closed by re-running this
+  measurement with more windows.** Observed **-0.015372**, two-sample bootstrap 95% CI
+  `[-0.030708,-0.001625]` against the **0.01** nat equivalence margin frozen before the run, so the
+  verdict is `UNRESOLVED_CONTRAST_SPANS_THE_MARGIN` — the interval excludes zero but not the margin,
+  and only the first of those is supported. The frozen rule names post-hoc enlargement of n as the
+  defect it exists to prevent, so closing this needs a **new pre-registration** with geometry, sets
+  and margin fixed in advance, not a bigger `--n-windows` on this one. What stays undecided until
+  then: the orthology filter discards **81%** of the withheld set (C/A = **0.18931**) to remove a
+  leak whose size is not resolvable at this geometry, so whether that price is worth paying is an
+  open question rather than a settled yes or no.
+- [ ] **Two estimators of the null-side leak disagree by 14x and that is unexplained.** Over ALL
+  2,830 and ALL 519 windows at ALL 147 positions it is **0.0007** nats; the same quantity implied by
+  the 120-window samples is about **0.0100**. The all-window figure is far better powered, which
+  points at sampling variation in which 120 windows were drawn rather than a systematic null-side
+  leak — but they are different estimators on different samples. **Do not quote either as settled**,
+  and do not use the small one to argue the leak is small for the model: it measures the null's
+  share only.
+- [ ] **The committed artifact's confidence intervals are not reproducible from it.** Its point
+  estimates reproduce exactly, which is what makes the decomposition trustworthy; no `--boot` value
+  tried reproduces its CIs, because it recorded neither a seed nor a boot count. Left as
+  **unexplained rather than explained away**. The scorer now stamps seed, boot and selection seed
+  into `run_args`, so this cannot recur for runs made after 2026-11-24 — it does not repair the
+  committed one.
+- [ ] **The representative re-pretrain arm is DECLARED and NOT RUN, and retiring it is a USER call.**
+  It sits in `soraya_runs/arms-ledger.json` under the `generator-ceiling:` criterion as
+  `representative-re-pretrain-excluding-draft-ecoli`, `cost_tier: large`, `status: planned`. Its
+  stated rationale — that the eval set is uninformative — is **weakened** by the admissibility
+  result, but under R6 an arm dies only on its own executed evidence, and retiring an expensive arm
+  because a cheap result undercut its motivation is an authority decision, never a bookkeeping
+  consequence.
+- [ ] **`dna_decode/glm/eval_admissibility.py`'s module docstring still motivates itself with the
+  superseded reading.** It states the 2026-11-22 numbers (model 1.4098, strong null 1.4291, both
+  worse than uniform 1.3863) as the case the module exists for, and carries no note that the same
+  set reads **ADMISSIBLE** at 3,600 predictions. Nothing it says is false of that run; what is
+  missing is the correction, so a reader lands on "the orthology-free set is sub-uniform" as the
+  module's worked example. **A code edit, not documentation scope** — flagged here rather than taken.
+
+## ENCODE / Roadmap regulatory goal — PRICED; compute cleared, data open (2026-11-24)
+
+Plan `plans/Price_The_Re_Opened_Epigenomics_Goal_On_Measured_Compute_And_Measured_Substrate_Plan/technical-plan.md`;
+memo `wiki/encode_roadmap_cloud_sizing.md`. **The 2026-05-12 compute cut no longer binds.** On a free
+T4 the reference architecture's full 196,608 bp context fits at 1,024 channels / 134.63M params in
+10.86 of 14.56 GiB (44 of 45 configs fit; the only OOM is fp32 at the largest shape, so half precision
+is the *enabling* lever). Nothing was downloaded and nothing was trained, and **the memo deliberately
+does not recommend pursuing the goal** — it prices what can be priced.
+
+- [ ] **[OPEN — one browser lookup, and it is the whole remaining blocker] Read Kaggle's three storage
+      limits and write them to `wiki/kaggle_storage_limits.md`.** That path *is* the expiry test of
+      constraint `regulatory-training-tensor-vs-unverified-cloud-storage`, which reads
+      **still-binding** until the file exists. Needed: maximum private dataset size, `/kaggle/working`
+      space, and the session / weekly GPU caps. **Why a human:** every Kaggle-owned docs page is
+      client-rendered and returned only its HTML title across 7 fetch attempts on 5 URLs, and no
+      number was recalled from memory — a plausible-looking limit produces a fully self-consistent
+      feasibility verdict that is entirely wrong. The other side is already computed (**301.7 GiB** at
+      the reference's sourced 896 bins in float16; 517.1 at the 1,536 bins measured here; 603.3 at 896
+      bins in float32; +6.2 GiB input sequence), so the verdict resolves the moment this lands.
+- [ ] **[USER AUTHORITY] Is a 1,024-channel variant still "the goal"?** The input context matches the
+      reference **exactly**; the width does not (1,024 measured against 1,536 sourced), and the
+      reference's total parameter count is **unpublished**, so no sourced parameter comparison exists.
+      A scope question, not a technical one. Related: the training-time ratio the plan asked for is
+      **not computable** — the reference's wall-clock and step count are both unpublished (a scan over
+      all 78,591 readable characters found zero duration-shaped expressions), so it is recorded
+      `unsourced` with no number rather than approximated.
+- [ ] **[USER AUTHORITY] Whether to add a third `intended_layer` to `rejection_gates.py`.** The gate
+      screen **REFUSED** this candidate for want of a layer that fits
+      (`wiki/encode_roadmap_gate_screen_2026-11-24.json`). **A REFUSED screen is not a rejection** —
+      the gates never ran as a whole screen, so the label question is unresolved, not closed. Declaring
+      `L4_forward_continuous` anyway would not merely mislabel it: only G6 takes the layer, but the
+      declaration asserts `variation_is_constructed` and **five gates dispatch on that**, changing
+      which gates run. Called directly, **G1/G2/G3/G7 pass and none trips**; of the 6
+      `insufficient_data` gaps, **3 are UNDEFINED** (G9/G10 presuppose a variant-keyed rule — there is
+      no causal-variant catalog; G4's surveillance domination has no chromatin analogue), **2 have a
+      number that is the wrong quantity** (G5 wants fetchable assemblies, the census counted files;
+      G8 wants effective lineages, it counted biosample ontology terms), and **only G6 is genuinely
+      unmeasured and cheap** — it needs the distribution of signal VALUES, i.e. one bigWig read.
+- [ ] **[USER AUTHORITY] Does `local-gpu-vram-blocks-dna-lm-finetune`'s `resolved=True` still stand?**
+      Left untouched, because that field asserts a *user action*. Its `gpu-vram-gte 8` test returns
+      `unknown` on this host, so it is now **measured** rather than argued that the test could never
+      have fired for a cloud card. Its sibling `encode-roadmap-regulatory-goal-unsized-on-cloud` reads
+      **EXPIRED** — `file-exists` fires on the memo *existing*, not on its verdict, so a pessimistic
+      memo expires it exactly as a favourable one would. EXPIRED there means *it was measured*.
+- [ ] **[OPEN — outside this repo, so a user call] `ConstraintRegister.register()` silently drops its
+      write.** `~/.claude/skills/soraya/scripts/constraint_expiry.py`: `register()` (and `resolve()`,
+      and `check()`) mutate `self._data` and return a value without calling `save()`, whose only call
+      site in the module is the CLI's `--register` branch. Pairing the library API with a save — or
+      making the mutators refuse without one — is the fix; it is a skill file, not project source.
+      Until then **every write through that API needs a disk re-read into a fresh object plus
+      `git numstat`**. Full account in `LESSONS_LEARNED.md` 2026-11-24 (b).
+- [ ] **[OPEN] No bigWig → binned-tensor pipeline exists in this repo.** The substrate was *counted*,
+      not acquired: 10,388 experiments / 60,055 bigWigs / 232–892 distinct biosample terms per assay
+      (`scripts/encode_substrate_census.py`, read-only, not a console entry point). The census's
+      per-file byte figures are themselves median-sampled estimates. Acquisition is a separate
+      question from sizing, and neither is started.
+
+## Regulatory scorer — two residuals deferred ON PURPOSE, plus one unrecorded red (2026-11-29)
+
+Three defects in `scripts/regulatory_arm_score.py` were closed scorer-side (commits `074fac41`,
+`2e00a10e`, `599926f9`; 13 → 21 tests; proof `wiki/regulatory_scorer_fix_nonvacuity_2026-11-29.json`;
+lessons in `LESSONS_LEARNED.md` 2026-11-29). `wiki/regulatory_activity_acceptance_bar.json` is
+byte-unchanged at sha256 `5ea5e8ed…a099a58c2`, which is the point: the first two residuals are
+deferred *because* closing either would edit a pre-registered bar, and neither edit would be
+outcome-neutral the way the 2026-11-28 amendment was.
+
+- [ ] **[OPEN] Should a strongly negative observed statistic REFUSE rather than route to
+      `NO_CONDITIONED_SIGNAL`?** It currently routes, which is the conservative choice: refusing
+      needs a "how negative is too negative" threshold, the bar freezes none, and inventing one is
+      the bar-shopping this arm exists to prevent. The compromise shipped is the non-verdict-bearing
+      `diagnostics` list, which flags the inverted-metric bug signature and is PRINTED by the CLI
+      rather than only serialized, while `score()` never reads it. **Revisit only if a real run
+      produces one** — on the live bar every run still stops at `panel_complete`, so this is latent.
+- [ ] **[OPEN] `INDETERMINATE_PANEL_INCOMPLETE` now covers three distinct situations** — member
+      absent, member present-but-unscored, member present-but-inert. All three genuinely are "the
+      panel is not complete" and the detail string distinguishes them, but a reader who sees only
+      the verdict cannot. Splitting them means adding an outcome to a pre-registered bar, which is
+      **not** outcome-neutral (a new outcome can admit a reading the bar did not permit), so it is
+      deliberately not done. The sibling frame arm shows the cost of that drift the other way round:
+      9 grader outcomes against its bar's 8, open under "Two further red tests" (2026-11-24).
+- [ ] **[OPEN — a code edit, so flagged not taken] `tests/test_advertised_commands.py::test_every_flag_named_in_the_docs_is_declared_somewhere`
+      is RED and is in none of the recorded failure sets.** Measured 2026-11-29: `README.md` names
+      `--junit-xml` in backticks, the flag is declared nowhere in this repo, and the guard reads it
+      as an advertised promise. **Cause is a documentation pass, not a code change** — commit
+      `c7c2028c` ("documentation: six corrections") added the 4-chunk suite-measurement sentence,
+      and that same sentence is quoted in this file at the "Two further red tests" section.
+      **Remedy:** `--junit-xml` is *pytest's* flag, so it belongs in the `_FOREIGN_FLAGS` pytest
+      block beside `--ignore` / `--collect-only` / `--tb`, which exists for exactly this case. Do
+      **not** un-backtick it in README, which dodges the guard rather than answering it. Related and
+      already open above: that same block still whitelists `--ignore` for prose deleted 2026-10-19.
 
 ## Pre-existing known limitations (not bugs)
 
@@ -526,3 +701,58 @@ blocked on compute, and both of those have a decision attached that expires when
   while `declare_arm` still has no `rationale` parameter and the next declaration could omit it
   silently. **Still open: whether `declare_arm` should take a blocker/`rationale` argument, and
   whether a test should require one** — that remains a schema question and a user call.
+
+## Regulatory arm - contract review findings (2026-11-29 pm)
+
+Full reasoning `wiki/regulatory_arm_contract_review_2026-11-29.md`; evidence re-runnable via
+`scripts/regulatory_bar_satisfiability_probe.py` and `scripts/regulatory_scorer_airtightness_probe.py`.
+Nothing below was implemented in that pass - it reviewed and recorded.
+
+- [ ] **[USER AUTHORITY] The frozen bar is UNSATISFIABLE as written, and its pins are intact.** Two
+      of its five required panel members can never carry a conditioned figure:
+      `tissue_label_shuffled` (the metric takes no tissue argument) and `mean_profile` (constant
+      within every locus BY CONSTRUCTION - no substrate fixes it). `panel_complete` is the first
+      check, so **NEITHER signal outcome (`REGULATORY_SIGNAL`, `NO_CONDITIONED_SIGNAL`) is
+      reachable** and the bar cannot answer its own question. (Corrected 2026-11-29 pm: **two** of
+      the four outcomes are reachable, both INDETERMINATE — `INDETERMINATE_GROUP_FLOOR` arrives via
+      `score()`'s status short-circuit, which returns before `check_order` is walked.) Against
+      the bar's own frozen forecast of `p_indeterminate: 0.1`. Three options are costed in the memo;
+      the remedy that already exists in-repo is the GLM definability memo's - the panel is
+      regime-scoped, not weakened, and the undefinable members are replaced IN KIND. **Editing
+      `panel_order` is a decision-bearing-key change to a pre-registered bar, so it is the user's
+      call, not an implementation choice.**
+- [ ] **[OPEN, scorer-side] `_check_group_floor` ignores the bar.** It validates nothing against
+      `primary_measurement.minimum_rows_per_locus` while the sibling null check DOES validate
+      `permutation_null_draws`. Measured: `regulatory_association(..., min_n=2)` returns
+      `SCORED, min_n=2` and `group_floor` PASSES printing "every locus meets the 2-row floor".
+      Also fails open - `int(result.get("n_loci_below_min") or 0)` reads an absent or null field as
+      zero. Remedy: refuse (3) on floor disagreement, refuse (4) on an absent count. Outcome-neutral
+      (it can only withhold a claim).
+- [ ] **[OPEN, scorer-side] The bar's `check_order` is trusted to be complete and correctly
+      ordered.** Measured on the LIVE config: `check_order` minus `panel_complete` returns
+      `REGULATORY_SIGNAL`; `primary_decision` moved first returns it after one check. **This family
+      defeats the live blocker**, because `_check_primary_decision` consults `_member_value` and
+      never consults reachability. Remedy: a `_CHECKS` dict replacing the `if/elif` dispatch, so one
+      definition refuses an unimplemented check, an omitted check, and `primary_decision` not
+      terminal - no hand-listed second copy of the names.
+- [ ] **[OPEN, scorer-side] No input contract on the `result`/`panel` record** - 4 measured wrong
+      verdicts. **SUPERSEDES the earlier deferral reasoning**: those paths were left open because
+      "pinning current behaviour would freeze a defect as a contract", and the available fix is a
+      REFUSAL, which is neither a pin nor a change to the arithmetic. Remedy: one
+      `_require_real_number` predicate rejecting `bool` (before the `int` check), `str` and
+      non-finite, applied to `within_locus` AND inside `_member_value`.
+- [ ] **[OPEN, scorer-side] The refusal exit-code contract is incomplete.** A `permutation_null`
+      that is a string or dict raises a raw `ValueError`/`TypeError`; `main()` catches only
+      `ScoreRefused`, so the CLI exits 1 with a traceback rather than the declared 3 or 4. A scalar
+      refuses but MISATTRIBUTES ("carries 1 draws" rather than "not a sequence") - the same
+      misattribution class fixed for NaN on 2026-11-29, in the adjacent branch.
+- [x] **[SETTLED 2026-11-29, mine] A minimum-locus-COUNT check is a DIAGNOSTIC, not a refusal** (the
+      bar names no outcome for a single-locus run, so refusing would invent a fifth outcome for a
+      pre-registered bar), and **a substituted `--bar` gets STAMPED (`bar_is_canonical`), not
+      refused** (refusing breaks legitimate testing, and the structural guard above is the stronger
+      protection because it constrains whatever bar is loaded). Neither is implemented yet.
+- [ ] **[TRIPWIRE, not a gap today] The arm has no `cell_registry` contract and no route** - correct,
+      because it is an evaluation surface and not a decoder, so the repo's routability and
+      evidence-contract guards rightly do not fire. The day it becomes CLI-routable it needs both a
+      contract and a regime declaration; that is exactly how HCMV shipped five routable drugs with
+      zero contracts.

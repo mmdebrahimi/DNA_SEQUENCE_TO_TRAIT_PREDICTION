@@ -1,0 +1,651 @@
+{
+  "schema": "regulatory-domain-count-matched-v1",
+  "date": "2026-12-01",
+  "question": "The main probe's 2-of-9 domain signal sits on the two aggregate-series files, which also carry the most domains. Is it the DATA or the COUNT?",
+  "design": {
+    "matched_domain_count": 4000,
+    "why": "4,000 is below the smallest file's 4,348, so every file reaches it by subsampling DOWN. Up-sampling would invent domains.",
+    "subsamples_per_file": 5,
+    "shift_draws_per_subsample": 30,
+    "seed": 20261201,
+    "internal_matching": "Each subsample's shifted null is drawn from that SAME subsampled domain set, so observed and null share count, size distribution and nesting.",
+    "code_reuse": "Imports the main probe's assignment, eta-squared and shift-null functions unchanged, so a difference cannot come from a second implementation."
+  },
+  "per_file": {
+    "ENCFF126GED": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.003578,
+      "excess_min": -0.005198,
+      "excess_max": -0.002567,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 37850,
+          "n_groups_occupied": 3931,
+          "eta_squared_observed": 0.124583,
+          "shifted_null_mean": 0.129781,
+          "shifted_null_max": 0.138869,
+          "excess": -0.005198,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 37742,
+          "n_groups_occupied": 3934,
+          "eta_squared_observed": 0.126931,
+          "shifted_null_mean": 0.130058,
+          "shifted_null_max": 0.137145,
+          "excess": -0.003127,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 37795,
+          "n_groups_occupied": 3930,
+          "eta_squared_observed": 0.125673,
+          "shifted_null_mean": 0.129066,
+          "shifted_null_max": 0.137317,
+          "excess": -0.003393,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 37817,
+          "n_groups_occupied": 3930,
+          "eta_squared_observed": 0.125579,
+          "shifted_null_mean": 0.129184,
+          "shifted_null_max": 0.138797,
+          "excess": -0.003605,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 37674,
+          "n_groups_occupied": 3933,
+          "eta_squared_observed": 0.125698,
+          "shifted_null_mean": 0.128265,
+          "shifted_null_max": 0.136347,
+          "excess": -0.002567,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR479XDG/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 4348
+    },
+    "ENCFF138SPA": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": 0.002426,
+      "excess_min": -0.000102,
+      "excess_max": 0.004783,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 34323,
+          "n_groups_occupied": 3780,
+          "eta_squared_observed": 0.133046,
+          "shifted_null_mean": 0.130713,
+          "shifted_null_max": 0.139281,
+          "excess": 0.002333,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 34261,
+          "n_groups_occupied": 3753,
+          "eta_squared_observed": 0.131466,
+          "shifted_null_mean": 0.131567,
+          "shifted_null_max": 0.140068,
+          "excess": -0.000102,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 34095,
+          "n_groups_occupied": 3759,
+          "eta_squared_observed": 0.136005,
+          "shifted_null_mean": 0.132526,
+          "shifted_null_max": 0.139363,
+          "excess": 0.003479,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 34103,
+          "n_groups_occupied": 3783,
+          "eta_squared_observed": 0.133909,
+          "shifted_null_mean": 0.129126,
+          "shifted_null_max": 0.136939,
+          "excess": 0.004783,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 34170,
+          "n_groups_occupied": 3772,
+          "eta_squared_observed": 0.133558,
+          "shifted_null_mean": 0.131922,
+          "shifted_null_max": 0.139671,
+          "excess": 0.001636,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/aggregate-series/ENCSR666ZGW/",
+      "source_kind": "aggregate-series",
+      "n_domains_full": 10750
+    },
+    "ENCFF173VDJ": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.016474,
+      "excess_min": -0.018257,
+      "excess_max": -0.014064,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 45961,
+          "n_groups_occupied": 3963,
+          "eta_squared_observed": 0.110118,
+          "shifted_null_mean": 0.126512,
+          "shifted_null_max": 0.133796,
+          "excess": -0.016394,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 45933,
+          "n_groups_occupied": 3963,
+          "eta_squared_observed": 0.110263,
+          "shifted_null_mean": 0.126715,
+          "shifted_null_max": 0.134114,
+          "excess": -0.016452,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 45973,
+          "n_groups_occupied": 3964,
+          "eta_squared_observed": 0.109671,
+          "shifted_null_mean": 0.127928,
+          "shifted_null_max": 0.134144,
+          "excess": -0.018257,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 45782,
+          "n_groups_occupied": 3965,
+          "eta_squared_observed": 0.110204,
+          "shifted_null_mean": 0.127409,
+          "shifted_null_max": 0.132892,
+          "excess": -0.017204,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 45615,
+          "n_groups_occupied": 3968,
+          "eta_squared_observed": 0.113221,
+          "shifted_null_mean": 0.127286,
+          "shifted_null_max": 0.136223,
+          "excess": -0.014064,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR545YBD/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 5934
+    },
+    "ENCFF271SAF": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.01717,
+      "excess_min": -0.019303,
+      "excess_max": -0.015987,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 46768,
+          "n_groups_occupied": 3963,
+          "eta_squared_observed": 0.11035,
+          "shifted_null_mean": 0.126336,
+          "shifted_null_max": 0.13583,
+          "excess": -0.015987,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 46890,
+          "n_groups_occupied": 3972,
+          "eta_squared_observed": 0.110109,
+          "shifted_null_mean": 0.127648,
+          "shifted_null_max": 0.133964,
+          "excess": -0.017539,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 47251,
+          "n_groups_occupied": 3974,
+          "eta_squared_observed": 0.110091,
+          "shifted_null_mean": 0.126844,
+          "shifted_null_max": 0.132836,
+          "excess": -0.016753,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 46851,
+          "n_groups_occupied": 3969,
+          "eta_squared_observed": 0.111046,
+          "shifted_null_mean": 0.127315,
+          "shifted_null_max": 0.132931,
+          "excess": -0.016269,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 46964,
+          "n_groups_occupied": 3974,
+          "eta_squared_observed": 0.108212,
+          "shifted_null_mean": 0.127515,
+          "shifted_null_max": 0.137225,
+          "excess": -0.019303,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR545YBD/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 5703
+    },
+    "ENCFF303JSE": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.019145,
+      "excess_min": -0.020618,
+      "excess_max": -0.018113,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 46771,
+          "n_groups_occupied": 3960,
+          "eta_squared_observed": 0.108279,
+          "shifted_null_mean": 0.126763,
+          "shifted_null_max": 0.135476,
+          "excess": -0.018484,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 46660,
+          "n_groups_occupied": 3953,
+          "eta_squared_observed": 0.107483,
+          "shifted_null_mean": 0.1281,
+          "shifted_null_max": 0.13592,
+          "excess": -0.020618,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 45887,
+          "n_groups_occupied": 3957,
+          "eta_squared_observed": 0.109652,
+          "shifted_null_mean": 0.127765,
+          "shifted_null_max": 0.137853,
+          "excess": -0.018113,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 46045,
+          "n_groups_occupied": 3956,
+          "eta_squared_observed": 0.10864,
+          "shifted_null_mean": 0.126822,
+          "shifted_null_max": 0.134495,
+          "excess": -0.018183,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 46680,
+          "n_groups_occupied": 3961,
+          "eta_squared_observed": 0.108659,
+          "shifted_null_mean": 0.128987,
+          "shifted_null_max": 0.136761,
+          "excess": -0.020328,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR545YBD/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 6080
+    },
+    "ENCFF523ADY": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.01479,
+      "excess_min": -0.017647,
+      "excess_max": -0.011815,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 45679,
+          "n_groups_occupied": 3955,
+          "eta_squared_observed": 0.111212,
+          "shifted_null_mean": 0.127512,
+          "shifted_null_max": 0.136126,
+          "excess": -0.016301,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 46486,
+          "n_groups_occupied": 3955,
+          "eta_squared_observed": 0.109736,
+          "shifted_null_mean": 0.127383,
+          "shifted_null_max": 0.131959,
+          "excess": -0.017647,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 45971,
+          "n_groups_occupied": 3959,
+          "eta_squared_observed": 0.112311,
+          "shifted_null_mean": 0.12608,
+          "shifted_null_max": 0.131149,
+          "excess": -0.01377,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 46466,
+          "n_groups_occupied": 3963,
+          "eta_squared_observed": 0.11339,
+          "shifted_null_mean": 0.125204,
+          "shifted_null_max": 0.135743,
+          "excess": -0.011815,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 45897,
+          "n_groups_occupied": 3965,
+          "eta_squared_observed": 0.111836,
+          "shifted_null_mean": 0.126254,
+          "shifted_null_max": 0.136128,
+          "excess": -0.014418,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR545YBD/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 6441
+    },
+    "ENCFF549OBE": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": 0.010356,
+      "excess_min": 0.008018,
+      "excess_max": 0.012788,
+      "n_subsamples_exceeding_shifted_max": 5,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 34570,
+          "n_groups_occupied": 3592,
+          "eta_squared_observed": 0.125879,
+          "shifted_null_mean": 0.113695,
+          "shifted_null_max": 0.121758,
+          "excess": 0.012184,
+          "exceeds_shifted_max": true
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 34863,
+          "n_groups_occupied": 3647,
+          "eta_squared_observed": 0.123694,
+          "shifted_null_mean": 0.115677,
+          "shifted_null_max": 0.120987,
+          "excess": 0.008018,
+          "exceeds_shifted_max": true
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 34668,
+          "n_groups_occupied": 3591,
+          "eta_squared_observed": 0.125301,
+          "shifted_null_mean": 0.115151,
+          "shifted_null_max": 0.122868,
+          "excess": 0.01015,
+          "exceeds_shifted_max": true
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 34801,
+          "n_groups_occupied": 3593,
+          "eta_squared_observed": 0.123069,
+          "shifted_null_mean": 0.114429,
+          "shifted_null_max": 0.119846,
+          "excess": 0.00864,
+          "exceeds_shifted_max": true
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 35011,
+          "n_groups_occupied": 3591,
+          "eta_squared_observed": 0.127535,
+          "shifted_null_mean": 0.114746,
+          "shifted_null_max": 0.120077,
+          "excess": 0.012788,
+          "exceeds_shifted_max": true
+        }
+      ],
+      "dataset": "/aggregate-series/ENCSR549VZO/",
+      "source_kind": "aggregate-series",
+      "n_domains_full": 16363
+    },
+    "ENCFF669JRU": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.018177,
+      "excess_min": -0.020399,
+      "excess_max": -0.015385,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 51958,
+          "n_groups_occupied": 3914,
+          "eta_squared_observed": 0.097827,
+          "shifted_null_mean": 0.116022,
+          "shifted_null_max": 0.12182,
+          "excess": -0.018195,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 51783,
+          "n_groups_occupied": 3904,
+          "eta_squared_observed": 0.094516,
+          "shifted_null_mean": 0.113327,
+          "shifted_null_max": 0.119781,
+          "excess": -0.018811,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 52981,
+          "n_groups_occupied": 3914,
+          "eta_squared_observed": 0.0966,
+          "shifted_null_mean": 0.114694,
+          "shifted_null_max": 0.120622,
+          "excess": -0.018093,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 51302,
+          "n_groups_occupied": 3908,
+          "eta_squared_observed": 0.096133,
+          "shifted_null_mean": 0.116532,
+          "shifted_null_max": 0.12761,
+          "excess": -0.020399,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 51575,
+          "n_groups_occupied": 3908,
+          "eta_squared_observed": 0.098245,
+          "shifted_null_mean": 0.11363,
+          "shifted_null_max": 0.119221,
+          "excess": -0.015385,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR545YBD/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 9097
+    },
+    "ENCFF967NTN": {
+      "status": "scored",
+      "n_subsamples": 5,
+      "excess_mean": -0.005488,
+      "excess_min": -0.008086,
+      "excess_max": -0.00224,
+      "n_subsamples_exceeding_shifted_max": 0,
+      "subsamples": [
+        {
+          "subsample": 0,
+          "n_domains": 4000,
+          "n_assigned": 36871,
+          "n_groups_occupied": 3928,
+          "eta_squared_observed": 0.12566,
+          "shifted_null_mean": 0.130328,
+          "shifted_null_max": 0.137947,
+          "excess": -0.004668,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 1,
+          "n_domains": 4000,
+          "n_assigned": 37266,
+          "n_groups_occupied": 3937,
+          "eta_squared_observed": 0.125844,
+          "shifted_null_mean": 0.13268,
+          "shifted_null_max": 0.139861,
+          "excess": -0.006836,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 2,
+          "n_domains": 4000,
+          "n_assigned": 37161,
+          "n_groups_occupied": 3935,
+          "eta_squared_observed": 0.12677,
+          "shifted_null_mean": 0.132381,
+          "shifted_null_max": 0.13783,
+          "excess": -0.005611,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 3,
+          "n_domains": 4000,
+          "n_assigned": 37380,
+          "n_groups_occupied": 3932,
+          "eta_squared_observed": 0.123428,
+          "shifted_null_mean": 0.131513,
+          "shifted_null_max": 0.143064,
+          "excess": -0.008086,
+          "exceeds_shifted_max": false
+        },
+        {
+          "subsample": 4,
+          "n_domains": 4000,
+          "n_assigned": 37055,
+          "n_groups_occupied": 3928,
+          "eta_squared_observed": 0.128263,
+          "shifted_null_mean": 0.130503,
+          "shifted_null_max": 0.142725,
+          "excess": -0.00224,
+          "exceeds_shifted_max": false
+        }
+      ],
+      "dataset": "/experiments/ENCSR479XDG/",
+      "source_kind": "single-experiment",
+      "n_domains_full": 4904
+    }
+  },
+  "aggregate_excess_at_matched_count": [
+    0.002426,
+    0.010356
+  ],
+  "single_experiment_excess_at_matched_count": [
+    -0.019145,
+    -0.018177,
+    -0.01717,
+    -0.016474,
+    -0.01479,
+    -0.005488,
+    -0.003578
+  ],
+  "honest_limits": [
+    "n=2 aggregate files against 7 single experiments. A clean separation at matched count is consistent with data depth mattering; it is NOT a powered comparison and two files cannot establish a rate.",
+    "Subsampling domains from a nested set changes WHICH elements are assigned, so the row set differs between a file's full and matched-count runs. Only the matched-count runs are compared with each other.",
+    "Count is matched; MEDIAN SPAN is not. Subsampling a nested set preserves the size distribution in expectation but a given draw can shift it.",
+    "The scope limit of the main probe carries over unchanged: lentiMPRA measures elements on an EPISOME, so nothing here speaks to endogenous domain structure."
+  ],
+  "STATUS": "SUPERSEDED -- do not quote the verdict",
+  "superseded_by": "wiki/regulatory_domain_grouping_2026-12-01.json",
+  "why_superseded": "This test asked whether the main probe's 2-of-9 domain signal was about DATA DEPTH or DOMAIN COUNT. Both horns were wrong: the signal was neither. It inherits the SAME defect it was built to investigate -- it matches domain COUNT but not the number of OCCUPIED domains or ASSIGNED rows, and those set eta-squared's null floor at (occupied-1)/(assigned-1). Once each draw is compared against its OWN floor, all nine files agree at +0.021 to +0.026 and the aggregate-versus-single split disappears entirely. So AGGREGATE_SEPARATES_AT_MATCHED_COUNT is WITHDRAWN: it measured occupancy, not data depth.",
+  "verdict_withdrawn": "AGGREGATE_SEPARATES_AT_MATCHED_COUNT"
+}

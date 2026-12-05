@@ -1,0 +1,235 @@
+{
+  "record": "staleness-corpus-run-v2",
+  "date": "2026-12-05",
+  "kernel": "emanueleebrahimi/dna-staleness-corpus-154-20261203",
+  "model": "Qwen/Qwen3-8B",
+  "wall_seconds": 15723,
+  "corpus": {
+    "pairs": 154,
+    "distinct_artifacts": 146,
+    "bullets_in_claude_md": 120,
+    "bullets_making_a_status_claim": 79,
+    "dropped_absent_artifact": 7,
+    "prior_run": {
+      "date": "2026-08-27",
+      "pairs": 110
+    }
+  },
+  "completeness": {
+    "verdicts_returned": 154,
+    "parsed": 154,
+    "unparseable": 0,
+    "note": "154/154 with zero unparseable; the prior run had 1."
+  },
+  "verdict_distribution": {
+    "SUPPORTED": 135,
+    "STALE": 12,
+    "UNCLEAR": 7
+  },
+  "adjudication": {
+    "every_flag_adjudicated_by_hand": true,
+    "real_findings": 1,
+    "false_positives": 11,
+    "parser_artifacts": 2,
+    "abstentions": 5,
+    "precision_on_STALE_verdicts": 0.0833,
+    "prior_run_precision": 0.25
+  },
+  "dominant_false_positive_mechanism": {
+    "name": "sentence-truncation across an in-bullet correction",
+    "count": 6,
+    "of_false_positives": 11,
+    "what": "CLAUDE.md states a past-state claim and its own correction inside ONE bullet -- 'X was never done, AND WHEN IT WAS ... <result>'. The extractor's claim window plus the 6000-char artifact head can cut before the correction, so the model judges the stale first clause against an artifact showing the corrected state and reports a contradiction that the document does not actually make.",
+    "why_it_matters_beyond_this_run": "This is the append-only memory shape under discussion on 2026-12-03: the document is HONEST because it preserves what it used to say, and HARD TO READ for the same reason. A cold reader -- human, model, or detector -- meets the superseded clause first. It is the same ordering problem as rows 11-14 of the glm-generator-finetune ledger.",
+    "not_a_detector_fix": "Widening the excerpt is NOT the remedy: shrinking it 6000->3000 previously HALVED recall, so the trade runs the wrong way. The remedy is document-side ordering, which is a user-authority call, not a silent edit."
+  },
+  "the_one_real_finding": {
+    "item": "b097_1_test_ecoff_catalog",
+    "file": "dna_decode/data/ecoff_catalog.py",
+    "what": "The module docstring asserted 'STATUS 2026-09-11: EVERY ENTRY IS UNSOURCED' and that EUCAST publishes 'no stable per-result URL', while the same file ships four entries with status=SOURCED, each citing https://mic.eucast.org/search/diagram/<id> and carrying a verbatim quote.",
+    "confirmed_from_the_live_module": {
+      "sourced_drugs": 4,
+      "unsourced_drugs": 0,
+      "ecoff_for_ciprofloxacin": 0.06,
+      "docstring_claims_all_unsourced": true,
+      "docstring_denies_per_result_urls": true
+    },
+    "class": "The --help over-claim class INVERTED: a shipped module's own documentation UNDER-claiming what it ships. The worst place for it, because the docstring's purpose is a fabrication rail -- a reader who trusts the STATUS line concludes no values exist and may supply remembered ones, exactly the hazard the rail was written to stop.",
+    "fix": "Correction APPENDED to the docstring; the original paragraph preserved unedited as the record. Three guards added to tests/test_ecoff_catalog.py pinning the prose against the live catalog, PROVEN NON-VACUOUS: both fire on the pre-fix state and pass after restore.",
+    "not_frozen": "ecoff_catalog.py is NOT one of the five sha256-pinned frozen files, so this edit cannot retire the prospective lock.",
+    "reusable": "A module-level STATUS line is a claim with NO OWNER -- nothing recomputes it, so it goes stale silently the moment the module's data changes. Same shape as a restated lock cutoff, which is why resolve_active_lock derives rather than restates. Prefer deriving status from the data over asserting it in prose."
+  },
+  "flags": [
+    {
+      "model_verdict": "STALE",
+      "item": "b097_1_test_ecoff_catalog",
+      "adjudication": "REAL",
+      "why": "dna_decode/data/ecoff_catalog.py docstring asserted 'EVERY ENTRY IS UNSOURCED' and 'no stable per-result URL' while the same file ships 4 entries with status=SOURCED, each carrying a diagram URL and a verbatim quote. Confirmed from the live module: sourced_drugs() returns 4, unsourced_drugs() returns [], ecoff_for('ciprofloxacin') returns 0.06 instead of raising. FIXED + guarded."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b025_2_test_models_cache",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "The file has 27 matches for verify_complete/all_complete/CompletenessReport and eight named tests (recounted 2026-12-05; the original said six) covering all/partial/absent/corrupt. The model said it had none; the 6000-char excerpt cut before them."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b057_1_prosst_scorer",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "The artifact's TITLE is '(Step-6 run, LOCAL)', line 12 reads 'Ran entirely LOCALLY on CPU -- no Kaggle', and it has a section headed 'Local, not Kaggle'. The model inverted the clause explaining that the PLAN had tagged it Kaggle."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b056_2_glm_alphabet_headroom",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "SENTENCE-TRUNCATION. The claim reads 'the SUPERVISED sibling was never run, AND WHEN IT WAS -- ... 0.8142'. The model judged the first clause against an artifact showing the second."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b075_1_runner",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "SENTENCE-TRUNCATION. 'the fix was never propagated' is followed in the same bullet by 'FIXED + MEASURED ... 0.770 -> 0.926'."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b086_1_tb_registry_gap",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "SENTENCE-TRUNCATION. The headline is 'BUILT, VALIDATED, AND UNREACHABLE -- dna-tb shipped 2026-10-04': unreachable UNTIL that date."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b108_2_target_site_completeness",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "SENTENCE-TRUNCATION. 'NOT yet wired into the shipped doubt block' is followed by 'WIRED into the shipped doubt block the same day'."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b100_1_pear_forward_replication",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "SENTENCE-TRUNCATION. 'Library gap found and fixed' -- the model read the gap and not the fix."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b080_1_test_typing_cli_threshold_dr",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "SENTENCE-TRUNCATION/ROLE-CONFUSION. The test asserting default=40.0 IS the guard for the bug the claim describes, not a contradiction of it."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b065_3_prospective_lock_validation_",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "The claim is a historical statement about the v1-era pipeline whose output had only ever been empty. The Campylobacter artifact is precisely what ended that era."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b058_3_provdisjoint_census_results",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "CATEGORY ERROR. 'powered: false' is UNDERPOWERED, a different cell-state from NOT_CENSUSED. The claim that the NOT_CENSUSED bucket is empty is untouched by a powered flag."
+    },
+    {
+      "model_verdict": "STALE",
+      "item": "b055_4_EP8_PathB_PreStage_Manifest",
+      "adjudication": "FALSE_POSITIVE",
+      "why": "CATEGORY ERROR. The script existing on disk is not evidence it is 'part of the current workflow'; Path B is a recorded closed negative and the scaffolding is explicitly historical."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b106_1_gentamicin_rmt_v2_lock",
+      "adjudication": "PARSER_ARTIFACT",
+      "why": "The raw output CONTAINS a nested {'verdict': 'supported', ...} inside its evidence string; parse_verdict took the outer frame and returned UNCLEAR. The model did judge it -- supported. A parser weakness, not a document finding."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b044_2_cipro_mechanism_audit",
+      "adjudication": "PARSER_ARTIFACT",
+      "why": "The raw output leaked the model's <think> reasoning instead of a verdict block."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b004_1_datasources",
+      "adjudication": "ABSTENTION_MISPAIRED",
+      "why": "The claim is about pygenometracks/viz; the cited artifact is config/datasources.yaml. Claim-artifact mispairing by the extractor, not staleness."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b058_4_calibrated_amr_rules",
+      "adjudication": "ABSTENTION_MISPAIRED",
+      "why": "The claim is about SHIPPED_DECODER_SURFACE; the cited artifact is calibrated_amr_rules.json."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b078_2_disinfinder_locus_collapse_p",
+      "adjudication": "ABSTENTION_MISPAIRED",
+      "why": "The claim is about ktype/Kaptive independence; the cited artifact is the disinfinder probe."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b028_1_dna-decode-2026-05-11",
+      "adjudication": "ABSTENTION_EXCERPT",
+      "why": "The 6000-char head of a long ledger does not reach the cited content."
+    },
+    {
+      "model_verdict": "UNCLEAR",
+      "item": "b088_1_test_advertised_commands",
+      "adjudication": "ABSTENTION_EXCERPT",
+      "why": "The excerpt covers parseability, not the two specific advertised arguments the claim names."
+    }
+  ],
+  "honest_limits": [
+    "Precision on STALE verdicts is 1/12 = 0.083, BELOW the prior run's nominal 0.25. Do not read that as detector degradation without noting the corpus changed: CLAUDE.md has been actively corrected this session, so a lower real-flag rate partly reflects a document in better shape. The two cannot be separated from one run.",
+    "The 7 UNCLEAR verdicts are ABSTENTIONS, not flags. Three are claim-artifact MISPAIRINGS by the extractor (the claim is about a different file than the path it sits near) and two are parser artifacts. Only the 12 STALE verdicts are candidate findings, which is why precision is reported on those.",
+    "One real finding is ONE CASE, not a rate. Nothing here establishes how many stale claims CLAUDE.md contains -- only that the scan surfaced one that nothing mechanical could reach.",
+    "The scan covers claims that cite a repo path AND make a status claim: 79 of 120 bullets, 154 of 260 candidate pairs, 7 further pairs dropped for an absent artifact. A stale claim citing no path is invisible to it.",
+    "Adjudication was done by the same session that wrote much of the document being audited. An independent adjudicator would be a stronger check."
+  ],
+  "mechanism_correction_2026-12-05": {
+    "record": "the dominant-mechanism claim above is WRONG; it is retained as the record",
+    "what_was_claimed": "6 of 11 false positives are 'sentence-truncation across an in-bullet correction', remedied by document ORDERING (a user-authority call).",
+    "what_is_true": "At most ONE of the six is a window cut. The claim text the model received was recovered verbatim from the shipped corpus (scripts/kaggle/staleness_corpus_items.json) and checked item by item: FOUR contained the correction IN FULL, one contained the fix announcement with only its numbers cut, and one genuinely lost the correction to the window.",
+    "how_it_was_caught": "The first diagnosis rested on marker substrings, not on the shipped text. Two markers were bad: for b080 the marker was the artifact PATH, which sits inside a path-centred extraction window BY CONSTRUCTION and so could never be absent; for b100 the marker was not a correction at all. Reading the claims verbatim inverted the conclusion.",
+    "the_extraction_window_is_the_real_geometry": "staleness_corpus._LOCAL_WINDOW = 400 chars around the cited path, NOT the whole bullet (scripts/staleness_corpus.py:88 says so). So the cut that matters is the claim window, not the 6000-char ARTIFACT head the original text blamed. Shipped claims here run 533-845 chars.",
+    "per_item": {
+      "b056_2_glm_alphabet_headroom": {
+        "class": "IN_VIEW_MISREAD",
+        "evidence": "the shipped claim reads 'The SUPERVISED sibling was never run, and when it was -- ... 0.8142 ... PASS against the bar this arm FAILED' in ONE sentence."
+      },
+      "b086_1_tb_registry_gap": {
+        "class": "IN_VIEW_MISREAD",
+        "evidence": "the claim OPENS 'BUILT, VALIDATED, AND UNREACHABLE -- dna-tb shipped 2026-10-04'; problem and resolution are 45 chars apart in the first sentence."
+      },
+      "b108_2_target_site_completeness": {
+        "class": "IN_VIEW_MISREAD",
+        "evidence": "'NOT yet wired into the shipped doubt block' is followed, in the shipped claim, by 'WIRED into the shipped doubt block the same day'."
+      },
+      "b080_1_test_typing_cli_threshold_drift": {
+        "class": "ROLE_CONFUSION",
+        "evidence": "not truncation in any form. The claim cites the test AS ITS OWN GUARD and the model read the guard's existence as contradicting the claim."
+      },
+      "b075_1_runner": {
+        "class": "IN_VIEW_PARTIAL",
+        "evidence": "'the fix was never propagated' IS followed by 'FIXED + MEASURED on the S' -- the fix announcement is in view; only the 0.770->0.926 numbers are cut."
+      },
+      "b100_1_pear_forward_replication": {
+        "class": "WINDOW_CUT",
+        "evidence": "the only genuine one: the 'Library gap found and fixed' header is absent from the shipped claim, which begins mid-sentence inside the defect description."
+      }
+    },
+    "revised_tally": {
+      "in_view_misread": 4,
+      "in_view_partial": 1,
+      "window_cut": 1
+    },
+    "consequence_the_ordering_ASK_IS_WITHDRAWN": "Reordering CLAUDE.md so corrections precede superseded text would NOT have changed 5 of the 6. b086 is the proof: its correction already comes FIRST, 45 characters into the opening sentence, and the model still returned STALE. The remedy named above was aimed at the wrong cause and the user should not spend a decision on it.",
+    "what_WOULD_help": [
+      "b100 only: widen or re-anchor _LOCAL_WINDOW (400) so a claim cannot start mid-sentence inside a defect description. This is an EXTRACTOR change, cheap, and does not touch the 6000-char artifact head whose shrink previously halved recall.",
+      "b080 only: the extractor could decline to pair a claim with a path the claim cites as its own GUARD -- that pairing asks the model to read a fix as a contradiction.",
+      "the 4 in-view misreads: nothing document-side or extractor-side addresses these. They are a detector-capability limit and should be recorded as such, not papered over."
+    ],
+    "limits_of_this_correction": [
+      "6 of 11 false positives were re-read verbatim. Dismissals 2, 3 and 10-12 were re-checked only by grep, not by recovering their shipped claim text, so their CLASSIFICATION is less firm than their VERDICT.",
+      "The verdicts themselves are unchanged: all 11 remain false positives and precision stays 1/12. Only the MECHANISM attribution is corrected.",
+      "Classification into in-view-misread vs window-cut is a judgment on text, made by the same session that first got it wrong."
+    ],
+    "scope_of_the_withdrawal": "NARROW: the withdrawal is of document ordering AS A FIX FOR THIS DETECTOR. It says nothing about ordering for HUMAN readers -- the standing corrections-first preference rests on a different argument (a wrong belief a reader still holds is actively costing them) which this measurement neither tests nor touches."
+  }
+}
