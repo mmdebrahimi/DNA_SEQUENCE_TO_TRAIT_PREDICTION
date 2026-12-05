@@ -142,3 +142,116 @@ class TestTheCommittedArtifactIsSelfConsistent:
         joined = " ".join(d["honest_limits"])
         assert "1/18" in joined
         assert "MIXTURE_EFFECT_FAILS" in joined
+
+
+class TestTheAnchorRefusalActuallyFires:
+    """An anchor whose failure path has never run is not a control.
+
+    This repo has shipped a vacuous guard before -- a restriction that removed nothing, presented as
+    active -- so each refusal below is made to reject once rather than merely described.
+    """
+
+    GOT = {"paired_delta_nats": 0.0467, "n_windows": 120, "n_windows_model_better": 85}
+
+    def test_it_reproduces_on_an_exact_match(self):
+        want = {"paired_delta_nats": 0.0467, "n_windows": 120, "n_windows_diffusion_better": 85}
+        a = m.compare_anchor(want, self.GOT, tol=m.ANCHOR_TOL)
+        assert a["ok"] is True and a["status"] == "REPRODUCED"
+        assert a["delta_diff"] == 0.0
+
+    def test_it_REFUSES_when_the_pooled_delta_drifted(self):
+        want = {"paired_delta_nats": 0.0300, "n_windows": 120, "n_windows_diffusion_better": 85}
+        a = m.compare_anchor(want, self.GOT, tol=m.ANCHOR_TOL)
+        assert a["ok"] is False and a["status"] == "ANCHOR_MISMATCH"
+
+    def test_it_REFUSES_when_the_committed_cell_cannot_be_located(self):
+        """Reporting 'could not find the baseline' as a pass is the failure mode here."""
+        a = m.compare_anchor(None, self.GOT, tol=m.ANCHOR_TOL)
+        assert a["ok"] is False and a["status"] == "COMMITTED_CELL_NOT_LOCATED"
+        assert "left_only|markov_pooled" in a["looked_for"]
+
+    def test_a_drift_just_over_tolerance_is_refused_and_just_under_is_not(self):
+        """Non-vacuity on the threshold itself: a tolerance that accepts everything is no tolerance."""
+        over = {"paired_delta_nats": 0.0467 + 2 * m.ANCHOR_TOL, "n_windows": 120}
+        under = {"paired_delta_nats": 0.0467 + m.ANCHOR_TOL / 2, "n_windows": 120}
+        assert m.compare_anchor(over, self.GOT, tol=m.ANCHOR_TOL)["ok"] is False
+        assert m.compare_anchor(under, self.GOT, tol=m.ANCHOR_TOL)["ok"] is True
+
+
+class TestTheExclusionRulesActuallyFire:
+    CHAINS = {"Escherichia coli": "ECOLI_CHAIN", "Bacillus subtilis": "BSUB_CHAIN"}
+
+    def test_a_tagged_window_of_a_fitted_lineage_is_graded_by_its_own_chain(self):
+        ch, reason = m.decide_window("AAA", {"AAA": {"Escherichia coli"}}, self.CHAINS)
+        assert ch == "ECOLI_CHAIN" and reason is None
+
+    def test_an_untagged_window_is_EXCLUDED(self):
+        ch, reason = m.decide_window("AAA", {}, self.CHAINS)
+        assert ch is None and reason == "untagged"
+
+    def test_an_AMBIGUOUS_window_is_excluded_and_never_assigned_to_the_first_tag(self):
+        """Picking one of two lineages would invent a tag. Measured: no real window is ambiguous,
+        because the 18 lineages partition the corpus -- but a future corpus need not, and silently
+        assigning would be unrecoverable."""
+        tag = {"AAA": {"Escherichia coli", "Bacillus subtilis"}}
+        ch, reason = m.decide_window("AAA", tag, self.CHAINS)
+        assert ch is None and reason == "ambiguous"
+
+    def test_a_window_of_an_UNFITTED_lineage_is_excluded_not_graded_by_a_pooled_fallback(self):
+        """Falling back to any other chain would silently answer a different question."""
+        ch, reason = m.decide_window("AAA", {"AAA": {"Thermotoga maritima"}}, self.CHAINS)
+        assert ch is None and reason == "lineage_excluded"
+
+    def test_every_reason_it_can_return_is_a_bucket_the_artifact_reports(self):
+        """A new reason must not be able to vanish from the artifact's exclusion accounting."""
+        reasons = set()
+        for tag, chains in (({}, self.CHAINS),
+                            ({"A": {"x", "y"}}, self.CHAINS),
+                            ({"A": {"Thermotoga maritima"}}, self.CHAINS)):
+            reasons.add(m.decide_window("A", tag, chains)[1])
+        assert reasons == {"untagged", "ambiguous", "lineage_excluded"}
+
+
+class TestCountsReconcileAfterDeduplication:
+    ART = ROOT / "wiki" / "glm_density_per_lineage_chains_2026-12-05.json"
+
+    def _art(self):
+        if not self.ART.exists():
+            pytest.skip("the measurement artifact is not present on this host")
+        return json.loads(self.ART.read_text(encoding="utf-8"))
+
+    def test_every_lineage_matches_its_manifest_count_after_dedup(self):
+        """The raw rebuilt list and the manifest count are DIFFERENT quantities -- the corpus kept
+        each sequence once. Comparing them undeduplicated reports a discrepancy that is an artifact
+        of the comparison, which is exactly the false claim this check now pins."""
+        d = self._art()
+        bad = [sp for sp, r in d["per_lineage_fit"].items() if not r["rebuilt_matches_manifest"]]
+        assert bad == [], f"lineages not reconciling after dedup: {bad}"
+        assert d["n_lineages_rebuilt_count_differs_from_manifest"] == 0
+
+    def test_the_frozen_rules_3481_is_reproducible_as_the_repeat_including_train_count(self):
+        """The rule's '3,481' is the repeat-including TRAIN-SPLIT count, and it reproduces exactly.
+
+        Reading it against the in-corpus (3536) or manifest-kept (3463) count produced a false
+        discrepancy against a frozen file. Both counts are asserted here so neither reading can be
+        lost: the chain is FIT on the deduplicated 3408 (because the pooled chain is fit on the
+        deduplicated corpus and an asymmetric null is not a control), while the rule's own figure
+        stays demonstrably reproducible beside it.
+        """
+        e = self._art()["per_lineage_fit"]["Escherichia coli"]
+        assert e["n_in_train_split_repeat_including"] == 3481, "the frozen rule's figure must reproduce"
+        assert e["n_in_train_split"] == 3408, "but the chain is fit on the deduplicated set"
+        assert e["fit_on"] == "deduplicated"
+        assert e["n_within_genome_repeats_dropped"] == 73
+
+    def test_the_count_verification_note_records_both_self_corrections(self):
+        d = self._art()
+        note = d["count_verification_note"]
+        assert "3,481" in note and "TRAIN-SPLIT" in note
+        assert "FALSE" in note and "WITHIN-genome" in note
+
+    def test_both_arms_ship_and_the_reading_refuses_to_claim_the_model_is_worse(self):
+        d = self._art()
+        assert set(d["both_arms"]) == {"left_only", "bidirectional", "reading"}
+        assert "NO POSITIVE EFFECT SURVIVES" in d["both_arms"]["reading"]
+        assert "'the model is worse' is not supported" in d["both_arms"]["reading"]

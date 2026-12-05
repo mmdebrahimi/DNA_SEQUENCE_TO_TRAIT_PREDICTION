@@ -373,5 +373,36 @@
     "verdict_as_originally_recorded": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_HELD_OUT_NLL",
     "verdict_restated_with_its_scope": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_A_HELD_OUT_18_LINEAGE_MIXTURE",
     "the_margin_is_SCOPED": "The same checkpoint scored on three eval sets with eval set the only free variable: +0.0467 nats on this 18-lineage mixture (85/120 windows, p<0.0001 - a REAL win), and NOT better on E. coli against a lineage-matched chain (-0.0097 on 22/55, p=0.177, a TIE; -0.0191 on 48/120, p=0.035). The middle set is in-corpus, so the sign does not track whether the model saw the data. The word 'loses' was an over-claim: the model FAILS TO BEAT a lineage-matched null, it does not lose to one. Mechanism (a pooled chain handicapped by GC heterogeneity) is a LEADING HYPOTHESIS: on identical windows the sign flips by null choice alone in 4 of 4 cells, but each flip is itself a tie and only one of eighteen lineages has its own fitted chain."
+  },
+  "check_3_own_lineage_nulls_2026-12-05": {
+    "artifact": "wiki/glm_density_per_lineage_chains_2026-12-05.json",
+    "what_it_changes_about_this_verdict": "Nothing about what this run MEASURED, and the scoped title here is accurate: on a held-out 18-lineage mixture the model does beat the best Markov order. What Check 3 adds is the comparison that was missing -- the null here is ONE POOLED chain fit across all 18 lineages, and on the identical 120 windows, with identical model predictions at identical positions and only the null swapped for a chain fit on each window's OWN lineage, the advantage disappears.",
+    "numbers": {
+      "vs_pooled_chain_left_only": {
+        "paired_delta_nats": 0.0467,
+        "n_windows_model_better": 85,
+        "note": "reproduced here EXACTLY, delta_diff 0.000000"
+      },
+      "vs_own_lineage_chains_left_only": {
+        "paired_delta_nats": -0.0097,
+        "paired_ci95": [
+          -0.0204,
+          0.0008
+        ],
+        "n_windows_model_better": 47
+      },
+      "vs_own_lineage_chains_bidirectional": {
+        "paired_delta_nats": 0.0001,
+        "paired_ci95": [
+          -0.011,
+          0.0106
+        ],
+        "n_windows_model_better": 55
+      }
+    },
+    "frozen_verdict": "MIXTURE_EFFECT_STANDS",
+    "how_to_read_it": "NO POSITIVE EFFECT SURVIVES an own-lineage null, on either arm. That is NOT the same as 'the model is worse': left_only's interval clears zero by only 0.0008 and bidirectional sits flat at +0.0001, so a measured loss is not established either. The defensible reading is that the in-distribution advantage recorded in this file is attributable to the pooled chain's handicap on a GC-heterogeneous 18-lineage mixture rather than to promoter structure the model learned.",
+    "scope": "One checkpoint (step 6000), one corpus, one eval set. Says nothing about the orthology-free or E. coli-held-out cells, and is not a measurement of the generator-ceiling criterion, whose surface is withheld MG1655.",
+    "augment_only": "This block ADDS context. No existing field in this artifact was modified."
   }
 }

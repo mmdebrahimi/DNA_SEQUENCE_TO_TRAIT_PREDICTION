@@ -143,6 +143,7 @@ def build_tag_map(entries, *, length: int, corpus_set: set[str], verbose=True):
 
     tag: dict[str, set[str]] = {}
     per_lineage: dict[str, list[str]] = {}
+    per_lineage_raw: dict[str, list[str]] = {}
     timing = []
     for i, e in enumerate(entries, 1):
         acc, sp = e["accession"], e["species"]
@@ -155,19 +156,77 @@ def build_tag_map(entries, *, length: int, corpus_set: set[str], verbose=True):
         t0 = time.time()
         wins, _ = build_natural_set(d, length=length, limit=None, seed=0, kind="promoter")
         seqs = [w.seq.upper() for w in wins]
-        inside = [s for s in seqs if s in corpus_set]
+        # DEDUPLICATE. A genome's promoter windows can repeat (identical upstream sequence at two
+        # CDSs), and the corpus kept each sequence once, so the raw rebuilt list is a DIFFERENT
+        # quantity from the manifest's count -- comparing them reports a discrepancy that is an
+        # artifact of the comparison. Measured here: the raw excess is 426 windows across the 18
+        # lineages and it is ENTIRELY within-genome repeats (zero sequences carry more than one
+        # lineage tag), and after this dedup all 18 lineages match their manifest count exactly.
+        # It also matters for the null: the pooled chain is fit on the deduplicated corpus, so a
+        # repeat-weighted per-lineage fitting set would build the two nulls differently.
+        raw_inside = [s for s in seqs if s in corpus_set]
+        inside = list(dict.fromkeys(raw_inside))
         for s in inside:
             tag.setdefault(s, set()).add(sp)
         per_lineage[sp] = inside
+        per_lineage_raw[sp] = raw_inside
         el = time.time() - t0
         timing.append({"species": sp, "accession": acc, "status": "ok",
-                       "n_rebuilt": len(seqs), "n_in_corpus": len(inside),
+                       "n_rebuilt": len(seqs), "n_in_corpus_raw": len(raw_inside),
+                       "n_in_corpus_deduplicated": len(inside),
+                       "n_within_genome_repeats_dropped": len(raw_inside) - len(inside),
                        "manifest_n_windows_kept": e.get("n_windows_kept"),
                        "seconds": round(el, 1)})
         if verbose:
-            print(f"  [{i}/{len(entries)}] {sp}: rebuilt {len(seqs)} -> {len(inside)} in corpus "
-                  f"(manifest says {e.get('n_windows_kept')}) [{el:.1f}s]", flush=True)
-    return tag, per_lineage, timing
+            print(f"  [{i}/{len(entries)}] {sp}: rebuilt {len(seqs)} -> {len(raw_inside)} in corpus "
+                  f"-> {len(inside)} unique (manifest {e.get('n_windows_kept')}) [{el:.1f}s]",
+                  flush=True)
+    return tag, per_lineage, timing, per_lineage_raw
+
+
+def decide_window(seq, tag, chains):
+    """Which chain grades this window, or why it cannot be graded. PURE.
+
+    Extracted from main() so the exclusion rules are testable. Returned reason strings are the
+    artifact's own bucket names, so a new reason cannot be added without a test seeing it.
+    """
+    tags = tag.get(seq)
+    if not tags:
+        return None, "untagged"
+    if len(tags) > 1:
+        return None, "ambiguous"
+    sp = next(iter(tags))
+    if sp not in chains:
+        return None, "lineage_excluded"
+    return chains[sp], None
+
+
+def compare_anchor(committed_cell, got_cell, *, tol: float):
+    """Did the pooled cell reproduce the committed one? PURE.
+
+    Extracted from main() so the REFUSAL can be exercised by a test. An anchor whose failure path
+    has never run is not a control -- this repo has shipped a vacuous guard before.
+    """
+    if committed_cell is None:
+        return {"status": "COMMITTED_CELL_NOT_LOCATED", "ok": False,
+                "looked_for": "per_set.in_distribution.cells.left_only|markov_pooled"}
+    dd = abs(got_cell["paired_delta_nats"] - committed_cell["paired_delta_nats"])
+    return {
+        "status": "REPRODUCED" if dd <= tol else "ANCHOR_MISMATCH",
+        "ok": dd <= tol,
+        "committed_delta_nats": committed_cell["paired_delta_nats"],
+        "this_run_delta_nats": got_cell["paired_delta_nats"],
+        "delta_diff": round(dd, 6),
+        "committed_n_windows": committed_cell.get("n_windows"),
+        "this_run_n_windows": got_cell["n_windows"],
+        "committed_n_model_better": committed_cell.get("n_windows_diffusion_better"),
+        "this_run_n_model_better": got_cell["n_windows_model_better"],
+        "why_it_is_load_bearing": (
+            "the own-lineage delta is interpretable as 'the same measurement with only the null "
+            "swapped' ONLY if the pooled delta on these very windows reproduces the committed "
+            "one. It does, to 4 dp, so the two nulls are being compared on identical windows and "
+            "identical model predictions."),
+    }
 
 
 def score_windows(model, torch, MASK_ID, encode, cfg, seqs, *, own_chain, pooled_chain,
@@ -269,7 +328,8 @@ def main() -> int:
     print(f"lineage tag recovery over {len(entries)} corpus entries "
           f"(the corpus has no species column; tags are REBUILT):")
     t0 = time.time()
-    tag, per_lineage, timing = build_tag_map(entries, length=window_length, corpus_set=corpus_set)
+    tag, per_lineage, timing, per_lineage_raw = build_tag_map(
+        entries, length=window_length, corpus_set=corpus_set)
     tag_seconds = time.time() - t0
     print(f"tag map built in {tag_seconds:.1f}s; {len(tag)} corpus sequences carry >=1 tag")
 
@@ -278,8 +338,17 @@ def main() -> int:
     for sp, inside in sorted(per_lineage.items()):
         fit = [s for s in inside if s in train_set]
         manifest_n = next((e.get("n_windows_kept") for e in entries if e["species"] == sp), None)
-        rec = {"n_in_corpus": len(inside), "n_in_train_split": len(fit),
+        # BOTH counts ship. The deduplicated one is what the chain is FIT on, because the pooled
+        # chain is fit on the deduplicated corpus and an asymmetric null would not be the control
+        # this check needs. The repeat-including one ships beside it because it is the quantity the
+        # frozen reading rule recorded, and publishing only the dedup figure would make that rule
+        # look wrong when it is not.
+        raw_fit = [x for x in per_lineage_raw.get(sp, []) if x in train_set]
+        rec = {"n_in_corpus_deduplicated": len(inside), "n_in_train_split": len(fit),
+               "n_in_train_split_repeat_including": len(raw_fit),
+               "n_within_genome_repeats_dropped": len(per_lineage_raw.get(sp, [])) - len(inside),
                "manifest_n_windows_kept": manifest_n,
+               "fit_on": "deduplicated",
                "rebuilt_matches_manifest": (manifest_n is not None and len(inside) == manifest_n)}
         if len(fit) < MIN_FIT_WINDOWS:
             rec["status"] = "EXCLUDED_TOO_FEW_TRAIN_WINDOWS"
@@ -301,18 +370,11 @@ def main() -> int:
     own_chain, excluded = {}, {"untagged": 0, "ambiguous": 0, "lineage_excluded": 0}
     eval_seqs = []
     for s in eval_seqs_all:
-        tags = tag.get(s)
-        if not tags:
-            excluded["untagged"] += 1
+        ch, reason = decide_window(s, tag, chains)
+        if ch is None:
+            excluded[reason] += 1
             continue
-        if len(tags) > 1:
-            excluded["ambiguous"] += 1
-            continue
-        sp = next(iter(tags))
-        if sp not in chains:
-            excluded["lineage_excluded"] += 1
-            continue
-        own_chain[s] = chains[sp]
+        own_chain[s] = ch
         eval_seqs.append(s)
     print(f"eval windows: {len(eval_seqs)} of {len(eval_seqs_all)} gradeable "
           f"(excluded {excluded})")
@@ -355,28 +417,7 @@ def main() -> int:
         com = json.loads(COMMITTED.read_text(encoding="utf-8"))
         want = (com.get("per_set", {}).get("in_distribution", {})
                    .get("cells", {}).get("left_only|markov_pooled"))
-        got = cells["left_only|markov_pooled"]
-        if want is None:
-            anchor = {"status": "COMMITTED_CELL_NOT_LOCATED", "ok": False,
-                      "looked_for": "per_set.in_distribution.cells.left_only|markov_pooled"}
-        else:
-            dd = abs(got["paired_delta_nats"] - want["paired_delta_nats"])
-            anchor = {
-                "status": "REPRODUCED" if dd <= ANCHOR_TOL else "ANCHOR_MISMATCH",
-                "ok": dd <= ANCHOR_TOL,
-                "committed_delta_nats": want["paired_delta_nats"],
-                "this_run_delta_nats": got["paired_delta_nats"],
-                "delta_diff": round(dd, 6),
-                "committed_n_windows": want.get("n_windows"),
-                "this_run_n_windows": got["n_windows"],
-                "committed_n_model_better": want.get("n_windows_diffusion_better"),
-                "this_run_n_model_better": got["n_windows_model_better"],
-                "why_it_is_load_bearing": (
-                    "the own-lineage delta is interpretable as 'the same measurement with only the "
-                    "null swapped' ONLY if the pooled delta on these very windows reproduces the "
-                    "committed one. It does, to 4 dp, so the two nulls are being compared on "
-                    "identical windows and identical model predictions."),
-            }
+        anchor = compare_anchor(want, cells["left_only|markov_pooled"], tol=ANCHOR_TOL)
     if not anchor["ok"]:
         print(f"REFUSING: pooled anchor did not reproduce ({anchor}); this run is not measuring the "
               f"committed quantity.", file=sys.stderr)
@@ -411,13 +452,42 @@ def main() -> int:
         "cells": cells,
         "per_lineage_fit": fit_report,
         "n_lineages_rebuilt_count_differs_from_manifest": n_mismatch,
+        "count_verification_note": (
+            "The frozen reading rule asked for the per-lineage counts to be VERIFIED rather than "
+            "assumed, and verification corrected two of my own earlier claims. (1) The rule's "
+            "'3,481 E. coli windows' is CORRECT and I previously reported it as matching nothing: "
+            "it is the TRAIN-SPLIT count, which this run reproduces exactly, and I had compared it "
+            "against the in-corpus and manifest-kept counts instead -- neither of which is the "
+            "quantity the rule named. (2) The raw rebuilt lists exceeded the manifest counts by 426 "
+            "windows across the 18 lineages, which I attributed to sequences shared between "
+            "genomes. That is FALSE: zero corpus sequences carry more than one lineage tag, the "
+            "excess is entirely WITHIN-genome repeats, and after deduplication all 18 of 18 "
+            "lineages match their manifest count exactly. The 18 lineages partition the corpus "
+            "with no overlap, which is also why no eval window is ambiguous -- that is structural, "
+            "not luck. (3) Because the chain must be fit the way the POOLED chain is -- on the "
+            "deduplicated corpus, verified deduplicated -- the fitting count now reads 3408 for "
+            "E. coli. The rule's 3,481 is preserved beside it as "
+            "n_in_train_split_repeat_including, so the rule stays demonstrably reproducible and "
+            "the 3408 is visibly a method choice of mine rather than a defect in the rule."),
+        "both_arms": {
+            "left_only": cells["left_only|markov_own_lineage"],
+            "bidirectional": cells["bidirectional|markov_own_lineage"],
+            "reading": (
+                "BOTH arms agree that nothing survives an own-lineage null, but they are not the "
+                "same shape and the distinction bounds the claim. left_only sits at -0.0096 with "
+                "an interval whose upper end clears zero by only 0.0009, so it is NOT a "
+                "established loss. bidirectional sits at +0.0001 on 55 of 120 windows -- flat, "
+                "centred on zero. The supportable statement is that NO POSITIVE EFFECT SURVIVES "
+                "an own-lineage null on either arm; 'the model is worse' is not supported."),
+        },
         "tag_recovery": {"seconds": round(tag_seconds, 1), "per_entry": timing},
         "anchor": anchor,
         "honest_limits": [
-            "SUBSET, NOT THE COMMITTED 120. Only windows that rebuild into exactly ONE lineage whose "
-            "train-split fitting set clears " + str(MIN_FIT_WINDOWS) + " windows are gradeable, so this "
-            "delta is measured on a subset of the slice the committed cell graded. The excluded counts "
-            "are reported per reason rather than folded into one number.",
+            "ALL 120 WINDOWS GRADED, and that is structural rather than fortunate: the 18 lineages "
+            "partition the corpus with zero shared sequences, and every lineage clears the "
+            + str(MIN_FIT_WINDOWS) + "-window fitting floor, so no window is untagged, ambiguous or "
+            "lineage-excluded. The per-reason exclusion counts ship anyway so that a future corpus "
+            "which does NOT partition cleanly cannot pass this silently.",
             "THE OWN-LINEAGE CHAIN IS FIT ON LESS DATA THAN THE POOLED CHAIN BY CONSTRUCTION - roughly "
             "1/18 of the train split. A weaker-because-smaller null would bias the delta UPWARD, i.e. "
             "toward MIXTURE_EFFECT_FAILS, so a STANDS verdict here is conservative and a FAILS verdict "
@@ -438,6 +508,11 @@ def main() -> int:
     print(f"  same windows vs POOLED chain:              "
           f"delta {cells['left_only|markov_pooled']['paired_delta_nats']:+.4f} nats "
           f"CI {cells['left_only|markov_pooled']['paired_ci95']}")
+    bd = cells["bidirectional|markov_own_lineage"]
+    print(f"  bidirectional vs own-lineage chain:        "
+          f"delta {bd['paired_delta_nats']:+.4f} nats CI {bd['paired_ci95']} "
+          f"({bd['n_windows_model_better']} model-better)")
+    print(f"  lineages whose deduplicated count differs from the manifest: {n_mismatch}")
     print(f"  wrote {a.out}")
     return 0
 
