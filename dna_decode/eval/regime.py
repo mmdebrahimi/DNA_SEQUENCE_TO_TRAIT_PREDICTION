@@ -213,12 +213,23 @@ REGIMES: tuple[Regime, ...] = (
            # leave-one-STUDY-out across three genes of ONE virus. The one-virus limit this row's own
            # note already states in prose is now machine-readable: organism_transfer stays `unmeasured`.
            split_unit=frozenset({"study"})),
-    # THE FIRST ROW IN THIS TABLE TO CARRY HELD-OUT-ORGANISM EVIDENCE (added 2026-10-06). Verdict is set
+    # THE FIRST ROW IN THIS TABLE TO CARRY HELD-OUT-ORGANISM EVIDENCE (added 2026-10-06).
+    # METHOD NAME CORRECTED 2026-12-05. This row shipped with method `curated_catalog`, which is
+    # NOT in METHODS -- so `screen_proposal` rejected that spelling as UNKNOWN, and a caller using
+    # the module's OWN declared spelling (`deterministic_catalog`) fell through to
+    # 'no measured result for (constructed, organism, deterministic_catalog) -- unscreened'. The
+    # ONLY row carrying held-out-organism evidence was therefore unreachable from the screening
+    # entry point by either spelling, and it reported ABSENCE of a measurement that exists. Same
+    # failure family as the vacuous-comparison defects: a surface returning a clean-looking
+    # nothing. `deterministic_catalog` is canonical because METHODS declares it AND the catalog
+    # short-circuit below already branches on that exact string; adding the other spelling to
+    # METHODS instead would have made a catalog proposal hit the short-circuit and be told it
+    # loses to a catalog. Guarded by test_every_regime_row_is_reachable_through_screen_proposal. Verdict is set
     # FROM the measurement, not chosen: the cross-organism number EXISTS and clears its own null by ~4x,
     # so this is not CLOSED_NEGATIVE; but the ladder built to decide decay-with-distance vs
     # eukaryote-cliff returned INDETERMINATE_INSUFFICIENT_RUNGS (2 scored of 5), so it is not WORKS
     # either. OPEN with a named condition is the honest cell.
-    Regime("curated_catalog_cross_organism", "constructed", "organism", "curated_catalog", OPEN,
+    Regime("curated_catalog_cross_organism", "constructed", "organism", "deterministic_catalog", OPEN,
            "the E. coli-tuned conserved-core essentiality decoder applied UNCHANGED to human: "
            "coverage_lift 0.1633 vs its own label-permutation null MAX 0.0446 (~4x), against 0.3125 "
            "on the tuning organism -- so function-catalogue transfer across the bacteria/eukaryote "

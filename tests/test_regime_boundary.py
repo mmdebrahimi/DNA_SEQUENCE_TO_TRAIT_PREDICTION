@@ -661,3 +661,63 @@ def test_the_instrument_status_does_NOT_fire_on_other_verdicts():
                  ("constructed", "molecular", "supervised")):
         r = screen_proposal(*args)
         assert "BUILT_NOT_CALIBRATED" not in " ".join(r.conditions), args
+
+
+# ---------------------------------------------------------------------------------------------
+# Added 2026-12-05. `curated_catalog_cross_organism` shipped with method `curated_catalog`, a value
+# absent from METHODS, so the one row carrying held-out-organism evidence was unreachable through
+# `screen_proposal` by EITHER spelling: the row's own spelling was rejected as UNKNOWN, and the
+# declared spelling returned "no measured result ... unscreened". Nothing pinned the row
+# vocabularies against the declared ones, which is why it survived. These two tests are the pin.
+# ---------------------------------------------------------------------------------------------
+
+def test_every_regime_row_uses_only_declared_axis_values():
+    """A row whose axis value is not declared is unreachable from the screening entry point.
+
+    `screen_proposal` validates population / endpoint / method against the declared tuples BEFORE
+    matching, so an undeclared value makes the row dead code that still reads as present in the
+    table and in `wiki/learned_regime_map.json`.
+    """
+    from dna_decode.eval.regime import ENDPOINTS, METHODS, POPULATIONS
+
+    offenders = [(r.key, r.population, r.endpoint, r.method) for r in REGIMES
+                 if r.population not in POPULATIONS
+                 or r.endpoint not in ENDPOINTS
+                 or r.method not in METHODS]
+    assert offenders == [], (
+        "these rows carry an axis value absent from POPULATIONS/ENDPOINTS/METHODS, so "
+        "screen_proposal can never return them: %r" % (offenders,))
+
+
+def test_every_regime_row_is_reachable_through_screen_proposal():
+    """Round-trip every row: its own axes must screen back to its own key.
+
+    Stronger than the vocabulary check, and it is the property that actually matters -- a reader
+    asks `screen_proposal` a question and must not be told a measurement is absent when the table
+    holds one. `curated_catalog_exists` is left False so the catalog short-circuit cannot stand in
+    for a real match.
+    """
+    unreachable = []
+    for r in REGIMES:
+        got = screen_proposal(r.population, r.endpoint, r.method)
+        if got.regime != r.key:
+            unreachable.append((r.key, r.population, r.endpoint, r.method,
+                                got.regime, got.verdict, (got.reason or "")[:80]))
+    assert unreachable == [], (
+        "these rows cannot be reached by screening their own axes, so the map reports ABSENCE of a "
+        "measurement it contains: %r" % (unreachable,))
+
+
+def test_the_cross_organism_row_is_reachable_and_is_the_held_out_organism_carrier():
+    """The regression this pair was written for, stated as the concrete case.
+
+    Guards both halves at once: the row screens back, AND it is still the organism-transfer carrier.
+    If a future rename breaks reachability again, this names the row rather than only the invariant.
+    """
+    r = next(x for x in REGIMES if x.key == "curated_catalog_cross_organism")
+    got = screen_proposal(r.population, r.endpoint, r.method)
+    assert got.regime == "curated_catalog_cross_organism", (got.regime, got.verdict, got.reason)
+    assert got.verdict == OPEN
+    assert r.organism_transfer == "held_out_organism"
+    assert "coverage_lift" in got.evidence, \
+        "the reachable row must carry the measured cross-organism number, not a placeholder"
