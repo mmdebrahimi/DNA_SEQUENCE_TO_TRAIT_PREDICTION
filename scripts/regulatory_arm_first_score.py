@@ -312,6 +312,21 @@ def score_panel(rows: list[dict], folds: dict, floor: int, draws: int) -> dict:
 
     # The locus-label null destroys the grouping while preserving the value vector. Scored against
     # the best real predictor so "beats its own null" is a like-for-like comparison.
+    #
+    # MEASURED 2026-12-05, AND BOTH CLAUSES ABOVE ARE CONTRADICTED. They are LEFT AS WRITTEN
+    # because they state the INTENT of a frozen acceptance bar, and correcting a frozen
+    # surface's stated intent is a user authority call rather than an executor one. What is
+    # added is only a POINTER, so a reader who arrives at this line finds the measurement
+    # instead of inheriting the claim -- nothing here is discoverable from this file otherwise.
+    #
+    #   wiki/panel_direction_2026-12-05.md
+    #   wiki/regulatory_control_direction_*.json  (direction_verdict)
+    #
+    # In short: it is NOT "scored against the best real predictor" -- it hardcodes `kmer_pred`;
+    # and it is NOT "like-for-like" -- it compares a CONDITIONED figure against a POOLED one.
+    # Shuffling the grouping makes the residualization a near-identity, so the member converges
+    # on POOLED rather than on zero: 378 of its own spreads from zero, 1.31 from pooled, with
+    # all 200 seeds above the observed conditioned value.
     y_sh, loci_sh = locus_label_shuffled_null(y, loci, seed=0)
     members["locus_label_shuffled"] = regulatory_association(
         y_sh, kmer_pred, loci_sh, min_n=floor, permutation_draws=draws)

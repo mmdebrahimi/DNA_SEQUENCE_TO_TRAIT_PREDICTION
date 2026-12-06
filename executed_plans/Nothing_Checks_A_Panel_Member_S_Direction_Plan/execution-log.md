@@ -80,6 +80,9 @@ The five sha256-pinned files are byte-unchanged and the prospective lock re-veri
 
 ## OPEN CRITICAL FINDINGS in this plan's own deliverable (added 2026-12-06, post-archive review)
 
+**BOTH CLOSED THE SAME DAY — see the RESOLUTION section at the end of this file. The text of
+this section is kept exactly as written, including the figure the later sweep supersedes.**
+
 The plan ran to completion and its mechanism works on the case it was built for. A review pass
 afterwards found two defects **in the shipped classifier itself**, both measured, neither fixed here.
 They are recorded in the archive rather than left in conversation because the archive is what a
@@ -125,3 +128,51 @@ re-running a probe under a new date is routine here. After that the disclosure r
 `spread -> 0`, where `1e-12` would take the sd-normalized path to a decisive verdict while exactly
 `0.0` took the raw-distance path to `AMBIGUOUS`. There is no such cliff -- every spread from `0.0` to
 `1e-3` returns `AMBIGUOUS` at the midway centre. The inert-null fix composes correctly.
+
+
+## RESOLUTION (2026-12-06, same day) — both findings closed, and my own proposed fix was wrong
+
+Record: `wiki/panel_direction_hardening_2026-12-06.md`. Settling evidence:
+`scripts/panel_direction_decisiveness_sweep.py` + `wiki/panel_direction_decisiveness_sweep_2026-12-06.json`.
+
+**Finding 1 is fixed, but NOT the way this file proposed.** The section above says to "split the branch
+so neither-near is never decisive". Splitting it ALONE would have broken the finding the guard exists
+to report: at `near_sd=1.0` the committed member is 1.31 spreads from the forbidden reference, so under
+a split-only rule it is near NEITHER and becomes AMBIGUOUS — **the threshold-invariance claim in the
+memo dies**. The absolute scale had to land in the same change.
+
+Nearness is now **two tests, either sufficient** (`OR`, not `AND`): within `near_sd` of the draws' own
+spreads, or within a caller-supplied `abs_tol` in the quantity's own units. **AND was my first
+proposal and it is wrong** for exactly the reason above. `abs_tol` has no default — the scale at which
+a difference matters belongs to the substrate, not to a pure contract.
+
+**Finding 2 is fixed by moving reference resolution into the contract.** When a declaration governs
+the call, the two references are resolved BY NAME from a `references` mapping, and passing raw
+`expected=`/`forbidden=` alongside is refused outright. Scope stated rather than over-claimed: this
+closes a ROLE swap, **not** a mis-valued name — bind `signal_destroyed_zero` to the pooled statistic
+and the answer still inverts, which a test pins so the claim cannot quietly widen.
+
+**Measured, same grid, pre-fix rule reimplemented inside the sweep so the comparison is real:**
+653 decisive verdicts of which **420 unearned (64%)** before; **233 decisive, 0 unearned** after.
+1,446 cells across six spreads. The section above cited "22 such centres", measured on degenerate
+draws only — superseded; quote 420/653.
+
+**A false accusation this produced, worth keeping.** The sweep's first run reported 1 unearned cell.
+The classifier was right and the guard was wrong: it recomputed nearness from the **requested**
+parameters of the synthetic draws while the classifier measured the **draws**, and at the 3.0 cliff
+those disagree (2.9850 actual vs just over 3.0 nominal). Recomputing a check from a generator's
+requested parameters instead of its output is the trap.
+
+**The medium finding is fixed too:** the consumer globs newest-wins over
+`wiki/regulatory_control_direction_*.json` and reports which file it read, with `ROOT` resolved at call
+time so the offline tests' monkeypatch is not silently ignored.
+
+**The comment at `scripts/regulatory_arm_first_score.py:313-317` is ANNOTATED, not rewritten** — both
+false clauses stay exactly as written because they state the intent of a frozen bar; a pointer was
+added so a reader stops inheriting the claim. `ast.dump` byte-identical, zero non-comment lines changed.
+
+**What is still the user's:** whether the direction verdict becomes a fifth GATING check. It is now
+RIPE rather than merely frozen — the correctness objection is measured away, but the sweep does not
+show the verdict is the right INSTRUMENT, the nearness threshold is a cliff for unexamined members,
+and 125 of the 233 decisive cells sit >10x the conditioning cost from their nearer reference.
+`check_order` is byte-unchanged.

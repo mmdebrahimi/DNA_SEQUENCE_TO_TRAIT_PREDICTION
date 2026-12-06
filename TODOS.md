@@ -774,7 +774,20 @@ augment-only proved by diff (31 fields added to the airtightness report, all und
 satisfiability probe untouched), not by a test asserting the verdicts are unchanged, which was written first
 and deleted as vacuous.
 
-- [ ] **[USER AUTHORITY] Should the direction verdict become a fifth GATE, or stay a disclosure?** It ships
+- [ ] **[USER AUTHORITY] Should the direction verdict become a fifth GATE, or stay a disclosure?**
+      **NOW RIPE (2026-12-06), and the objection I raised against it has been measured away.** The
+      blocker was that a gate inherits its classifier's false-positive window, and that window was
+      unmeasured; on the pre-fix rule it was **420 of 653 decisive verdicts (64%) unearned**, and
+      after the fix it is **0 of 233** on the same grid
+      (`scripts/panel_direction_decisiveness_sweep.py`, `wiki/panel_direction_decisiveness_sweep_2026-12-06.json`).
+      **Drafted recommendation for ratification:** gate it, but not on this evidence alone — the
+      sweep removes the CORRECTNESS objection, not the question of whether the verdict is the right
+      INSTRUMENT. Two caveats a gate author should see first: the nearness threshold is a CLIFF
+      (cells within 0.05 sd of it can flip, and a gate applies to members nobody has examined), and
+      **125 of the 233 decisive cells sit >10x the conditioning cost from their nearer reference** —
+      the sd arm working as designed, but decisive does not mean close. Cheapest trigger to re-ask:
+      when a SECOND randomized member exists anywhere in the repo. Full argument in
+      `wiki/panel_direction_hardening_2026-12-06.md`. Original framing follows. It ships
       as a disclosure, and the reason is not caution: the regulatory bar's `check_order` is frozen at four
       checks and its `frozen_before` field reads *"any human regulatory-activity model score"*, so inserting
       a fifth gating check AMENDS a pre-registration. If it became a gate the inverted member's own cell
@@ -784,7 +797,13 @@ and deleted as vacuous.
       explicitly NOT outcome-neutral — not the 2026-11-29 pm `panel_order` item, which that amendment and
       the 2026-12-02 tissue retirement have since settled (live `panel_order` is `gc_content` / `kmer_ridge`
       / `locus_label_shuffled`).
-- [ ] **[USER AUTHORITY] The comment at `scripts/regulatory_arm_first_score.py:313-317` states two things
+- [x] **[RESOLVED 2026-12-06 — ANNOTATED, NOT REWRITTEN] The comment at
+      `scripts/regulatory_arm_first_score.py:313-317`.** Both false clauses are LEFT EXACTLY AS
+      WRITTEN, because they state the intent of a frozen acceptance bar; what was added is a POINTER
+      to the measurement, so a reader arriving at that line stops inheriting the claim. The edit is
+      **provably comment-only**: `ast.dump` byte-identical before and after, zero non-comment lines
+      changed. This closes the discoverability half; whether to amend the wording itself remains
+      part of the gate decision above. Original framing follows. It states two things
       that do not hold, and was deliberately left alone.** It says the member is scored against *"the best
       real predictor"* so that *"beats its own null"* is *"a like-for-like comparison"*. It hardcodes
       `kmer_pred` rather than tracking the best predictor, and the comparison is not like-for-like — it
@@ -804,7 +823,9 @@ and deleted as vacuous.
       place for when it runs. (The plan that scheduled this work declared the shipped `shuffled_null`
       randomized by inferring from its name — `fit_composition` counts bases and normalizes. Corrected in
       `LESSONS_LEARNED.md` 2026-12-05.)
-- [ ] **[OPEN, doc-side] `wiki/panel_direction_2026-12-05.md` lists one refusal condition twice.** Its
+- [x] **[DONE 2026-12-06] `wiki/panel_direction_2026-12-05.md` listed one refusal condition twice.**
+      The duplicated clause is deleted, leaving the two the function's own docstring names correctly.
+      Original framing follows. Its
       "It refuses rather than guesses" sentence reads *"a declaration saying the member is not randomized,
       or a declaration saying the member is not randomized"*. The shipped verdict set is five — `ORIENTED`,
       `INVERTED_CONCENTRATES_ON_FORBIDDEN`, `AMBIGUOUS_BETWEEN_REFERENCES`, `INDETERMINATE_TOO_FEW_DRAWS`,

@@ -1664,3 +1664,67 @@ and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor
   1.3095 spreads away — a factor of 289 — and a test pins the sweep. **Reusable: when a verdict depends
   on a threshold you chose, sweep it and pin the sweep; "I could not have tuned this to the answer" is a
   claim that can be demonstrated.**
+
+## 2026-12-06 — the fix I proposed would have broken the finding it was protecting
+
+- **A review's proposed remedy can be worse than the defect, and the only way to know is to run it
+  against the case the defect's own evidence rests on.** Reviewing the direction guard shipped the
+  day before, I found it could return a DECISIVE verdict about a member concentrating on NEITHER
+  reference, and prescribed: split the branch so neither-near is never decisive. Splitting it alone
+  **destroys the committed finding's threshold invariance** — at `near_sd=1.0` the real member is
+  1.31 of its own spreads from the forbidden reference, so under a split-only rule it is near
+  neither, becomes `AMBIGUOUS`, and the memo's "the verdict is unchanged as `near_sd` sweeps 1.0 →
+  50.0" becomes false. The remedy needed a second component (an absolute scale) in the same change.
+  **Before applying a fix, re-derive the measurement that the thing being fixed is the evidence for.**
+
+- **`OR` versus `AND` on two sufficient tests is outcome-determinative, not stylistic, and I picked
+  the wrong one first.** I wrote that nearness should require BOTH the distributional test and the
+  absolute one. Measured: AND makes the real member near neither reference (it passes the absolute
+  test at 0.001 and fails the sd test at 1.31 > 1.0), while OR keeps it decisive. The right framing
+  is that each test is **sufficient evidence** of concentration, so the second arm only ever ADDS
+  nearness and can never remove it — which is now pinned by a test that supplies a tolerance far
+  tighter than the gap and asserts the verdict does not move.
+
+- **Recompute a check from the generator's OUTPUT, never from the parameters it was asked for.** The
+  sweep's independent guard recomputed nearness from the requested `(centre, spread)` of synthetic
+  draws while the classifier measured the draws themselves. `_ramp(centre, spread)` only
+  *approximates* both, so at the 3.0 decision cliff the two paths disagreed: one cell was 2.9850
+  actual spreads from the reference (earned) and just over 3.0 nominal (not earned), and the sweep
+  **reported an unearned decisive verdict that did not exist** — a false accusation against correct
+  code. The draws are the input the verdict is about, so the guard must measure them. Independence is
+  preserved by not consulting the classifier's output, not by refusing to look at its input.
+
+- **A scan over one branch is not a scan, and the understatement flattered the code.** The review's
+  first scan used only degenerate (zero-spread) draws and found "22 such centres". Across six spreads
+  from 0.0 to 0.2 the same defect produces **420 unearned decisive verdicts out of 653** — 64%. The
+  hole existed at every spread; the scan could only see one. **When a function branches on a property
+  of its input, the grid has to vary that property.**
+
+- **An absolute tolerance belongs to the substrate, not to a pure contract — so give it no default.**
+  The scale at which a difference matters is a regulatory conditioning cost here and a cross-entropy
+  nat elsewhere; inventing a module-level constant would have been a number fabricated inside a
+  contract that cannot know the domain. `abs_tol=None` means the arm never fires, which is stated in
+  the docstring together with what it costs (in the degenerate branch, only exactly-on resolves).
+  Related trap, measured: the cost is stored **signed negative** in the artifact, so a caller
+  forwarding it unmodified gets a tolerance that silently never fires.
+
+- **An orthogonal fact goes in a FIELD, not in a new enum value.** Four situations collapsed into
+  three verdicts, so `on_neither` and `between` — both `AMBIGUOUS`, and genuinely different findings —
+  would have been indistinguishable. A fifth verdict breaks every consumer written against the old
+  set; a `concentration` field carries the distinction at no cost, and `verdict_is_a_problem` already
+  flags `AMBIGUOUS`, so folding both there is the safe direction. A test proves all four values are
+  reachable, because a declared constant the code cannot emit is a claim about behaviour that does not
+  exist.
+
+- **"Impossible by construction" is almost always narrower than it sounds — say which failure it
+  closes.** Resolving a declaration's references by name closes a **role swap** (the caller can no
+  longer hand them over in the wrong order). It does **not** close a **mis-valued name**: bind
+  `signal_destroyed_zero` to the pooled statistic and the answer still inverts, confidently. A test
+  pins that it still inverts, so the scope note cannot quietly widen into the stronger claim.
+
+- **A wrong comment in a frozen surface can be made discoverable without being rewritten.** The
+  comment at `scripts/regulatory_arm_first_score.py:313-317` states two things the measurement
+  contradicts, but it states the INTENT of a frozen acceptance bar. Appending a pointer to the
+  measurement — leaving both clauses exactly as written — removes the trap without taking the user's
+  decision, and `ast.dump` equality plus a zero non-comment-line diff proves the edit changed no
+  behaviour. A third option existed between "rewrite a frozen claim" and "leave a reader to inherit it".

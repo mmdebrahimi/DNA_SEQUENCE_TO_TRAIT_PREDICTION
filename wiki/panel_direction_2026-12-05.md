@@ -1,6 +1,13 @@
 # Nothing checked a panel member's direction — the fourth member of the vacuous-comparison family
 
 **Date:** 2026-12-05
+**UPDATED 2026-12-06 — read `wiki/panel_direction_hardening_2026-12-06.md` first.** Two defects in
+the mechanism described below were found the next day and fixed: the classifier could return a
+DECISIVE verdict about a member concentrating on NEITHER reference (420 of 653 decisive verdicts
+unearned on a proper sweep grid; now 0), and the declaration's named references were read only for
+`.randomized`, so a caller could swap them unchecked. **DECISION 2 BELOW IS RESOLVED** (the comment
+now carries a pointer to the measurement; the claim itself is untouched). **Everything below is kept
+as written**, including the scan figure the sweep supersedes.
 **Code:** `dna_decode/eval/panel_direction.py` · `dna_decode/eval/regulatory_baselines.py` (declarations) ·
 `scripts/glm_baseline_panel_ce.py` (declarations) · `scripts/regulatory_control_direction_probe.py` (measured verdict) ·
 `scripts/regulatory_scorer_airtightness_probe.py` (disclosure)
@@ -91,8 +98,8 @@ into one number:
 2. **Side** (orientation-dependent) — a null must sit on the worse-than-primary side. Corroborating
    evidence, its own field, never folded into the verdict.
 
-It refuses rather than guesses. Too few redraws, a declaration saying the member is not randomized, or
-a declaration saying the member is not randomized each return their own verdict, and
+It refuses rather than guesses. Too few redraws, or a declaration saying the member is not
+randomized, each return their own verdict, and
 **a refusal ships no statistic** — a refusal
 carrying numbers reads as a measurement.
 
