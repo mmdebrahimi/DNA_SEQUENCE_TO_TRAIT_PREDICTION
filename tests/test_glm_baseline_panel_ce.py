@@ -218,3 +218,55 @@ def test_every_named_outcome_is_reachable():
         compute_verdict(_cells((0.0, False), (0.0, False), (0.0, False)), "left_only")["VERDICT"],
     }
     assert reached == set(PREREGISTERED["outcomes"])
+
+
+# ---------------------------------------------------------------- direction declarations (2026-12-05)
+
+def test_every_mandated_panel_member_carries_a_DIRECTION_declaration():
+    from dna_decode.eval.panel_direction import assert_declarations_cover
+    from scripts.glm_baseline_panel_ce import MANDATED_PANEL, PANEL_DIRECTIONS
+
+    assert_declarations_cover(tuple(MANDATED_PANEL), PANEL_DIRECTIONS)
+
+
+def test_the_declaration_guard_is_NON_VACUOUS_against_a_simulated_new_member():
+    from dna_decode.eval.panel_direction import DirectionError, assert_declarations_cover
+    from scripts.glm_baseline_panel_ce import MANDATED_PANEL, PANEL_DIRECTIONS
+
+    grown = tuple(MANDATED_PANEL) + ("dinucleotide_markov",)
+    with pytest.raises(DirectionError) as exc:
+        assert_declarations_cover(grown, PANEL_DIRECTIONS)
+    assert "dinucleotide_markov" in str(exc.value)
+
+
+def test_this_panels_orientation_is_the_OPPOSITE_of_the_regulatory_panels():
+    """The measurement that makes the shared contract's orientation parameter load-bearing.
+
+    Two live panels disagree on which direction is better. If both agreed, the parameter would be
+    ceremony and the contract could hardcode one convention. Asserting the DISAGREEMENT is what pins
+    that it cannot.
+    """
+    from dna_decode.eval.panel_direction import BETTER_IS_HIGHER, BETTER_IS_LOWER
+    from dna_decode.eval.regulatory_baselines import PANEL_ORIENTATION as REGULATORY
+    from scripts.glm_baseline_panel_ce import PANEL_ORIENTATION as GLM
+
+    assert GLM == BETTER_IS_LOWER, "cross-entropy: lower is better"
+    assert REGULATORY == BETTER_IS_HIGHER, "association: higher is better"
+    assert GLM != REGULATORY
+
+
+def test_no_member_of_THIS_panel_is_randomized_and_the_nulls_say_why():
+    """Measured during execution 2026-12-05, correcting the plan that scheduled this work.
+
+    The plan declared `shuffled_null` randomized, inferring from the name. `fit_composition` counts
+    bases and normalizes, so it is a deterministic FIT -- the fit-side reading of a shuffled model.
+    No member here is seeded, so the concentration half of the direction check cannot run on this
+    panel, and the declarations must not claim otherwise.
+    """
+    from scripts.glm_baseline_panel_ce import PANEL_DIRECTIONS
+
+    assert not any(d.randomized for d in PANEL_DIRECTIONS.values())
+    for name in ("site_independent", "shuffled_null"):
+        assert PANEL_DIRECTIONS[name].role == "null"
+        assert PANEL_DIRECTIONS[name].expected_reference is None
+    assert "DETERMINISTIC" in PANEL_DIRECTIONS["shuffled_null"].why

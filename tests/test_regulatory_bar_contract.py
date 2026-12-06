@@ -160,3 +160,80 @@ def test_every_outcome_the_CHECK_ORDER_can_return_is_a_DECLARED_outcome():
         "`outcomes` declares {}, which no check_order row can return. An unreachable outcome is "
         "either dead or a check is missing.".format(sorted(declared - reachable))
     )
+
+
+# ---------------------------------------------------------------- direction declarations (2026-12-05)
+#
+# The fourth member of the vacuous-comparison family. The three guards above and in the baselines
+# module cover COMPLETENESS (is every declared member present), MEMBERSHIP (is the primary one of its
+# own baselines) and REACHABILITY (is a present member inert). All three are orthogonal to DIRECTION:
+# a member can be present, reachable, distinct from the primary, and still point the wrong way.
+
+def test_every_member_the_BAR_declares_carries_a_DIRECTION_declaration():
+    """A new panel member cannot ship without saying which way it is supposed to point.
+
+    Keyed off the BAR's `panel_order` rather than the code's `PANEL_MEMBERS`, so the guard compares
+    two INDEPENDENTLY maintained lists. Keying it off the code's own tuple would compare the
+    declaration table against the list it was written beside, and would pass however many members the
+    bar had gained.
+    """
+    from dna_decode.eval.panel_direction import assert_declarations_cover
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
+
+    bar = json.loads(BAR_PATH.read_text(encoding="utf-8"))
+    assert_declarations_cover(tuple(bar["panel_order"]), MEMBER_DIRECTIONS)
+
+
+def test_the_direction_declaration_guard_is_NON_VACUOUS():
+    """Simulate a bar that gained a seventh member: the guard must name it."""
+    from dna_decode.eval.panel_direction import DirectionError, assert_declarations_cover
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
+
+    bar = json.loads(BAR_PATH.read_text(encoding="utf-8"))
+    grown = tuple(bar["panel_order"]) + ("gc_dinucleotide",)
+    with pytest.raises(DirectionError) as exc:
+        assert_declarations_cover(grown, MEMBER_DIRECTIONS)
+    assert "gc_dinucleotide" in str(exc.value)
+
+
+def test_the_panel_orientation_is_a_DECLARED_orientation():
+    from dna_decode.eval.panel_direction import ORIENTATIONS
+    from dna_decode.eval.regulatory_baselines import PANEL_ORIENTATION
+
+    assert PANEL_ORIENTATION in ORIENTATIONS
+
+
+def test_the_direction_defect_KIND_is_not_folded_into_the_reachability_mapping():
+    """Reachability and direction are different questions; one mapping must not answer both.
+
+    `UNREACHABLE_MEMBERS` drives `panel_reachability`. Adding a direction `kind` to it would make a
+    function named for reachability return a direction answer -- the same conflation that made
+    `panel_is_complete` answer a different question and silently void a drift guard.
+    """
+    from dna_decode.eval.regulatory_baselines import (
+        DIRECTION_KIND_ANTI_CORRELATED,
+        UNREACHABLE_MEMBERS,
+    )
+
+    kinds = {v["kind"] for v in UNREACHABLE_MEMBERS.values()}
+    assert kinds, "guard is vacuous if the mapping is empty"
+    assert DIRECTION_KIND_ANTI_CORRELATED not in kinds
+
+
+def test_the_null_member_declares_BOTH_references_and_the_baselines_declare_NEITHER():
+    """Only a randomized member is measurable, so only it may name references.
+
+    A baseline that named references would invite a concentration verdict on a deterministic fit,
+    which is a measurement claim about something that was never redrawn.
+    """
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
+
+    randomized = {n for n, d in MEMBER_DIRECTIONS.items() if d.randomized}
+    assert randomized == {"locus_label_shuffled"}, (
+        "exactly one regulatory member is seeded; if this changed, the measured arm changed too")
+    for name, decl in MEMBER_DIRECTIONS.items():
+        if decl.randomized:
+            assert decl.expected_reference and decl.forbidden_reference
+        else:
+            assert decl.expected_reference is None and decl.forbidden_reference is None, (
+                "%s is deterministic but names a reference" % name)
