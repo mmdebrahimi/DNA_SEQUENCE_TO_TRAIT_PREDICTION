@@ -756,3 +756,49 @@ Nothing below was implemented in that pass - it reviewed and recorded.
       evidence-contract guards rightly do not fire. The day it becomes CLI-routable it needs both a
       contract and a regime declaration; that is exactly how HCMV shipped five routable drugs with
       zero contracts.
+
+## Panel member DIRECTION — shipped as a disclosure; two decisions it cannot take (2026-12-05)
+
+Record `wiki/panel_direction_2026-12-05.md`; mechanism `wiki/regulatory_control_direction_2026-12-05.md`;
+the measured verdict is stamped in `wiki/regulatory_control_direction_2026-12-05.json` under
+`direction_verdict`. Shipped: `dna_decode/eval/panel_direction.py` (panel-neutral, pure, imports from no
+panel — an AST test asserts that) + direction declarations on both live panels
+(`dna_decode/eval/regulatory_baselines.py::MEMBER_DIRECTIONS`,
+`scripts/glm_baseline_panel_ce.py::PANEL_DIRECTIONS`) + a disclosure rendered by
+`scripts/regulatory_scorer_airtightness_probe.py`. 36 new tests. **It changes no verdict anywhere** —
+augment-only proved by diff (31 fields added to the airtightness report, all under the new key; the sibling
+satisfiability probe untouched), not by a test asserting the verdicts are unchanged, which was written first
+and deleted as vacuous.
+
+- [ ] **[USER AUTHORITY] Should the direction verdict become a fifth GATE, or stay a disclosure?** It ships
+      as a disclosure, and the reason is not caution: the regulatory bar's `check_order` is frozen at four
+      checks and its `frozen_before` field reads *"any human regulatory-activity model score"*, so inserting
+      a fifth gating check AMENDS a pre-registration. If it became a gate the inverted member's own cell
+      would fail — which is the point — but it would also change what a frozen bar promises. Same class
+      as the `panel_order` decision already open under the 2026-11-29 pm contract review.
+- [ ] **[USER AUTHORITY] The comment at `scripts/regulatory_arm_first_score.py:313-317` states two things
+      that do not hold, and was deliberately left alone.** It says the member is scored against *"the best
+      real predictor"* so that *"beats its own null"* is *"a like-for-like comparison"*. It hardcodes
+      `kmer_pred` rather than tracking the best predictor, and the comparison is not like-for-like — it
+      puts a CONDITIONED figure against a POOLED one. Not fixed because it states the INTENT of a frozen
+      acceptance bar, and rewriting a frozen surface's stated intent is not a cleanup. Options: leave it
+      (the measured record now contradicts it in writing), or amend it as part of whatever the decision
+      above produces. **A maintainer who acted on the comment and made the member follow a new primary
+      would convert a satisfiable threshold into an impossible one.**
+- [ ] **[OPEN, not a defect] The measurable arm is ONE member repo-wide.** Only `locus_label_shuffled` is
+      seeded; every other member of both panels is a deterministic fit whose direction is a DECLARATION
+      about its definition, not a measurement, and the classifier says so explicitly
+      (`NOT_RANDOMIZED_DECLARATION_ONLY`) rather than reporting a concentration verdict it has no draws
+      for. One substrate, one cell type, one grouping — the mechanism argument is general, the numbers
+      are not.
+- [ ] **[OPEN] The GLM panel is annotated but unmeasurable today.** Its `shuffled_null` records a variant
+      that was not run because it needs torch; THAT variant would be randomized, and the declaration is in
+      place for when it runs. (The plan that scheduled this work declared the shipped `shuffled_null`
+      randomized by inferring from its name — `fit_composition` counts bases and normalizes. Corrected in
+      `LESSONS_LEARNED.md` 2026-12-05.)
+- [ ] **[OPEN, doc-side] `wiki/panel_direction_2026-12-05.md` lists one refusal condition twice.** Its
+      "It refuses rather than guesses" sentence reads *"a declaration saying the member is not randomized,
+      or a declaration saying the member is not randomized"*. The shipped verdict set is five — `ORIENTED`,
+      `INVERTED_CONCENTRATES_ON_FORBIDDEN`, `AMBIGUOUS_BETWEEN_REFERENCES`, `INDETERMINATE_TOO_FEW_DRAWS`,
+      `NOT_RANDOMIZED_DECLARATION_ONLY` — so the duplicated clause should name the ambiguous-between-
+      references case. Left for the memo's author; the CODE is correct and tested.

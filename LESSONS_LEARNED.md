@@ -1401,6 +1401,20 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
 
 ## 2026-11-30 — the row definition, not the substrate: four days on an axis that could not unblock anything
 
+**CORRECTED 2026-12-05 — two claims in the first bullet below do not hold, and the mechanism is now
+measured (`wiki/regulatory_control_direction_2026-12-05.md`).** The locus-label-shuffled member converges
+on the POOLED statistic BY CONSTRUCTION: it shuffles the GROUPING while the primary residualizes BOTH
+variables by locus mean, so under a random grouping every locus mean collapses toward the global mean and
+the residualization approaches the identity. So (a) *"two independent views agree"* is one view counted
+twice — the member IS a proxy for pooled (+0.001027 above it over 200 seeds, sd 0.000786), not a second
+measurement of the conditioning; and (b) *"if the grouping carried structure, destroying it would have
+moved the statistic"* is INVALID — the member lands on pooled whether or not the true grouping carries
+structure, so its failure to move is no evidence either way. **The CONCLUSION stands, on the first view
+alone** (pooled 0.2958 → within-locus 0.2884, −0.0074) and on the independent two-assay convergence
+recorded in the 2026-12-01 section. The second bullet's *"its statistic is an estimate of what the
+conditioning is worth"* survives only as a GAP: the member estimates pooled, so member-minus-conditioned
+tracks the cost. The bullets below are kept as written.
+
 - **A HEADCOUNT RULE AND AN ESTIMABILITY REQUIREMENT ARE DIFFERENT THINGS, AND SATISFYING THE FIRST
   CAN LEAVE THE SECOND AT EXACTLY ZERO.** The regulatory bar's floor says *30 rows per locus*. The
   arm defined a locus as one 200 nt element and its rows as the CELL TYPES measured for it, so the
@@ -1575,3 +1589,78 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
   own message. **Reusable: when declining a resource, name the exact capability that is missing and
   check whether it is the one the task needs — an 8-hour decision loop and an 8-hour compute job are
   different asks, and conflating them silently wastes what was offered.**
+## 2026-12-05 — nothing checked a panel member's direction
+
+Record `wiki/panel_direction_2026-12-05.md`; mechanism `wiki/regulatory_control_direction_2026-12-05.md`.
+Everything below is a **disclosure that changes no verdict anywhere**, rests on **one** measurable member,
+and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor 30 / K562).
+
+- **THREE GUARDS AGAINST NEIGHBOURING FAILURES WERE ALL BLIND TO THE SAME MEMBER, BECAUSE EACH ASKED AN
+  ORTHOGONAL QUESTION.** `panel_is_complete` asks whether every declared member is PRESENT,
+  `panel_reachability` separates absent from present-but-INERT, and the scorer's
+  `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE` asks whether the primary is A MEMBER of its own panel. A member can
+  be present, reachable and distinct from the primary and still point the wrong way: `locus_label_shuffled`
+  concentrates **378.45** of its own spreads from zero but only **1.3095** from the primary's POOLED figure
+  (`INVERTED_CONCENTRATES_ON_FORBIDDEN`), while the correctly shaped control — the predictor permuted
+  within TRUE loci — sits at **0.4153** and **61.93** (`ORIENTED`). Requiring the primary to beat the
+  first inverts the purpose of the measurement. **Reusable: completeness, reachability and membership are
+  each orthogonal to DIRECTION — a comparison set can be fully populated, live and distinct and still be
+  pointed backwards, so direction needs its own check.**
+
+- **THIS IS THE FOURTH MEMBER OF ONE FAMILY, AND EACH FIX HARDENED THE LAYER IN FRONT OF THE NEXT.**
+  (1) vacuous PASS — an empty comparison set, so "exceeds every member" is trivially true (2026-11-29,
+  fixed by hardening **completeness**); (2) vacuous FAIL — the primary listed among its own baselines
+  (2026-12-02, a **membership** problem completeness could not reach); (3) absence reported where a
+  measurement exists — the regime map's only cross-organism row unreachable from its own entry point
+  (2026-12-05, **reachability**); (4) an inverted control (this one, **direction**). **Reusable: when a
+  guard closes one way for a check to return a verdict the data did not produce, look for the next way
+  rather than treating the family as closed — four axes in, each new member was invisible to every
+  previous fix.**
+
+- **A NAME IS NOT A DEFINITION, AND I DECLARED A MEMBER RANDOMIZED BECAUSE OF WHAT IT WAS CALLED.** The
+  plan that scheduled this work recorded the GLM panel's `shuffled_null` as randomized; `fit_composition`
+  counts bases and normalizes, and the script's own header already called it *"the FIT-SIDE reading"* of a
+  shuffled model — the definition sat a few lines from the name I read. Consequence is not cosmetic: **no
+  member of the GLM panel is randomized**, so the concentration half cannot run on that panel at all and
+  the repo-wide measurable set is ONE member, not the two the plan assumed. **Reusable: read the function,
+  not the identifier — a member's direction is a claim about its DEFINITION, and the cost of inferring it
+  from the name is a measurement you think you have and do not.**
+
+- **MY OWN AUGMENT-ONLY GUARD COULD NOT FAIL, AND I FOUND THAT BY TRYING TO BREAK IT RATHER THAN BY READING
+  IT.** It compared the scorer's verdicts before and after computing the disclosure. Mutating
+  `UNREACHABLE_MEMBERS` did not trip it (the case runner re-initializes that per case and masks it); nor did
+  truncating the shared bar (the cases carry their own explicit panels and the verdicts are insensitive to
+  it). **A check that cannot fail is the first member of the exact family this work is about**, so it was
+  replaced rather than documented: the shipped form compares the shared STATE directly and fires on any
+  mutation whether or not that mutation moves a verdict. **Reusable: prove augment-only by DIFFING the
+  artifact (31 fields added to the airtightness report, all under the new key, nothing removed or changed)
+  and by a guard on state — a test asserting "the verdicts did not change" is vacuous exactly when the
+  verdicts are insensitive to everything that matters.**
+
+- **A DEGENERATE SPREAD MADE THE CLASSIFIER ACCUSE AN INERT NULL ON NO EVIDENCE, AND REVIEW CAUGHT IT WHERE
+  MY OWN CHECKS DID NOT.** With every draw identical, each non-zero distance mapped to infinity, a member
+  sitting midway between the two references gave infinity-over-infinity = NaN, the separation comparison was
+  then false, execution fell through to a strict less-than between two infinities, also false, and the
+  function returned INVERTED. The input that produces it is a null whose seed moves it not at all — and
+  INVERTED is a confident accusation. The fix decides on RAW distance and flags that the two figures are raw
+  rather than multiples of a spread. **Reusable: confidently wrong is the dangerous direction for a guard,
+  so enumerate the degenerate inputs (zero spread, exactly-on-reference) and make sure the fall-through
+  verdict is the cautious one — and when units change, say so in the output rather than switching silently.**
+
+- **AN ORIENTATION PARAMETER LOOKS LIKE CEREMONY UNTIL TWO LIVE PANELS DISAGREE.** The regulatory bar treats
+  a HIGHER association as better; the GLM mandated panel treats a LOWER cross-entropy as better, so a guard
+  written for one convention silently inverts on the other. The pinning test feeds IDENTICAL draws against an
+  IDENTICAL primary through the classifier twice, changing only the convention, and asserts the side verdict
+  inverts — making the helper ignore its orientation argument fails it. The classifier also reports
+  concentration (orientation-free, drives the verdict) and side (orientation-dependent, corroborating)
+  **separately** rather than averaging them, and deliberately does NOT ask whether the member exceeds the
+  primary: a member legitimately above the primary only means the primary failed, and conflating the two
+  would make every honest failure look like a broken panel. **Reusable: before writing a cross-panel guard,
+  check whether the panels share a sign convention — and keep an orientation-free question separate from an
+  orientation-dependent one instead of collapsing them into a single number.**
+
+- **THE TOLERANCE DID NOT DECIDE THIS, AND THAT IS WORTH MEASURING RATHER THAN ASSERTING.** The verdict is
+  unchanged as the nearness tolerance sweeps 1.0 → 50.0, because the two references sit 378.45 against
+  1.3095 spreads away — a factor of 289 — and a test pins the sweep. **Reusable: when a verdict depends
+  on a threshold you chose, sweep it and pin the sweep; "I could not have tuned this to the answer" is a
+  claim that can be demonstrated.**
