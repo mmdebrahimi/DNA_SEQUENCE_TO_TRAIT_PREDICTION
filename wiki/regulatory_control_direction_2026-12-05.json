@@ -1,5 +1,5 @@
 {
- "schema": "regulatory-control-direction-v1",
+ "schema": "regulatory-control-direction-v2",
  "date": "2026-12-05",
  "question": "is the bar's `locus_label_shuffled` member a NULL that destroys signal, or a proxy for the POOLED statistic that destroys the conditioning?",
  "substrate": {
@@ -105,6 +105,51 @@
    "why": "permuting the PREDICTOR within TRUE loci destroys signal while preserving the conditioning, and lands at ~0 as a null should. The observed statistic clears it decisively. The metric ALREADY runs this shape internally as `permutation_null`, and the bar ALREADY passes that check -- so the grouping-shuffled member is both inverted in direction and redundant."
   },
   "what_this_does_NOT_establish": "that the predictor HAS conditioned signal worth shipping. It establishes that TWO of the bar's recorded failures are forced by wiring rather than measured from data -- the self-comparison, and this one. Whether 0.2884 is a good number for a k-mer ridge is a separate question this probe does not address. It also does NOT choose between the recorded readings of the bar: retiring or re-specifying a panel member edits a frozen acceptance bar, which is a USER AUTHORITY call, not an executor one."
+ },
+ "direction_verdict": {
+  "member_locus_label_shuffled": {
+   "verdict": "INVERTED_CONCENTRATES_ON_FORBIDDEN",
+   "n_draws": 200,
+   "centre": 0.29678563775902633,
+   "spread": 0.00078421076256622,
+   "sds_from_expected": 378.45137037884666,
+   "sds_from_forbidden": 1.3094755563135978,
+   "expected_reference_value": 0.0,
+   "forbidden_reference_value": 0.2957587329344478,
+   "orientation": "better_is_higher",
+   "rule": "distance to each reference in units of the draw distribution's OWN spread; the closer reference wins only by a factor of 2.0, else AMBIGUOUS",
+   "side_check": {
+    "primary": 0.2883829383056572,
+    "a_null_must_sit": "below",
+    "member_actually_sits": "above",
+    "sits_on_worse_side_of_primary": false,
+    "note": "corroborating evidence only, never folded into the verdict: a null that outperforms the real predictor is suspicious whatever reference it is near"
+   }
+  },
+  "paired_control_predictor_permuted": {
+   "verdict": "ORIENTED",
+   "n_draws": 50,
+   "centre": 0.0019699561451078534,
+   "spread": 0.0047435759481370115,
+   "sds_from_expected": 0.4152892599688496,
+   "sds_from_forbidden": 61.93403036051786,
+   "expected_reference_value": 0.0,
+   "forbidden_reference_value": 0.2957587329344478,
+   "orientation": "better_is_higher",
+   "rule": "distance to each reference in units of the draw distribution's OWN spread; the closer reference wins only by a factor of 2.0, else AMBIGUOUS",
+   "side_check": {
+    "primary": 0.2883829383056572,
+    "a_null_must_sit": "below",
+    "member_actually_sits": "below",
+    "sits_on_worse_side_of_primary": true,
+    "note": "corroborating evidence only, never folded into the verdict: a null that outperforms the real predictor is suspicious whatever reference it is near"
+   }
+  },
+  "references_resolved_here": {
+   "signal_destroyed_zero": 0.0,
+   "primary_pooled_statistic": 0.2957587329344478,
+   "why": "the declaration NAMES its references rather than valuing them, because both are runtime quantities of whichever substrate is scored; this is where they are resolved for the K562 500 kb substrate"
+  }
  },
  "raw_values": {
   "shuffled_grouping": [

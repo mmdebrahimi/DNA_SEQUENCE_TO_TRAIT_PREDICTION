@@ -52,9 +52,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from dna_decode.eval.panel_direction import (  # noqa: E402
+    BETTER_IS_HIGHER,
+    classify_member_direction,
+)
+from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS  # noqa: E402
 from dna_decode.eval.regulatory_metric import group_centered_association  # noqa: E402
 
-SCHEMA = "regulatory-control-direction-v1"
+SCHEMA = "regulatory-control-direction-v2"
 OUT = ROOT / "wiki" / "regulatory_control_direction_2026-12-05.json"
 FLOOR = 30
 COMMITTED_SEED = 0
@@ -250,6 +255,36 @@ def main() -> int:
                 "between the recorded readings of the bar: retiring or re-specifying a panel member "
                 "edits a frozen acceptance bar, which is a USER AUTHORITY call, not an executor one."
             ),
+        },
+        # THE VERDICT COMES FROM THE SHARED CONTRACT, not from this script's own arithmetic. The
+        # measured fields above are retained unchanged -- they are what makes a re-run comparable,
+        # and the seeds are deterministic so the committed figures must re-derive bit-identically.
+        #
+        # The CONTROL is scored through the SAME function with the SAME references. One function,
+        # opposite answers, is the whole claim; two code paths would not test it.
+        "direction_verdict": {
+            "member_locus_label_shuffled": classify_member_direction(
+                sh["values"],
+                expected=0.0,                       # signal_destroyed_zero
+                forbidden=float(pooled),            # primary_pooled_statistic
+                orientation=BETTER_IS_HIGHER,
+                primary=float(within_true),
+                declaration=MEMBER_DIRECTIONS["locus_label_shuffled"],
+            ),
+            "paired_control_predictor_permuted": classify_member_direction(
+                pn["values"],
+                expected=0.0,
+                forbidden=float(pooled),
+                orientation=BETTER_IS_HIGHER,
+                primary=float(within_true),
+            ),
+            "references_resolved_here": {
+                "signal_destroyed_zero": 0.0,
+                "primary_pooled_statistic": float(pooled),
+                "why": ("the declaration NAMES its references rather than valuing them, because "
+                        "both are runtime quantities of whichever substrate is scored; this is "
+                        "where they are resolved for the K562 500 kb substrate"),
+            },
         },
         "raw_values": {"shuffled_grouping": sh["values"],
                        "predictor_permuted": pn["values"]},

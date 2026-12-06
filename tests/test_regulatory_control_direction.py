@@ -130,3 +130,70 @@ def test_the_two_shapes_point_in_OPPOSITE_directions():
         "expected grouping-shuffled ABOVE the observed statistic (it approximates pooled) and "
         "predictor-permuted BELOW it (it destroys signal); got %.4f / %.4f / %.4f"
         % (grouping_shuffled, within_true, predictor_permuted))
+
+
+# -------------------------------------------- the shared classifier against the REAL committed draws
+#
+# The five tests above pin the MECHANISM on a synthetic substrate. This one closes the loop: it runs
+# the shipped classifier over the 200 real seeds in the committed artifact and asserts the verdicts
+# the memo quotes. Offline -- it reads the committed JSON and recomputes nothing expensive.
+
+def test_the_shared_classifier_calls_the_real_member_INVERTED_and_its_control_ORIENTED():
+    """One function, opposite answers, from the same references on the same substrate.
+
+    Scoring the two through DIFFERENT code paths would not have tested anything: the claim is that a
+    single direction rule separates a correct null from an inverted one, so both must go through the
+    same call with the same `expected` and `forbidden`.
+    """
+    import json
+
+    from dna_decode.eval.panel_direction import (
+        BETTER_IS_HIGHER,
+        INVERTED_CONCENTRATES_ON_FORBIDDEN,
+        ORIENTED,
+        classify_member_direction,
+        verdict_is_a_problem,
+    )
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
+
+    art = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_control_direction_2026-12-05.json"
+    rec = json.loads(art.read_text(encoding="utf-8"))
+    pooled = rec["observed"]["pooled"]
+    primary = rec["observed"]["conditioned_true_grouping"]
+    raw = rec["raw_values"]
+    kw = dict(expected=0.0, forbidden=pooled, orientation=BETTER_IS_HIGHER, primary=primary)
+
+    member = classify_member_direction(
+        raw["shuffled_grouping"], declaration=MEMBER_DIRECTIONS["locus_label_shuffled"], **kw)
+    control = classify_member_direction(raw["predictor_permuted"], **kw)
+
+    assert member["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
+    assert control["verdict"] == ORIENTED
+    assert verdict_is_a_problem(member["verdict"]) and not verdict_is_a_problem(control["verdict"])
+
+    # The separation, not the tolerance, is what decides it: the member is nearer the FORBIDDEN
+    # reference by more than two orders of magnitude, and the control nearer the EXPECTED one.
+    assert member["sds_from_forbidden"] < member["sds_from_expected"] / 100.0
+    assert control["sds_from_expected"] < control["sds_from_forbidden"] / 100.0
+
+    # And the side check fires in OPPOSITE directions for the two, independently of concentration.
+    assert member["side_check"]["sits_on_worse_side_of_primary"] is False
+    assert control["side_check"]["sits_on_worse_side_of_primary"] is True
+
+
+def test_the_artifact_stamps_the_verdict_so_the_memo_is_not_the_only_record():
+    """A verdict quoted only in prose drifts. The probe writes it into the artifact."""
+    import json
+
+    from dna_decode.eval.panel_direction import INVERTED_CONCENTRATES_ON_FORBIDDEN, ORIENTED
+
+    art = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_control_direction_2026-12-05.json"
+    rec = json.loads(art.read_text(encoding="utf-8"))
+    assert rec["schema"] == "regulatory-control-direction-v2", (
+        "wiring the classifier in changed the record's shape, so the schema must have been bumped")
+    dv = rec["direction_verdict"]
+    assert dv["member_locus_label_shuffled"]["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
+    assert dv["paired_control_predictor_permuted"]["verdict"] == ORIENTED
+    # The references are NAMED in the declaration and RESOLVED here; both must be recorded.
+    assert dv["references_resolved_here"]["primary_pooled_statistic"] == rec["observed"]["pooled"]
+    assert dv["references_resolved_here"]["signal_destroyed_zero"] == 0.0
