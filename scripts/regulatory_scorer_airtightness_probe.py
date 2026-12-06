@@ -234,6 +234,11 @@ def panel_direction_disclosure(bar: dict) -> dict:
         "members": {},
     }
     measured = {}
+    # THREE different conditions reach `not_yet_measured`, and the first version of this reported all
+    # three as "the artifact is absent" -- true of exactly one of them. The VERDICT was right and the
+    # SENTENCE was not, which is the worse half to get wrong: a reader chasing a missing file when the
+    # file is sitting there at an older schema looks in the wrong place. So the reason is tracked.
+    unmeasured_because = "artifact_absent"
     art = ROOT / "wiki" / "regulatory_control_direction_2026-12-05.json"
     if art.exists():
         try:
@@ -242,8 +247,15 @@ def panel_direction_disclosure(bar: dict) -> dict:
             m = dv.get("member_locus_label_shuffled")
             if m:
                 measured["locus_label_shuffled"] = m
-        except (OSError, ValueError):
-            pass
+            else:
+                unmeasured_because = (
+                    "artifact_present_but_carries_no_direction_verdict"
+                    " (schema %r; the classifier was wired in at schema"
+                    " regulatory-control-direction-v2, so an older record predates it)"
+                    % rec.get("schema"))
+        except (OSError, ValueError) as exc:
+            unmeasured_because = ("artifact_present_but_unreadable (%s); NOT absent -- do not go "
+                                  "looking for a missing file" % type(exc).__name__)
 
     for name in bar["panel_order"]:
         decl = baselines.MEMBER_DIRECTIONS.get(name)
@@ -267,8 +279,9 @@ def panel_direction_disclosure(bar: dict) -> dict:
             entry["side_check"] = got.get("side_check")
         elif decl.randomized:
             entry["verdict"] = "not_yet_measured"
-            entry["why"] = ("randomized and therefore measurable, but the committed draws artifact "
-                            "is absent here; absence is reported, never read as clean")
+            entry["unmeasured_because"] = unmeasured_because
+            entry["why"] = ("randomized and therefore measurable, but no committed verdict was "
+                            "readable: %s. Reported, never read as clean." % unmeasured_because)
         else:
             entry["verdict"] = "NOT_RANDOMIZED_DECLARATION_ONLY"
             entry["why"] = ("deterministic, so there is nothing to redraw; its direction is a "
