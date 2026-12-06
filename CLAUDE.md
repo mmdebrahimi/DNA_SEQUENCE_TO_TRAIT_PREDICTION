@@ -83,8 +83,9 @@ prior art + the 4 forced design changes `wiki/glm_prior_art_synthesis_2026-10-06
 baseline panel for ANY GLM number** — mutation-count, BLOSUM62, one-hot ridge, site-independent, shuffled
 null, biologically-motivated splits only (random splits inflate ~3x). Every member also declares a
 **direction** (`dna_decode/eval/panel_direction.py`) — completeness, reachability and membership are each
-blind to it, and the one measurable case repo-wide came back INVERTED, a disclosure and not a gate:
-`wiki/panel_direction_2026-12-05.md`. Model: **GENERator-v2-prokaryote-1.2b-base**
+blind to it. **No member of THIS panel is randomized** (`shuffled_null` is a fit, not a shuffle), so here
+direction is declaration-only; the one measurable case repo-wide is the sibling regulatory panel's and it
+came back INVERTED — a disclosure, not a gate: `wiki/panel_direction_2026-12-05.md`. Model: **GENERator-v2-prokaryote-1.2b-base**
 (MIT, fits a T4); Evo 2 is hosted-API-only here (FP8/Hopper + FlashAttention-vs-Turing).
 
 ## Architecture (one level of depth that matters)
