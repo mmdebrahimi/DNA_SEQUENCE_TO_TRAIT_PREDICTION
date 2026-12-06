@@ -237,3 +237,77 @@ def test_the_null_member_declares_BOTH_references_and_the_baselines_declare_NEIT
         else:
             assert decl.expected_reference is None and decl.forbidden_reference is None, (
                 "%s is deterministic but names a reference" % name)
+
+
+# -------------------------------------------- the disclosure the airtightness probe renders (Step 5)
+#
+# Nothing tested `panel_direction_disclosure` in EITHER branch, and its measured branch had never
+# run: the only probe run before the artifact reached v2 reported `not_yet_measured` for the member,
+# so the branch that produces the actual finding was unexercised.
+
+def _disclosure():
+    import importlib.util
+
+    root = BAR_PATH.resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "_airtight", root / "scripts" / "regulatory_scorer_airtightness_probe.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.panel_direction_disclosure(json.loads(BAR_PATH.read_text(encoding="utf-8")))
+
+
+def test_the_disclosure_reports_the_MEASURED_verdict_for_the_seeded_member():
+    from dna_decode.eval.panel_direction import INVERTED_CONCENTRATES_ON_FORBIDDEN
+
+    d = _disclosure()
+    m = d["members"]["locus_label_shuffled"]
+    assert m["measurable"] is True
+    assert m["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN, (
+        "the measured branch must read the committed artifact; `not_yet_measured` here means the "
+        "artifact is absent or still at schema v1")
+    assert m["is_a_problem"] is True
+    assert m["sds_from_forbidden"] < m["sds_from_expected"]
+    assert m["side_check"]["sits_on_worse_side_of_primary"] is False
+
+
+def test_the_disclosure_reports_the_deterministic_members_as_DECLARATION_ONLY():
+    from dna_decode.eval.panel_direction import NOT_RANDOMIZED_DECLARATION_ONLY
+
+    d = _disclosure()
+    for name in ("gc_content", "kmer_ridge"):
+        m = d["members"][name]
+        assert m["measurable"] is False
+        assert m["verdict"] == NOT_RANDOMIZED_DECLARATION_ONLY
+        assert "is_a_problem" not in m, (
+            "a declaration is not a measurement, so it must not carry a measured-problem flag")
+
+
+def test_the_disclosure_degrades_to_not_yet_measured_rather_than_DROPPING_the_member(tmp_path,
+                                                                                    monkeypatch):
+    """Offline-safe: with no artifact the block must still render, and must not read as clean.
+
+    A dropped member looks identical to a member with nothing wrong, which is the failure this whole
+    arm is about. Exercised by pointing the probe's ROOT at an empty directory.
+    """
+    import importlib.util
+
+    root = BAR_PATH.resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "_airtight_offline", root / "scripts" / "regulatory_scorer_airtightness_probe.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+
+    d = mod.panel_direction_disclosure(json.loads(BAR_PATH.read_text(encoding="utf-8")))
+    m = d["members"]["locus_label_shuffled"]
+    assert m["verdict"] == "not_yet_measured"
+    assert m["measurable"] is True, "it is still measurable; only the artifact is missing"
+    assert "is_a_problem" not in m
+    assert "absence" in m["why"] or "absent" in m["why"]
+
+
+def test_the_disclosure_declares_itself_a_DISCLOSURE_and_names_the_frozen_constraint():
+    d = _disclosure()
+    assert "DISCLOSURE ONLY" in d["scope"]
+    assert "frozen" in d["scope"]
+    assert set(d["members"]) == set(json.loads(BAR_PATH.read_text(encoding="utf-8"))["panel_order"])

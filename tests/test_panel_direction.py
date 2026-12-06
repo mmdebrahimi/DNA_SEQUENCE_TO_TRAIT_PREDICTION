@@ -100,7 +100,32 @@ def test_a_zero_spread_distribution_does_not_divide_by_zero():
     r = classify_member_direction([FORBIDDEN] * 100, expected=EXPECTED, forbidden=FORBIDDEN,
                                   orientation=BETTER_IS_HIGHER)
     assert r["spread"] == 0.0
+    assert r["spread_is_degenerate"] is True
     assert r["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
+
+
+def test_an_INERT_null_is_AMBIGUOUS_not_confidently_INVERTED():
+    """Regression. The first implementation returned INVERTED here, on no evidence whatsoever.
+
+    Every draw identical AND midway between the two references -- an inert null. The old code mapped
+    every non-zero distance to inf, so both distances were inf, inf/inf was nan, `nan < ratio` was
+    False, and execution fell through to `z_exp < z_forb` (inf < inf, also False) and returned
+    INVERTED. Confidently wrong is the dangerous direction and this is the input that produces it.
+    """
+    midway = (EXPECTED + FORBIDDEN) / 2
+    r = classify_member_direction([midway] * 100, expected=EXPECTED, forbidden=FORBIDDEN,
+                                  orientation=BETTER_IS_HIGHER)
+    assert r["spread_is_degenerate"] is True
+    assert r["verdict"] == AMBIGUOUS_BETWEEN_REFERENCES
+    assert verdict_is_a_problem(r["verdict"])
+    # Equidistant in RAW units, and neither is reported as an infinity.
+    assert r["sds_from_expected"] == r["sds_from_forbidden"] == midway
+
+
+def test_a_degenerate_spread_exactly_ON_the_expected_reference_is_still_ORIENTED():
+    r = classify_member_direction([EXPECTED] * 100, expected=EXPECTED, forbidden=FORBIDDEN,
+                                  orientation=BETTER_IS_HIGHER)
+    assert r["verdict"] == ORIENTED and r["spread_is_degenerate"] is True
 
 
 # ------------------------------------------------------------------------------- orientation is real

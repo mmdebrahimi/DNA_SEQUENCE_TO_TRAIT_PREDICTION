@@ -158,17 +158,27 @@ def classify_member_direction(draws, *, expected, forbidden, orientation, primar
 
     centre = fmean(vals)
     spread = pstdev(vals)
-    if spread == 0.0:
-        # Every draw identical: the seed does not move the member at all. Decide on raw distance,
-        # and SAY the spread was degenerate rather than dividing by zero.
-        d_exp, d_forb = abs(centre - expected), abs(centre - forbidden)
-        z_exp = 0.0 if d_exp == 0 else float("inf")
-        z_forb = 0.0 if d_forb == 0 else float("inf")
+    degenerate_spread = spread == 0.0
+    if degenerate_spread:
+        # Every draw identical: the seed does not move the member at all.
+        #
+        # DECIDE ON RAW DISTANCE, which is what this comment always promised and what the first
+        # version did NOT do. That version mapped every non-zero distance to inf, so an INERT null
+        # sitting midway between the two references produced inf/inf = nan; `nan < ratio` is False,
+        # execution fell through to `z_exp < z_forb` (inf < inf, also False), and the function
+        # returned INVERTED on no evidence at all. Confidently wrong is the dangerous direction, and
+        # an inert null is exactly the input that lands here.
+        #
+        # With a degenerate spread "near" can only mean EXACTLY ON the reference -- comparing a raw
+        # distance against a threshold expressed in sd units would be meaningless -- and the
+        # separation rule then does the rest, so midway stays AMBIGUOUS.
+        z_exp = abs(centre - expected)
+        z_forb = abs(centre - forbidden)
+        near_exp, near_forb = z_exp == 0.0, z_forb == 0.0
     else:
         z_exp = abs(centre - expected) / spread
         z_forb = abs(centre - forbidden) / spread
-
-    near_exp, near_forb = z_exp <= near_sd, z_forb <= near_sd
+        near_exp, near_forb = z_exp <= near_sd, z_forb <= near_sd
     if near_forb and not near_exp:
         verdict = INVERTED_CONCENTRATES_ON_FORBIDDEN
     elif near_exp and not near_forb:
@@ -188,6 +198,10 @@ def classify_member_direction(draws, *, expected, forbidden, orientation, primar
         "spread": spread,
         "sds_from_expected": z_exp,
         "sds_from_forbidden": z_forb,
+        # When the spread is degenerate the two figures above are RAW distances, not sd multiples.
+        # Flagged rather than silently unit-switched: a reader comparing them to `near_sd` otherwise
+        # compares two different units.
+        "spread_is_degenerate": degenerate_spread,
         "expected_reference_value": float(expected),
         "forbidden_reference_value": float(forbidden),
         "orientation": orientation,

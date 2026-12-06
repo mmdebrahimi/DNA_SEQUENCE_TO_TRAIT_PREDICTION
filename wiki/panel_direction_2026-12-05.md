@@ -4,8 +4,9 @@
 **Code:** `dna_decode/eval/panel_direction.py` · `dna_decode/eval/regulatory_baselines.py` (declarations) ·
 `scripts/glm_baseline_panel_ce.py` (declarations) · `scripts/regulatory_control_direction_probe.py` (measured verdict) ·
 `scripts/regulatory_scorer_airtightness_probe.py` (disclosure)
-**Tests:** `tests/test_panel_direction.py` (19) · `tests/test_regulatory_bar_contract.py` (+5) ·
-`tests/test_glm_baseline_panel_ce.py` (+4) · `tests/test_regulatory_control_direction.py` (+1)
+**Tests:** 36 new — `tests/test_panel_direction.py` (21, new file) ·
+`tests/test_regulatory_bar_contract.py` (6 → 15) · `tests/test_glm_baseline_panel_ce.py` (19 → 23) ·
+`tests/test_regulatory_control_direction.py` (5 → 7)
 **Measured finding this builds on:** `wiki/regulatory_control_direction_2026-12-05.md`
 
 ---
@@ -91,8 +92,13 @@ into one number:
    evidence, its own field, never folded into the verdict.
 
 It refuses rather than guesses. Too few redraws, a declaration saying the member is not randomized, or
-an unknown orientation each return their own verdict, and **a refusal ships no statistic** — a refusal
+a declaration saying the member is not randomized each return their own verdict, and
+**a refusal ships no statistic** — a refusal
 carrying numbers reads as a measurement.
+
+An **unknown orientation raises** rather than returning a verdict, and that asymmetry is deliberate: a
+thin sample or a deterministic member is a fact about the DATA, which the caller should record and move
+past, whereas an unrecognised orientation is a fact about the CALL, which the caller should fix.
 
 **What it deliberately does not ask:** whether the member *exceeds* the primary. A member legitimately
 above the primary only means the primary failed. Conflating those two would make every honest failure
@@ -125,7 +131,7 @@ verdict-bearing figures are the classifier's, so those are the ones quoted.
 
 Substrate: 51,620 rows / 1,251 loci / 500 kb grouping / floor 30 / K562. Pooled 0.295759, conditioned
 on the true grouping 0.288383, so the conditioning cost is 0.007376 — and the member sits **0.001027
-above pooled**, a fifth of that cost away from the figure the bar itself labels inflated.
+above pooled**, about a seventh of that cost away from the figure the bar itself labels inflated.
 
 **The tolerance is not what decides this.** The verdict is unchanged as `near_sd` sweeps 1.0 → 50.0,
 because the two references sit **378.45 vs 1.3095** spreads away — a factor of 289. I could not have
@@ -157,11 +163,14 @@ Four members, each fix hardening the layer in front of the next:
   measurement. The classifier says so explicitly rather than reporting a concentration verdict it has no
   draws for.
 - **One substrate, one cell type, one grouping.** The mechanism argument is general; the numbers are not.
-- **It is a disclosure.** It changes no verdict today, and a test pins that the call is identical with
-  and without it.
+- **It is a disclosure.** It changes no verdict today. What demonstrates that is the report diff below
+  plus a guard inside the probe that compares the shared state before and after computing it — **not** a
+  test asserting the scorer's verdicts are unchanged. That test was written first and deleted: the
+  verdicts are insensitive to every mutation that could matter here, so it could not fail.
 - **The GLM panel is annotated but unmeasurable.** Its `shuffled_null` records a variant that was not
   run because it needs torch; *that* variant would be randomized, and the declaration is in place for
   when it runs.
-- **Augment-only was proved by diff, not asserted** — 24 fields added to the airtightness report, every
+- **Augment-only was proved by diff, not asserted** — 31 fields added to the airtightness report, every
   one under the new key, nothing removed, nothing changed, case verdicts and the wrongly-positive count
-  identical.
+  identical. The sibling **satisfiability** probe was diffed too and is **completely untouched** (0 added,
+  0 removed, 0 changed), which is the right answer: the disclosure lives only in the airtightness probe.
