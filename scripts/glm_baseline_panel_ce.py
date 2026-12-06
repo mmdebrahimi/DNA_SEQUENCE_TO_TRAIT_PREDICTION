@@ -59,6 +59,8 @@ HONEST LIMITS, stated here rather than discovered later.
 """
 from __future__ import annotations
 
+from dna_decode.eval.panel_direction import BETTER_IS_LOWER, MemberDirection
+
 import argparse
 import json
 import math
@@ -144,6 +146,60 @@ PREREGISTERED = {
 
 #: The five mandated baselines, each classified for THIS readout with a reason. A baseline that is
 #: undefined is recorded as undefined -- never silently dropped, and never coerced into a number.
+# This panel's convention, and the reason the direction contract takes an orientation at all: the
+# readout here is CROSS-ENTROPY, so LOWER is better, the OPPOSITE of the regulatory arm's association
+# statistic. A direction guard written for one convention would silently invert on the other.
+PANEL_ORIENTATION = BETTER_IS_LOWER
+
+# MEASURED DURING EXECUTION 2026-12-05, and it CORRECTS the plan that scheduled this work. The plan
+# declared `shuffled_null` as randomized, inferring from the name. The code says otherwise:
+# `fit_composition` counts bases and normalizes, and this module's own header calls it "the FIT-SIDE
+# reading" of a shuffled model. So NO member of this panel is randomized -- every one is a
+# deterministic fit -- and the concentration half of the direction check cannot run here at all.
+# Repo-wide the measurable set is ONE member (`locus_label_shuffled` on the regulatory arm), not the
+# two the plan assumed.
+#
+# ANNOTATING THEM ANYWAY IS NOT CEREMONY, for two reasons. The orientation above is real and
+# differs from the other panel. And declaring the ABSENCE of a measurable direction makes it
+# DETECTABLE when it starts mattering -- the doubt-layer precedent in this repo: don't ship
+# speculative output, but don't let a gap be silent either. `shuffled_null` already records a
+# `variant_not_run` (the generator scored on column-shuffled EVAL windows, which needs torch); that
+# variant IS randomized, and when it runs the declaration is already in place to measure it.
+PANEL_DIRECTIONS = {
+    "site_independent": MemberDirection(
+        role="null", randomized=False,
+        why=("per-position base frequencies, add-one smoothed -- a deterministic FIT with no seed, so "
+             "there is nothing to redraw. Its direction is a declaration about its definition: it "
+             "discards context but keeps position, so it must sit at HIGHER cross-entropy than a "
+             "model that uses context"),
+    ),
+    "shuffled_null": MemberDirection(
+        role="null", randomized=False,
+        why=("the order-0 composition floor. DETERMINISTIC despite the name: `fit_composition` counts "
+             "bases and normalizes, which is what a site-independent model becomes once its columns "
+             "are shuffled, so it is the FIT-SIDE reading rather than a per-seed reshuffle. It must "
+             "sit at the HIGHEST cross-entropy of the three measured members, being the floor they "
+             "all have to clear. The `variant_not_run` recorded on this entry WOULD be randomized"),
+    ),
+    "one_hot_ridge": MemberDirection(
+        role="baseline", randomized=False,
+        why=("DEFINED_ON_A_DIFFERENT_CRITERION -- a supervised regressor needs a continuous target and "
+             "masked-nucleotide cross-entropy has none, so it has no direction on THIS readout. It "
+             "was measured on the activity criterion instead; recorded rather than silently skipped"),
+    ),
+    "mutation_count": MemberDirection(
+        role="baseline", randomized=False,
+        why=("UNDEFINED_ON_THIS_READOUT -- counting mutations needs a variant and a reference, and the "
+             "eval windows are natural held-out sequence rather than variants of anything. A member "
+             "undefined on a readout has no direction to check, which is a fact worth recording"),
+    ),
+    "blosum62": MemberDirection(
+        role="baseline", randomized=False,
+        why=("UNDEFINED_ON_THIS_READOUT -- BLOSUM62 scores amino-acid substitutions and promoter "
+             "windows are non-coding, so there is no residue to substitute"),
+    ),
+}
+
 MANDATED_PANEL = {
     "site_independent": {
         "status": "MEASURED_HERE",
