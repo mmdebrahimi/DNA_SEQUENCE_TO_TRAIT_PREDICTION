@@ -23,6 +23,8 @@ from dna_decode.eval.panel_direction import (  # noqa: E402
     INDETERMINATE_TOO_FEW_DRAWS,
     INVERTED_CONCENTRATES_ON_FORBIDDEN,
     MIN_DRAWS,
+    MIN_SEPARATION_RATIO,
+    NEAR_SD,
     NOT_RANDOMIZED_DECLARATION_ONLY,
     ORIENTED,
     VERDICTS,
@@ -268,3 +270,85 @@ def test_importing_the_contract_pulls_in_nothing_heavy():
                          capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, out.stderr[-600:]
     assert out.stdout.strip() == "", "expected no heavy imports, got %r" % out.stdout.strip()
+
+
+# ----------------------------------------- the SEPARATION arm decides, and it is where the bug lived
+#
+# The two `near_*` branches are pinned above, and so is the AMBIGUOUS escape. What had NO committed
+# verdict assertion is the line the 07635660 defect lived on -- `ORIENTED if z_exp < z_forb else
+# INVERTED`, reached only when BOTH references are near or NEITHER is. Measured while writing these:
+# every decisive verdict asserted above comes from a `near_*` branch, both existing cases that reach
+# the separation arm return AMBIGUOUS, and the one case that reaches it decisively (centre 0.297,
+# z_forb 3.73) asserts only its `side_check`. The real committed draws do not reach it either (member
+# z_forb 1.31 near / z_exp 378 far; control 0.42 near / 61.9 far). So the rule that resolves a
+# genuinely ambiguous-looking input was live and unasserted.
+#
+# Each case asserts its distances against NEAR_SD, so the test proves which arm it landed in rather
+# than trusting arithmetic done at writing time.
+
+def test_neither_reference_near_but_clearly_closer_to_FORBIDDEN_is_inverted():
+    r = classify_member_direction(_draws(0.28, 0.002), expected=EXPECTED, forbidden=FORBIDDEN,
+                                  orientation=BETTER_IS_HIGHER)
+    assert r["sds_from_expected"] > NEAR_SD and r["sds_from_forbidden"] > NEAR_SD, (
+        "this case must land in the separation arm, not in a nearness branch")
+    assert r["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
+
+
+def test_neither_reference_near_but_clearly_closer_to_EXPECTED_is_oriented():
+    """The same arm, the opposite answer. One direction alone would pass a rule stuck on a constant."""
+    r = classify_member_direction(_draws(0.02, 0.002), expected=EXPECTED, forbidden=FORBIDDEN,
+                                  orientation=BETTER_IS_HIGHER)
+    assert r["sds_from_expected"] > NEAR_SD and r["sds_from_forbidden"] > NEAR_SD
+    assert r["verdict"] == ORIENTED
+
+
+def test_both_references_near_still_RESOLVES_when_the_separation_is_wide_enough():
+    """Both within the nearness threshold is not automatically AMBIGUOUS.
+
+    The wide-distribution test above shows both-near collapsing to AMBIGUOUS at a ratio of 1. This
+    is the other half of that branch: both near, but one of them five times closer, which the
+    separation rule is supposed to resolve.
+    """
+    r = classify_member_direction(_draws(0.05, 0.2), expected=EXPECTED, forbidden=FORBIDDEN,
+                                  orientation=BETTER_IS_HIGHER)
+    assert r["sds_from_expected"] <= NEAR_SD and r["sds_from_forbidden"] <= NEAR_SD
+    assert r["sds_from_forbidden"] / r["sds_from_expected"] >= MIN_SEPARATION_RATIO
+    assert r["verdict"] == ORIENTED
+
+
+def test_a_degenerate_spread_OFF_both_references_resolves_on_RAW_distance():
+    """Zero spread AND off both references -- the other half of the 07635660 defect's input family.
+
+    The inert-null regression above covers zero spread EQUIDISTANT between the references. This is
+    zero spread sitting much nearer one of them: under the old inf/inf arithmetic it was
+    indistinguishable from the equidistant case, and raw distance separates the two cleanly. Both
+    halves are needed -- a rule that returned AMBIGUOUS for every degenerate spread would pass the
+    regression test above while refusing a perfectly readable input.
+    """
+    r = classify_member_direction([0.01] * 100, expected=EXPECTED, forbidden=FORBIDDEN,
+                                  orientation=BETTER_IS_HIGHER)
+    assert r["spread_is_degenerate"] is True
+    assert r["sds_from_expected"] == pytest.approx(0.01)
+    assert r["sds_from_forbidden"] == pytest.approx(0.29)
+    assert r["verdict"] == ORIENTED
+
+
+# --------------------------------------------------------------------------- refusal boundary checks
+
+def test_worse_side_of_refuses_an_unknown_orientation_on_its_OWN():
+    """It is public and reachable without going through the classifier's own orientation check."""
+    with pytest.raises(DirectionError):
+        worse_side_of(0.5, "bigger_is_nicer")
+
+
+def test_EXACTLY_the_minimum_number_of_draws_is_ANSWERED_not_refused():
+    """The floor is `< min_draws`, so MIN_DRAWS itself must produce a verdict.
+
+    The refusal test above pins MIN_DRAWS - 1. Pinning only the refusing side leaves an off-by-one
+    free to turn measurable members into refusals, which reads as 'nothing is wrong'.
+    """
+    r = classify_member_direction(_draws(FORBIDDEN, 0.002, n=MIN_DRAWS), expected=EXPECTED,
+                                  forbidden=FORBIDDEN, orientation=BETTER_IS_HIGHER)
+    assert r["n_draws"] == MIN_DRAWS
+    assert r["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
+    assert "centre" in r, "an answered call must carry its statistic"

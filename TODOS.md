@@ -765,7 +765,11 @@ the measured verdict is stamped in `wiki/regulatory_control_direction_2026-12-05
 panel — an AST test asserts that) + direction declarations on both live panels
 (`dna_decode/eval/regulatory_baselines.py::MEMBER_DIRECTIONS`,
 `scripts/glm_baseline_panel_ce.py::PANEL_DIRECTIONS`) + a disclosure rendered by
-`scripts/regulatory_scorer_airtightness_probe.py`. 36 new tests. **It changes no verdict anywhere** —
+`scripts/regulatory_scorer_airtightness_probe.py`. Tests live in `tests/test_panel_direction.py` (new) plus
+additions to `tests/test_regulatory_bar_contract.py`, `tests/test_glm_baseline_panel_ce.py` and
+`tests/test_regulatory_control_direction.py` — **36 new test functions as of the plan's own eight commits
+(ending `07635660`), and that figure is already superseded**: the post-execution test pass is still growing
+these files, so collect them rather than trusting a written count. **It changes no verdict anywhere** —
 augment-only proved by diff (31 fields added to the airtightness report, all under the new key; the sibling
 satisfiability probe untouched), not by a test asserting the verdicts are unchanged, which was written first
 and deleted as vacuous.

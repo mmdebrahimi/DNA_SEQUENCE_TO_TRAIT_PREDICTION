@@ -311,3 +311,143 @@ def test_the_disclosure_declares_itself_a_DISCLOSURE_and_names_the_frozen_constr
     assert "DISCLOSURE ONLY" in d["scope"]
     assert "frozen" in d["scope"]
     assert set(d["members"]) == set(json.loads(BAR_PATH.read_text(encoding="utf-8"))["panel_order"])
+
+
+# ------------------------------------------- the disclosure's UNDECLARED and DEGRADED branches
+#
+# `_disclosure()` above exercises the happy path on the canonical bar. Three branches of
+# `panel_direction_disclosure` had no test at all, and each of them is a path where a reader could
+# mistake "nothing was measured" for "nothing is wrong" -- the failure this whole arm exists for.
+
+def _airtight():
+    """Load the probe module by path. Same mechanism as `_disclosure`, reusable by name."""
+    import importlib.util
+
+    root = BAR_PATH.resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "_airtight_mod", root / "scripts" / "regulatory_scorer_airtightness_probe.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _bar_dict():
+    return json.loads(BAR_PATH.read_text(encoding="utf-8"))
+
+
+def test_the_disclosure_reports_an_UNDECLARED_member_rather_than_OMITTING_it():
+    """A bar that grew a member the code has never heard of must still render that member.
+
+    The contract test above turns red in that situation, but this probe runs independently of the
+    suite; omitting the unknown member would make its report read as complete.
+    """
+    bar = _bar_dict()
+    bar["panel_order"] = list(bar["panel_order"]) + ["gc_dinucleotide"]
+
+    d = _airtight().panel_direction_disclosure(bar)
+    entry = d["members"]["gc_dinucleotide"]
+    assert entry["status"] == "UNDECLARED"
+    assert "verdict" not in entry and "is_a_problem" not in entry, (
+        "an undeclared member has no direction answer, so it must not carry one")
+    # The declared members are unaffected by the unknown one.
+    assert d["members"]["locus_label_shuffled"]["verdict"] != "UNDECLARED"
+
+
+def test_a_CORRUPT_measured_artifact_degrades_rather_than_raising(tmp_path, monkeypatch):
+    """Unparseable JSON on disk must not propagate out of a disclosure.
+
+    The `except (OSError, ValueError)` arm had no test. Pinning the VERDICT only, deliberately: the
+    `why` text on this branch says the artifact is "absent", which is not true when it is present and
+    corrupt. That wording is reported as an observation, not corrected here -- editing a producer's
+    prose is not a test's business.
+    """
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    (tmp_path / "wiki" / "regulatory_control_direction_2026-12-05.json").write_text(
+        "{ this is not json", encoding="utf-8")
+
+    m = mod.panel_direction_disclosure(_bar_dict())["members"]["locus_label_shuffled"]
+    assert m["verdict"] == "not_yet_measured"
+    assert m["measurable"] is True
+    assert "is_a_problem" not in m, "an unmeasured member must not read as measured-and-clean"
+
+
+def test_an_artifact_at_schema_v1_degrades_rather_than_reading_as_MEASURED(tmp_path, monkeypatch):
+    """The case the offline test's docstring names but never exercised.
+
+    A v1 artifact is present and parses; it simply carries no `direction_verdict`, because the
+    classifier was not wired in when it was written. That must degrade exactly like absence.
+    """
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    (tmp_path / "wiki" / "regulatory_control_direction_2026-12-05.json").write_text(
+        json.dumps({"schema": "regulatory-control-direction-v1",
+                    "observed": {"pooled": 0.29, "conditioned_true_grouping": 0.28}}),
+        encoding="utf-8")
+
+    m = mod.panel_direction_disclosure(_bar_dict())["members"]["locus_label_shuffled"]
+    assert m["verdict"] == "not_yet_measured"
+    assert "is_a_problem" not in m
+
+
+# --------------------------------------------- the augment-only guard, SHOWN TO FIRE on each state
+#
+# `main()` refuses if computing the disclosure moved any of four pieces of shared state. The commit
+# that added it records that the FIRST form of this guard -- comparing the scorer's verdicts before
+# and after -- was vacuous under both injections its own comment names, and that it was replaced
+# rather than documented. Nothing committed then showed the REPLACEMENT firing, which leaves the
+# same question open one level down: a guard is only a guard once it has been seen to reject.
+#
+# See [[feedback_a_guard_must_be_shown_to_fire]].
+
+WATCHED_SHARED_STATE = ("bar", "UNREACHABLE_MEMBERS", "MEMBER_DIRECTIONS", "PANEL_MEMBERS")
+
+
+@pytest.mark.parametrize("target", WATCHED_SHARED_STATE)
+def test_the_augment_only_guard_FIRES_on_each_piece_of_state_it_watches(target, monkeypatch):
+    """One stand-in disclosure per watched name; `main()` must REFUSE and NAME the one that moved."""
+    from dna_decode.eval import regulatory_baselines as baselines
+
+    mod = _airtight()
+    # The guard is independent of the scorer cases, and stubbing them keeps the injection hermetic.
+    monkeypatch.setattr(mod, "run", lambda bar: [])
+
+    def mutating_disclosure(bar):
+        if target == "bar":
+            bar["panel_order"] = list(bar["panel_order"])[:-1]
+        else:
+            current = getattr(baselines, target)
+            grown = (tuple(current) + ("injected_member",) if isinstance(current, tuple)
+                     else {**current, "injected_member": {"kind": "x", "reason": "y"}})
+            # Via monkeypatch so the rebind is undone whether or not the guard fires.
+            monkeypatch.setattr(baselines, target, grown)
+        return {"members": {}}
+
+    monkeypatch.setattr(mod, "panel_direction_disclosure", mutating_disclosure)
+
+    with pytest.raises(SystemExit) as exc:
+        mod.main([])
+    assert "REFUSED" in str(exc.value)
+    assert target in str(exc.value), (
+        "the refusal must name WHICH state moved; got %r" % str(exc.value))
+
+
+def test_the_guard_does_NOT_fire_on_the_real_disclosure_and_the_probe_stays_read_only(tmp_path):
+    """The negative control, and the other half of 'augment-only'.
+
+    Without this, every assertion above is satisfied by a guard that fires unconditionally. It also
+    checks the probe leaves `UNREACHABLE_MEMBERS` as it found it -- `run()` reassigns that mapping
+    per case, so a probe that failed to restore it would quietly change how its neighbours in this
+    suite grade.
+    """
+    from dna_decode.eval import regulatory_baselines as baselines
+
+    before = dict(baselines.UNREACHABLE_MEMBERS)
+    out = tmp_path / "airtightness.json"          # never the repo
+    assert _airtight().main(["--out", str(out)]) == 0
+
+    assert dict(baselines.UNREACHABLE_MEMBERS) == before
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert set(report["panel_direction"]["members"]) == set(_bar_dict()["panel_order"])

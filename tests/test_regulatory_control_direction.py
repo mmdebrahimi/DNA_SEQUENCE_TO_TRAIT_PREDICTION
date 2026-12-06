@@ -197,3 +197,46 @@ def test_the_artifact_stamps_the_verdict_so_the_memo_is_not_the_only_record():
     # The references are NAMED in the declaration and RESOLVED here; both must be recorded.
     assert dv["references_resolved_here"]["primary_pooled_statistic"] == rec["observed"]["pooled"]
     assert dv["references_resolved_here"]["signal_destroyed_zero"] == 0.0
+
+
+def test_the_stamped_verdict_block_RE_DERIVES_from_the_committed_draws():
+    """A stamped number is only a record while the shipped code still produces it.
+
+    The test above pins the stamped VERDICT STRINGS and the two resolved reference values. Nothing
+    pinned the stamped STATISTICS, so a change to the classifier's arithmetic would leave the
+    committed artifact asserting figures the code no longer produces -- and the memo quotes exactly
+    those figures (`0.001027 above pooled with sd 0.000786`). The draws themselves are committed in
+    `raw_values`, so re-deriving is offline and costs nothing.
+
+    MEASURED while writing this, and reported rather than back-filled: the stamped blocks were
+    produced BEFORE the fix that added `spread_is_degenerate` to the classifier's output, so that
+    one key is absent from them. Every key the record DOES carry re-derives exactly. This test is
+    written over the record's own keys, so regenerating the artifact (a producer run, not a test's
+    business) keeps it green rather than turning it red.
+    """
+    import json
+
+    from dna_decode.eval.panel_direction import BETTER_IS_HIGHER, classify_member_direction
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
+
+    art = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_control_direction_2026-12-05.json"
+    rec = json.loads(art.read_text(encoding="utf-8"))
+    kw = dict(expected=0.0, forbidden=float(rec["observed"]["pooled"]),
+              orientation=BETTER_IS_HIGHER,
+              primary=float(rec["observed"]["conditioned_true_grouping"]))
+
+    fresh = {
+        "member_locus_label_shuffled": classify_member_direction(
+            rec["raw_values"]["shuffled_grouping"],
+            declaration=MEMBER_DIRECTIONS["locus_label_shuffled"], **kw),
+        "paired_control_predictor_permuted": classify_member_direction(
+            rec["raw_values"]["predictor_permuted"], **kw),
+    }
+    for name, recomputed in fresh.items():
+        stamped = rec["direction_verdict"][name]
+        assert stamped, "the artifact must carry a %s block" % name
+        for key, value in stamped.items():
+            assert key in recomputed, (
+                "%s stamps %r, which the current classifier no longer returns" % (name, key))
+            assert recomputed[key] == value, (
+                "%s.%s drifted: artifact %r, recomputed %r" % (name, key, value, recomputed[key]))
