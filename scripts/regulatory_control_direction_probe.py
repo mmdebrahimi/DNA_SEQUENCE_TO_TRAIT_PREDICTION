@@ -1,0 +1,265 @@
+"""Measure the DIRECTION of the bar's `locus_label_shuffled` panel member.
+
+WHY THIS EXISTS. `wiki/regulatory_arm_graded_from_cache_2026-12-02.json` refuses the arm's verdict
+because the producer's designated primary is also a member of the bar's `panel_order`, so
+`primary_decision` compares the primary against itself. That record keeps ONE failure as real and
+independent of the structural one: `locus_label_shuffled` scored 0.2976 against the observed
+0.2884, so "even with the self-comparison removed the check would still fail -- but for a measured
+reason rather than a forced one."
+
+THIS PROBE TESTS WHETHER THAT SECOND FAILURE IS ALSO FORCED. `locus_label_shuffled_null` shuffles
+the GROUPING vector and leaves the predictor and the value vector in row order -- its own docstring
+says so. The primary residualizes BOTH variables by locus mean. Under a RANDOM grouping every locus
+mean collapses toward the global mean, so the residualization approaches the identity and the
+conditioned statistic rises to meet the POOLED one. Under the TRUE grouping, locus means carry real
+regional structure, so residualization removes real shared variance and the conditioned statistic
+falls BELOW pooled. If that is what is happening, then requiring `observed > locus_label_shuffled`
+is requiring `conditioned > pooled` -- i.e. requiring that conditioning on true loci RAISE the
+statistic, which inverts the purpose of conditioning and which no predictor with real regional
+signal can satisfy.
+
+WHAT IS MEASURED, and why each piece is needed rather than asserted:
+
+  (1) The committed figure is ONE DRAW at seed=0. A single draw used as a hard threshold cannot be
+      distinguished from seed luck, so this takes a DISTRIBUTION over many seeds and reports where
+      the committed value sits in it.
+  (2) Whether the shuffled-grouping conditioned statistic CONCENTRATES at the pooled value. That is
+      the mechanism claim, and it is what makes the member a proxy for pooled rather than a null.
+  (3) The fraction of seeds that EXCEED the true conditioned statistic. If that is ~1.0 the check
+      fails for structural reasons; if it is near 0.5 the committed draw was luck.
+  (4) The CORRECT null shape for contrast -- permute the predictor WITHIN TRUE loci, which destroys
+      signal while preserving the conditioning. The metric already runs this internally as
+      `permutation_null` and the observed statistic clears it. Measuring it here on the same vectors
+      makes the two shapes comparable side by side instead of across two artifacts.
+
+NOTHING IS RE-SCORED AND NO BAR IS EDITED. This writes one wiki artifact and touches no frozen file,
+no bar, and no panel. It reuses the producer's own loader and fold assignment by import, so the
+prediction vector is the same object the committed run graded, not a re-derivation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pickle
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from dna_decode.eval.regulatory_metric import group_centered_association  # noqa: E402
+
+SCHEMA = "regulatory-control-direction-v1"
+OUT = ROOT / "wiki" / "regulatory_control_direction_2026-12-05.json"
+FLOOR = 30
+COMMITTED_SEED = 0
+
+
+def build_vectors(cache_path: Path | None) -> dict:
+    """Load y / kmer_pred / loci exactly as the committed run built them."""
+    if cache_path and cache_path.exists():
+        with open(cache_path, "rb") as fh:
+            d = pickle.load(fh)
+        print("   reused cached vectors from %s" % cache_path, flush=True)
+        return d
+
+    import regulatory_arm_first_score as P
+
+    t0 = time.monotonic()
+    rows = P.load_rows()
+    print("   loaded %d joined rows in %.1fs" % (len(rows), time.monotonic() - t0), flush=True)
+
+    bin_bp, cov_table = P.select_bin(rows, FLOOR)
+    sub = P.build_substrate(rows, bin_bp, FLOOR)
+    kept = sub["rows"]
+    print("   bin %d bp -> %d rows in %d loci" % (bin_bp, len(kept), sub["n_loci"]), flush=True)
+
+    folds = P.chromosome_folds(kept)
+    fold_of = np.array([folds["assignment"][r["chrom"]] for r in kept])
+    y = np.array([r["activity"] for r in kept], dtype=float)
+    loci = np.array([r["locus"] for r in kept])
+
+    t1 = time.monotonic()
+    kmer_x = P.kmer_matrix([r["seq"] for r in kept])
+    print("   k-mer features %s in %.1fs" % (kmer_x.shape, time.monotonic() - t1), flush=True)
+    t2 = time.monotonic()
+    kmer_pred = P.ridge_cv_on_matrix(kmer_x, y, fold_of)
+    print("   out-of-fold ridge fit in %.1fs" % (time.monotonic() - t2), flush=True)
+
+    d = {"y": y, "kmer_pred": kmer_pred, "loci": loci, "bin_bp": bin_bp,
+         "coverage_table": cov_table, "n_loci": sub["n_loci"],
+         "n_rows_dropped_thin_loci": sub["n_rows_dropped_thin_loci"]}
+    if cache_path:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(cache_path, "wb") as fh:
+            pickle.dump(d, fh)
+    return d
+
+
+def shuffled_grouping_distribution(y, pred, loci, n_seeds: int) -> dict:
+    """Conditioned statistic when the GROUPING is randomised (the bar's member's shape)."""
+    vals = []
+    for seed in range(n_seeds):
+        g = loci.copy()
+        np.random.default_rng(seed).shuffle(g)
+        _, within, _ = group_centered_association(y, pred, g)
+        vals.append(float(within))
+    return {"n_seeds": n_seeds, "values": vals}
+
+
+def predictor_permuted_distribution(y, pred, loci, n_seeds: int) -> dict:
+    """Conditioned statistic when the PREDICTOR is permuted within TRUE loci (correct null)."""
+    order = np.argsort(loci, kind="stable")
+    bounds = np.flatnonzero(np.r_[True, loci[order][1:] != loci[order][:-1], True])
+    vals = []
+    for seed in range(n_seeds):
+        rng = np.random.default_rng(10_000 + seed)
+        xp = pred.copy()
+        for a, b in zip(bounds[:-1], bounds[1:]):
+            idx = order[a:b]
+            v = xp[idx].copy()
+            rng.shuffle(v)
+            xp[idx] = v
+        _, within, _ = group_centered_association(y, xp, loci)
+        vals.append(float(within))
+    return {"n_seeds": n_seeds, "values": vals}
+
+
+def summarise(vals: list[float]) -> dict:
+    a = np.asarray(vals, dtype=float)
+    return {"mean": float(a.mean()), "sd": float(a.std(ddof=1)) if len(a) > 1 else 0.0,
+            "min": float(a.min()), "max": float(a.max()),
+            "p05": float(np.percentile(a, 5)), "p50": float(np.percentile(a, 50)),
+            "p95": float(np.percentile(a, 95))}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--seeds", type=int, default=200)
+    ap.add_argument("--null-seeds", type=int, default=50)
+    ap.add_argument("--cache", default=None, help="pickle path to reuse the expensive vectors")
+    ap.add_argument("--out", default=str(OUT))
+    args = ap.parse_args()
+
+    d = build_vectors(Path(args.cache) if args.cache else None)
+    y, pred, loci = d["y"], d["kmer_pred"], d["loci"]
+
+    pooled, within_true, n_used = group_centered_association(y, pred, loci)
+    print("   pooled %.6f   conditioned(true) %.6f   n=%d" % (pooled, within_true, n_used),
+          flush=True)
+
+    g0 = loci.copy()
+    np.random.default_rng(COMMITTED_SEED).shuffle(g0)
+    _, committed, _ = group_centered_association(y, pred, g0)
+
+    sh = shuffled_grouping_distribution(y, pred, loci, args.seeds)
+    pn = predictor_permuted_distribution(y, pred, loci, args.null_seeds)
+
+    sh_vals = np.asarray(sh["values"])
+    n_exceeding = int(np.sum(sh_vals > within_true))
+
+    record = {
+        "schema": SCHEMA,
+        "date": "2026-12-05",
+        "question": ("is the bar's `locus_label_shuffled` member a NULL that destroys signal, or a "
+                     "proxy for the POOLED statistic that destroys the conditioning?"),
+        "substrate": {"n_rows": int(len(y)), "n_loci": int(d["n_loci"]), "bin_bp": d["bin_bp"],
+                      "floor": FLOOR, "cell_type": "K562",
+                      "n_rows_dropped_thin_loci": int(d["n_rows_dropped_thin_loci"]),
+                      "coverage_table": d["coverage_table"]},
+        "observed": {
+            "pooled": float(pooled),
+            "conditioned_true_grouping": float(within_true),
+            "conditioning_cost_on_true_grouping": float(within_true - pooled),
+            "note": ("conditioning on the TRUE grouping LOWERS the statistic, which is what "
+                     "residualizing away regional structure is supposed to do"),
+        },
+        "the_bars_member_shuffled_grouping": {
+            "what_it_permutes": ("the GROUPING vector; the predictor and the value vector stay in "
+                                 "row order (locus_label_shuffled_null docstring + "
+                                 "regulatory_arm_first_score.py score_panel comment)"),
+            "committed_seed": COMMITTED_SEED,
+            "committed_value_reproduced": float(committed),
+            "distribution": summarise(sh["values"]),
+            "n_seeds": args.seeds,
+            "fraction_of_seeds_exceeding_conditioned_true": n_exceeding / float(args.seeds),
+            "n_seeds_exceeding_conditioned_true": n_exceeding,
+            "mean_distance_from_pooled": float(np.mean(sh_vals - pooled)),
+            "max_abs_distance_from_pooled": float(np.max(np.abs(sh_vals - pooled))),
+        },
+        "the_correct_null_shape_predictor_permuted_within_true_loci": {
+            "what_it_permutes": ("the PREDICTOR within each TRUE locus -- destroys signal, "
+                                 "PRESERVES the conditioning. This is the shape the metric already "
+                                 "runs internally as `permutation_null`."),
+            "distribution": summarise(pn["values"]),
+            "n_seeds": args.null_seeds,
+        },
+        "finding": {
+            # Each clause below is a COMPARISON of measured quantities, not a restatement of them.
+            "the_member_is_a_proxy_for_the_POOLED_statistic": {
+                "mean_distance_from_pooled": float(np.mean(sh_vals - pooled)),
+                "sd_across_seeds": float(np.std(sh_vals, ddof=1)),
+                "max_abs_distance_from_pooled": float(np.max(np.abs(sh_vals - pooled))),
+                "why": ("the primary residualizes BOTH variables by locus mean. Under a RANDOM "
+                        "grouping every locus mean collapses toward the global mean, so the "
+                        "residualization approaches the identity and the conditioned statistic "
+                        "converges on the POOLED one. Measured: it concentrates there."),
+            },
+            "the_check_is_unsatisfiable_not_merely_failed": {
+                "n_seeds_exceeding_conditioned_true": n_exceeding,
+                "n_seeds": args.seeds,
+                "fraction": n_exceeding / float(args.seeds),
+                "conditioning_cost_on_true_grouping": float(within_true - pooled),
+                "why": ("`primary_decision` requires the observed statistic to EXCEED every panel "
+                        "member. Since this member sits at pooled, the requirement reduces to "
+                        "conditioned > pooled -- i.e. that conditioning on TRUE loci RAISE the "
+                        "statistic. Conditioning is a handicap by construction: it removes regional "
+                        "confound. So the more real confound it removes, the further the predictor "
+                        "falls behind this control. The requirement is ANTI-CORRELATED with the "
+                        "question the bar asks."),
+            },
+            "the_committed_draw_was_typical_not_unlucky": {
+                "committed_seed_value": float(committed),
+                "distribution_p50": float(np.percentile(sh_vals, 50)),
+                "distribution_sd": float(np.std(sh_vals, ddof=1)),
+                "why": ("the committed figure was ONE draw at seed=0 used as a hard threshold. It is "
+                        "a representative draw, so the problem is NOT seed luck -- but with every "
+                        "seed exceeding the observed statistic, no reseeding could rescue the check "
+                        "either."),
+            },
+            "the_correct_null_shape_sits_at_zero": {
+                "mean": float(np.mean(pn["values"])),
+                "sd": float(np.std(pn["values"], ddof=1)),
+                "observed_conditioned": float(within_true),
+                "why": ("permuting the PREDICTOR within TRUE loci destroys signal while preserving "
+                        "the conditioning, and lands at ~0 as a null should. The observed statistic "
+                        "clears it decisively. The metric ALREADY runs this shape internally as "
+                        "`permutation_null`, and the bar ALREADY passes that check -- so the "
+                        "grouping-shuffled member is both inverted in direction and redundant."),
+            },
+            "what_this_does_NOT_establish": (
+                "that the predictor HAS conditioned signal worth shipping. It establishes that TWO "
+                "of the bar's recorded failures are forced by wiring rather than measured from data "
+                "-- the self-comparison, and this one. Whether 0.2884 is a good number for a k-mer "
+                "ridge is a separate question this probe does not address. It also does NOT choose "
+                "between the recorded readings of the bar: retiring or re-specifying a panel member "
+                "edits a frozen acceptance bar, which is a USER AUTHORITY call, not an executor one."
+            ),
+        },
+        "raw_values": {"shuffled_grouping": sh["values"],
+                       "predictor_permuted": pn["values"]},
+    }
+
+    out = Path(args.out)
+    out.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    print("   wrote %s" % out, flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

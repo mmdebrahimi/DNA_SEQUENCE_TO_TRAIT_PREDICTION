@@ -20,6 +20,41 @@
   },
   "the_chain_also_benefits_from_orthology": "the chain's own margin RISES on the non-accessory set, so the ratio falls partly because the comparator improves. The model's ABSOLUTE margin falls too, so the conclusion does not depend on which basis is read"
  },
+ "the_spread_is_seed_width": {
+  "cells": [
+   {
+    "eval_set": "ortholog_bearing",
+    "n": 120,
+    "same_config_seed_gap_nats": 0.0062,
+    "largest_between_config_gap_nats": 0.0032,
+    "seed_gap_is_the_larger": true
+   },
+   {
+    "eval_set": "ortholog_bearing",
+    "n": 500,
+    "same_config_seed_gap_nats": 0.0033,
+    "largest_between_config_gap_nats": 0.0017,
+    "seed_gap_is_the_larger": true
+   },
+   {
+    "eval_set": "withheld_orthology_free",
+    "n": 120,
+    "same_config_seed_gap_nats": 0.0015,
+    "largest_between_config_gap_nats": 0.0011,
+    "seed_gap_is_the_larger": true
+   },
+   {
+    "eval_set": "withheld_orthology_free",
+    "n": 500,
+    "same_config_seed_gap_nats": 0.0016,
+    "largest_between_config_gap_nats": 0.0008,
+    "seed_gap_is_the_larger": true
+   }
+  ],
+  "n_cells_supporting": 4,
+  "n_cells": 4,
+  "reading": "where the seed gap is the larger, the three arms are NOT resolvable from one another, so 'the spread is seed-width' is measured, not asserted"
+ },
  "honest_limits": [
   "This de-confounds ONE axis -- accessory/out-of-distribution membership. It does NOT resolve the leakage question: the sibling arm's graded branch is LEAK_WAS_REAL_AND_SMALL with a difference-in-differences CI that INCLUDES zero, so the leak is unresolved rather than absent.",
   "The total signal window is small on both sets -- the chain's own margin below uniform is 0.027-0.040 nats against uniform 1.386, i.e. 2-3%. Every ratio here is a fraction of that small margin.",

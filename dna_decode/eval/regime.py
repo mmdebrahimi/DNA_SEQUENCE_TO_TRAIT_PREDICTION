@@ -118,7 +118,11 @@ GENERATOR_DENSITY_BASELINE = {
                            "than softening it: mean ratio 0.6031 on the accessory-biased set vs "
                            "0.347 on the non-accessory one, and 6 of 6 non-accessory delta CIs "
                            "exclude zero against 4 of 6 on the accessory-biased set. No arm is "
-                           "distinguishable from another -- the spread is seed-width.",
+                           "distinguishable from another -- the spread is seed-width, and that is "
+                           "MEASURED not an impression: in 4 of 4 (eval set x sample size) "
+                           "cells the SAME configuration run at two seeds differs by MORE "
+                           "than any two DIFFERENT configurations do (the artifact's "
+                           "`the_spread_is_seed_width` block).",
     "what_is_NOT_established": "that SCALE or architecture would fail. These are one generator class "
                                "at one step count plus two re-pretrains, NOT a scale ladder. The "
                                "LEAKAGE question is also unresolved rather than absent: the sibling "

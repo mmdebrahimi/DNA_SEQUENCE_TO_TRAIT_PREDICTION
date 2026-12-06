@@ -99,6 +99,41 @@ def collect() -> list[dict]:
     return rows
 
 
+
+def _seed_width_check(rows):
+    """Per (eval set, n): same-config seed gap vs the largest between-config gap.
+
+    Where the seed gap is the LARGER, the arms are not resolvable from one another at that sample
+    size, and calling them indistinguishable is a measurement rather than an impression.
+    """
+    REP = "representative-re-pretrain-excluding-draft-ecoli"
+    RESEED = "representative re-pretrain, reseed (seed 1)"
+    cells, supporting = [], 0
+    by = {}
+    for r in rows:
+        by.setdefault((r["eval_set"], r["n_windows"]), {})[r["arm"]] = r["paired_delta_nats"]
+    for (eval_set, n), arms in sorted(by.items()):
+        rep, reseed = arms.get(REP), arms.get(RESEED)
+        others = {a: d for a, d in arms.items() if a not in (REP, RESEED)}
+        if rep is None or reseed is None or not others:
+            cells.append({"eval_set": eval_set, "n": n, "verdict": "incomparable_missing_arm"})
+            continue
+        seed_gap = abs(rep - reseed)
+        cross = max(max(abs(d - rep), abs(d - reseed)) for d in others.values())
+        larger = seed_gap >= cross
+        supporting += int(larger)
+        cells.append({"eval_set": eval_set, "n": n,
+                      "same_config_seed_gap_nats": round(seed_gap, 6),
+                      "largest_between_config_gap_nats": round(cross, 6),
+                      "seed_gap_is_the_larger": larger})
+    scored = [c for c in cells if "seed_gap_is_the_larger" in c]
+    return {"cells": cells,
+            "n_cells_supporting": supporting,
+            "n_cells": len(scored),
+            "reading": ("where the seed gap is the larger, the three arms are NOT resolvable from one "
+                        "another, so 'the spread is seed-width' is measured, not asserted")}
+
+
 def main() -> int:
     rows = collect()
     if not rows:
@@ -161,6 +196,12 @@ def main() -> int:
                                                        "ABSOLUTE margin falls too, so the conclusion "
                                                        "does not depend on which basis is read"),
         },
+            # Is "no arm is distinguishable -- the spread is seed-width" true, or just an
+            # impression? The decisive comparison is NOT whether paired CIs on different arms
+            # overlap, but whether the SAME configuration run at two seeds differs by MORE than two
+            # DIFFERENT configurations do. One pair here is exactly that: the representative
+            # re-pretrain and its own reseed.
+            "the_spread_is_seed_width": _seed_width_check(rows),
         "honest_limits": [
             ("This de-confounds ONE axis -- accessory/out-of-distribution membership. It does NOT "
              "resolve the leakage question: the sibling arm's graded branch is "
