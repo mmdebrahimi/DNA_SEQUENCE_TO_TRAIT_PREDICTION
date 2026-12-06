@@ -210,6 +210,73 @@ def run(bar: dict) -> list[dict]:
     return cases
 
 
+
+def panel_direction_disclosure(bar: dict) -> dict:
+    """What each panel member is SUPPOSED to point at, plus the measured verdict where one exists.
+
+    ITS OWN TOP-LEVEL KEY, not a `cases` family, and that is a deliberate departure from the plan
+    that scheduled this: `cases` answers "which malformed inputs make the scorer return a verdict",
+    and a direction disclosure is not a malformed input. Folding it in would conflate two questions
+    in one list -- the defect class this whole arm exists to catch.
+
+    Offline-safe: when the measured artifact is absent the block degrades to `not_yet_measured` with
+    a reason, never dropped, so a reader cannot mistake absence for a clean bill.
+    """
+    from dna_decode.eval import regulatory_baselines as baselines
+    from dna_decode.eval.panel_direction import verdict_is_a_problem
+
+    out = {
+        "orientation": baselines.PANEL_ORIENTATION,
+        "kind_for_a_direction_defect": baselines.DIRECTION_KIND_ANTI_CORRELATED,
+        "scope": ("DISCLOSURE ONLY. The bar's check_order is frozen and its frozen_before is 'any "
+                  "human regulatory-activity model score', so a fifth gating check would amend a "
+                  "pre-registration -- a user authority call. Nothing here changes a verdict."),
+        "members": {},
+    }
+    measured = {}
+    art = ROOT / "wiki" / "regulatory_control_direction_2026-12-05.json"
+    if art.exists():
+        try:
+            rec = json.loads(art.read_text(encoding="utf-8"))
+            dv = rec.get("direction_verdict") or {}
+            m = dv.get("member_locus_label_shuffled")
+            if m:
+                measured["locus_label_shuffled"] = m
+        except (OSError, ValueError):
+            pass
+
+    for name in bar["panel_order"]:
+        decl = baselines.MEMBER_DIRECTIONS.get(name)
+        if decl is None:
+            out["members"][name] = {"status": "UNDECLARED",
+                                    "why": "no direction declaration; the contract test should fail"}
+            continue
+        entry = {
+            "role": decl.role,
+            "randomized": decl.randomized,
+            "expected_reference": decl.expected_reference,
+            "forbidden_reference": decl.forbidden_reference,
+            "measurable": decl.randomized,
+        }
+        got = measured.get(name)
+        if decl.randomized and got:
+            entry["verdict"] = got["verdict"]
+            entry["is_a_problem"] = verdict_is_a_problem(got["verdict"])
+            entry["sds_from_expected"] = got.get("sds_from_expected")
+            entry["sds_from_forbidden"] = got.get("sds_from_forbidden")
+            entry["side_check"] = got.get("side_check")
+        elif decl.randomized:
+            entry["verdict"] = "not_yet_measured"
+            entry["why"] = ("randomized and therefore measurable, but the committed draws artifact "
+                            "is absent here; absence is reported, never read as clean")
+        else:
+            entry["verdict"] = "NOT_RANDOMIZED_DECLARATION_ONLY"
+            entry["why"] = ("deterministic, so there is nothing to redraw; its direction is a "
+                            "DECLARATION about its definition, not a measurement")
+        out["members"][name] = entry
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--bar", default=str(ROOT / "wiki" / "regulatory_activity_acceptance_bar.json"))
@@ -219,6 +286,33 @@ def main(argv=None) -> int:
     bar = json.loads(Path(args.bar).read_text(encoding="utf-8"))
     cases = run(bar)
     wrong = [c for c in cases if c["wrong_verdict"]]
+
+    # AUGMENT-ONLY, CHECKED AT THE STATE RATHER THAN AT THE VERDICTS.
+    #
+    # The first version of this compared the scorer's verdicts before and after computing the
+    # disclosure, and it was VACUOUS -- measured, not suspected. Injecting a mutation of
+    # `baselines.UNREACHABLE_MEMBERS` did not trip it, because `run()` re-initializes that per case
+    # and masks it; injecting a truncation of the shared `bar` did not trip it either, because the
+    # cases carry their own explicit panels and the verdicts are insensitive to it. A check that
+    # cannot fail is the first member of the exact defect family this arm exists to catch, so it
+    # was replaced rather than documented.
+    #
+    # This compares the shared STATE directly, so it fires on any mutation whether or not that
+    # mutation happens to move a verdict. Both injections above trip this form.
+    import copy
+
+    from dna_decode.eval import regulatory_baselines as _b
+    _before = (copy.deepcopy(bar), copy.deepcopy(_b.UNREACHABLE_MEMBERS),
+               copy.deepcopy(_b.MEMBER_DIRECTIONS), copy.deepcopy(_b.PANEL_MEMBERS))
+    disclosure = panel_direction_disclosure(bar)
+    _after = (copy.deepcopy(bar), copy.deepcopy(_b.UNREACHABLE_MEMBERS),
+              copy.deepcopy(_b.MEMBER_DIRECTIONS), copy.deepcopy(_b.PANEL_MEMBERS))
+    if _before != _after:
+        names = ("bar", "UNREACHABLE_MEMBERS", "MEMBER_DIRECTIONS", "PANEL_MEMBERS")
+        moved = [n for n, x, y in zip(names, _before, _after) if x != y]
+        raise SystemExit(
+            "REFUSED: computing the direction disclosure MUTATED shared state %r, so it is not "
+            "augment-only. A disclosure must read; only the scorer may decide." % (moved,))
     report = {
         "record": "regulatory-scorer-airtightness-v1",
         "date": "2026-11-29",
@@ -227,6 +321,7 @@ def main(argv=None) -> int:
         "n_returning_REGULATORY_SIGNAL_wrongly": len(wrong),
         "wrongly_positive_cases": [c["case"] for c in wrong],
         "cases": cases,
+        "panel_direction": disclosure,
         "honest_limits": [
             "Every case except the BAR family and where `live_config` is true CLEARS "
             "regulatory_baselines.UNREACHABLE_MEMBERS so the later checks are reachable at all. On "
