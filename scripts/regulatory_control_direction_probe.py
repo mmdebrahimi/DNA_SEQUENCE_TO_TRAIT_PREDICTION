@@ -59,7 +59,7 @@ from dna_decode.eval.panel_direction import (  # noqa: E402
 from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS  # noqa: E402
 from dna_decode.eval.regulatory_metric import group_centered_association  # noqa: E402
 
-SCHEMA = "regulatory-control-direction-v2"
+SCHEMA = "regulatory-control-direction-v3"
 OUT = ROOT / "wiki" / "regulatory_control_direction_2026-12-05.json"
 FLOOR = 30
 COMMITTED_SEED = 0
@@ -168,6 +168,18 @@ def main() -> int:
     sh_vals = np.asarray(sh["values"])
     n_exceeding = int(np.sum(sh_vals > within_true))
 
+    # ONE mapping, read by both classifier calls AND stamped into the record, so what was scored and
+    # what is reported cannot diverge. The declaration names these; this is where the names acquire
+    # values, and they are values of THIS substrate, which is why the contract refuses to guess them.
+    refs = {
+        "signal_destroyed_zero": 0.0,
+        "primary_pooled_statistic": float(pooled),
+    }
+    # The absolute scale at which a gap on this substrate MATTERS: the conditioning cost itself.
+    # Signed negative here (within-locus sits BELOW pooled); abs_tol is a distance, so take the
+    # magnitude -- a negative tolerance would silently never fire.
+    abs_tol = abs(float(within_true) - float(pooled))
+
     record = {
         "schema": SCHEMA,
         "date": "2026-12-05",
@@ -263,27 +275,43 @@ def main() -> int:
         # The CONTROL is scored through the SAME function with the SAME references. One function,
         # opposite answers, is the whole claim; two code paths would not test it.
         "direction_verdict": {
+            # BOTH calls read their references from the SAME dict (`refs` above), which is also what
+            # is stamped below. The member resolves them BY NAME through its declaration -- passing
+            # `expected=`/`forbidden=` alongside a declaration is now refused outright, because that
+            # was the swap nothing could catch. The control carries no declaration, so it names them
+            # directly out of the same mapping; one source, so the two calls cannot drift apart.
             "member_locus_label_shuffled": classify_member_direction(
                 sh["values"],
-                expected=0.0,                       # signal_destroyed_zero
-                forbidden=float(pooled),            # primary_pooled_statistic
                 orientation=BETTER_IS_HIGHER,
                 primary=float(within_true),
+                abs_tol=abs_tol,
                 declaration=MEMBER_DIRECTIONS["locus_label_shuffled"],
+                references=refs,
             ),
             "paired_control_predictor_permuted": classify_member_direction(
                 pn["values"],
-                expected=0.0,
-                forbidden=float(pooled),
+                expected=refs["signal_destroyed_zero"],
+                forbidden=refs["primary_pooled_statistic"],
                 orientation=BETTER_IS_HIGHER,
                 primary=float(within_true),
+                abs_tol=abs_tol,
             ),
             "references_resolved_here": {
-                "signal_destroyed_zero": 0.0,
-                "primary_pooled_statistic": float(pooled),
+                **refs,
                 "why": ("the declaration NAMES its references rather than valuing them, because "
                         "both are runtime quantities of whichever substrate is scored; this is "
                         "where they are resolved for the K562 500 kb substrate"),
+            },
+            "absolute_scale": {
+                "abs_tol": abs_tol,
+                "what_it_is": "the magnitude of this substrate's conditioning cost, pooled -> within-locus",
+                "why": ("nearness is two tests and either suffices: within a few of the draws' OWN "
+                        "spreads of a reference, OR within the quantity that MATTERS here. Without "
+                        "the second, a member with a very small spread is many spreads from a "
+                        "reference it sits almost exactly on -- and this member's 1.31 spreads from "
+                        "pooled would stop being decisive at near_sd=1.0, costing the finding its "
+                        "threshold invariance. The cost is SIGNED negative in `observed`; abs_tol is "
+                        "a distance, so the magnitude is what it takes"),
             },
         },
         "raw_values": {"shuffled_grouping": sh["values"],

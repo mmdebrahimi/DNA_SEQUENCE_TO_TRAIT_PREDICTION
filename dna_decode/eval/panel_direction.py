@@ -83,6 +83,18 @@ NEAR_SD = 3.0
 #: Below this ratio the honest answer is AMBIGUOUS rather than a guess.
 MIN_SEPARATION_RATIO = 2.0
 
+#: Which reference the draws sit on, reported BESIDE the verdict rather than inside it.
+#:
+#: Four situations collapse into three verdicts, so the fourth would be lost if the enum carried this
+#: alone: `on_neither` and `between` are both AMBIGUOUS but they are different findings, and a reader
+#: deciding what to do needs to tell them apart. It is a FIELD and not a fifth verdict deliberately --
+#: a new refusal state breaks every consumer written against the old enum, and `verdict_is_a_problem`
+#: already flags AMBIGUOUS, so folding them there is the safe direction with no vocabulary change.
+CONCENTRATIONS = ("on_expected", "on_forbidden", "between", "on_neither")
+
+#: Marks an argument the caller did not supply, so "absent" is distinguishable from a real 0.0.
+_UNSET = object()
+
 
 class DirectionError(ValueError):
     """A declaration or call that cannot be answered, as distinct from an answer of 'inverted'."""
@@ -130,17 +142,72 @@ def worse_side_of(primary: float, orientation: str) -> str:
     return "below" if orientation == BETTER_IS_HIGHER else "above"
 
 
-def classify_member_direction(draws, *, expected, forbidden, orientation, primary=None,
-                              min_draws=MIN_DRAWS, near_sd=NEAR_SD,
-                              min_separation_ratio=MIN_SEPARATION_RATIO, declaration=None) -> dict:
+def _resolve_references(declaration, references, expected, forbidden):
+    """Resolve the two reference VALUES, by NAME whenever a declaration governs the call.
+
+    A declaration names its references instead of valuing them because both are runtime quantities of
+    whichever substrate is being scored. Until this function existed those names were read only for
+    `.randomized`, so a caller could pass `expected=`/`forbidden=` the wrong way round and the verdict
+    would invert with nothing able to catch it -- measured on the real committed draws, where swapping
+    them turns INVERTED into ORIENTED. Resolving here closes that by construction, because the
+    declaration decides which name is the expected one and the caller no longer gets a say.
+
+    SCOPE, because the phrase "impossible by construction" would over-claim: this removes a ROLE swap.
+    It does NOT check that a name was mapped to the right QUANTITY -- a caller who resolves
+    `signal_destroyed_zero` to the pooled statistic still receives a confident wrong answer, and no
+    pure function can know better.
+    """
+    governed = declaration is not None and (
+        declaration.expected_reference or declaration.forbidden_reference)
+    if governed:
+        if expected is not _UNSET or forbidden is not _UNSET:
+            raise DirectionError(
+                "this call is governed by a declaration naming %r / %r, so the references are "
+                "resolved from those names; passing `expected=`/`forbidden=` as well re-opens "
+                "exactly the swap this refusal exists to make impossible"
+                % (declaration.expected_reference, declaration.forbidden_reference))
+        if references is None:
+            raise DirectionError(
+                "a declaration NAMES its references rather than valuing them, so `references` is "
+                "required: a mapping from each name to its value on the substrate being scored")
+        missing = [n for n in (declaration.expected_reference, declaration.forbidden_reference)
+                   if n not in references]
+        if missing:
+            raise DirectionError(
+                "`references` does not carry %r, so the declaration cannot be resolved; it has %r"
+                % (missing, sorted(references)))
+        return (float(references[declaration.expected_reference]),
+                float(references[declaration.forbidden_reference]))
+    if expected is _UNSET or forbidden is _UNSET:
+        raise DirectionError(
+            "with no declaration to resolve them by name, both `expected` and `forbidden` are "
+            "required")
+    return float(expected), float(forbidden)
+
+
+def classify_member_direction(draws, *, expected=_UNSET, forbidden=_UNSET, orientation,
+                              primary=None, min_draws=MIN_DRAWS, near_sd=NEAR_SD,
+                              min_separation_ratio=MIN_SEPARATION_RATIO, abs_tol=None,
+                              declaration=None, references=None) -> dict:
     """Which reference do these redraws concentrate on, and does the member sit on the worse side?
 
     `draws` are the member's values across seeds. `expected` is the value a correct member
     concentrates on; `forbidden` is the one that makes it a proxy for what the primary is below.
-    `primary` is optional and enables the side check only.
+    When a `declaration` governs the call those two are resolved BY NAME from `references` and passing
+    them directly is refused. `primary` is optional and enables the side check only.
+
+    NEARNESS IS TWO TESTS AND EITHER ONE SUFFICES. A centre is "on" a reference when it is within
+    `near_sd` of its own spreads of it (is it statistically distinguishable from being centred there?)
+    OR within `abs_tol` of it in the quantity's own units (is the gap one that MATTERS here?). The
+    absolute arm therefore only ever ADDS nearness; it can never take it away. `abs_tol` has no
+    default and no module-level value, because the scale at which a difference matters is a property
+    of the substrate -- a regulatory conditioning cost, a cross-entropy nat -- and a pure contract
+    cannot know it. With `abs_tol=None` the absolute arm never fires, which in the DEGENERATE-spread
+    branch leaves exactly-on-the-reference as the only route to a decisive verdict.
 
     Refuses rather than guesses: too few draws, or a declaration saying the member is not randomized,
-    each return their own verdict instead of a concentration answer.
+    each return their own verdict instead of a concentration answer -- and a centre near NEITHER
+    reference is AMBIGUOUS, never decided on a ratio of two large distances.
     """
     if orientation not in ORIENTATIONS:
         raise DirectionError("orientation must be one of %r, got %r" % (ORIENTATIONS, orientation))
@@ -149,6 +216,7 @@ def classify_member_direction(draws, *, expected, forbidden, orientation, primar
                 "why": ("this member has no seed, so there is nothing to redraw; its direction is a "
                         "DECLARATION about its definition and reporting it as a measurement would be "
                         "an over-claim")}
+    expected, forbidden = _resolve_references(declaration, references, expected, forbidden)
 
     vals = [float(v) for v in draws]
     if len(vals) < min_draws:
@@ -158,6 +226,8 @@ def classify_member_direction(draws, *, expected, forbidden, orientation, primar
 
     centre = fmean(vals)
     spread = pstdev(vals)
+    raw_exp = abs(centre - expected)
+    raw_forb = abs(centre - forbidden)
     degenerate_spread = spread == 0.0
     if degenerate_spread:
         # Every draw identical: the seed does not move the member at all.
@@ -172,32 +242,58 @@ def classify_member_direction(draws, *, expected, forbidden, orientation, primar
         # With a degenerate spread "near" can only mean EXACTLY ON the reference -- comparing a raw
         # distance against a threshold expressed in sd units would be meaningless -- and the
         # separation rule then does the rest, so midway stays AMBIGUOUS.
-        z_exp = abs(centre - expected)
-        z_forb = abs(centre - forbidden)
-        near_exp, near_forb = z_exp == 0.0, z_forb == 0.0
+        z_exp, z_forb = raw_exp, raw_forb
+        near_exp, near_forb = raw_exp == 0.0, raw_forb == 0.0
     else:
-        z_exp = abs(centre - expected) / spread
-        z_forb = abs(centre - forbidden) / spread
+        z_exp = raw_exp / spread
+        z_forb = raw_forb / spread
         near_exp, near_forb = z_exp <= near_sd, z_forb <= near_sd
+    # THE ABSOLUTE ARM. Distance in the quantity's own units, which the sd test cannot see: a member
+    # with a very small spread is many of its own spreads from a reference it is sitting almost
+    # exactly on. Either test alone is sufficient, so this only ADDS nearness -- an AND would have
+    # cost the real finding its threshold invariance, since at near_sd=1.0 the committed member is
+    # 1.31 spreads from the forbidden reference and is decisive only via its absolute distance.
+    if abs_tol is not None:
+        near_exp = near_exp or raw_exp <= abs_tol
+        near_forb = near_forb or raw_forb <= abs_tol
+
     if near_forb and not near_exp:
-        verdict = INVERTED_CONCENTRATES_ON_FORBIDDEN
+        verdict, concentration = INVERTED_CONCENTRATES_ON_FORBIDDEN, "on_forbidden"
     elif near_exp and not near_forb:
-        verdict = ORIENTED
-    else:
-        # Both near, or neither near: separation decides, and a thin margin stays AMBIGUOUS.
+        verdict, concentration = ORIENTED, "on_expected"
+    elif near_exp and near_forb:
+        # BOTH near: the separation rule arbitrates between two references the draws genuinely sit
+        # near, and a thin margin stays AMBIGUOUS.
         lo, hi = sorted((z_exp, z_forb))
         if lo == 0.0 or (hi / lo) < min_separation_ratio:
-            verdict = AMBIGUOUS_BETWEEN_REFERENCES
+            verdict, concentration = AMBIGUOUS_BETWEEN_REFERENCES, "between"
         else:
             verdict = ORIENTED if z_exp < z_forb else INVERTED_CONCENTRATES_ON_FORBIDDEN
+            concentration = "on_expected" if z_exp < z_forb else "on_forbidden"
+    else:
+        # NEITHER near, and this branch is the fix. The separation rule used to reach here and return
+        # a decisive verdict on the RATIO of two large distances, so a member concentrating on nothing
+        # was reported as concentrating on whichever reference it happened to be relatively closer to:
+        # measured, a centre 0.08 from the forbidden reference -- eleven times the conditioning cost
+        # -- was called INVERTED, with 22 such centres in one scan. "Relatively closer to" is not
+        # "concentrates on", so the honest answer is that neither reference describes these draws.
+        verdict, concentration = AMBIGUOUS_BETWEEN_REFERENCES, "on_neither"
 
     out = {
         "verdict": verdict,
+        # WHICH reference the draws sit on, beside the verdict and never inside it. `on_neither` and
+        # `between` are both AMBIGUOUS and are different findings; this is where they separate.
+        "concentration": concentration,
         "n_draws": len(vals),
         "centre": centre,
         "spread": spread,
         "sds_from_expected": z_exp,
         "sds_from_forbidden": z_forb,
+        # Distance in the quantity's own units, which is what the absolute arm tests against. Always
+        # present, so a reader can see the gap without having to undo the sd normalisation.
+        "distance_from_expected": raw_exp,
+        "distance_from_forbidden": raw_forb,
+        "abs_tol": abs_tol,
         # When the spread is degenerate the two figures above are RAW distances, not sd multiples.
         # Flagged rather than silently unit-switched: a reader comparing them to `near_sd` otherwise
         # compares two different units.
@@ -205,9 +301,12 @@ def classify_member_direction(draws, *, expected, forbidden, orientation, primar
         "expected_reference_value": float(expected),
         "forbidden_reference_value": float(forbidden),
         "orientation": orientation,
-        "rule": ("distance to each reference in units of the draw distribution's OWN spread; the "
-                 "closer reference wins only by a factor of %.1f, else AMBIGUOUS"
-                 % min_separation_ratio),
+        "rule": ("a centre is ON a reference when it is within %.1f of its own spreads of it OR "
+                 "within abs_tol=%s of it in the quantity's own units -- either test suffices. When "
+                 "BOTH references are on, the closer wins only by a factor of %.1f, else AMBIGUOUS. "
+                 "When NEITHER is, the answer is AMBIGUOUS/on_neither: a ratio of two large "
+                 "distances is relative closeness, not concentration"
+                 % (near_sd, abs_tol, min_separation_ratio)),
     }
     if primary is not None:
         must_sit = worse_side_of(float(primary), orientation)

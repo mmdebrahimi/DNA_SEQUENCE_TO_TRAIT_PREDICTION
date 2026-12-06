@@ -1,5 +1,5 @@
 {
- "schema": "regulatory-control-direction-v2",
+ "schema": "regulatory-control-direction-v3",
  "date": "2026-12-05",
  "question": "is the bar's `locus_label_shuffled` member a NULL that destroys signal, or a proxy for the POOLED statistic that destroys the conditioning?",
  "substrate": {
@@ -109,16 +109,20 @@
  "direction_verdict": {
   "member_locus_label_shuffled": {
    "verdict": "INVERTED_CONCENTRATES_ON_FORBIDDEN",
+   "concentration": "on_forbidden",
    "n_draws": 200,
    "centre": 0.29678563775902633,
    "spread": 0.00078421076256622,
    "sds_from_expected": 378.45137037884666,
    "sds_from_forbidden": 1.3094755563135978,
+   "distance_from_expected": 0.29678563775902633,
+   "distance_from_forbidden": 0.0010269048245785117,
+   "abs_tol": 0.007375794628790622,
    "spread_is_degenerate": false,
    "expected_reference_value": 0.0,
    "forbidden_reference_value": 0.2957587329344478,
    "orientation": "better_is_higher",
-   "rule": "distance to each reference in units of the draw distribution's OWN spread; the closer reference wins only by a factor of 2.0, else AMBIGUOUS",
+   "rule": "a centre is ON a reference when it is within 3.0 of its own spreads of it OR within abs_tol=0.007375794628790622 of it in the quantity's own units -- either test suffices. When BOTH references are on, the closer wins only by a factor of 2.0, else AMBIGUOUS. When NEITHER is, the answer is AMBIGUOUS/on_neither: a ratio of two large distances is relative closeness, not concentration",
    "side_check": {
     "primary": 0.2883829383056572,
     "a_null_must_sit": "below",
@@ -129,16 +133,20 @@
   },
   "paired_control_predictor_permuted": {
    "verdict": "ORIENTED",
+   "concentration": "on_expected",
    "n_draws": 50,
    "centre": 0.0019699561451078534,
    "spread": 0.0047435759481370115,
    "sds_from_expected": 0.4152892599688496,
    "sds_from_forbidden": 61.93403036051786,
+   "distance_from_expected": 0.0019699561451078534,
+   "distance_from_forbidden": 0.29378877678933996,
+   "abs_tol": 0.007375794628790622,
    "spread_is_degenerate": false,
    "expected_reference_value": 0.0,
    "forbidden_reference_value": 0.2957587329344478,
    "orientation": "better_is_higher",
-   "rule": "distance to each reference in units of the draw distribution's OWN spread; the closer reference wins only by a factor of 2.0, else AMBIGUOUS",
+   "rule": "a centre is ON a reference when it is within 3.0 of its own spreads of it OR within abs_tol=0.007375794628790622 of it in the quantity's own units -- either test suffices. When BOTH references are on, the closer wins only by a factor of 2.0, else AMBIGUOUS. When NEITHER is, the answer is AMBIGUOUS/on_neither: a ratio of two large distances is relative closeness, not concentration",
    "side_check": {
     "primary": 0.2883829383056572,
     "a_null_must_sit": "below",
@@ -151,6 +159,11 @@
    "signal_destroyed_zero": 0.0,
    "primary_pooled_statistic": 0.2957587329344478,
    "why": "the declaration NAMES its references rather than valuing them, because both are runtime quantities of whichever substrate is scored; this is where they are resolved for the K562 500 kb substrate"
+  },
+  "absolute_scale": {
+   "abs_tol": 0.007375794628790622,
+   "what_it_is": "the magnitude of this substrate's conditioning cost, pooled -> within-locus",
+   "why": "nearness is two tests and either suffices: within a few of the draws' OWN spreads of a reference, OR within the quantity that MATTERS here. Without the second, a member with a very small spread is many spreads from a reference it sits almost exactly on -- and this member's 1.31 spreads from pooled would stop being decisive at near_sd=1.0, costing the finding its threshold invariance. The cost is SIGNED negative in `observed`; abs_tol is a distance, so the magnitude is what it takes"
   }
  },
  "raw_values": {

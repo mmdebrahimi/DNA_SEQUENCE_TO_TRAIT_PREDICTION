@@ -451,3 +451,102 @@ def test_the_guard_does_NOT_fire_on_the_real_disclosure_and_the_probe_stays_read
     assert dict(baselines.UNREACHABLE_MEMBERS) == before
     report = json.loads(out.read_text(encoding="utf-8"))
     assert set(report["panel_direction"]["members"]) == set(_bar_dict()["panel_order"])
+
+# --------------------------------------- the consumer RESOLVES the artifact instead of pinning a date
+#
+# The dated filename `regulatory_control_direction_2026-12-05.json` was hardcoded in the producer AND
+# in the disclosure. `wiki/` holds roughly 200 dated JSON artifacts, so re-running a probe under a new
+# date is routine in this repo -- after which the disclosure would have reported `not_yet_measured`
+# forever, and (after the reason-tracking fix) with a confident, correct-sounding explanation, which
+# is worse than a bare absence. These pin the resolution.
+
+def _verdict_record(pooled=0.29, member_centre=0.2905):
+    """A minimal artifact carrying a readable direction verdict."""
+    return {
+        "schema": "regulatory-control-direction-v3",
+        "observed": {"pooled": pooled, "conditioned_true_grouping": 0.28},
+        "direction_verdict": {
+            "member_locus_label_shuffled": {
+                "verdict": "INVERTED_CONCENTRATES_ON_FORBIDDEN",
+                "concentration": "on_forbidden",
+                "centre": member_centre,
+            },
+        },
+    }
+
+
+def test_the_disclosure_finds_an_artifact_under_a_DATE_IT_WAS_NEVER_TOLD(tmp_path, monkeypatch):
+    """The regression. A future-dated artifact must be read, not reported as absent."""
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    (tmp_path / "wiki" / "regulatory_control_direction_2027-04-19.json").write_text(
+        json.dumps(_verdict_record()), encoding="utf-8")
+
+    d = mod.panel_direction_disclosure(_bar_dict())
+    m = d["members"]["locus_label_shuffled"]
+    assert m["verdict"] == "INVERTED_CONCENTRATES_ON_FORBIDDEN", (
+        "a date the code was never told about must still resolve; this is the whole defect")
+    assert d["artifact"]["read"] == "regulatory_control_direction_2027-04-19.json"
+
+
+def test_the_disclosure_reads_the_NEWEST_when_several_dates_are_present(tmp_path, monkeypatch):
+    """Artifacts accrue here rather than being replaced, so newest-wins must be the rule.
+
+    The two records carry deliberately DIFFERENT centres, so reading the wrong one cannot pass by
+    coincidence -- a same-value fixture would make this test green under either resolution.
+    """
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    (tmp_path / "wiki" / "regulatory_control_direction_2026-12-05.json").write_text(
+        json.dumps(_verdict_record(member_centre=0.1111)), encoding="utf-8")
+    (tmp_path / "wiki" / "regulatory_control_direction_2026-12-31.json").write_text(
+        json.dumps(_verdict_record(member_centre=0.9999)), encoding="utf-8")
+
+    d = mod.panel_direction_disclosure(_bar_dict())
+    assert d["artifact"]["read"] == "regulatory_control_direction_2026-12-31.json"
+    assert d["artifact"]["n_matching_found"] == 2
+
+
+def test_the_disclosure_REPORTS_which_artifact_it_read(tmp_path, monkeypatch):
+    """A verdict whose provenance is invisible cannot be audited against the right producer run."""
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    d = mod.panel_direction_disclosure(_bar_dict())
+    assert d["artifact"]["read"] is None, "nothing present, so nothing claimed as read"
+    assert d["artifact"]["n_matching_found"] == 0
+    assert d["members"]["locus_label_shuffled"]["verdict"] == "not_yet_measured"
+
+
+def test_ROOT_is_read_at_CALL_time_so_the_fixture_is_not_silently_ignored(tmp_path, monkeypatch):
+    """A module-level constant would make every test above pass against the REAL wiki/ directory.
+
+    That is the failure mode worth pinning: the tests would be green, the monkeypatch would do
+    nothing, and the committed artifact would be answering for the fixture. Asserting on the count
+    proves the patched root is what was globbed.
+    """
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    d = mod.panel_direction_disclosure(_bar_dict())
+    assert d["artifact"]["n_matching_found"] == 0, (
+        "the real wiki/ holds at least one matching artifact, so a non-zero count here means ROOT "
+        "was resolved before the patch and these tests are measuring the wrong directory")
+
+
+def test_the_disclosure_surfaces_CONCENTRATION_not_only_the_verdict(tmp_path, monkeypatch):
+    """`on_neither` and `between` are both AMBIGUOUS and are DIFFERENT findings.
+
+    A disclosure showing only the verdict would collapse them, which is the distinction the field was
+    added to carry.
+    """
+    mod = _airtight()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    (tmp_path / "wiki").mkdir()
+    (tmp_path / "wiki" / "regulatory_control_direction_2026-12-06.json").write_text(
+        json.dumps(_verdict_record()), encoding="utf-8")
+
+    m = mod.panel_direction_disclosure(_bar_dict())["members"]["locus_label_shuffled"]
+    assert m["concentration"] == "on_forbidden"

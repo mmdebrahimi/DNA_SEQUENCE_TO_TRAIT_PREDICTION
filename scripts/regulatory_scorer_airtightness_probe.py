@@ -239,8 +239,24 @@ def panel_direction_disclosure(bar: dict) -> dict:
     # SENTENCE was not, which is the worse half to get wrong: a reader chasing a missing file when the
     # file is sitting there at an older schema looks in the wrong place. So the reason is tracked.
     unmeasured_because = "artifact_absent"
-    art = ROOT / "wiki" / "regulatory_control_direction_2026-12-05.json"
-    if art.exists():
+    # RESOLVE THE NEWEST MATCHING ARTIFACT rather than naming one date. The filename was hardcoded
+    # here and in the producer, and `wiki/` holds 200 dated JSON artifacts, so re-running a probe
+    # under a new date is routine in this repo -- after which this would have reported
+    # `not_yet_measured` forever, and now with a confident, correct-sounding reason, which is worse
+    # than a bare absence. ISO dates sort lexically, so the last entry IS the newest.
+    #
+    # `ROOT` is read HERE, at call time, and deliberately not hoisted to a module constant: the
+    # offline disclosure tests monkeypatch it to a tmp_path, and a constant would silently ignore
+    # them -- a guard that cannot see its own fixture.
+    candidates = sorted((ROOT / "wiki").glob("regulatory_control_direction_*.json"))
+    art = candidates[-1] if candidates else None
+    out["artifact"] = {
+        "read": art.name if art is not None else None,
+        "n_matching_found": len(candidates),
+        "resolution": ("newest by filename among wiki/regulatory_control_direction_*.json; a dated "
+                       "name is this repo's convention, so the CONSUMER globs instead of pinning"),
+    }
+    if art is not None and art.exists():
         try:
             rec = json.loads(art.read_text(encoding="utf-8"))
             dv = rec.get("direction_verdict") or {}
@@ -251,7 +267,8 @@ def panel_direction_disclosure(bar: dict) -> dict:
                 unmeasured_because = (
                     "artifact_present_but_carries_no_direction_verdict"
                     " (schema %r; the classifier was wired in at schema"
-                    " regulatory-control-direction-v2, so an older record predates it)"
+                    " regulatory-control-direction-v2 and the record is at v3 or later now, so an"
+                    " older record predates the verdict entirely)"
                     % rec.get("schema"))
         except (OSError, ValueError) as exc:
             unmeasured_because = ("artifact_present_but_unreadable (%s); NOT absent -- do not go "
@@ -274,8 +291,12 @@ def panel_direction_disclosure(bar: dict) -> dict:
         if decl.randomized and got:
             entry["verdict"] = got["verdict"]
             entry["is_a_problem"] = verdict_is_a_problem(got["verdict"])
+            entry["concentration"] = got.get("concentration")
             entry["sds_from_expected"] = got.get("sds_from_expected")
             entry["sds_from_forbidden"] = got.get("sds_from_forbidden")
+            entry["distance_from_expected"] = got.get("distance_from_expected")
+            entry["distance_from_forbidden"] = got.get("distance_from_forbidden")
+            entry["abs_tol"] = got.get("abs_tol")
             entry["side_check"] = got.get("side_check")
         elif decl.randomized:
             entry["verdict"] = "not_yet_measured"

@@ -161,11 +161,18 @@ def test_the_shared_classifier_calls_the_real_member_INVERTED_and_its_control_OR
     pooled = rec["observed"]["pooled"]
     primary = rec["observed"]["conditioned_true_grouping"]
     raw = rec["raw_values"]
-    kw = dict(expected=0.0, forbidden=pooled, orientation=BETTER_IS_HIGHER, primary=primary)
+    # ONE mapping for both calls. The member resolves it BY NAME through its declaration; the control
+    # carries no declaration and so names the same two values directly. Passing raw references
+    # alongside a declaration is refused, which is what closed the order-swap.
+    refs = {"signal_destroyed_zero": 0.0, "primary_pooled_statistic": pooled}
+    kw = dict(orientation=BETTER_IS_HIGHER, primary=primary, abs_tol=abs(primary - pooled))
 
     member = classify_member_direction(
-        raw["shuffled_grouping"], declaration=MEMBER_DIRECTIONS["locus_label_shuffled"], **kw)
-    control = classify_member_direction(raw["predictor_permuted"], **kw)
+        raw["shuffled_grouping"], declaration=MEMBER_DIRECTIONS["locus_label_shuffled"],
+        references=refs, **kw)
+    control = classify_member_direction(
+        raw["predictor_permuted"], expected=refs["signal_destroyed_zero"],
+        forbidden=refs["primary_pooled_statistic"], **kw)
 
     assert member["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
     assert control["verdict"] == ORIENTED
@@ -189,8 +196,13 @@ def test_the_artifact_stamps_the_verdict_so_the_memo_is_not_the_only_record():
 
     art = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_control_direction_2026-12-05.json"
     rec = json.loads(art.read_text(encoding="utf-8"))
-    assert rec["schema"] == "regulatory-control-direction-v2", (
+    assert rec["schema"] == "regulatory-control-direction-v3", (
         "wiring the classifier in changed the record's shape, so the schema must have been bumped")
+    # v2 -> v3 on 2026-12-06: the classifier's nearness RULE changed (two tests, either sufficient)
+    # and a centre near neither reference stopped being decided on a ratio. The record gained
+    # `concentration` / `distance_from_*` / `abs_tol` and its `rule` text is different. `spread_is_
+    # degenerate` was added WITHOUT a bump because it only annotated units; this one changes what a
+    # verdict MEANS, so a reader comparing two records must be able to tell which rule produced each.
     dv = rec["direction_verdict"]
     assert dv["member_locus_label_shuffled"]["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
     assert dv["paired_control_predictor_permuted"]["verdict"] == ORIENTED
@@ -221,16 +233,18 @@ def test_the_stamped_verdict_block_RE_DERIVES_from_the_committed_draws():
 
     art = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_control_direction_2026-12-05.json"
     rec = json.loads(art.read_text(encoding="utf-8"))
-    kw = dict(expected=0.0, forbidden=float(rec["observed"]["pooled"]),
-              orientation=BETTER_IS_HIGHER,
-              primary=float(rec["observed"]["conditioned_true_grouping"]))
+    pooled = float(rec["observed"]["pooled"])
+    primary = float(rec["observed"]["conditioned_true_grouping"])
+    refs = {"signal_destroyed_zero": 0.0, "primary_pooled_statistic": pooled}
+    kw = dict(orientation=BETTER_IS_HIGHER, primary=primary, abs_tol=abs(primary - pooled))
 
     fresh = {
         "member_locus_label_shuffled": classify_member_direction(
             rec["raw_values"]["shuffled_grouping"],
-            declaration=MEMBER_DIRECTIONS["locus_label_shuffled"], **kw),
+            declaration=MEMBER_DIRECTIONS["locus_label_shuffled"], references=refs, **kw),
         "paired_control_predictor_permuted": classify_member_direction(
-            rec["raw_values"]["predictor_permuted"], **kw),
+            rec["raw_values"]["predictor_permuted"], expected=refs["signal_destroyed_zero"],
+            forbidden=refs["primary_pooled_statistic"], **kw),
     }
     for name, recomputed in fresh.items():
         stamped = rec["direction_verdict"][name]
