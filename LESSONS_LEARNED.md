@@ -1401,8 +1401,8 @@ evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
 
 ## 2026-11-30 — the row definition, not the substrate: four days on an axis that could not unblock anything
 
-**CORRECTED 2026-12-05 — two claims in the first bullet below do not hold, and the mechanism is now
-measured (`wiki/regulatory_control_direction_2026-12-05.md`).** The locus-label-shuffled member converges
+**CORRECTED 2026-12-05 — two claims in the bullet below headed "A FLOOR AND A DE-CONFOUNDING PURPOSE…"
+do not hold, and the mechanism is now measured (`wiki/regulatory_control_direction_2026-12-05.md`).** The locus-label-shuffled member converges
 on the POOLED statistic BY CONSTRUCTION: it shuffles the GROUPING while the primary residualizes BOTH
 variables by locus mean, so under a random grouping every locus mean collapses toward the global mean and
 the residualization approaches the identity. So (a) *"two independent views agree"* is one view counted
@@ -1411,8 +1411,8 @@ measurement of the conditioning; and (b) *"if the grouping carried structure, de
 moved the statistic"* is INVALID — the member lands on pooled whether or not the true grouping carries
 structure, so its failure to move is no evidence either way. **The CONCLUSION stands, on the first view
 alone** (pooled 0.2958 → within-locus 0.2884, −0.0074) and on the independent two-assay convergence
-recorded in the 2026-12-01 section. The second bullet's *"its statistic is an estimate of what the
-conditioning is worth"* survives only as a GAP: the member estimates pooled, so member-minus-conditioned
+recorded in the 2026-12-01 section. And in the bullet headed "THE PANEL MEMBER WHOSE JOB…", *"its
+statistic is an estimate of what the conditioning is worth"* survives only as a GAP: the member estimates pooled, so member-minus-conditioned
 tracks the cost. The bullets below are kept as written.
 
 - **A HEADCOUNT RULE AND AN ESTIMABILITY REQUIREMENT ARE DIFFERENT THINGS, AND SATISFYING THE FIRST

@@ -778,8 +778,12 @@ and deleted as vacuous.
       as a disclosure, and the reason is not caution: the regulatory bar's `check_order` is frozen at four
       checks and its `frozen_before` field reads *"any human regulatory-activity model score"*, so inserting
       a fifth gating check AMENDS a pre-registration. If it became a gate the inverted member's own cell
-      would fail — which is the point — but it would also change what a frozen bar promises. Same class
-      as the `panel_order` decision already open under the 2026-11-29 pm contract review.
+      would fail — which is the point — but it would also change what a frozen bar promises. **The
+      precedent for how such a change is made is the 2026-12-01 amendment** (`amendment_record` in the bar;
+      `wiki/regulatory_bar_amendment_2026-12-01.md`), authored and ratified on delegated user authority and
+      explicitly NOT outcome-neutral — not the 2026-11-29 pm `panel_order` item, which that amendment and
+      the 2026-12-02 tissue retirement have since settled (live `panel_order` is `gc_content` / `kmer_ridge`
+      / `locus_label_shuffled`).
 - [ ] **[USER AUTHORITY] The comment at `scripts/regulatory_arm_first_score.py:313-317` states two things
       that do not hold, and was deliberately left alone.** It says the member is scored against *"the best
       real predictor"* so that *"beats its own null"* is *"a like-for-like comparison"*. It hardcodes
@@ -804,5 +808,9 @@ and deleted as vacuous.
       "It refuses rather than guesses" sentence reads *"a declaration saying the member is not randomized,
       or a declaration saying the member is not randomized"*. The shipped verdict set is five — `ORIENTED`,
       `INVERTED_CONCENTRATES_ON_FORBIDDEN`, `AMBIGUOUS_BETWEEN_REFERENCES`, `INDETERMINATE_TOO_FEW_DRAWS`,
-      `NOT_RANDOMIZED_DECLARATION_ONLY` — so the duplicated clause should name the ambiguous-between-
-      references case. Left for the memo's author; the CODE is correct and tested.
+      `NOT_RANDOMIZED_DECLARATION_ONLY` — but only **two** of those ship no statistic, and they are the two
+      early returns in `classify_member_direction`: too few draws, and a not-randomized declaration.
+      `AMBIGUOUS_BETWEEN_REFERENCES` falls through and carries the full statistics, and
+      `verdict_is_a_problem` lists it as a FINDING, not a refusal. **So the remedy is to DELETE the
+      duplicated clause**, leaving the two the function's own docstring already names correctly — not to
+      add a third. Left for the memo's author; the CODE is correct and tested.
