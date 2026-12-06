@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.linear_model import Ridge
 
+from dna_decode.eval.panel_direction import BETTER_IS_HIGHER, MemberDirection
 from dna_decode.eval.regulatory_metric import mean_profile_predictor
 
 
@@ -175,6 +176,62 @@ UNREACHABLE_MEMBERS = {
             "UNSCORABLE_ZERO_VARIANCE_PREDICTOR; no substrate can make it scorable"
         ),
     },
+}
+
+
+#: This panel's convention: the primary's statistic is an ASSOCIATION, so higher is better. Declared
+#: once per panel rather than per member -- orientation is a property of the panel, and carrying it on
+#: each declaration would create as many sources of truth as there are members.
+PANEL_ORIENTATION = BETTER_IS_HIGHER
+
+#: The `kind` naming a direction defect, in the same shape as the `kind` values in
+#: UNREACHABLE_MEMBERS. It is DELIBERATELY NOT ADDED TO THAT MAPPING: UNREACHABLE_MEMBERS drives
+#: `panel_reachability`, and a reachability answer is not a direction answer. `panel_is_complete`'s
+#: docstring already records what folding one question into a function named for another costs --
+#: it made a function named `..._is_complete` answer a different question and silently voided a
+#: drift guard. An anti-correlated member is REACHABLE; that is exactly what makes it dangerous.
+DIRECTION_KIND_ANTI_CORRELATED = "member-anti-correlated-with-primary"
+
+# MEASURED 2026-12-05 (`wiki/regulatory_control_direction_2026-12-05.md`). What each member is
+# SUPPOSED to point at, so a member that points the other way is detectable rather than assumed sound.
+#
+# References are named, not valued: `signal_destroyed_zero` and `primary_pooled_statistic` are
+# RUNTIME quantities of whichever substrate is being scored, so the consumer resolves them and
+# passes the numbers in. Baking a number here would pin the declaration to one substrate.
+#
+# ONLY `locus_label_shuffled` IS MEASURABLE. `gc_content` and `kmer_ridge` are deterministic fits
+# with no seed, so there is nothing to redraw and their direction is a DECLARATION about their
+# definition. Reporting a declaration as a measurement is the over-claim this repo tracks, so the
+# classifier returns NOT_RANDOMIZED_DECLARATION_ONLY for them rather than a concentration verdict.
+MEMBER_DIRECTIONS = {
+    "gc_content": MemberDirection(
+        role="baseline", randomized=False,
+        why=("a real predictor fit on training sequence, not a null. A baseline has no reference to "
+             "concentrate on: the primary is simply supposed to beat it, and a baseline that beats "
+             "the primary means the primary failed rather than that the panel is broken"),
+    ),
+    "kmer_ridge": MemberDirection(
+        role="baseline", randomized=False,
+        why=("same as gc_content -- a real predictor, deterministic given its folds. NOTE it is also "
+             "the bar's designated primary, which is a separate defect the scorer already refuses on "
+             "(REFUSED_PRIMARY_IS_ITS_OWN_BASELINE); membership and direction are orthogonal"),
+    ),
+    "locus_label_shuffled": MemberDirection(
+        role="null", randomized=True,
+        expected_reference="signal_destroyed_zero",
+        forbidden_reference="primary_pooled_statistic",
+        why=("MEASURED INVERTED. It shuffles the GROUPING vector and leaves the predictor alone, "
+             "while the primary residualizes BOTH variables by locus mean -- so under a random "
+             "grouping every locus mean collapses toward the global mean, the residualization "
+             "approaches the identity, and the member's conditioned statistic converges on the "
+             "primary's POOLED statistic rather than on zero. Over 200 seeds it sat 0.001027 above "
+             "pooled with sd 0.000786 and never more than 0.003309 away, against a conditioning cost "
+             "of 0.007376, and all 200 seeds exceeded the observed statistic. A correctly shaped null "
+             "permutes the PREDICTOR within TRUE loci, which destroys signal while preserving the "
+             "conditioning and lands at zero -- `regulatory_metric.permutation_null` already does "
+             "exactly that and the bar already passes it, so this member is redundant as a null as "
+             "well as inverted. See wiki/regulatory_control_direction_2026-12-05.md"),
+    ),
 }
 
 
