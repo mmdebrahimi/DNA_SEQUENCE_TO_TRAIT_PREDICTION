@@ -394,10 +394,20 @@ def test_the_absolute_arm_only_ever_ADDS_nearness_it_never_removes_it():
     far TIGHTER than its gap is supplied.
     """
     kw = dict(expected=EXPECTED, forbidden=FORBIDDEN, orientation=BETTER_IS_HIGHER)
-    without = classify_member_direction(_draws(FORBIDDEN, 0.002), **kw)
-    with_tight = classify_member_direction(_draws(FORBIDDEN, 0.002), abs_tol=1e-12, **kw)
+    # The centre must sit OFF the reference. An earlier version of this test used the reference
+    # itself, where the absolute gap is ~0 and therefore inside ANY tolerance -- so it passed under
+    # AND too and could not tell the two rules apart. Here the gap is 0.003, far outside the 1e-12
+    # tolerance, so only OR keeps the verdict.
+    draws = _draws(FORBIDDEN + 0.003, 0.002)
+    without = classify_member_direction(draws, **kw)
+    with_tight = classify_member_direction(draws, abs_tol=1e-12, **kw)
+    assert without["sds_from_forbidden"] <= NEAR_SD, "the sd arm must be what resolves this"
+    assert without["distance_from_forbidden"] > 1e-12, (
+        "the gap must be OUTSIDE the tolerance, else AND and OR agree and this proves nothing")
     assert without["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN
-    assert with_tight["verdict"] == without["verdict"]
+    assert with_tight["verdict"] == without["verdict"], (
+        "a tolerance tighter than the gap must not REMOVE nearness -- that is the OR, and under AND "
+        "this call returns AMBIGUOUS")
 
 
 def test_both_references_near_still_RESOLVES_when_the_separation_is_wide_enough():

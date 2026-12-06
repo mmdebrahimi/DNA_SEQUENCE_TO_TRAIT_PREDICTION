@@ -254,3 +254,55 @@ def test_the_stamped_verdict_block_RE_DERIVES_from_the_committed_draws():
                 "%s stamps %r, which the current classifier no longer returns" % (name, key))
             assert recomputed[key] == value, (
                 "%s.%s drifted: artifact %r, recomputed %r" % (name, key, value, recomputed[key]))
+
+
+def test_the_REAL_member_stays_INVERTED_across_a_fifty_fold_near_sd_SWEEP():
+    """The headline claim, on the committed draws, with a committed assertion.
+
+    This claim is quoted in CLAUDE.md, in two memos, in the ledger and in a commit message -- and
+    until now it was verified only by a scratchpad script. The integration tests above run at the
+    DEFAULT near_sd of 3, where the distributional test alone already resolves the member (1.31 <= 3),
+    so they cannot see the claim at all.
+
+    The sweep is where the absolute arm becomes load-bearing: at near_sd=1.0 the member is 1.31 of its
+    own spreads from the forbidden reference and is decisive ONLY because it is one thousandth away
+    from it in absolute terms. This test fires under either of the two ways the rule could regress --
+    changing OR to AND, or dropping abs_tol -- which is verified by injection, not assumed.
+    """
+    import json
+
+    from dna_decode.eval.panel_direction import (
+        BETTER_IS_HIGHER,
+        INVERTED_CONCENTRATES_ON_FORBIDDEN,
+        classify_member_direction,
+    )
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
+
+    art = Path(__file__).resolve().parents[1] / "wiki" / "regulatory_control_direction_2026-12-05.json"
+    rec = json.loads(art.read_text(encoding="utf-8"))
+    pooled = float(rec["observed"]["pooled"])
+    primary = float(rec["observed"]["conditioned_true_grouping"])
+    refs = {"signal_destroyed_zero": 0.0, "primary_pooled_statistic": pooled}
+    abs_tol = abs(primary - pooled)
+
+    seen = []
+    for near_sd in (1.0, 2.0, 3.0, 5.0, 10.0, 50.0):
+        r = classify_member_direction(
+            rec["raw_values"]["shuffled_grouping"],
+            orientation=BETTER_IS_HIGHER, primary=primary, abs_tol=abs_tol, near_sd=near_sd,
+            declaration=MEMBER_DIRECTIONS["locus_label_shuffled"], references=refs)
+        seen.append((near_sd, r["verdict"], r["concentration"]))
+        assert r["verdict"] == INVERTED_CONCENTRATES_ON_FORBIDDEN, seen
+        assert r["concentration"] == "on_forbidden", seen
+
+    # The rung that makes this non-vacuous: below it the sd arm does NOT resolve the member, so the
+    # absolute arm is the only thing holding the verdict up.
+    low = classify_member_direction(
+        rec["raw_values"]["shuffled_grouping"], orientation=BETTER_IS_HIGHER, primary=primary,
+        abs_tol=abs_tol, near_sd=1.0, declaration=MEMBER_DIRECTIONS["locus_label_shuffled"],
+        references=refs)
+    assert low["sds_from_forbidden"] > 1.0, (
+        "at near_sd=1.0 the distributional test must FAIL on this member, or the absolute arm is not "
+        "being exercised and this sweep reduces to the default case already covered above")
+    assert low["distance_from_forbidden"] <= abs_tol, (
+        "and the absolute test must PASS, which is what keeps the verdict decisive")
