@@ -33,32 +33,70 @@ sign convention `null − model`, so negative means the chain wins:
 | representative re-pretrain | −0.0135 | [−0.0189, −0.0081] | −0.0018 | [−0.0070, +0.0036] |
 | representative reseed | −0.0119 | [−0.0174, −0.0063] | −0.0014 | [−0.0067, +0.0039] |
 
-**INDEPENDENTLY REPRODUCED**, not taken on trust: re-running the committed scorer gave −0.0127,
-CI [−0.0181, −0.0074], 191/500 — exact to 4 dp on every figure.
+**RE-EXECUTED**, not taken on trust: re-running the committed scorer reproduced every
+figure to 4 dp. This is a **deterministic re-execution** of the committed scorer on an
+unchanged checkpoint, so it confirms the code and checkpoint are unchanged since 11-28 — it
+is **NOT** a second independent measurement and must not be described as one.
 
 **Answer to the criterion as written: NO.** `left_only`'s CI lies entirely below zero on all three
 checkpoints, `bidirectional` straddles zero on all three. Arm recorded `measured`; ceiling verdict is
 now `met` (2 measured, 0 planned) and **`blocking()` is EMPTY** — the portfolio has no blocking ceiling.
 
-**The leakage confound is controlled, the distribution one is not.** Excluding draft E. coli from
-pretraining moves the margin from −0.0127 to −0.0135 (reseed −0.0119) — statistically identical, so the
-negative is *not* a leakage artifact. But the scorer's own caveat is kept: this eval set is MG1655 genes
+**Neither confound is excluded, and my earlier wording overstated the leak half.** Excluding
+draft E. coli from pretraining leaves the margin statistically indistinguishable — but the
+sibling arm's own graded branch is **`LEAK_WAS_REAL_AND_SMALL`** and its leak
+difference-in-differences is −0.001897, CI [−0.006801, +0.002813], which **includes zero**. So
+the leak is *not separated* from cross-organism cost: unresolved, not absent. Calling the
+negative "not a leakage artifact" claimed more than the DiD supports. But the scorer's own caveat is kept: this eval set is MG1655 genes
 with **no** draft counterpart, i.e. accessory-biased, so the negative is confounded with
 out-of-distribution failure. It answers the criterion as written; it does **not** establish that no
 beyond-4-mer structure exists. Say what was tested.
 
-## 2. DEFECT — the arms ledger's `best` field is meaningless across these two arms
+## 2. RETRACTED — the metric mismatch was mine, not the ledger's
 
-`measure_arm` takes a **unit-less float** and `ceiling_verdict` picks `best` by max over them. The two
-arms here are **incommensurable**: the representative arm carries `0.6535` (a graded re-pretrain score,
-deliberately retained — `wiki/decisions_pending_2026-11-28.md` says "the arms ledger is UNCHANGED at
-0.6535") while this arm carries `−0.0127`, a paired cross-entropy delta in nats. So `best` reports the
-representative arm purely because 0.6535 > −0.0127.
+**I first recorded this arm as a raw paired delta (-0.0127 nats) and then reported the arms ledger as
+defective for comparing it against the incumbent's 0.6535. That was self-inflicted and the claim is
+withdrawn.**
 
-**Do NOT quote `best` for this criterion.** The `met` verdict is sound — it is computed from arm
-*statuses*, not metrics. Also: `0.6535` does not appear anywhere in the artifact that arm's evidence
-string cites. Same class as *two AUROCs on different class balances cannot be subtracted*.
-`arms_ledger.py` is skills-repo code, so recorded, not fixed.
+The incumbent arm's own evidence string *defines* its basis: `0.6535` is **signal capture as a fraction
+of the order-3 E. coli chain's**, below uniform 1.3863, on this very eval set — model margin 0.0198 of
+the chain's 0.0303. It is a ratio with its arithmetic stated, on the same set, and therefore
+commensurable. My secondary claim that "0.6535 appears nowhere in the cited artifact" was a literal
+grep for a **derived** number and is also withdrawn.
+
+Re-recorded on that basis, `withheld_orthology_free`:
+
+| arm | n=120 | n=500 |
+|---|---|---|
+| diffusion-masked-150bp-6ksteps-cpu | **0.6898** | 0.5243 |
+| representative-re-pretrain | 0.6535 | 0.4944 |
+| representative reseed | 0.7030 | 0.5543 |
+
+The ordering is the same at both n, so the n=120 reading is not a selection artifact. **No arm is
+distinguishable**: 0.6898 sits inside the incumbent arm's own seed spread (0.6535–0.7030), so `best`
+naming the diffusion arm is a coin-flip within noise and should not be read as a win.
+
+**Every ratio is below 1.0, and that is the criterion's answer** — no arm captures as much signal as
+the matched order-3 chain. Note the window is tiny: total signal above chance is 0.0303 nats against
+uniform 1.3863, i.e. **2.2%**.
+
+What survives as a real observation is much weaker than a defect: `measure_arm` takes a **unit-less**
+float, so nothing in the ledger would have *stopped* me recording a nats delta beside a ratio. The
+repo's own `tests/test_arms_ledger_name_and_unit_hygiene.py` passes in both states, so it does not
+check cross-arm commensurability. That is a gap in a guard, not a defect that produced a wrong number
+— the wrong number was mine, and the incumbent's evidence string is what caught it.
+
+## 2b. The umbrella `ceiling:` criterion (the >=10,000 bp span arm) — ALREADY MET
+
+Recorded because I named it to the user as blocker #1 and §1 answers a *different* criterion.
+`all_ceiling_verdicts()` reports the umbrella ceiling — "best achievable prediction of bacterial
+promoter" — as **`met`: 15 arms measured, 0 planned**, including both pyramid rungs
+(`pyramid-4scale-1.70decades-150bp` and `pyramid-4scale-2.22decades-499bp-fragments`) and
+`substrate-change-constructed-eukaryotic-or-human-panel-UNRUN`. So the `NEXT.md` item-8 framing — one
+declared arm substrate-gated and the criterion therefore unresolvable without retiring it or changing
+the substrate — **no longer describes the ledger**; nothing is `planned` there and no retirement is
+needed. I did not relitigate how that last arm came to be `measured` while named `UNRUN`; flagged, not
+touched.
 
 ## 3. Publish the *K. pneumoniae*-only meropenem matrix? — NO; the disclosure is already complete
 
@@ -82,9 +120,11 @@ Decided against on four measured grounds, not caution:
 2. **There is a measured counter-example.** `GCA_003951185.1` is called R by `ompK35_G41TfsTer32` as its
    only counted carbapenem determinant, and it is a **true** positive. Dropping lone-porin counting
    converts it to a false negative.
-3. **No further measurement is possible.** `amrfinder_runs/` is empty in all three locations and the
-   committed artifacts carry no per-isolate determinant keys, so the trade-off cannot be refined; it
-   needs Docker, which is down.
+3. **No further measurement is possible ON THIS HOST.** `amrfinder_runs/` is present but empty here,
+   and `wiki/data_inventory.md` records it at **0.0 MB** (45 files / 20 dirs) — so the cached runs are
+   not on this machine, though the meropenem cell is `reconciled: true`, meaning they existed when that
+   audit ran on 2026-10-05. Refining the trade-off needs those runs re-fetched or Docker re-run, so
+   this ground is a statement about reachability today, not about the evidence being unobtainable.
 4. **The cost is global.** It edits sha256-pinned `amr_rules.py`, retiring the active lock and
    restarting the prospective clock for **every** cell — spending the project's strongest evidence tier
    to chase an unmeasurable gain on 3 isolates.

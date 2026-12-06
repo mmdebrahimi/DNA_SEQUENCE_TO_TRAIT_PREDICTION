@@ -503,6 +503,16 @@ scored 0 survivors). Measured shape: **CALL / DOUBT / EVIDENCE**.
 
 ## Waiting on the user — authority calls, not executor tasks
 
+> **ALL FOUR CLOSED 2026-12-05 on delegated authority — see `wiki/authority_questions_closed_2026-12-05.md`.**
+> 1 (pneumoniae-only matrix) **NO**, the disclosure already carries every number and the subset was
+> identified from where the failures were, so promoting it is selection on the outcome. 2 (lone-porin)
+> **NO** — benefit unmeasurable after a HARD-FAILED powering gate at n=5, a lone-porin TRUE positive
+> exists, and the edit retires the lock for every cell. 3 (single-source) **NO demotion**, and the
+> reasons are PER-CELL, not blanket. 8 (GLM ceiling) **the ledger no longer says that** —
+> `all_ceiling_verdicts()` reports the umbrella ceiling `met` at 15 measured / 0 planned, and the
+> generator ceiling `met` at 2 / 0, so `blocking()` is EMPTY. Text below kept as the evidence each
+> decision rested on; do not re-ask from it.
+
 **COUNT CORRECTED 2026-12-02: FOUR, not ~16.** A session reported "~16"; classified item-by-item
 through `ask_gate.classify_ask`, only 1, 2, 3 and 8 are the user's. Items 4-7 were answered, stale,
 or never authority calls — pruned to one line each. Controls confirm the classifier discriminates
@@ -633,6 +643,12 @@ the carried honest limits are in `TODOS.md`.
 
 ## User-authority calls open 2026-10-20
 
+> **Mash-on-server2 CLOSED 2026-12-05 as NOT A DECISION — see `wiki/authority_questions_closed_2026-12-05.md`.**
+> server2 is not on this L2 network, the `.wslconfig` would live on that host, and it is not the
+> binding lever anyway: the lineage chain ends at AMRFinderPlus -> Docker, which this file already
+> records as blocked regardless of Mash. This laptop reads 9.9 of 15.9 GB free with BlueStacks not
+> running, so the laptop-side memory premise has expired — but that was never the constrained host.
+
 - **~~Install BLAST+?~~ DONE 2026-12-02; never an authority call** (`mine:reversible-local`; free
   dep-install, Care disk check passed at 53.6 GB free). **THE RECORDED ROUTE WAS WRONG for six weeks:**
   `winget install --id NCBI.BLAST` resolves to **no package** (and `winget search blast` finds no NCBI
@@ -758,7 +774,17 @@ that is false in the "nothing is there" direction silently converts a resume int
 CLAUDE.md cannot be edited (35,459 of 35,460 words; USER AUTHORITY), so this is the correction of
 record.
 
-## OPEN - four user-authority calls from the frame-conditioning run (2026-11-05, measured 11-14)
+## ~~OPEN~~ CLOSED - four user-authority calls from the frame-conditioning run (2026-11-05)
+
+> **STALE HEADING. All four were closed on 2026-11-23**, twelve days before this was last read, by
+> `wiki/promoteratlas_frame_successor_bar_2026-11-23.json` — which records the user delegating both
+> remaining calls, freezes a successor bar touching NO frozen artifact, answers the unstable point
+> median with a 24-seed floor at the measured sd 0.0465, ratifies the eighth outcome on prospective
+> grounds, and ADDS the ninth. Item 2's claim that *"the gate that would have caught it does not
+> exist"* is FALSE as of that date: `INDETERMINATE_CONTROL_PREMISE_UNMET` is in `CHECK_ORDER`,
+> implemented, placed between the uninformative and attributability checks, and that bar records it
+> FIRING on the completed run (frame_alone 0.3170 vs best_matched_alone 0.2895). Re-verified
+> 2026-12-05; see `wiki/authority_questions_closed_2026-12-05.md`. Text below kept verbatim as the evidence.
 
 All four are in the first screen of `wiki/promoteratlas_frame_result_2026-11-01.md`, whose
 MEASURED UPDATE 2026-11-14 block carries the detail and the revised recommendations. Still four
