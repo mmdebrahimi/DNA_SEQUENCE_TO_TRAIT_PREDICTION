@@ -130,9 +130,17 @@ free. This is a standing user rule and it is not tidiness — it changes what wo
 
 Junction created 2026-09-01; recreate with `MSYS_NO_PATHCONV=1 cmd /c "mklink /J data D:\dna_decode_data"`.
 
-**STATE HERE, measured 2026-10-19 (pm) — the junction is GONE, and THE DRIVE LETTER IS NOT RELIABLE.**
-`D:` is a card-reader slot with **no media** (disk 1, `Generic Mass-Storage`, 0 GB, RAW), so no `D:/` path
-resolves — and an earlier version of this line said *"no `E:` either"*, which is now FALSE: **`E:` is a
+**STATE HERE — THE DRIVE LETTER IS NOT RELIABLE, and the junction is GONE. RE-MEASURED 2026-12-06:
+`D:` IS MOUNTED (834 GB free of 1 TB) and `D:/dna_decode_cache` EXISTS, holding `amr_portal`, `mpra`,
+`mpra_human`, `promcalc`, `promoteratlas_positional` — it is the disk this file last saw at `E:`, and it
+carries the regulatory/MPRA substrate. It is NOT the refseq disk (`refseq`, `dna_decode_data` and the
+essentiality label cache are absent). This is NOT a silent trap: `external_root.describe(...,
+required=('refseq',))` reports `[UNFIT] MISSING: refseq <- do not point the project here`, so the guard
+works. The essentiality label cache lives on SERVER2 (`ssh server2`, `D:\dna_decode_cache\essentiality`).
+Do not read the 2026-10-19 text below as current — it said D: was an empty card reader, which would make a
+reader conclude the MPRA substrate is unreachable when it is attached. Historical, 2026-10-19 (pm):**
+`D:` was then a card-reader slot with **no media**, so no `D:/` path resolved — and an earlier version of
+that line said *"no `E:` either"*, which was already FALSE: **`E:` is a
 931.5 GB ST1000LM024 with 925.4 GB free** — **and `E:` detached too (2026-10-20): attachment is
 per-session, never inherited**. It is **NOT the dna_decode data drive** — it holds
 `PythonProjects/` + `Recovery/` + `Videos-kept/`, and its one `dna_decode_cache` (nested at
