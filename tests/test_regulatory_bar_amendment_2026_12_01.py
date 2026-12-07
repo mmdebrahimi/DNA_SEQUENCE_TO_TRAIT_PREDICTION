@@ -38,7 +38,17 @@ FIRST_SCORE = ROOT / "wiki" / "regulatory_arm_first_score_2026-11-30.json"
 #: The locus-label-shuffled figure measured 2026-11-30. It is the BINDING member -- the largest of
 #: the three -- so it is the threshold a primary has to clear. Lives here as the value this file
 #: checks the scorer AGAINST, never as something written into the bar.
-MEASURED_BINDING_THRESHOLD = 0.29756785525266455
+#: The largest figure a primary must EXCEED, read from the committed 2026-11-30 panel cache.
+#:
+#: MOVED 2026-12-06, and this line is the mechanical proof that the retirement was NOT
+#: outcome-neutral. It was 0.29756785525266455 (`locus_label_shuffled`) from this bar's freezing
+#: until 2026-12-06, when that member was retired from `panel_order` for being the wrong KIND of
+#: quantity -- a locus-label shuffle destroys the conditioning rather than the signal, so its
+#: conditioned figure converges on the POOLED statistic by construction and was never comparable
+#: with a primary's conditioned one (`wiki/regulatory_panel_threshold_kind_2026-12-06.md`).
+#: The binding member is now `kmer_ridge`, and the threshold LOWERED by 0.009185.
+MEASURED_BINDING_THRESHOLD = 0.2883829383056572
+MEASURED_BINDING_THRESHOLD_BEFORE_2026_12_06 = 0.29756785525266455
 
 
 def _bar():
@@ -71,9 +81,15 @@ def _scored(within, n_cell_types=1, draws=None):
 
 
 def _real_panel():
-    """The three members that carried a number on 2026-11-30, at their measured values."""
+    """LIVE panel members that carried a number on 2026-11-30, at their measured values.
+
+    Scoped to `panel_order` as of 2026-12-06. Reading every member that carried a figure would put
+    the RETIRED `locus_label_shuffled` back into the comparison set and silently restore the
+    threshold the retirement removed -- a fixture quietly contradicting the bar it tests.
+    """
+    panel = set(_bar()["panel_order"])
     return {m: v["within_locus"] for m, v in _committed_panel().items()
-            if v.get("within_locus") is not None}
+            if v.get("within_locus") is not None and m in panel}
 
 
 # --- the comparison set did not change -----------------------------------------------------------
@@ -88,12 +104,29 @@ def test_the_amended_panel_is_EXACTLY_the_set_that_carried_a_number_on_2026_11_3
     """
     carried_a_number = {m for m, v in _committed_panel().items()
                         if v.get("within_locus") is not None}
-    assert carried_a_number == set(_bar()["panel_order"]), (
-        "the amended panel is not the set that carried a figure: kept-but-unscored %s, "
-        "dropped-but-scored %s"
-        % (sorted(set(_bar()["panel_order"]) - carried_a_number),
-           sorted(carried_a_number - set(_bar()["panel_order"])))
-    )
+    panel = set(_bar()["panel_order"])
+    retired = _bar()["retired_panel_members"]
+
+    # HALF ONE, UNCHANGED AND STILL STRICT: nothing in the panel may have failed to carry a figure.
+    # A member with no number cannot be exceeded, so it would block check_order's first row forever.
+    assert not (panel - carried_a_number), (
+        "these panel members carried no figure on 2026-11-30: %s"
+        % sorted(panel - carried_a_number))
+
+    # HALF TWO, RE-SCOPED 2026-12-06. The 12-01 claim was that the panel is EXACTLY the set that
+    # carried a figure. The 12-06 amendment SUPERSEDES that: it retired `locus_label_shuffled`,
+    # which did carry one -- the binding one. The equality cannot hold and should not be asserted.
+    #
+    # What this test still protects is the thing that mattered: a figure may not leave the
+    # comparison set SILENTLY. A member that carried a number and is no longer in the panel must be
+    # in `retired_panel_members` WITH A REASON, so a quiet deletion still turns this red.
+    dropped = carried_a_number - panel
+    for name in sorted(dropped):
+        assert name in retired, (
+            "%s carried a figure on 2026-11-30 and is no longer in panel_order, but is not recorded "
+            "in retired_panel_members. A threshold may not leave the comparison set silently."
+            % name)
+        assert retired[name].get("reason"), "%s is retired with no reason recorded" % name
 
 
 def test_the_members_the_amendment_removed_are_exactly_those_that_carried_NO_number():
@@ -102,10 +135,24 @@ def test_the_members_the_amendment_removed_are_exactly_those_that_carried_NO_num
                        if v.get("within_locus") is None}
     removed = (set(_bar()["retired_panel_members"])
                | set(_bar().get("conditional_panel_members", {})))
-    assert removed == carried_nothing, (
-        "removed %s but the unscored members were %s"
-        % (sorted(removed), sorted(carried_nothing))
-    )
+
+    # Every member that carried NO number must have been removed. This direction is the original
+    # claim and is untouched: leaving an unscored member in the panel is what made the bar
+    # ungradable for five days.
+    assert carried_nothing <= removed, (
+        "these carried no figure and are still live: %s" % sorted(carried_nothing - removed))
+
+    # The converse is no longer equality, by design. The 12-06 amendment removed a member that DID
+    # carry a figure, so any extra removal must declare a retirement date LATER than 2026-12-01 --
+    # which is what distinguishes a recorded supersession from the 12-01 amendment having quietly
+    # dropped a threshold it claimed not to touch.
+    for name in sorted(removed - carried_nothing):
+        entry = _bar()["retired_panel_members"].get(name)
+        assert entry is not None, "%s removed but not recorded as retired" % name
+        assert entry.get("retired", "") > "2026-12-01", (
+            "%s carried a figure and was removed, but its retirement is dated %r -- on or before "
+            "2026-12-01, which would mean the 12-01 amendment dropped a threshold while claiming "
+            "the comparison set was unchanged." % (name, entry.get("retired")))
     # And each removed member must say WHY in the bar, not merely be absent from the panel.
     # Every retirement must state a REASON. The subsumption key is specific to mean_profile,
     # whose constraint moved into the primary; tissue_label_shuffled's constraint did not move
@@ -185,7 +232,10 @@ def test_the_bar_now_declares_NO_conditional_members():
         "non-empty, so an empty dict would turn it red"
     )
     assert RB.CONDITIONAL_PANEL_MEMBERS == ()
-    assert set(bar["retired_panel_members"]) == {"mean_profile", "tissue_label_shuffled"}
+    # Three as of 2026-12-06: `locus_label_shuffled` joined them, for the wrong-KIND-of-quantity
+    # reason rather than the never-carried-a-figure reason the first two share.
+    assert set(bar["retired_panel_members"]) == {
+        "locus_label_shuffled", "mean_profile", "tissue_label_shuffled"}
 
 
 def test_with_no_conditional_member_the_gate_is_INERT_and_the_count_is_NOT_required():
@@ -406,8 +456,9 @@ def test_honest_limit_index_3_still_means_what_every_other_artifact_cites():
     """
     limits = _bar()["honest_limits_fixed_in_advance"]
     assert limits[3] == "Cell types are reported separately and are never pooled."
-    assert len(limits) == 8, (
-        "three limits were appended 2026-12-01 and one more 2026-12-02; got {}".format(len(limits))
+    assert len(limits) == 9, (
+        "three limits were appended 2026-12-01, one more 2026-12-02 and one more 2026-12-06; "
+        "got {}".format(len(limits))
     )
     appended = " ".join(limits[4:])
     assert "NO tissue-specificity claim" in appended

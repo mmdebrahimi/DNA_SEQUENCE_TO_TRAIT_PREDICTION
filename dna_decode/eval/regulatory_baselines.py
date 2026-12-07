@@ -79,7 +79,17 @@ def tissue_label_shuffled_null(signal, loci, tissues, seed=0):
 # UNREACHABLE_MEMBERS below, which is deliberately NOT pruned -- it is the record of why the panel
 # was ungradable for five days, and a reader who finds the shorter panel should be able to find
 # that out here.
-PANEL_MEMBERS = ("gc_content", "kmer_ridge", "locus_label_shuffled")
+#
+# SHRUNK AGAIN 2026-12-06 under delegated user authority: `locus_label_shuffled` RETIRED. It is not
+# a correctly-shaped null -- it permutes the GROUPING and leaves the predictor alone, so the
+# residualization approaches the identity and its conditioned figure converges on the POOLED
+# statistic rather than on the zero its own declaration names. Unlike the two retirements above it
+# DID carry the binding figure, so this one LOWERED the set a primary must exceed, 0.2976 -> 0.2884.
+# Its DECLARATION in MEMBER_DIRECTIONS is deliberately KEPT (see there).
+#
+# NO MEMBER OF THIS PANEL IS RANDOMIZED. A direction verdict here is declaration-only, which is why
+# Decision 1 of 2026-12-06 answered NO to a fifth gating check and shipped a tripwire instead.
+PANEL_MEMBERS = ("gc_content", "kmer_ridge")
 
 #: EMPTY as of 2026-12-02, and deliberately still a declared category.
 #:
@@ -97,8 +107,12 @@ CONDITIONAL_PANEL_MEMBERS = ()
 #: Retired members, kept so the name resolves for a reader of an older artifact, and so the REASON
 #: each left survives the member. Set-equal to the bar's `retired_panel_members`, tied by test.
 #: `mean_profile` retired 2026-12-01 (vacuous by construction, constraint subsumed by the primary);
-#: `tissue_label_shuffled` retired 2026-12-02 (control undefined under the pinned locus reading).
-RETIRED_PANEL_MEMBERS = ("mean_profile", "tissue_label_shuffled")
+#: `tissue_label_shuffled` retired 2026-12-02 (control undefined under the pinned locus reading);
+#: `locus_label_shuffled` retired 2026-12-06 (destroys the CONDITIONING not the signal, so its
+#: contracted zero is unreachable by construction; the correctly-shaped null is `permutation_null`,
+#: which the bar already carries and already passes). The 12-06 retirement is the only one of the
+#: three that LOWERED the threshold a primary must exceed.
+RETIRED_PANEL_MEMBERS = ("locus_label_shuffled", "mean_profile", "tissue_label_shuffled")
 
 # MEASURED 2026-11-28. A panel member is UNREACHABLE when the metric cannot consume the thing the
 # member perturbs, so running it changes nothing and it can never fail.
@@ -198,6 +212,13 @@ DIRECTION_KIND_ANTI_CORRELATED = "member-anti-correlated-with-primary"
 # References are named, not valued: `signal_destroyed_zero` and `primary_pooled_statistic` are
 # RUNTIME quantities of whichever substrate is being scored, so the consumer resolves them and
 # passes the numbers in. Baking a number here would pin the declaration to one substrate.
+#
+# `locus_label_shuffled` WAS RETIRED FROM `panel_order` 2026-12-06 AND ITS DECLARATION IS KEPT HERE
+# ON PURPOSE. The retirement rests on this member's MEASURED inverted verdict, so dropping the
+# declaration would delete the evidence for the decision -- and `panel_direction_disclosure` reads
+# this table to keep reporting it. The table therefore covers `PANEL_MEMBERS` PLUS
+# `RETIRED_PANEL_MEMBERS` that are measurable; `assert_declarations_cover` takes the retired set
+# explicitly so a STRAY declaration is still caught while a retained one is not.
 #
 # ONLY `locus_label_shuffled` IS MEASURABLE. `gc_content` and `kmer_ridge` are deterministic fits
 # with no seed, so there is nothing to redraw and their direction is a DECLARATION about their

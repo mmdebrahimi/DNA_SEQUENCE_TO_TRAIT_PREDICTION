@@ -274,7 +274,26 @@ def panel_direction_disclosure(bar: dict) -> dict:
             unmeasured_because = ("artifact_present_but_unreadable (%s); NOT absent -- do not go "
                                   "looking for a missing file" % type(exc).__name__)
 
-    for name in bar["panel_order"]:
+    # PANEL PLUS RETIRED-BUT-MEASURABLE, and the second half is load-bearing (2026-12-06).
+    #
+    # This loop used to read `bar["panel_order"]` alone. On 2026-12-06 `locus_label_shuffled` was
+    # retired from that list BECAUSE its measured direction verdict is INVERTED -- so a disclosure
+    # keyed on the live panel would have dropped the member at the exact moment its measurement
+    # became the evidence for a decision, and a reader would have found a panel with no disclosed
+    # direction problem and no trace that one had ever been measured. A retirement must not erase
+    # its own evidence.
+    #
+    # A retired member is flagged `retired_from_panel` and carries `gates_nothing`, so nobody can
+    # read it as a live threshold. Only MEASURABLE retired members are included: a retired member
+    # that was never randomized has no verdict to preserve and listing it would pad the block.
+    retired_measurable = tuple(
+        name for name in baselines.RETIRED_PANEL_MEMBERS
+        if name not in bar["panel_order"]
+        and getattr(baselines.MEMBER_DIRECTIONS.get(name), "randomized", False)
+    )
+    out["panel_order_read"] = list(bar["panel_order"])
+    out["retired_but_still_reported"] = list(retired_measurable)
+    for name in tuple(bar["panel_order"]) + retired_measurable:
         decl = baselines.MEMBER_DIRECTIONS.get(name)
         if decl is None:
             out["members"][name] = {"status": "UNDECLARED",
@@ -287,6 +306,11 @@ def panel_direction_disclosure(bar: dict) -> dict:
             "forbidden_reference": decl.forbidden_reference,
             "measurable": decl.randomized,
         }
+        if name in retired_measurable:
+            entry["retired_from_panel"] = True
+            entry["gates_nothing"] = (
+                "retired from panel_order, so it is no longer a figure the primary must exceed. "
+                "Reported because its measured verdict is the evidence its retirement rests on.")
         got = measured.get(name)
         if decl.randomized and got:
             entry["verdict"] = got["verdict"]

@@ -193,10 +193,12 @@ def test_NO_live_panel_member_is_inert_which_is_what_the_amendment_bought():
     """
     status = RB.panel_reachability({m: 1.0 for m in RB.PANEL_MEMBERS})
     assert sorted(m for m, v in status.items() if not v["reachable"]) == []
+    # `locus_label_shuffled` left this list on 2026-12-06 -- RETIRED from panel_order, not found
+    # unreachable. Reachability and MEMBERSHIP are different properties, and it was always reachable:
+    # that is precisely why it carried the binding figure and why retiring it lowered the threshold.
     assert sorted(m for m, v in status.items() if v["reachable"]) == [
         "gc_content",
         "kmer_ridge",
-        "locus_label_shuffled",
     ]
 
 

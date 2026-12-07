@@ -14,6 +14,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+# NOTE 2026-12-06. These fixtures used to hang their malformed-member cases on
+# `locus_label_shuffled`, which was RETIRED from `panel_order` that day (it destroys the
+# conditioning rather than the signal, so its contracted zero is unreachable by construction --
+# `wiki/regulatory_panel_threshold_kind_2026-12-06.md`). A guard keyed on a member the scorer no
+# longer reads passes VACUOUSLY: the scorer skips the bad value and the remaining members clear, so
+# every one of these returned REGULATORY_SIGNAL instead of a refusal. They now target `kmer_ridge`,
+# a LIVE member, which is what they were always meant to exercise -- the mechanism, not a name.
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -346,12 +354,12 @@ def test_a_single_unscored_member_is_enough_to_block(monkeypatch):
     panel = _numeric_panel(0.10)
     # Was `mean_profile` until the 2026-12-01 amendment retired it. Any DECLARED member exercises
     # the same boundary; the point is that one unscored member of N blocks, not which one.
-    panel["locus_label_shuffled"] = None
+    panel["kmer_ridge"] = None
     out = S.score(_bar(), _scored(within=0.80), panel)
 
     assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
     detail = out["checks"][0]["detail"]
-    assert "locus_label_shuffled" in detail
+    assert "kmer_ridge" in detail
     assert "gc_content" not in detail, (
         "only the unscored member should be named, so the reader knows which one to fix: %s"
         % detail
@@ -571,7 +579,7 @@ def test_a_strongly_ANTI_CORRELATED_panel_member_is_a_genuine_bar_to_clear():
     the vacuous direction -- an anti-correlated baseline would become free to pass.
     """
     panel = _numeric_panel(0.10)
-    panel["locus_label_shuffled"] = -0.80
+    panel["kmer_ridge"] = -0.80
     ok, detail = S._check_primary_decision(_bar(), _scored(within=0.50), panel)
 
     assert ok is False, (
@@ -579,7 +587,7 @@ def test_a_strongly_ANTI_CORRELATED_panel_member_is_a_genuine_bar_to_clear():
         "signed. A shuffled-label null that explains 0.80 of the variance is a real bar: %s"
         % detail
     )
-    assert "locus_label_shuffled 0.8000" in detail, (
+    assert "kmer_ridge 0.8000" in detail, (
         "the member should be reported at its magnitude, which is what it was compared at: %s"
         % detail
     )
@@ -619,13 +627,13 @@ def test_a_DICT_member_carrying_no_figure_is_UNSCORED_not_silently_zero(monkeypa
     panel = {m: {"within_locus": 0.10} for m in _bar()["panel_order"]}
     # Was `mean_profile` until the 2026-12-01 amendment retired it from `panel_order`; a dict
     # carrying no figure must route the same way whichever DECLARED member it belongs to.
-    panel["locus_label_shuffled"] = {"pooled": 0.9, "status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR"}
+    panel["kmer_ridge"] = {"pooled": 0.9, "status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR"}
     out = S.score(_bar(), _scored(within=0.80), panel)
 
     assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE"
     assert out["decided_at_check"] == "panel_complete"
     assert "PRESENT BUT UNSCORED" in out["checks"][0]["detail"]
-    assert "locus_label_shuffled" in out["checks"][0]["detail"]
+    assert "kmer_ridge" in out["checks"][0]["detail"]
 
 
 def test_a_REAL_refusal_record_routes_to_its_mapped_outcome_and_carries_no_note():
@@ -810,13 +818,13 @@ def test_an_INFINITE_panel_value_counts_as_unscored_too(monkeypatch):
     monkeypatch.setattr(RB, "UNREACHABLE_MEMBERS", {})
     for bad in (float("inf"), float("-inf")):
         panel = _numeric_panel(0.10)
-        panel["locus_label_shuffled"] = bad
+        panel["kmer_ridge"] = bad
         out = S.score(_bar(), _scored(within=0.80), panel)
         assert out["verdict"] == "INDETERMINATE_PANEL_INCOMPLETE", (
             "an infinite panel member must be UNSCORED, not compared; got %r for %r"
             % (out["verdict"], bad)
         )
-        assert "locus_label_shuffled" in out["checks"][0]["detail"]
+        assert "kmer_ridge" in out["checks"][0]["detail"]
     assert S._member_value({"m": float("inf")}, "m") is None
     assert S._member_value({"m": float("-inf")}, "m") is None
     assert S._member_value({"m": 0.10}, "m") == 0.10, "a finite figure must still pass through"

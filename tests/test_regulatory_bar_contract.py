@@ -178,10 +178,81 @@ def test_every_member_the_BAR_declares_carries_a_DIRECTION_declaration():
     bar had gained.
     """
     from dna_decode.eval.panel_direction import assert_declarations_cover
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS, RETIRED_PANEL_MEMBERS
+
+    bar = json.loads(BAR_PATH.read_text(encoding="utf-8"))
+    # `retired` is passed from the CODE's tuple while `members` comes from the BAR, so the two
+    # lists stay independently maintained -- the whole point of keying this off the bar. A member
+    # retired from the panel keeps its declaration (the 2026-12-06 retirement rests on its measured
+    # verdict), and a declaration for a name in neither set is still caught.
+    assert_declarations_cover(tuple(bar["panel_order"]), MEMBER_DIRECTIONS,
+                              retired=RETIRED_PANEL_MEMBERS)
+
+
+def test_NO_panel_member_is_RANDOMIZED__the_fifth_gate_TRIPWIRE():
+    """DECISION 1 (2026-12-06) ANSWERED NO: the direction verdict is NOT a gating check. This is
+    what shipped instead, and it exists to make that answer EXPIRE rather than persist by default.
+
+    The reasoning it encodes. A gate on direction could only ever fire on a RANDOMIZED member --
+    a deterministic fit has nothing to redraw, so `classify_member_direction` returns
+    NOT_RANDOMIZED_DECLARATION_ONLY for it. After `locus_label_shuffled` was retired from
+    `panel_order` on 2026-12-06 every remaining member is deterministic, so a fifth gating check
+    would have been DEAD VOCABULARY on the day it shipped -- and it would have cost an edit to
+    `check_order`, whose `frozen_before` is "any human regulatory-activity model score". Spending
+    the single most consequential edit available on this bar to add a check that cannot fire is the
+    worst available trade.
+
+    This repo has refused exactly this shape once before and the precedent is cited two files over:
+    the `doubt_layer` renderer was deliberately NOT written because no cell could trigger it, and a
+    tripwire shipped in its place. `CONDITIONAL_PANEL_MEMBERS` in `regulatory_baselines` carries the
+    same note. Don't ship speculative output; make its absence detectable when it starts mattering.
+
+    So this test goes RED the moment the panel gains a randomized member -- which is the first
+    moment there is anything to answer the gating question ABOUT. Answer it then, with a real member
+    in hand, instead of now on a single historical case.
+
+    It reads the BAR for membership and the CODE for randomization, so the two stay independent.
+    """
     from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS
 
     bar = json.loads(BAR_PATH.read_text(encoding="utf-8"))
-    assert_declarations_cover(tuple(bar["panel_order"]), MEMBER_DIRECTIONS)
+    randomized = [name for name in bar["panel_order"]
+                  if getattr(MEMBER_DIRECTIONS.get(name), "randomized", False)]
+    assert not randomized, (
+        "panel_order has gained a RANDOMIZED member: {}. Decision 1 of 2026-12-06 answered NO to a "
+        "fifth gating check ONLY because no panel member could trigger one, which made the gate "
+        "dead vocabulary. That premise no longer holds, so the question is live again: should the "
+        "direction verdict become a gating check in check_order? Answer it deliberately -- do not "
+        "silence this test. Note that check_order's frozen_before is 'any human "
+        "regulatory-activity model score', so the amendment window is closed once a predictor has "
+        "been scored.".format(randomized)
+    )
+
+
+def test_the_fifth_gate_TRIPWIRE_is_NON_VACUOUS():
+    """The tripwire must fire on a randomized panel member, and must NOT fire on a retired one.
+
+    The second half is the part worth testing. `locus_label_shuffled` is retired from the panel and
+    its declaration is KEPT (randomized=True) because the retirement rests on its measured verdict.
+    A tripwire that scanned the declaration TABLE instead of the PANEL would therefore be red right
+    now, for a member that gates nothing -- so it would have been silenced on day one and would
+    never have fired for a real reason.
+    """
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS, RETIRED_PANEL_MEMBERS
+
+    bar = json.loads(BAR_PATH.read_text(encoding="utf-8"))
+
+    # The retained retired declaration IS randomized, and is NOT in the panel. Both halves asserted,
+    # so this stays a real control rather than a tautology if the declaration is ever dropped.
+    assert MEMBER_DIRECTIONS["locus_label_shuffled"].randomized is True
+    assert "locus_label_shuffled" not in bar["panel_order"]
+    assert "locus_label_shuffled" in RETIRED_PANEL_MEMBERS
+
+    # Simulate the panel gaining it back: the tripwire's predicate must now flag it.
+    grown = list(bar["panel_order"]) + ["locus_label_shuffled"]
+    flagged = [n for n in grown
+               if getattr(MEMBER_DIRECTIONS.get(n), "randomized", False)]
+    assert flagged == ["locus_label_shuffled"], flagged
 
 
 def test_the_direction_declaration_guard_is_NON_VACUOUS():
@@ -310,7 +381,19 @@ def test_the_disclosure_declares_itself_a_DISCLOSURE_and_names_the_frozen_constr
     d = _disclosure()
     assert "DISCLOSURE ONLY" in d["scope"]
     assert "frozen" in d["scope"]
-    assert set(d["members"]) == set(json.loads(BAR_PATH.read_text(encoding="utf-8"))["panel_order"])
+    # Panel PLUS retired-but-measurable members (2026-12-06). Keying this to `panel_order` alone
+    # would have let the retirement of a MEASURED member silently delete its own disclosure.
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS, RETIRED_PANEL_MEMBERS
+    panel = json.loads(BAR_PATH.read_text(encoding="utf-8"))["panel_order"]
+    expected = set(panel) | {
+        n for n in RETIRED_PANEL_MEMBERS
+        if n not in panel and getattr(MEMBER_DIRECTIONS.get(n), "randomized", False)
+    }
+    assert set(d["members"]) == expected, (d["members"].keys(), expected)
+    for name in expected - set(panel):
+        assert d["members"][name]["retired_from_panel"] is True
+        assert "gates_nothing" in d["members"][name], (
+            "a retired member must say it gates nothing, or a reader may read it as a threshold")
 
 
 # ------------------------------------------- the disclosure's UNDECLARED and DEGRADED branches
@@ -450,7 +533,15 @@ def test_the_guard_does_NOT_fire_on_the_real_disclosure_and_the_probe_stays_read
 
     assert dict(baselines.UNREACHABLE_MEMBERS) == before
     report = json.loads(out.read_text(encoding="utf-8"))
-    assert set(report["panel_direction"]["members"]) == set(_bar_dict()["panel_order"])
+    # Panel PLUS retired-but-measurable (2026-12-06), same reason as the disclosure test above:
+    # the retirement of a MEASURED member must not delete its own disclosure.
+    from dna_decode.eval.regulatory_baselines import MEMBER_DIRECTIONS, RETIRED_PANEL_MEMBERS
+    _panel = _bar_dict()["panel_order"]
+    _expected = set(_panel) | {
+        n for n in RETIRED_PANEL_MEMBERS
+        if n not in _panel and getattr(MEMBER_DIRECTIONS.get(n), "randomized", False)
+    }
+    assert set(report["panel_direction"]["members"]) == _expected
 
 # --------------------------------------- the consumer RESOLVES the artifact instead of pinning a date
 #

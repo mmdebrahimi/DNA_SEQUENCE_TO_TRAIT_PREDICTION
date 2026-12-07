@@ -126,10 +126,23 @@ class MemberDirection:
                 "expected=%r forbidden=%r" % (self.expected_reference, self.forbidden_reference))
 
 
-def assert_declarations_cover(members, declarations) -> None:
-    """Every panel member must carry a declaration. A new member cannot ship undeclared."""
+def assert_declarations_cover(members, declarations, *, retired=()) -> None:
+    """Every panel member must carry a declaration. A new member cannot ship undeclared.
+
+    `retired` widens what a declaration table is ALLOWED to carry, and never what it must. A member
+    retired from a panel keeps its declaration on purpose: the measured verdict is usually the
+    evidence the retirement rests on, and a disclosure consumer reads this table to go on reporting
+    it. Without this parameter the only way to retire a measured member was to delete the record of
+    why -- which is the failure mode that made the 2026-12-06 retirement risky.
+
+    Both directions still bite. A panel member with no declaration is `missing` exactly as before,
+    and a declaration for a name that is neither live nor retired is still `extra`, so the table
+    cannot quietly accumulate entries for members that never existed. `retired` defaults to empty,
+    so every caller that wants exact set equality gets it by saying nothing.
+    """
+    allowed = set(members) | set(retired)
     missing = [m for m in members if m not in declarations]
-    extra = [m for m in declarations if m not in members]
+    extra = [m for m in declarations if m not in allowed]
     if missing or extra:
         raise DirectionError(
             "declaration table does not match the panel: missing=%r extra=%r" % (missing, extra))
