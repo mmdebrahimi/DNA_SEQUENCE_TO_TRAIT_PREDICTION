@@ -161,7 +161,7 @@ verified per file, 10 cohorts / **580 lines / 490 UNIQUE accessions** / 290 R / 
 `<acc>\t<label>`; 62 accessions recur across cohorts (max 4x) because the same isolate is scored against
 different drugs — **so accession is NOT a key for the label and these must stay per-cohort; any merge keyed
 on accession silently collapses contradictory labels.** Still gitignored, so still not in git. Backed up to `E:/dna_decode_recovered_labels_2026-10-19/`.
-**Sourmash does NOT unblock the clonality route: all 10 cohorts stop at the M4 reconcile gate before any distance, because `amrfinder_runs/` is absent 10 of 10 — `wiki/native_clonality_route_blocker_2026-10-19.md`.**
+**The clonality route is blocked by a TOOLCHAIN, not by data — re-measured 2026-12-06.** All 10 cohorts stop at the M4 reconcile gate because `amrfinder_runs/` is absent 10 of 10, and the chain below it is: AMRFinderPlus -> Docker (NOT installed here) or WSL2 -> Virtual Machine Platform + BIOS virtualization, which `wsl --status` still refuses. `data/amrfinder_db` exists and is EMPTY. Labels ARE present (`data/raw/*/selected.tsv`, 10 of 10) and genomes ARE present (`D:/dna_decode_xfer/raw/*/refseq`, 580), so do NOT go looking for data. One BIOS setting plus a DB download. `wiki/native_clonality_route_blocker_2026-10-19.md` + `wiki/overnight_findings_2026-12-06.md` §5.**
 **CORRECTION: clause 2 does NOT compare an accession set.** It compares the **minority effective-lineage
 COUNT** for exact equality on near-bar pairs; the bar says `accession` zero times. The accession set still
 matters, but indirectly — it is the clustering input, so a rebuilt cohort would silently move those counts.** **RESOLVED the same day: the 61

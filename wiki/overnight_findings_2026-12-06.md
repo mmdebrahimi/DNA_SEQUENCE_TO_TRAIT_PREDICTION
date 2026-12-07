@@ -115,3 +115,62 @@ Worth noting for whoever picks this up: the walls recorded against those two sou
 for the **FBA** consumer, which needs a genome-scale model. The ladder needs only labels plus gene
 annotations, so those walls may not bind this consumer at all. Unverified; stated as the question to
 ask, not as an answer.
+
+---
+
+# 5. WALL AUDIT — the user corrected me twice, and both corrections held
+
+Added after the user read the above and said: *"who says it is deferred? we have already built
+soraya hour long, quite a while back! D is my external drive and most our data is there."* Both were
+right, and checking them turned up a pattern worth more than either.
+
+**Correction A — Soraya's hours-long unattended operation IS built.** I quoted the skill's
+four-named-limits list (*"Hours-long unattended (L3) -> deferred"*) and ignored the
+Interruption-resilience section of the SAME file, which describes the engine and names it: *"Token-only
+resident loop (2026-07-29, `scripts/relay_resident.py`) is the ENGINE that actually relaunches."*
+Measured: `relay_resident.py` 510 lines, `soraya_cron.py` 520, plus `relay_launcher.py`,
+`relay_cooperative.py`, `relay_handoff.py`, `relay_validate.py` — all present. **The skill's own
+limits list is stale against its own body.** What genuinely remains operator-gated is narrower and
+still true: the unattended permission posture and *arming* a recurring scheduler.
+
+**Correction B — D: is the external data drive and the data is there.** Measured:
+`D:/dna_decode_xfer/raw/` holds **all 10 provenance-disjoint cohorts, 580 genomes** (40 + 9x60), each
+with a `.fna` and a matching `selected.tsv` line. `external_root` reported `UNFIT` only because it
+probes for `dna_decode_cache` containing `refseq`, and the real tree is `dna_decode_xfer` — the guard
+checked the path it was told to, which was the wrong path.
+
+## The pattern: four asserted walls, checked in one pass
+
+| asserted wall | measured | verdict |
+|---|---|---|
+| `D:` is a card-reader slot with no media, no `D:/` path resolves | mounted, 834 GB free, holds the cohorts | **STALE** |
+| cohort labels "NOT recoverable from this repo" | `data/raw/*/selected.tsv` present **10 of 10**, locally | **STALE** |
+| essentiality label cache absent | present on **server2** (`CEGv2`, `NEGv1`, `goodall`) | **STALE** |
+| Soraya hours-long operation deferred | built; 6 relay modules on disk | **STALE** |
+| `blastn` absent · native `mash` absent · virtualization off | absent · absent · off | **REAL** |
+
+CLAUDE.md names this exact failure as its own recurring error — *"I called a wall too early THREE
+times in one session ... the pattern is reaching for EXTERNAL before exhausting READABLE"* — and four
+independent checks in one pass each found the wall elsewhere or absent. **The standing lesson is not
+new; what is new is that it is now measured at four-for-four in a single sitting.**
+
+## The clonality wall IS real, and it resolves to ONE firmware setting
+
+Worth restating precisely, because the current framing sends a reader after the wrong thing. The
+chain, each link checked tonight:
+
+`native clonality route` -> needs `amrfinder_runs/` (**0 present**) -> needs AMRFinderPlus -> needs
+Docker (**not installed**) or WSL2 -> needs Virtual Machine Platform + BIOS virtualization ->
+`wsl --status` returns *"Please enable the Virtual Machine Platform Windows feature and ensure
+virtualization is enabled in the BIOS."*
+
+So the blocker is **not** missing data — labels and genomes are both present — and **not**
+code-closable. It is a BIOS setting plus an AMRFinder DB download (`data/amrfinder_db` exists and is
+**empty**). That is one trip to firmware, not a data-recovery project, and it would unblock: the
+clonality route's M4 reconcile, the 3 Klebsiella cohorts with incomplete cached runs, and the
+species cross-tabs currently withheld for the same reason.
+
+**Honest limit on this audit:** five claims, chosen because they were cheap to check and I had
+tripped over them; this is not a sweep of every wall CLAUDE.md asserts. A `STALE` verdict means the
+claim is wrong *now*, not that it was wrong when written — three of the four carry 2026-10 dates and
+the disk situation has since changed.
