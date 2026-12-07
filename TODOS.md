@@ -775,7 +775,7 @@ satisfiability probe untouched), not by a test asserting the verdicts are unchan
 and deleted as vacuous.
 
 - [ ] **[USER AUTHORITY] Should the direction verdict become a fifth GATE, or stay a disclosure?**
-      **NOW RIPE (2026-12-06), and the objection I raised against it has been measured away.** The
+      **ANSWERED 2026-12-06 — NO, and a TRIPWIRE shipped instead: `wiki/regulatory_panel_threshold_kind_2026-12-06.md`.** The panel's only randomized member was retired from `panel_order` the same day, so a gate could never fire; the tripwire is red the moment one returns, which re-opens this deliberately. Text below kept as written. **NOW RIPE (2026-12-06), and the objection I raised against it has been measured away.** The
       blocker was that a gate inherits its classifier's false-positive window, and that window was
       unmeasured; on the pre-fix rule it was **420 of 653 decisive verdicts (64%) unearned**, and
       after the fix it is **0 of 233** on the same grid

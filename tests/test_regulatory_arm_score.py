@@ -297,7 +297,41 @@ def test_both_amendments_left_every_decision_bearing_key_intact():
     # The third amendment RETIRED a member, so the key assertion is that panel_order did NOT move:
     # that is what proves the set of figures a primary must exceed is unchanged.
     assert "panel_order" in " ".join(rec3["what_did_not_change"])
-    assert bar["amended"] == "2026-12-02"
+
+    # THE THIRD AMENDMENT, 2026-12-06 -- and it is the one that BREAKS the pattern the two above
+    # share, so it is pinned on exactly that difference rather than by analogy.
+    rec4 = bar["amendment_record_2026_12_06"]
+    assert rec4["pre_amendment_sha256"] == (
+        "a62c1af96d1b22d2620242c90d15e3b250dc81b6b634547d603b702e5d75914a"
+    )
+    assert rec4["date"] == "2026-12-06"
+    # 12-01 and 12-02 both proved themselves by an UNCHANGED panel_order. This one MOVED it, so the
+    # record must say so in those terms -- a retirement that lowered the bar while borrowing the
+    # earlier legitimacy proof is precisely the bar-shopping shape this arm exists to prevent.
+    not_neutral_4 = rec4["it_is_NOT_outcome_neutral_and_that_is_stated_first"]
+    assert "LOWERS" in not_neutral_4, not_neutral_4
+    assert "0.2976" in not_neutral_4 and "0.2884" in not_neutral_4, not_neutral_4
+    assert "supersedes that proof" in not_neutral_4, (
+        "the record must say it SUPERSEDES the unchanged-panel_order proof rather than relying on it"
+    )
+    assert "Delegated user authority" in rec4["authority"]
+    # Decision 1 was NO, and check_order is the artifact of that answer.
+    assert "ANSWERED NO" in rec4["decision_1_direction_gating"]
+    assert [c[0] for c in bar["check_order"]] == [
+        "panel_complete", "group_floor", "permutation_null", "primary_decision"]
+    assert "locus_label_shuffled" not in bar["panel_order"]
+    assert "locus_label_shuffled" in bar["retired_panel_members"]
+
+    # The LIVE currency field. It read 2026-12-02 for part of 2026-12-06 because the amendment
+    # script never touched it -- the one field a reader checks to ask whether what they are looking
+    # at is current -- and was fixed forward by
+    # scripts/fix_regulatory_bar_amended_key_2026-12-06.py. Pinned so it cannot go stale silently
+    # again behind a fourth amendment.
+    assert bar["amended"] == "2026-12-06", (
+        "the bar's `amended` key is {!r} but its newest amendment record is dated {!r}. A stale "
+        "currency field tells a reader the newest changes are not there."
+        .format(bar["amended"], rec4["date"])
+    )
     assert bar["thresholds_fixed_before_any_model_score"]["rule"].startswith(
         "No numeric effect-size tolerance"
     ), "the amendment must not have introduced an effect-size threshold"

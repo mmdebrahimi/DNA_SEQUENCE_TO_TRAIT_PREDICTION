@@ -13,6 +13,14 @@ resolved and its scan figure is superseded by a proper sweep)
 
 ## DECISIONS NEEDED — one, and it is now ripe
 
+> **ANSWERED LATER THE SAME DAY — NO. This section is kept as written and is superseded:**
+> `wiki/regulatory_panel_threshold_kind_2026-12-06.md`. The user delegated the call; the
+> answer is no fifth gating check, `check_order` byte-unchanged, because the panel's only
+> randomized member was retired from `panel_order` the same day, leaving a gate that could
+> never fire. A TRIPWIRE ships instead, red the moment a randomized member returns. The
+> recommendation drafted below — *gate it, but not yet and not on this evidence alone* — is
+> what was followed, with the tripwire as the mechanism for re-asking.
+
 **Should the direction verdict become a fifth GATING check in the acceptance bar?**
 
 Yesterday's memo recorded this as open on the grounds that a fifth gate amends a frozen

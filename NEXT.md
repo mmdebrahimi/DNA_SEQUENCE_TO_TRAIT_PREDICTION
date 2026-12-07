@@ -2,7 +2,7 @@
 
 **Record: `wiki/regulatory_panel_threshold_kind_2026-12-06.md`.** Two decisions were put to the user
 as authority calls and both were delegated back ("use your best judgement"). Bar sha256
-`a62c1af9` -> `4c7c72f9`; **`check_order` BYTE-UNCHANGED**; frozen five byte-unchanged; active
+`a62c1af9` -> `4c7c72f9` -> `6e60e1de` (the second step a same-day forward fix: the amendment left the bar's top-level `amended` key stale at 2026-12-02); **`check_order` BYTE-UNCHANGED**; frozen five byte-unchanged; active
 prospective lock re-verified `ok=True`.
 
 **DECISION 1 — a fifth GATING check on direction: NO.** After Decision 2 every member of

@@ -476,8 +476,10 @@ def build_report(bar: dict, rows_all: list[dict], ladder_table: list[dict], bin_
         # DELIBERATELY NOT SPREAD ACROSS THE REPORT'S TOP LEVEL. Putting `status` and `within_locus`
         # up there would make the report gradeable by passing it straight in, and would thereby
         # ENSHRINE this member as THE primary. Which member is the primary is an unresolved
-        # authority call: `panel_order` lists gc_content, kmer_ridge and locus_label_shuffled, all
-        # three of which are baselines or controls, and `primary` below selects one of them -- so
+        # authority call: `panel_order` lists gc_content and kmer_ridge (it listed
+        # locus_label_shuffled too until 2026-12-06, when that member was retired for being the
+        # wrong KIND of quantity -- `wiki/regulatory_panel_threshold_kind_2026-12-06.md`), both
+        # of which are baselines, and `primary` below selects one of them -- so
         # `primary_decision`, which requires the observed statistic to exceed EVERY panel member,
         # compares the primary against itself and can never pass. The data belongs in the report;
         # the claim that this is the arm's primary does not.

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-06
 **Authority:** Delegated user authority (two decisions put as authority calls, both delegated back)
-**Bar:** `wiki/regulatory_activity_acceptance_bar.json`, sha256 `a62c1af9…` → `4c7c72f9…`
+**Bar:** `wiki/regulatory_activity_acceptance_bar.json`, sha256 `a62c1af9…` → `4c7c72f9…` → `6e60e1de…`
 **Code:** `scripts/amend_regulatory_activity_bar_2026-12-06.py` ·
 `dna_decode/eval/regulatory_baselines.py` · `dna_decode/eval/panel_direction.py` ·
 `scripts/regulatory_scorer_airtightness_probe.py` · `tests/test_regulatory_bar_contract.py`
@@ -40,6 +40,16 @@ The guard's contribution is that the inversion is now reliably *detected*.
 recorded in the bar under *known at amendment time* rather than among the grounds. The score-free
 form of that measurement is: over 200 seeds the member sat within 0.0033 of its own predictor's
 pooled figure.
+
+---
+
+**3. The amendment I wrote left the bar's own `amended` key stale at `2026-12-02`.** It listed
+every decision-bearing key it must not change and added its own amendment record, but never touched
+the one field a reader checks to ask whether what they are looking at is current — so the bar
+asserted it had not been amended since 12-02 while carrying a 12-06 retirement. I had read the 12-02
+script's head and tail and not its body, where that line lives. Fixed forward by
+`scripts/fix_regulatory_bar_amended_key_2026-12-06.py`, which touches exactly that one scalar and
+asserts every other key byte-identical; bar sha256 `4c7c72f9…` → `6e60e1de…`.
 
 ---
 
