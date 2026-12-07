@@ -1,6 +1,6 @@
 <!-- doc-status: active -->
 <!-- measured-on: 2026-11-28 -->
-<!-- recheck-after: 2026-12-05 -->
+<!-- recheck-after: 2027-01-07 -->
 
 # The regulatory-metric arm is 5/6 built, correct where built, and was entirely uncommitted
 
@@ -34,6 +34,40 @@
 > 38.7 MB, about sixteen times the largest tracked file here. A blob that size survives any revert
 > on a public remote, so committing it is not the reversible act preserving the rest of this work
 > was. It is untracked and visible in `git status` rather than gitignored, and is a user decision.
+
+> **RECHECK DONE 2026-12-07 (the `recheck-after: 2026-12-05` promise, kept 2 days late).**
+> Read-only: 63 contract tests (`tests/test_regulatory_bar_contract.py` +
+> `tests/test_regulatory_arm_score.py`) green in 7.12s, rule-gate tier 0 clean 5/5, plus a live
+> read of the bar and of `dna_decode/eval/regulatory_baselines.py`. Nothing was modified in the
+> arm. **All three of this memo's live claims are now discharged; it is retained for the
+> freeze-ordering record below, which no later commit can witness.**
+>
+> 1. **The panel-membership exposure is NOT live.** This memo named the risk that the
+>    baseline-panel list 'sat in three places agreeing only by coincidence'. The `b5500b23` pin it
+>    describes has since survived TWO amendments that both changed membership -- 2026-12-01
+>    (`mean_profile` retired, `tissue_label_shuffled` made conditional then retired 12-02) and
+>    2026-12-06 (`locus_label_shuffled` retired) -- and the live bar's
+>    `panel_order = ['gc_content', 'kmer_ridge']` is set-equal to the code tuple in BOTH
+>    directions, tied by a green contract test. The exposure was real when written and the pin
+>    closed it.
+>
+> 2. **'The arm is preserved, NOT ratified' is STALE and is corrected here.** The bar was
+>    **ratified 2026-11-28** in `e089465a` ('Settle all four pending decisions: no tissue axis,
+>    ratify the bar, amend it, ratify the split') and has been amended four times since, each with
+>    its own record and pre-amendment sha256 in the bar itself
+>    (`amendment_record_2026_12_01` / `_02` / `_06`, plus `amended: 2026-12-06`). The clause
+>    'ratification remains untaken' was true when written and is now false.
+>
+> 3. **The 38.7 MB blob is unchanged and is still the user's call.**
+>    `wiki/encode_regulatory_cohort_probe_2026-11-27.json` measures 37 MB, is still UNTRACKED and
+>    still visible in `git status` rather than gitignored. Nothing about it has moved.
+>
+> **What this recheck did NOT do.** It did not re-verify the freeze mtimes (a historical ordering,
+> unchanged by construction), and it did NOT grade the arm:
+> `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE` still fires because `kmer_ridge` is still both a
+> `panel_order` member and the hardcoded stand-in primary at
+> `scripts/regulatory_arm_score.py`. That is a **producer** defect -- the arm has no primary yet --
+> and no bar edit addresses it.
 
 A READ-ONLY verification of the working-tree arm produced by
 `plans/Build_The_Metric_And_Its_Frozen_Bar_Before_Any_Regulatory_Model_Plan/`. Nothing in that arm
