@@ -227,6 +227,26 @@
         "declared_at": "2026-12-02T16:20:18Z",
         "resolved_at": "2026-12-06T01:15:07Z"
       }
+    },
+    "ceiling: can GENERator-v2-prokaryote-1.2b-base beat an order-3 Markov chain at GENERATING bacterial DNA, tested on a substrate whose structural budget is measured rather than assumed": {
+      "promoter-lora-150bp-finetune": {
+        "name": "promoter-lora-150bp-finetune",
+        "cost_tier": "medium",
+        "status": "measured",
+        "metric": -0.11855,
+        "evidence": "wiki/glm_generator_paired_sweep_verdict_2026-11-20.json + glm_generator_finetune_verdict.json. Signed higher-is-better: the fine-tuned generator LOSES to its own seed-matched 3-mer null at 10 of 10 seeds, mean gap 0.11855 in the null's favour. Teacher-forced loss DID fall (7.4361 -> 6.91478), so this arm measured an exposure-bias failure, NOT a capacity ceiling. Verdict C_NO_IMPROVEMENT; the paired sweep returned DELTA_NOT_ESTABLISHED (spread 0.2072 vs committed effect 0.0271, 7.65x).",
+        "declared_at": "2026-12-07T22:12:55Z",
+        "resolved_at": "2026-12-07T22:12:55Z"
+      },
+      "frame-aligned-cds-corpus-pretrain-then-finetune": {
+        "name": "frame-aligned-cds-corpus-pretrain-then-finetune",
+        "cost_tier": "large",
+        "status": "planned",
+        "metric": null,
+        "evidence": "",
+        "declared_at": "2026-12-07T22:12:55Z",
+        "resolved_at": ""
+      }
     }
   },
   "schema_version": 1

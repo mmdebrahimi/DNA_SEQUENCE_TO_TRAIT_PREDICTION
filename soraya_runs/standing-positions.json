@@ -50,6 +50,25 @@
           "at": "2026-10-09T14:51:15Z"
         }
       ]
+    },
+    "generator-capacity-pinned-not-closed": {
+      "pid": "generator-capacity-pinned-not-closed",
+      "claim": "The GENERator capacity question is PINNED, not closed: keep the family open, declare the full frame-aligned-CDS run as a committed-later arm, and carry a durable marker so it is found again when the project is further ahead.",
+      "raised_by": "user",
+      "first_raised": "2026-12-07T22:12:55Z",
+      "times_raised": 1,
+      "quotes": [
+        "ok lets not close it but put a pin on it until we are further ahead. then we can do a full run at a later point, but we have a market that mentions that. does that work?"
+      ],
+      "seen_occurrences": [
+        "2026-12-07-advance"
+      ],
+      "count_corrections": [],
+      "increments_without_id": 0,
+      "status": "open",
+      "resolved_by": "",
+      "tested_exactly": "",
+      "resolved_at": ""
     }
   }
 }
