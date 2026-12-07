@@ -131,6 +131,14 @@
       "tier": "none",
       "enforcement": "none",
       "reason": "A rule about how a human or agent responds to a failure, so the gate cannot be both the rail and the reader of it. Its practical form is that this gate must stay green at HEAD, which keeps red meaningful."
+    },
+    {
+      "id": "heavy-compute-runs-off-this-laptop",
+      "statement": "Anything compute-heavy runs on Kaggle or a server, never this laptop: two sessions running heavy work here at the same time crash the machine.",
+      "source": "standing user rule 2026-12-06, verbatim in C:/my_skills/rules/compute-placement.md; widens the 2026-12-03 routing rule in cross-project memory",
+      "tier": "none",
+      "enforcement": "none",
+      "reason": "A rule about WHERE a process runs, which leaves no trace in repo state -- the gate can quantify over files and cannot see a peer session's CPU load. It is recorded here so the denominator is honest rather than because a check exists. The nearest enforceable shadow is that tier 0 stays seconds-range so the gate itself is never the heavy job."
     }
   ],
   "answered_questions": [
@@ -141,7 +149,16 @@
       "answered_on": "2026-12-06",
       "answered_by": "wiki/regulatory_panel_threshold_kind_2026-12-06.md",
       "pointer": "regulatory_panel_threshold_kind_2026-12-06",
-      "markers": ["NOW RIPE", "is now RIPE", "is now ripe", "NOT RIPE", "not RIPE", "fifth GATE", "fifth gating check", "fifth-gate"]
+      "markers": [
+        "NOW RIPE",
+        "is now RIPE",
+        "is now ripe",
+        "NOT RIPE",
+        "not RIPE",
+        "fifth GATE",
+        "fifth gating check",
+        "fifth-gate"
+      ]
     }
   ]
 }

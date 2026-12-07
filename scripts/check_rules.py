@@ -143,6 +143,8 @@ def main(argv=None) -> int:
     ap.add_argument("--print-settings", action="store_true",
                     help="print the settings.json hook patch; never writes it")
     ap.add_argument("--check", action="append", help="run only this tier-0 check (repeatable)")
+    ap.add_argument("--root", help="run the checks against this tree instead of the repo "
+                    "(used to prove a check can FAIL; not for normal use)")
     args = ap.parse_args(argv)
 
     if hasattr(sys.stdout, "reconfigure"):      # a non-ASCII path must not crash the gate
@@ -161,8 +163,10 @@ def main(argv=None) -> int:
         print(f"REGISTRY BROKEN: {e}")          # no basis for a verdict -> never report ok
         return EXIT_BROKEN
 
-    _banner("TIER 0 -- deterministic, pure Python")
-    results = run_tier0(ROOT, args.check)
+    root = Path(args.root).resolve() if args.root else ROOT
+    _banner("TIER 0 -- deterministic, pure Python"
+            + (f" [root={root}]" if args.root else ""))
+    results = run_tier0(root, args.check)
     for r in results:
         print(f"  {r.verdict:>7}  {r.name:<22} n={r.n_examined:<5} {r.detail}")
         for v in r.violations[:10]:
@@ -172,7 +176,7 @@ def main(argv=None) -> int:
         if r.vacuous:
             print("           - examined NOTHING; a pass over an empty set is not a pass")
 
-    advisory = memory_coverage(ROOT)
+    advisory = memory_coverage(root)
     print(f"\n  ADVISORY  {advisory.name:<22} n={advisory.n_examined:<5} {advisory.detail}")
 
     tier1_ok = True

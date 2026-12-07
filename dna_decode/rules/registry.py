@@ -24,7 +24,8 @@ REGISTRY_PATH = Path(__file__).resolve().parent / "rules.json"
 SCHEMA = "dna-decode-rules-v1"
 
 #: Tier 0 = pure Python, no pytest, seconds -- safe in front of every run.
-#: Tier 1 = an explicit pytest node id, run at pre-push or in CI. A `-k` expression is NOT
+#: Tier 1 = an explicit pytest node id, run ON DEMAND (`make rules-all`) -- it has NO automatic
+#: trigger, because the CI step was blocked by a token scope. A `-k` expression is NOT
 #: admissible here: measured 2026-12-06, `-k "test_every or test_no or test_NO"` selects 767
 #: tests in 8 minutes (it is a case-insensitive SUBSTRING match, so it catches `test_normalize`
 #: and misses `test_..._NON_VACUOUS`). Explicit ids import only their own modules.

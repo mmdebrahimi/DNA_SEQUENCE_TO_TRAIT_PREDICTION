@@ -5,10 +5,12 @@
 # is the "it is just a record" failure this gate exists to end. A push is the moment state leaves
 # this machine, so it is the cheapest honest chokepoint.
 #
-# TIER 0 ONLY, and that placement is measured rather than chosen for convenience. Tier 0 is ~3 s
-# of pure Python. Tier 1 runs pytest node ids and takes minutes, and a pre-push hook that costs
+# TIER 0 ONLY, and that placement is measured rather than chosen for convenience. Tier 0 is
+# ~3-5 s (measured, 3 runs) of pure Python. Tier 1 runs pytest node ids and takes minutes, and a pre-push hook that costs
 # minutes gets routed around with --no-verify, which is strictly worse than not having one. So
-# Tier 1 lives in CI, where the time is free. See .github/workflows/tests.yml.
+# Tier 1 is therefore NOT automatic ANYWHERE: the CI step that would run it was blocked by a
+# token scope (wiki/ci_rule_gate_step_2026-12-06.md), so it runs only when someone types
+# `make rules-all`. 5 of the 13 enforced rules run automatically; the other 8 are on demand.
 #
 # Escape hatch is deliberate and loud: SKIP_RULES=1 git push. A gate with no escape hatch gets
 # disabled wholesale the first time it is wrong.

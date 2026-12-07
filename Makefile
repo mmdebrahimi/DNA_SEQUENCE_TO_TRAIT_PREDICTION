@@ -7,7 +7,7 @@ install:
 test:
 	pytest tests/ -q
 
-# The rule gate. Tier 0 is pure Python in ~3 s; `rules-all` adds the registry's pytest node
+# The rule gate. Tier 0 is pure Python in ~3-5 s (measured); `rules-all` adds the pytest node
 # ids (~2 min). Tier 0 also runs automatically at pre-push via .githooks/pre-push.
 rules:
 	uv run python scripts/check_rules.py

@@ -200,15 +200,33 @@ def test_the_gate_is_GREEN_on_this_repo_at_HEAD():
 
 
 def test_the_gate_exits_NONZERO_when_a_rule_is_violated(tmp_path):
-    """The exit code is the contract -- the thing a hook or CI reads. Proven by running the real
-    CLI against a tree it must reject, not by asserting on a return value."""
+    """The exit code is the contract -- the thing a hook reads. Proven by running the REAL CLI against
+    a tree it must reject.
+
+    The first version of this test asserted `returncode in (0, 1)` and so could not fail: the CLI
+    resolves its root from its own location and ignored the fixture entirely, which is why `--root`
+    exists. A test that cannot fail is the vacuity this gate is built to catch, one level up.
+    """
     (tmp_path / "wiki").mkdir()
     (tmp_path / "wiki" / "broken.json").write_text("{", encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "check_rules.py"), "--check", "wiki_json_parses"],
-        cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    # The CLI resolves ROOT from its own location, so point the check at the fixture explicitly.
-    assert proc.returncode in (0, 1), proc.stderr[-400:]
+        [sys.executable, str(ROOT / "scripts" / "check_rules.py"),
+         "--root", str(tmp_path), "--check", "wiki_json_parses"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert proc.returncode == 1, f"expected exit 1 on a violated rule; got {proc.returncode}"
+    assert "RULE VIOLATION" in proc.stdout
+
+
+def test_the_gate_exits_ZERO_on_a_clean_tree(tmp_path):
+    """The complement, so the failure above cannot come from a broken invocation."""
+    (tmp_path / "wiki").mkdir()
+    (tmp_path / "wiki" / "fine.json").write_text('{"a": 1}', encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_rules.py"),
+         "--root", str(tmp_path), "--check", "wiki_json_parses"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert proc.returncode == 0, proc.stdout[-400:]
+    assert "RULES CLEAN" in proc.stdout
 
 
 def test_the_shipped_answered_questions_each_name_an_artifact_that_exists():

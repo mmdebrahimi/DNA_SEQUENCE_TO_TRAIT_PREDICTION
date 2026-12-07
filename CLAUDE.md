@@ -176,12 +176,12 @@ project on this machine at this one's venv.
 ## Common commands
 
 ```bash
-# THE RULE GATE -- run this, do not read about it. Tier 0 is pure Python, ~3 s, and also runs
+# THE RULE GATE -- run this, do not read about it. Tier 0 is pure Python, ~3-5 s measured, and runs
 # automatically at pre-push via the tracked .githooks/pre-push. ENABLE ONCE PER CLONE with
 # `make hooks` (git config core.hooksPath .githooks) -- the hook file is tracked but that
 # config is LOCAL and does not travel, so a fresh clone has the hook on disk and INERT.
 uv run python scripts/check_rules.py            # tier 0
-uv run python scripts/check_rules.py --tier1    # + the registry's pytest node ids (~2 min; CI runs this)
+uv run python scripts/check_rules.py --tier1    # + the registry's pytest node ids (~2 min; ON DEMAND ONLY)
 uv run python scripts/check_rules.py --list     # every rule, with its enforcement or its stated reason
 uv run python scripts/check_rules.py --print-settings   # the SessionStart hook patch; NEVER applied
 # 17 rules / 13 enforced / 4 unenforced WITH A REASON -- so green means "the 13 enforced rules
