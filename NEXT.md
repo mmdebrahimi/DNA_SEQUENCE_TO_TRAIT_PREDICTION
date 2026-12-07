@@ -64,7 +64,6 @@ be recorded in `retired_panel_members` with a reason and a date later than 2026-
 ## LIVE STATE 2026-11-25 — the finetune arm is RESOLVED; the slugs that must NEVER be re-pushed are still live
 
 
-
 ## RETIRED THE TISSUE CONTROL 2026-12-02 — it was unsatisfiable, and the bar now makes NO tissue claim
 
 **Record: `wiki/tissue_null_infeasible_2026-12-02.md`.** Bar sha256 325dafca -> a62c1af9;
@@ -92,34 +91,9 @@ in the bar. The conditional MECHANISM stays in the scorer with no declared membe
 tripwire test, so a future conditional member cannot be silently waived; `--n-cell-types` is
 therefore no longer required. 138 regulatory tests pass.
 
-## AMENDED + RATIFIED 2026-12-01 — the bar is GRADABLE; nothing is scored yet
+## PRUNED 2026-12-06 — the 2026-12-01 amendment, SUPERSEDED
 
-**Record: `wiki/regulatory_bar_amendment_2026-12-01.md`.** The three-item amendment is authored and ratified on delegated user authority, so the hold recorded below lasted one message. (a) `locus` is DEFINED by the ladder rule the 2026-11-30 run already used, which returns 500 kb on the committed coverage table, so the measured 0.2976 threshold stands without a re-score. (b) `mean_profile` is RETIRED (constant within every locus by construction; its constraint is subsumed by the primary's own residualization) and `tissue_label_shuffled` is CONDITIONAL on 2+ cell types rather than deleted. (c) `honest_limits[3]` is KEPT, and now records that the ENCODE tiled design is not a permissible panel route. **IT IS NOT OUTCOME-NEUTRAL and the bar says so**: it makes REGULATORY_SIGNAL reachable for the first time. What IS true: no candidate model has been scored, and the set of numbers a primary must EXCEED is unchanged -- the members kept are exactly those that carried a figure on 2026-11-30. The independent 11-29 reachability probe now reports 3 of 3 scorable and 0 unreachable outcomes. Bar sha256 5ea5e8ed -> 325dafca; frozen five byte-unchanged; the active prospective lock still verifies. **THE NEXT PERSON TO SCORE A PREDICTOR IS THE FIRST** -- and scoring one needs `--n-cell-types N` on scripts/regulatory_arm_score.py, a NEW REQUIRED INPUT: the conditional member has to know how many cell types the substrate carried, `regulatory_association` has no tissue argument so it cannot report it, and it is never defaulted because a default of 1 waives a mandatory control silently. **ALSO CLOSED IN THE SAME CHANGE, and not foreseen:** making the panel satisfiable removed the `panel_complete` shield that had kept five unvalidated-input paths LATENT, so they became live false positives to REGULATORY_SIGNAL and were hardened (observed statistic must be a finite real in [-1, 1]; a bool panel figure reads as UNSCORED; an absent or self-contradicting thin-locus count is refused). Found by re-running scripts/regulatory_scorer_airtightness_probe.py afterwards, which is the case for keeping a probe runnable after its findings are fixed. **STILL OPEN:** the tissue axis needs TWO code changes, not one -- a tissue argument in the metric AND a null that permutes cell-type labels ACROSS separately reported per-cell-type scores, since the existing null shuffles WITHIN a locus and `honest_limits[3]` forbids pooling cell types inside a locus group.
-
-## PRUNED — option C, the one-message hold (2026-12-01)
-
-Full record, including the re-open trigger and why C's literal wording was unavailable:
-`wiki/regulatory_arm_c_decision_2026-12-01.md` (doc-status: superseded). The hold ended the
-same day when the amendment was authorised; see the two blocks above.
-
-## PRUNED — the amendment spec (2026-11-30), EXECUTED 2026-12-01
-
-All three items are now IN the bar and need no restatement here: (a) as
-`primary_measurement.locus_definition`, (b) as `retired_panel_members`, (c) as the
-consequence clause on `honest_limits_fixed_in_advance[3]`. The reasoning, the
-outcome-neutrality accounting and the limits are in the bar's `amendment_record_2026_12_01`
-and `amendment_record_2026_12_02`, with narrative at
-`wiki/regulatory_bar_amendment_2026-12-01.md` and
-`wiki/tissue_null_infeasible_2026-12-02.md`. The spec's item 2 (one cell type versus two) is
-settled by the pinned locus rule; its item 3 (build the tissue axis at all) is CLOSED by the
-2026-12-02 retirement — the control is unsatisfiable under the pinned reading, so the bar
-makes no tissue-specificity claim and the arm's original question needs a different bar.
-
-## PRUNED — the 2026-11-29 substrate decision, superseded 2026-11-30
-
-Superseded twice over: by the first score (`wiki/regulatory_arm_first_score_2026-11-30.md`)
-and then by the amendment. Its live residue is that `mean_profile` is unscorable by
-construction, which the bar now records under `retired_panel_members`.
+Superseded by the 2026-12-06 section at the top of this file and by `wiki/regulatory_panel_threshold_kind_2026-12-06.md`, which records that the binding threshold fell 0.2976 -> 0.2884.
 
 ## DECISIONS NEEDED 2026-11-28 — read `wiki/decisions_pending_2026-11-28.md`
 
@@ -206,56 +180,9 @@ re-litigate them:** the checkpoint-mount directory name
 chained links by the reconciler AND independently by the kernel log — two routes sharing no code,
 insisted on because the reconciler has a recorded vacuous pass on exactly that measurement.
 
-## CORRECTION 2026-11-01 — CLAUDE.md's "14 failures, none a code defect" is wrong on the COUNT, and the one code defect is now FIXED
+## PRUNED 2026-12-06 — the 2026-11-01 suite-count correction, ABSORBED into CLAUDE.md
 
-**Live count, grounded on a full run 2026-11-01 (9m48s): 13 failed / 7,238 passed / 180 skipped.**
-CLAUDE.md still says *"14 failed"* and *"all 14 remaining are absent DATA, NONE a code defect"*. The
-count is stale and **the second clause is wrong twice over** — once for most of today (a real
-regression, fixed below), and once standing: **12 of the 13 are absent data and the 13th is not.**
-
-> `tests/test_tile_chain_constraint_registered.py::test_the_eleven_pre_existing_constraints_are_still_present`
-> ends in a hand-maintained `assert len(rows) == 12` while the constraint registry now holds **14**.
-> Its eleven NAMED constraints are all still present — only the total drifted. **Pre-existing**, not
-> from today's work (which registers no constraint; `git status dna_decode/constraints/` is empty).
-> **Deliberately NOT re-pinned** — a count rail is guard structure, and bumping `12` → `14` is both
-> the one-character fix and precisely the tidying the rail exists to interrupt. Open question
-> recorded in `TODOS.md`: whether a total-count assertion earns its keep beside the named-membership
-> loop that already carries the invariant.
-
-CLAUDE.md **cannot be corrected in place** — it sits at 35,459 of its 35,460-word ceiling (room for
-~one word) and additions there are USER AUTHORITY. This entry is the correction of record;
-`README.md`'s suite paragraph carries the same figures and HAS been updated.
-
-**RESOLVED — the code regression is gone.**
-`tests/test_substrate_loader_ownership.py::test_each_substrate_accession_is_read_by_exactly_ONE_module`
-fired on *GSE144621 is named in `['glm/tile_controls.py']` as well as its owner
-`glm/genomewide.py`*, because `tile_controls._rows` opened the peak-tile file itself with a
-hardcoded tab split — correct for that file and wrong by exactly the mechanism the guard names (the
-fragment siblings are SPACE-delimited; `sniff_delimiter` in the owner is what decides per file).
-`load_control_tiles` now calls `genomewide.load_peak_tiles` and filters the result, the parser is
-gone, and that file is **8 passed** (was 1 failed / 7 passed). Routing changed **no data**: 936
-`random` + 470 `neg_control` at 150 bp, identical. The signature narrowed to a cache **DIRECTORY**,
-because the owner resolves the filename itself.
-
-**One instruction in the superseded version of this entry was WRONG and was deliberately not
-followed as written.** It said *"Do **not** add an `ALLOWED_MENTIONS` entry; that list is for
-prose-only mentions"* — and after the fix the surviving reference IS prose-only: a single docstring
-sentence *explaining that the owner parses the file*. The guard matches `\bGSE\d+` over source text
-and cannot tell a docstring from an import, so a row was added, **but only after measuring that with
-the parser deleted the guard still failed on that one mention** — which is the evidence the
-exemption covers prose rather than a live reader. The structural fact is asserted at the structure's
-level instead: `tests/test_tile_controls.py` uses `ast.parse` to check no import node names `gzip`
-and no attribute access targets it, because a substring search for `gzip` would match the very
-docstring that explains the delimiter trap. That substring form was specifically rejected and must
-not be reinstated.
-
-Full review:
-`plans/Frame_Conditioning_Does_Corpus_Window_Position_Explain_PromoterAtlas_0_5076_Plan/brainstorm.md`.
-Residuals (ordering divergence bounded in shape not magnitude; the duplicated corpus-window replica;
-`pos_control` unavailable at 150 bp) are in `TODOS.md` under *Frame-conditioning / corpus-window
-residuals (2026-11-01)*.
-
----
+CLAUDE.md now carries the measured figures and the live failure set directly, so this correction no longer has a reader.
 
 ## DECISION NEEDED 2026-11-01 — no ledger in this project has a machine-readable MVP bar, and on FOUR of them that reads as permission to write a new one
 
@@ -482,7 +409,6 @@ absolute cross-assay magnitude; the ETD route) so a generative lane cannot re-ra
 is not the same act as running it.
 
 
-
 Short by design. **Transient** state only: what is in flight, what is waiting on the user, what was just
 learned that isn't durable yet. Durable findings belong in `CLAUDE.md` / `wiki/`; scope facts belong in
 `scripts/project_status.py` (derived, never written).
@@ -542,15 +468,6 @@ UNCHANGED to human, AUROC 0.5805) into a 5-rung ladder, to separate **(A)** deca
 **Open AUTHORITY forks:** re-run `/technical-plan` around coverage, or `/save-plan` as-is? (The review also
 wants a W0 schema probe before any parser, and the functional-class step demoted to a provenance-gated
 audit — it is otherwise a second adjudication system.)
-
-## DONE — GLM G-A + G-C v2 build plan (all 9 steps, 2026-10-08)
-
-Pointer only — this section always said its derivations lived elsewhere, so it is reduced to the
-pointers themselves. Plan `plans/GLM_G_A_And_G_C_V2_Build_Plan/technical-plan.md`, commits `e2aaf54`
-to `f015cff`. Both families answered, both **VALID negatives** (clean nulls + registered protocols,
-stamped machine-readably so a broken run could not satisfy the bar):
-`wiki/glm_encoder_gate_result_2026-10-08.md` and `wiki/glm_condition_conditioning_result_2026-10-08.md`.
-Pruned 2026-11-16 to bring NEXT.md back under its declared transient-store ceiling.
 
 ## The system design — drafted, awaiting ratification
 
@@ -837,68 +754,6 @@ that is false in the "nothing is there" direction silently converts a resume int
 CLAUDE.md cannot be edited (35,459 of 35,460 words; USER AUTHORITY), so this is the correction of
 record.
 
-## ~~OPEN~~ CLOSED - four user-authority calls from the frame-conditioning run (2026-11-05)
+## PRUNED 2026-12-06 — the four frame-conditioning authority calls (2026-11-05), all CLOSED
 
-> **STALE HEADING. All four were closed on 2026-11-23**, twelve days before this was last read, by
-> `wiki/promoteratlas_frame_successor_bar_2026-11-23.json` — which records the user delegating both
-> remaining calls, freezes a successor bar touching NO frozen artifact, answers the unstable point
-> median with a 24-seed floor at the measured sd 0.0465, ratifies the eighth outcome on prospective
-> grounds, and ADDS the ninth. Item 2's claim that *"the gate that would have caught it does not
-> exist"* is FALSE as of that date: `INDETERMINATE_CONTROL_PREMISE_UNMET` is in `CHECK_ORDER`,
-> implemented, placed between the uninformative and attributability checks, and that bar records it
-> FIRING on the completed run (frame_alone 0.3170 vs best_matched_alone 0.2895). Re-verified
-> 2026-12-05; see `wiki/authority_questions_closed_2026-12-05.md`. Text below kept verbatim as the evidence.
-
-All four are in the first screen of `wiki/promoteratlas_frame_result_2026-11-01.md`, whose
-MEASURED UPDATE 2026-11-14 block carries the detail and the revised recommendations. Still four
-authority calls; two of them now rest on measurement rather than judgement. Nothing frozen was
-edited: the pinned five, `uv.lock`, the bar, the conditioning artifact and the arm artifact are
-byte-unchanged and `FRAME_PARTIAL` still reads `resolved: false`.
-
-1. **The frozen bar grades a POINT MEDIAN where the statistic is unstable.** Unchanged as a fact:
-   C3's weaker stratum margin splits 5-5 across the 0.02 bar with four NEGATIVE seeds, range
-   [-0.0492, +0.1081], median 0.0004 above it. **My earlier "require an interval" recommendation is
-   WITHDRAWN as stated - it is unachievable.** The 95% t-interval is [-0.0149, 0.0517], half-width
-   0.0333, WIDER than the 0.02 threshold it must discriminate; ~21 seeds to get the half-width under
-   the bar, ~3,253 to separate the estimate from it. The mean is 0.0184, BELOW the bar, while both
-   reported estimators (0.0230, 0.0204) are above - the defensible point estimates already straddle
-   it. Sign test 5/10, p = 1.000. Also under-specified: the grader reads a DIFFERENCE OF MEDIANS
-   (0.0204) while the stability block reports PER-SEED PAIRED margins (0.0230). **Revised: edit no
-   frozen artifact. Freeze a NEW bar for the successor run** (23 per-arm bars already live in
-   `wiki/`) naming one statistic, grading it with a bootstrap interval, making `UNRESOLVED`
-   first-class, and adding the gate in item 2. Drafted, NOT frozen - the criteria are yours.
-2. **Ratify or reject the grader's eighth outcome**, `INDETERMINATE_ABSORPTION_NOT_ATTRIBUTABLE`.
-   **Still ratify, but it was INERT here** - re-grading from the artifact gives
-   `absorbs_unattributably = False`; with seven outcomes the grader would still have said
-   `FRAME_PARTIAL`, not `FRAME_EXPLAINS`. Ratify on prospective grounds (it precedes every
-   substantive outcome in `CHECK_ORDER`, so it can only demote), not as having caught this confound.
-   **The gate that would have caught it does not exist:** the artifact records
-   `control_is_at_least_as_strong_as_the_frame = False` and grep proves it feeds NOTHING in
-   `frame_verdict.py` or `freeze_frame_bar.py`. The missing one is
-   `INDETERMINATE_CONTROL_PREMISE_UNMET`, reading a boolean already computed.
-3. **ANSWERED BY MEASUREMENT - the shuffled-window control is DEAD and the replacement is built,
-   run and passing.** `frame_features` takes windows only as the union mask, so a window shuffle
-   leaves the two `cds_rows`-derived columns byte-identical; those two ALONE score 0.3183 vs the
-   full table's 0.3170 (at least the full table on 6/10 seeds; the window columns below it on
-   10/10) and absorb +0.0705 vs the frame's +0.0687 - the "control" would have absorbed MORE than
-   the treatment and fired a spurious indeterminate
-   (`wiki/promoteratlas_frame_column_split_2026-11-05.json`). Replacement is a CIRCULAR ROTATION of
-   the whole annotation (`dna_decode/glm/annotation_shift.py`), matched exactly on gene count,
-   gene-length multiset, strand composition, covered bases and density. Run over 5 offsets
-   (`wiki/promoteratlas_frame_shift_null_2026-11-14.json`): rotated absorption -0.0009 vs true
-   +0.0687, so **attributable_absorption = +0.0696 against a control whose premise holds by
-   construction**; rotated frame table predictively dead (0.0114 vs 0.3170); and the in/out collapse
-   does NOT reproduce (+0.2459 true vs -0.0164 rotated, both rotated strata ~0.19, agreeing with
-   the committed size-matched null's 0.1860). REPORTED, NOT GRADED - the bar does not name it, so it
-   settles ATTRIBUTION and does not resolve PARTIAL-vs-EXPLAINS. Your call is now between a
-   measured-dead option and a measured-working one.
-4. **Candidate 8 is stale** - the G-A table says pending, the arms ledger says its arm is measured.
-   Untouched, because it is another session's work; that reasoning is unchanged and correct. **The
-   real gap is that nothing DETECTS the divergence:** 7 test files reference `arms_ledger` and none
-   reconciles a candidate row against it, while `advance_ranker`'s `next_action` is `table[0]`
-   unconditionally - so a stale `pending` row actively misdirects the next `--advance` run, which
-   already happened once in this arc. A report-only reconciliation check is the addition.
-
-Unchanged and still blocking Steps 6 and 9 of the vacation plan: **server2 is not on this L2
-network** (no ARP entry, four independent routes). Recovery stays armed via
-`scripts/retrieve_server2_finetune.py --apply --then-score`.
+All four were answered and the record is in `wiki/decisions-log.md`. Removed here because NEXT.md is transient.

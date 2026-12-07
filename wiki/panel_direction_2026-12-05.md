@@ -20,6 +20,10 @@ as written**, including the scan figure the sweep supersedes.
 
 ## DECISIONS NEEDED — two, both user authority, neither taken here
 
+> **ANSWERED 2026-12-06 — NO, and a TRIPWIRE shipped instead:**
+> `wiki/regulatory_panel_threshold_kind_2026-12-06.md`. The panel's only randomized member was
+> retired from `panel_order` the same day, so a gate could never fire. Question kept as written.
+
 **1. Should the direction verdict become a fifth GATE, or stay a disclosure?** It ships today as a
 **disclosure**: it is attached beside a verdict and changes no verdict anywhere. The reason is not
 caution, it is that the regulatory bar's `check_order` is frozen at four checks and its `frozen_before`

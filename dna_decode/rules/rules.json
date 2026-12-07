@@ -1,0 +1,147 @@
+{
+  "schema": "dna-decode-rules-v1",
+  "_comment": [
+    "The denominator for 'all the rules'. A row declares its OWN enforcement; an unenforced row",
+    "must pay a reason, so 'we decided not to' is distinguishable from 'nobody got round to it'.",
+    "Tier 0 = pure Python, seconds, in front of every run. Tier 1 = an explicit pytest node id.",
+    "A -k expression is NOT admissible as tier 1: measured 2026-12-06, the obvious selection",
+    "('test_every or test_no or test_NO') takes 8 minutes, matches 767 tests because -k is a",
+    "case-insensitive SUBSTRING match, and still misses names like test_..._NON_VACUOUS."
+  ],
+  "rules": [
+    {
+      "id": "frozen-surface-no-drift",
+      "statement": "The five sha256-pinned files must not drift, and the check must be by HASH through the active lock -- never a path list, which passes vacuously on a path that does not exist.",
+      "source": "this repo; the measured vacuous pass was ad-hoc frozen-checks naming dna_decode/data/amr_rules.py, which does not exist",
+      "tier": "0",
+      "enforcement": "check:frozen_surface"
+    },
+    {
+      "id": "artifact-currency-not-stale",
+      "statement": "An artifact carrying dated amendment records must declare a currency field at least as new as its newest record.",
+      "source": "earned 2026-12-06: the regulatory bar's `amended` read 2026-12-02 while carrying a 12-06 retirement and a 12-06 record",
+      "tier": "0",
+      "enforcement": "check:artifact_currency"
+    },
+    {
+      "id": "correction-reaches-every-surface",
+      "statement": "Every surface that still states an ANSWERED question as open must name the artifact that answers it; the answering artifact is exempt, and dated entries in append-only logs are not rewritten.",
+      "source": "feedback_a_correction_must_reach_every_surface_that_restates_the_claim; earned again 2026-12-06 when one answer left four surfaces stale and this check then found three more",
+      "tier": "0",
+      "enforcement": "check:answered_questions"
+    },
+    {
+      "id": "committed-json-parses",
+      "statement": "Every committed wiki JSON artifact must parse; a hand-edited artifact must be re-parsed before commit.",
+      "source": "this repo: an artifact used Python implicit string concatenation, was invalid JSON for a day, and was committed and cited as evidence",
+      "tier": "0",
+      "enforcement": "check:wiki_json_parses"
+    },
+    {
+      "id": "registry-describes-reality",
+      "statement": "Every registry row's enforcement must resolve to a real callable or a real test file, or the gate reports a rule as enforced when nothing enforces it.",
+      "source": "this repo; the registry's own version of a vacuous guard",
+      "tier": "0",
+      "enforcement": "check:registry_consistency"
+    },
+    {
+      "id": "no-ungated-randomized-panel-member",
+      "statement": "No member of a shipped panel_order may be randomized while no direction gate exists; the answer to the fifth-gate question must EXPIRE rather than persist by default.",
+      "source": "wiki/regulatory_panel_threshold_kind_2026-12-06.md",
+      "tier": "1",
+      "enforcement": "test:tests/test_regulatory_bar_contract.py::test_NO_panel_member_is_RANDOMIZED__the_fifth_gate_TRIPWIRE"
+    },
+    {
+      "id": "tripwire-is-non-vacuous",
+      "statement": "A guard must be shown to fire: the tripwire's own non-vacuity is pinned, because a guard keyed on a name the scorer stopped reading passes silently.",
+      "source": "feedback_a_guard_must_be_shown_to_fire; four guards went vacuous on 2026-12-06 the moment a member left panel_order",
+      "tier": "1",
+      "enforcement": "test:tests/test_regulatory_bar_contract.py::test_the_fifth_gate_TRIPWIRE_is_NON_VACUOUS"
+    },
+    {
+      "id": "amendment-keys-intact",
+      "statement": "Every decision-bearing key of the acceptance bar stays intact across amendments, each amendment record is pinned, and the live currency field matches the newest record.",
+      "source": "this repo; the 2026-12-06 amendment plus its same-day forward fix",
+      "tier": "1",
+      "enforcement": "test:tests/test_regulatory_arm_score.py::test_both_amendments_left_every_decision_bearing_key_intact"
+    },
+    {
+      "id": "orientation-citations-resolve",
+      "statement": "Every artifact CLAUDE.md cites must exist -- an orientation doc whose citations rot teaches readers to distrust it.",
+      "source": "this repo",
+      "tier": "1",
+      "enforcement": "test:tests/test_claude_md_citations.py::test_every_citation_in_claude_md_resolves"
+    },
+    {
+      "id": "orientation-stays-bounded",
+      "statement": "CLAUDE.md and the transient NEXT.md stay under their word ceilings; NEXT.md is pruned, not grown.",
+      "source": "this repo; NEXT.md breached its 9,000-word ceiling on 2026-12-06 and was pruned to 8,762",
+      "tier": "1",
+      "enforcement": "test:tests/test_claude_md_growth_ceiling.py"
+    },
+    {
+      "id": "advertised-commands-run",
+      "statement": "Every command advertised in a docstring, --help or a router table must be accepted by its own CLI parser -- an advertisement is a promise, and a rendered string is not a runnable command.",
+      "source": "this repo; five advertised commands were rejected by their own CLIs",
+      "tier": "1",
+      "enforcement": "test:tests/test_advertised_commands.py"
+    },
+    {
+      "id": "contract-numbers-live-in-cited-artifacts",
+      "statement": "Every number a cell contract states must appear whole in the artifact it cites, matched on whole-value boundaries rather than as a substring.",
+      "source": "this repo; a loose substring matcher inflated every decoy rate 4-10x and manufactured a whole LOW bucket",
+      "tier": "1",
+      "enforcement": "test:tests/test_contract_figures_match_sources.py"
+    },
+    {
+      "id": "every-trait-has-an-evidence-contract",
+      "statement": "A decoder that is CLI-routable must carry an evidence contract; the routable set is DERIVED, never hand-listed.",
+      "source": "feedback_hardcoded_exclusion_list_undercovers; HCMV shipped five uncontracted decoders through exactly this gap",
+      "tier": "1",
+      "enforcement": "test:tests/test_cli_dispatch.py::test_every_trait_has_an_evidence_contract"
+    },
+    {
+      "id": "never-train-on-what-you-grade-on",
+      "statement": "Withhold by VALUE across the whole pipeline, not merely by row; a generating model must never grade its own proposals.",
+      "source": "feedback_never_train_on_what_you_grade_on",
+      "tier": "none",
+      "enforcement": "none",
+      "reason": "A property of an experiment's design, not of repo state. No in-repo artifact records a train/grade split in machine-readable form, so there is nothing to quantify over; a check would have to read intent. Enforced per-experiment by its own tests instead."
+    },
+    {
+      "id": "prove-outcome-neutrality-before-editing-a-frozen-bar",
+      "statement": "Before editing a frozen bar, prove whether the edit is outcome-neutral, and lead the record with the answer when it is not.",
+      "source": "feedback_prove_outcome_neutrality_before_editing_a_frozen_bar",
+      "tier": "none",
+      "enforcement": "none",
+      "reason": "Requires comparing a verdict before and after a hypothetical edit, which only exists while the edit is being made. The nearest enforceable shadow is amendment-keys-intact, which pins the keys but cannot demand the reasoning. Deliberately left to review."
+    },
+    {
+      "id": "do-not-pin-a-test-to-a-file-you-do-not-own",
+      "statement": "A test must not depend on a file outside its own project; cross-project state can only ever be an advisory input.",
+      "source": "feedback_do_not_pin_a_test_to_a_file_you_do_not_own",
+      "tier": "none",
+      "enforcement": "none",
+      "reason": "Checkable in principle -- scan tests for absolute paths resolving outside the repo root -- and NOT yet implemented. Recorded as a gap rather than hidden. It did bind this build: it is why the rule registry is in-repo and memory_coverage is advisory."
+    },
+    {
+      "id": "a-red-rail-is-a-question-addressed-to-you",
+      "statement": "A failing rail is a question, not an obstacle: read what it is asking before changing it.",
+      "source": "feedback_a_red_rail_is_a_question_addressed_to_you",
+      "tier": "none",
+      "enforcement": "none",
+      "reason": "A rule about how a human or agent responds to a failure, so the gate cannot be both the rail and the reader of it. Its practical form is that this gate must stay green at HEAD, which keeps red meaningful."
+    }
+  ],
+  "answered_questions": [
+    {
+      "id": "fifth-gate",
+      "question": "Should the panel-direction verdict become a fifth GATING check in the regulatory acceptance bar?",
+      "answer": "NO. check_order is byte-unchanged; a tripwire ships instead, red the moment the panel gains a randomized member.",
+      "answered_on": "2026-12-06",
+      "answered_by": "wiki/regulatory_panel_threshold_kind_2026-12-06.md",
+      "pointer": "regulatory_panel_threshold_kind_2026-12-06",
+      "markers": ["NOW RIPE", "is now RIPE", "is now ripe", "NOT RIPE", "not RIPE", "fifth GATE", "fifth gating check", "fifth-gate"]
+    }
+  ]
+}

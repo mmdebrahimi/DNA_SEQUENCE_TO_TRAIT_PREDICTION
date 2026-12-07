@@ -176,6 +176,25 @@ project on this machine at this one's venv.
 ## Common commands
 
 ```bash
+# THE RULE GATE -- run this, do not read about it. Tier 0 is pure Python, ~3 s, and also runs
+# automatically at pre-push via the tracked .githooks/pre-push. ENABLE ONCE PER CLONE with
+# `make hooks` (git config core.hooksPath .githooks) -- the hook file is tracked but that
+# config is LOCAL and does not travel, so a fresh clone has the hook on disk and INERT.
+uv run python scripts/check_rules.py            # tier 0
+uv run python scripts/check_rules.py --tier1    # + the registry's pytest node ids (~2 min; CI runs this)
+uv run python scripts/check_rules.py --list     # every rule, with its enforcement or its stated reason
+uv run python scripts/check_rules.py --print-settings   # the SessionStart hook patch; NEVER applied
+# 17 rules / 13 enforced / 4 unenforced WITH A REASON -- so green means "the 13 enforced rules
+# pass", never "all rules pass". A check that PASSED while examining NOTHING reports VACUOUS and
+# fails the gate; that rule caught a real defect in the frozen-surface check on its first run
+# (it read a manifest key that does not exist, so it verified nothing and said ok). The rules
+# were already largely code -- 394 standing-rule-shaped tests across 237 files -- what was
+# missing was a way to RUN them: the naive `-k "test_every or test_no"` selection takes 8 min
+# and matches 767 tests (substring, case-insensitive), so it is NOT admissible as a tier.
+# Registry: dna_decode/rules/rules.json. Do NOT restate its contents here; read it.
+```
+
+```bash
 # Install + sync (pytest is in default deps; ruff/pytest-cov in dev extras)
 uv sync
 uv sync --extra dev          # optional: ruff + pytest-cov
