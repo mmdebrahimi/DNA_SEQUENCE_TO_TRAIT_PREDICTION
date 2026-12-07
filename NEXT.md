@@ -1,3 +1,66 @@
+## BOTH REGULATORY-BAR AUTHORITY CALLS ANSWERED 2026-12-06 — the panel lost its binding threshold
+
+**Record: `wiki/regulatory_panel_threshold_kind_2026-12-06.md`.** Two decisions were put to the user
+as authority calls and both were delegated back ("use your best judgement"). Bar sha256
+`a62c1af9` -> `4c7c72f9`; **`check_order` BYTE-UNCHANGED**; frozen five byte-unchanged; active
+prospective lock re-verified `ok=True`.
+
+**DECISION 1 — a fifth GATING check on direction: NO.** After Decision 2 every member of
+`panel_order` is `randomized=False`, so a direction gate could never fire — dead vocabulary bought
+with an edit to the most consequential frozen key on this bar. This repo already refused that shape
+for the `doubt_layer` renderer, and `CONDITIONAL_PANEL_MEMBERS` cites the same precedent two files
+away. **A TRIPWIRE ships instead** (`test_NO_panel_member_is_RANDOMIZED__the_fifth_gate_TRIPWIRE`),
+red the moment the panel gains a randomized member — so the answer EXPIRES rather than persisting by
+default. Proven by injection: restoring the member turns it red with the intended message; it stays
+green today even though the retained declaration is `randomized=True`, which is the half that would
+have made it silenced on day one.
+
+**DECISION 2 — `locus_label_shuffled` RETIRED from `panel_order`.** It is not a correctly-shaped
+null: it permutes the GROUPING and leaves the predictor alone, so under a random grouping the
+residualization approaches the identity and its conditioned figure converges on the POOLED statistic
+instead of the zero its own declaration names. Measured, bit-identical: its pooled figure IS
+`kmer_ridge`'s (`0.2957587329344478`), because shuffling the grouping cannot move a pooled
+correlation. Every real member pays a conditioning cost (kmer_ridge −0.007376); this one GAINS
+(+0.001809). So `primary_decision` was comparing a CONDITIONED primary against an effectively
+POOLED threshold. Same family as `mean_profile` (12-01) and `tissue_label_shuffled` (12-02) — a
+contracted control unreachable by construction — and redundant besides, since `permutation_null`
+permutes the PREDICTOR within TRUE loci, lands at 0.0095 and already passes. Decisive and
+score-free: its height was set by whichever predictor is hardcoded at
+`regulatory_arm_first_score.py:330-332`.
+
+**IT IS NOT OUTCOME-NEUTRAL AND THE RECORD SAYS SO FIRST. The binding threshold FELL 0.2976 ->
+0.2884.** Both prior amendments cited an unchanged `panel_order` as their legitimacy proof; this one
+SUPERSEDES that proof rather than borrowing it, because unlike the other two this member carried the
+binding figure. Known at amendment time and deliberately NOT used as a ground: the stand-in primary
+fell 0.0092 short of it and all 200 seeds exceeded the stand-in. The window was open —
+`frozen_before` is "any human regulatory-activity model score" and **no model has ever been scored**
+— which is exactly why it was taken now rather than after a predictor existed.
+
+**THE RETIREMENT NEARLY ERASED ITS OWN EVIDENCE, and that was the real hazard.**
+`panel_direction_disclosure` derived its member set from `panel_order`, so a naive retirement would
+have dropped the member at the exact moment its measurement became the evidence for a decision —
+leaving a panel with no disclosed direction problem and no trace one was ever measured. The
+disclosure now reports `panel_order` PLUS retired-but-measurable members, each flagged
+`retired_from_panel` / `gates_nothing`, and `assert_declarations_cover` gained a keyword-only
+`retired` parameter that widens what a declaration table MAY carry and never what it must.
+
+**STILL OPEN, AND UNCHANGED BY ANY OF THIS: the arm returns no verdict.**
+`REFUSED_PRIMARY_IS_ITS_OWN_BASELINE` still fires — `kmer_ridge` is still in `panel_order` and still
+the hardcoded stand-in primary. That is a **PRODUCER** defect (the arm has no primary), not a bar
+defect, and Reading A of `wiki/regulatory_arm_graded_from_cache_2026-12-02.json` needs **no bar
+edit** to resolve: supply a learned predictor. This amendment only makes the threshold correct for
+whenever one arrives. **NOTE the GLM is `GENERator-v2-prokaryote-1.2b-base` and this substrate is
+human K562 MPRA — scoring a predictor here does NOT advance the prokaryotic GLM destination**, and
+no learned per-row predictor for these 51,620 rows exists anywhere in the repo.
+
+**Ten tests moved and none was weakened.** Four `test_regulatory_arm_score.py` fixtures hung their
+malformed-member cases on the retired member and so passed VACUOUSLY once the scorer stopped reading
+it (each returned REGULATORY_SIGNAL instead of a refusal); they now target `kmer_ridge`, a live
+member, which is the mechanism they were always meant to exercise. Five 12-01 amendment tests pinned
+the "comparison set unchanged" claim against the LIVE bar; they are re-scoped so the half that
+matters still bites — a figure may not leave the comparison set SILENTLY, and a dropped member must
+be recorded in `retired_panel_members` with a reason and a date later than 2026-12-01.
+
 ## LIVE STATE 2026-11-25 — the finetune arm is RESOLVED; the slugs that must NEVER be re-pushed are still live
 
 
