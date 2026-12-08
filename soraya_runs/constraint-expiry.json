@@ -242,6 +242,28 @@
       "last_checked": "",
       "last_verdict": "",
       "resolved": false
+    },
+    "mvp-criterion4-needs-section-scoped-match-in-evaluate": {
+      "cid": "mvp-criterion4-needs-section-scoped-match-in-evaluate",
+      "blocked": "GAVE UP making the 9 prose `project-state-row` acceptance-bar predicates across the five GLM ledgers checkable at all. They stay PROSE and therefore permanently unmet (fail-CLOSED), so no GLM family can register that its verdict was recorded, that its pre-registered control came out flat, or that the frozen protocol was used. What was given up is NOT 'a tighter check' -- it is any check.",
+      "rationale": "The obvious repair is VACUOUS and was measured, not argued: rewriting a predicate into the `<ledger>:<pattern>` form `mvp_criteria.evaluate` requires makes it permanently TRUE, because evaluate substring-matches the WHOLE ledger and the predicate cell that NAMES the pattern lives in that same file, so the pattern matches itself. With every Action Log line deleted, all six rewritten predicates still evaluated True -- fail-CLOSED would have become fail-OPEN, which is worse than the prose. No choice of pattern avoids it (`project-state-row` is a whole-file substring test by construction; a backtick-delimited pattern is additionally mangled by the table reader's .strip(); and a wiki/*.json target reads as empty string because the only code-defined resolver takes a SLUG and appends .md). The fix is a SECTION-SCOPED match inside evaluate (e.g. `<ledger>:<section>:<pattern>`), which edits the acceptance-bar surface, lives in a repo not pushed from this host, and is a class of change a prior session already declined on the R20 ladder as user:acceptance-bar. Full measurement: wiki/mvp_bar_predicate_vacuity_2026-12-07.md. Applied-and-reverted unpushed; nothing vacuous shipped.",
+      "expiry_kind": "manual",
+      "expiry_arg": "LIFTS WHEN the user rules on whether mvp_criteria.evaluate may take a section-scoped project-state-row form. No automated check can detect this -- the blocker is an authority decision, not a missing artifact. If granted, the repair is: accept `<ledger>:<section>:<pattern>`, search only the named section, and gate it with the GUTTED-LEDGER test (delete the evidence section and assert the predicate reads False) rather than a non-empty-pattern check, which would enforce the vacuous form.",
+      "registered_at": "2026-12-08T02:28:19Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": false
+    },
+    "mvp-test-exit-0-criteria-parked-on-uv-run-prefix": {
+      "cid": "mvp-test-exit-0-criteria-parked-on-uv-run-prefix",
+      "blocked": "GAVE UP having any `test-exit-0` acceptance criterion in the five GLM bars ever run. All five prefix their command with `uv run`, so 'Its tests pass' can never be satisfied in any of them -- on top of the 9 prose predicates. Net measured 2026-12-07: 14 of those 24 criteria can never be true, and all 8 that ARE met are `file-exists`, so each of these five bars reduces entirely to \"do these files exist\".",
+      "rationale": "`classify_predicate_command` rates `uv run pytest ...` as `uncertain` because `_SAFE_PREFIXES` lists `pytest` / `python -m pytest` / `make test` and not `uv run`; `make_gated_runner` returns None for any non-SAFE command, and None means unmet. Verified with the REAL make_gated_runner (an earlier reading of mine used a lambda-None stub and was not evidence): `uv run pytest ...` -> None with raw_run never invoked, plain `pytest ... -q` -> 0 with raw_run invoked. This one IS repairable without vacuity -- dropping the two-token prefix yields a command the runner executes, and bare `pytest tests/ -q` is already this repo's own Makefile convention -- but it edits FROZEN acceptance criteria in five ledgers and was discovered mid-execution of a plan that did not authorize it, so it is recorded, not taken.",
+      "expiry_kind": "manual",
+      "expiry_arg": "LIFTS WHEN the user rules on which side to change: drop `uv run` from the five ledgers' criterion-2 commands, or add a `uv run` prefix to _SAFE_PREFIXES in mvp_criteria. Either is a one-line change; both are acceptance-bar / shared-contract surfaces, which is why neither was taken. Prefer changing the ledgers if the runner's allowlist is meant to stay conservative.",
+      "registered_at": "2026-12-08T02:28:19Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": false
     }
   }
 }
