@@ -15,9 +15,26 @@ safe direction -- but a bar that can never be satisfied is not an acceptance bar
 silently replaced by "never". Measured 2026-12-07: 24 criteria parse across 5 GLM ledgers and
 **9 of them are prose**, at least one in every ledger, so no family can reach `mvp-reached`.
 
-The repair is to make each predicate name a literal the ledger can be searched for. The literal
-must be DERIVED, never hand-picked, because hand-picking a token is how a bar's MEANING gets
-changed while the diff looks cosmetic.
+The obvious repair is to make each predicate name a literal the ledger can be searched for, and
+the literal must be DERIVED rather than hand-picked, because hand-picking a token is how a bar's
+MEANING gets changed while the diff looks cosmetic. This module does that derivation.
+
+READ THIS BEFORE USING A DERIVED NEEDLE IN A PREDICATE: THAT REPAIR IS VACUOUS
+-----------------------------------------------------------------------------
+Measured 2026-12-07, `wiki/mvp_bar_predicate_vacuity_2026-12-07.md`. `evaluate` matches the
+pattern against the WHOLE ledger file, and the predicate cell that names the needle lives in that
+same file -- so the needle always matches itself and the criterion becomes **unconditionally
+true**. All six predicates rewritten this way still evaluated True with every Action Log line
+deleted. A fail-CLOSED bar becomes a fail-OPEN one, which is worse than the prose it replaced.
+The rewrite was applied, measured, and reverted unpushed.
+
+No choice of needle fixes it: `project-state-row` is a whole-file substring test by construction.
+Making criterion 4 non-vacuous needs a SECTION-SCOPED match inside `evaluate` itself, which is the
+acceptance-bar surface and a user authority call.
+
+So THIS MODULE IS A DIAGNOSTIC, not a step in a repair. Its derivation and its refusals are sound
+and independently useful -- what it reports is what each prose predicate WOULD have to name, and
+why. Do not wire its output into a `project-state-row` predicate pointed at its own ledger.
 
 THE DERIVATION RULE (two shapes, and a refusal)
 -----------------------------------------------

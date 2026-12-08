@@ -1,0 +1,201 @@
+{
+  "schema": "mvp-bar-predicate-vacuity-v1",
+  "measured": "2026-12-07",
+  "host_note": "all figures re-derivable offline in seconds via scripts/mvp_predicate_needles.py and mvp_criteria",
+  "ledgers": {
+    "glm-condition-conditioning-2026-10-07.md": [
+      {
+        "index": 1,
+        "kind": "file-exists",
+        "predicate": "scripts/glm_condition_conditioning.py",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "kind": "test-exit-0",
+        "predicate": "uv run pytest tests/test_glm_condition_conditioning.py -q",
+        "evaluates": false,
+        "state": "parked_command"
+      },
+      {
+        "index": 3,
+        "kind": "file-exists",
+        "predicate": "wiki/glm_condition_conditioning_2026-10-08.json",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 4,
+        "kind": "project-state-row",
+        "predicate": "Action Log row whose outcome names the verdict",
+        "evaluates": false,
+        "state": "malformed_prose"
+      },
+      {
+        "index": 5,
+        "kind": "project-state-row",
+        "predicate": "Action Log row recording `null_clean=true` from the gate artifact",
+        "evaluates": false,
+        "state": "malformed_prose"
+      },
+      {
+        "index": 6,
+        "kind": "project-state-row",
+        "predicate": "Action Log row recording `registered_protocol_used=true` from the gate artifact",
+        "evaluates": false,
+        "state": "malformed_prose"
+      }
+    ],
+    "glm-distribution-alignment-2026-10-07.md": [
+      {
+        "index": 1,
+        "kind": "file-exists",
+        "predicate": "wiki/glm_reference_distribution_distance_2026-10-07.json",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "kind": "file-exists",
+        "predicate": "scripts/glm_distribution_alignment.py",
+        "evaluates": false,
+        "state": "legitimately_unmet"
+      },
+      {
+        "index": 3,
+        "kind": "test-exit-0",
+        "predicate": "uv run pytest tests/test_glm_distribution_alignment.py -q",
+        "evaluates": false,
+        "state": "parked_command"
+      },
+      {
+        "index": 4,
+        "kind": "project-state-row",
+        "predicate": "Action Log row whose outcome names the verdict",
+        "evaluates": false,
+        "state": "malformed_prose"
+      }
+    ],
+    "glm-generator-finetune-2026-10-07.md": [
+      {
+        "index": 1,
+        "kind": "file-exists",
+        "predicate": "scripts/glm_finetune_window_split.py",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "kind": "test-exit-0",
+        "predicate": "uv run pytest tests/test_glm_finetune_window_split.py -q",
+        "evaluates": false,
+        "state": "parked_command"
+      },
+      {
+        "index": 3,
+        "kind": "file-exists",
+        "predicate": "wiki/glm_generator_finetune_verdict.json",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 4,
+        "kind": "project-state-row",
+        "predicate": "Action Log row whose outcome names the verdict",
+        "evaluates": false,
+        "state": "malformed_prose"
+      }
+    ],
+    "glm-learned-representation-2026-10-07.md": [
+      {
+        "index": 1,
+        "kind": "file-exists",
+        "predicate": "dna_decode/glm/encoder.py",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "kind": "test-exit-0",
+        "predicate": "uv run pytest tests/test_glm_encoder.py -q",
+        "evaluates": false,
+        "state": "parked_command"
+      },
+      {
+        "index": 3,
+        "kind": "file-exists",
+        "predicate": "wiki/glm_learned_representation_2026-10-08.json",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 4,
+        "kind": "project-state-row",
+        "predicate": "Action Log row whose outcome names the verdict",
+        "evaluates": false,
+        "state": "malformed_prose"
+      },
+      {
+        "index": 5,
+        "kind": "project-state-row",
+        "predicate": "Action Log row recording `null_clean=true` from the gate artifact",
+        "evaluates": false,
+        "state": "malformed_prose"
+      },
+      {
+        "index": 6,
+        "kind": "project-state-row",
+        "predicate": "Action Log row recording `registered_protocol_used=true` from the gate artifact",
+        "evaluates": false,
+        "state": "malformed_prose"
+      }
+    ],
+    "glm-self-distillation-2026-10-07.md": [
+      {
+        "index": 1,
+        "kind": "file-exists",
+        "predicate": "dna_decode/glm/encoder.py",
+        "evaluates": true,
+        "state": "met"
+      },
+      {
+        "index": 2,
+        "kind": "test-exit-0",
+        "predicate": "uv run pytest tests/test_glm_selfdistill.py -q",
+        "evaluates": false,
+        "state": "parked_command"
+      },
+      {
+        "index": 3,
+        "kind": "file-exists",
+        "predicate": "wiki/glm_self_distillation_verdict.json",
+        "evaluates": false,
+        "state": "legitimately_unmet"
+      },
+      {
+        "index": 4,
+        "kind": "project-state-row",
+        "predicate": "Action Log row whose outcome names the verdict",
+        "evaluates": false,
+        "state": "malformed_prose"
+      }
+    ]
+  },
+  "totals": {
+    "criteria": 24,
+    "malformed_prose": 9,
+    "parked_command": 5,
+    "met": 8,
+    "legitimately_unmet": 2,
+    "can_never_be_true": 14
+  },
+  "kind_counts": {
+    "file-exists": 10,
+    "test-exit-0": 5,
+    "project-state-row": 9
+  },
+  "finding_1_vacuity": "a project-state-row predicate of the form path:needle, pointed at the ledger that holds it, is VACUOUS: evaluate substring-matches the whole file and the predicate cell itself contains the needle, so the criterion is unconditionally true. Measured: with every Action Log line deleted, all six rewritten predicates still evaluated True.",
+  "finding_2_parked": "every test-exit-0 criterion in these five bars is prefixed 'uv run', which classify_predicate_command rates 'uncertain'; make_gated_runner returns None for any non-SAFE command, so the command NEVER RUNS and the criterion is permanently unmet. Plain 'pytest tests/X -q' rates 'safe' and does run. Verified with the real make_gated_runner, not a stub.",
+  "consequence": "each of the five bars reduces entirely to its file-exists criteria; no verdict, no validity control and no passing test can ever register in any of them."
+}
