@@ -286,6 +286,143 @@
           1.0
         ]
       },
+      "heldout_background_control": {
+        "per_fold": {
+          "bg1163421:1163571": {
+            "median": 0.9769,
+            "min": 0.9696,
+            "max": 0.9884,
+            "spread": 0.0189,
+            "n": 5,
+            "values": [
+              0.9696,
+              0.9884,
+              0.9707,
+              0.9769,
+              0.9879
+            ]
+          },
+          "bg3514590:3514740": {
+            "median": 0.815,
+            "min": 0.7067,
+            "max": 0.9035,
+            "spread": 0.1968,
+            "n": 5,
+            "values": [
+              0.7435,
+              0.9035,
+              0.7067,
+              0.8563,
+              0.815
+            ]
+          },
+          "bg4323949:4324099": {
+            "median": 0.7427,
+            "min": 0.5597,
+            "max": 0.8396,
+            "spread": 0.2798,
+            "n": 5,
+            "values": [
+              0.792,
+              0.7427,
+              0.5802,
+              0.5597,
+              0.8396
+            ]
+          },
+          "bg4427287:4427437": {
+            "median": 0.8083,
+            "min": 0.7135,
+            "max": 0.8336,
+            "spread": 0.1201,
+            "n": 5,
+            "values": [
+              0.7137,
+              0.8336,
+              0.7135,
+              0.8083,
+              0.8105
+            ]
+          },
+          "bg4471352:4471502": {
+            "median": 0.9733,
+            "min": 0.9649,
+            "max": 0.9836,
+            "spread": 0.0187,
+            "n": 5,
+            "values": [
+              0.9836,
+              0.9733,
+              0.9794,
+              0.9649,
+              0.9718
+            ]
+          },
+          "bg463205:463355": {
+            "median": 0.8794,
+            "min": 0.8139,
+            "max": 0.9102,
+            "spread": 0.0963,
+            "n": 5,
+            "values": [
+              0.889,
+              0.9102,
+              0.8139,
+              0.8518,
+              0.8794
+            ]
+          },
+          "bg977040:977190": {
+            "median": 0.7901,
+            "min": 0.6937,
+            "max": 0.8835,
+            "spread": 0.1898,
+            "n": 5,
+            "values": [
+              0.7972,
+              0.8835,
+              0.7901,
+              0.6937,
+              0.7217
+            ]
+          },
+          "bg991964:992114": {
+            "median": 0.8946,
+            "min": 0.8273,
+            "max": 0.966,
+            "spread": 0.1387,
+            "n": 5,
+            "values": [
+              0.8946,
+              0.9141,
+              0.8894,
+              0.8273,
+              0.966
+            ]
+          }
+        },
+        "across_folds": {
+          "median": 0.8472,
+          "min": 0.7427,
+          "max": 0.9769,
+          "spread": 0.2342,
+          "n": 8,
+          "values": [
+            0.9769,
+            0.815,
+            0.7427,
+            0.8083,
+            0.9733,
+            0.8794,
+            0.7901,
+            0.8946
+          ]
+        },
+        "n_folds": 8,
+        "eval_tiles_from_unseen_peaks": true,
+        "reading": "DESIGNEDNESS_GENERALISES",
+        "reading_why": "held-out-background AUROC 0.8472 >= 0.8 on an UNSEEN scaffold against tiles from unseen peaks: the substrate difference is carried by the designed elements, not by scaffold identity"
+      },
       "verdict": "SATURATED",
       "verdict_why": "designed-vs-tiles 1.0 >= 0.99: the sets are trivially separable, so this is a saturation report and NOT a distance"
     },
@@ -517,6 +654,143 @@
           1.0
         ]
       },
+      "heldout_background_control": {
+        "per_fold": {
+          "bg1163421:1163571": {
+            "median": 0.9925,
+            "min": 0.9897,
+            "max": 0.9942,
+            "spread": 0.0044,
+            "n": 5,
+            "values": [
+              0.9925,
+              0.9937,
+              0.9921,
+              0.9897,
+              0.9942
+            ]
+          },
+          "bg3514590:3514740": {
+            "median": 0.9126,
+            "min": 0.8684,
+            "max": 0.9421,
+            "spread": 0.0737,
+            "n": 5,
+            "values": [
+              0.9126,
+              0.9226,
+              0.8684,
+              0.8778,
+              0.9421
+            ]
+          },
+          "bg4323949:4324099": {
+            "median": 0.9556,
+            "min": 0.8827,
+            "max": 0.973,
+            "spread": 0.0903,
+            "n": 5,
+            "values": [
+              0.9583,
+              0.9556,
+              0.8827,
+              0.9069,
+              0.973
+            ]
+          },
+          "bg4427287:4427437": {
+            "median": 0.9608,
+            "min": 0.9483,
+            "max": 0.9768,
+            "spread": 0.0285,
+            "n": 5,
+            "values": [
+              0.9574,
+              0.9643,
+              0.9483,
+              0.9608,
+              0.9768
+            ]
+          },
+          "bg4471352:4471502": {
+            "median": 0.9913,
+            "min": 0.982,
+            "max": 0.9936,
+            "spread": 0.0115,
+            "n": 5,
+            "values": [
+              0.9897,
+              0.9936,
+              0.982,
+              0.9913,
+              0.9927
+            ]
+          },
+          "bg463205:463355": {
+            "median": 0.898,
+            "min": 0.8875,
+            "max": 0.9368,
+            "spread": 0.0493,
+            "n": 5,
+            "values": [
+              0.9321,
+              0.9368,
+              0.8875,
+              0.898,
+              0.8905
+            ]
+          },
+          "bg977040:977190": {
+            "median": 0.932,
+            "min": 0.9049,
+            "max": 0.9559,
+            "spread": 0.051,
+            "n": 5,
+            "values": [
+              0.934,
+              0.932,
+              0.9559,
+              0.913,
+              0.9049
+            ]
+          },
+          "bg991964:992114": {
+            "median": 0.9666,
+            "min": 0.9406,
+            "max": 0.9938,
+            "spread": 0.0532,
+            "n": 5,
+            "values": [
+              0.9643,
+              0.9814,
+              0.9666,
+              0.9406,
+              0.9938
+            ]
+          }
+        },
+        "across_folds": {
+          "median": 0.9582,
+          "min": 0.898,
+          "max": 0.9925,
+          "spread": 0.0945,
+          "n": 8,
+          "values": [
+            0.9925,
+            0.9126,
+            0.9556,
+            0.9608,
+            0.9913,
+            0.898,
+            0.932,
+            0.9666
+          ]
+        },
+        "n_folds": 8,
+        "eval_tiles_from_unseen_peaks": true,
+        "reading": "DESIGNEDNESS_GENERALISES",
+        "reading_why": "held-out-background AUROC 0.9582 >= 0.8 on an UNSEEN scaffold against tiles from unseen peaks: the substrate difference is carried by the designed elements, not by scaffold identity"
+      },
       "verdict": "SATURATED",
       "verdict_why": "designed-vs-tiles 1.0 >= 0.99: the sets are trivially separable, so this is a saturation report and NOT a distance"
     }
@@ -608,12 +882,13 @@
       "positions_total": 150,
       "mean_conservation": 0.2846
     },
-    "what_this_says": "The designed grid is a handful of FIXED genomic scaffolds with a small variable region: sequences sharing a background differ at a median of ~22 of 150 positions and ~104 of 150 positions are >99% conserved within a background. Genomic peak tiles differ from one another at a median of ~111 of 150 positions. So the designed substrate occupies EIGHT tight neighbourhoods of sequence space while the tiles are spread across it. That is why a composition discriminator separates them with zero error, and why the AUROC saturates: the difference is one of DIVERSITY and CONCENTRATION, which an AUROC can detect but cannot size.",
-    "bearing_on_ge_h1": "GE-H1 -- that designed-grid and genomic sequence are meaningfully different distributions -- is CONFIRMED, and by a wide margin rather than narrowly. The pre-committed alternative in authority decision D2(a) was that the two might be BARELY distinguishable, which would have required re-reading G-A's framing. That branch is closed: they are separable with zero error by local composition alone. So G-A's framing ('fixed features work on the grid and fail on the genome') keeps its premise, and now has a concrete mechanism -- the grid is a low-diversity neighbourhood a fixed-feature model can interpolate within, and the genome is not. This family does NOT shrink to a footnote; that was the hoped-for cheap outcome and it did not happen."
+    "what_this_says": "The designed grid is a handful of FIXED genomic scaffolds with a small variable region: sequences sharing a background differ at a median of 22.0 of 150 positions, and a median of 105.5 of 150 positions are >99% conserved within a background. Genomic peak tiles differ from one another at a median of 113.0 of 150 positions, with 0 such conserved positions. So the designed substrate occupies 8 tight neighbourhoods of sequence space while the tiles are spread across it.",
+    "bearing_on_ge_h1": "This block reports GEOMETRY and asserts no verdict. Whether the measured separability reflects the designed ELEMENTS or merely SCAFFOLD IDENTITY is decided by the held-out-background control (heldout_background_reading, per mode), and the interpretation is recorded in the G-E ledger rather than hardcoded here. An earlier version of this field asserted GE-H1 CONFIRMED as a string literal, which would have printed that conclusion whatever the numbers were."
   },
   "headline_mode": "kmer",
   "headline_mode_why": "kmer is translation-invariant. The designed grid varies fixed-position elements by construction, so positional features can separate the sets on element POSITION alone; 'both' is reported beside it rather than led with.",
   "headline_verdict": "SATURATED",
+  "headline_control_reading": "DESIGNEDNESS_GENERALISES",
   "honest_limits": [
     "Two substrates, one organism (E. coli). Says nothing about another host.",
     "A k-mer/positional discriminator measures LOCAL composition and position; it does not test long-range organisation, which is the failure mode published audits of generated sequence name.",

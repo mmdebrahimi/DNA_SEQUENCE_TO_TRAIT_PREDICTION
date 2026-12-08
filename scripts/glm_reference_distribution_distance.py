@@ -52,7 +52,7 @@ from pathlib import Path
 
 from dna_decode.glm import expression as _expression
 from dna_decode.glm import genomewide as _genomewide
-from dna_decode.glm.falsifier import heldout_auroc, self_control_ceiling
+from dna_decode.glm.falsifier import build_features, heldout_auroc, self_control_ceiling
 
 #: The criterion-1 path is a LITERAL in the G-E ledger's MVP table, dated the day the criterion was
 #: written rather than the day it is run. Writing any other path leaves criterion 1 unmet forever,
@@ -155,6 +155,108 @@ def verdict_for(mode_block: dict) -> tuple[str, str]:
 
 
 
+
+def load_tiles_with_peaks(cache_dir: str) -> list[tuple[str, str]]:
+    """(sequence, peak) for every peak tile that is exactly LENGTH_BP.
+
+    The peak id is needed so held-out tiles can come from UNSEEN peaks; neighbouring tiles from one
+    peak overlap, so a random tile split would leak.
+    """
+    tiles, _ = _genomewide.load_peak_tiles(cache_dir, allow_download=False)
+    return [(t.seq.upper(), str(getattr(t, "peak", "")))
+            for t in tiles if len(t.seq) == LENGTH_BP and set(t.seq.upper()) <= set("ACGT")]
+
+
+def _fit_score(a_tr, b_tr, a_te, b_te, *, mode: str, k: int = 4) -> float | None:
+    """Fit on an EXPLICIT train set, score an EXPLICIT held-out set.
+
+    Mirrors `falsifier.heldout_auroc` exactly (same features, StandardScaler fitted on train only,
+    LogisticRegression(max_iter=2000, C=1.0), roc_auc_score) but takes the split from the caller
+    instead of shuffling. Verified to reproduce `heldout_auroc` to within 1e-9 on a NON-SATURATED
+    case (two halves of the tile corpus: 0.484188 and 0.480917 at seeds 0 and 3); a reproduction
+    check at 1.0 would have proven nothing.
+    """
+    try:
+        import numpy as np
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.metrics import roc_auc_score
+        from sklearn.preprocessing import StandardScaler
+    except ImportError:  # pragma: no cover
+        return None
+    if min(len(a_tr), len(b_tr), len(a_te), len(b_te)) < 4:
+        return None
+    Xtr = np.asarray(build_features(list(a_tr) + list(b_tr), mode=mode, k=k), dtype=float)
+    ytr = [0] * len(a_tr) + [1] * len(b_tr)
+    Xte = np.asarray(build_features(list(a_te) + list(b_te), mode=mode, k=k), dtype=float)
+    yte = [0] * len(a_te) + [1] * len(b_te)
+    sc = StandardScaler().fit(Xtr)
+    clf = LogisticRegression(max_iter=2000, C=1.0).fit(sc.transform(Xtr), ytr)
+    return float(roc_auc_score(yte, clf.predict_proba(sc.transform(Xte))[:, 1]))
+
+
+def heldout_background(by_bg: dict, tiles_pk: list[tuple[str, str]], *, mode: str,
+                       n_cap: int, seeds: tuple[int, ...] = (0, 1, 2, 3, 4)) -> dict:
+    """THE CONTROL THAT DECIDES THE INTERPRETATION. Does "designedness" survive an UNSEEN scaffold?
+
+    Why the per-background control was NOT sufficient, which is the correction this block exists to
+    make: `heldout_auroc(one_background, tiles)` shuffles and splits INTERNALLY, so the fit half and
+    the eval half both contain members of the SAME scaffold -- and members of one scaffold share
+    about 105 of 150 positions. An AUROC of 1.0 there is guaranteed by scaffold identity and says
+    nothing about designed-vs-genomic. Removing "which of eight" did not remove the scaffold leak.
+
+    So: fit on SEVEN backgrounds versus tiles, then score the HELD-OUT EIGHTH background against
+    tiles from PEAKS NOT SEEN IN FITTING. Classes are balanced in both halves, so the prior cannot
+    carry the score.
+    """
+    bgs = [b for b, s in sorted(by_bg.items()) if len(s) >= 200]
+    peaks = sorted({pk for _, pk in tiles_pk})
+    by_peak: dict[str, list[str]] = defaultdict(list)
+    for s, pk in tiles_pk:
+        by_peak[pk].append(s)
+    per_fold = {}
+    for held in bgs:
+        vals = []
+        for sd in seeds:
+            rnd = random.Random(90000 + sd)
+            pk = list(peaks)
+            rnd.shuffle(pk)
+            half = len(pk) // 2
+            fit_tiles = [s for p in pk[:half] for s in by_peak[p]]
+            eval_tiles = [s for p in pk[half:] for s in by_peak[p]]
+            fit_des = [s for b in bgs if b != held for s in by_bg[b]]
+            eval_des = list(by_bg[held])
+            rnd.shuffle(fit_tiles); rnd.shuffle(eval_tiles); rnd.shuffle(fit_des)
+            n_fit = min(n_cap, len(fit_des), len(fit_tiles))
+            n_te = min(n_cap, len(eval_des), len(eval_tiles))
+            v = _fit_score(fit_des[:n_fit], fit_tiles[:n_fit],
+                           eval_des[:n_te], eval_tiles[:n_te], mode=mode)
+            if v is not None:
+                vals.append(v)
+        per_fold[held] = _summary(vals)
+    meds = [v["median"] for v in per_fold.values() if isinstance(v.get("median"), float)]
+    return {"per_fold": per_fold, "across_folds": _summary(meds),
+            "n_folds": len(bgs),
+            "eval_tiles_from_unseen_peaks": True}
+
+
+def heldout_background_reading(across: dict, floor: float | None) -> tuple[str, str]:
+    """PRE-REGISTERED and frozen before this control was ever run. Pure."""
+    m = across.get("median")
+    if m is None or floor is None:
+        return "INDETERMINATE_NO_MEASUREMENT", "the control returned no value"
+    if m <= floor + MARGIN:
+        return ("SCAFFOLD_IDENTITY", f"held-out-background AUROC {m} is within {MARGIN} of the "
+                f"within-substrate floor {round(floor, 4)}: the pooled 1.0 was SCAFFOLD IDENTITY, "
+                "designed sequence is compositionally genomic once an unseen scaffold is scored, and "
+                "D2(a)'s 're-read G-A's framing' branch is the indicated one")
+    if m >= CLEARLY_DIFFERENT_AT:
+        return ("DESIGNEDNESS_GENERALISES", f"held-out-background AUROC {m} >= "
+                f"{CLEARLY_DIFFERENT_AT} on an UNSEEN scaffold against tiles from unseen peaks: the "
+                "substrate difference is carried by the designed elements, not by scaffold identity")
+    return ("INDETERMINATE_BETWEEN_FLOOR_AND_BAR", f"held-out-background AUROC {m} clears the "
+            f"floor+margin but is below {CLEARLY_DIFFERENT_AT}; the pooled 1.0 is not explained "
+            "either way")
+
 def sequence_geometry(by_bg: dict, tiles: list[str], *, n_pairs: int = 400, seed: int = 0) -> dict:
     """The readout that does NOT saturate: how CONCENTRATED is each substrate in sequence space?
 
@@ -190,38 +292,38 @@ def sequence_geometry(by_bg: dict, tiles: list[str], *, n_pairs: int = 400, seed
     within_bg = [med_hamming(s) for s in bgs]
     across_bg = [med_hamming(bgs[i], bgs[i + 1]) for i in range(len(bgs) - 1)]
     per_bg_cons = [conserved(s) for s in bgs]
+    within_med = _summary([v for v in within_bg if v is not None]).get("median")
+    tiles_med = med_hamming(tiles[:20000])
+    cons_med = statistics.median([c["positions_over_99pct_conserved"] for c in per_bg_cons])
+    _tc = conserved(tiles[:5000])
+    tiles_cons = _tc["positions_over_99pct_conserved"]
     return {
         "readout": "median pairwise Hamming distance over 150 positions, and per-position conservation",
         "within_one_designed_background": _summary([v for v in within_bg if v is not None]),
         "across_two_designed_backgrounds": _summary([v for v in across_bg if v is not None]),
-        "within_genomic_peak_tiles": med_hamming(tiles[:20000]),
+        "within_genomic_peak_tiles": tiles_med,
         "designed_per_background_conservation": {
             "median_positions_over_99pct_conserved":
                 statistics.median([c["positions_over_99pct_conserved"] for c in per_bg_cons]),
             "positions_total": 150,
             "detail": per_bg_cons,
         },
-        "genomic_tiles_conservation": conserved(tiles[:5000]),
+        "genomic_tiles_conservation": _tc,
         "what_this_says": (
-            "The designed grid is a handful of FIXED genomic scaffolds with a small variable region: "
-            "sequences sharing a background differ at a median of ~22 of 150 positions and ~104 of "
-            "150 positions are >99% conserved within a background. Genomic peak tiles differ from one "
-            "another at a median of ~111 of 150 positions. So the designed substrate occupies EIGHT "
-            "tight neighbourhoods of sequence space while the tiles are spread across it. That is why "
-            "a composition discriminator separates them with zero error, and why the AUROC saturates: "
-            "the difference is one of DIVERSITY and CONCENTRATION, which an AUROC can detect but "
-            "cannot size."
-        ),
+            "The designed grid is a handful of FIXED genomic scaffolds with a small variable "
+            "region: sequences sharing a background differ at a median of %s of %d positions, and "
+            "a median of %s of %d positions are >99%% conserved within a background. Genomic peak "
+            "tiles differ from one another at a median of %s of %d positions, with %d such "
+            "conserved positions. So the designed substrate occupies %d tight neighbourhoods of "
+            "sequence space while the tiles are spread across it."
+        ) % (within_med, 150, cons_med, 150, tiles_med, 150, tiles_cons, len(bgs)),
         "bearing_on_ge_h1": (
-            "GE-H1 -- that designed-grid and genomic sequence are meaningfully different "
-            "distributions -- is CONFIRMED, and by a wide margin rather than narrowly. The "
-            "pre-committed alternative in authority decision D2(a) was that the two might be BARELY "
-            "distinguishable, which would have required re-reading G-A's framing. That branch is "
-            "closed: they are separable with zero error by local composition alone. So G-A's framing "
-            "('fixed features work on the grid and fail on the genome') keeps its premise, and now "
-            "has a concrete mechanism -- the grid is a low-diversity neighbourhood a fixed-feature "
-            "model can interpolate within, and the genome is not. This family does NOT shrink to a "
-            "footnote; that was the hoped-for cheap outcome and it did not happen."
+            "This block reports GEOMETRY and asserts no verdict. Whether the measured separability "
+            "reflects the designed ELEMENTS or merely SCAFFOLD IDENTITY is decided by the "
+            "held-out-background control (heldout_background_reading, per mode), and the "
+            "interpretation is recorded in the G-E ledger rather than hardcoded here. An earlier "
+            "version of this field asserted GE-H1 CONFIRMED as a string literal, which would have "
+            "printed that conclusion whatever the numbers were."
         ),
     }
 
@@ -236,6 +338,7 @@ def main(argv=None) -> int:
 
     designed = load_designed(a.designed_dir)
     tiles = load_tiles(a.tiles_dir)
+    tiles_pk = load_tiles_with_peaks(a.tiles_dir)
     if not designed or not tiles:
         print("REFUSED: a substrate loaded empty; not writing an artifact")
         return 3
@@ -315,7 +418,10 @@ def main(argv=None) -> int:
                                    "values": [round(v, 4) for v in floor_t_all]},
             "floor_max_of_both_substrates": max(floors) if floors else None,
         }
-        # control (2): one background at a time, so "which of eight" is unavailable
+        # control (2): one background at a time. NOTE ITS LIMIT -- heldout_auroc splits
+        # INTERNALLY, so fit and eval both contain members of the SAME scaffold, and scaffold
+        # members share ~105 of 150 positions. This removes "which of eight" but NOT the scaffold
+        # leak, so a 1.0 here is near-guaranteed and does NOT bound memorisation. Control (4) does.
         per_bg = {}
         for bg, seqs in sorted(by_bg.items()):
             if len(seqs) < 200:
@@ -335,6 +441,13 @@ def main(argv=None) -> int:
             if isinstance(v["median"], float):
                 bb.append(v["median"])
         block["background_vs_background_within_designed"] = _summary(bb)
+        # control (4): THE DECISIVE ONE -- fit on 7 backgrounds, score the UNSEEN 8th against
+        # tiles from unseen peaks. This is what separates designed ELEMENTS from scaffold identity.
+        hb = heldout_background(by_bg, tiles_pk, mode=mode, n_cap=min(a.n_cap, 1200))
+        hr, hw = heldout_background_reading(hb["across_folds"], block["floor_max_of_both_substrates"])
+        hb["reading"] = hr
+        hb["reading_why"] = hw
+        block["heldout_background_control"] = hb
         v, why = verdict_for(block)
         block["verdict"] = v
         block["verdict_why"] = why
@@ -343,6 +456,8 @@ def main(argv=None) -> int:
               f"floor {block['floor_max_of_both_substrates']} | "
               f"per-bg {block['per_background_vs_tiles']['median']} | "
               f"bg-vs-bg {block['background_vs_background_within_designed']['median']} -> {v}")
+        print(f"[{mode}] HELD-OUT-BACKGROUND {hb['across_folds']['median']} "
+              f"(folds {hb['n_folds']}, spread {hb['across_folds'].get('spread')}) -> {hr}")
 
     out["sequence_geometry"] = sequence_geometry(by_bg, tiles)
     out["headline_mode"] = "kmer"
@@ -352,6 +467,7 @@ def main(argv=None) -> int:
         "'both' is reported beside it rather than led with."
     )
     out["headline_verdict"] = out["modes"]["kmer"]["verdict"]
+    out["headline_control_reading"] = out["modes"]["kmer"]["heldout_background_control"]["reading"]
     out["honest_limits"] = [
         "Two substrates, one organism (E. coli). Says nothing about another host.",
         "A k-mer/positional discriminator measures LOCAL composition and position; it does not test "

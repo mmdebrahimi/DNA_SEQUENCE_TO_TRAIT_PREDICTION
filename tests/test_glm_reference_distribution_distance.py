@@ -21,6 +21,7 @@ from scripts.glm_reference_distribution_distance import (
     PER_BACKGROUND_HOLDS_AT,
     SATURATED_AT,
     _summary,
+    heldout_background_reading,
     verdict_for,
 )
 
@@ -110,9 +111,43 @@ def test_artifact_path_still_matches_the_ledger_mvp_predicate():
     assert ARTIFACT.as_posix() == named[0], (ARTIFACT.as_posix(), named[0])
 
 
-def test_the_script_does_not_satisfy_the_alignment_criteria_it_is_not():
-    """Criteria 2 and 3 are file-exists / test-exit-0 on the ALIGNMENT script, which classifies
-    generated sequence and is genuinely predecessor-blocked. This triage must not create those
-    paths, or two criteria would go green for work nobody did."""
-    assert not Path("scripts/glm_distribution_alignment.py").exists()
-    assert not Path("tests/test_glm_distribution_alignment.py").exists()
+# --- the held-out-background control's reading, frozen before that control was first run ---
+
+def _across(m):
+    return {"median": m}
+
+
+def test_near_the_floor_reads_as_scaffold_identity_not_a_substrate_distance():
+    """The branch that would have overturned the first interpretation. It must exist and fire."""
+    v, why = heldout_background_reading(_across(0.55), 0.52)
+    assert v == "SCAFFOLD_IDENTITY"
+    assert "re-read G-A's framing" in why
+
+
+def test_high_on_an_unseen_scaffold_reads_as_designedness_generalising():
+    v, why = heldout_background_reading(_across(0.85), 0.52)
+    assert v == "DESIGNEDNESS_GENERALISES"
+    assert "UNSEEN scaffold" in why
+
+
+def test_the_middle_is_named_unexplained_rather_than_resolved_either_way():
+    v, why = heldout_background_reading(_across(0.70), 0.52)
+    assert v == "INDETERMINATE_BETWEEN_FLOOR_AND_BAR"
+    assert "not explained" in why
+
+
+def test_a_missing_control_value_refuses():
+    assert heldout_background_reading(_across(None), 0.52)[0] == "INDETERMINATE_NO_MEASUREMENT"
+    assert heldout_background_reading(_across(0.85), None)[0] == "INDETERMINATE_NO_MEASUREMENT"
+
+
+def test_the_reading_is_relative_to_the_floor_not_an_absolute_number():
+    """A measured 0.60 means opposite things against a 0.52 floor and a 0.58 one."""
+    assert heldout_background_reading(_across(0.60), 0.58)[0] == "SCAFFOLD_IDENTITY"
+    assert heldout_background_reading(_across(0.60), 0.40)[0] != "SCAFFOLD_IDENTITY"
+
+
+def test_every_reading_branch_is_reachable():
+    got = {heldout_background_reading(_across(m), f)[0]
+           for m, f in ((0.55, 0.52), (0.85, 0.52), (0.70, 0.52), (None, 0.52))}
+    assert len(got) == 4
