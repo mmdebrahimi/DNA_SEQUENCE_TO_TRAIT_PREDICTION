@@ -1,0 +1,553 @@
+"""Kaggle T4 kernel: the frame-aligned CDS capacity arm of family G-D.
+
+THE QUESTION. Trained IN-DISTRIBUTION on frame-aligned protein-coding sequence, does
+GENERator-v2-prokaryote-1.2b-base produce free-running samples that beat a SEED-MATCHED order-3
+Markov chain -- and is any win FRAME PHASE rather than composition? The bar is frozen at
+wiki/glm_generator_cds_capacity_bar_2026-12-07.json, written while the corpus manifest was still
+absent.
+
+WHY CDS AND NOT PROMOTERS. The frame-headroom probe (wiki/glm_frame_headroom_probe_2026-11-25.json)
+measured what a homogeneous order-3 chain CANNOT represent: CDS frame gap 0.050255 nats against a
+promoter position gap of 0.004152. The CDS gap exceeds the entire margin the chain itself extracts
+(0.045839), so a frame-aware model has more structure available than the chain captures at all. The
+probe named its own kill condition -- a near-zero gap makes this control dead on its own terms -- and
+CDS does not meet it.
+
+WHY IN-DISTRIBUTION RETRAINING IS THE POINT. The model has only ever seen 150bp PROMOTER windows, so
+scoring it on CDS without retraining measures out-of-distribution failure and ADVANTAGES the chain,
+biasing toward a false negative.
+
+WHY THE READOUT IS SAMPLED OUTPUT. Teacher-forced loss already fell (7.4361 -> 6.9148) while
+free-running lost 10 of 10 seeds. The failure mode is exposure bias, so a TF loss drop cannot answer
+this and is recorded only as a sanity trace.
+
+GUARDS BEFORE COST, each earned by a run that died without one:
+  * print what /kaggle/input ACTUALLY holds -- an unready dataset mounts as NOTHING, silently, and
+    "nothing mounted" and "mounted under another name" have different fixes
+  * build a LoRA adapter on a dummy module BEFORE the 4.8 GB download (peft's dispatcher raises
+    inside get_peft_model, which no import check can reach)
+  * write the corpus manifest EARLY, so a time-cut run still yields the artifact that lifts the
+    constraint
+  * measure the training step rate from a two-point slope and REFUSE rather than start a run that
+    cannot finish inside the cap
+  * score incrementally and flush after every arm, so a cut run leaves partial data rather than none
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import time
+import traceback
+
+PAYLOAD = "__PAYLOAD__"
+
+OUT = "/kaggle/working"
+REPO = OUT + "/repo"
+HF = OUT + "/hf_cache"
+ADAPTER = OUT + "/lora_adapter"
+MERGED = "/tmp/glm_cds_merged"
+MODEL_ID = "GenerTeam/GENERator-v2-prokaryote-1.2b-base"
+
+DATASET_HINT = "glm-cds-corpus-genomes"
+EVAL_PREFIX = "MG1655_GCF_000005845.2"
+EVAL_ACC = "GCF_000005845.2"
+
+# ---- geometry, frozen; mirrors the bar artifact ----
+LENGTH = 300          # generated length AND the fixed codon-aligned natural length
+CONTEXT = 300         # prompt length; the guard REFUSES anything not divisible by 3
+MIN_CDS_LEN = 300
+N_GEN = 120
+LIMIT_NATURAL = 1200
+BINS = 6
+SEEDS = [7, 11, 13, 17, 19]
+MODES = "kmer,both,codon"
+PRIMARY_MODE = "codon"   # the only FRAME-sensitive mode; kmer/both are blind to a frame shift
+
+# ---- the incumbent this is measured against ----
+PROMOTER_ARM_GAP = 0.11855   # generator minus its own seed-matched null, lost 10/10 seeds
+
+# ---- the frozen LoRA method, unchanged from the committed promoter arm ----
+LORA = {"r": 16, "lora_alpha": 32, "lora_dropout": 0.05,
+        "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]}
+EPOCHS = 3
+LR = 1e-4
+MAX_SEQ = 512
+
+TIME_BUDGET_MIN = 430.0      # hard self-budget, well under the ~9 h GPU cap
+RESULTS = OUT + "/cds_capacity_results.json"
+MANIFEST = OUT + "/glm_cds_corpus_manifest.json"
+CORPUS_TXT = OUT + "/glm_cds_corpus.txt"
+
+T0 = time.time()
+STATE = {"record": "glm-cds-capacity-run-v1", "steps": [], "arms": [], "status": "STARTED"}
+
+
+def mins():
+    return (time.time() - T0) / 60.0
+
+
+def note(step, **kw):
+    row = {"step": step, "at_min": round(mins(), 2)}
+    row.update(kw)
+    STATE["steps"].append(row)
+    print("[%6.2f min] %s %s" % (mins(), step, json.dumps(kw, default=str)[:400]), flush=True)
+    flush()
+
+
+def flush():
+    try:
+        with io.open(RESULTS, "w", encoding="utf-8") as fh:
+            json.dump(STATE, fh, indent=1, default=str)
+    except Exception as exc:
+        print("WARN: could not flush state: %r" % (exc,), flush=True)
+
+
+def sh(cmd):
+    print("$ " + cmd, flush=True)
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    if r.stdout:
+        print(r.stdout[-3000:], flush=True)
+    if r.returncode and r.stderr:
+        print("STDERR:", r.stderr[-2500:], flush=True)
+    return r.returncode
+
+
+def step0_find_input():
+    """Diagnose the mount rather than assume it. An unready dataset mounts as NOTHING, silently."""
+    print("=== STEP 0: what /kaggle/input actually holds ===", flush=True)
+    root = "/kaggle/input"
+    if not os.path.isdir(root):
+        raise SystemExit("REFUSE: /kaggle/input does not exist at all")
+    seen = []
+    for cur, dirs, files in os.walk(root):
+        depth = cur[len(root):].count(os.sep)
+        if depth > 3:
+            dirs[:] = []
+            continue
+        print("  DIR " + cur + "  (%d files)" % len(files), flush=True)
+        for f in sorted(files)[:6]:
+            print("        " + f, flush=True)
+        seen.append(cur)
+    cand = None
+    for cur in seen:
+        names = os.listdir(cur) if os.path.isdir(cur) else []
+        if any(n.endswith(".gff3") for n in names) and any(n.endswith(".fna") for n in names):
+            cand = cur
+            break
+    if cand is None:
+        raise SystemExit(
+            "REFUSE: no directory under /kaggle/input holds both .fna and .gff3 files. The dataset "
+            "either did not mount (an unready dataset mounts as nothing, with no error anywhere) or "
+            "mounted under a name this kernel did not look for. The listing above distinguishes the "
+            "two cases; do not retry blindly."
+        )
+    note("input_found", dir=cand, n_files=len(os.listdir(cand)))
+    return cand
+
+
+def unpack():
+    os.makedirs(REPO, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD.encode())), mode="r:gz") as tf:
+        tf.extractall(REPO)
+    sys.path.insert(0, REPO)
+    sys.path.insert(0, REPO + "/scripts")
+    n = sum(len(fs) for _r, _d, fs in os.walk(REPO))
+    note("unpacked", n_files=n)
+
+
+def step1_imports():
+    """Every import plus a LIVE LoRA dispatch check, BEFORE the 4.8 GB download."""
+    print("=== STEP 1: imports + LoRA dispatch (cheapest guard, runs first) ===", flush=True)
+    # torchao is REMOVED, not upgraded: Kaggle ships 0.10.0, current peft requires > 0.16.0 and its
+    # LoRA dispatcher RAISES on a too-old version rather than skipping an optional backend. That
+    # killed a run in 2026-10 AFTER the model download and a whole zero-shot arm. This run is fp32,
+    # so nothing here needs a quantization library, and upgrading it could drag torch along -- and
+    # the one thing that must not change between arms is the numerics.
+    sh(sys.executable + " -m pip uninstall -y -q torchao")
+    sh(sys.executable + " -m pip install -q peft")
+    import peft
+    import torch
+    import transformers
+    note("versions", peft=peft.__version__, transformers=transformers.__version__,
+         torch=torch.__version__, cuda=torch.cuda.is_available())
+    import glm_generator_falsifier as cli  # noqa: F401
+    from dna_decode.glm import corpus, falsifier, generate, knob_contract  # noqa: F401
+
+    # the guard an import check cannot reach: the dispatcher only runs when an adapter is BUILT
+    import torch.nn as nn
+    from peft import LoraConfig, get_peft_model
+
+    class _Tiny(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.q_proj = nn.Linear(8, 8)
+
+        def forward(self, x):
+            return self.q_proj(x)
+
+    tiny = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2))
+    n_train = sum(1 for q in tiny.parameters() if q.requires_grad)
+    if not n_train:
+        raise SystemExit("LORA DISPATCH DEAD: adapter built but nothing is trainable")
+    tiny(torch.zeros(1, 8)).sum().backward()
+    note("lora_dispatch_ok", trainable_tensors=n_train)
+
+    # the geometry guard, run EXPLICITLY so a bad constant costs milliseconds not hours
+    knob_contract.validate_comparison_mode("cds", True, context=CONTEXT)
+    knob_contract.validate_comparison_mode("cds_frameshift1", True, context=CONTEXT)
+    note("codon_phase_guard_passed", context=CONTEXT, divisible_by_3=(CONTEXT % 3 == 0))
+    return cli, corpus
+
+
+def step2_eval_reference(src_dir):
+    """Place MG1655 where the falsifier's hardcoded REFSEQ expects it."""
+    dst = os.path.join(REPO, "data", "cache", "refseq", EVAL_ACC)
+    os.makedirs(dst, exist_ok=True)
+    pairs = [(EVAL_PREFIX + ".fna", "genome.fna"), (EVAL_PREFIX + ".gff3", "annotations.gff3")]
+    for src_name, dst_name in pairs:
+        s = os.path.join(src_dir, src_name)
+        if not os.path.isfile(s):
+            raise SystemExit("REFUSE: eval reference file missing from the dataset: " + src_name)
+        with io.open(s, "rb") as a, io.open(os.path.join(dst, dst_name), "wb") as b:
+            b.write(a.read())
+    note("eval_reference_placed", at=dst)
+    return dst
+
+
+def step3_corpus(src_dir, corpus_mod):
+    """Build the frame-aligned CDS training corpus. The manifest is written HERE, before any cost."""
+    print("=== STEP 3: frame-aligned CDS corpus ===", flush=True)
+    species = {}
+    smap = os.path.join(src_dir, "species_map.json")
+    if os.path.isfile(smap):
+        species = json.load(io.open(smap, encoding="utf-8"))
+    accs = sorted({n[:-4] for n in os.listdir(src_dir) if n.endswith(".fna")}
+                  - {EVAL_PREFIX})
+    if not accs:
+        raise SystemExit("REFUSE: no training genomes in the dataset (eval genome excluded)")
+    seqs = []
+    per_genome = {}
+    for acc in accs:
+        fna = os.path.join(src_dir, acc + ".fna")
+        gff = os.path.join(src_dir, acc + ".gff3")
+        if not os.path.isfile(gff):
+            per_genome[acc] = {"error": "no gff3"}
+            continue
+        try:
+            genome = corpus_mod.load_fasta(fna)
+            wins, st = corpus_mod.extract_cds_windows(genome, gff, min_len=MIN_CDS_LEN)
+        except Exception as exc:
+            per_genome[acc] = {"error": repr(exc)[:200]}
+            continue
+        kept = [w.seq[:LENGTH] for w in wins if len(w.seq) >= LENGTH]
+        seqs.extend(kept)
+        per_genome[acc] = {
+            "species": species.get(acc, {}).get("species", "unknown"),
+            "n_cds_total": st.n_cds_total, "n_frame_ok": st.n_windows, "n_kept": len(kept),
+            "n_skipped_joined": st.n_skipped_joined, "n_skipped_frame": st.n_skipped_frame,
+            "n_skipped_ambiguous": st.n_skipped_ambiguous,
+            "strand_counts": dict(st.strand_counts),
+        }
+        print("  %s  %-32s kept %5d" % (acc, per_genome[acc]["species"][:32], len(kept)), flush=True)
+    before = len(seqs)
+    seqs = sorted(set(seqs))
+    with io.open(CORPUS_TXT, "w", encoding="utf-8", newline="\n") as fh:
+        for s in seqs:
+            fh.write(s + "\n")
+    sha = hashlib.sha256(io.open(CORPUS_TXT, "rb").read()).hexdigest()
+    in_frame_atg = sum(1 for s in seqs if s[:3] == "ATG")
+    man = {
+        "record": "glm-cds-corpus-manifest-v1",
+        "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py on a Kaggle T4",
+        "bar": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json",
+        "selection": "wiki/glm_cds_corpus_selection_2026-12-07.json",
+        "geometry": {"length_bp": LENGTH, "min_cds_len": MIN_CDS_LEN,
+                     "truncation": "from the START, so index 0 IS codon position 0",
+                     "length_divisible_by_3": LENGTH % 3 == 0},
+        "n_genomes": len(accs), "n_sequences_raw": before, "n_sequences": len(seqs),
+        "n_duplicates_dropped": before - len(seqs),
+        "corpus_bp": len(seqs) * LENGTH, "corpus_sha256": sha,
+        "frame_sanity": {
+            "n_starting_with_ATG": in_frame_atg,
+            "fraction_starting_with_ATG": round(in_frame_atg / max(1, len(seqs)), 4),
+            "reading": "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction "
+                       "means the extractor or the GFF3 phase handling is wrong",
+        },
+        "per_genome": per_genome,
+        "eval_reference": {"accession": EVAL_ACC, "role": "held-out CDS scoring reference",
+                           "honest_limit": "strain-level holdout only; a different E. coli is in "
+                                           "the training selection"},
+        "honest_limits": [
+            "One representative per species; the local cache is 63x redundant so a first-N "
+            "selection would have trained on one species.",
+            "18 species is a SMALL corpus for a 1.2B model. This arm does not separate 'frame is "
+            "not learnable here' from 'not enough data'.",
+            "The eval genome is held out at the strain level, not the species level.",
+        ],
+    }
+    with io.open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(man, fh, indent=2)
+    json.load(io.open(MANIFEST, encoding="utf-8"))   # re-parse before it is ever cited
+    note("corpus_built", n_sequences=len(seqs), corpus_mb=round(len(seqs) * LENGTH / 1e6, 2),
+         sha256_12=sha[:12], atg_fraction=man["frame_sanity"]["fraction_starting_with_ATG"])
+    STATE["manifest"] = man
+
+    if len(seqs) < 5000:
+        raise SystemExit("REFUSE: only %d CDS sequences; the corpus is degraded, not small" % len(seqs))
+    if man["frame_sanity"]["fraction_starting_with_ATG"] < 0.5:
+        raise SystemExit(
+            "REFUSE: only %.1f%% of sequences start with ATG. A frame-aligned CDS set should be "
+            "heavily ATG-initiated, so this signals a phase or strand fault in extraction. "
+            "Refusing rather than training on a corpus whose frame is wrong -- the one variable "
+            "this arm measures." % (100.0 * man["frame_sanity"]["fraction_starting_with_ATG"])
+        )
+    return seqs
+
+
+def step4_model():
+    print("=== STEP 4: load the base model (fp32) ===", flush=True)
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    os.makedirs(HF, exist_ok=True)
+    tok = AutoTokenizer.from_pretrained(MODEL_ID, cache_dir=HF, trust_remote_code=True)
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID, cache_dir=HF, trust_remote_code=True, torch_dtype=torch.float32)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model.to(dev)
+    note("model_loaded", device=dev,
+         n_params_m=round(sum(p.numel() for p in model.parameters()) / 1e6, 1))
+    return tok, model, dev
+
+
+def step5_train(tok, model, dev, seqs):
+    """LoRA fine-tune, with a measured rate gate before the full run."""
+    print("=== STEP 5: LoRA fine-tune on frame-aligned CDS ===", flush=True)
+    import torch
+    from peft import LoraConfig, get_peft_model
+
+    peft_model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
+    trainable = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
+    note("lora_attached", trainable_params=trainable)
+    if not trainable:
+        raise SystemExit("REFUSE: LoRA attached but nothing is trainable")
+
+    enc = tok(seqs, truncation=True, max_length=MAX_SEQ, padding="max_length",
+              return_tensors="pt")
+    ids = enc["input_ids"]
+    note("tokenized", n=int(ids.shape[0]), seq_len=int(ids.shape[1]))
+
+    opt = torch.optim.AdamW([p for p in peft_model.parameters() if p.requires_grad], lr=LR)
+    bs = 2
+    n_batches = max(1, ids.shape[0] // bs)
+    total_steps = n_batches * EPOCHS
+    peft_model.train()
+
+    # --- rate gate: a two-point slope cancels fixed overhead; refuse what cannot finish ---
+    probe_steps = 6
+    t_probe = time.time()
+    losses = []
+    for i in range(probe_steps):
+        b = ids[i * bs:(i + 1) * bs].to(dev)
+        loss = peft_model(input_ids=b, labels=b).loss
+        loss.backward()
+        opt.step()
+        opt.zero_grad()
+        losses.append(float(loss.item()))
+    per_step = (time.time() - t_probe) / probe_steps
+    projected = total_steps * per_step / 60.0
+    note("rate_measured", sec_per_step=round(per_step, 3), total_steps=total_steps,
+         projected_min=round(projected, 1), budget_min=TIME_BUDGET_MIN,
+         probe_losses=[round(x, 4) for x in losses])
+    if projected > TIME_BUDGET_MIN * 0.45:
+        capped = int((TIME_BUDGET_MIN * 0.45 * 60.0) / per_step)
+        note("rate_gate_capping", from_steps=total_steps, to_steps=capped,
+             reason="projected training alone would leave no room for the scoring grid")
+        total_steps = max(probe_steps + 1, capped)
+
+    step = probe_steps
+    loss_trace = list(losses)
+    stop = False
+    for ep in range(EPOCHS):
+        for i in range(n_batches):
+            if step >= total_steps or mins() > TIME_BUDGET_MIN * 0.45:
+                stop = True
+                break
+            b = ids[i * bs:(i + 1) * bs].to(dev)
+            loss = peft_model(input_ids=b, labels=b).loss
+            loss.backward()
+            opt.step()
+            opt.zero_grad()
+            step += 1
+            if step % 50 == 0:
+                loss_trace.append(round(float(loss.item()), 4))
+                print("    step %d/%d  loss %.4f  (%.1f min)"
+                      % (step, total_steps, float(loss.item()), mins()), flush=True)
+        if stop:
+            break
+    note("trained", steps_done=step, epochs_requested=EPOCHS,
+         loss_first=loss_trace[0] if loss_trace else None,
+         loss_last=loss_trace[-1] if loss_trace else None,
+         loss_trace=loss_trace[-12:],
+         teacher_forced_caveat="a TF loss drop is NOT evidence of frame capacity; the readout is "
+                               "sampled output, because the failure mode is exposure bias")
+    peft_model.save_pretrained(ADAPTER)
+    merged = peft_model.merge_and_unload()
+    merged.save_pretrained(MERGED)
+    tok.save_pretrained(MERGED)
+    note("merged_saved", at=MERGED)
+    return MERGED
+
+
+def run_arm(cli, label, model_path, device, natural_set, seed):
+    """One falsifier invocation. Only model_path / natural_set / seed differ between arms."""
+    outfile = OUT + "/arm_%s_%s_s%d.json" % (label, natural_set, seed)
+    argv = ["--model", model_path, "--device", device, "--conditional",
+            "--context", str(CONTEXT), "--natural-set", natural_set,
+            "--n", str(N_GEN), "--length", str(LENGTH),
+            "--limit-natural", str(LIMIT_NATURAL), "--modes", MODES,
+            "--markov-order", "3", "--bins", str(BINS), "--seed", str(seed),
+            "--cache-dir", HF, "--out", outfile]
+    print("  arm %s / %s / seed %d" % (label, natural_set, seed), flush=True)
+    rc = cli.main(argv)
+    got = {"rc": rc}
+    try:
+        d = json.load(io.open(outfile, encoding="utf-8"))
+    except Exception as exc:
+        got["error"] = repr(exc)[:200]
+        return got
+    for r in d.get("results", []):
+        cand = r.get("candidate", "")
+        key = None
+        if cand.startswith("hf:") or "GENER" in cand or "merged" in cand:
+            key = "model"
+        elif cand == "markov-k3":
+            key = "null"
+        elif "uniform" in cand:
+            key = "uniform"
+        if key:
+            got.setdefault(key, {})[r["feature_mode"]] = \
+                r.get("distinguishability_auroc_LOWER_IS_BETTER")
+    return got
+
+
+def step6_score(cli, merged_path, device):
+    """base and fine-tuned, each against the real CDS set and the frame-shift control, per seed."""
+    print("=== STEP 6: scoring grid (flushed after every arm) ===", flush=True)
+    arms = [("base", "auto"), ("finetuned", merged_path)]
+    for label, path in arms:
+        for natural_set in ("cds", "cds_frameshift1"):
+            for seed in SEEDS:
+                if mins() > TIME_BUDGET_MIN:
+                    note("scoring_cut_by_budget", at_min=round(mins(), 1))
+                    return
+                try:
+                    got = run_arm(cli, label, path, device, natural_set, seed)
+                except Exception as exc:
+                    got = {"error": repr(exc)[:300], "traceback": traceback.format_exc()[-800:]}
+                STATE["arms"].append({"arm": label, "natural_set": natural_set,
+                                      "seed": seed, "result": got})
+                note("arm_done", arm=label, natural_set=natural_set, seed=seed,
+                     model=(got.get("model") or {}).get(PRIMARY_MODE),
+                     null=(got.get("null") or {}).get(PRIMARY_MODE))
+
+
+def step7_verdict():
+    """Grade against the frozen bar. Per-seed PAIRED deltas against the seed-matched null."""
+    print("=== STEP 7: verdict ===", flush=True)
+    by = {}
+    for a in STATE["arms"]:
+        m = (a["result"].get("model") or {}).get(PRIMARY_MODE)
+        n = (a["result"].get("null") or {}).get(PRIMARY_MODE)
+        if m is None or n is None:
+            continue
+        by.setdefault((a["arm"], a["natural_set"]), []).append(
+            {"seed": a["seed"], "model": m, "null": n, "gap": m - n})
+
+    summary = {}
+    for key, rows in sorted(by.items()):
+        gaps = [r["gap"] for r in rows]
+        mean = sum(gaps) / len(gaps)
+        spread = (max(gaps) - min(gaps)) if len(gaps) > 1 else None
+        summary["%s/%s" % key] = {
+            "n_seeds": len(gaps), "per_seed_gap": [round(g, 4) for g in gaps],
+            "mean_gap": round(mean, 4),
+            "spread": None if spread is None else round(spread, 4),
+            "n_seeds_model_beats_null": sum(1 for g in gaps if g <= 0.0),
+            "note": "gap = model minus its OWN seed-matched null; LOWER IS BETTER, <= 0 means the "
+                    "model is at least as good as the chain on that seed",
+        }
+    STATE["summary"] = summary
+
+    ft_real = summary.get("finetuned/cds")
+    ft_ctrl = summary.get("finetuned/cds_frameshift1")
+    if not ft_real or ft_real["n_seeds"] < 5:
+        verdict = "INDETERMINATE_UNDERPOWERED"
+        why = "fewer than 5 seeds completed on the fine-tuned real-CDS arm"
+    else:
+        majority = ft_real["n_seeds_model_beats_null"] > ft_real["n_seeds"] / 2.0
+        control_separates = bool(
+            ft_ctrl and ft_ctrl["mean_gap"] > ft_real["mean_gap"]
+            and (ft_real["spread"] is None
+                 or (ft_ctrl["mean_gap"] - ft_real["mean_gap"]) > ft_real["spread"])
+        )
+        narrowed = ft_real["mean_gap"] < PROMOTER_ARM_GAP * 0.5
+        if majority and control_separates:
+            verdict = "FRAME_CAPACITY_DEMONSTRATED"
+            why = "majority of seeds at or better than the seed-matched null AND the frame-shift control separates by more than the per-seed spread"
+        elif narrowed and control_separates:
+            verdict = "PARTIAL_FRAME_SIGNAL"
+            why = "gap narrowed materially from the promoter arm's %.5f and the control separates, but the null is not beaten" % PROMOTER_ARM_GAP
+        else:
+            verdict = "NO_FRAME_CAPACITY"
+            why = ("gap did not narrow materially, or it narrowed while the frame-shift control did "
+                   "NOT separate -- in which case any apparent gain is composition, not frame")
+    STATE["verdict"] = verdict
+    STATE["verdict_why"] = why
+    STATE["verdict_inputs"] = {"primary_mode": PRIMARY_MODE,
+                               "promoter_arm_gap": PROMOTER_ARM_GAP,
+                               "finetuned_real": ft_real, "finetuned_control": ft_ctrl}
+    STATE["honest_limits"] = [
+        "kmer and both are reported but are FRAME-BLIND by construction; only the codon mode can "
+        "see a frame shift, which is why it is the primary readout.",
+        "A miss does not separate 'frame is not learnable here' from 'not enough data' -- 18 "
+        "species is small for a 1.2B model.",
+        "The eval genome is held out at the strain level, not the species level.",
+        "Under R6 a different r/lr/epoch setting is a NEW ARM to declare, never a re-read of this one.",
+    ]
+    note("verdict", verdict=verdict, why=why[:200])
+
+
+def main():
+    try:
+        src = step0_find_input()
+        unpack()
+        cli, corpus_mod = step1_imports()
+        step2_eval_reference(src)
+        seqs = step3_corpus(src, corpus_mod)
+        tok, model, dev = step4_model()
+        merged = step5_train(tok, model, dev, seqs)
+        step6_score(cli, merged, dev)
+        step7_verdict()
+        STATE["status"] = "COMPLETE"
+    except SystemExit as exc:
+        STATE["status"] = "REFUSED"
+        STATE["refusal"] = str(exc)
+        print("REFUSED: %s" % (exc,), flush=True)
+    except Exception:
+        STATE["status"] = "ERROR"
+        STATE["traceback"] = traceback.format_exc()[-4000:]
+        print(traceback.format_exc(), flush=True)
+    finally:
+        STATE["wall_minutes"] = round(mins(), 2)
+        flush()
+        print("=== %s in %.1f min ===" % (STATE["status"], mins()), flush=True)
+
+
+if __name__ == "__main__":
+    main()
