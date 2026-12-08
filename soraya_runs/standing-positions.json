@@ -69,6 +69,25 @@
       "resolved_by": "",
       "tested_exactly": "",
       "resolved_at": ""
+    },
+    "technical-calls-are-sorayas-not-the-users": {
+      "pid": "technical-calls-are-sorayas-not-the-users",
+      "claim": "Technical and scoping decisions are Soraya to make on best judgement; only money, destructive-local, genuinely-irreversible-outward and a genuine strategic fork are the user to settle. A closing report must not hand back a DECISIONS NEEDED list the artifacts can answer.",
+      "raised_by": "user",
+      "first_raised": "2026-12-08T00:54:00Z",
+      "times_raised": 1,
+      "quotes": [
+        "minister again I don't understand why your asking me technical questions. that is on you and your best judgement. you know the path, you know the north start and where we are trying to get, make the right choices based on your best understanding of the situation. (record this in your long term memory please)"
+      ],
+      "seen_occurrences": [
+        "2026-12-07-advance-closing-report"
+      ],
+      "count_corrections": [],
+      "increments_without_id": 0,
+      "status": "open",
+      "resolved_by": "",
+      "tested_exactly": "",
+      "resolved_at": ""
     }
   }
 }

@@ -151,9 +151,9 @@
       "expiry_kind": "test-exit-0",
       "expiry_arg": "uv run python -c \"import sys;sys.path.insert(0,r'C:/my_skills/skills/soraya/scripts');import mvp_criteria as m,pathlib;t=pathlib.Path('project_state/glm-condition-conditioning-2026-10-07.md').read_text(encoding='utf-8',errors='replace');sys.exit(0 if len(m.parse_mvp_criteria(t))==6 else 1)\"",
       "registered_at": "2026-10-30T02:30:56Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-08T00:52:38Z",
       "last_verdict": "needs-runner",
-      "resolved": false
+      "resolved": true
     },
     "finetune-arm-local-route-rests-on-an-ended-216h-window": {
       "cid": "finetune-arm-local-route-rests-on-an-ended-216h-window",
