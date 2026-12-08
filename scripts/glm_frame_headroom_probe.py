@@ -89,48 +89,18 @@ def revcomp(s: str) -> str:
 
 
 def load_cds(gff: Path, fna: Path, *, min_len: int = 300) -> list[str]:
-    """In-frame CDS sequences, strand-corrected so index 0 IS codon position 0.
+    """In-frame CDS sequences -- a THIN DELEGATION to the one definition.
 
-    Only phase-0, length-divisible-by-3, single-segment CDS rows are kept. A JOINED CDS (the
-    programmed-frameshift shape this repo has documented) would have two rows sharing an id; those
-    are dropped rather than concatenated, because a wrong join would silently corrupt the frame --
-    which is the one variable this probe measures.
+    The body moved to `dna_decode.glm.corpus.extract_cds_windows` so the runner that scores a
+    generator on CDS and this probe that measured the frame headroom read the SAME corpus
+    definition; a second copy here would be the one-definition breach. This wrapper keeps the
+    probe's own `list[str]` contract and its `ProbeError`, so the committed verdict at
+    `wiki/glm_frame_headroom_probe_2026-11-25.json` stays reproducible from this entry point.
     """
-    contigs = read_fasta(fna)
-    if not contigs:
-        raise ProbeError(f"no sequence parsed from {fna}")
-    seen: dict[str, int] = defaultdict(int)
-    rows: list[tuple[str, int, int, str, str]] = []
-    for line in gff.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line or line.startswith("#"):
-            continue
-        f = line.split("\t")
-        if len(f) < 9 or f[2] != "CDS":
-            continue
-        attrs = f[8]
-        key = ""
-        for part in attrs.split(";"):
-            if part.startswith("ID="):
-                key = part[3:]
-                break
-        seen[key] += 1
-        rows.append((f[0], int(f[3]), int(f[4]), f[6], key))
+    from dna_decode.glm.corpus import extract_cds_windows
 
-    out: list[str] = []
-    for contig, start, end, strand, key in rows:
-        if key and seen[key] > 1:
-            continue                     # joined / multi-segment CDS -> frame not reconstructable here
-        seq = contigs.get(contig)
-        if seq is None:
-            continue
-        sub = seq[start - 1:end]
-        if len(sub) < min_len or len(sub) % 3 != 0:
-            continue
-        if strand == "-":
-            sub = revcomp(sub)
-        if any(c not in _IDX for c in sub):
-            continue
-        out.append(sub)
+    wins, _stats = extract_cds_windows(read_fasta(fna), gff, min_len=min_len)
+    out = [w.seq for w in wins]
     if not out:
         raise ProbeError("no usable in-frame CDS extracted")
     return out
