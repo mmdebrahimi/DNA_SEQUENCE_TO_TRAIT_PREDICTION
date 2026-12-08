@@ -39,12 +39,30 @@ merely contains it. Measured: `WEAK` occurs 8 times in `glm-learned-representati
 those are `WEAKEST` -- a ledger that only ever said "WEAKEST" would satisfy a `WEAK` needle
 without the verdict ever being named. So candidates are tried in a fixed order:
 
-    1. the bare token      -- accepted only if EVERY occurrence is a standalone word
-    2. the backticked form -- accepted if it occurs at least once (the closing backtick
-                              forces the boundary, so it cannot hide inside a longer word)
-    3. otherwise           -- REFUSE
+    1. the bare token          -- accepted only if EVERY occurrence is a standalone word
+    2. "VERDICT " + the token  -- this repo's own Action-Log outcome convention, accepted if
+                                  it occurs at least once
+    3. otherwise               -- REFUSE
 
-Measured outcome: NO_GAIN / SATURATED / C_NO_IMPROVEMENT take candidate 1; WEAK takes candidate 2.
+Measured outcome: NO_GAIN / SATURATED / C_NO_IMPROVEMENT take candidate 1; WEAK takes candidate 2
+(`VERDICT WEAK`, 1 occurrence, and that occurrence is inside an Action Log row).
+
+Candidate 2 is not an arbitrary widening. The criterion asks for "an Action Log row whose outcome
+NAMES THE VERDICT", and these ledgers write an outcome's verdict as `**VERDICT <TOKEN>`, so the
+`VERDICT <TOKEN>` form is both unambiguous AND a tighter match to what the prose asked than a bare
+token appearing anywhere in the file.
+
+EVERY NEEDLE MUST SURVIVE THE PARSER ROUND-TRIP
+-----------------------------------------------
+This is a hard filter, and it is the reason there is no backticked candidate. A predicate cell is
+read by `mvp_criteria` as `cells[i + 1].strip().strip("BACKTICK")`, which strips backticks from BOTH
+ENDS of the whole cell. A cell written to hold a backtick-delimited needle therefore loses the
+needle's own closing backtick: measured, the cell `BACKTICKproject_state/x.md:BACKTICKWEAKBACKTICKBACKTICK` parses to
+the pattern `BACKTICKWEAK`. That pattern happens to still disambiguate WEAK from WEAKEST, so it would
+have shipped working -- by accident. A cell whose written form differs from the predicate it
+becomes is exactly the "the prose says one thing, the code does another" defect this whole line of
+work exists to close, so `is_round_trip_safe` rejects any needle containing a backtick rather than
+relying on a lucky parse.
 
 WHAT THIS SCRIPT DOES NOT DO
 ----------------------------
@@ -122,19 +140,37 @@ def standalone_occurrences(text: str, token: str) -> tuple[int, int]:
     return (total, alone)
 
 
+def is_round_trip_safe(needle: str) -> bool:
+    """True when `needle` survives being written into a predicate cell and parsed back.
+
+    `mvp_criteria` reads a predicate cell as `cell.strip().strip("`")`, stripping backticks from
+    both ends of the WHOLE cell -- so a needle carrying its own backticks loses them and the
+    predicate tests something other than what the cell says. Measured: the cell
+    ``project_state/x.md:`WEAK``` yields the pattern ``WEAK`.
+    """
+    return "`" not in needle
+
+
+#: How this repo writes a verdict inside an Action Log outcome (`**VERDICT NO_GAIN ...`).
+VERDICT_PREFIX = "VERDICT "
+
+
 def choose_candidate(text: str, token: str) -> tuple[str | None, str | None, int]:
-    """Pick the shortest unambiguous needle for `token` within `text`.
+    """Pick the shortest unambiguous, round-trip-safe needle for `token` within `text`.
 
     Returns (needle, candidate_name, occurrences). A `None` needle means REFUSE -- the token
     cannot be named in this ledger without also matching something it does not mean.
     """
     total, alone = standalone_occurrences(text, token)
-    if total and total == alone:
+    if total and total == alone and is_round_trip_safe(token):
         return (token, "bare-token", total)
-    quoted = "`" + token + "`"
-    q_total, _ = standalone_occurrences(text, quoted)
-    if q_total:
-        return (quoted, "backticked-token", q_total)
+    # The token is a fragment of some longer word somewhere. Widen using the repo's own
+    # Action-Log outcome convention, which is both unambiguous and closer to what the
+    # criterion prose asked for than a bare token appearing anywhere in the file.
+    widened = VERDICT_PREFIX + token
+    w_total, _ = standalone_occurrences(text, widened)
+    if w_total and is_round_trip_safe(widened):
+        return (widened, "verdict-prefixed", w_total)
     return (None, None, total)
 
 

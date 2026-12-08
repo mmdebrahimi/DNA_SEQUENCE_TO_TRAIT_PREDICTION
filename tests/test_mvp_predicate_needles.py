@@ -27,6 +27,10 @@ sys.modules[_SPEC.name] = mpn
 _SPEC.loader.exec_module(mpn)
 
 
+NEWLINE = chr(10)
+BACKTICK = chr(96)
+
+
 def _crit(kind, arg, text=""):
     return SimpleNamespace(kind=kind, arg=arg, text=text)
 
@@ -75,12 +79,30 @@ def test_a_clean_token_uses_the_bare_form():
     assert (needle, cand, occ) == ("NO_GAIN", "bare-token", 1)
 
 
-def test_an_ambiguous_token_is_extended_to_the_backticked_form():
-    text = "it is a WEAKEST case; the frozen verdict `WEAK`, and the paired CI"
+def test_an_ambiguous_token_is_extended_using_the_verdict_prefix():
+    text = "it is a WEAKEST case; **VERDICT WEAK by the frozen median rule"
     needle, cand, occ = mpn.choose_candidate(text, "WEAK")
-    assert needle == "`WEAK`"
-    assert cand == "backticked-token"
+    assert needle == "VERDICT WEAK"
+    assert cand == "verdict-prefixed"
     assert occ == 1
+
+
+def test_a_needle_carrying_a_backtick_is_not_round_trip_safe():
+    assert mpn.is_round_trip_safe("NO_GAIN")
+    assert mpn.is_round_trip_safe("VERDICT WEAK")
+    assert mpn.is_round_trip_safe("null_clean=true")
+    assert not mpn.is_round_trip_safe("`WEAK`")
+    assert not mpn.is_round_trip_safe("WEAK`")
+
+
+def test_the_backticked_form_is_never_chosen_even_when_it_would_disambiguate():
+    """The backticked form IS unambiguous, and is still rejected -- it does not survive the
+    parser, so the cell would not say what the predicate tests."""
+    text = "a WEAKEST case; the frozen verdict `WEAK`, and the paired CI"
+    assert text.count("`WEAK`") == 1, "the backticked form is present and unambiguous here"
+    needle, cand, _ = mpn.choose_candidate(text, "WEAK")
+    assert needle is None, "no VERDICT-prefixed form here, and backticks are refused"
+    assert cand is None
 
 
 def test_the_ambiguity_branch_rejects_what_a_naive_substring_check_accepts():
@@ -252,13 +274,54 @@ def test_the_committed_ledgers_derive_eight_needles_and_refuse_exactly_one():
 
 @pytest.mark.skipif(not _soraya_available(),
                     reason="the soraya toolkit (mvp_criteria) is not on this host")
-def test_the_learned_representation_needle_is_backticked_because_weak_is_ambiguous():
+def test_the_learned_representation_needle_is_widened_because_weak_is_ambiguous():
     """The one case where the ambiguity rule changes the answer on real data."""
     needles = {(n.ledger, n.criterion_index): n for n in mpn.scan(_ROOT)}
     n = needles[("glm-learned-representation-2026-10-07.md", 4)]
     assert n.verdict_value == "WEAK"
-    assert n.needle == "`WEAK`", "a bare WEAK would also match WEAKEST"
-    assert n.candidate_used == "backticked-token"
+    assert n.needle == "VERDICT WEAK", "a bare WEAK would also match WEAKEST"
+    assert n.candidate_used == "verdict-prefixed"
+    assert n.occurrences == 1
+
+
+@pytest.mark.skipif(not _soraya_available(),
+                    reason="the soraya toolkit (mvp_criteria) is not on this host")
+def test_every_derived_needle_survives_the_real_parser_round_trip():
+    """The invariant, checked against the ACTUAL parser rather than a reimplementation.
+
+    A needle is only useful if the predicate cell that holds it parses back to the same
+    string. This also documents the trap it guards: a backtick-delimited needle does NOT.
+    """
+    sys.path.insert(0, mpn._SORAYA_SCRIPTS)
+    import mvp_criteria as mc
+
+    def recovered(needle):
+        rows = [
+            "## MVP Criteria",
+            "",
+            "| # | Criterion | Kind | Predicate |",
+            "|---|---|---|---|",
+            "| 1 | x | project-state-row | "
+            + BACKTICK + "project_state/x.md:" + needle + BACKTICK + " |",
+            "",
+            "## Next",
+        ]
+        cs = mc.parse_mvp_criteria(NEWLINE.join(rows))
+        assert len(cs) == 1
+        return cs[0].arg.partition(":")[2]
+
+    derived = [n for n in mpn.scan(_ROOT) if n.status == "derived"]
+    assert len(derived) == 8, "guard against a vacuous loop"
+    for n in derived:
+        assert recovered(n.needle) == n.needle, (
+            f"{n.ledger} c{n.criterion_index}: {n.needle!r} was mangled by the parser"
+        )
+
+    # The trap, pinned: a backtick-delimited needle loses its closing backtick, so the
+    # cell would not say what the predicate tests.
+    mangled = recovered(BACKTICK + "WEAK" + BACKTICK)
+    assert mangled == BACKTICK + "WEAK"
+    assert mangled != BACKTICK + "WEAK" + BACKTICK
 
 
 @pytest.mark.skipif(not _soraya_available(),
