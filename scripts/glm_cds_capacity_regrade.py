@@ -98,6 +98,59 @@ def paired_control_band(arms: list[dict], mode: str) -> dict:
     }
 
 
+def base_anchor(arms: list[dict], mode: str) -> dict:
+    """The IN-RUN anchor the frozen readout spec requires: the base-to-finetuned delta on real CDS.
+
+    The kernel scores a `base` arm (zero-shot, pre-fine-tuning) across both natural sets and every
+    seed, and `step7_verdict` reads only the `finetuned/*` keys -- so this arm is computed and then
+    DISCARDED. Using it costs no compute and needs no re-run.
+
+    The spec claims the delta is NULL-FREE: both arms face the same seed-matched chain, so
+    (ft_model - null) - (base_model - null) collapses to (ft_model - base_model). That is a CLAIM
+    about the data, not a theorem about the code, so it is VERIFIED here per seed and reported as
+    `null_identical_across_arms`. If a null ever differs the delta is still returned, with the claim
+    marked False, rather than silently resting on an assumption.
+    """
+    def pick(arm_name):
+        out = {}
+        for a in arms:
+            if a.get("arm") != arm_name or a.get("natural_set") != "cds":
+                continue
+            r = a.get("result") or {}
+            m = (r.get("model") or {}).get(mode)
+            n = (r.get("null") or {}).get(mode)
+            if m is None or n is None:
+                continue
+            out[a.get("seed")] = (m, n)
+        return out
+
+    base, ft = pick("base"), pick("finetuned")
+    shared = sorted(set(base) & set(ft), key=lambda s: (s is None, s))
+    if not shared:
+        return {"n_paired": 0,
+                "note": "no seed carries BOTH a base and a finetuned real-CDS arm; no in-run anchor exists"}
+    nulls_match = all(abs(base[s][1] - ft[s][1]) < 1e-12 for s in shared)
+    base_gaps = [base[s][0] - base[s][1] for s in shared]
+    ft_gaps = [ft[s][0] - ft[s][1] for s in shared]
+    deltas = [f - b for f, b in zip(ft_gaps, base_gaps)]
+    mean = sum(deltas) / len(deltas)
+    spread = (max(deltas) - min(deltas)) if len(deltas) > 1 else None
+    return {
+        "n_paired": len(shared),
+        "seeds": shared,
+        "base_real_gap_mean": round(sum(base_gaps) / len(base_gaps), 4),
+        "finetuned_real_gap_mean": round(sum(ft_gaps) / len(ft_gaps), 4),
+        "per_seed_finetuned_minus_base": [round(d, 4) for d in deltas],
+        "mean": round(mean, 4),
+        "spread": None if spread is None else round(spread, 4),
+        "improves_paired": bool(mean < 0.0 and (spread is None or abs(mean) > spread)),
+        "null_identical_across_arms": bool(nulls_match),
+        "direction": "LOWER (more negative) is better: harder to tell from natural CDS. A NEGATIVE "
+                     "delta means fine-tuning moved the model TOWARD natural CDS.",
+        "rule": "PAIRED per-seed (finetuned - base) real-CDS gap; magnitude must exceed its own spread",
+    }
+
+
 def regrade(results: dict, template: str = TEMPLATE) -> dict:
     arms = results.get("arms") or []
     present = modes_present(arms)
@@ -135,6 +188,7 @@ def regrade(results: dict, template: str = TEMPLATE) -> dict:
                 "finetuned_real": vi.get("finetuned_real"),
                 "finetuned_control": vi.get("finetuned_control"),
                 "paired_control_band": paired_control_band(arms, mode),
+                "base_anchor": base_anchor(arms, mode),
             }
             if raw == "PARTIAL_FRAME_SIGNAL" and mode != NARROWING_INCUMBENT_MODE:
                 entry["verdict_admissible"] = "WITHHELD_CROSS_MODE_NARROWING"

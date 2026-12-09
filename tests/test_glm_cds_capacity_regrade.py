@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 
 from scripts.glm_cds_capacity_regrade import (
+    base_anchor,
     RATIFIED_PRIMARY_MODE, load_kernel, modes_present, paired_control_band, regrade,
 )
 
@@ -159,3 +160,53 @@ def test_a_non_partial_verdict_is_never_withheld():
     d = rep["by_mode"]["codon"]
     assert d["verdict_raw"] == "FRAME_CAPACITY_DEMONSTRATED"
     assert d["verdict_admissible"] == d["verdict_raw"]
+
+
+# --- the in-run base anchor (the frozen readout spec's anchor) -----------------------------
+
+
+def test_base_anchor_computes_the_paired_finetuned_minus_base_delta():
+    """The anchor is the per-seed (finetuned - base) real-CDS gap, not a cross-run comparison."""
+    arms = ([_arm("cds", s, +0.10, arm="base") for s in (7, 11, 13)]
+            + [_arm("cds", s, -0.20, arm="finetuned") for s in (7, 11, 13)])
+    a = base_anchor(arms, "codon")
+    assert a["n_paired"] == 3
+    assert a["base_real_gap_mean"] == 0.10
+    assert a["finetuned_real_gap_mean"] == -0.20
+    assert a["mean"] == -0.30                      # fine-tuning moved it TOWARD natural CDS
+    assert a["spread"] == 0.0
+    assert a["improves_paired"] is True
+
+
+def test_base_anchor_does_not_claim_improvement_when_finetuning_made_it_worse():
+    arms = ([_arm("cds", s, -0.20, arm="base") for s in (7, 11, 13)]
+            + [_arm("cds", s, +0.10, arm="finetuned") for s in (7, 11, 13)])
+    a = base_anchor(arms, "codon")
+    assert a["mean"] == 0.30
+    assert a["improves_paired"] is False
+
+
+def test_base_anchor_VERIFIES_null_identity_rather_than_assuming_it():
+    """The spec claims the delta is null-free. That is a claim about the data, so it is checked.
+
+    Non-vacuity: identical nulls report True, and perturbing ONE seed's null flips it to False.
+    """
+    same = ([_arm("cds", s, +0.10, arm="base") for s in (7, 11, 13)]
+            + [_arm("cds", s, -0.20, arm="finetuned") for s in (7, 11, 13)])
+    assert base_anchor(same, "codon")["null_identical_across_arms"] is True
+
+    drifted = [dict(a) for a in same]
+    drifted[0] = {**drifted[0], "result": {"model": {"codon": NULL + 0.10},
+                                           "null": {"codon": NULL + 0.03}}}   # this arm's null moved
+    out = base_anchor(drifted, "codon")
+    assert out["null_identical_across_arms"] is False
+    assert out["n_paired"] == 3          # still graded, never silently dropped
+
+
+def test_base_anchor_refuses_rather_than_fabricating_when_no_seed_is_shared():
+    arms = ([_arm("cds", s, +0.10, arm="base") for s in (7, 11)]
+            + [_arm("cds", s, -0.20, arm="finetuned") for s in (13, 17)])
+    a = base_anchor(arms, "codon")
+    assert a["n_paired"] == 0
+    assert "improves_paired" not in a
+    assert "mean" not in a
