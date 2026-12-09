@@ -94,9 +94,9 @@
   },
   "honest_limits": [
     "ONE arm, ONE model, ONE hyperparameter setting (LoRA r=16, lr=1e-4, 3 epochs). A different setting is a NEW arm, not a re-read of this one.",
-    "NO in-run noise ceiling (no natural-vs-natural arm), so there is no measured floor for how low the gap could go. Absence of that arm is why the absolute AUROCs had to carry the interpretation.",
+    "CORRECTED -- see CORRECTION_see_this_first: the run DOES carry an in-run noise ceiling, `control_self_natural_vs_natural_max` in every arm file (kmer 0.5512 / both 0.5501 / codon 0.5418). I asserted its absence in four places and was wrong.",
     "Strain-level holdout only: the scoring reference is GCF_000005845.2 while a different E. coli is in the training selection (the manifest says so itself).",
-    "Unconditional generation at LENGTH=300 against a 300 bp frame-aligned corpus; 18 genomes, 58,879 sequences, 17.66 Mbp, 80.7 percent ATG-initiated.",
+    "CORRECTED -- see CORRECTION_see_this_first: generation was CONDITIONAL on a 300 bp upstream non-coding prompt (context_bp 300), scoring only the 300 bp continuation; and the declared 3 epochs did NOT run -- the rate gate capped training at 6,792 of 88,317 steps.",
     "The run's OWN honest_limits[0] shipped a claim I had already measured to be FALSE -- that kmer and both are 'FRAME-BLIND by construction'. They are frame-INSENSITIVE and artifact-SENSITIVE. The kernel was left byte-unchanged during grading so the copy that produced the number stayed intact; that string should be corrected before the next run."
   ],
   "corpus_manifest": {
@@ -110,5 +110,11 @@
   "artifacts": [
     "wiki/glm_cds_capacity_regrade_2026-12-08.json",
     "wiki/glm_cds_corpus_manifest.json"
-  ]
+  ],
+  "CORRECTION_see_this_first": {
+    "artifact": "wiki/glm_cds_capacity_confound_2026-12-08.json",
+    "summary": "This result is CONFOUNDED on two independent grounds found after it was written, and four claims in it are wrong. (1) The fine-tune trained on BARE 300 bp CDS, unconditionally, and was scored CONDITIONALLY on continuation from a 300 bp UPSTREAM NON-CODING prompt -- so 'fine-tuning made it worse' is not safely attributable to fine-tuning. (2) Training was capped by the rate gate to 6,792 of 88,317 planned steps, about 0.23 of ONE epoch, so this does not test the declared 3-epoch setting. (3) The claim that there is NO in-run noise ceiling is FALSE -- it is `control_self_natural_vs_natural_max` in every arm file (kmer 0.5512 / both 0.5501 / codon 0.5418), which makes the interval readout computable after all. (4) 'Unconditional generation' below is FALSE; the run is conditional with context_bp 300.",
+    "what_still_stands": "The bar's mechanical verdict NO_FRAME_CAPACITY, unanimous across three modes and both band rules; the codon saturation, now quantified at exactly 1.00x the chain's distance above the noise floor; and the chain outperforming the model, strengthened because at 4-mer resolution the chain is BELOW its own noise floor.",
+    "what_must_not_be_said": "That this run shows GENERator-v2 lacks codon-frame capacity."
+  }
 }
