@@ -357,6 +357,79 @@ def step4_model():
     return tok, model, dev
 
 
+
+def encode_conditioned(tok, pairs, context_bp, max_seq):
+    """Tokenize the context and the CDS SEPARATELY, mask the context, pad to LONGEST.
+
+    THREE DECISIONS, each measured or structural rather than stylistic.
+
+    1. THE CONTEXT IS MASKED OUT OF THE LOSS (labels = -100). The plan's default was the opposite,
+       on a "parity with the comparator" argument that is BACKWARDS. The comparator trained on bare
+       CDS, so every token it scored was a CDS token. Leaving the context in the loss would make
+       HALF the scored tokens upstream non-coding -- a training signal the comparator never had, and
+       one that actively teaches the generator to emit non-coding sequence when the scorer only ever
+       asks it to continue INTO coding sequence. Masking is what preserves parity; not masking
+       breaks it. It also keeps the gradient budget per step equal to the comparator's (~2 x 300 bp
+       of scored tokens at bs=2), which is the only reading under which "matched at 6792 steps"
+       means a matched amount of learning.
+
+    2. SEPARATE TOKENIZATION, so the mask boundary is EXACT. Tokenizing the joined 600 bp string
+       would let one token straddle the context/CDS split, putting the boundary inside a token and
+       the mask off by part of a codon -- silent, and in the one knob whose silent failure inverts
+       the verdict. Separate tokenization also matches INFERENCE, where generate_conditional
+       tokenizes the prompt on its own.
+
+    3. PAD TO LONGEST, WITH AN ATTENTION MASK. The comparator padded to max_length=512 and called
+       the model as `peft_model(input_ids=b, labels=b)` -- no attention_mask, and labels covering
+       every PAD position. So it attended to padding AND computed loss on predicting padding. Every
+       conditioned pair here is exactly `context_bp + 300` bp, so token counts are near-uniform and
+       longest-padding is structurally near-zero; the fix needs no masking knob of its own. How much
+       of the comparator's gradient went into padding is measured by the sizing probe's
+       token_geometry (COMPARATOR_PAD_LOSS_FRACTION).
+
+    HONEST SCOPE. (2) and (3) are bug fixes that restore the comparator's own INTENT, but they do
+    mean Arm A is not a pure one-variable contrast against the committed -0.28%. The robust
+    comparator is Arm A's OWN in-run base arm -- same run, same nulls, and untrained, so none of
+    this touches it. Read the committed figure as secondary and caveated.
+    """
+    import torch
+    ids_rows, lab_rows, n_ctx = [], [], []
+    n_truncated = 0
+    for s in pairs:
+        c = tok(s[:context_bp], add_special_tokens=False)["input_ids"]
+        d = tok(s[context_bp:], add_special_tokens=False)["input_ids"]
+        row = c + d
+        lab = [-100] * len(c) + list(d)
+        if len(row) > max_seq:
+            n_truncated += 1
+            row, lab = row[:max_seq], lab[:max_seq]
+        ids_rows.append(row)
+        lab_rows.append(lab)
+        n_ctx.append(len(c))
+    width = max(len(r) for r in ids_rows)
+    pad_id = tok.pad_token_id if getattr(tok, "pad_token_id", None) is not None else 0
+    ids = torch.full((len(ids_rows), width), pad_id, dtype=torch.long)
+    lab = torch.full((len(lab_rows), width), -100, dtype=torch.long)
+    att = torch.zeros((len(ids_rows), width), dtype=torch.long)
+    for i, (r, l) in enumerate(zip(ids_rows, lab_rows)):
+        ids[i, : len(r)] = torch.tensor(r, dtype=torch.long)
+        lab[i, : len(l)] = torch.tensor(l, dtype=torch.long)
+        att[i, : len(r)] = 1
+    scored = int((lab != -100).sum())
+    st = {"n_examples": len(ids_rows), "width_tokens": width,
+          "ctx_tokens_median": sorted(n_ctx)[len(n_ctx) // 2],
+          "scored_tokens_total": scored,
+          "scored_fraction_of_grid": round(scored / float(len(ids_rows) * width), 4),
+          "pad_fraction": round(1.0 - float(att.sum()) / (len(ids_rows) * width), 4),
+          "n_truncated": n_truncated}
+    note("encoded_conditioned", **st)
+    if n_truncated:
+        raise SystemExit("REFUSE: %d conditioned pairs exceed max_seq=%d, so the CDS half of each "
+                         "was TRUNCATED -- the model would be trained with its target cut off. Raise "
+                         "MAX_SEQ from the sizing probe's tokens_max." % (n_truncated, max_seq))
+    return ids, lab, att, st
+
+
 def step5_train(tok, model, dev, seqs):
     """LoRA fine-tune on CONDITIONED pairs, with an explicit step cap over the rate gate."""
     if MAX_SEQ is None:
@@ -374,9 +447,7 @@ def step5_train(tok, model, dev, seqs):
     if not trainable:
         raise SystemExit("REFUSE: LoRA attached but nothing is trainable")
 
-    enc = tok(seqs, truncation=True, max_length=MAX_SEQ, padding="max_length",
-              return_tensors="pt")
-    ids = enc["input_ids"]
+    ids, labels, attn, _enc_st = encode_conditioned(tok, seqs, CONTEXT, MAX_SEQ)
     note("tokenized", n=int(ids.shape[0]), seq_len=int(ids.shape[1]))
 
     opt = torch.optim.AdamW([p for p in peft_model.parameters() if p.requires_grad], lr=LR)
@@ -390,8 +461,9 @@ def step5_train(tok, model, dev, seqs):
     t_probe = time.time()
     losses = []
     for i in range(probe_steps):
-        b = ids[i * bs:(i + 1) * bs].to(dev)
-        loss = peft_model(input_ids=b, labels=b).loss
+        sl = slice(i * bs, (i + 1) * bs)
+        b, lb, at = ids[sl].to(dev), labels[sl].to(dev), attn[sl].to(dev)
+        loss = peft_model(input_ids=b, attention_mask=at, labels=lb).loss
         loss.backward()
         opt.step()
         opt.zero_grad()
@@ -423,8 +495,9 @@ def step5_train(tok, model, dev, seqs):
             if step >= total_steps or mins() > TIME_BUDGET_MIN * 0.45:
                 stop = True
                 break
-            b = ids[i * bs:(i + 1) * bs].to(dev)
-            loss = peft_model(input_ids=b, labels=b).loss
+            sl = slice(i * bs, (i + 1) * bs)
+            b, lb, at = ids[sl].to(dev), labels[sl].to(dev), attn[sl].to(dev)
+            loss = peft_model(input_ids=b, attention_mask=at, labels=lb).loss
             loss.backward()
             opt.step()
             opt.zero_grad()

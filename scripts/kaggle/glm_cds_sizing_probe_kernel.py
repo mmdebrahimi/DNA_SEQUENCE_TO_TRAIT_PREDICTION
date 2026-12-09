@@ -418,7 +418,11 @@ def token_geometry(tok, pairs):
          "bases_per_token_median": round((CONTEXT + LENGTH) / float(lens[n // 2]), 3),
          "comparator_max_seq": 512,
          "fits_in_512": lens[-1] <= 512,
-         "padding_waste_at_512_median": round(1.0 - lens[n // 2] / 512.0, 3)}
+         "padding_waste_at_512_median": round(1.0 - lens[n // 2] / 512.0, 3),
+         "COMPARATOR_PAD_LOSS_FRACTION": round(1.0 - lens[n // 2] / 512.0, 3),
+         "why_that_matters": ("the comparator padded to max_length=512 and passed "
+             "labels=input_ids with NO attention_mask, so this fraction of its gradient "
+             "went into predicting PAD tokens")}
     note("token_geometry", **g)
     return g
 
@@ -501,6 +505,11 @@ def main():
     try:
         calibrate()
         src_dir = step0_find_input()
+        unpack()          # MUST precede step1_imports: it extracts the payload and puts
+                          # REPO + REPO/scripts on sys.path. Omitting it was a real defect
+                          # (2026-12-09): the probe died at 33 s on ModuleNotFoundError for
+                          # glm_generator_falsifier, because a new main() was written without
+                          # auditing the order of the one it replaced.
         cli, corpus_mod = step1_imports()
         step2_eval_reference(src_dir)
         pairs = step3_corpus(src_dir, corpus_mod)
