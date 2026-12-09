@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from scripts.glm_cds_capacity_regrade import (
-    load_kernel, modes_present, paired_control_band, regrade,
+    RATIFIED_PRIMARY_MODE, load_kernel, modes_present, paired_control_band, regrade,
 )
 
 NULL = 0.60
@@ -52,7 +52,7 @@ def test_grades_every_present_mode_independently():
     rep = regrade(res)
     assert set(rep["by_mode"]) == {"kmer", "both", "codon"}
     for mode in ("kmer", "both", "codon"):
-        assert rep["by_mode"][mode]["verdict"] == "FRAME_CAPACITY_DEMONSTRATED"
+        assert rep["by_mode"][mode]["verdict_admissible"] == "FRAME_CAPACITY_DEMONSTRATED"
 
 
 def test_a_mode_can_disagree_with_another_mode():
@@ -66,8 +66,8 @@ def test_a_mode_can_disagree_with_another_mode():
                      "result": {"model": {"codon": NULL + 0.40, "both": NULL + 0.30},
                                 "null": {"codon": NULL, "both": NULL}}})
     rep = regrade({"arms": arms})
-    assert rep["by_mode"]["codon"]["verdict"] == "FRAME_CAPACITY_DEMONSTRATED"
-    assert rep["by_mode"]["both"]["verdict"] == "NO_FRAME_CAPACITY"
+    assert rep["by_mode"]["codon"]["verdict_admissible"] == "FRAME_CAPACITY_DEMONSTRATED"
+    assert rep["by_mode"]["both"]["verdict_admissible"] == "NO_FRAME_CAPACITY"
 
 
 def test_paired_band_is_zero_spread_when_the_control_tracks_the_real_arm():
@@ -112,10 +112,50 @@ def test_regrade_restores_the_kernels_global_primary_mode():
 
 def test_underpowered_propagates_per_mode():
     rep = regrade(_run([-0.1] * 4, [0.3] * 4))
-    assert rep["by_mode"]["codon"]["verdict"] == "INDETERMINATE_UNDERPOWERED"
+    assert rep["by_mode"]["codon"]["verdict_admissible"] == "INDETERMINATE_UNDERPOWERED"
 
 
 def test_reports_the_absent_noise_ceiling_and_the_overstated_honest_limit():
     rep = regrade(_run([0.0] * 5, [0.3] * 5))
     assert "CANNOT be computed" in rep["no_in_run_noise_ceiling"]
     assert "not blind" in rep["emitted_honest_limit_overstates"]
+
+
+def test_codon_is_the_ratified_primary_and_is_flagged_as_such():
+    rep = regrade(_run([0.0] * 5, [0.3] * 5, modes=("kmer", "both", "codon")))
+    assert RATIFIED_PRIMARY_MODE == "codon"
+    assert rep["ratified_primary_mode"] == "codon"
+    assert rep["by_mode"]["codon"]["is_ratified_primary"] is True
+    assert rep["by_mode"]["both"]["is_ratified_primary"] is False
+
+
+def test_PARTIAL_FRAME_SIGNAL_IS_WITHHELD_in_codon_but_reported_in_both():
+    """NON-VACUITY for the amendment: the withholding must actually fire, and only off-incumbent.
+
+    PROMOTER_ARM_GAP is a 'both' number, so a PARTIAL_FRAME_SIGNAL in codon rests on a
+    cross-instrument narrowing threshold and must be withheld; the identical numbers in 'both'
+    stay reportable. A gap of 0.04 is under half of 0.11855 and the control separates widely.
+    """
+    arms = []
+    for s_ in (7, 11, 13, 17, 19):
+        arms.append({"arm": "finetuned", "natural_set": "cds", "seed": s_,
+                     "result": {"model": {"codon": NULL + 0.04, "both": NULL + 0.04},
+                                "null": {"codon": NULL, "both": NULL}}})
+        arms.append({"arm": "finetuned", "natural_set": "cds_frameshift1", "seed": s_,
+                     "result": {"model": {"codon": NULL + 0.45, "both": NULL + 0.45},
+                                "null": {"codon": NULL, "both": NULL}}})
+    rep = regrade({"arms": arms})
+    codon, both = rep["by_mode"]["codon"], rep["by_mode"]["both"]
+    assert codon["verdict_raw"] == "PARTIAL_FRAME_SIGNAL"
+    assert codon["verdict_admissible"] == "WITHHELD_CROSS_MODE_NARROWING"
+    assert "measured in 'both'" in codon["withheld_why"]
+    # identical numbers, but 'both' IS the incumbent's mode, so it stays reportable
+    assert both["verdict_raw"] == "PARTIAL_FRAME_SIGNAL"
+    assert both["verdict_admissible"] == "PARTIAL_FRAME_SIGNAL"
+
+
+def test_a_non_partial_verdict_is_never_withheld():
+    rep = regrade(_run([-0.05] * 5, [0.40] * 5, modes=("codon",)))
+    d = rep["by_mode"]["codon"]
+    assert d["verdict_raw"] == "FRAME_CAPACITY_DEMONSTRATED"
+    assert d["verdict_admissible"] == d["verdict_raw"]

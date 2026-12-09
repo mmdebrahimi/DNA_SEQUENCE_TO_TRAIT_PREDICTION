@@ -28,6 +28,16 @@ import sys
 TEMPLATE = "scripts/kaggle/cds_capacity_kernel_template.py"
 MODES = ("kmer", "both", "codon")
 
+# USER-RATIFIED 2026-12-08: codon is the primary readout, reported WITHOUT the "beats the chain"
+# headline. See wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json.
+RATIFIED_PRIMARY_MODE = "codon"
+AMENDMENT = "wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json"
+# The narrowing threshold is PROMOTER_ARM_GAP * 0.5, and PROMOTER_ARM_GAP is a BOTH-mode number.
+# The amendment withdraws the narrowing claim, so PARTIAL_FRAME_SIGNAL is only ever admissible in
+# the mode that incumbent was measured in. In any other mode it rests on a cross-instrument
+# comparison and is WITHHELD rather than reported.
+NARROWING_INCUMBENT_MODE = "both"
+
 
 def load_kernel(path: str = TEMPLATE):
     """Load the committed kernel template as a module WITHOUT running its main()."""
@@ -97,6 +107,8 @@ def regrade(results: dict, template: str = TEMPLATE) -> dict:
         "source_primary_mode": (results.get("verdict_inputs") or {}).get("primary_mode"),
         "n_arms": len(arms),
         "modes_present": present,
+        "ratified_primary_mode": RATIFIED_PRIMARY_MODE,
+        "amendment": AMENDMENT,
         "by_mode": {},
     }
     if not arms:
@@ -116,13 +128,26 @@ def regrade(results: dict, template: str = TEMPLATE) -> dict:
                 K.STATE.pop(k, None)
             K.step7_verdict()
             vi = K.STATE.get("verdict_inputs") or {}
-            out["by_mode"][mode] = {
-                "verdict": K.STATE.get("verdict"),
+            raw = K.STATE.get("verdict")
+            entry = {
+                "verdict_raw": raw,
                 "why": K.STATE.get("verdict_why"),
                 "finetuned_real": vi.get("finetuned_real"),
                 "finetuned_control": vi.get("finetuned_control"),
                 "paired_control_band": paired_control_band(arms, mode),
             }
+            if raw == "PARTIAL_FRAME_SIGNAL" and mode != NARROWING_INCUMBENT_MODE:
+                entry["verdict_admissible"] = "WITHHELD_CROSS_MODE_NARROWING"
+                entry["withheld_why"] = (
+                    "PARTIAL_FRAME_SIGNAL fired on a narrowing threshold derived from "
+                    "PROMOTER_ARM_GAP, which was measured in %r, not in %r. The amendment at %s "
+                    "withdraws the narrowing claim, so this branch is unreachable here and the "
+                    "verdict is withheld rather than reported."
+                    % (NARROWING_INCUMBENT_MODE, mode, AMENDMENT))
+            else:
+                entry["verdict_admissible"] = raw
+            entry["is_ratified_primary"] = (mode == RATIFIED_PRIMARY_MODE)
+            out["by_mode"][mode] = entry
     finally:
         K.PRIMARY_MODE = original
 
@@ -176,8 +201,12 @@ def main(argv=None) -> int:
     print("source verdict  :", rep["source_verdict"], "(mode", rep["source_primary_mode"], ")")
     for mode, d in rep["by_mode"].items():
         pb = d["paired_control_band"]
-        print(f"  {mode:6s} -> {d['verdict']:32s} one-arm-band={d.get('control_separates_one_arm_band')} "
-              f"paired-band={pb.get('separates_paired')} (n_paired={pb.get('n_paired')})")
+        star = " *RATIFIED PRIMARY" if d.get("is_ratified_primary") else ""
+        print(f"  {mode:6s} -> {str(d['verdict_admissible']):34s} "
+              f"one-arm-band={d.get('control_separates_one_arm_band')} "
+              f"paired-band={pb.get('separates_paired')} (n_paired={pb.get('n_paired')}){star}")
+        if d["verdict_admissible"] != d["verdict_raw"]:
+            print(f"         raw was {d['verdict_raw']} -- {d['withheld_why'][:110]}...")
     if rep["band_disagreements"]:
         print("BAND DISAGREEMENT (bar anti-pattern bites):", rep["band_disagreements"])
     return 0
