@@ -12,8 +12,10 @@ kept anyway, because checking the artifact rather than its generator is the actu
 """
 from __future__ import annotations
 
+import argparse
 import ast
 import base64
+import gzip
 import io
 import tarfile
 from pathlib import Path
@@ -43,16 +45,44 @@ FILES = [
 ]
 
 
-def build_body() -> tuple[str, int]:
+def _deterministic(ti: tarfile.TarInfo) -> tarfile.TarInfo:
+    """Zero every field that varies between builds but says nothing about the content.
+
+    MEASURED 2026-12-09, and it invalidated a planned test: two builds a second apart produced
+    DIFFERENT sha256, and neither matched the committed kernel -- while the non-payload bytes, the
+    member set and every member's CONTENT were identical. The whole difference was tar mtime plus
+    the gzip header timestamp. A builder whose output changes on every invocation cannot be pinned
+    at all, so the fix is determinism rather than a weaker assertion.
+    """
+    ti.mtime = 0
+    ti.uid = ti.gid = 0
+    ti.uname = ti.gname = ""
+    ti.mode = 0o644
+    return ti
+
+
+def build_body(template_path: Path | None = None,
+               files: list[str] | None = None) -> tuple[str, int]:
+    """Assemble one kernel body. Defaults reproduce the original no-argument behaviour.
+
+    `template_path` / `files` exist so a SECOND arm can ship its own template without forking this
+    builder -- the ast.parse gate and the __PAYLOAD__ survival check are the whole point of it and
+    must not be duplicated into a copy that can drift.
+    """
+    template_file = TEMPLATE if template_path is None else Path(template_path)
+    file_list = FILES if files is None else list(files)
     buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        for rel in FILES:
-            p = ROOT / rel
-            if not p.is_file():
-                raise SystemExit("missing source for the payload: %s" % rel)
-            tf.add(p, arcname=rel)
+    # gzip mtime=0 as well as tar mtime=0: the gzip HEADER carries its own timestamp, so zeroing
+    # only the tar members leaves the output still varying between builds.
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
+        with tarfile.open(fileobj=gz, mode="w") as tf:
+            for rel in file_list:
+                p = ROOT / rel
+                if not p.is_file():
+                    raise SystemExit("missing source for the payload: %s" % rel)
+                tf.add(p, arcname=rel, filter=_deterministic)
     payload = base64.b64encode(buf.getvalue()).decode()
-    template = TEMPLATE.read_text(encoding="utf-8")
+    template = template_file.read_text(encoding="utf-8")
     if "__PAYLOAD__" not in template:
         raise SystemExit("template has no __PAYLOAD__ placeholder; refusing to emit a kernel "
                          "that would unpack nothing")
@@ -63,16 +93,25 @@ def build_body() -> tuple[str, int]:
 
 
 def main(argv=None) -> int:
-    body, n_payload = build_body()
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--template", default=None,
+                    help="kernel body template (default: %s)" % TEMPLATE.name)
+    ap.add_argument("--out", default=None,
+                    help="emitted kernel filename under scripts/kaggle/ (default: %s)" % OUT_NAME)
+    ap.add_argument("--extra-file", action="append", default=[],
+                    help="repo-relative module to ADD to the payload, repeatable")
+    a = ap.parse_args(argv)
+    files = FILES + [f for f in a.extra_file if f not in FILES]
+    body, n_payload = build_body(a.template, files)
     try:
         ast.parse(body)
     except SyntaxError as e:
         raise SystemExit("REFUSING to write a kernel that does not parse: line %d: %s -- %s"
                          % (e.lineno, e.msg, (e.text or "").rstrip()))
-    out = ROOT / "scripts" / "kaggle" / OUT_NAME
+    out = ROOT / "scripts" / "kaggle" / (a.out or OUT_NAME)
     out.write_text(body, encoding="utf-8")
     print("wrote %s  (%d KB, payload %d KB, %d files)"
-          % (out, len(body) // 1024, n_payload // 1024, len(FILES)))
+          % (out, len(body) // 1024, n_payload // 1024, len(files)))
     return 0
 
 

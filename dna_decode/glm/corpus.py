@@ -201,6 +201,73 @@ def window_context(genome: dict[str, str], w: UpstreamWindow, ctx: int) -> str |
     return None if set(out) - _DNA else out
 
 
+class ConditioningFrameError(ValueError):
+    """A conditioned training pair whose prompt length would break the reading frame."""
+
+
+def build_conditioned_cds_pairs(
+    genome: dict[str, str],
+    windows,
+    *,
+    context: int,
+    length: int,
+) -> tuple[list[str], dict]:
+    """`context` upstream bases + the first `length` in-frame CDS bases, per window.
+
+    WHY THIS EXISTS, and it is a correction rather than a feature. The CDS-capacity arm trained on
+    BARE CDS unconditionally and then scored CONDITIONALLY against a `context`-bp upstream prompt.
+    That mismatch is one of the two confounds in the `glm-cds-capacity-v1` verdict, and it can only
+    be closed from the TRAINING side: `knob_contract.validate_comparison_mode` refuses an
+    UNCONDITIONAL score against the CDS reference, because an unanchored sample's codon phase is
+    arbitrary and smears frame-periodic structure across all three phases.
+
+    The upstream bases come from `window_context`, which is the SAME function the scoring path uses
+    to build its prompts -- deliberately, so the two ends of the comparison cannot drift apart. A
+    second implementation here would be exactly the one-definition breach this module guards against.
+
+    A window whose context would run off the contig is SKIPPED and COUNTED, never truncated: a short
+    prompt would silently change the pair geometry, and a zero skip count is itself the signal that
+    the conditioned path never engaged.
+
+    Returns `(pairs, stats)`; every pair has length exactly `context + length`.
+    """
+    if context % 3 != 0:
+        raise ConditioningFrameError(
+            f"context={context} is refused: the prompt length MUST be a multiple of 3. The CDS "
+            "continuation is trained against a reference whose index 0 is codon position 0, so a "
+            "prompt of length 3k+1 or 3k+2 makes the continuation start mid-codon and the model "
+            "learns a DIFFERENT reading frame from the one it is scored in. This mirrors "
+            "knob_contract.validate_comparison_mode so the training and scoring ends cannot drift."
+        )
+    if context <= 0 or length <= 0:
+        raise ConditioningFrameError(f"context={context} and length={length} must both be positive")
+
+    pairs: list[str] = []
+    n_short = 0
+    n_no_context = 0
+    for w in windows:
+        if len(w.seq) < length:
+            n_short += 1
+            continue
+        ctx = window_context(genome, w, context)
+        if ctx is None:
+            n_no_context += 1
+            continue
+        pairs.append(ctx + w.seq[:length])
+
+    stats = {
+        "n_windows_in": len(list(windows)) if not hasattr(windows, "__len__") else len(windows),
+        "n_pairs": len(pairs),
+        "n_skipped_short_cds": n_short,
+        "n_skipped_no_context": n_no_context,
+        "context_bp": context,
+        "length_bp": length,
+        "pair_bp": context + length,
+        "context_divisible_by_3": context % 3 == 0,
+    }
+    return pairs, stats
+
+
 def random_genomic_windows(
     genome: dict[str, str],
     *,

@@ -250,11 +250,11 @@
       "cds-adapter-unconditional-rescore": {
         "name": "cds-adapter-unconditional-rescore",
         "cost_tier": "cheap",
-        "status": "planned",
+        "status": "killed",
         "metric": null,
-        "evidence": "DECLARED 2026-12-08 from wiki/glm_cds_capacity_direction_2026-12-08.json. Re-score the SURVIVING LoRA adapter (adapter_config.json + adapter_model.safetensors, retrievable from the glm-cds-capacity-v1 output) UNCONDITIONALLY -- which is exactly how it was trained, on bare 300 bp CDS with no prompt. NO retraining, so a fraction of the 430 min budget. Everything else held identical: same 5 seeds, same kmer/both/codon modes, same seed-matched order-3 null, same frame-shuffled control. It changes ONE variable and the two candidate causes predict OPPOSITE results: if codon headroom-closed returns to about +11 percent or better the CONDITIONING MISMATCH was the cause and the next lever is training length; if it stays near zero, conditioning is exonerated and the 7.7-percent training is implicated, making steps-per-epoch the lever. Read in codon and normalized by MEASURED headroom -- NOT as a raw gap, and NEVER in kmer, where headroom is NEGATIVE (-0.0060) and the test is unwinnable. COMPARATOR FIX 2026-12-09: the run MUST also score the BASE model UNCONDITIONALLY, in the same run. The +11.32% incumbent is a CONDITIONAL number, so comparing an unconditional fine-tune against it would confound the conditioning change with the arm change. The kernel already scores both arms, so this costs nothing. Readout: finetuned-vs-base headroom-closed, BOTH unconditional. Also note the base arm's frame control is positive on 5/5 seeds but FAILS the bar's paired separation rule, so the incumbent is SUGGESTIVE of frame, not established frame.",
+        "evidence": "KILLED BEFORE RUN -- it cannot produce an interpretable number. dna_decode/glm/knob_contract.py::validate_comparison_mode REFUSES natural_set='cds' without --conditional, verified by executing the call and catching ComparisonModeError. Its reason is exactly the failure this arm existed to diagnose: \"An UNCONDITIONAL sample carries no frame anchor, so its codon phase is arbitrary and any frame-periodic structure the model did learn would be smeared across all three phases and become invisible to the discriminator -- reading as 'no frame capacity' when the real cause is a missing anchor.\" So the run would have returned 'no frame capacity' regardless of the truth. The conditioning mismatch can only be closed from the TRAINING side. This RETRACTS a conversation recommendation of the same day. It does NOT say the adapter is bad. Full record: wiki/glm_cds_unconditional_arm_killed_2026-12-09.json",
         "declared_at": "2026-12-09T03:41:41Z",
-        "resolved_at": ""
+        "resolved_at": "2026-12-09"
       },
       "cds-conditioning-matched-retrain": {
         "name": "cds-conditioning-matched-retrain",
