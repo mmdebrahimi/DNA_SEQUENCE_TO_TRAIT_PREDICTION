@@ -250,9 +250,10 @@
       "expiry_kind": "manual",
       "expiry_arg": "LIFTS WHEN the user rules on whether mvp_criteria.evaluate may take a section-scoped project-state-row form. No automated check can detect this -- the blocker is an authority decision, not a missing artifact. If granted, the repair is: accept `<ledger>:<section>:<pattern>`, search only the named section, and gate it with the GUTTED-LEDGER test (delete the evidence section and assert the predicate reads False) rather than a non-empty-pattern check, which would enforce the vacuous form.",
       "registered_at": "2026-12-08T02:28:19Z",
-      "last_checked": "",
-      "last_verdict": "",
-      "resolved": false
+      "last_checked": "2026-12-09T13:44:37Z",
+      "last_verdict": "needs-human",
+      "resolved": true,
+      "resolution_note": "RESOLVED 2026-12-09 by the USER RULING this constraint was waiting on: 'write it, use your best judgement, what ever adds most value to the project as a whole'. The repair implemented is the one this constraint's own expiry_arg prescribes -- `mvp_criteria.evaluate` now accepts `<ledger>:<section>:<pattern>` and searches ONLY the named section -- and it was gated by the GUTTED-LEDGER test the expiry_arg specifically demands rather than a non-empty-pattern check: with every Action Log ROW deleted but the token still present elsewhere in the file, the predicate reads False, while the old whole-file form on the same gutted text reads True. Purely additive: all 9 of this project's existing project-state-row predicates carry zero colons and all 9 still evaluate False (measured). An absent named section fails closed and never falls back to a whole-file match. dna_decode's criterion 4 migrated to the new form and that ledger's bar now evaluates 4/4 genuinely (criterion 2's 12 tests actually ran). The other 8 prose predicates are deliberately left alone. NOTE: mvp_criteria.py lives in the my_skills repo, which is NOT this session's to push -- the edit is live locally and needs committing there. See wiki/mvp_criterion4_section_scoped_2026-12-09.json."
     },
     "mvp-test-exit-0-criteria-parked-on-uv-run-prefix": {
       "cid": "mvp-test-exit-0-criteria-parked-on-uv-run-prefix",
@@ -261,9 +262,10 @@
       "expiry_kind": "manual",
       "expiry_arg": "LIFTS WHEN the user rules on which side to change: drop `uv run` from the five ledgers' criterion-2 commands, or add a `uv run` prefix to _SAFE_PREFIXES in mvp_criteria. Either is a one-line change; both are acceptance-bar / shared-contract surfaces, which is why neither was taken. Prefer changing the ledgers if the runner's allowlist is meant to stay conservative.",
       "registered_at": "2026-12-08T02:28:19Z",
-      "last_checked": "",
-      "last_verdict": "",
-      "resolved": false
+      "last_checked": "2026-12-09T13:44:37Z",
+      "last_verdict": "needs-human",
+      "resolved": false,
+      "resolution_note": "STILL OPEN 2026-12-09, but now with a PRECEDENT rather than a blank choice. This constraint asks which side to change. dna_decode answered it for ONE ledger on explicit user request (glm-generator-finetune Action Log row 22): DROP the `uv run ` prefix, after which the command classifies safe and the bar genuinely runs -- verified 2026-12-09, 12 tests passed through make_gated_runner. `_SAFE_PREFIXES` was deliberately NOT widened: that would quietly override this precedent for every project on the machine. The other four GLM ledgers still carry `uv run` and remain silently parked; untouched per the standing do-not-bulk-fix rule. Resolving this needs a ruling for those four, not for this one."
     }
   }
 }
