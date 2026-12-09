@@ -241,11 +241,11 @@
       "frame-aligned-cds-corpus-pretrain-then-finetune": {
         "name": "frame-aligned-cds-corpus-pretrain-then-finetune",
         "cost_tier": "large",
-        "status": "planned",
-        "metric": null,
-        "evidence": "",
+        "status": "measured",
+        "metric": -0.4533,
+        "evidence": "wiki/glm_cds_capacity_result_2026-12-08.json + glm_cds_capacity_regrade_2026-12-08.json. Verdict NO_FRAME_CAPACITY, UNANIMOUS across all three feature modes and across BOTH band rules (the kernel's one-arm band and the bar-compliant paired band agree; no disagreements), 5 of 5 seeds paired. The frame control never separates. METRIC CHOICE MATTERS HERE AND IS NOT THE BAR'S PRIMARY: the bar's ratified primary mode is codon, but on this run codon SATURATES -- the fine-tuned model scores 0.9996 AUROC against natural CDS and its seed-matched chain scores 0.9983, so the codon gap of +0.0013 is a DIFFERENCE OF TWO CEILINGS. Recording -0.0013 as the metric would rank a near-total generator failure as this criterion's BEST arm, about 90x better than the promoter arm's -0.11855. So the metric is taken from kmer, the non-saturated translation-invariant composition regime that matches the sibling arm's 3-mer null -- SAME REGIME, NOT the same statistic (ours is k=4, the sibling's null was 3-mer), so treat the cross-arm comparison as same-family rather than like-for-like. Signed higher-is-better: kmer gap +0.4533 in the chain's favour -> metric -0.4533. ABSOLUTE numbers, which carry the finding: fine-tuned model 0.9985 (kmer) / 0.9980 (both) / 0.9996 (codon) against natural CDS -- near-perfectly distinguishable; the ORDER-3 MARKOV CHAIN scores 0.5452 (kmer) / 0.5842 (both), so the trivial baseline is VASTLY harder to tell from natural CDS than the 1.2b-parameter model. IN-RUN BASE ARM (which the kernel computed and its own verdict discarded): fine-tuning REGRESSED the model on ALL 15 seed-by-mode cells -- codon +0.0526, both +0.0616, kmer +0.0616 (lower-is-better, so positive is worse); in codon it erased a small advantage the ZERO-SHOT base had over the chain (-0.0513 -> +0.0013). The comparator provably cancels from that delta (verified per seed, identical nulls in all three modes), so it is a clean model-to-model difference. Like the promoter arm this is an exposure-bias-shaped failure, not a measured capacity ceiling. Limits: one hyperparameter setting (LoRA r=16, lr=1e-4, 3 epochs); NO in-run noise ceiling; strain-level holdout only (scored on GCF_000005845.2 with a different E. coli in training).",
         "declared_at": "2026-12-07T22:12:55Z",
-        "resolved_at": ""
+        "resolved_at": "2026-12-09T01:25:14Z"
       }
     }
   },

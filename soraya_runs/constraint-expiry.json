@@ -217,9 +217,9 @@
       "expiry_kind": "file-exists",
       "expiry_arg": "wiki/glm_cds_corpus_manifest.json",
       "registered_at": "2026-11-26T02:35:23Z",
-      "last_checked": "2026-12-07T22:12:55Z",
-      "last_verdict": "still-binding",
-      "resolved": false
+      "last_checked": "2026-12-09T01:28:38Z",
+      "last_verdict": "EXPIRED",
+      "resolved": true
     },
     "regulatory-data-path-random-read-throughput-unmeasured": {
       "cid": "regulatory-data-path-random-read-throughput-unmeasured",
