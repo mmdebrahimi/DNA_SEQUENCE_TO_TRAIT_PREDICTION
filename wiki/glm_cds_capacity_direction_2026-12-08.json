@@ -87,7 +87,8 @@
         "restores_to_about_11_percent_or_better": "the CONDITIONING MISMATCH was the cause; the fine-tune is not broken and the next lever is training length.",
         "stays_near_zero": "conditioning is exonerated and the 7.7 percent training is implicated; the next lever is steps-per-epoch (raise batch size -- 88,317 steps for 3 epochs over 58,879 sequences implies a batch of about 2, which is far below what a T4 holds for 300 bp inputs)."
       },
-      "why_it_is_decisive": "It changes ONE variable and the two candidate causes predict opposite results."
+      "why_it_is_decisive": "It changes ONE variable and the two candidate causes predict opposite results.",
+      "COMPARATOR_FIX_2026-12-09": "The decision rule as first written compared an UNCONDITIONAL fine-tune score against the +11.32%, which is a CONDITIONAL number. That is not a like-for-like comparison and would have confounded the conditioning change with the arm change. The arm MUST score the BASE model unconditionally in the SAME run -- the kernel already scores both arms, so this costs nothing -- and the readout is finetuned-vs-base headroom-closed BOTH measured unconditionally."
     },
     "arm_B_conditioning_matched_retrain": "Deferred until A reports, because A tells you whether B needs to change the TRAINING data (prompt+CDS pairs) or only the step budget. Running B first would confound the two levers again."
   },
@@ -99,5 +100,35 @@
   "what_I_could_NOT_establish": [
     "The promoter arm's own headroom. Neither wiki/glm_generator_paired_sweep_verdict_2026-11-20.json nor glm_generator_finetune_verdict.json records a noise ceiling, so the two arms CANNOT yet be placed on one headroom scale. A figure of roughly 0.127 is suggested by corpus.window_context's docstring (aligned promoter 0.6560 against ceiling 0.5292) but that is a DOCSTRING in an unrecorded feature mode, not the arm's artifact, and is not used here.",
     "Anything about long-range organisation. The falsifier's own honest_limits already say a k-mer discriminator measures LOCAL composition and that published audits name long-range structure as the real failure, so a good score here would be necessary and not sufficient."
-  ]
+  ],
+  "CORRECTION_2026-12-09_the_frame_claim_was_OVERSTATED": {
+    "what_I_wrote": "'The model is NOT incapable of frame structure -- it carries some zero-shot.'",
+    "why_that_overstates": "The bar's own frame control had only ever been read for the FINE-TUNED arm. Running it on the BASE arm is what licenses calling the +11.32% FRAME rather than composition, and it does not clear the bar.",
+    "base_arm_frame_control_measured": {
+      "codon": {
+        "mean": 0.0454,
+        "spread": 0.0475,
+        "separates_paired": false,
+        "per_seed_control_minus_real": [
+          0.0735,
+          0.026,
+          0.032,
+          0.0612,
+          0.0345
+        ],
+        "reading": "POSITIVE on 5/5 seeds -- the base model does track real CDS more closely than frame-shifted CDS -- but the mean does NOT exceed its own paired spread, so under the bar's rule it does NOT separate."
+      },
+      "both": {
+        "mean": 0.0004,
+        "separates_paired": false
+      },
+      "kmer": {
+        "mean": -0.0112,
+        "separates_paired": false
+      },
+      "corroborating_but_not_proof": "The effect is codon-ONLY; in the composition modes the control is ~zero or negative. A composition-driven artifact should have shown up there too. That is consistent with frame-specificity without establishing it."
+    },
+    "corrected_claim": "The zero-shot base closes +11.32% of codon headroom on 5/5 seeds, and its frame control is directionally frame-consistent on 5/5 seeds while FAILING the bar's paired separation rule. So: a real, seed-unanimous codon-mode advantage over the comparator, SUGGESTIVE of frame and NOT established as frame. Do not state that the model demonstrably carries frame capacity.",
+    "what_is_unaffected": "Findings 1 and 2 -- kmer's negative headroom, and codon holding 93.1% of positive headroom -- are properties of the ceiling and the chain, not of either model, and stand unchanged."
+  }
 }
