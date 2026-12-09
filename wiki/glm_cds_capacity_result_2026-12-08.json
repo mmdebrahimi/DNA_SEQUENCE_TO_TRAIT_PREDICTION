@@ -1,0 +1,114 @@
+{
+  "record": "glm-cds-capacity-result-v1",
+  "date": "2026-12-08",
+  "kernel": "glm-cds-capacity-v1 (Kaggle T4, COMPLETE)",
+  "graded_under": "wiki/glm_cds_capacity_frozen_readout_2026-12-08.json -- FROZEN AND COMMITTED (556f3858) BEFORE any number was downloaded",
+  "bar": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json (byte-unchanged) + wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json (user-ratified)",
+  "VERDICT": "NO_FRAME_CAPACITY",
+  "verdict_is_unanimous": {
+    "across_feature_modes": "codon (ratified primary), both, kmer -- all three return NO_FRAME_CAPACITY",
+    "across_band_rules": "the kernel's one-arm band and the bar-compliant PAIRED band AGREE in every mode; band_disagreements is EMPTY",
+    "seeds": "5 of 5 paired in every mode",
+    "why_this_matters": "The mode controversy that consumed this session is MOOT FOR THE VERDICT -- every instrument agrees. That does not make the audit wasted: it is what makes the negative trustworthy rather than an artifact of instrument choice."
+  },
+  "primary_readout_codon": {
+    "finetuned_real_cds_gap_mean": 0.0013,
+    "spread": 0.0046,
+    "paired_control_band": {
+      "mean": 0.0046,
+      "spread": 0.0088,
+      "separates": false,
+      "n_paired": 5
+    },
+    "control_does_not_separate": "so there is no frame signal to report"
+  },
+  "THE_IN_RUN_ANCHOR_FINE_TUNING_MADE_IT_WORSE": {
+    "direction": "the real-CDS gap is LOWER-IS-BETTER, so a POSITIVE base-to-finetuned delta is a REGRESSION",
+    "codon": {
+      "base": -0.0513,
+      "finetuned": 0.0013,
+      "delta": 0.0526,
+      "spread": 0.0457,
+      "per_seed": [
+        0.0794,
+        0.0429,
+        0.0364,
+        0.0704,
+        0.0337
+      ]
+    },
+    "both": {
+      "base": 0.3523,
+      "finetuned": 0.4139,
+      "delta": 0.0616,
+      "spread": 0.0343,
+      "per_seed": [
+        0.0749,
+        0.0674,
+        0.0407,
+        0.075,
+        0.0498
+      ]
+    },
+    "kmer": {
+      "base": 0.3917,
+      "finetuned": 0.4533,
+      "delta": 0.0616,
+      "spread": 0.0345,
+      "per_seed": [
+        0.0695,
+        0.07,
+        0.0401,
+        0.0746,
+        0.0537
+      ]
+    },
+    "reading": "ALL 15 seed-by-mode cells are POSITIVE. Fine-tuning on frame-aligned CDS did not merely fail to add frame capacity -- it moved the model AWAY from natural CDS on every seed in every mode, and in codon it erased a small advantage the ZERO-SHOT base model had over the comparator.",
+    "null_identical_across_arms": true,
+    "note_on_that_flag": "The frozen spec CLAIMED the comparator cancels out of this delta because both arms face the same seed-matched chain. That claim was checked against the data rather than assumed, and it HOLDS exactly in all three modes, so the delta is a clean model-to-model difference."
+  },
+  "THE_CORRECTION_THE_ABSOLUTE_NUMBERS_FORCED": {
+    "what_I_nearly_reported": "That in codon the fine-tuned model reached PARITY with the comparator (gap +0.0013 ~ 0).",
+    "why_that_would_have_been_wrong": "Parity sounds like success. It is not. The absolute AUROCs show BOTH sides at the ceiling.",
+    "absolute_auroc_vs_natural_cds": {
+      "finetuned_model": {
+        "codon": 0.9996,
+        "both": 0.998,
+        "kmer": 0.9985
+      },
+      "base_model": {
+        "codon": 0.947,
+        "both": 0.9365,
+        "kmer": 0.9369
+      },
+      "order3_markov_chain": {
+        "codon": 0.9983,
+        "both": 0.5842,
+        "kmer": 0.5452
+      }
+    },
+    "reading_1": "The fine-tuned model sits at 0.998 to 0.9996 -- NEAR-PERFECTLY distinguishable from natural CDS in every mode. As a generator of natural-looking CDS it fails almost completely.",
+    "reading_2": "An ORDER-3 MARKOV CHAIN scores 0.545 (kmer) and 0.584 (both) -- it is VASTLY harder to tell from natural CDS than the 1.2-billion-parameter model, fine-tuned or zero-shot. On composition the trivial baseline wins by a very large margin.",
+    "reading_3": "In codon the near-zero gap is a DIFFERENCE OF TWO CEILINGS (0.9996 against 0.9983), not evidence of quality. This is the SAME SATURATION I measured in the control arm, and it turns out to bind the PRIMARY too -- so on this run the ratified codon readout is nearly uninformative, while both/kmer, which the spec labels non-gating context, carry the actual signal.",
+    "what_I_am_NOT_doing": "Re-picking the mode after seeing the numbers. The spec was frozen first precisely so this could not happen. codon stays the reported primary; its saturation is reported AS A FINDING about the run, and the informative context numbers are reported beside it with their non-gating label intact."
+  },
+  "honest_limits": [
+    "ONE arm, ONE model, ONE hyperparameter setting (LoRA r=16, lr=1e-4, 3 epochs). A different setting is a NEW arm, not a re-read of this one.",
+    "NO in-run noise ceiling (no natural-vs-natural arm), so there is no measured floor for how low the gap could go. Absence of that arm is why the absolute AUROCs had to carry the interpretation.",
+    "Strain-level holdout only: the scoring reference is GCF_000005845.2 while a different E. coli is in the training selection (the manifest says so itself).",
+    "Unconditional generation at LENGTH=300 against a 300 bp frame-aligned corpus; 18 genomes, 58,879 sequences, 17.66 Mbp, 80.7 percent ATG-initiated.",
+    "The run's OWN honest_limits[0] shipped a claim I had already measured to be FALSE -- that kmer and both are 'FRAME-BLIND by construction'. They are frame-INSENSITIVE and artifact-SENSITIVE. The kernel was left byte-unchanged during grading so the copy that produced the number stayed intact; that string should be corrected before the next run."
+  ],
+  "corpus_manifest": {
+    "path": "wiki/glm_cds_corpus_manifest.json",
+    "n_genomes": 18,
+    "n_sequences": 58879,
+    "corpus_bp": 17663700,
+    "sha256": "1df2825ed6948cd4e201816390a0ffbc454a3c051813d94b38a4abfc64a8e359",
+    "significance": "This literal path is the expiry test for the glm-frame-aligned-cds-capacity-probe-deferred constraint. It is now present, so that constraint's deferral has lapsed."
+  },
+  "artifacts": [
+    "wiki/glm_cds_capacity_regrade_2026-12-08.json",
+    "wiki/glm_cds_corpus_manifest.json"
+  ]
+}
