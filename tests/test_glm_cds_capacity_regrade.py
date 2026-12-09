@@ -1,0 +1,121 @@
+"""The local multi-mode re-grader, driven on synthetic stored arms.
+
+The load-bearing test is the band-disagreement one. The kernel compares a BETWEEN-ARM difference
+against a ONE-ARM spread, which is the first entry in the frozen bar's own anti_patterns list. A test
+that merely ran the recomputation would pass whether or not the two bands could ever differ, so one
+case is constructed where they DO differ -- and it is the realistic positively-correlated case.
+"""
+from __future__ import annotations
+
+import pytest
+
+from scripts.glm_cds_capacity_regrade import (
+    load_kernel, modes_present, paired_control_band, regrade,
+)
+
+NULL = 0.60
+
+
+def _arm(natural_set, seed, gap, modes=("codon",), arm="finetuned"):
+    return {"arm": arm, "natural_set": natural_set, "seed": seed,
+            "result": {"model": {m: NULL + gap for m in modes},
+                       "null": {m: NULL for m in modes}}}
+
+
+def _run(real_gaps, ctrl_gaps, modes=("codon",), seeds=(7, 11, 13, 17, 19)):
+    arms = [_arm("cds", seeds[i], g, modes) for i, g in enumerate(real_gaps)]
+    arms += [_arm("cds_frameshift1", seeds[i], g, modes) for i, g in enumerate(ctrl_gaps)]
+    return {"arms": arms, "verdict": "IGNORED", "verdict_inputs": {"primary_mode": "codon"}}
+
+
+def test_refuses_with_no_arms():
+    rep = regrade({"arms": []})
+    assert rep["refused"]
+    assert not rep["by_mode"]
+
+
+def test_refuses_when_no_mode_carries_both_model_and_null():
+    arms = [{"arm": "finetuned", "natural_set": "cds", "seed": 7,
+             "result": {"model": {"codon": 0.7}}}]          # null absent
+    rep = regrade({"arms": arms})
+    assert rep["refused"]
+
+
+def test_modes_present_does_not_invent_absent_modes():
+    arms = _run([0.0] * 5, [0.3] * 5, modes=("codon", "both"))["arms"]
+    assert modes_present(arms) == ["both", "codon"]
+    assert "kmer" not in modes_present(arms)
+
+
+def test_grades_every_present_mode_independently():
+    res = _run([-0.05] * 5, [0.40] * 5, modes=("kmer", "both", "codon"))
+    rep = regrade(res)
+    assert set(rep["by_mode"]) == {"kmer", "both", "codon"}
+    for mode in ("kmer", "both", "codon"):
+        assert rep["by_mode"][mode]["verdict"] == "FRAME_CAPACITY_DEMONSTRATED"
+
+
+def test_a_mode_can_disagree_with_another_mode():
+    """Different per-mode numbers must be able to produce different verdicts."""
+    arms = []
+    for i, s in enumerate((7, 11, 13, 17, 19)):
+        arms.append({"arm": "finetuned", "natural_set": "cds", "seed": s,
+                     "result": {"model": {"codon": NULL - 0.05, "both": NULL + 0.30},
+                                "null": {"codon": NULL, "both": NULL}}})
+        arms.append({"arm": "finetuned", "natural_set": "cds_frameshift1", "seed": s,
+                     "result": {"model": {"codon": NULL + 0.40, "both": NULL + 0.30},
+                                "null": {"codon": NULL, "both": NULL}}})
+    rep = regrade({"arms": arms})
+    assert rep["by_mode"]["codon"]["verdict"] == "FRAME_CAPACITY_DEMONSTRATED"
+    assert rep["by_mode"]["both"]["verdict"] == "NO_FRAME_CAPACITY"
+
+
+def test_paired_band_is_zero_spread_when_the_control_tracks_the_real_arm():
+    arms = _run([0.00, 0.10, 0.20, 0.30, 0.40], [0.10, 0.20, 0.30, 0.40, 0.50])["arms"]
+    band = paired_control_band(arms, "codon")
+    assert band["n_paired"] == 5
+    assert band["mean"] == pytest.approx(0.10, abs=1e-9)
+    assert band["spread"] == pytest.approx(0.0, abs=1e-9)
+    assert band["separates_paired"] is True
+
+
+def test_paired_band_refuses_rather_than_fabricating_when_no_seed_is_shared():
+    arms = [_arm("cds", 7, 0.1), _arm("cds_frameshift1", 99, 0.4)]
+    band = paired_control_band(arms, "codon")
+    assert band["n_paired"] == 0
+    assert "separates_paired" not in band
+
+
+def test_BAND_DISAGREEMENT_FIRES_on_the_correlated_case():
+    """NON-VACUITY: the kernel's one-arm band and the bar-compliant paired band must be able to differ.
+
+    Arms rise together across seeds, so each arm's own spread is 0.40 while the PAIRED difference is a
+    constant 0.10. The kernel demands 0.10 > 0.40 and says the control does not separate; the paired
+    rule sees a perfectly consistent 0.10 separation. With seed-matched arms the kernel is therefore
+    CONSERVATIVE here -- it under-reports separation, biasing toward NO_FRAME_CAPACITY.
+    """
+    res = _run([0.00, 0.10, 0.20, 0.30, 0.40], [0.10, 0.20, 0.30, 0.40, 0.50])
+    rep = regrade(res)
+    d = rep["by_mode"]["codon"]
+    assert d["control_separates_one_arm_band"] is False
+    assert d["paired_control_band"]["separates_paired"] is True
+    assert rep["band_disagreements"], "the disagreement check must fire on this case"
+    assert rep["band_disagreements"][0]["mode"] == "codon"
+
+
+def test_regrade_restores_the_kernels_global_primary_mode():
+    K = load_kernel()
+    before = K.PRIMARY_MODE
+    regrade(_run([0.0] * 5, [0.3] * 5, modes=("kmer", "both", "codon")))
+    assert load_kernel().PRIMARY_MODE == before
+
+
+def test_underpowered_propagates_per_mode():
+    rep = regrade(_run([-0.1] * 4, [0.3] * 4))
+    assert rep["by_mode"]["codon"]["verdict"] == "INDETERMINATE_UNDERPOWERED"
+
+
+def test_reports_the_absent_noise_ceiling_and_the_overstated_honest_limit():
+    rep = regrade(_run([0.0] * 5, [0.3] * 5))
+    assert "CANNOT be computed" in rep["no_in_run_noise_ceiling"]
+    assert "not blind" in rep["emitted_honest_limit_overstates"]
