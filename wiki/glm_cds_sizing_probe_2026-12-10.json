@@ -620,5 +620,49 @@
     "8.87 h sits against a ~9 h session cap with ~1.5% margin, and that cap is MY constant, not a verified Kaggle limit. Do NOT plan Arm B as one unattended 3-epoch session on this projection.",
     "no training was done and no adapter saved; this probe measures SPEED and GEOMETRY only.",
     "the OOM cells were not retried at a smaller sequence length, so bs=4 is excluded at seq_len 512 only."
-  ]
+  ],
+  "CORRECTIONS_2026-12-10_THREE_OF_MY_OWN_CLAIMS": {
+    "1_the_minus_21_arithmetic_was_WRONG": {
+      "what_I_said": "twice in conversation and in commit c1c229a7: 58858 vs the comparator's 58879, 'those 21 being windows whose upstream context ran off a contig end'",
+      "what_the_numbers_say": {
+        "comparator": "raw 59284, dups dropped 405, kept 58879",
+        "probe": "raw 59113, dups dropped 255, kept 58858",
+        "decomposition": "-171 no-context skips, PLUS 150 FEWER duplicates removed, nets to -21"
+      },
+      "the_real_mechanism": "dedup now keys on the 600 bp PAIR, so 150 CDS that were byte-identical as bare sequence became DISTINCT once 300 bp of upstream context was prepended -- two copies of the same gene at different loci have different upstream sequence.",
+      "net_effect_on_the_conclusion": "'conditioning engaged' STILL HOLDS and is in fact better supported: 171 skips AND 150 dedup rescues are both signatures only the conditioned path can produce. The ARITHMETIC was wrong; the conclusion was not."
+    },
+    "2_this_artifacts_OWN_manifest_is_the_COMPARATORS": {
+      "evidence_in_this_file": {
+        "record": "glm-cds-corpus-manifest-v1 (the bare-CDS record name)",
+        "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py (the wrong builder)",
+        "geometry.truncation": "'from the START, so index 0 IS codon position 0' -- FALSE for a pair",
+        "corpus_bp": "17657400 = 58858 x 300, the CDS length. The real corpus is 58858 x 600 = 35314800 (the pulled corpus file is 35373658 bytes = 58858 x 601 with newlines).",
+        "missing": "the conditioning_skips block and the context/pair geometry"
+      },
+      "cause": "the SAME duplication defect as the ATG offset, THIRD instance. Those manifest fields were fixed in the sibling cond template on 2026-12-09 and never in the probe.",
+      "why_this_one_is_the_WORST_of_the_three": "the ATG instances FAILED LOUDLY and cost minutes. This one SUCCEEDED and published wrong provenance into a committed wiki artifact. A silent copy-drift reaches the record; a loud one never does.",
+      "what_is_NOT_affected": "frame_sanity.measured_at_index correctly reads CONTEXT, so the ATG figure 0.8081 is sound, and the grid/token_geometry/summary blocks are computed independently of the manifest."
+    },
+    "3_nine_tenths_of_its_GRADIENT_overstates_what_was_measured": {
+      "what_is_measured": "about 90% of the comparator's LABEL POSITIONS were PAD tokens (50.5 content of 512).",
+      "what_is_NOT_measured": "that this proportionally damaged learning.",
+      "three_reasons_the_harm_is_smaller_than_the_fraction": [
+        "padding_side is absent from tokenizer_config.json, so it defaults to RIGHT; under a causal mask content tokens therefore never attend to pads -- there is no attention contamination, only loss dilution.",
+        "the optimizer is AdamW, which normalises per-parameter gradient scale, so a roughly uniform dilution of the loss is substantially absorbed rather than passed through.",
+        "predicting <pad> after <pad> saturates almost immediately, and a solved task contributes near-zero gradient, so the dilution shrinks over training rather than persisting."
+      ],
+      "what_survives": "pad-loss is a REAL defect and the fraction is now measured. Its CAUSAL SHARE of the -0.28% result is not established, and the honest test is a bare-CDS pad-MASKED arm at matched steps -- which this probe's own numbers now price at well under an hour.",
+      "corrected_wording": "about 90% of its scored label positions were padding -- NOT 90% of its gradient."
+    }
+  },
+  "TOKENIZER_RESOLVED_2026-12-10": {
+    "class": "DNAKmerTokenizer",
+    "k": 6,
+    "add_bos_token": true,
+    "add_eos_token": false,
+    "arithmetic": "600 bp / 6 = 100 content tokens + 1 BOS = 101, exactly the measured tokens_min==median==max",
+    "so_bases_per_token_5.941_is_an_ARTEFACT": "it is 600/101 including BOS; the true k is exactly 6",
+    "BLOCKS_ARM_A": "encode_conditioned passes add_special_tokens=False to BOTH halves, so training would see 100 tokens with NO BOS, while generate.py:229 tokenizes the inference prompt with defaults and DOES prepend BOS. That is a train/inference mismatch and must be fixed before Arm A runs."
+  }
 }
