@@ -163,11 +163,21 @@ def test_the_atg_guard_reads_at_the_context_offset_not_index_zero():
     assert abs(at_zero - 1 / 64) < 0.02
 
 
-def test_the_conditioned_template_uses_the_context_offset():
-    src = COND.read_text(encoding="utf-8")
-    assert 's[CONTEXT:CONTEXT + 3] == "ATG"' in src
-    assert 'for s in seqs if s[:3] == "ATG"' not in src, "the index-0 check must not survive"
+def test_every_template_building_conditioned_pairs_uses_the_context_offset():
+    """DERIVED from who builds conditioned pairs -- never a hardcoded file list.
 
+    The first version of this test pinned ONE file. The sibling probe template had its own copy of
+    the index-0 check, so a second Kaggle run refused on the identical 1.4% ATG reading a day after
+    the fix. A test that names a file cannot see a duplicate; a test that derives its subjects can.
+    """
+    kdir = ROOT / "scripts" / "kaggle"
+    subjects = [p for p in sorted(kdir.glob("*_template.py"))
+                if "build_conditioned_cds_pairs" in p.read_text(encoding="utf-8")]
+    assert len(subjects) >= 2, f"expected both conditioned templates, found {[p.name for p in subjects]}"
+    for p in subjects:
+        src = p.read_text(encoding="utf-8")
+        assert 's[CONTEXT:CONTEXT + 3] == "ATG"' in src, f"{p.name} must read ATG at the CDS start"
+        assert 'for s in seqs if s[:3] == "ATG"' not in src, f"{p.name} still reads index 0"
 
 def test_the_bare_cds_comparator_still_uses_index_zero_which_is_correct_there():
     """The comparator's corpus IS the CDS, so index 0 is codon position 0 for it."""

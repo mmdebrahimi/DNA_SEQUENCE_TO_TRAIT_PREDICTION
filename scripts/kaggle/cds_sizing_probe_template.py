@@ -309,7 +309,11 @@ def step3_corpus(src_dir, corpus_mod):
         for s in seqs:
             fh.write(s + "\n")
     sha = hashlib.sha256(io.open(CORPUS_TXT, "rb").read()).hexdigest()
-    in_frame_atg = sum(1 for s in seqs if s[:3] == "ATG")
+    # OFFSET CONTEXT, NOT 0 -- this template builds CONDITIONED pairs. Fixed 2026-12-10 after the
+    # SECOND run refused on it: the sibling conditioned template was fixed a day earlier and this
+    # copy was not, because the first fix pinned one FILE instead of deriving the rule. The test
+    # now applies to every template that calls build_conditioned_cds_pairs.
+    in_frame_atg = sum(1 for s in seqs if s[CONTEXT:CONTEXT + 3] == "ATG")
     man = {
         "record": "glm-cds-corpus-manifest-v1",
         "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py on a Kaggle T4",
@@ -324,6 +328,7 @@ def step3_corpus(src_dir, corpus_mod):
         "frame_sanity": {
             "n_starting_with_ATG": in_frame_atg,
             "fraction_starting_with_ATG": round(in_frame_atg / max(1, len(seqs)), 4),
+            "measured_at_index": "CONTEXT (the CDS start inside the conditioned pair)",
             "reading": "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction "
                        "means the extractor or the GFF3 phase handling is wrong",
         },
