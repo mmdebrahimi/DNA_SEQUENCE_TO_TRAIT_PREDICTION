@@ -293,23 +293,35 @@ def step3_corpus(src_dir, corpus_mod):
         for s in seqs:
             fh.write(s + "\n")
     sha = hashlib.sha256(io.open(CORPUS_TXT, "rb").read()).hexdigest()
-    in_frame_atg = sum(1 for s in seqs if s[:3] == "ATG")
+    # THE ATG CHECK READS AT OFFSET `CONTEXT`, NOT 0, AND THAT IS THE WHOLE POINT OF THIS ARM.
+    # A conditioned pair is `CONTEXT` bases of UPSTREAM NON-CODING sequence followed by the CDS, so
+    # codon position 0 is at index CONTEXT. Checking index 0 measures the background ATG rate in
+    # random DNA instead. MEASURED 2026-12-09 on a real Kaggle run: the inherited index-0 check
+    # reported 1.4% against the comparator's 80.7% and correctly REFUSED the run -- 1.4% is almost
+    # exactly 1/64, the chance rate. The guard was right; its offset was wrong for this corpus.
+    in_frame_atg = sum(1 for s in seqs if s[CONTEXT:CONTEXT + 3] == "ATG")
     man = {
-        "record": "glm-cds-corpus-manifest-v1",
-        "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py on a Kaggle T4",
+        "record": "glm-cds-cond-corpus-manifest-v1",
+        "built_by": "scripts/kaggle/cds_cond_kernel_template.py on a Kaggle T4",
         "bar": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json",
         "selection": "wiki/glm_cds_corpus_selection_2026-12-07.json",
-        "geometry": {"length_bp": LENGTH, "min_cds_len": MIN_CDS_LEN,
-                     "truncation": "from the START, so index 0 IS codon position 0",
+        "geometry": {"length_bp": LENGTH, "context_bp": CONTEXT, "pair_bp": CONTEXT + LENGTH,
+                     "min_cds_len": MIN_CDS_LEN,
+                     "layout": "CONTEXT upstream non-coding bases THEN the CDS, so codon position 0 "
+                               "is at index CONTEXT -- not at index 0 as in the bare-CDS comparator",
+                     "context_divisible_by_3": CONTEXT % 3 == 0,
                      "length_divisible_by_3": LENGTH % 3 == 0},
+        "conditioning_skips": dict(COND_SKIPS),
         "n_genomes": len(accs), "n_sequences_raw": before, "n_sequences": len(seqs),
         "n_duplicates_dropped": before - len(seqs),
-        "corpus_bp": len(seqs) * LENGTH, "corpus_sha256": sha,
+        "corpus_bp": len(seqs) * (CONTEXT + LENGTH), "corpus_sha256": sha,
         "frame_sanity": {
             "n_starting_with_ATG": in_frame_atg,
             "fraction_starting_with_ATG": round(in_frame_atg / max(1, len(seqs)), 4),
+            "measured_at_index": "CONTEXT (the CDS start inside the conditioned pair)",
             "reading": "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction "
-                       "means the extractor or the GFF3 phase handling is wrong",
+                       "means the extractor or the GFF3 phase handling is wrong -- or, if it sits "
+                       "near 1/64, that the check is reading the wrong OFFSET",
         },
         "per_genome": per_genome,
         "eval_reference": {"accession": EVAL_ACC, "role": "held-out CDS scoring reference",
@@ -326,7 +338,8 @@ def step3_corpus(src_dir, corpus_mod):
     with io.open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(man, fh, indent=2)
     json.load(io.open(MANIFEST, encoding="utf-8"))   # re-parse before it is ever cited
-    note("corpus_built", n_sequences=len(seqs), corpus_mb=round(len(seqs) * LENGTH / 1e6, 2),
+    note("corpus_built", n_sequences=len(seqs),
+         corpus_mb=round(len(seqs) * (CONTEXT + LENGTH) / 1e6, 2),
          sha256_12=sha[:12], atg_fraction=man["frame_sanity"]["fraction_starting_with_ATG"])
     STATE["manifest"] = man
 

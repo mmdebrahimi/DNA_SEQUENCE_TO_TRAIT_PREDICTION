@@ -137,3 +137,45 @@ def test_every_kernel_template_that_imports_from_the_payload_calls_unpack_first(
         if "step1_imports()" in body:
             assert "unpack()" in body, f"{tpl.name}: main() imports from the payload without unpacking it"
             assert body.index("unpack()") < body.index("step1_imports()"), tpl.name
+
+
+# --- the ATG frame-sanity guard must read at the CDS start, not at index 0 ------------------
+
+def test_the_atg_guard_reads_at_the_context_offset_not_index_zero():
+    """Demonstrates the error rather than asserting the fix.
+
+    A conditioned pair is CONTEXT bases of upstream NON-CODING sequence followed by the CDS, so
+    codon position 0 sits at index CONTEXT. Measured on a real Kaggle run on 2026-12-09, the
+    inherited index-0 check reported 1.4% ATG against the comparator's 80.7% and REFUSED the run.
+    1.4% is almost exactly 1/64 -- the chance rate for any 3-mer in random DNA. The guard was
+    right; its offset was wrong for this corpus.
+    """
+    import random
+    rng = random.Random(7)
+    ctx = 300
+    pairs = ["".join(rng.choice("ACGT") for _ in range(ctx)) + "ATG" + "A" * 297
+             for _ in range(2000)]
+    at_zero = sum(1 for s in pairs if s[:3] == "ATG") / len(pairs)
+    at_ctx = sum(1 for s in pairs if s[ctx:ctx + 3] == "ATG") / len(pairs)
+    assert at_ctx == 1.0, "every pair here starts its CDS with ATG by construction"
+    assert at_zero < 0.05, f"index 0 should sit near the 1/64 chance rate, got {at_zero}"
+    # and that is the gap the real run saw: 0.0142 vs 0.8073
+    assert abs(at_zero - 1 / 64) < 0.02
+
+
+def test_the_conditioned_template_uses_the_context_offset():
+    src = COND.read_text(encoding="utf-8")
+    assert 's[CONTEXT:CONTEXT + 3] == "ATG"' in src
+    assert 'for s in seqs if s[:3] == "ATG"' not in src, "the index-0 check must not survive"
+
+
+def test_the_bare_cds_comparator_still_uses_index_zero_which_is_correct_there():
+    """The comparator's corpus IS the CDS, so index 0 is codon position 0 for it."""
+    base = (ROOT / "scripts" / "kaggle" / "cds_capacity_kernel_template.py").read_text(encoding="utf-8")
+    assert 'for s in seqs if s[:3] == "ATG"' in base
+
+
+def test_the_conditioned_manifest_reports_pair_length_not_cds_length():
+    src = COND.read_text(encoding="utf-8")
+    assert "len(seqs) * (CONTEXT + LENGTH)" in src
+    assert "corpus_bp\": len(seqs) * LENGTH" not in src
