@@ -1,0 +1,99 @@
+{
+  "record": "glm-cds-capacity-mode-audit-v1",
+  "date": "2026-12-08",
+  "status": "PRE-RESULT. Written while glm-cds-capacity-v1 is still QUEUED on Kaggle and NO CDS number exists. This is an instrument audit, not a reading of the run.",
+  "why": "The frozen bar wiki/glm_generator_cds_capacity_bar_2026-12-07.json pre-registers the primary statistic in feature mode 'both'. The pushed kernel scripts/kaggle/glm_cds_capacity_kernel.py line 70 sets PRIMARY_MODE='codon'. Both numbers will exist (MODES='kmer,both,codon' is stored per arm), so the grading choice costs no compute -- but which mode is primary IS the bar, so it is a user authority call and is only clean before the run completes.",
+  "frozen_bar_untouched": true,
+  "method": {
+    "genomes": [
+      "GCA_059754755.1",
+      "GCA_059754775.1",
+      "GCA_059819935.1"
+    ],
+    "source": "local data/refseq_cache (NOT the 18-species Kaggle corpus)",
+    "settings": {
+      "length": 300,
+      "bins": 6,
+      "limit_natural": 1200,
+      "markov_order": 3,
+      "n_per_side": 600
+    },
+    "disjointness": "every comparison uses DISJOINT sequence halves; no sequence is ever scored against its own rotation. Verified by a same-vs-same control returning chance.",
+    "note_on_a_discarded_first_attempt": "A first synthetic test scored each rotated sequence against its OWN natural partner and returned kmer=0.346 -- below chance, the signature of a coupled split. It was discarded, not reported."
+  },
+  "finding_1_codon_is_the_only_valid_frame_instrument": {
+    "test": "Rotate-by-1 BREAKS codon register; rotate-by-3 PRESERVES it. Both create an identical wrap junction, so comparing them separates a frame response from a rotation artifact.",
+    "codon_rotate1_frame_broken": [
+      1.0,
+      0.9991,
+      1.0
+    ],
+    "codon_rotate3_frame_preserved": [
+      0.5312,
+      0.4843,
+      0.5026
+    ],
+    "kmer_rotate1": 0.8561,
+    "kmer_rotate3": 0.9715,
+    "both_rotate1": 0.8294,
+    "both_rotate3": 0.9042,
+    "reading": "codon responds to frame and ONLY frame: ~1.0 broken, chance preserved, 3 of 3 genomes. kmer and both score HIGHER on the frame-PRESERVING rotation (0.9715 / 0.9042) than on the frame-breaking one, so their separation is the rotation artifact, not frame.",
+    "consequence": "Graded in 'both', the bar's MANDATORY frame-shuffled control would separate at ~0.83 even for a model that learned no frame at all. The control requirement would be satisfied VACUOUSLY and a composition-only model would read as having learned frame -- precisely the error the control exists to prevent."
+  },
+  "finding_2_the_comparator_is_nearly_free_under_codon": {
+    "chain_vs_natural_codon": [
+      0.9965,
+      0.9951,
+      0.9981
+    ],
+    "chain_vs_natural_both": [
+      0.664,
+      0.652,
+      0.644
+    ],
+    "chain_vs_natural_kmer": [
+      0.595,
+      0.617,
+      0.6
+    ],
+    "mechanism": "A homogeneous order-3 Markov chain has no notion of absolute position mod 3, so it CANNOT reproduce phase-specific composition. codon_features read that off directly.",
+    "consequence": "The bar's FRAME_CAPACITY_DEMONSTRATED half -- 'paired mean gap vs the seed-matched null improves to <= 0.0' -- is nearly AUTOMATIC under codon, because the chain sits at the ceiling (~0.996). Any weakly frame-aligned output clears it. Under 'both' the chain is a genuinely hard comparator at ~0.65, consistent with the promoter arm's 0.5674-0.7024.",
+    "noise_ceiling_natural_vs_natural": {
+      "codon": 0.5543,
+      "both": 0.5346,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "note": "max over seeds. The bar says '0.5 = indistinguishable'; the measured codon floor is ~0.55, not 0.50."
+    },
+    "resolved_headroom": {
+      "codon": "0.55 -> 0.996, about 0.44 of range",
+      "both": "0.535 -> 0.664, about 0.13 of range"
+    }
+  },
+  "finding_3_cross_instrument_comparison_in_the_kernel": {
+    "defect": "PROMOTER_ARM_GAP = 0.11855 is a 'both'-mode gap, and the kernel's PARTIAL_FRAME_SIGNAL branch compares a CODON gap against it.",
+    "provenance": "wiki/glm_generator_paired_sweep_2026-11-20.json contains 'both' 80 times, 'kmer' 80 times and 'codon' ZERO times. Grid seed 0: both model 0.7305 minus both null 0.6388 = 0.0917, which reproduces null_comparison.per_seed_zeroshot_minus_null['0'] exactly.",
+    "severity": "This survives whichever mode is chosen as primary. A codon gap and a both gap are different instruments and their difference is not a narrowing."
+  },
+  "the_authority_question": "Neither available mode grades the bar as written SOUNDLY: 'both' makes the mandatory control vacuous while keeping an honest comparator; 'codon' makes the control valid and the instrument better-resolved while making the comparator nearly free. The two halves of the bar are satisfiable in different modes and no single mode satisfies both.",
+  "drafted_recommendation": {
+    "grade_in": "codon",
+    "because": "it is the only mode that responds to frame and only frame, which is the thing this arm exists to measure, and it resolves ~0.44 of AUROC range against ~0.13 for 'both'.",
+    "but_replace_the_win_condition": "Do NOT read 'generator beats the seed-matched chain' as the headline under codon -- it is nearly free. Report instead WHERE the generator falls on the measured interval from the codon noise ceiling (~0.55) to the codon chain (~0.996), which is a sound and well-resolved position statistic.",
+    "and_report_both_beside_it": "Report the 'both'-mode numbers alongside, since they are stored anyway and carry the honest-comparator reading.",
+    "and_drop_the_cross_mode_narrowing_claim": "The +0.11855 incumbent is a 'both' number; either compare like to like in 'both', or state no narrowing claim.",
+    "status": "DRAFTED, NOT RATIFIED. Amending a frozen pre-registered bar is a user authority call."
+  },
+  "scope_limits": [
+    "3 genomes from the LOCAL refseq cache, not the 18-species corpus the Kaggle run trains on.",
+    "The comparator arm here is a Markov chain, NOT GENERator output -- no GENERator CDS sample exists yet.",
+    "Conditional generation at CONTEXT=300 is not reproduced; these are unconditional natural-set comparisons.",
+    "The rotate-by-3 control is MY construction to separate junction from frame. It is not in the kernel and is not part of the bar.",
+    "This audit bounds the INSTRUMENT. It predicts nothing about whether GENERator has frame capacity."
+  ]
+}

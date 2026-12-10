@@ -1,0 +1,81 @@
+{
+  "record": "glm-cds-capacity-confound-and-corrections-v1",
+  "date": "2026-12-08",
+  "supersedes_claims_in": [
+    "wiki/glm_cds_capacity_result_2026-12-08.json",
+    "wiki/glm_cds_capacity_frozen_readout_2026-12-08.json",
+    "wiki/glm_cds_capacity_control_structure_2026-12-08.json",
+    "soraya_runs/arms-ledger.json (evidence string, amended alongside this file)"
+  ],
+  "trigger": "A review asked whether anything in the run could have broken the GENERATION step, since the headline rested on it. Nothing had been read but two fields of one arm file and the verdict. Reading the full arm record, the kernel's generation call and the 277 KB log found two independent confounds and four wrong claims of mine.",
+  "CONFOUND_1_train_eval_conditioning_mismatch": {
+    "severity": "DECISIVE for the base-vs-finetuned headline",
+    "what_training_saw": "58,879 lines of BARE 300 bp frame-aligned CDS, one sequence per line, no prompt and no flanking context (glm_cds_corpus.txt, 17,663,700 bp = exactly the manifest's corpus_bp).",
+    "what_scoring_did": "The kernel passes --conditional --context 300. `generate_conditional` continues a REAL genomic prompt and returns ONLY the continuation. `corpus.window_context` supplies that prompt as the `ctx` bases IMMEDIATELY PRECEDING the window in its own orientation -- i.e. 300 bp of UPSTREAM NON-CODING sequence.",
+    "the_mismatch": "The fine-tune was trained UNCONDITIONALLY on bare coding sequence and evaluated CONDITIONALLY on continuation from a non-coding prompt. It never saw an upstream-to-CDS transition during fine-tuning, and never saw any input longer than 300 bp, while scoring asks it to emit tokens at positions 300-600 of its context.",
+    "why_it_matters": "The zero-shot base model was pretrained on whole prokaryotic genomes and has seen upstream-to-CDS transitions in abundance. A LoRA that shifts the model toward 'emit bare CDS from position 0' could degrade continuation-from-non-coding WITHOUT saying anything about frame capacity. That is exactly the observed pattern.",
+    "consequence": "'Fine-tuning made it worse' is NOT safely attributable to fine-tuning. The direction and the 15-of-15 unanimity are real as MEASUREMENTS; their CAUSE is not established."
+  },
+  "CONFOUND_2_training_was_truncated_to_under_a_quarter_epoch": {
+    "severity": "DECISIVE for reading the arm as a test of its declared setting",
+    "evidence_from_the_log": "`rate_gate_capping {\"from_steps\": 88317, \"to_steps\": 6792, \"reason\": \"projected training alone would leave no room for the scoring grid\"}` -- the rate gate measured 1.709 s/step, projected 2515.9 min against a 430.0 min budget, and capped.",
+    "what_actually_ran": "6,792 of 88,317 planned steps = 7.7 percent. The declared setting was EPOCHS=3; what ran is roughly 0.23 of ONE epoch.",
+    "training_did_function": "Loss fell from 0.7933 at step 50 to 0.4314 at step 400 (probe losses before attach 24.95 -> 22.93), and 5,324,800 LoRA params were attached. So this is not a broken trainer -- it is a trainer that barely ran.",
+    "consequence": "The arm does NOT test 'LoRA r=16, lr=1e-4, 3 epochs'. Any restatement of its hyperparameters must say 6,792 steps, not 3 epochs."
+  },
+  "CORRECTION_1_the_in_run_noise_ceiling_EXISTS": {
+    "what_I_claimed": "I asserted in FOUR places -- the frozen readout spec, the result artifact, the regrader's own output string and the arms-ledger evidence -- that this run has NO in-run noise ceiling and that a position-on-the-interval readout therefore could not be computed.",
+    "status": "FALSE. Every arm file carries `control_self_natural_vs_natural_max` plus the five `control_self_values` behind it -- a natural-versus-natural discrimination, which is exactly the noise ceiling.",
+    "measured_ceilings_mean_over_seeds": {
+      "kmer": 0.5512,
+      "both": 0.5501,
+      "codon": 0.5418
+    },
+    "how_I_missed_it": "I read two fields of one 890-byte arm file (model and null) and never printed the rest, then reasoned about the absence from the kernel's step-7 inputs rather than from the data it had already written."
+  },
+  "THE_READOUT_THAT_IS_NOW_COMPUTABLE": {
+    "statistic": "(model - ceiling) / (chain - ceiling): how far past the comparator the model sits, in units of the comparator's own distance above the noise floor. 1.0 means exactly at the chain.",
+    "both": {
+      "base": 11.36,
+      "finetuned": 13.17,
+      "ceiling": 0.5501,
+      "chain": 0.5842
+    },
+    "codon": {
+      "base": 0.89,
+      "finetuned": 1.0,
+      "ceiling": 0.5418,
+      "chain": 0.9983,
+      "reading": "finetuned sits at EXACTLY 1.00x -- on top of the chain. This QUANTIFIES the saturation argued earlier: in codon the comparator is itself 0.4565 above the noise floor, so the mode is uninformative here."
+    },
+    "kmer": {
+      "ratio": "UNDEFINED and deliberately not quoted",
+      "why": "the chain scores 0.5452 against a ceiling of 0.5512 -- the order-3 chain is BELOW its own noise floor at 4-mer resolution, i.e. statistically indistinguishable from natural CDS. The denominator is negative, so the ratio is meaningless.",
+      "consequence": "This makes kmer the WORST available metric mode, not the best -- a comparator with no discriminating power is not a comparator. Same pattern as this repo's recurring 'a filter that removes nothing is not a control'."
+    }
+  },
+  "CORRECTION_2_the_result_artifact_said_unconditional": {
+    "what_it_said": "honest_limits: 'Unconditional generation at LENGTH=300'.",
+    "status": "FALSE -- the run is CONDITIONAL, `conditional: true`, `context_bp: 300`, stamped in every arm file. My own control-structure artifact said conditional, so the two artifacts contradicted each other and I shipped both."
+  },
+  "CORRECTION_3_the_3mer_vs_k4_comparability_claim": {
+    "what_I_wrote": "That the sibling arm's metric came from a '3-mer null' while ours is k=4, so the comparison is same-regime but not like-for-like.",
+    "status": "WRONG ON THE MECHANISM. '3-mer null' is the ORDER-3 MARKOV CHAIN (`candidate: markov-k3`) -- the SAME comparator this arm uses. It is a chain ORDER, not a feature k. The k=4 is the discriminator's feature width and is identical in both arms.",
+    "what_is_genuinely_unknown": "wiki/glm_generator_paired_sweep_verdict_2026-11-20.json records NO feature mode at all, so which mode its 0.11855 was measured in is not established by that artifact. Its null values 0.5674-0.7024 RULE OUT codon but do not separate kmer from both. The only in-repo claim about its mode is my own regrader's NARROWING_INCUMBENT_MODE = 'both'.",
+    "metric_consequence": "The arms-ledger metric moves from kmer (-0.4533) to both (-0.4139): both is the only mode whose comparator is genuinely above its noise floor (+0.0340) AND the mode the sibling is recorded against. The ranking is unchanged -- this arm remains far worse than the promoter arm's -0.11855."
+  },
+  "WHAT_SURVIVES_UNCHANGED": [
+    "The bar's mechanical verdict is NO_FRAME_CAPACITY, unanimous across three feature modes and both band rules, 5/5 seeds, control never separating. That is the bar's output and it stands.",
+    "The saturation finding in codon stands and is now QUANTIFIED at exactly 1.00x the chain's distance above the noise floor.",
+    "The chain-beats-the-model finding stands and is STRENGTHENED: at 4-mer resolution the order-3 chain is below its own noise floor while the model sits at 0.9985.",
+    "Generated output is not degenerate in the obvious ways: alphabet_valid_rate 1.0, exact_length_rate 1.0, GC 0.5343 against natural 0.5156."
+  ],
+  "WHAT_MUST_NO_LONGER_BE_SAID": [
+    "That this run shows GENERator-v2 lacks codon-frame capacity. It is confounded on TWO independent grounds (conditioning mismatch, 7.7 percent of planned training).",
+    "That fine-tuning made the model worse, as a claim about fine-tuning rather than about this configuration.",
+    "That the failure is 'exposure-bias-shaped'. No teacher-forced loss on CDS was read for this run, so that borrowed framing from the promoter arm is unsupported here.",
+    "That the run has no in-run noise ceiling.",
+    "That generation was unconditional."
+  ],
+  "the_honest_status_of_the_question": "The criterion is NOT settled. A fair test needs the fine-tune and the scoring to agree on conditioning -- either train on upstream-plus-CDS pairs so continuation matches, or score unconditionally -- and needs enough steps to constitute training. Both are new arms to declare, not a re-read of this one."
+}

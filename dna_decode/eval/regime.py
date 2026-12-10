@@ -92,6 +92,63 @@ def deconfounder_calibration_status() -> dict:
     return dict(DECONFOUNDER_CALIBRATION)
 
 
+# --- the generative-density baseline (added 2026-12-05) -----------------------------------
+# DELIBERATELY NOT A `REGIMES` ROW, and the reason is the whole point. This table's three axes are
+# POPULATION x ENDPOINT x METHOD for genotype->PHENOTYPE prediction. The generator arm measures
+# SEQUENCE DENSITY -- held-out cross-entropy against a matched order-3 Markov chain -- which is a
+# different question class. Forcing it in needed a new ENDPOINT, arguably a new SPLIT_UNITS member
+# and a stretched METHOD value; three vocabulary extensions to record one fact is how a map stops
+# meaning anything. So it lives beside the table, exactly as DECONFOUNDER_CALIBRATION does, and is
+# surfaced by scripts/regime_map.py so a reader of the map still meets it.
+#
+# WHY IT IS HERE AT ALL: this module is what gets read before proposing a learned decoder, and this
+# project's north star is GENERATIVE. A negative that lives only in a run ledger gets re-proposed.
+GENERATOR_DENSITY_BASELINE = {
+    "question": "does a learned promoter generator capture sequence structure an order-3 Markov "
+                "chain cannot, on withheld MG1655 windows?",
+    "status": "NEGATIVE_ON_EVERY_ARM_MEASURED",
+    "deconfounded_on": "accessory / out-of-distribution membership of the eval set",
+    "artifact": "wiki/glm_generator_deconfounded_2026-12-05.json",
+    "basis": "each arm's signal capture as a FRACTION of the matched order-3 E. coli chain's, both "
+             "as a margin below uniform ln4. Below 1.0 = the arm captures LESS than the chain.",
+    "what_is_established": "0 of 12 committed measurements reach the chain. Three arms (a masked "
+                           "diffusion generator at 6k steps, a representative re-pretrain excluding "
+                           "the draft E. coli, and its reseed) x two withheld eval sets x two sample "
+                           "sizes. Removing the accessory confound STRENGTHENS the negative rather "
+                           "than softening it: mean ratio 0.6031 on the accessory-biased set vs "
+                           "0.347 on the non-accessory one, and 6 of 6 non-accessory delta CIs "
+                           "exclude zero against 4 of 6 on the accessory-biased set. No arm is "
+                           "distinguishable from another -- the spread is seed-width, and that is "
+                           "MEASURED not an impression: in 4 of 4 (eval set x sample size) "
+                           "cells the SAME configuration run at two seeds differs by MORE "
+                           "than any two DIFFERENT configurations do (the artifact's "
+                           "`the_spread_is_seed_width` block).",
+    "what_is_NOT_established": "that SCALE or architecture would fail. These are one generator class "
+                               "at one step count plus two re-pretrains, NOT a scale ladder. The "
+                               "LEAKAGE question is also unresolved rather than absent: the sibling "
+                               "arm's graded branch is LEAK_WAS_REAL_AND_SMALL with a "
+                               "difference-in-differences CI that includes zero.",
+    "scope_limit_that_matters_most": "this is DENSITY, not design utility. Held-out cross-entropy is "
+                                     "the generator's own training objective; it is NOT a measure of "
+                                     "sample quality or of selection value. This repo already "
+                                     "measured that the two come apart -- an oracle at rho 0.59 "
+                                     "(wiki/glm_oracle_selection_result_2026-10-07.md) "
+                                     "converted into 79% of achievable selection value at k=10. So "
+                                     "do NOT read this as evidence that generation cannot work, "
+                                     "which is orientation error 0 in CLAUDE.md.",
+    "signal_window": "the chain's own margin below uniform is only 0.027-0.040 nats against uniform "
+                     "1.386, i.e. 2-3%. Every ratio is a fraction of that small margin.",
+    "caveat_for_callers": "cite the artifact. A density negative against a Markov chain bounds "
+                          "LIKELIHOOD MODELLING of promoter windows at the scales tried; it is not a "
+                          "g->p regime verdict and does not belong in the table above.",
+}
+
+
+def generator_density_baseline() -> dict:
+    """The generative-density baseline's status. Pure; a copy, so a caller cannot mutate the record."""
+    return dict(GENERATOR_DENSITY_BASELINE)
+
+
 CLOSED_NEGATIVE = "CLOSED_NEGATIVE"
 WORKS = "WORKS"
 OPEN = "OPEN"
@@ -213,12 +270,23 @@ REGIMES: tuple[Regime, ...] = (
            # leave-one-STUDY-out across three genes of ONE virus. The one-virus limit this row's own
            # note already states in prose is now machine-readable: organism_transfer stays `unmeasured`.
            split_unit=frozenset({"study"})),
-    # THE FIRST ROW IN THIS TABLE TO CARRY HELD-OUT-ORGANISM EVIDENCE (added 2026-10-06). Verdict is set
+    # THE FIRST ROW IN THIS TABLE TO CARRY HELD-OUT-ORGANISM EVIDENCE (added 2026-10-06).
+    # METHOD NAME CORRECTED 2026-12-05. This row shipped with method `curated_catalog`, which is
+    # NOT in METHODS -- so `screen_proposal` rejected that spelling as UNKNOWN, and a caller using
+    # the module's OWN declared spelling (`deterministic_catalog`) fell through to
+    # 'no measured result for (constructed, organism, deterministic_catalog) -- unscreened'. The
+    # ONLY row carrying held-out-organism evidence was therefore unreachable from the screening
+    # entry point by either spelling, and it reported ABSENCE of a measurement that exists. Same
+    # failure family as the vacuous-comparison defects: a surface returning a clean-looking
+    # nothing. `deterministic_catalog` is canonical because METHODS declares it AND the catalog
+    # short-circuit below already branches on that exact string; adding the other spelling to
+    # METHODS instead would have made a catalog proposal hit the short-circuit and be told it
+    # loses to a catalog. Guarded by test_every_regime_row_is_reachable_through_screen_proposal. Verdict is set
     # FROM the measurement, not chosen: the cross-organism number EXISTS and clears its own null by ~4x,
     # so this is not CLOSED_NEGATIVE; but the ladder built to decide decay-with-distance vs
     # eukaryote-cliff returned INDETERMINATE_INSUFFICIENT_RUNGS (2 scored of 5), so it is not WORKS
     # either. OPEN with a named condition is the honest cell.
-    Regime("curated_catalog_cross_organism", "constructed", "organism", "curated_catalog", OPEN,
+    Regime("curated_catalog_cross_organism", "constructed", "organism", "deterministic_catalog", OPEN,
            "the E. coli-tuned conserved-core essentiality decoder applied UNCHANGED to human: "
            "coverage_lift 0.1633 vs its own label-permutation null MAX 0.0446 (~4x), against 0.3125 "
            "on the tuning organism -- so function-catalogue transfer across the bacteria/eukaryote "

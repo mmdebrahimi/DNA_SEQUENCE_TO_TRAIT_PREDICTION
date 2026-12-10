@@ -375,6 +375,7 @@
 ---
 
 ## [plan_file: Stage1_Refactor_And_Test_Hardening_Plan.md] 2026-05-14
+**Status:** executed
 **Summary:** Convert the /review synthesis into a 3-step refactor: pre-commit decision rules in the Stage 1 plan, reduce `scripts/stage1_n40_cipro.py` to thin orchestration over existing infrastructure, and pin the two critical untested behaviors (fusion-exclusion from gate + `calibrate=False` discipline).
 **Key decisions:**
 - Treat Stage 2 burst as atomic; pre-commit deterministic per-bucket actions (CI-lower-bound rule converts borderline NOISY PASS → FAIL) (D1)
@@ -419,6 +420,7 @@
 
 ---
 ## [plan_file: Expression_Context_Acinetobacter_Meropenem_Plan/] 2026-06-10
+**Status:** executed
 **Summary:** Add a deterministic expression_context signal (ISAba1-upstream-of-blaOXA-51 junction) that crosses the Acinetobacter x meropenem EXPRESSION abstain floor (ABSTAIN->R), validated on an independent cohort before opt-in promotion.
 **Key decisions:**
 - PRIMARY detector = the EXACT frozen falsifier rule (same-contig + OXA-upstream 400bp, no ISAba1-orientation); orientation is a default-off refinement requiring re-falsification.
@@ -474,6 +476,7 @@
 ---
 
 ## [plan_file: TMP_SMX_External_Validation_Cell_Plan/] 2026-06-16
+**Status:** executed
 **Summary:** Add trimethoprim-sulfamethoxazole as an honestly-validated EXPERIMENTAL decoder cell, scored by a scorer-local `(>=1 sul) AND (>=1 dfr)` rule on the in-hand Oxford + Sci234 measured-MIC cohorts, with no edit to any frozen file.
 **Key decisions:**
 - TMP-SMX only — cefepime dropped (0.986 ceftriaxone-concordant; reused {CEPH,CARB} rule mis-calls the distinguishing cef-R/fep-S stratum; CLSI SDD gray zone).
@@ -537,7 +540,7 @@
 - "Commit" is NOT redefined to mean multi-condition-only — that would rest the headline on 8 genes and swap one over-claim for an under-powered statistic; the memo gets a stratified table instead.
 - `continuous_readout` + `deployable_threshold` + `rate_matched_null` become condition-parametric (3rd/4th/5th instances of the hardcoded-4 bug class that caused the retraction; all three currently fail SILENTLY via `ratios.get(c, {})` → "degenerate: one class only").
 - Label-threshold sweep scoped OUT: Step 3 makes `GeneFitness.t` reachable, but the sweep can move the 217-gene denominator and belongs in its own plan once the metrics it consumes are trustworthy.
-**Status:** candidate
+**Status:** executed
 
 ---
 
@@ -612,6 +615,7 @@
 
 ---
 ## [plan_file: Meropenem_FN16_Species_Composition_Audit_Plan/] 2026-10-05
+**Status:** executed
 **Summary:** `Klebsiella × meropenem` is a SCORED cell on the standing trust surface reporting acc 0.683 / sens 0.467 / spec 0.900 (tp=14 fp=3 tn=27 fn=16, N=60) whose 16 false negatives were attributed to the frozen rule being "blind to porin-loss-mediated R" — an attribution that is measurably false, leaving the cell's dominant error mode with no explanation at all.
 **Key decisions:**
 - Scope is DIAGNOSE + DISCLOSE, never re-score. The 10 `provenance_disjoint_validation_*.json` artifacts are named frozen units of the reproducibility freeze, so changing a published SCORED number is a user authority call — surfaced in Open Questions, deliberately not taken. Changing the meropenem rule (the lone-porin over-call) is the other authority fork and is an explicit non-goal.
@@ -622,7 +626,7 @@
 
 ---
 ## [plan_file: Cross_Organism_Essentiality_Transfer_Ladder_V2_Coverage_Primary_Plan/] 2026-10-05
-**Status:** candidate
+**Status:** executed
 **Summary:** The project's north star ends at *climb to higher life forms*, and the entire empirical basis for that step is ONE measurement — the E. coli-tuned conserved-core essentiality decoder applied UNCHANGED to human (BAGEL CEGv2 vs NEGv1) at AUROC 0.5805 against a 0.5 null — which cannot separate continuous decay with phylogenetic distance from a cliff at the eukaryote boundary; this builds a 5-rung ladder that can.
 **Key decisions:**
 - **`coverage_lift` replaces AUROC as the primary metric**, measured not assumed: the decay is SILENCE not error (83.1% of human essentials score exactly 0; 11 of 13 patterns have P(hit|non-essential)=0.0000), so AUROC is a tie-mass statistic — and its two components move in OPPOSITE directions across the two existing rungs (coverage 0.3789→0.1689 while precision-where-it-fires 0.3684→0.9583), so AUROC hides both. `coverage_lift` is class-conditioned, therefore base-rate robust and genuinely cross-rung comparable, which AUROC is not (BAGEL is two curated extremes at base rate 0.431 vs E. coli genome-wide 0.0928). Verified values: E. coli 0.3125, human 0.1633.
@@ -693,6 +697,7 @@
 ---
 
 ## [plan_file: Claim_Guardrails_Plan/] 2026-10-13
+**Status:** executed
 **Summary:** Stop rung-scoped and door-closing claims from escaping as global facts, by making the absent field impossible, the judge's payload factual, and the trigger harness-bound.
 **Key decisions:**
 - Per-file orphan detection was KILLED by evidence during research — the fragment files are referenced at `dna_decode/glm/genomewide.py:48-49`, so they are not orphans; the real defect is `size_lever` present on 1 of 4 census rungs, which makes an absent field read as a global statement.
@@ -702,6 +707,7 @@
 
 ---
 ## [plan_file: Tile_Substrate_Selection_Value_And_The_Untried_Hybrid_Arm_Plan/] 2026-10-14
+**Status:** executed
 **Summary:** The live `ceiling:` criterion asks for the best PREDICTION of promoter activity while the project's own 2026-10-07 measurement concluded the scoring half is adequate and the generator is the bottleneck — so measure what the tile rung's best scorer (0.3968 against a 0.941 ceiling) is actually worth to a CHOICE, and run the one untried combination of the learned conv encoder with the biophysical scalar.
 **Key decisions:**
 - The selection-value run is deliberately NOT declared as a ceiling arm — an arm is a candidate approach to raising the metric, whereas this is a decision instrument about whether that metric matters; filing it as an arm would make the ledger claim an improvement attempt that was never attempted.
@@ -844,7 +850,7 @@ clause-3 test was unconstructible. Plan folder left in place, not archived.
 ---
 
 ## [plan_file: Amend_The_Saved_Correction_Plan_So_Its_Two_Defects_Cannot_Ship_Plan/] 2026-10-28
-**Status:** candidate
+**Status:** executed
 **Summary:** The plan saved at `plans/Correct_Two_Wrong_Claims_I_Committed_And_Make_The_Next_Check_Runnable_Plan/technical-plan.md` is sound in intent and carries two defects that would bite during execution, plus five smaller ones.
 **Key decisions:**
 - Close the two execution-blocking defects: make the `unparsed_rows()` step's classifier extraction explicit (the parser's predicates are STATEFUL, so sharing them rewrites a test-pinned loop) and give it the missing byte-identical equivalence proof.
@@ -854,6 +860,7 @@ clause-3 test was unconstructible. Plan folder left in place, not archived.
 
 ---
 ## [plan_file: Record_The_Fragment_Rung_Measurements_In_Its_Family_Ledger_And_Scope_Two_Negatives_Plan/] 2026-10-30
+**Status:** executed
 **Summary:** The fragment-pyramid rung produced three measurements over 2026-10-28/29 -- a 10-seed Kaggle T4 run, an independent server1 replication, and a 40-seed null extension that pooled to 50 seeds -- and none of them is recorded in any family ledger; they exist only as wiki/ artifacts and commit messages, invisible to advance_ranker and to every fresh session.
 **Key decisions:**
 - Step 1 records the rung's measured history in G-A (`glm-learned-representation-2026-10-07`) as one Action-Log row, quoting the POOLED 50-seed null median +0.0242 (which FAILS the 0.02 bar) rather than the flattering fresh-seed 0.0191, and surfacing bar re-specification as an acceptance-bar decision rather than taking it.
@@ -874,6 +881,7 @@ clause-3 test was unconstructible. Plan folder left in place, not archived.
 
 ---
 ## [plan_file: Clear_The_Three_Blockers_The_Frame_Conditioning_Review_Found_Plan/] 2026-11-01
+**Status:** executed
 **Summary:** One of the three is live code and the other two are amendments to an unexecuted plan, and the first one is larger than the review estimated because routing a loader through its owner means satisfying the owner's stricter column contract in seven test fixtures.
 **Key decisions:**
 - Steps 1 and 2 are deliberately kept separate rather than merged, so that adding the guard's exemption row is a distinct reviewable act and the guard can be observed FAILING between them -- which proves the row is doing real work rather than papering over a live second reader of the substrate.
@@ -883,6 +891,7 @@ clause-3 test was unconstructible. Plan folder left in place, not archived.
 
 ---
 ## [plan_file: Correct_The_Amendment_Plans_Two_Defects_And_Settle_Its_One_Open_Choice_Plan/] 2026-11-01
+**Status:** executed
 **Summary:** Deliberately small: all three corrections are edits to one plan document, the chain is now two planning cycles deep with no code changed, and the only live defect in it stays red until that plan is executed.
 **Key decisions:**
 - All three corrections turn out to be edits to a SINGLE file, because the stale index bullet is rewritten when the corrected plan is executed rather than now -- so the plan is two steps, not three, and says so instead of inflating the decomposition.
@@ -1109,5 +1118,124 @@ nothing to remove.
 - Step 4 splits `--seed` into `--corpus-seed`/`--gen-seed`/`--split-seed`, each defaulting to the master, and adds an additive `"seeds"` artifact block -- none of the nine `COMPARISON_GEOMETRY_FIELDS` is a seed, so the comparison contract is untouched.
 - Step 5 freezes the acceptance bar (`NO_WINNABLE_REGION`, `DECOUPLING_HELPS`, `DECOUPLING_INERT`, `INDETERMINATE`, first-match-wins) before Step 6's re-run kernel can produce any number; Step 6 is built and offline-tested but execution stays gated and needs a FRESH Kaggle slug.
 - Scope deliberately excludes adding a generator ceiling criterion to `soraya_runs/arms-ledger.json` until the criterion question is settled.
+
+---
+
+## [plan_file: Score_The_Checkpoint_On_Both_Eval_Sets_And_Measure_What_The_Orthology_Filter_Costs_Plan/] 2026-11-23
+**Summary:** Run the committed step-6000 checkpoint against the sequence-withheld set and the orthology-free set, with the Markov null and uniform on both, and report the admissibility verdict per set.
+**Status:** executed — shipped 2026-11-24, all 4 steps, sequential mode (toolkit said parallel-eligible; overridden because `data/` is gitignored so a worktree carries neither the MG1655 cache nor the checkpoint, and Step 2's declared `Depends on: none` hid a real import dependency on Step 1). Q1 ADMISSIBLE on all four sets at 3600 predictions, so the committed EVAL_SET_UNINFORMATIVE_BELOW_UNIFORM does NOT stand; replaced by a resolved NEGATIVE (order-3 chain beats the model on 3 of 4 sets; committed +0.0192 -> powered -0.0191, sign flipped). Q2 UNRESOLVED_CONTRAST_SPANS_THE_MARGIN (-0.015372, CI [-0.030708, -0.001625], derived 0.01-nat margin). |C| = 648 entries / 634 distinct, not 6. Re-pretrain arm declared + blocking under `generator-ceiling:`; retiring it is a user call. 0 regressions, +129 tests, sentrux clean. Archived to executed_plans/.
+
+**Key decisions:**
+- Scoped to measuring the NEAR-ORTHOLOG LEAK SIZE, not to producing a beyond-k-mer verdict. `scripts/glm_beyond_kmer.py:246-250` already records that no eval-side shortcut can be both orthology-free and representative, so the plan's own Problem Statement states it cannot deliver the verdict the question wants.
+- The admissibility gate is EXTRACTED, not invented: it already exists inline at `scripts/glm_beyond_kmer.py:228-245`. Step 1 lifts it into `dna_decode/glm/eval_admissibility.py` with `model_ce_nats` OPTIONAL, so a candidate eval set can be screened from the null alone with no checkpoint loaded.
+- Set A (the 3,349-window withhold) is NOT persisted -- the manifest records only `withheld_union_size` -- so Step 2 recomputes it via the pure `falsifier_eval_windows` and REFUSES unless it reproduces exactly 3,349, which is the geometry-drift tripwire.
+- Step 3 parameterises the ONE scorer with `--eval-set` rather than forking a second script, and its first test is behaviour-preservation: the default path must still reproduce diffusion 1.4098 / null 1.4291 / delta +0.0192.
+- Step 4 declares the representative re-pretrain (excluding draft E. coli) as a `cost_tier: large` arm under R6 at declaration time, so a cheap eval-side result cannot retire it as redundant. Declared, NOT run.
+
+---
+
+## [plan_file: Price_The_Re_Opened_Epigenomics_Goal_On_Measured_Compute_And_Measured_Substrate_Plan/] 2026-11-24
+**Summary:** Turn a completed T4 capacity measurement plus a verified-reachable ENCODE API into a decidable go/no-go on the goal abandoned 2026-05-12, without building or training anything.
+**Status:** executed
+
+**Key decisions:**
+- Prices BOTH missing halves and then stops: it produces the memo that discharges `encode-roadmap-regulatory-goal-unsized-on-cloud`, a measured ENCODE substrate census, and a gate-screen verdict from the project's own rejection gates — but does NOT build, train, fine-tune, or fetch training data.
+- Step 2 sources the published training budget BEFORE Step 3 places the measured capacity beside it, so "sufficient" becomes a reading rather than a claim. Every figure carries `source_url` plus a `verbatim_quote`, or is recorded `unsourced: true` with no number, mirroring the refusal discipline in `dna_decode/data/ecoff_catalog.py`.
+- Step 1 counts aligned-signal FILES and distinct `biosample_ontology` terms separately from the 3,582 EXPERIMENT total, because the two differ by roughly an order of magnitude and conflating them would inflate the substrate; the probe refuses rather than reporting zero when `total` is absent.
+- Two high-severity risk flags are carried deliberately: the `file-exists` expiry fires on the memo's EXISTENCE so a pessimistic memo expires the constraint too, and the 31,509-steps-per-session figure is partly a function of the chosen model rather than of the reference architecture.
+- Step 4 records the `regime.py` cell (`natural_organism_supervised`, `REQUIRES_DECONFOUNDING`) WITHOUT editing `regime.py`, and Step 5 leaves the old `local-gpu-vram-blocks-dna-lm-finetune` record's `resolved` flag untouched — both are separate authority calls.
+
+---
+## [plan_file: Build_The_Metric_And_Its_Frozen_Bar_Before_Any_Regulatory_Model_Plan/] 2026-11-25
+**Summary:** Build the measuring instrument and its frozen bar BEFORE any regulatory-activity model, because one 9-hour session is 0.926 epochs (3.09/week) so a convergence-shaped bar is unreachable, and a pooled correlation over 128 bp bins is carried by the locus main effect — so a model could post a flattering number while learning no tissue specificity at all.
+**Status:** candidate
+
+**Key decisions:**
+- Step 1 BINDS to the existing owner `dna_decode/deconfound/deconfound.py` rather than reimplementing the statistic: `group_centered_association` already returns the pooled figure BESIDE the conditioned one in a single call, and `within_group_r2` / `permutation_null` supply the floor and the null.
+- The primary measurement is WITHIN-LOCUS across-tissue, never pooled — this project has measured the pooled failure twice (FBA pooled AUROC ~0.59 reachable with ZERO conditional signal; Arabidopsis within-group r² −0.13 against a pooled Spearman of 0.22).
+- The frozen bar is sub-epoch-settleable by construction, and `refused_comparisons` names the comparison to reference performance because its numerator (the reference's wall-clock and step count) is unpublished.
+- The bandwidth probe is redesigned around RANDOM access: the sequential requirement computes to 9.01 MiB/s and is trivially met, so a sequential probe would pass and teach nothing.
+- Deliberate non-goals: no model trained, the bigWig→tensor ingestion pipeline SCOPED not built, no third `intended_layer` added to `rejection_gates.py`, the five frozen files untouched.
+
+---
+
+## [plan_file: EncodeMultiBiosampleRegulatorySignal/] 2026-11-26
+**Summary:** Run a metadata-only ENCODE screen for a plausible same-assay, same-assembly, multi-biosample regulatory signal cohort, without downloading bigWigs or training a model.
+**Status:** candidate
+
+**Key decisions:**
+- Treat ENCODE as a candidate, not a confirmed substrate; a metadata shortlist does not establish shared-bin signal coverage.
+- Require at least 30 distinct biosample accessions and two tissue terms only as a necessary prefilter; report donors and replicates separately.
+- Keep histone targets separate and RNA-seq contextual; do not treat assays as interchangeable regulatory-region activity.
+- Do not change the frozen acceptance bar, rejection gates, or model code, and do not download signal tracks in this plan.
+
+---
+
+## [plan_file: Close_Three_Scorer_Defects_Without_Touching_The_Frozen_Bar_Plan/] 2026-11-29
+**Status:** executed
+**Summary:** Close two reproduced false-positive paths and one misattributing refusal in `scripts/regulatory_arm_score.py`, fixed scorer-side so the acceptance-bar amendment and its outcome-neutrality proof stand unchanged.
+
+**Key decisions:**
+- Fix scorer-side only and leave `wiki/regulatory_activity_acceptance_bar.json` untouched, so the amendment's byte-identical decision-key proof and its recorded pre-amendment sha256 remain valid.
+- Kill the vacuous-pass defect at `panel_complete` by treating a present-but-unscored member as unscored, rather than patching the comparison loop where it surfaced.
+- Compare the SIGNED observed statistic, matching the bar's own `primary_measurement` wording ("Spearman", not "|Spearman|"), which routes anti-predictive results to `NO_CONDITIONED_SIGNAL` without inventing a threshold the bar does not freeze.
+- Keep `quantile(|draws|, 0.95)` as the two-sided permutation-null ceiling, measured stricter than a signed one-sided gate (0.09379 vs 0.08691) and therefore the safe direction.
+- Carry a negative observed statistic as a non-verdict-bearing `diagnostics` note rather than adding a fifth outcome to a pre-registered bar, which would not be outcome-neutral.
+- Require every new test to be observed failing against pre-fix code, because a test written after the fix and never seen red is not evidence it would have caught the defect.
+
+---
+## [plan_file: Diffusion_Arm_Eval_Axis_Reconcile_Plan/] 2026-12-02
+**Status:** active — execution in flight 2026-12-02/03; Steps 0-7 and 10 delivered; Step 8 (axis resolution) IS delivered -- scripts/glm_axis_resolution.py + tests committed and wiki/glm_axis_resolution_n120_2026-12-03.json reads RESOLUTION_MEASURED (the n60 replicate stopped short and its own guard fired, verdict INCOMPLETE_FEWER_REPLICATES_THAN_DECLARED), so this line's 'not written' was stale from 2026-12-03; Step 9 (regulatory re-grade) BLOCKED on a user authority call (the bar's `panel_order` lists its own designated primary `kmer_ridge`, so the primary is compared against itself). Save-time amendments appended 2026-12-03.
+**Summary:** Reconcile two density measurements of the SAME masked-diffusion checkpoint that disagree in sign (in-distribution +0.0233 nats ahead of the best Markov order; orthology-free -0.0191 behind at n=3600), then pre-register and measure the sample-fidelity and resolution axes the arm has never had. 11 steps, 2 waves, max parallelism 4.
+
+**Key decisions:**
+- REUSE `scripts/glm_beyond_kmer.py` rather than re-deriving its eval-set construction or its `left_only` arm. It shipped 2026-11-22, already records the k=4-saturation insight, and already solved the information-asymmetry problem; today's `glm_diffusion_learned_anything.py` is a partial duplicate using the framing that script ranks second.
+- Score the 2x2 of {in-distribution, orthology-free} x {left_only, bidirectional} from ONE scorer with eval set as the only free variable, and emit NO single headline figure.
+- Gate the whole plan on a pre-registration (`wiki/glm_eval_axis_preregistration_2026-12-02.json`, committed 6a74bfc4) whose P3 predicts we also LOSE at k=5 -- so adopting k=5 cannot be metric-shopping, and a falsified P3 means dropping k=5 rather than celebrating it.
+- Never retire the distinguishability axis; new axes are reported beside it, never in place of it.
+- Do NOT compare density across architectures: the diffusion figure is an ELBO upper bound while an autoregressive one is exact, and tokenizer scale differs.
+- Compute the infill-ladder statistic over GENERATED POSITIONS ONLY. Measuring the whole sequence at a low masking fraction returns the noise floor trivially, because the sequence is then mostly real -- a false clean result.
+- Keep the `sample()` refactor behaviour-preserving, pinned by the existing CPU bit-identity test; CUDA bit-identity is asserted nowhere and is named as an undetectable risk.
+- Treat a `REGULATORY_SIGNAL` verdict from the arm re-grade as a headline claim needing its own falsification pass, not a result to publish from this plan.
+- Four open questions are left as user authority: whether k=5 joins the grading, which eval set grades the arm, whether the duplicate instrument is deleted or subordinated, and when the regulatory ledger is seeded.
+
+---
+
+## [plan_file: Nothing_Checks_A_Panel_Member_S_Direction_Plan/] 2026-12-05
+**Status:** as-built — executed 2026-12-06, all 8 steps; archived to `executed_plans/Nothing_Checks_A_Panel_Member_S_Direction_Plan/`. THREE deviations from the plan as written, each recorded in that folder's `execution-log.md`: orientation is declared once per PANEL rather than per member; the plan's claim that the GLM `shuffled_null` is randomized is FALSE (no member of that panel is seeded, so the measurable arm is ONE member repo-wide, not two); and the disclosure landed under its own top-level key rather than as a family inside the probe's case list. Open question 1 (should the direction verdict become a fifth GATE, which would amend a frozen pre-registration) and open question 2 (the misleading comment at `scripts/regulatory_arm_first_score.py:313-317`) are BOTH STILL OPEN — user authority. **TWO CRITICAL FINDINGS were open in the deliverable itself and are now CLOSED (2026-12-06, `wiki/panel_direction_hardening_2026-12-06.md`): nearness became TWO tests with either sufficient (OR, not AND — under AND the committed member's threshold invariance dies), a centre near neither reference is no longer decided on a ratio (**420 of 653 pre-fix decisive verdicts were unearned; 0 of 233 now**), and references are resolved BY NAME when a declaration governs the call. Open question 2 (the misleading comment) is RESOLVED by annotation — the claim is untouched, a pointer added, AST-proven comment-only. **Open question 1 (the fifth gate) was ANSWERED 2026-12-06 — NO, with a tripwire instead; `wiki/regulatory_panel_threshold_kind_2026-12-06.md`. The 'STILL OPEN' wording earlier in this entry is superseded.** Historical framing kept: **Open question 1 (the fifth gate) is now RIPE rather than merely frozen:** the correctness objection is measured away, the instrument question is not, and amending `check_order` remains user authority. Historical framing follows.** (review pass 2026-12-06, detailed in the archived `execution-log.md`): `classify_member_direction` can return a decisive verdict about a member that concentrates on NEITHER reference (measured: a member 0.08 from the forbidden reference, 11x the conditioning cost, is called INVERTED; 22 such centres in one scan), and the declaration’s named references are read only for `.randomized`, so swapping the caller’s `expected`/`forbidden` flips the verdict unchecked. Shared root: no absolute scale — the conditioning cost never enters the module. **This makes open question 1 NOT RIPE rather than merely frozen:** a gate would inherit that false-positive window.
+**Summary:** Give every acceptance-bar panel member a declared expected direction, and measure whether its value actually points that way — as a disclosure that never alters a verdict. 8 steps, 4 waves, max parallelism 3.
+
+**Key decisions:**
+- DISCLOSURE, NOT A GATE. The bar's `check_order` is `['panel_complete', 'group_floor', 'permutation_null', 'primary_decision']` and its `frozen_before` is "any human regulatory-activity model score", so inserting a fifth check would amend a frozen pre-registration. Every output is namespace-separate, following the doubt-layer and lineage-disclosure precedent: it qualifies a verdict and never changes one.
+- Build it PANEL-NEUTRAL, on a measured census rather than an assumption. Of 24 `wiki/*acceptance_bar*.json` only ONE declares a real baseline panel; the other "panel" matches are a 1000 Genomes genotype cohort size or the word in prose. A second real panel exists outside the bars (`MANDATED_PANEL` in `scripts/glm_baseline_panel_ce.py`), and the two disagree on orientation — regulatory treats higher association as better, the GLM panel's `paired()` treats lower cross-entropy as better. That n=2-with-opposite-conventions is what makes an orientation parameter load-bearing rather than ceremony.
+- The direction check is its OWN function and its OWN declaration table, never folded into `panel_is_complete` or `panel_reachability`. That docstring already records the cost of folding a different question into a function named for one: it "made a function named `..._is_complete` answer a different question" and silently voided a drift guard.
+- SPLIT THE MEASURED HALF FROM THE DECLARED HALF. Only 2 of the 6 members across both panels are randomized (`locus_label_shuffled`, `shuffled_null`), so only those can have their direction measured by redrawing; the 4 deterministic fits get a declaration about their definition. Reporting a declaration as a measurement is the over-claim this repo tracks.
+- The verdict is decided by which reference the draw distribution concentrates on, scaled by its own spread — NOT by whether the member exceeds the primary. A member legitimately above the primary only means the primary failed; the defect is a member that proxies the quantity the primary is structurally below.
+- Fix the classifier's tolerance as a function of each distribution's own spread BEFORE running it on real numbers, and keep both committed cases (the inverted member and the correctly-shaped null) as a paired regression, so a later tolerance change has to move both.
+- The shared contract must not know its consumers: declarations live beside each panel and are passed in, and a test forbids `panel_direction` importing `regulatory_baselines`, `regulatory_metric`, `glm_baseline_panel_ce` or anything under `scripts/` — the one real cycle risk.
+- Prove the guard FIRES and the disclosure is augment-only BY DIFF, not by assertion: flipping the declaration must fail the integration test, and the two probe reports must differ only in the new `panel_direction` key.
+
+---
+**Status:** as-built (BLOCKED AT STEP 2, premise RETRACTED) — executed 2026-12-07; Step 1 shipped, Steps 2-7 NOT shipped, plan left in `plans/` rather than archived. **The plan's central premise is FALSE and the correction is the deliverable: the `path:needle` repair is VACUOUS.** `evaluate` substring-matches the WHOLE ledger and the predicate cell that names the needle lives in that same file, so the needle matches itself and the criterion becomes unconditionally TRUE — measured, all six rewritten predicates still passed with every Action Log line deleted. A fail-CLOSED bar would have become fail-OPEN, which is worse than the prose it replaced and is the exact defect class this repo's own rule gate names (`n_examined` / VACUOUS). The edits were applied, measured and **reverted unpushed**; nothing vacuous reached main. No needle fixes it (`project-state-row` is a whole-file test by construction; the backticked form is mangled by the parser and a `wiki/*.json` target reads as empty string), so criterion 4 needs a SECTION-SCOPED match inside `evaluate` — the acceptance-bar surface, in a repo not pushed from here, a **user authority call, left open**. **A SECOND defect was found that the plan did not know about: all five `test-exit-0` criteria are prefixed `uv run`, which `classify_predicate_command` rates `uncertain`, and `make_gated_runner` returns None for any non-SAFE command — so they NEVER RUN and can never be satisfied.** Corrected baseline: **14 of 24 criteria can never be true** (9 malformed prose + 5 parked commands), the 8 that are met are ALL `file-exists`, so each of these five bars reduces entirely to "do these files exist". The plan's high-severity risk to the `glm-generator-finetune` pin **never existed** — its criterion 2 is parked, so it cannot reach `mvp-reached` on any path, independent of criterion 4 and of `ArmsLedger`. Shipped: `scripts/mvp_predicate_needles.py` + 23 tests, kept as a read-only DIAGNOSTIC, and `wiki/mvp_bar_predicate_vacuity_2026-12-07.{md,json}`.
+**Summary:** Nine acceptance criteria now parse but cannot be evaluated; make the eight that are derivable evaluable, refuse the one that is not, and add a check so a prose predicate cannot ship silently again. 7 steps, 4 waves, max parallelism 3.
+
+**Key decisions:**
+- NEEDLE DERIVATION IS ITS OWN READ-ONLY STEP, with an explicit ambiguity rule and a refusal. `mvp_criteria.evaluate` partitions a `project-state-row` arg on `:` and returns False when the pattern half is empty, so a prose predicate is permanently unmet. The repair names a literal the ledger can be searched for, derived from each family's own verdict artifact — never hand-picked. A bare `WEAK` is REJECTED because it also matches `WEAKEST`; the backticked form occurs exactly once, at the frozen-verdict declaration. Where the verdict artifact is ABSENT (`wiki/glm_self_distillation_verdict.json`), the script refuses rather than guessing: inventing a token would redefine the bar, which is the harm the whole line of work exists to prevent.
+- GROUP THE REWRITES BY LEDGER, NOT BY PREDICATE SHAPE. The three shapes (one verdict predicate per ledger, plus `null_clean=true` and `registered_protocol_used=true` in two ledgers) would naturally split into two steps, but that puts two steps on the same two ledger files. Regrouped by ledger, the intra-wave file overlap is zero.
+- THE NEW CHECK'S SCOPE IS DERIVED, NOT ALLOWLISTED. A predicate is in violation only when a needle is derivable for it, which means that ledger's verdict artifact exists. That keeps self-distillation out of the violation set today and makes the check fire automatically the moment its artifact lands. A hand-written exemption list would under-cover by construction. `n_examined` carries the count so a check that examined nothing reports VACUOUS, which the gate treats as failure.
+- REGISTER THE RESIDUAL FIDELITY GAP RATHER THAN CLOSE IT. `evaluate` substring-matches the WHOLE ledger while every one of these predicates says "Action Log row", so a verdict token appearing in Decisions Made satisfies a criterion that asks about the Action Log. Narrowing that means editing `evaluate` — the acceptance-bar surface a prior session declined to touch — so it becomes a constraint with an expiry test, not a silent scope cut.
+- STEP 7 MEASURES THE CONSEQUENCE INSTEAD OF ASSERTING IT. Only two things are hard assertions: `glm-generator-finetune` must not return `mvp-reached`, and `ArmsLedger` must still name the untried arm. The other families' post-change verdicts are RECORDED, because `glm-condition-conditioning` and `glm-learned-representation` carry recorded terminal verdicts (`NO_GAIN`, `WEAK`) and may legitimately now read reached — pinning an expected value would be asserting the outcome the step exists to find out. No `ceiling:`-tagged MVP criterion exists in any of the three ledgers (measured, 0 occurrences), so auto-optimize resolves to `skip:no-ceiling-criterion` and will not newly fire.
+
+---
+## [plan_file: Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/] 2026-12-09
+**Status:** candidate
+**Summary:** Kill the unconditional re-score arm (the knob contract refuses it, and is right), replace it with a cheap duration-matched conditioning arm, then a full-duration chained arm — all GPU work on Kaggle. 9 steps, 8 waves, max parallelism 2.
+
+**Key decisions:**
+- THE DECLARED CHEAP ARM CANNOT WORK, AND KILLING IT IS STEP 1. `dna_decode/glm/knob_contract.py::validate_comparison_mode` refuses `natural_set='cds'` without `--conditional`, and its stated reason is exactly the failure the arm was meant to diagnose: an unconditional sample has no frame anchor, so codon phase is arbitrary, frame-periodic structure smears across all three phases, and the run reads "no frame capacity" regardless of the truth. The conditioning mismatch can therefore only be closed from the TRAINING side. This RETRACTS a recommendation made in conversation the same day, and the kill record says so rather than letting the arm read as merely unrun.
+- ONE VARIABLE PER ARM. Arm A trains conditioning-matched at the SAME 6,792 optimizer steps the confounded run reached, so conditioning moves and duration is held; Arm B trains conditioning-matched at full duration, so duration moves given conditioning. The step cap is applied directly rather than via the wall-clock rate gate, because a faster per-step time would otherwise let the gate change duration too and answer neither question.
+- ARM B CANNOT BE ONE KAGGLE SESSION, AND THE LEVERS ARE UNVERIFIED. Measured in the completed run: `sec_per_step 1.709` x `total_steps 88317` = 2,515.9 min = 41.9 h against a ~9 h GPU cap. The two candidate speed-ups — dynamic padding (`MAX_SEQ 512` vs 300 bp strings, 600 bp once conditioned) and batch size above 2 on a 16 GB T4 — are plausibly large and neither is verified, so a sizing probe MEASURES them before anything is sized, and the chain reuses the proven `_ckpt_path` / `CKPT_NAME_RE` / `reconcile_finetune_session.py` resume path rather than rebuilding it.
+- KAGGLE FOR ALL GPU WORK; server1 excluded on measured grounds, not silently. server1 is a GTX 1070 (Pascal, CC 6.1, 8 GB) whose measured VRAM budget already carries ~6.9 GB, has no OS-level shell from this laptop, and cannot run bitsandbytes (CC >= 7.0); the T4 has already run this exact kernel to completion. Recorded as an Open Question so it can be overruled.
+- THE COMPARATOR MUST NOT MOVE. The confounded `glm-cds-capacity-v1` result is Arm A's baseline, so the builder is parameterized rather than forked and a golden sha256 test asserts the no-argument emission still matches the committed kernel byte-for-byte.
 
 ---

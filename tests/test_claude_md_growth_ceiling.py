@@ -69,8 +69,28 @@ CLAUDE_MD = ROOT / "CLAUDE.md"
 # `GENERator-v2-prokaryote-1.2b-base`, reducing three live spellings of one pinned model id to the one
 # the code actually loads at five sites. The declined pointer's content is in `CHANGELOG.md`,
 # `LESSONS_LEARNED.md` (2026-10-23), `TODOS.md` and `wiki/promcalc_decomposition_arm_2026-10-23.json`.
-WORD_CEILING = 35_460
-MEASURED_AT_WRITE = 34_758
+# LOWERED 2026-12-02: 35_460 -> 34_000, after a legitimate diet -- which is the direction this
+# guard's own second test prescribes ("if a legitimate diet lands, LOWER both constants"), not the
+# raise the block above declines. The file had SIX words of headroom and was therefore blocking its
+# own corrections: a known-stale claim could not be fixed without first editing this number. Four
+# COMPLETED-arc bullets moved to `wiki/arcs/` byte-verbatim via the pattern already used for
+# `salmserovar_o_axis_arc.md` + `prospective_lock_v1_arc.md`, each replaced by a pointer that carries
+# its live rules forward: the serovar wet-lab + threshold arc (1,826w -> 358w), the genome-map v1
+# build arc (948 -> 293), the HIV-1 cell arc (1,057 -> 344), the FAITHFUL_TO_TOOL backlog arc
+# (582 -> 353). 35,454 -> 32,389 words, 3,065 saved, and `scripts/claude_md_weight.py` had certified
+# all four as provably stored elsewhere before anything moved.
+# WHY 34_000 AND NOT 32_400: a ceiling with zero headroom makes every correction require a ceiling
+# edit, which is friction on fixing WRONG statements -- the exact failure the diet was for. 1,611
+# words of room lets the pending corrections land while staying far under the 4,000-word slack bar,
+# so the guard keeps guarding. Leaving it at 35_460 would also have passed (slack 3,071), and that is
+# precisely what the second test's docstring warns against.
+# DELIBERATELY NOT COMPRESSED, both on judgment: the M. tuberculosis cell bullet (1,937w, the single
+# largest) carries roughly eight live rules rather than narrative, so a faithful pointer would be
+# long and dropping one is a real risk; and the zero-shot-variant-scorer closed negative (1,167w) had
+# its headline RE-SCOPED once already because an over-compressed version misled a session for three
+# months. Compressing that one again is the recorded hazard itself.
+WORD_CEILING = 34_000
+MEASURED_AT_WRITE = 32_389
 
 
 def _weight_module():

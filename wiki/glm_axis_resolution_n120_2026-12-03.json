@@ -1,0 +1,173 @@
+{
+  "record": "glm-axis-resolution",
+  "date": "2026-12-03",
+  "question": "for each eval axis, how large must a difference be before the axis can see it",
+  "declared_seeds": 5,
+  "k": 4,
+  "n_per_replicate": 120,
+  "steps": 256,
+  "artifact_is_keyed_on_n": true,
+  "prereg_scale_comparison": {
+    "prereg_floor": 0.1542,
+    "this_run_floor": 0.155782,
+    "floor_delta": 0.001582,
+    "prereg_uniform": 0.3105,
+    "this_run_uniform": 0.302268,
+    "uniform_delta": 0.008232,
+    "same_scale": true,
+    "why_it_matters": "A position is denominated in THIS run's floor-to-uniform span. Where the floor or the anchor differs from the pre-registered one, the positions are not on the same scale and must not be compared to the pre-registered values -- the pre-registration says so itself. Matching N does NOT establish this; matching the natural set does."
+  },
+  "verdict": "RESOLUTION_MEASURED",
+  "floor_l1": 0.155782,
+  "uniform_anchor_l1": 0.302268,
+  "floor_to_uniform_span": 0.146485,
+  "axes": [
+    {
+      "axis": "distinguishability_both",
+      "noise_source": "generation seed (sample(seed=...))",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        0.905,
+        0.9081,
+        0.924,
+        0.897,
+        0.9421
+      ],
+      "mean": 0.91524,
+      "sd": 0.017936,
+      "min": 0.897,
+      "max": 0.9421,
+      "observed_range": 0.0451,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect -- AND IT IS READABLE ONLY FOR COMPARISONS THAT VARY THE SAME THING THIS ROW VARIED, namely: generation seed (sample(seed=...))",
+      "resolution_scope": "comparisons that vary exactly this noise source",
+      "scorer_rows": [
+        {
+          "status": "ok",
+          "distinguishability_both": 0.905,
+          "candidate": "diffusion-masked-150bp",
+          "markov_null": 0.6679,
+          "scorer_verdict": "WORSE_THAN_MARKOV_NULL",
+          "artifact": "D:\\dna_decode_runs\\dec03\\wiki\\.axis_resolution_scores_n120\\score_probe.json",
+          "seed": 0
+        },
+        {
+          "status": "ok",
+          "distinguishability_both": 0.9081,
+          "candidate": "diffusion-masked-150bp",
+          "markov_null": 0.6679,
+          "scorer_verdict": "WORSE_THAN_MARKOV_NULL",
+          "artifact": "D:\\dna_decode_runs\\dec03\\wiki\\.axis_resolution_scores_n120\\score_s1.json",
+          "seed": 1
+        },
+        {
+          "status": "ok",
+          "distinguishability_both": 0.924,
+          "candidate": "diffusion-masked-150bp",
+          "markov_null": 0.6679,
+          "scorer_verdict": "WORSE_THAN_MARKOV_NULL",
+          "artifact": "D:\\dna_decode_runs\\dec03\\wiki\\.axis_resolution_scores_n120\\score_s2.json",
+          "seed": 2
+        },
+        {
+          "status": "ok",
+          "distinguishability_both": 0.897,
+          "candidate": "diffusion-masked-150bp",
+          "markov_null": 0.6679,
+          "scorer_verdict": "WORSE_THAN_MARKOV_NULL",
+          "artifact": "D:\\dna_decode_runs\\dec03\\wiki\\.axis_resolution_scores_n120\\score_s3.json",
+          "seed": 3
+        },
+        {
+          "status": "ok",
+          "distinguishability_both": 0.9421,
+          "candidate": "diffusion-masked-150bp",
+          "markov_null": 0.6679,
+          "scorer_verdict": "WORSE_THAN_MARKOV_NULL",
+          "artifact": "D:\\dna_decode_runs\\dec03\\wiki\\.axis_resolution_scores_n120\\score_s4.json",
+          "seed": 4
+        }
+      ],
+      "n_indeterminate": 0
+    },
+    {
+      "axis": "kmer_l1_vs_natural",
+      "noise_source": "generation seed (sample(seed=...))",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        0.218707,
+        0.196599,
+        0.189172,
+        0.1911,
+        0.210658
+      ],
+      "mean": 0.201247,
+      "sd": 0.012882,
+      "min": 0.189172,
+      "max": 0.218707,
+      "observed_range": 0.029535,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect -- AND IT IS READABLE ONLY FOR COMPARISONS THAT VARY THE SAME THING THIS ROW VARIED, namely: generation seed (sample(seed=...))",
+      "resolution_scope": "comparisons that vary exactly this noise source"
+    },
+    {
+      "axis": "kmer_position_floor_to_uniform",
+      "noise_source": "generation seed (sample(seed=...))",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        0.429567,
+        0.278638,
+        0.227941,
+        0.241099,
+        0.374613
+      ],
+      "mean": 0.310372,
+      "sd": 0.087942,
+      "min": 0.227941,
+      "max": 0.429567,
+      "observed_range": 0.201625,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect -- AND IT IS READABLE ONLY FOR COMPARISONS THAT VARY THE SAME THING THIS ROW VARIED, namely: generation seed (sample(seed=...))",
+      "resolution_scope": "comparisons that vary exactly this noise source",
+      "is_derived_not_independent": true,
+      "derived_from": "kmer_l1_vs_natural",
+      "do_not_read_as_corroboration": "This is kmer_l1_vs_natural divided by a span estimated once, so across generation seeds only the numerator varies and its spread is the other axis's spread rescaled by a constant. It is not a second measurement. The floor's and the anchor's own sampling noise is NOT propagated into it, so the true spread is LARGER than the value reported here."
+    },
+    {
+      "axis": "density_bound_E_t_c_t_nats",
+      "noise_source": "MASK seed (corrupt generator) -- NOT the generation seed",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        1.312273,
+        1.312794,
+        1.315744,
+        1.311591,
+        1.313042
+      ],
+      "mean": 1.313089,
+      "sd": 0.001585,
+      "min": 1.311591,
+      "max": 1.315744,
+      "observed_range": 0.004153,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect -- AND IT IS READABLE ONLY FOR COMPARISONS THAT VARY THE SAME THING THIS ROW VARIED, namely: MASK seed (corrupt generator) -- NOT the generation seed",
+      "resolution_scope": "ONLY the reproducibility of re-scoring THE SAME model on THE SAME windows. It does NOT license a model-vs-chain or eval-set-vs-eval-set comparison -- those are governed by WHICH WINDOWS were drawn, measured separately in scripts/glm_density_axis_noise.py. Reading this spread as the axis's resolution overstates it: the 0.0233-nat Markov margin is 14x this sd but its window-level interval spans zero at 40 windows."
+    }
+  ],
+  "standard_deviations_are_never_pooled": "Each axis is replicated over ITS OWN noise source and carries its own standard deviation, named beside it. The three are denominated in different units (AUROC, L1 distance, nats), so a single pooled measurement error would be meaningless and would hide the asymmetry this script exists to surface.",
+  "wrong_noise_source_demonstration": {
+    "what_was_done": "the density bound computed twice at the SAME mask seed, which is what replicating it across GENERATION seeds amounts to",
+    "values": [
+      1.312273,
+      1.312273
+    ],
+    "sd": 0.0,
+    "why_it_matters": "The plan asked for all three axes replicated across generation seeds. The density bound never calls the generator -- it is the model's cross-entropy on held-out windows at a grid of masking fractions -- so that replication returns an identical number and a standard deviation of zero. Zero reads as a perfectly precise axis, which is the flattering direction. Hence the per-axis noise sources above."
+  },
+  "honest_limits": [
+    "A replicate spread is a lower bound on what the axis cannot see, not a confidence interval. It captures seed-to-seed variation at a FIXED N, step count and eval set; changing any of those changes the resolution, as the infill ladder demonstrated when equalising its counts collapsed its budget to 7 positions per window.",
+    "One step count and one N. Resolution is a function of both and this measures a point.",
+    "Standard deviation over a handful of replicates is itself poorly estimated. The observed range is reported beside it and is the more conservative read.",
+    "The distinguishability axis routes through a separate committed scorer, so its spread includes that scorer's own variation, which is not separable here."
+  ]
+}

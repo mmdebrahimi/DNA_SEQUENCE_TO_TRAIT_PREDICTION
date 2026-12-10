@@ -1,0 +1,78 @@
+{
+  "record": "glm-density-axis-noise",
+  "date": "2026-12-03",
+  "question": "which noise source governs the density axis -- the masking draw, or the choice of held-out windows",
+  "verdict": "WINDOW_CHOICE_GOVERNS",
+  "config_read_from_runner": {
+    "EVAL_FRACTION": 0.02,
+    "SPLIT_SEED": 0,
+    "N_T_GRID": 48,
+    "EPS": 0.001,
+    "SEED": 0,
+    "MARKOV_ORDERS": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "n_heldout_windows": 40,
+  "aggregate_bound_nats": 1.31878,
+  "best_markov": {
+    "order": 7,
+    "per_base_nll_nats": 1.3391
+  },
+  "aggregate_margin_nats": 0.02032,
+  "reconcile": {
+    "committed_bound": 1.3134,
+    "this_run_bound": 1.31878,
+    "bound_delta": 0.00538,
+    "committed_margin": 0.0233,
+    "this_run_margin": 0.02032,
+    "margin_delta": 0.00298,
+    "tolerances": {
+      "bound": 0.002,
+      "margin": 0.004
+    },
+    "reproduces": false
+  },
+  "noise_sources": [
+    {
+      "source": "choice of held-out WINDOWS (bootstrap over windows)",
+      "governs": "model vs chain, one eval set vs another, any per-lineage or per-subset comparison -- i.e. every claim this axis is actually used for",
+      "n": 40,
+      "n_bootstrap_draws": 200,
+      "mean": 0.012984,
+      "sd_of_units": 0.041271,
+      "standard_error_of_mean": 0.00657,
+      "ci_lo": -0.000316,
+      "ci_hi": 0.026111,
+      "frac_draws_above_zero": 0.97,
+      "n_windows_model_better": 26,
+      "n_windows_dropped_nan": 0,
+      "sign_test_p_two_sided": 0.08069047
+    },
+    {
+      "source": "MASKING draw at fixed model and fixed windows",
+      "sd": 0.003668,
+      "n_replicates": 2,
+      "values": [
+        1.31878,
+        1.323967
+      ],
+      "licenses_ONLY": "the reproducibility of re-scoring THE SAME model on THE SAME windows. It says nothing about a different set of windows, so it must not be used as the axis's resolution for any comparison.",
+      "my_error_this_corrects": "I read this standard deviation against the 0.0233-nat margin, got a factor of 14, and called the axis adequate. That is the wrong-noise-source error that scripts/glm_axis_resolution.py exists to prevent, committed one level down in the same session. The refutation was already in this project's ledger: Evidence row 7 called -0.0097 nats at 22/55 a TIE, and that margin is about six times this standard deviation."
+    }
+  ],
+  "standard_error_ratio_window_over_mask": 1.79,
+  "honest_limits": [
+    "A window bootstrap treats windows as independent draws. They are 150bp windows from 18 lineages of one corpus, so they are NOT independent -- correlated windows make the interval too TIGHT, which cuts against the model, so the reported interval is optimistic rather than conservative in that respect.",
+    "The sign test discards magnitudes and is anti-conservative under dependence, for the same reason; it is reported beside the bootstrap, never instead of it.",
+    "The per-window bound weights each window by its OWN masked positions while the aggregate weights by total masked positions per rung. The reconcile gate checks the aggregate; the per-window weighting is the one a window bootstrap requires.",
+    "One checkpoint, one corpus, one t-grid. This measures the axis as this runner configures it, not the density bound in general."
+  ]
+}

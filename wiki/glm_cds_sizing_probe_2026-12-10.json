@@ -1,0 +1,668 @@
+{
+  "record": "glm-cds-sizing-probe",
+  "steps": [
+    {
+      "step": "projection_calibrated",
+      "at_min": 0.0,
+      "anchor_min": 2515.9,
+      "recomputed_min": 2515.6,
+      "ok": true
+    },
+    {
+      "step": "input_found",
+      "at_min": 0.0,
+      "dir": "/kaggle/input/datasets/emanueleebrahimi/glm-cds-corpus-genomes",
+      "n_files": 39
+    },
+    {
+      "step": "unpacked",
+      "at_min": 0.0,
+      "n_files": 13
+    },
+    {
+      "step": "versions",
+      "at_min": 0.5,
+      "peft": "0.21.2",
+      "transformers": "5.20.2",
+      "torch": "2.11.0+cu130",
+      "cuda": true
+    },
+    {
+      "step": "lora_dispatch_ok",
+      "at_min": 0.5,
+      "trainable_tensors": 2
+    },
+    {
+      "step": "codon_phase_guard_passed",
+      "at_min": 0.5,
+      "context": 300,
+      "divisible_by_3": true
+    },
+    {
+      "step": "eval_reference_placed",
+      "at_min": 0.51,
+      "at": "/kaggle/working/repo/data/cache/refseq/GCF_000005845.2"
+    },
+    {
+      "step": "corpus_built",
+      "at_min": 0.62,
+      "n_sequences": 58858,
+      "corpus_mb": 17.66,
+      "sha256_12": "3060d3279a47",
+      "atg_fraction": 0.8081
+    },
+    {
+      "step": "model_loaded",
+      "at_min": 1.35,
+      "device": "cuda",
+      "n_params_m": 1162.1
+    },
+    {
+      "step": "lora_attached",
+      "at_min": 1.36,
+      "trainable_params": 5324800
+    },
+    {
+      "step": "token_geometry",
+      "at_min": 1.36,
+      "n_sampled": 512,
+      "pair_bp": 600,
+      "tokens_min": 101,
+      "tokens_median": 101,
+      "tokens_p95": 101,
+      "tokens_max": 101,
+      "bases_per_token_median": 5.941,
+      "comparator_max_seq": 512,
+      "fits_in_512": true,
+      "padding_waste_at_512_median": 0.803,
+      "COMPARATOR_PAD_LOSS_FRACTION": 0.803,
+      "why_that_matters": "the comparator padded to max_length=512 and passed labels=input_ids with NO attention_mask, so this fraction of its gradient went into predicting PAD tokens"
+    },
+    {
+      "step": "grid_cell",
+      "at_min": 1.58,
+      "batch_size": 2,
+      "padding": "max_length",
+      "seq_len": 512,
+      "sec_per_step": 1.6834,
+      "status": "ok",
+      "steps_per_epoch": 29429,
+      "total_steps_3_epochs": 88287,
+      "projected_min_3_epochs": 2477.0,
+      "projected_h_3_epochs": 41.28,
+      "projected_min_6792_steps": 190.6,
+      "sessions_at_9h_cap": 5
+    },
+    {
+      "step": "grid_cell",
+      "at_min": 1.61,
+      "batch_size": 4,
+      "padding": "max_length",
+      "seq_len": 512,
+      "status": "OOM",
+      "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 14.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.02 GiB is allocated by PyTorch, and 399.77 MiB is reserved by PyTo"
+    },
+    {
+      "step": "grid_cell",
+      "at_min": 1.63,
+      "batch_size": 8,
+      "padding": "max_length",
+      "seq_len": 512,
+      "status": "OOM",
+      "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 24.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.34 GiB is allocated by PyTorch, and 64.89 MiB is reserved by PyTor"
+    },
+    {
+      "step": "grid_cell",
+      "at_min": 1.68,
+      "batch_size": 2,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 0.3618,
+      "status": "ok",
+      "steps_per_epoch": 29429,
+      "total_steps_3_epochs": 88287,
+      "projected_min_3_epochs": 532.4,
+      "projected_h_3_epochs": 8.87,
+      "projected_min_6792_steps": 41.0,
+      "sessions_at_9h_cap": 1
+    },
+    {
+      "step": "grid_cell",
+      "at_min": 1.77,
+      "batch_size": 4,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 0.6755,
+      "status": "ok",
+      "steps_per_epoch": 14714,
+      "total_steps_3_epochs": 44142,
+      "projected_min_3_epochs": 497.0,
+      "projected_h_3_epochs": 8.28,
+      "projected_min_6792_steps": 76.5,
+      "sessions_at_9h_cap": 1
+    },
+    {
+      "step": "grid_cell",
+      "at_min": 1.94,
+      "batch_size": 8,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 1.2989,
+      "status": "ok",
+      "steps_per_epoch": 7357,
+      "total_steps_3_epochs": 22071,
+      "projected_min_3_epochs": 477.8,
+      "projected_h_3_epochs": 7.96,
+      "projected_min_6792_steps": 147.0,
+      "sessions_at_9h_cap": 1
+    },
+    {
+      "step": "sizing_summary",
+      "at_min": 1.94,
+      "n_cells": 6,
+      "n_ok": 4,
+      "n_oom": 2,
+      "arm_a_6792_steps_min": 41.0,
+      "arm_b_min_sessions_at_9h": 1,
+      "comparator_anchor": {
+        "sec_per_step": 1.709,
+        "total_steps": 88317,
+        "projected_min": 2515.9
+      }
+    }
+  ],
+  "arms": [],
+  "status": "COMPLETE",
+  "manifest": {
+    "record": "glm-cds-corpus-manifest-v1",
+    "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py on a Kaggle T4",
+    "bar": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json",
+    "selection": "wiki/glm_cds_corpus_selection_2026-12-07.json",
+    "geometry": {
+      "length_bp": 300,
+      "min_cds_len": 300,
+      "truncation": "from the START, so index 0 IS codon position 0",
+      "length_divisible_by_3": true
+    },
+    "n_genomes": 18,
+    "n_sequences_raw": 59113,
+    "n_sequences": 58858,
+    "n_duplicates_dropped": 255,
+    "corpus_bp": 17657400,
+    "corpus_sha256": "3060d3279a478af8d593856fb1a3539c4c281473731d499837ae9c7c1c43dd5e",
+    "frame_sanity": {
+      "n_starting_with_ATG": 47561,
+      "fraction_starting_with_ATG": 0.8081,
+      "measured_at_index": "CONTEXT (the CDS start inside the conditioned pair)",
+      "reading": "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction means the extractor or the GFF3 phase handling is wrong"
+    },
+    "per_genome": {
+      "GCA_060772745.1": {
+        "species": "Campylobacter jejuni",
+        "n_cds_total": 2032,
+        "n_frame_ok": 1699,
+        "n_kept": 1631,
+        "n_skipped_no_context": 68,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 0,
+        "n_skipped_frame": 333,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "-": 839,
+          "+": 860
+        }
+      },
+      "GCF_000006765.1": {
+        "species": "Pseudomonas aeruginosa",
+        "n_cds_total": 5573,
+        "n_frame_ok": 5243,
+        "n_kept": 5242,
+        "n_skipped_no_context": 1,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 2,
+        "n_skipped_frame": 328,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 2569,
+          "-": 2674
+        }
+      },
+      "GCF_000008625.1": {
+        "species": "Aquifex aeolicus",
+        "n_cds_total": 1774,
+        "n_frame_ok": 1551,
+        "n_kept": 1550,
+        "n_skipped_no_context": 1,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 0,
+        "n_skipped_frame": 223,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 816,
+          "-": 735
+        }
+      },
+      "GCF_000008725.1": {
+        "species": "Chlamydia trachomatis",
+        "n_cds_total": 888,
+        "n_frame_ok": 827,
+        "n_kept": 827,
+        "n_skipped_no_context": 0,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 2,
+        "n_skipped_frame": 59,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 410,
+          "-": 417
+        }
+      },
+      "GCF_000009045.1": {
+        "species": "Bacillus subtilis",
+        "n_cds_total": 4240,
+        "n_frame_ok": 3610,
+        "n_kept": 3610,
+        "n_skipped_no_context": 0,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 6,
+        "n_skipped_frame": 624,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 1716,
+          "-": 1894
+        }
+      },
+      "GCF_000009725.1": {
+        "species": "Synechocystis sp. PCC 6803",
+        "n_cds_total": 3703,
+        "n_frame_ok": 3177,
+        "n_kept": 3174,
+        "n_skipped_no_context": 3,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 10,
+        "n_skipped_frame": 516,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 1681,
+          "-": 1496
+        }
+      },
+      "GCF_000012685.1": {
+        "species": "Myxococcus xanthus",
+        "n_cds_total": 7311,
+        "n_frame_ok": 6791,
+        "n_kept": 6790,
+        "n_skipped_no_context": 1,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 10,
+        "n_skipped_frame": 510,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 3334,
+          "-": 3457
+        }
+      },
+      "GCF_000013425.1": {
+        "species": "Staphylococcus aureus",
+        "n_cds_total": 2767,
+        "n_frame_ok": 2279,
+        "n_kept": 2279,
+        "n_skipped_no_context": 0,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 0,
+        "n_skipped_frame": 488,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 1092,
+          "-": 1187
+        }
+      },
+      "GCF_000022005.1": {
+        "species": "Caulobacter vibrioides",
+        "n_cds_total": 3886,
+        "n_frame_ok": 3474,
+        "n_kept": 3472,
+        "n_skipped_no_context": 2,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 0,
+        "n_skipped_frame": 412,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 1709,
+          "-": 1765
+        }
+      },
+      "GCF_000195955.2": {
+        "species": "Mycobacterium tuberculosis",
+        "n_cds_total": 3906,
+        "n_frame_ok": 3612,
+        "n_kept": 3611,
+        "n_skipped_no_context": 1,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 0,
+        "n_skipped_frame": 294,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 1807,
+          "-": 1805
+        }
+      },
+      "GCF_000203835.1": {
+        "species": "Streptomyces coelicolor",
+        "n_cds_total": 8199,
+        "n_frame_ok": 7436,
+        "n_kept": 7436,
+        "n_skipped_no_context": 0,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 22,
+        "n_skipped_frame": 741,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 3842,
+          "-": 3594
+        }
+      },
+      "GCF_000230655.2": {
+        "species": "Thermotoga maritima",
+        "n_cds_total": 1866,
+        "n_frame_ok": 1717,
+        "n_kept": 1716,
+        "n_skipped_no_context": 1,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 0,
+        "n_skipped_frame": 149,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 780,
+          "-": 937
+        }
+      },
+      "GCF_001747365.1": {
+        "species": "Escherichia coli",
+        "n_cds_total": 5382,
+        "n_frame_ok": 4343,
+        "n_kept": 4263,
+        "n_skipped_no_context": 80,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 18,
+        "n_skipped_frame": 1021,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 2175,
+          "-": 2168
+        }
+      },
+      "GCF_002151505.1": {
+        "species": "Borreliella burgdorferi",
+        "n_cds_total": 1341,
+        "n_frame_ok": 1198,
+        "n_kept": 1190,
+        "n_skipped_no_context": 8,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 2,
+        "n_skipped_frame": 141,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 720,
+          "-": 478
+        }
+      },
+      "GCF_014131755.1": {
+        "species": "Bacteroides thetaiotaomicron",
+        "n_cds_total": 4802,
+        "n_frame_ok": 4435,
+        "n_kept": 4434,
+        "n_skipped_no_context": 1,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 2,
+        "n_skipped_frame": 365,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 2196,
+          "-": 2239
+        }
+      },
+      "GCF_018885085.1": {
+        "species": "Clostridioides difficile",
+        "n_cds_total": 3612,
+        "n_frame_ok": 3248,
+        "n_kept": 3246,
+        "n_skipped_no_context": 2,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 2,
+        "n_skipped_frame": 362,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "+": 1617,
+          "-": 1631
+        }
+      },
+      "GCF_019552005.1": {
+        "species": "Fusobacterium nucleatum",
+        "n_cds_total": 1888,
+        "n_frame_ok": 1732,
+        "n_kept": 1732,
+        "n_skipped_no_context": 0,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 2,
+        "n_skipped_frame": 154,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "-": 926,
+          "+": 806
+        }
+      },
+      "GCF_020546685.1": {
+        "species": "Deinococcus radiodurans",
+        "n_cds_total": 3156,
+        "n_frame_ok": 2912,
+        "n_kept": 2910,
+        "n_skipped_no_context": 2,
+        "n_skipped_short_cds": 0,
+        "n_skipped_joined": 16,
+        "n_skipped_frame": 228,
+        "n_skipped_ambiguous": 0,
+        "strand_counts": {
+          "-": 1375,
+          "+": 1537
+        }
+      }
+    },
+    "eval_reference": {
+      "accession": "GCF_000005845.2",
+      "role": "held-out CDS scoring reference",
+      "honest_limit": "strain-level holdout only; a different E. coli is in the training selection"
+    },
+    "honest_limits": [
+      "One representative per species; the local cache is 63x redundant so a first-N selection would have trained on one species.",
+      "18 species is a SMALL corpus for a 1.2B model. This arm does not separate 'frame is not learnable here' from 'not enough data'.",
+      "The eval genome is held out at the strain level, not the species level."
+    ]
+  },
+  "cond_skips": {
+    "n_skipped_short_cds": 0,
+    "n_skipped_no_context": 171
+  },
+  "grid": [
+    {
+      "batch_size": 2,
+      "padding": "max_length",
+      "seq_len": 512,
+      "sec_per_step": 1.6834,
+      "status": "ok",
+      "steps_per_epoch": 29429,
+      "total_steps_3_epochs": 88287,
+      "projected_min_3_epochs": 2477.0,
+      "projected_h_3_epochs": 41.28,
+      "projected_min_6792_steps": 190.6,
+      "sessions_at_9h_cap": 5
+    },
+    {
+      "batch_size": 4,
+      "padding": "max_length",
+      "seq_len": 512,
+      "status": "OOM",
+      "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 14.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.02 GiB is allocated by PyTorch, and 399.77 MiB is reserved by PyTo"
+    },
+    {
+      "batch_size": 8,
+      "padding": "max_length",
+      "seq_len": 512,
+      "status": "OOM",
+      "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 24.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.34 GiB is allocated by PyTorch, and 64.89 MiB is reserved by PyTor"
+    },
+    {
+      "batch_size": 2,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 0.3618,
+      "status": "ok",
+      "steps_per_epoch": 29429,
+      "total_steps_3_epochs": 88287,
+      "projected_min_3_epochs": 532.4,
+      "projected_h_3_epochs": 8.87,
+      "projected_min_6792_steps": 41.0,
+      "sessions_at_9h_cap": 1
+    },
+    {
+      "batch_size": 4,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 0.6755,
+      "status": "ok",
+      "steps_per_epoch": 14714,
+      "total_steps_3_epochs": 44142,
+      "projected_min_3_epochs": 497.0,
+      "projected_h_3_epochs": 8.28,
+      "projected_min_6792_steps": 76.5,
+      "sessions_at_9h_cap": 1
+    },
+    {
+      "batch_size": 8,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 1.2989,
+      "status": "ok",
+      "steps_per_epoch": 7357,
+      "total_steps_3_epochs": 22071,
+      "projected_min_3_epochs": 477.8,
+      "projected_h_3_epochs": 7.96,
+      "projected_min_6792_steps": 147.0,
+      "sessions_at_9h_cap": 1
+    }
+  ],
+  "token_geometry": {
+    "n_sampled": 512,
+    "pair_bp": 600,
+    "tokens_min": 101,
+    "tokens_median": 101,
+    "tokens_p95": 101,
+    "tokens_max": 101,
+    "bases_per_token_median": 5.941,
+    "comparator_max_seq": 512,
+    "fits_in_512": true,
+    "padding_waste_at_512_median": 0.803,
+    "COMPARATOR_PAD_LOSS_FRACTION": 0.803,
+    "why_that_matters": "the comparator padded to max_length=512 and passed labels=input_ids with NO attention_mask, so this fraction of its gradient went into predicting PAD tokens"
+  },
+  "summary": {
+    "n_cells": 6,
+    "n_ok": 4,
+    "n_oom": 2,
+    "fastest_cell": {
+      "batch_size": 2,
+      "padding": "longest",
+      "seq_len": 101,
+      "sec_per_step": 0.3618,
+      "status": "ok",
+      "steps_per_epoch": 29429,
+      "total_steps_3_epochs": 88287,
+      "projected_min_3_epochs": 532.4,
+      "projected_h_3_epochs": 8.87,
+      "projected_min_6792_steps": 41.0,
+      "sessions_at_9h_cap": 1
+    },
+    "arm_a_6792_steps_min": 41.0,
+    "arm_b_min_sessions_at_9h": 1,
+    "comparator_anchor": {
+      "sec_per_step": 1.709,
+      "total_steps": 88317,
+      "projected_min": 2515.9
+    }
+  },
+  "CORRECTION_2026-12-10_pad_fraction_was_attributed_to_the_WRONG_GEOMETRY": {
+    "what_the_field_says": "COMPARATOR_PAD_LOSS_FRACTION = 0.803",
+    "why_that_is_wrong": "it is computed from a 600 bp CONDITIONED PAIR (101 tokens / 512). The comparator trained on BARE 300 bp CDS, which is half as long, so its padding waste is LARGER, not equal.",
+    "corrected": {
+      "comparator_seq_bp": 300,
+      "bases_per_token_median": 5.941,
+      "comparator_tokens_est": 50.5,
+      "comparator_pad_loss_fraction_est": 0.901
+    },
+    "direction": "the shipped field UNDERSTATES the comparator's waste, so the error is conservative",
+    "status": "the padding hypothesis is now MEASURED, not speculative: roughly nine tenths of the comparator's gradient went into predicting PAD tokens.",
+    "still_a_hypothesis": "that pad-loss CAUSED the -0.28% result. Pad-loss is established; its causal share of that number is not, and only a re-run with the loss masked can apportion it."
+  },
+  "HEADLINE_2026-12-10": {
+    "the_lever_is_PADDING_not_batch_size": {
+      "bs2_max_length_512": "1.6834 s/step  -> 41.3 h for 3 epochs",
+      "bs2_longest_101": "0.3618 s/step  ->  8.9 h for 3 epochs",
+      "speedup": 4.65,
+      "bs4_and_bs8": "BOTH OOM on the T4 (14.56 GiB, 14.54 GiB already in use) -- batch size is NOT available"
+    },
+    "why_longest_padding_is_free_here": "tokens_min == tokens_median == tokens_max == 101, so every conditioned pair tokenizes to the SAME length and longest-padding emits NO padding at all. The uniformity is structural: every pair is exactly 600 bp by construction.",
+    "arm_A_matched_6792_steps_min": 41.0,
+    "arm_B_full_3_epochs_h": 8.87,
+    "calibration_held": "the max_length cell reproduced the comparator anchor (1.6834 vs 1.709 s/step), which is what licenses reading the longest-padding cell as a real speedup rather than a stub"
+  },
+  "honest_limits_2026-12-10": [
+    "sec_per_step is measured over 8 PROBE STEPS and projected to 88,287 -- a 11,000x extrapolation.",
+    "8.87 h sits against a ~9 h session cap with ~1.5% margin, and that cap is MY constant, not a verified Kaggle limit. Do NOT plan Arm B as one unattended 3-epoch session on this projection.",
+    "no training was done and no adapter saved; this probe measures SPEED and GEOMETRY only.",
+    "the OOM cells were not retried at a smaller sequence length, so bs=4 is excluded at seq_len 512 only."
+  ],
+  "CORRECTIONS_2026-12-10_THREE_OF_MY_OWN_CLAIMS": {
+    "1_the_minus_21_arithmetic_was_WRONG": {
+      "what_I_said": "twice in conversation and in commit c1c229a7: 58858 vs the comparator's 58879, 'those 21 being windows whose upstream context ran off a contig end'",
+      "what_the_numbers_say": {
+        "comparator": "raw 59284, dups dropped 405, kept 58879",
+        "probe": "raw 59113, dups dropped 255, kept 58858",
+        "decomposition": "-171 no-context skips, PLUS 150 FEWER duplicates removed, nets to -21"
+      },
+      "the_real_mechanism": "dedup now keys on the 600 bp PAIR, so 150 CDS that were byte-identical as bare sequence became DISTINCT once 300 bp of upstream context was prepended -- two copies of the same gene at different loci have different upstream sequence.",
+      "net_effect_on_the_conclusion": "'conditioning engaged' STILL HOLDS and is in fact better supported: 171 skips AND 150 dedup rescues are both signatures only the conditioned path can produce. The ARITHMETIC was wrong; the conclusion was not."
+    },
+    "2_this_artifacts_OWN_manifest_is_the_COMPARATORS": {
+      "evidence_in_this_file": {
+        "record": "glm-cds-corpus-manifest-v1 (the bare-CDS record name)",
+        "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py (the wrong builder)",
+        "geometry.truncation": "'from the START, so index 0 IS codon position 0' -- FALSE for a pair",
+        "corpus_bp": "17657400 = 58858 x 300, the CDS length. The real corpus is 58858 x 600 = 35314800 (the pulled corpus file is 35373658 bytes = 58858 x 601 with newlines).",
+        "missing": "the conditioning_skips block and the context/pair geometry"
+      },
+      "cause": "the SAME duplication defect as the ATG offset, THIRD instance. Those manifest fields were fixed in the sibling cond template on 2026-12-09 and never in the probe.",
+      "why_this_one_is_the_WORST_of_the_three": "the ATG instances FAILED LOUDLY and cost minutes. This one SUCCEEDED and published wrong provenance into a committed wiki artifact. A silent copy-drift reaches the record; a loud one never does.",
+      "what_is_NOT_affected": "frame_sanity.measured_at_index correctly reads CONTEXT, so the ATG figure 0.8081 is sound, and the grid/token_geometry/summary blocks are computed independently of the manifest."
+    },
+    "3_nine_tenths_of_its_GRADIENT_overstates_what_was_measured": {
+      "what_is_measured": "about 90% of the comparator's LABEL POSITIONS were PAD tokens (50.5 content of 512).",
+      "what_is_NOT_measured": "that this proportionally damaged learning.",
+      "three_reasons_the_harm_is_smaller_than_the_fraction": [
+        "padding_side is absent from tokenizer_config.json, so it defaults to RIGHT; under a causal mask content tokens therefore never attend to pads -- there is no attention contamination, only loss dilution.",
+        "the optimizer is AdamW, which normalises per-parameter gradient scale, so a roughly uniform dilution of the loss is substantially absorbed rather than passed through.",
+        "predicting <pad> after <pad> saturates almost immediately, and a solved task contributes near-zero gradient, so the dilution shrinks over training rather than persisting."
+      ],
+      "what_survives": "pad-loss is a REAL defect and the fraction is now measured. Its CAUSAL SHARE of the -0.28% result is not established, and the honest test is a bare-CDS pad-MASKED arm at matched steps -- which this probe's own numbers now price at well under an hour.",
+      "corrected_wording": "about 90% of its scored label positions were padding -- NOT 90% of its gradient."
+    }
+  },
+  "TOKENIZER_RESOLVED_2026-12-10": {
+    "class": "DNAKmerTokenizer",
+    "k": 6,
+    "add_bos_token": true,
+    "add_eos_token": false,
+    "arithmetic": "600 bp / 6 = 100 content tokens + 1 BOS = 101, exactly the measured tokens_min==median==max",
+    "so_bases_per_token_5.941_is_an_ARTEFACT": "it is 600/101 including BOS; the true k is exactly 6",
+    "BLOCKS_ARM_A": "encode_conditioned passes add_special_tokens=False to BOTH halves, so training would see 100 tokens with NO BOS, while generate.py:229 tokenizes the inference prompt with defaults and DOES prepend BOS. That is a train/inference mismatch and must be fixed before Arm A runs."
+  }
+}

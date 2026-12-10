@@ -34,7 +34,13 @@ independent replication of rank-average-of-orthogonal-modalities (the first: ESM
 on 90.5% of proteins). **It does NOT overturn the G-A encoder-gate negative**: conv-versus-one-GC-number
 still has a paired CI including zero, and that is a DIFFERENT question from whether a learned channel
 pays when combined with an orthogonal non-learned one. Declared as the arm
-`orthogonal-modality-stack-promcalc-plus-N-channels`; **not measured** —
+`orthogonal-modality-stack-promcalc-plus-N-channels` and **MEASURED at 0.4404** (corrected 2026-12-05;
+this line read "**not measured**" until then, which would send a session to spend a long run on work
+already done). Evidence `wiki/glm_tile_stack_arm_2026-10-26.md` + `glm_tile_hybrid_arm_2026-10-26.json`,
+verdict **WEAK_STACK** against a bar pre-registered before the run: a THIRD channel does add
+(decomposition-as-third, paired +0.0145 over the 2-channel hybrid on 10/10 seeds, CI95
+[0.0108, 0.0172] excluding zero), while the 4-channel is WORSE than the 3-channel and gc-as-third
+LOSES. So the stack is real but weak, not an open lever.
 `fragment-rung-321k-rows-size-lever-LB-M9` (0.185) is against a different ceiling (0.7928) and is not
 comparable to any number above.
 

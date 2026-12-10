@@ -1,0 +1,81 @@
+{
+ "schema": "panel-direction-decisiveness-sweep-v1",
+ "date": "2026-12-06",
+ "question": "can the shipped classifier issue a decisive verdict about a member that concentrates on NEITHER reference?",
+ "grid": {
+  "spreads": [
+   0.0,
+   1e-09,
+   1e-05,
+   0.001,
+   0.03,
+   0.2
+  ],
+  "centre_step": 0.005,
+  "centre_max": 1.2,
+  "cells": 1446,
+  "draws_per_cell": 200
+ },
+ "references": {
+  "expected": 0.0,
+  "forbidden": 0.2957587329344478,
+  "abs_tol": 0.007375794628790622,
+  "near_sd": 3.0,
+  "min_separation_ratio": 2.0,
+  "source": "the committed K562 500 kb run; abs_tol is its conditioning cost"
+ },
+ "shipped_rule": {
+  "decisive": 233,
+  "unearned": 0,
+  "examples": []
+ },
+ "pre_fix_rule_reference_implementation": {
+  "decisive": 653,
+  "unearned": 420,
+  "examples": [
+   {
+    "spread": 0.0,
+    "centre": 0.01,
+    "verdict": "ORIENTED"
+   },
+   {
+    "spread": 0.0,
+    "centre": 0.015,
+    "verdict": "ORIENTED"
+   },
+   {
+    "spread": 0.0,
+    "centre": 0.02,
+    "verdict": "ORIENTED"
+   },
+   {
+    "spread": 0.0,
+    "centre": 0.025,
+    "verdict": "ORIENTED"
+   },
+   {
+    "spread": 0.0,
+    "centre": 0.03,
+    "verdict": "ORIENTED"
+   }
+  ],
+  "note": "reimplemented in this script, faithful to 07635660; the shipped package no longer contains it, so the before/after is measured on identical inputs"
+ },
+ "earned_means": "at least one reference is near by at least one of the two nearness tests (within near_sd of the draws' own spreads, OR within abs_tol in the quantity's own units), re-derived from the raw numbers WITHOUT asking the classifier -- a guard that asks the thing under test is not a guard",
+ "boundary_sensitive_cells": {
+  "count": 7,
+  "rule": "min(sds_from_expected, sds_from_forbidden) within 0.05 of near_sd",
+  "note": "the nearness threshold is a CLIFF, so a cell this close to it can flip on a rounding hair -- which is how the first version of this sweep produced a false accusation. Reported because anyone weighing a GATE should know the verdict is knife-edge for some inputs, even though it is invariant for the real member"
+ },
+ "decisive_while_far_from_the_nearer_reference": {
+  "count": 125,
+  "threshold": "more than 10x abs_tol",
+  "note": "NOT a defect and NOT counted as unearned: these resolve through the sd arm, whose whole purpose is to call a centre near a reference it is statistically indistinguishable from. Reported because a reader weighing a GATE should see that a decisive verdict does not imply a small absolute gap"
+ },
+ "honest_limits": [
+  "ONE failure mode of ONE function on a SYNTHETIC grid; not a validation of the verdict",
+  "says nothing about whether the verdict is the right instrument for a gate",
+  "does not touch the bar's check_order; amending a frozen pre-registration is a user call",
+  "a clean sweep REMOVES AN OBJECTION to the gate question; it does not make the case"
+ ]
+}

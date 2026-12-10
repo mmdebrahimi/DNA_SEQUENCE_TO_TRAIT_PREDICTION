@@ -1,0 +1,73 @@
+{
+  "record": "regulatory-bar-satisfiability-v1",
+  "date": "2026-11-29",
+  "question": "can the frozen bar's check_order reach any outcome other than INDETERMINATE?",
+  "bar_panel_order": [
+    "gc_content",
+    "kmer_ridge",
+    "mean_profile",
+    "locus_label_shuffled",
+    "tissue_label_shuffled"
+  ],
+  "members": {
+    "gc_content": {
+      "scorable": true,
+      "kind": null,
+      "evidence": "not in UNREACHABLE_MEMBERS and not constant-within-locus by construction"
+    },
+    "kmer_ridge": {
+      "scorable": true,
+      "kind": null,
+      "evidence": "not in UNREACHABLE_MEMBERS and not constant-within-locus by construction"
+    },
+    "mean_profile": {
+      "scorable": false,
+      "kind": "zero-variance-by-construction",
+      "evidence": "regulatory_association -> status=UNSCORABLE_ZERO_VARIANCE_PREDICTOR within_locus=None",
+      "metric_refusal_reason": "the predictor is constant within every locus, so its within-locus residual is identically zero and the conditioned Spearman is undefined. Pooled is reported because it is still defined, and it is NOT the primary measurement."
+    },
+    "locus_label_shuffled": {
+      "scorable": true,
+      "kind": null,
+      "evidence": "not in UNREACHABLE_MEMBERS and not constant-within-locus by construction"
+    },
+    "tissue_label_shuffled": {
+      "scorable": false,
+      "kind": "input-absent",
+      "evidence": "regulatory_baselines.UNREACHABLE_MEMBERS: the metric takes no tissue argument, so shuffling tissue labels cannot change its result; no scored multi-tissue substrate exists to add one against"
+    }
+  },
+  "n_scorable": 3,
+  "n_unscorable": 2,
+  "unscorable_members": [
+    "mean_profile",
+    "tissue_label_shuffled"
+  ],
+  "declared_outcomes": [
+    "REGULATORY_SIGNAL",
+    "NO_CONDITIONED_SIGNAL",
+    "INDETERMINATE_GROUP_FLOOR",
+    "INDETERMINATE_PANEL_INCOMPLETE"
+  ],
+  "reachable_outcomes": [
+    "INDETERMINATE_GROUP_FLOOR",
+    "INDETERMINATE_PANEL_INCOMPLETE"
+  ],
+  "unreachable_outcomes": [
+    "REGULATORY_SIGNAL",
+    "NO_CONDITIONED_SIGNAL"
+  ],
+  "signal_outcomes": [
+    "NO_CONDITIONED_SIGNAL",
+    "REGULATORY_SIGNAL"
+  ],
+  "reachable_signal_outcomes": [],
+  "satisfiable_as_written": false,
+  "forecast_mass_on_reachable_outcomes": 0.1,
+  "honest_limits": [
+    "This measures REACHABILITY of the bar's own outcomes, not whether the bar is correct. A bar that can only return INDETERMINATE is still a sound pre-registration; it is just not yet gradable to a signal verdict.",
+    "The two unscorable members fail for DIFFERENT reasons and only one could ever be fixed by data: tissue_label_shuffled needs a tissue axis and a multi-tissue substrate, while mean_profile is constant within every locus by construction and no substrate changes that.",
+    "`panel_order` is a decision-bearing key of a pre-registered bar, asserted byte-identical by tests/test_regulatory_arm_score.py. Changing it is a USER AUTHORITY call and this probe deliberately proposes no edit.",
+    "The third scorable member set (gc_content, kmer_ridge, locus_label_shuffled) is asserted from the declarations, not re-measured end-to-end here; tests/test_regulatory_baselines_contract.py already scores them through the metric."
+  ]
+}

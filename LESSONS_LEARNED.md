@@ -774,7 +774,7 @@ largely **one** failure at different altitudes.
 - 2026-09-10 — **An inventory must report its own coverage, or it becomes the thing it was built to prevent.** Curating all 248 datasets by hand would recreate the stale-written-surface failure at larger scale, so only 28 carry a semantic note. The remaining 220 are listed as UNDOCUMENTED rather than omitted, and a note naming a dataset that no longer exists fails `--self-check`. Guarding in both directions is what keeps the hand-written layer small enough to stay true.
 - 2026-09-10 — **A tracked `.md` file reported by git as `Bin N -> M bytes` is never benign — it means NUL bytes, and mine were 100% NUL.** A `git status` returned `fatal: index file corrupt`; recovering `.git/index` surfaced that **11 tracked files were fully zero-filled** (allocated size intact, every byte `\x00`): the project ledger plus 10 pgx/certification artifacts. All 11 are files the **test suite regenerates**, and `.git/index` died in the same event — the NTFS signature of space allocated but data never flushed. **Root cause NOT established and deliberately not asserted:** C: had 35.5 GB free (15%), so disk-full is ruled OUT; an unclean process termination during a write is the leading hypothesis, unproven. **Recovery was total** because every file was committed: back up the corrupt index, `rm .git/index`, `git reset` (**never `--hard`** — that would have destroyed the uncommitted working tree), then `git checkout --` the zeroed paths. Verify by re-scanning **all** tracked files for all-NUL content, not just the ones git happened to flag.
 - 2026-09-10 — **A recurring "known-benign" diff earns a fresh look the moment its SHAPE changes.** Those same 11 files had shown up as modified after every test run all session, and I reverted them ~6 times as *date-only churn* — which was **true when I first verified it** (`analysis_date` was the only line that moved) and stopped being true later. I never re-checked, because the file list matched. The tell was in plain sight and specific: git switched from a line diff to `Bin 14709 -> 15903 bytes` on a markdown file. **Pattern-matching a diff to a remembered explanation is the same failure as quoting a number from memory** — the explanation was right once and then silently expired.
-- 2026-09-11 — **When the value cannot be sourced, build the seam and halt — do not substitute a remembered number or a different source class.** The EUCAST ECOFFs turned out not to be machine-fetchable at all (no downloadable table, no stable per-result URL, JS-only database; the rationale PDF fetched fine and redirects instead of carrying the value). What was buildable without any value still got built — a catalog that *refuses* (`ecoff_for()` raises unless an entry carries both `source_url` and `verbatim_quote`) and a classifier whose cut-off is a parameter — so the numbers now drop into a tested seam. Two temptations were refused and both are worth naming: a search tool's paraphrase of "the commonly cited 0.06 mg/L" is not a sourced quote, and swapping EUCAST for an EFSA/ECDC tabulation to avoid the stall changes the provenance class and is a user decision, not an execution detail. A wrong reference value is uniquely dangerous because everything downstream stays self-consistent: every isolate classifies, every test passes, and nothing can catch it.
+- 2026-09-11 — **[PREMISE CORRECTED 2026-09-12: the "not machine-fetchable at all" finding below is FALSE — stable per-result URLs DO exist (`https://mic.eucast.org/search/diagram/<id>`) and all four values are now SOURCED in `dna_decode/data/ecoff_catalog.py`. The real cause was a wrong query parameter, `search[species]=1` instead of `261`. The LESSON — build the seam and halt rather than substitute a remembered number — still stands and is why the values later arrived with locator and quote intact. Reusable: "six routes failed" is evidence about six routes, not a property of the source.]** **When the value cannot be sourced, build the seam and halt — do not substitute a remembered number or a different source class.** The EUCAST ECOFFs turned out not to be machine-fetchable at all (no downloadable table, no stable per-result URL, JS-only database; the rationale PDF fetched fine and redirects instead of carrying the value). What was buildable without any value still got built — a catalog that *refuses* (`ecoff_for()` raises unless an entry carries both `source_url` and `verbatim_quote`) and a classifier whose cut-off is a parameter — so the numbers now drop into a tested seam. Two temptations were refused and both are worth naming: a search tool's paraphrase of "the commonly cited 0.06 mg/L" is not a sourced quote, and swapping EUCAST for an EFSA/ECDC tabulation to avoid the stall changes the provenance class and is a user decision, not an execution detail. A wrong reference value is uniquely dangerous because everything downstream stays self-consistent: every isolate classifies, every test passes, and nothing can catch it.
 - 2026-09-11 — **Reusing a classifier whose vocabulary answers a different question typechecks and lies.** An ECOFF (binary wild-type / non-wild-type, mechanism presence) is not a clinical breakpoint (R/S tiers, intermediate zone, 4× safety margin), so `classify_wildtype` was written separately rather than passing the ECOFF into `mic_tiers.classify_tier` as `clsi_s` — which would have run and returned plausible tier strings for every isolate. Same shape as the log2-unit trap that returned zero resistant isolates and read as a clean, powered, all-susceptible cohort. Matching *types* is not matching *semantics*.
 - 2026-09-11 — **Session synthesis: every defect found today came from a MISMATCH between two independent records of the same fact. None came from reading the code, and none from a failing test.** The suite was green at every checkpoint (4619 → 4626 → 4626 → 4646, zero failures throughout), so the tests pinned each defect *after* it was found and surfaced none of them. Six, and the detector in each case was a second, independently-authored copy of the same quantity: (1) the coupling script reported 156,471 filtered rows while the **frozen acceptance bar** recorded 137,288 — the exact 19,183 gap was unparseable symbols, 12 of which are determinants AMRFinder actually *calls* (indels, frameshifts, nonsense, negative-coordinate promoter positions), about a fifth of the chromosomal arm; (2) gate G2's code tested `largest_source_share` of the whole cohort while the **negative-results memo** defines it as a *contingency table of class × BioProject* — the two agree on ordinary cohorts and invert at one source, where the named confound is structurally impossible, so the screen rejected a cohort we had already validated against; (3) `ecoff_is_resolvable_on_grid`'s **docstring** said "at or below" while its code read `>=` — the code was right, and implementing the docstring would have mis-declared a usable drug degenerate; (4) raw coupling declined with prevalence in **both arms**, a symmetry biology does not produce, which is what exposed the metric ceiling (the largest lineage holds 53 of 621 genomes, so a 400-carrier determinant has ~0.048 of coupling available in total — `gyrA_S83L` is 0.895 of achievable, not the 0.041 that reads as "decoupled"); (5) the memory loader's **size warning** disagreed with the file, which was 26.9 KB against a 24.4 KB limit and silently truncating entries out of context; (6) `git numstat` reported 1 insertion where I had claimed three edits, catching a false statement I had already made. **The load-bearing property is that every one of those second records was written for a different purpose — a pre-registration, a spec, a docstring, an index-size limit, a diff summary — and not one was created to be a checksum. They worked as checksums anyway, and only because they were authored independently and BEFORE the result.** The practical rule: when a run produces a count, a verdict, or a boundary, find the other place that same fact is already written down and reconcile the two *numerically* before trusting either. Reading the code again will not find these — the code is self-consistent, which is exactly the problem. And the corollary that cost the most today: a green suite is evidence that nothing you already thought to check has broken, and is not evidence that the result is right.
 
@@ -1016,3 +1016,715 @@ Reconciled memo: `wiki/glm_instrument_reconciled_2026-11-21.md`. Commits 44fe325
 **Open and worth naming:** the architecture choice of diffusion over autoregressive is REASONED from
 the positional finding, not MEASURED - an AR baseline on the identical corpus and scorer has not been
 run, and that is the highest-value untested comparison in the arm.
+
+## 2026-11-24 — the committed beyond-k-mer refusal was a 48-prediction artifact
+
+Artifacts: `wiki/glm_eval_set_inventory_2026-11-23.json` (set sizes plus a null-only admissibility
+screen), `wiki/glm_two_set_reading_rule_2026-11-24.json` (the bar, frozen before any model number
+existed at this geometry), `wiki/glm_beyond_kmer_two_sets_2026-11-23.json` (the four-set result).
+Commits 391e84e0..6bab3692. The committed 2026-11-22 artifact was not edited.
+
+**The correction comes first, because it retires a result this project had been reasoning from.**
+The committed run scored the orthology-free eval set at **6 windows x 8 positions = 48 predictions**
+and returned `EVAL_SET_UNINFORMATIVE_BELOW_UNIFORM`, on a strong order-3 null reading **1.4291**
+nats against uniform `ln(4) = 1.3863`. The same null, on the same set, over **every window and every
+position** reads **1.3571** — below uniform, so the gate clears. At the scorer's own defaults
+(120 windows x 30 positions, 3,600 predictions) **all four candidate sets are ADMISSIBLE**: the
+refusal does not stand, and the explanation recorded beside it — accessory-gene out-of-distribution
+failure, with a representative re-pretrain named as the only route to an informative measurement —
+does not account for a set whose own strong null predicts well above chance.
+
+**What replaces it is a stronger result, not an absence.** On matched left-only context the order-3
+chain BEATS the generator on 3 of 4 sets: orthology-free **-0.0191** `[-0.0320,-0.0068]`,
+sequence-withheld **-0.0222**, ortholog-bearing **-0.0248**, and withheld-orthology-free **-0.0094**,
+unresolved. The model does beat uniform on every set, so it learned something — just nothing a 4-mer
+conditional distribution cannot already express on this substrate.
+
+**Six lessons.**
+
+1. **An unbiased estimate at tiny n is not a weak result; it is an uninformative one** — and this one
+   was read as a property of the eval set for two days. The committed 48-prediction paired delta was
+   **+0.0192**, the model ahead. At 120 windows it is **-0.0191**, the model behind and resolvably so.
+   Nearly equal magnitude, opposite sign: the estimate carried no information about the direction of
+   the effect, let alone its size.
+
+2. **A refusal needs the same power as a claim, because a refusal is also a finding.** Nothing forced
+   the scoring down to 6 windows. The orthology-free set holds **648 list entries / 634 distinct
+   sequences**, the scorer refuses only when `len(of) < --n-windows`, and its own default of 120 would
+   have run. The 6 was a choice, not a ceiling the orthology filter imposed — and "the filter left too
+   few windows to score" is exactly the story the resulting number was read through.
+
+3. **Locate a cause by varying one factor at a time before naming it.** Holding the same six windows
+   and scoring every position moves the null 1.4291 -> **1.3541**, across uniform; holding eight
+   positions and using every window gives **1.3565**; all windows at all positions, **1.3571**. So the
+   factor is the TOTAL number of predictions, not which windows were drawn — the first six sit at
+   ordinary percentiles within the set (0.335, 0.41, 0.955, 0.531, 0.347, 0.054). The committed cell
+   reproduces exactly, which is what makes the other three cells trustworthy.
+
+4. **A permissive writer API is not the invariant.** Declaring the re-pretrain arm created a ledger
+   criterion whose key began `ceiling:`. `ArmsLedger.declare_arm` uses `setdefault` and accepts any
+   criterion key, but a CONSUMER — `scripts/declare_successor_arms.py::ceiling_criterion` — requires
+   **exactly one** such key and raises otherwise. That single raise took down **125 tests across eight
+   arms-ledger files**, none of which this plan touched, so a targeted run over the files the plan
+   named could not have seen it. Before adding a key to a shared ledger, grep its consumers for what
+   they require of the key SPACE and run their tests. Renaming the key to `generator-ceiling:`
+   restored all eight files (313 passed, 4 skipped) with the arm payload untouched.
+
+5. **An artifact that records no seed and no boot cannot have its intervals reproduced.** The
+   committed artifact's point estimates reproduce exactly; its confidence intervals do not, and no
+   `--boot` value tried explains them. That is recorded as unexplained rather than explained away, and
+   the scorer now stamps seed, boot and selection seed into every run's `run_args` so the next reader
+   is not in the same position.
+
+6. **An interval that excludes zero but not the equivalence margin supports only the first claim.**
+   The near-ortholog leak contrast is **-0.015372**, two-sample bootstrap 95% CI
+   `[-0.030708,-0.001625]`, against a margin of **0.01** nats frozen before the run, so the verdict is
+   `UNRESOLVED_CONTRAST_SPANS_THE_MARGIN`. Decomposed, the null improves on the ortholog-bearing arm
+   (-0.01) by more than the model worsens (+0.0054), so on this measurement the near-ortholog leak
+   favours the 4-mer chain rather than the model — the opposite direction from the concern the
+   orthology filter exists to address. The frozen rule's own clause forbids enlarging n until the
+   contrast resolves.
+
+**Open and worth naming:** none of this closes the autoregressive baseline named open on 2026-11-21.
+An order-3 Markov chain is a null, not an AR model, so a generator losing to a 4-mer conditional
+distribution says nothing about whether an AR architecture on the identical corpus and scorer would
+have done better. That comparison is still unrun.
+
+## 2026-11-24 (b) — a register write that never happened, a retracted wall, and a suite run with no summary
+
+Artifacts: `wiki/encode_roadmap_cloud_sizing.md` (the memo) ·
+`wiki/encode_substrate_census_2026-11-24.json` ·
+`wiki/encode_roadmap_training_budget_sources.json` ·
+`wiki/encode_roadmap_gate_screen_2026-11-24.json`. Commits `568e6a9e..1e8063d9`. Plan
+`plans/Price_The_Re_Opened_Epigenomics_Goal_On_Measured_Compute_And_Measured_Substrate_Plan/technical-plan.md`.
+The plan priced the ENCODE / Roadmap regulatory goal abandoned on 2026-05-12; it built and trained
+nothing, and the open residuals are in `TODOS.md`.
+
+1. **`ConstraintRegister.register()` mutates memory and returns a `Constraint`, so a registration
+   that never reached disk looks exactly like one that did.** In
+   `~/.claude/skills/soraya/scripts/constraint_expiry.py`, `register()` writes into `self._data` and
+   returns the object; **`save()` is a separate public method**, and its only call site in the whole
+   module is the CLI's `--register` branch (line 465). So the *library* API — the one an agent reaches
+   for when it imports the module — is write-silent, and `resolve()` and `check()` have the same
+   shape. Measured consequence: two registrations this session reported success, printed plausible
+   before/after row counts, and left `git diff` **completely empty**; and commit `cfdf4452`, whose
+   message reads *"Register the epigenomics goal's real constraint"*, added **no register row at
+   all** — `git show --numstat cfdf4452` is one line of `project_state/glm-umbrella-2026-10-07.md`
+   and nothing else. **The tell was arithmetic, not an error message**: two registrations each
+   claiming +1 produced a total that had not moved. Same family as the exit-0-while-doing-nothing
+   traps already recorded for this host (`robocopy` without `MSYS_NO_PATHCONV`, the piped-timeout
+   kill). **The rule: after a write through a register-style API, re-read from disk into a FRESH
+   object and confirm with `git numstat`** — never the returned value and never an in-memory row
+   count, since both are produced *before* the write that may not happen. Done that way the real
+   write is visible: 16 → 18 rows, 10 → 12 unresolved.
+
+2. **A retraction — and both sides of the comparison were the wrong quantity.** Commit `615c5467`
+   published *"data is the wall: 64,046.7 GiB against 21.3 GB free local disk"*, and it was said
+   aloud before it was checked; `15998565` carries the retraction in the memo as a visible
+   correction rather than a quiet edit. The **numerator** was a census of every released bigWig in
+   four assay families — unfiltered by organism (mouse included), by assembly, by output type and by
+   replicate, and raw signal rather than 128 bp bins — which against the reference's sourced track
+   composition is **20.7× its histone and 16.4× its DNase/ATAC tracks**. The census stays correct
+   *as a count*; it was a count of a different thing. The **denominator** was the wrong machine:
+   training runs on the cloud card the memo measures, so the ceiling is cloud storage, not this
+   laptop's `C:`. Computed properly the training tensor is **301.7–517.1 GiB**, so the retracted
+   figure overstated the quantity that matters by **212×** — and ~300–520 GiB is not obviously
+   blocking. **Two checks before any feasibility verdict: ask what the numerator is a count OF (a
+   released-file inventory is not a training set), and ask which machine the denominator belongs
+   to.** A wall is the single claim most worth re-deriving before publishing, because its only
+   function is to stop work.
+
+3. **A whole-suite `pytest tests/` run on this host crashes at teardown and prints NO summary, so
+   the exit code you read can be the pipeline's rather than pytest's.** The crash is a `pluggy`
+   `AttributeError` raised inside `pytest_unconfigure`, then `0xc0000374` (heap corruption) — *after*
+   every test has run, which is the dangerous part: the work completed and only the report was lost,
+   so the failure looks like an aborted run. **Splitting into 4 chunks with `--junit-xml` per chunk
+   works**, and produced a complete, nameable failure set: **9,924 collected / 9,738 passed / 14
+   failed / 172 skipped** over 9,924 unique test ids with **zero overlap between chunks** (checked,
+   not assumed) and 1,758 s of summed chunk time — which is not wall-clock, since the chunks ran
+   separately. Prefer the XML over stdout whenever the totals matter — it is
+   written per chunk and survives a teardown that eats the terminal report. Read a missing summary
+   as a crash to work around, not as a run to re-interpret.
+
+4. **A screen that REFUSES is saying the candidate is outside its vocabulary, which is not the same
+   as rejecting it.** `rejection_gates` accepts exactly two `intended_layer` values (`L1_AMR_RS`,
+   `L4_forward_continuous`) and refused this candidate outright, because L4 is defined as
+   *constructed-variation continuous fitness* while a regulatory track is natural-population and
+   non-fitness. **Declaring L4 anyway would have been worse than a mislabel:** only G6 takes the
+   layer itself, but the declaration asserts `variation_is_constructed`, and **five gates dispatch
+   on that**, so it would have changed which gates ran. The gates therefore neither cleared nor
+   rejected the label question — **the refusal IS the result**, and `REFUSED` must not be read as
+   `REJECTED`. Called directly, **G1/G2/G3/G7 pass and none trips**; the six gaps are
+   `insufficient_data` for three distinct reasons, which is the part worth carrying. **UNDEFINED,
+   so no cohort helps:** G9/G10 presuppose a variant-keyed rule and there is no causal-variant
+   catalog at all (supplying 0.0 would assert every locus records one), and G4's
+   surveillance-domination has no chromatin analogue. **A number exists but is the WRONG
+   quantity:** G5 wants fetchable assemblies and the census counted 60,055 *files*; G8 wants
+   effective lineages and the census counted biosample *ontology terms* — either substitution
+   would manufacture a PASS. **Genuinely unmeasured and cheap:** G6 needs the distribution of
+   signal VALUES, and the census never read one. Withholding an input is the honest move when the
+   available number is not the asked-for one.
+
+5. **The endpoint field is chosen by what was MEASURED, not by the organism it was measured in.**
+   The commissioning plan placed this candidate in `natural_organism_supervised`; the correct cell
+   is `natural_molecular_supervised_blindspot`, because a coverage-at-a-locus readout is a
+   **molecular** quantity however complex the organism. The error ran in the cautious direction
+   (`REQUIRES_DECONFOUNDING` is stricter than `WORKS`), which is the only reason it cost nothing —
+   and the `WORKS` verdict must not be quoted in support here, since its evidence base is supervised
+   variant-effect scoring in **one virus**. `eval/regime.py` was read, not edited: recording which
+   cell a candidate occupies is a read; adding a row is an authority call.
+
+**Open and worth naming:** compute is cleared and the data question is **not**. The requirement is
+computed; the cloud storage ceiling is unverified because every Kaggle-owned docs page is
+client-rendered and returned only its HTML title across 7 fetch attempts on 5 URLs, and **no number
+was recalled from memory** — the same refusal the absent wall-clock got, and the same shape as the
+ECOFF catalog's unsourced-value rejection. One browser lookup resolves it; see `TODOS.md`.
+
+## 2026-11-29 — three defects in the regulatory scorer
+
+All from `scripts/regulatory_arm_score.py`, the grader built 2026-11-28 to make
+`wiki/regulatory_activity_acceptance_bar.json` gradable. Every fix was scorer-side and the frozen bar
+is byte-unchanged. Commits `074fac41` / `2e00a10e` / `599926f9` carry the full reasoning; proof
+`wiki/regulatory_scorer_fix_nonvacuity_2026-11-29.json`; residuals in `TODOS.md`.
+
+- **"Exceeds EVERY member" over an empty set is TRUE, and the test asserted the same way.**
+  `panel_complete` checked the five declared baselines for KEY PRESENCE, so an all-`None` panel
+  passed it and the comparison loop then decided a universal quantifier over nothing —
+  `REGULATORY_SIGNAL` on a panel nothing had been scored on. The suite could not see it because the
+  positive-path test asserted `all(c["passed"] for c in out["checks"])`, also true over an empty
+  set, so 13 green tests could not distinguish a positive earned against five baselines from one
+  passed against none. **Reusable: assert a universal quantifier's domain SIZE beside it, in the
+  code and in the test — a completeness check over keys is not one over values.** Latest instance of
+  the recorded vacuous-guard class (ResFinder `POINT` rows, the unused `aac(3)` restriction, the HIV
+  operator-prefix guard, `verify_lock`'s empty-dict pass).
+- **`abs()` on an observed statistic converts a documented BUG SIGNATURE into a positive verdict.**
+  `wiki/decisions-log.md` already records an inverted metric as a calibration / label-column /
+  row-order / class-mapping signature rather than a result; the scorer took the magnitude of its own
+  primary, so a conditioned Spearman of **−0.80** against a panel of 0.10 returned
+  `REGULATORY_SIGNAL`. Comparing the SIGNED value needs no invented threshold — a negative simply
+  fails to exceed a positive panel and routes to the pre-registered `NO_CONDITIONED_SIGNAL`. The
+  asymmetry is the subtle part: observed is signed, panel members keep magnitude, because a strongly
+  anti-correlated baseline is a real bar to clear. **Reusable: recording a signature as a bug is not
+  enough — check that no grader downstream takes its absolute value.**
+- **Filtering before comparing makes a refusal misattribute its own cause.** NaN was stripped before
+  the surviving count was compared to the bar's pre-registered 200, so a 200-draw null carrying 7
+  NaNs refused with *"the null carries 193 draws but the bar pre-registers 200"*. The count never
+  was 193: 200 were produced and 7 were unusable. **The refusal was right to fire and wrong about
+  why**, which is the whole cost — it sends the next reader to the generator's draw count instead of
+  its numerics. Fixed by checking the RAW count first, then three separately-worded refusals, with
+  exit 3 meaning *the input disagrees with the bar* and 4 *the data cannot be scored*. The predicate
+  beside the message was wrong too: `~np.isnan` passes `±inf`, equally unusable in a quantile, so
+  `np.isfinite` replaced it. **Reusable: check whether a diagnostic names its own cause, not just
+  whether it fires — and when you fix the wording, re-examine the predicate next to it.**
+- **The pre/post side-by-side proof surfaced two boundaries the review had not named.** The pre-fix
+  scorer was extracted at `fbd3b9c1` and imported alongside the fixed module, each new check counting
+  as non-vacuous only where the two DIFFER; all seven differ. Beyond the three reviewed defects it
+  measured that a **single** unscored member was already a false positive, not just the all-`None`
+  extreme, and that an **infinite** draw returned `REGULATORY_SIGNAL` under the old NaN-only filter.
+  **The case worth reading twice: a NaN panel member returned `NO_CONDITIONED_SIGNAL` pre-fix, which
+  LOOKS safe** — it got there because every comparison against NaN answers `False`, losing by
+  accident rather than being refused, where the honest verdict is `INDETERMINATE_PANEL_INCOMPLETE`
+  with a different next action. **A right answer reached by accident is not a control.** The artifact
+  is pinned by `test_the_non_vacuity_proof_is_recorded`, so deleting it fails the suite rather than
+  quietly dropping the evidence. **Reusable: run the differ-check before writing the write-up — it
+  enumerates boundaries a review reasons past.**
+
+## 2026-11-29 (pm) — a contract review of the regulatory arm: the pins held and the bar cannot be satisfied
+
+A review pass, no code or bar edited. Full write-up `wiki/regulatory_arm_contract_review_2026-11-29.md`;
+evidence re-runnable via `scripts/regulatory_bar_satisfiability_probe.py` and
+`scripts/regulatory_scorer_airtightness_probe.py`.
+
+- **TWO LOCALLY-CORRECT DECISIONS COMPOSED INTO AN UNGRADABLE BAR, and nobody composed them.**
+  Declining a tissue axis was right ON THE EVIDENCE THEN — **that premise expired the next day
+  and the correction is below in the 2026-11-29 (evening) section: a multi-tissue substrate was
+  measured, so the blocker moved from missing DATA to a missing metric ARGUMENT.** Adding
+  `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` was right (it replaced a `SCORED` status carrying a NaN
+  primary). Ratifying the bar was right (its relative rule is a complete decision procedure).
+  **Together: two of the bar's five REQUIRED panel members are permanently unscorable** —
+  `tissue_label_shuffled` because the metric takes no tissue argument, `mean_profile` because
+  predicting every row by its own locus mean is constant within each locus BY CONSTRUCTION — and
+  `panel_complete` is the bar's first check, so **NEITHER of the bar's two SIGNAL outcomes is
+  reachable** -- the bar cannot answer its own question -- against a frozen forecast assigning the
+  indeterminate case **0.1**. (**Corrected after first writing: TWO of the four outcomes are
+  reachable, not one.** `score()` resolves a non-`SCORED` status through `_STATUS_TO_OUTCOME` and
+  returns BEFORE walking `check_order`, so `INDETERMINATE_GROUP_FLOOR` is reachable and
+  `panel_complete` never runs for such a record. My probe read only `check_order` and could not see
+  the route above it -- **a reachability claim is only as wide as the control flow you modelled**,
+  and the error ran in the flattering direction.) The amendment record, written the same day, saw
+  the input and drew the narrower consequence: *"the bar never receives a NaN to grade"* — true, and
+  about GRADING, while the COMPLETENESS consequence (a refused member carries no number, so the
+  first check fails forever) went unstated. **And the fact was not even unrecorded:** the plan's
+  own execution log named `mean_profile` as *"a second standing panel blocker"*, and the project
+  ledger's Action Log row 45 carries **both halves in ONE CELL** — it opens with *"RATIFY the
+  acceptance bar"* and later records that `mean_profile` *"now returns
+  UNSCORABLE_ZERO_VARIANCE_PREDICTOR carrying NO number"*. One row, one author, one day, and nothing
+  multiplied them together. **The failure is
+  COMPOSITION, not observation** — which is the worse of the two, because "write it down" was
+  already done. **Reusable: after a decision that makes something
+  unavailable, re-run the checks that REQUIRE it. A refusal added upstream is a missing input
+  downstream, and the two get decided in different sessions by different reasoning.**
+- **A contract test can tie the DECLARATION while the RUN goes unchecked.**
+  `test_the_group_floor_the_bar_names_matches_the_metrics_own_floor` ties the bar's
+  `minimum_rows_per_locus: 30` to `regulatory_metric.MIN_LOCUS_N` — a module **default**, where
+  `min_n` is an overridable keyword argument. Measured: `regulatory_association(..., min_n=2)` returns
+  `status=SCORED, min_n=2`; the scorer's `group_floor` PASSES printing *"every locus meets the 2-row
+  floor"*; the contract test stays green. The test does exactly what it says; the gap is that nothing
+  compares the bar's floor to the floor the SCORED RECORD actually used, and the scorer checks the
+  bar's `permutation_null_draws` while ignoring its `minimum_rows_per_locus`. **Reusable: pin the
+  value the run USED, not the value the module DECLARES — a default is not a commitment when the
+  parameter is overridable, and a green tie on the declaration reads like a tie on the run.** This is
+  the only path here reachable from the real producer with no hand-written file.
+- **A grader can validate its rulebook exhaustively and its input not at all.** The scorer refuses an
+  unknown check, an undeclared outcome and an unmapped status — and never validates the `result` or
+  `panel` record. Four measured wrong verdicts from one missing predicate, with two language traps
+  inside them: **`json.loads` accepts the bare literals `Infinity` / `-Infinity` / `NaN`**, so the
+  non-finite paths are CLI-reachable rather than hypothetical; and **Python `bool` subclasses `int`**,
+  so `float(False)` is `0.0` and a panel of five JSON `false` values reports *"all 5 declared members
+  present, scored"* — any positive observed then exceeds all five. **Reusable: the boundary that needs
+  a contract is the one carrying data you did not produce, and the predicate belongs where the value
+  is READ** — a validator scoped to the `result` record misses the `panel` side, which is where the
+  cleanest vacuous pass lived.
+- **A drift guard needs BOTH directions, and membership is not position.** `score()` refuses a check
+  the bar names that it cannot implement; nothing refused a bar that OMITS a check it does implement.
+  Measured on the live configuration: `check_order` minus `panel_complete` returns
+  `REGULATORY_SIGNAL`, and `check_order` with `primary_decision` moved first returns
+  `REGULATORY_SIGNAL` after one check — because that branch returns on success and short-circuits
+  every control behind it. **This is the one family that defeats the live blocker**, since
+  `_check_primary_decision` consults `_member_value` and never consults reachability. **Reusable: when
+  you refuse "a rule my code cannot implement", also refuse "a rule my code implements that the
+  document omits" — and where any step can short-circuit, ORDER is part of the contract, so a
+  set-membership guard passes the reordering.**
+- **The remedy was one artifact away and nothing carried it across.**
+  `wiki/glm_baseline_panel_definability_ratified_2026-11-28.md` had faced the identical shape a day
+  earlier on a DIFFERENT five-member panel — `mutation_count` and `blosum62` undefinable on a
+  cross-entropy readout because it has no variant and no residue — and resolved it as *regime-scoped,
+  not weakened*, replacing the two undefinable members IN KIND. That reasoning transfers to the
+  regulatory panel almost verbatim and was not transferred. **Reusable: search the repo for the SHAPE
+  of a problem ("my mandatory panel asks for an input this readout does not contain"), not for its
+  subject.** The near-miss worth naming: I almost recorded these as the same decision seen twice.
+  They are two distinct panels that share a pattern, and composing them would have been the
+  same-data/different-question confound.
+- **A probe's own verdict flag must be DECLARED per case, never derived from the output.** The first
+  run of the airtightness probe derived `wrong_verdict` from `verdict == "REGULATORY_SIGNAL"` and
+  reported nine; a record whose `within_locus` is the STRING `"0.80"` reaches that verdict and it is
+  the CORRECT answer for an observed of 0.80 against a panel of 0.10 — loose typing, not a wrong
+  verdict. Honest count is **eight of sixteen**. **Reusable: a severity flag computed from the thing
+  being measured will agree with itself** — same class as the PEAR normalizer-measured-against-itself
+  near-miss and the `n_joined == 23064` retraction.
+- **`preregistration.validate_bar` is NOT APPLICABLE here, which is different from unrun.** It takes
+  `Bar(value: float, derived_from: str)` and derives a numeric threshold by simulation; this bar
+  freezes no numeric effect-size tolerance by design. A grep for "never run against the regulatory
+  bar" was about to ship as a conformance gap. **Reusable: before filing "the project has a validator
+  and never pointed it at this", read the validator's signature — a shape mismatch is not a gap.**
+- **A reachability claim is only as wide as the control flow you modelled, and an idempotency guard
+  keyed on the REPLACEMENT cannot tell "done" from "about to be done".** Two errors from correcting
+  the first error, both mine, both found on review rather than by a test. (1) The satisfiability
+  probe reported ONE reachable outcome where there are TWO: `score()` resolves a non-`SCORED` metric
+  status through `_STATUS_TO_OUTCOME` and RETURNS before walking `check_order`, so
+  `INDETERMINATE_GROUP_FLOOR` is reachable with `panel_complete` never run. The probe read only the
+  bar's declared `check_order` and could not see the dispatch route above it — **so the scorer's
+  decision structure is not the document's list, which is also a second reason a bar-completeness
+  guard should constrain the dispatch rather than only the list.** The substantive finding was
+  unchanged (both reachable outcomes are INDETERMINATE, so no signal verdict is reachable) and the
+  count was wrong in the *flattering* direction. (2) The script applying that correction guarded with
+  `new_text[:48] in file`; four of six replacements OPEN WITH THE SAME WORDS as the text they
+  replace, so the prefix matched the unchanged file and it printed `SKIP (already patched)` four
+  times while changing nothing. **Reusable: verify a mutation by what should no longer be there, not
+  by what should now be there** — and enumerate every route to a verdict, not just the one the
+  document declares. See [[feedback_confirm_the_mutation_landed_in_a_non_vacuity_check]].
+
+## 2026-11-29 (evening) — the substrate was the problem, not the bar
+
+**CORRECTED 2026-11-30 — this heading is wrong. The substrate was NOT the problem; the ROW DEFINITION was. See the 2026-11-30 section at the end of this file.** The section below is kept as written.
+
+- **A metadata census is not a signal measurement, and the artifact's own field said so.**
+  `wiki/encode_regulatory_cohort_probe_2026-11-27.json` shipped with
+  `overall_status: METADATA_CANDIDATE` and `signal_coverage_status: "UNMEASURED"`. For three days a
+  decision about amending a pre-registered bar rested on that substrate, and three costed options
+  were written against it, while the probe's own status field named exactly what had never been
+  read. Measuring it took one afternoon and inverted the conclusion: the bar was never the problem.
+  **Reusable: a status field saying something is unmeasured is a WORK ITEM, not a caveat.** It had
+  already been read and quoted — in the memo that declined the tissue axis, as evidence FOR the
+  decline — without anyone noticing that the same field made the decline's premise untested.
+  **And the sharper half: `NEXT.md` had carried the remedy verbatim since 2026-11-26** — *"acquire
+  or find a true multi-tissue/multi-biosample assay before revisiting the within-locus across-tissue
+  metric"* — alongside the `0 loci` result itself. Two later passes re-derived that blocker by a
+  different route and presented it as new. **Reusable: before filing a finding as new, read the
+  project's own in-flight file for the SHAPE of it, not just its subject.** What was actually
+  missing was never the insight; it was the one measurement that would discharge the redirect.
+
+- **The scope cut that expired carried no expiry test, and measurement found it rather than a
+  check.** `regulatory_baselines.UNREACHABLE_MEMBERS` recorded, in prose, that a tissue axis was
+  declined because *"no scored multi-tissue substrate exists to add one against"*. That reason was
+  false within three days — the ENCODE tracks carry 23 distinct tissue terms across 30 donors — and
+  **nothing could have noticed**: this project has 22 registered constraints in
+  `soraya_runs/constraint-expiry.json` and not one of them covers this cut. The only tissue-adjacent
+  entry, `local-gpu-vram-blocks-dna-lm-finetune`, is the unrelated COMPUTE case.
+  **Reusable: a cut recorded only as a comment beside the code it cuts is invisible to every
+  mechanism that looks for expiries.** The prose was honest and well-argued; that is precisely what
+  made it feel finished.
+
+- **A hand-built fixture that agrees with a buggy parser is green while the parser is broken.**
+  Three of 26 bigWig-reader tests failed because my test builder packed the R-tree index header as
+  52 bytes (`reserved` as u64) where the format's is 48 (`itemsPerSlot` u32 + `reserved` u32). The
+  READER was right; the FIXTURE was wrong. Had I built the fixture first and adjusted the reader
+  until they matched, the suite would have been green against a parser that fails on the first real
+  byte. **Reusable: when a hand-built fixture disagrees with a spec-derived parser, resolve it
+  against the SPEC's arithmetic, not by making the two agree.** The tell was that the failure was
+  isolated to block lookup while all 23 pure-parsing tests passed — a layout error, not a logic one.
+
+- **I ranked two rules as decision-critical on the prediction that they would diverge, and they
+  agreed.** The filter-versus-global-refusal question on the locus floor was filed as the critical
+  issue because the two semantics would supposedly return different verdicts on this substrate.
+  Measured: **both return `SCORED`**, because every probed locus received all 30 tracks, so no locus
+  is thin and there is nothing to disagree about. **Reusable: "these two rules disagree" is a claim
+  about the DATA's heterogeneity, not about the rules.** It cannot be ranked critical before the data
+  exists. It stays live in principle, and the probe now reports both semantics permanently so the
+  first real divergence is visible rather than inferred.
+
+- **A registry of blockers recorded half its blockers, and that is why the composition went
+  unnoticed.** `UNREACHABLE_MEMBERS` named `tissue_label_shuffled` while the panel had TWO
+  permanently-inert members; `mean_profile` was inert only as a runtime consequence of the metric's
+  refusal, so it was invisible to any reader who had not actually run it. The module whose single job
+  is to record inert members recorded one of two. **Reusable: check a blocker registry for
+  COMPLETENESS against the thing it describes — a registry with entries in it reads as complete.**
+  The two now carry distinct `kind` values, because one awaits a substrate and the other is undefined
+  by construction, and a reader who cannot tell them apart will think acquiring data fixes both.
+
+- **Both fixes left the existing 54-test suite green, which is the whole argument for the 15
+  separate non-vacuity tests.** A test that passes before and after a change is evidence about
+  neither. Each new test names the wrong behaviour it would have accepted beforehand — including the
+  one that pins the detail string *"every locus meets the 2-row floor"* as no longer producible,
+  since verifying by what should no longer be there is stronger than verifying by what should now
+  appear.
+
+## 2026-11-30 — the row definition, not the substrate: four days on an axis that could not unblock anything
+
+**CORRECTED 2026-12-05 — two claims in the bullet below headed "A FLOOR AND A DE-CONFOUNDING PURPOSE…"
+do not hold, and the mechanism is now measured (`wiki/regulatory_control_direction_2026-12-05.md`).** The locus-label-shuffled member converges
+on the POOLED statistic BY CONSTRUCTION: it shuffles the GROUPING while the primary residualizes BOTH
+variables by locus mean, so under a random grouping every locus mean collapses toward the global mean and
+the residualization approaches the identity. So (a) *"two independent views agree"* is one view counted
+twice — the member IS a proxy for pooled (+0.001027 above it over 200 seeds, sd 0.000786), not a second
+measurement of the conditioning; and (b) *"if the grouping carried structure, destroying it would have
+moved the statistic"* is INVALID — the member lands on pooled whether or not the true grouping carries
+structure, so its failure to move is no evidence either way. **The CONCLUSION stands, on the first view
+alone** (pooled 0.2958 → within-locus 0.2884, −0.0074) and on the independent two-assay convergence
+recorded in the 2026-12-01 section. And in the bullet headed "THE PANEL MEMBER WHOSE JOB…", *"its
+statistic is an estimate of what the conditioning is worth"* survives only as a GAP: the member estimates pooled, so member-minus-conditioned
+tracks the cost. The bullets below are kept as written.
+
+- **A HEADCOUNT RULE AND AN ESTIMABILITY REQUIREMENT ARE DIFFERENT THINGS, AND SATISFYING THE FIRST
+  CAN LEAVE THE SECOND AT EXACTLY ZERO.** The regulatory bar's floor says *30 rows per locus*. The
+  arm defined a locus as one 200 nt element and its rows as the CELL TYPES measured for it, so the
+  DNA is byte-identical in every row of a locus. A predictor that reads sequence alone therefore
+  emits one number per locus; residualizing by the locus mean makes its within-locus residual
+  identically zero, and `regulatory_association` refuses it as
+  `UNSCORABLE_ZERO_VARIANCE_PREDICTOR`. **Measured, not argued**, on the real per-locus values:
+  sequence-only → refused with no number; tissue-aware, same signal and same loci → `SCORED` at
+  −0.035. So **going from 2 tissues to 30 satisfied the floor and left within-locus SEQUENCE
+  variation at exactly zero.** The 2026-11-26 remedy — *acquire a true multi-tissue assay* — was
+  aimed at the rule being measured rather than at the thing that was blocking, and four days of
+  ENCODE acquisition followed it.
+  **Reusable:** before acquiring data to clear a threshold, check that the quantity the threshold
+  gates is even DEFINED on the data you already have. A conditioned statistic needs variation in
+  BOTH variables inside a group; a group with zero predictor variance is not a hard case, it is an
+  undefined one, and no amount of the axis you are adding will change that.
+
+- **THE SAME GEOMETRY DISQUALIFIED ONE PANEL MEMBER AND THEN THE WHOLE PREDICTOR CLASS, AND IT WAS
+  FILED AS A QUIRK OF THE MEMBER.** `mean_profile` was recorded on 2026-11-29 as vacuous *by
+  construction* — constant within every locus, residual identically zero. That is the identical
+  mechanism that refuses every sequence-only predictor on the old row definition. The arm had the
+  diagnosis in hand, scoped to one of five panel members, and never asked whether the mechanism was
+  a property of the member or of the design. **When a refusal is traced to a mechanism, ask what
+  else that mechanism covers before scoping it to the thing you found it on.**
+
+- **A FLOOR THAT EVERY CANDIDATE PASSES IS NOT A GATE, AND THE CONTROL I BUILT FOR SOMETHING ELSE IS
+  WHAT SHOWED IT.** The element probe drew a matched random window per element purely as a
+  coordinate-plausibility check. All 60 random windows returned 30 rows too. On genome-wide
+  continuous signal tracks the row-count floor is satisfied by ANY interval, so it measures coverage,
+  not element-ness and not whether anything there needs explaining — `FLOOR_REACHABLE` is weaker than
+  it reads. **A control added for one purpose can answer a question you did not pose; read it for
+  more than the reason you built it.** The same control also reversed a claim I had made hours
+  earlier: I demoted filter-vs-global-refusal to *live in principle, not demonstrated*, when in fact
+  it cannot bite on a substrate whose tracks carry a value at every base.
+
+- **"WE NEED TO ACQUIRE DATA" WAS FALSE WHILE THE DATA SAT IN THE REPO, AND THE MEASUREMENT THAT
+  SHOWED IT TOOK ONE COMMAND.** Measured 2026-11-30: HepG2 **61,463** elements with activity, K562
+  **98,332**, in BOTH only **7,321**. The 2026-11-26 probe used the *shared* set because the design
+  needed two tissues per element — which is precisely where "2 rows per locus" came from. Define a
+  locus as a genomic REGION and let the rows be the many DISTINCT elements inside it, and K562 alone
+  gives 1,251 loci of ≥30 elements at 500 kb. **An availability claim is a measurement, not a
+  recollection** — this repo already carries that lesson for datasets, and it applies to a SUBSET of
+  a dataset you have already loaded.
+
+- **I ALMOST REPORTED 87% FEASIBILITY FROM THE WRONG FILE.** The first binning run measured the
+  library DESIGN workbook (121,376 elements) and reported 83–87% of bins clearing 30. The metric
+  needs measured ACTIVITY, which is a different and smaller set. Caught before reporting, and only
+  because the number looked better than the earlier probe's wall. **A feasibility figure must be
+  computed over the rows that will actually be scored, not over the catalogue they were drawn from.**
+
+- **A PRE-REGISTERED BAR CAN BE SILENT ON THE ONE PARAMETER THAT DECIDES ITS VERDICT.** The bar pins
+  the function, the formula, `group: "locus"` and the floor, and never defines what a locus IS. Two
+  admissible readings give opposite outcomes — one makes every sequence-only model unscorable, the
+  other makes the primary estimable. Choosing between them AFTER seeing that one fails has the shape
+  of bar-shopping even when the justification is mechanical. **The honest move is to CLOSE the hole
+  by amendment, with the rule fixed before any score, the failed reading recorded beside it, and no
+  parameter chosen by comparing scores — not to pick the reading that works and say nothing.**
+
+- **TWO AMENDMENTS THAT LOOK INDEPENDENT WERE ONE DECISION, AND I HAD PARKED ONLY HALF OF IT.** For
+  two days the user was asked to settle `mean_profile`'s removal from `panel_order`. Measured: that
+  alone buys nothing, because under the old locus reading a sequence-only model refuses at the
+  PRIMARY — one check EARLIER than the panel. Defining `locus` alone leaves `panel_complete` failing.
+  **When a decision is parked, re-derive whether it is still the binding one; a question can stay
+  open while the thing it was blocking moves.**
+
+- **A FLOOR AND A DE-CONFOUNDING PURPOSE CAN BE IN DIRECT TENSION, AND SATISFYING THE FLOOR CAN
+  MAKE THE WHOLE MEASUREMENT VACUOUS.** The arm's first score landed and the number diagnoses the
+  bar rather than any model. The bar exists to cancel the locus main effect; at the grouping its own
+  30-row floor forces there is almost nothing to cancel. Two independent views agree: de-confounding
+  moves the best baseline from pooled **0.2958** to within-locus **0.2884** (**-0.0074**), and the
+  locus-label-shuffled null — which keeps the values and the predictions and randomizes only the
+  grouping — lands at **0.2976** against its own pooled **0.2958** (**+0.0018**). If the grouping
+  carried structure, destroying it would have moved the statistic. So `within_locus` is within about
+  one part in thirty of the POOLED figure the bar itself labels inflated and forbids as a headline.
+  The floor is the forcing term: at 100 kb, fine enough for a locus mean to be local, **5 loci and
+  0.2% of the substrate** clear 30 rows. **Reusable: when a pre-registered bar carries both a
+  minimum-group-size floor and a within-group conditioning purpose, measure whether the grouping the
+  floor permits still has a confound worth removing — a floor can be met at a scale where the
+  conditioning is inert, and the statistic then silently reverts to the one the bar forbids.**
+
+- **THE PANEL MEMBER WHOSE JOB IS TO PROVE THE GROUPING MATTERS IS THE ONE THAT SHOWED IT DOES NOT.**
+  I expected `locus_label_shuffled` to be a formality. It is the sharpest instrument in the panel:
+  because it randomizes only the grouping, its statistic is an estimate of what the conditioning is
+  worth. Reading it as a pass/fail control would have thrown that away. **A null is a measurement,
+  not a checkbox — read its VALUE, not just whether it was beaten.**
+
+- **AND THE ORDERING IT PRODUCES MUST NOT BE OVER-READ.** The best baseline (0.2884) sits just under
+  that null (0.2976). The scorer requires the primary to exceed every scored member, so mechanically
+  that is `NO_CONDITIONED_SIGNAL` — but the gap is **0.0092** with **no confidence interval on
+  either figure**, so the honest statement is that they are indistinguishable, which is the finding,
+  rather than that the baseline was defeated, which is a story the numbers do not support. The one
+  comparison here that is NOT knife-edge is k-mer over GC, 0.2884 against 0.1771.
+
+- **TWO RUNS DIED AND BOTH FAILURES WERE IN THE CHEAP HALF.** Scoring cost about 24 minutes; the
+  formatting cost microseconds and is where both bugs were. The first run ended in `| grep | tail`,
+  so the reported exit status belonged to `tail` and a crashed run looked like a short clean log —
+  the recorded piped-kill trap, walked into anyway. The second completed every expensive stage and
+  then lost every number to `array or []`, which raises on a multi-element numpy array, in the
+  report builder. **Persist the expensive half the moment it exists, before any formatting runs, and
+  never let a pipe own the exit code of the thing you care about.** The cache carries a substrate
+  fingerprint and refuses on mismatch, because a cache that silently applied to the wrong rows would
+  publish numbers from a different measurement.
+
+## 2026-12-01 — a statistic that is 96% design, and a frozen vocabulary that asked the wrong question
+
+- **ETA-SQUARED IS MOSTLY A FUNCTION OF GROUP COUNT, AND THE SIZE-MATCHED NULL IS THE ONLY THING
+  THAT SEPARATES DATA FROM DESIGN.** Asking how much of lentiMPRA activity variance the locus mean
+  explains, at 10 kb bins: raw **0.7033**, size-matched shuffled null **0.6739**. **96% of the
+  headline was inflation** — 66,259 groups for 98,332 points, median rows per locus **one**, so group
+  means fit noise. The raw curve across 10 kb to 5 Mb falls 0.7033 -> 0.0193 and reads as a strong
+  scale-dependent confound; the GENUINE excess is **+0.0294 -> +0.0132**, nearly flat. **Reusable: a
+  variance-explained statistic over groups you chose is partly a measurement of your own design.
+  Match the null on group COUNT and group-SIZE DISTRIBUTION, randomize only membership, and report
+  the excess — the raw value belongs beside it so the inflation stays visible.**
+
+- **I FROZE A VERDICT VOCABULARY BEFORE THE RUN, WHICH WAS RIGHT, AND FROZE THE WRONG QUESTION.** The
+  classifier asks whether a confound EXCEEDS ITS NULL and prints `CONFOUND_AND_FLOOR_COMPATIBLE`. At
+  n=98,332 a +0.018 excess clears any null's maximum, so the label certifies **detectability** while
+  the decision turns on **materiality**. The verdict is mechanically correct and substantively
+  misleading, and it is the same failure this project keeps recording in the acceptance bar itself —
+  committed before the mechanism was understood. **Pre-registration protects against fitting the
+  rule to the result; it does NOT protect against asking the wrong thing. Left unedited in the
+  artifact with the caveat beside it, because retro-fitting it to agree with me is the worse error.**
+
+- **MY OWN FRAMING FROM THE NIGHT BEFORE WAS OVERTURNED BY ONE CHEAP MEASUREMENT.** I had written
+  that the floor and the de-confounding purpose were in direct tension — satisfy one or the other.
+  That implies a finer grouping would buy a real confound. Measured: 50x finer buys **1.6x** more
+  genuine confound and costs the entire substrate. The tension is real and is NOT the binding
+  problem; the binding problem is that the confound is ~2% at every scale. **Before building around
+  a tension, measure what resolving it would actually buy — a trade-off whose good side is worth
+  nothing is not a trade-off.**
+
+- **COORDINATE ON A MEASUREMENT, NOT ON SILENCE — AND THE PEER KNEW SOMETHING I DID NOT.** Told to
+  clear laptop memory with a parallel session, I messaged it and committed to staying small if it did
+  not answer. It answered: go ahead under ~3 GB — and added that **server2 has a failing system
+  disk**, which independently explained the `ssh server2` failure I had just hit and removed a host I
+  was about to treat as the fallback. **A coordination message is worth sending for what comes back
+  that you were not asking about.**
+
+- **A CONTROL EARNS ITS KEEP WHEN TWO MEASUREMENTS WITH 2,000-FOLD DIFFERENT INFLATION AGREE TO 3%.**
+  The locus-confound excess is **+0.0208** on lentiMPRA at 100 kb (19,874 groups over 98,332 rows,
+  size-matched null **0.2023** — 91% of the raw value was design inflation) and **+0.0214** on the
+  ENCODE tiled design (90 groups over 1,350,000 rows, null **0.0001** — essentially none). Ratio
+  **1.03**. Reported RAW the same data reads as *"lentiMPRA has 10x the locus confound of ENCODE"*
+  (0.2231 vs 0.0215), which is purely a function of how many groups each grouping produced.
+  **Reusable: when the same quantity is measured under two very different designs, the agreement of
+  the de-biased statistic is the strongest available evidence that the de-biasing works — stronger
+  than any argument about the estimator. Seek that contrast deliberately rather than measuring twice
+  the same way.**
+
+- **TWO UNRELATED ASSAYS CONVERGING ON THE SAME SMALL NUMBER TURNS A DATASET PROBLEM INTO AN
+  INSTRUMENT PROBLEM.** An episomal reporter activity readout and an endogenous chromatin mark, with
+  different biology and different row geometry, both put ~2% of variance in the locus mean. After one
+  substrate that is a property of that substrate; after two it is a property of the QUESTION. The
+  arm's conditioning was a sound precaution against a confound that is small, and no further
+  re-binning of anything on this host can change it. **Reusable: before building more apparatus to
+  cancel a confound, measure the confound on a SECOND, unrelated substrate — convergence tells you
+  whether you are fixing the data or discovering something about your own method.**
+
+- **THE STATISTIC A BAR FORBIDS CAN TURN OUT TO BE BARELY WORSE THAN THE ONE IT MANDATES, AND THAT IS
+  MEASURABLE.** The bar labels pooled Spearman "reported as inflated" and refuses it as a headline;
+  measured, de-confounding moved the best baseline 0.2958 -> 0.2884, an inflation of **0.0074**. So
+  the mandated statistic cannot be meaningfully better than the forbidden one. **A pre-registered
+  precaution deserves the same empirical check as a result: quantify what it is protecting against
+  before treating its output as more trustworthy than the thing it replaced.**
+
+- **"USE THE NIGHT" WAS A RESOURCE I DECLINED ON A FALSE PREMISE, AND THE USER HAD TO ASK WHY.** I
+  told them nothing could run between turns. Background jobs DO run across turns and re-invoke the
+  session on completion — I had used that mechanism three times the same evening. What is genuinely
+  unavailable is an unattended autonomous DECISION loop; I let that true limit stand in for a false
+  one about COMPUTE and ended a turn with an idle machine and the next job already identified in my
+  own message. **Reusable: when declining a resource, name the exact capability that is missing and
+  check whether it is the one the task needs — an 8-hour decision loop and an 8-hour compute job are
+  different asks, and conflating them silently wastes what was offered.**
+## 2026-12-05 — nothing checked a panel member's direction
+
+Record `wiki/panel_direction_2026-12-05.md`; mechanism `wiki/regulatory_control_direction_2026-12-05.md`.
+Everything below is a **disclosure that changes no verdict anywhere**, rests on **one** measurable member,
+and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor 30 / K562).
+
+- **THREE GUARDS AGAINST NEIGHBOURING FAILURES WERE ALL BLIND TO THE SAME MEMBER, BECAUSE EACH ASKED AN
+  ORTHOGONAL QUESTION.** `panel_is_complete` asks whether every declared member is PRESENT,
+  `panel_reachability` separates absent from present-but-INERT, and the scorer's
+  `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE` asks whether the primary is A MEMBER of its own panel. A member can
+  be present, reachable and distinct from the primary and still point the wrong way: `locus_label_shuffled`
+  concentrates **378.45** of its own spreads from zero but only **1.3095** from the primary's POOLED figure
+  (`INVERTED_CONCENTRATES_ON_FORBIDDEN`), while the correctly shaped control — the predictor permuted
+  within TRUE loci — sits at **0.4153** and **61.93** (`ORIENTED`). Requiring the primary to beat the
+  first inverts the purpose of the measurement. **Reusable: completeness, reachability and membership are
+  each orthogonal to DIRECTION — a comparison set can be fully populated, live and distinct and still be
+  pointed backwards, so direction needs its own check.**
+
+- **THIS IS THE FOURTH MEMBER OF ONE FAMILY, AND EACH FIX HARDENED THE LAYER IN FRONT OF THE NEXT.**
+  (1) vacuous PASS — an empty comparison set, so "exceeds every member" is trivially true (2026-11-29,
+  fixed by hardening **completeness**); (2) vacuous FAIL — the primary listed among its own baselines
+  (2026-12-02, a **membership** problem completeness could not reach); (3) absence reported where a
+  measurement exists — the regime map's only cross-organism row unreachable from its own entry point
+  (2026-12-05, **reachability**); (4) an inverted control (this one, **direction**). **Reusable: when a
+  guard closes one way for a check to return a verdict the data did not produce, look for the next way
+  rather than treating the family as closed — four axes in, each new member was invisible to every
+  previous fix.**
+
+- **A NAME IS NOT A DEFINITION, AND I DECLARED A MEMBER RANDOMIZED BECAUSE OF WHAT IT WAS CALLED.** The
+  plan that scheduled this work recorded the GLM panel's `shuffled_null` as randomized; `fit_composition`
+  counts bases and normalizes, and the script's own header already called it *"the FIT-SIDE reading"* of a
+  shuffled model — the definition sat a few lines from the name I read. Consequence is not cosmetic: **no
+  member of the GLM panel is randomized**, so the concentration half cannot run on that panel at all and
+  the repo-wide measurable set is ONE member, not the two the plan assumed. **Reusable: read the function,
+  not the identifier — a member's direction is a claim about its DEFINITION, and the cost of inferring it
+  from the name is a measurement you think you have and do not.**
+
+- **MY OWN AUGMENT-ONLY GUARD COULD NOT FAIL, AND I FOUND THAT BY TRYING TO BREAK IT RATHER THAN BY READING
+  IT.** It compared the scorer's verdicts before and after computing the disclosure. Mutating
+  `UNREACHABLE_MEMBERS` did not trip it (the case runner re-initializes that per case and masks it); nor did
+  truncating the shared bar (the cases carry their own explicit panels and the verdicts are insensitive to
+  it). **A check that cannot fail is the first member of the exact family this work is about**, so it was
+  replaced rather than documented: the shipped form compares the shared STATE directly and fires on any
+  mutation whether or not that mutation moves a verdict. **Reusable: prove augment-only by DIFFING the
+  artifact (31 fields added to the airtightness report, all under the new key, nothing removed or changed)
+  and by a guard on state — a test asserting "the verdicts did not change" is vacuous exactly when the
+  verdicts are insensitive to everything that matters.**
+
+- **A DEGENERATE SPREAD MADE THE CLASSIFIER ACCUSE AN INERT NULL ON NO EVIDENCE, AND REVIEW CAUGHT IT WHERE
+  MY OWN CHECKS DID NOT.** With every draw identical, each non-zero distance mapped to infinity, a member
+  sitting midway between the two references gave infinity-over-infinity = NaN, the separation comparison was
+  then false, execution fell through to a strict less-than between two infinities, also false, and the
+  function returned INVERTED. The input that produces it is a null whose seed moves it not at all — and
+  INVERTED is a confident accusation. The fix decides on RAW distance and flags that the two figures are raw
+  rather than multiples of a spread. **Reusable: confidently wrong is the dangerous direction for a guard,
+  so enumerate the degenerate inputs (zero spread, exactly-on-reference) and make sure the fall-through
+  verdict is the cautious one — and when units change, say so in the output rather than switching silently.**
+
+- **AN ORIENTATION PARAMETER LOOKS LIKE CEREMONY UNTIL TWO LIVE PANELS DISAGREE.** The regulatory bar treats
+  a HIGHER association as better; the GLM mandated panel treats a LOWER cross-entropy as better, so a guard
+  written for one convention silently inverts on the other. The pinning test feeds IDENTICAL draws against an
+  IDENTICAL primary through the classifier twice, changing only the convention, and asserts the side verdict
+  inverts — making the helper ignore its orientation argument fails it. The classifier also reports
+  concentration (orientation-free, drives the verdict) and side (orientation-dependent, corroborating)
+  **separately** rather than averaging them, and deliberately does NOT ask whether the member exceeds the
+  primary: a member legitimately above the primary only means the primary failed, and conflating the two
+  would make every honest failure look like a broken panel. **Reusable: before writing a cross-panel guard,
+  check whether the panels share a sign convention — and keep an orientation-free question separate from an
+  orientation-dependent one instead of collapsing them into a single number.**
+
+- **THE TOLERANCE DID NOT DECIDE THIS, AND THAT IS WORTH MEASURING RATHER THAN ASSERTING.** The verdict is
+  unchanged as the nearness tolerance sweeps 1.0 → 50.0, because the two references sit 378.45 against
+  1.3095 spreads away — a factor of 289 — and a test pins the sweep. **Reusable: when a verdict depends
+  on a threshold you chose, sweep it and pin the sweep; "I could not have tuned this to the answer" is a
+  claim that can be demonstrated.**
+
+## 2026-12-06 — the fix I proposed would have broken the finding it was protecting
+
+- **A review's proposed remedy can be worse than the defect, and the only way to know is to run it
+  against the case the defect's own evidence rests on.** Reviewing the direction guard shipped the
+  day before, I found it could return a DECISIVE verdict about a member concentrating on NEITHER
+  reference, and prescribed: split the branch so neither-near is never decisive. Splitting it alone
+  **destroys the committed finding's threshold invariance** — at `near_sd=1.0` the real member is
+  1.31 of its own spreads from the forbidden reference, so under a split-only rule it is near
+  neither, becomes `AMBIGUOUS`, and the memo's "the verdict is unchanged as `near_sd` sweeps 1.0 →
+  50.0" becomes false. The remedy needed a second component (an absolute scale) in the same change.
+  **Before applying a fix, re-derive the measurement that the thing being fixed is the evidence for.**
+
+- **`OR` versus `AND` on two sufficient tests is outcome-determinative, not stylistic, and I picked
+  the wrong one first.** I wrote that nearness should require BOTH the distributional test and the
+  absolute one. Measured: AND makes the real member near neither reference (it passes the absolute
+  test at 0.001 and fails the sd test at 1.31 > 1.0), while OR keeps it decisive. The right framing
+  is that each test is **sufficient evidence** of concentration, so the second arm only ever ADDS
+  nearness and can never remove it — which is now pinned by a test that supplies a tolerance far
+  tighter than the gap and asserts the verdict does not move.
+
+- **Recompute a check from the generator's OUTPUT, never from the parameters it was asked for.** The
+  sweep's independent guard recomputed nearness from the requested `(centre, spread)` of synthetic
+  draws while the classifier measured the draws themselves. `_ramp(centre, spread)` only
+  *approximates* both, so at the 3.0 decision cliff the two paths disagreed: one cell was 2.9850
+  actual spreads from the reference (earned) and just over 3.0 nominal (not earned), and the sweep
+  **reported an unearned decisive verdict that did not exist** — a false accusation against correct
+  code. The draws are the input the verdict is about, so the guard must measure them. Independence is
+  preserved by not consulting the classifier's output, not by refusing to look at its input.
+
+- **A scan over one branch is not a scan, and the understatement flattered the code.** The review's
+  first scan used only degenerate (zero-spread) draws and found "22 such centres". Across six spreads
+  from 0.0 to 0.2 the same defect produces **420 unearned decisive verdicts out of 653** — 64%. The
+  hole existed at every spread; the scan could only see one. **When a function branches on a property
+  of its input, the grid has to vary that property.**
+
+- **An absolute tolerance belongs to the substrate, not to a pure contract — so give it no default.**
+  The scale at which a difference matters is a regulatory conditioning cost here and a cross-entropy
+  nat elsewhere; inventing a module-level constant would have been a number fabricated inside a
+  contract that cannot know the domain. `abs_tol=None` means the arm never fires, which is stated in
+  the docstring together with what it costs (in the degenerate branch, only exactly-on resolves).
+  Related trap, measured: the cost is stored **signed negative** in the artifact, so a caller
+  forwarding it unmodified gets a tolerance that silently never fires.
+
+- **An orthogonal fact goes in a FIELD, not in a new enum value.** Four situations collapsed into
+  three verdicts, so `on_neither` and `between` — both `AMBIGUOUS`, and genuinely different findings —
+  would have been indistinguishable. A fifth verdict breaks every consumer written against the old
+  set; a `concentration` field carries the distinction at no cost, and `verdict_is_a_problem` already
+  flags `AMBIGUOUS`, so folding both there is the safe direction. A test proves all four values are
+  reachable, because a declared constant the code cannot emit is a claim about behaviour that does not
+  exist.
+
+- **"Impossible by construction" is almost always narrower than it sounds — say which failure it
+  closes.** Resolving a declaration's references by name closes a **role swap** (the caller can no
+  longer hand them over in the wrong order). It does **not** close a **mis-valued name**: bind
+  `signal_destroyed_zero` to the pooled statistic and the answer still inverts, confidently. A test
+  pins that it still inverts, so the scope note cannot quietly widen into the stronger claim.
+
+- **A wrong comment in a frozen surface can be made discoverable without being rewritten.** The
+  comment at `scripts/regulatory_arm_first_score.py:313-317` states two things the measurement
+  contradicts, but it states the INTENT of a frozen acceptance bar. Appending a pointer to the
+  measurement — leaving both clauses exactly as written — removes the trap without taking the user's
+  decision, and `ast.dump` equality plus a zero non-comment-line diff proves the edit changed no
+  behaviour. A third option existed between "rewrite a frozen claim" and "leave a reader to inherit it".

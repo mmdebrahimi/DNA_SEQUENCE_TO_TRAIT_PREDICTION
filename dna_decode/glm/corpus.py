@@ -60,6 +60,10 @@ class CorpusStats:
     n_skipped_edge: int = 0
     n_skipped_ambiguous: int = 0
     n_overlapping_cds: int = 0
+    #: CDS-only: multi-segment (joined) CDS dropped because reading frame is not reconstructable.
+    n_skipped_joined: int = 0
+    #: CDS-only: dropped for length < min_len or length not divisible by 3.
+    n_skipped_frame: int = 0
     strand_counts: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
@@ -69,6 +73,8 @@ class CorpusStats:
             "n_skipped_edge": self.n_skipped_edge,
             "n_skipped_ambiguous": self.n_skipped_ambiguous,
             "n_overlapping_cds": self.n_overlapping_cds,
+            "n_skipped_joined": self.n_skipped_joined,
+            "n_skipped_frame": self.n_skipped_frame,
             "strand_counts": dict(self.strand_counts),
         }
 
@@ -195,6 +201,73 @@ def window_context(genome: dict[str, str], w: UpstreamWindow, ctx: int) -> str |
     return None if set(out) - _DNA else out
 
 
+class ConditioningFrameError(ValueError):
+    """A conditioned training pair whose prompt length would break the reading frame."""
+
+
+def build_conditioned_cds_pairs(
+    genome: dict[str, str],
+    windows,
+    *,
+    context: int,
+    length: int,
+) -> tuple[list[str], dict]:
+    """`context` upstream bases + the first `length` in-frame CDS bases, per window.
+
+    WHY THIS EXISTS, and it is a correction rather than a feature. The CDS-capacity arm trained on
+    BARE CDS unconditionally and then scored CONDITIONALLY against a `context`-bp upstream prompt.
+    That mismatch is one of the two confounds in the `glm-cds-capacity-v1` verdict, and it can only
+    be closed from the TRAINING side: `knob_contract.validate_comparison_mode` refuses an
+    UNCONDITIONAL score against the CDS reference, because an unanchored sample's codon phase is
+    arbitrary and smears frame-periodic structure across all three phases.
+
+    The upstream bases come from `window_context`, which is the SAME function the scoring path uses
+    to build its prompts -- deliberately, so the two ends of the comparison cannot drift apart. A
+    second implementation here would be exactly the one-definition breach this module guards against.
+
+    A window whose context would run off the contig is SKIPPED and COUNTED, never truncated: a short
+    prompt would silently change the pair geometry, and a zero skip count is itself the signal that
+    the conditioned path never engaged.
+
+    Returns `(pairs, stats)`; every pair has length exactly `context + length`.
+    """
+    if context % 3 != 0:
+        raise ConditioningFrameError(
+            f"context={context} is refused: the prompt length MUST be a multiple of 3. The CDS "
+            "continuation is trained against a reference whose index 0 is codon position 0, so a "
+            "prompt of length 3k+1 or 3k+2 makes the continuation start mid-codon and the model "
+            "learns a DIFFERENT reading frame from the one it is scored in. This mirrors "
+            "knob_contract.validate_comparison_mode so the training and scoring ends cannot drift."
+        )
+    if context <= 0 or length <= 0:
+        raise ConditioningFrameError(f"context={context} and length={length} must both be positive")
+
+    pairs: list[str] = []
+    n_short = 0
+    n_no_context = 0
+    for w in windows:
+        if len(w.seq) < length:
+            n_short += 1
+            continue
+        ctx = window_context(genome, w, context)
+        if ctx is None:
+            n_no_context += 1
+            continue
+        pairs.append(ctx + w.seq[:length])
+
+    stats = {
+        "n_windows_in": len(list(windows)) if not hasattr(windows, "__len__") else len(windows),
+        "n_pairs": len(pairs),
+        "n_skipped_short_cds": n_short,
+        "n_skipped_no_context": n_no_context,
+        "context_bp": context,
+        "length_bp": length,
+        "pair_bp": context + length,
+        "context_divisible_by_3": context % 3 == 0,
+    }
+    return pairs, stats
+
+
 def random_genomic_windows(
     genome: dict[str, str],
     *,
@@ -270,6 +343,86 @@ def gc_fraction(seq: str) -> float:
     return (seq.count("G") + seq.count("C") + seq.count("g") + seq.count("c")) / len(seq)
 
 
+def _replace_seq(window: UpstreamWindow, seq: str) -> UpstreamWindow:
+    """UpstreamWindow is frozen, so a derived corpus needs a copy rather than a mutation."""
+    from dataclasses import replace as _dc_replace
+    return _dc_replace(window, seq=seq)
+
+def extract_cds_windows(
+    genome: dict[str, str],
+    gff_path,
+    *,
+    min_len: int = 300,
+) -> tuple[list[UpstreamWindow], CorpusStats]:
+    """In-frame CDS sequences, strand-corrected so index 0 IS codon position 0.
+
+    **This body used to live in `scripts/glm_frame_headroom_probe.py::load_cds`.** It was moved here
+    for the same reason `build_natural` became `build_natural_set`: the probe that measured the frame
+    headroom and the runner that scores a generator on CDS must read the SAME corpus definition. A
+    second copy written for the runner would have been the one-definition breach this module's
+    docstring exists to prevent, so the script now delegates here and keeps its own return contract.
+
+    Why the filters are strict rather than salvaging: a JOINED (multi-segment) CDS shares one `ID=`
+    across rows -- the programmed-frameshift shape this repo has documented at `dnaX` -- and a wrong
+    join silently corrupts the reading frame, which is the ONE variable a frame probe measures. Such
+    rows are DROPPED and counted (`n_skipped_joined`), never concatenated. Likewise a CDS whose length
+    is not divisible by 3 cannot be frame-aligned at all (`n_skipped_frame`).
+
+    Sequences are upper-cased here. `load_fasta` deliberately does not upper-case, and the original
+    script's reader did; doing it in this function keeps the relocation behaviour-identical for the
+    probe AND correct for any other caller.
+    """
+    from collections import defaultdict
+    from pathlib import Path
+
+    contigs = {k: v.upper() for k, v in genome.items()}
+    if not contigs:
+        raise ValueError("extract_cds_windows: empty genome")
+
+    seen: dict[str, int] = defaultdict(int)
+    rows: list[tuple[str, int, int, str, str]] = []
+    for line in Path(gff_path).read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        f = line.split("	")
+        if len(f) < 9 or f[2] != "CDS":
+            continue
+        key = ""
+        for part in f[8].split(";"):
+            if part.startswith("ID="):
+                key = part[3:]
+                break
+        seen[key] += 1
+        rows.append((f[0], int(f[3]), int(f[4]), f[6], key))
+
+    stats = CorpusStats()
+    stats.n_cds_total = len(rows)
+    out: list[UpstreamWindow] = []
+    for contig, start_1b, end_1b, strand, key in rows:
+        if key and seen[key] > 1:
+            stats.n_skipped_joined += 1
+            continue
+        seq = contigs.get(contig)
+        if seq is None:
+            continue
+        sub = seq[start_1b - 1:end_1b]
+        if len(sub) < min_len or len(sub) % 3 != 0:
+            stats.n_skipped_frame += 1
+            continue
+        if strand == "-":
+            sub = sub.translate(_COMPLEMENT)[::-1]
+        if any(c not in _DNA for c in sub):
+            stats.n_skipped_ambiguous += 1
+            continue
+        out.append(UpstreamWindow(
+            gene_id=key, seqid=contig, strand=strand,
+            start=start_1b - 1, end=end_1b, seq=sub,
+        ))
+        stats.strand_counts[strand] = stats.strand_counts.get(strand, 0) + 1
+    stats.n_windows = len(out)
+    return out, stats
+
+
 def build_natural_set(reference_dir, *, length: int, limit: int | None, seed: int,
                       kind: str = "promoter"):
     """The ONE definition of the natural reference set. `kind` MATTERS.
@@ -277,6 +430,9 @@ def build_natural_set(reference_dir, *, length: int, limit: int | None, seed: in
     promoter = upstream-of-CDS windows (the reference for a CONDITIONAL promoter generator)
     genomic  = uniform windows from anywhere (the reference for an UNCONDITIONAL generator, because an
                unprompted genome-LM sample is drawn from the whole-genome prior, which is mostly coding)
+    cds      = frame-aligned protein-coding sequence, codon position 0 at index 0 (the reference for a
+               generator being tested for CODON-FRAME capacity). Here `length` is the MINIMUM CDS
+               length, not a fixed window width -- CDS are variable-length by nature.
 
     This body used to live in `scripts/glm_generator_falsifier.py::build_natural`, which is still the
     runner's entry point but is now a thin delegation to here. It was moved so the probes that measure the
@@ -299,8 +455,33 @@ def build_natural_set(reference_dir, *, length: int, limit: int | None, seed: in
         from dna_decode.data.annotations import parse_gff3
         rows = parse_gff3(ref / "annotations.gff3")   # a pandas DataFrame; as_rows normalises it
         wins, stats = extract_upstream_windows(genome, rows, length=length)
+    elif kind in ("cds", "cds_frameshift1"):
+        # FIXED-LENGTH, CODON-ALIGNED TRUNCATION. CDS are variable-length by nature while generated
+        # candidates are produced at exactly `length` bp, so an untruncated natural set would let the
+        # discriminator separate real from generated ON LENGTH ALONE -- and positional features would
+        # be computed over different spans. Truncating from the START keeps index 0 at codon position
+        # 0, which is the one property this reference exists to carry; `length` must therefore be a
+        # multiple of 3 or the truncation itself would break frame for every sequence.
+        if length % 3 != 0:
+            raise ValueError(
+                f"natural-set {kind!r} needs a length divisible by 3 (got {length}); truncating a "
+                "frame-aligned CDS to a non-multiple of 3 leaves a partial trailing codon and makes "
+                "the reference's frame meaningless"
+            )
+        wins, stats = extract_cds_windows(genome, ref / "annotations.gff3", min_len=length)
+        wins = [_replace_seq(w, w.seq[:length]) for w in wins]
+        if kind == "cds_frameshift1":
+            # THE FRAME-PHASE CONTROL. Rotating by ONE base preserves base and 3-mer composition
+            # almost exactly while destroying the codon register, so index 0 is no longer codon
+            # position 0. A model that learned only composition scores the SAME against this set as
+            # against the real one; a model that learned FRAME scores worse here. Without this
+            # control a win on `cds` is uninterpretable -- it could be composition alone.
+            wins = [
+                _replace_seq(w, w.seq[1:] + w.seq[:1])
+                for w in wins
+            ]
     else:
-        raise ValueError(f"natural-set must be 'promoter' or 'genomic', got {kind!r}")
+        raise ValueError(f"natural-set must be 'promoter', 'genomic' or 'cds', got {kind!r}")
     _random.Random(seed).shuffle(wins)
     if limit:
         wins = wins[:limit]

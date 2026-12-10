@@ -207,6 +207,64 @@
         "status": "measured",
         "substrate_reachability_2026_11_01": "NOT DRIVE-BLOCKED, measured 2026-11-01. The rationale points at D:/dna_decode_cache/mpra_human/ and D: is detached, which reads as a hardware wall. It is not: Zenodo record 10558183 is OPEN and cc-by-4.0, fetched live -- 8 files, of which the four substrate tables (Table S3 56.2 MB, S6 6.1 MB, S7 8.3 MB, S9 3.6 MB) total ~74 MB and are trivially downloadable INSIDE a Kaggle kernel, exactly as the tile kernels fetch GSE144621 from GEO. The two big dumps (final_dump.zip 3.5 GB, final_joint_dump.zip 4.0 GB) are not needed for the (sequence, activity, fold) triples. CONSEQUENCE: ceiling_verdict is closable without waiting on the drive, so this arm is cost-gated, not access-gated."
       }
+    },
+    "generator-ceiling: does the masked-diffusion promoter generator capture structure an order-3 Markov chain cannot, on withheld MG1655 windows": {
+      "representative-re-pretrain-excluding-draft-ecoli": {
+        "name": "representative-re-pretrain-excluding-draft-ecoli",
+        "cost_tier": "large",
+        "status": "measured",
+        "metric": 0.6535,
+        "evidence": "wiki/glm_representative_repretrain_graded_2026-11-25.json (branch LEAK_WAS_REAL_AND_SMALL, graded against a rule frozen before any number) + the 6 scored artifacts in wiki/glm_repretrain_scored_2026-11-25/. METRIC 0.6535 = the representative model's signal capture as a FRACTION of the order-3 E. coli chain's, on withheld_orthology_free (this criterion's own 'withheld MG1655 windows'): model margin 0.0198 nats of the chain's 0.0303 below uniform 1.3863. Verdict on that set WORSE_THAN_ORDER3_ON_THIS_SET. Across all six (arm,set) cells FIVE read WORSE_THAN_ORDER3 and ONE -- the noise-floor reseed on withheld_orthology_free -- reads UNRESOLVED; do not quote 'all six worse'. PRIMARY paired delta -0.003572 nats, CI [-0.006597,-0.000545], excludes zero, direction representative_WORSE than the committed model. Leak DiD -0.001897, CI [-0.006801,+0.002813], INCLUDES zero, so the leak is NOT separated from cross-organism cost. SCOPE LIMIT verbatim from the grade's honest_limits: 'The representative corpus has NO E. coli, so this model is a cross-ORGANISM generator and this arm produces no same-strain beyond-k-mer verdict.' HEADROOM CAVEAT: total signal above chance is only 0.0303-0.0403 nats against uniform 1.3863 in every cell (2.2-2.9% of the uniform entropy), so this criterion is being decided in a very small window. Checkpoints preserved byte-identical at data/glm_ckpt_v5_arms/.",
+        "declared_at": "2026-11-24T07:04:39Z",
+        "resolved_at": "2026-11-26T01:31:48Z"
+      },
+      "diffusion-masked-150bp-6ksteps-cpu": {
+        "name": "diffusion-masked-150bp-6ksteps-cpu",
+        "cost_tier": "medium",
+        "status": "measured",
+        "metric": 0.6898,
+        "evidence": "CORRECTED 2026-12-05: first recorded as a raw paired delta (-0.0127 nats), which was NOT the incumbent arm's basis and made the ledger's `best` field compare a nats delta against a ratio. Re-recorded on the SAME basis the representative arm uses, which its own evidence string defines: signal capture as a FRACTION of the order-3 E. coli chain's, below uniform 1.3863, on withheld_orthology_free at n=120. METRIC 0.6898 = model margin 0.0209 nats of the chain's 0.0303 (wiki/glm_beyond_kmer_runs_committed_2026-11-24/run_committed_withheld_orthology_free_120x30.json, default ckpt = data/glm_diffusion_ckpt/latest.pt step 6000, the checkpoint this arm names). COMPARISON ON THE SAME BASIS: representative 0.6535, its reseed 0.7030, this arm 0.6898 -- so this arm sits INSIDE the incumbent arm's own seed spread and NO arm is distinguishable. At n=500 the same three are 0.5243 / 0.4944 / 0.5543, same ordering, so the n=120 reading is not a selection artifact. EVERY RATIO IS BELOW 1.0, which is the answer to the criterion: no arm captures as much signal as the matched order-3 chain, so neither captures structure the chain cannot. Corroborated by the paired delta on the same set (n=500 left_only -0.0127, CI [-0.0181,-0.0074], entirely below zero; bidirectional -0.0016, CI [-0.0068,+0.0036], a tie), re-executed deterministically from the committed scorer on 2026-12-05 reproducing all four figures to 4 dp -- which confirms the checkpoint and code are unchanged since 11-28, and is NOT a second independent measurement. SCOPE: withheld_orthology_free is MG1655 genes with NO draft counterpart, i.e. accessory-biased, so this is confounded with out-of-distribution failure and does NOT establish absence of beyond-4-mer structure. HEADROOM: total signal above chance is 0.0303 nats against uniform 1.3863 (2.2%), so the criterion is decided in a very small window. LEAK: the sibling arm's graded branch is LEAK_WAS_REAL_AND_SMALL and its leak DiD is -0.001897, CI [-0.006801,+0.002813], which INCLUDES zero -- so the leak is NOT separated from cross-organism cost and must not be described as excluded.",
+        "declared_at": "2026-12-02T16:20:18Z",
+        "resolved_at": "2026-12-06T01:15:07Z"
+      }
+    },
+    "ceiling: can GENERator-v2-prokaryote-1.2b-base beat an order-3 Markov chain at GENERATING bacterial DNA, tested on a substrate whose structural budget is measured rather than assumed": {
+      "promoter-lora-150bp-finetune": {
+        "name": "promoter-lora-150bp-finetune",
+        "cost_tier": "medium",
+        "status": "measured",
+        "metric": -0.11855,
+        "evidence": "wiki/glm_generator_paired_sweep_verdict_2026-11-20.json + glm_generator_finetune_verdict.json. Signed higher-is-better: the fine-tuned generator LOSES to its own seed-matched 3-mer null at 10 of 10 seeds, mean gap 0.11855 in the null's favour. Teacher-forced loss DID fall (7.4361 -> 6.91478), so this arm measured an exposure-bias failure, NOT a capacity ceiling. Verdict C_NO_IMPROVEMENT; the paired sweep returned DELTA_NOT_ESTABLISHED (spread 0.2072 vs committed effect 0.0271, 7.65x).",
+        "declared_at": "2026-12-07T22:12:55Z",
+        "resolved_at": "2026-12-07T22:12:55Z"
+      },
+      "frame-aligned-cds-corpus-pretrain-then-finetune": {
+        "name": "frame-aligned-cds-corpus-pretrain-then-finetune",
+        "cost_tier": "large",
+        "status": "measured",
+        "metric": -0.4139,
+        "evidence": "CONFOUNDED -- READ wiki/glm_cds_capacity_confound_2026-12-08.json BEFORE QUOTING THIS ARM. wiki/glm_cds_capacity_result_2026-12-08.json + glm_cds_capacity_regrade_2026-12-08.json. The bar's mechanical verdict is NO_FRAME_CAPACITY, UNANIMOUS across all three feature modes and BOTH band rules (one-arm and bar-compliant paired agree; no disagreements), 5/5 seeds, control never separates. BUT IT DOES NOT ESTABLISH THAT THE MODEL LACKS FRAME CAPACITY, on two independent grounds. (1) CONDITIONING MISMATCH: the fine-tune trained on 58,879 BARE 300 bp CDS lines, unconditionally, while scoring is CONDITIONAL -- `window_context` supplies 300 bp of UPSTREAM NON-CODING sequence as a prompt and only the 300 bp continuation is scored, a transition the fine-tune never saw. (2) TRAINING WAS TRUNCATED: the rate gate capped 88,317 planned steps to 6,792 (7.7 percent, about 0.23 of ONE epoch) because projected training alone was 2,516 min against a 430 min budget -- so this arm does NOT test its declared 'LoRA r=16, lr=1e-4, 3 epochs'. Loss did fall (0.7933 at step 50 -> 0.4314 at step 400) so the trainer functioned; it barely ran. METRIC: signed higher-is-better, taken from the `both` mode (gap +0.4139 in the chain's favour -> -0.4139). NOT from codon, which SATURATES (model 0.9996 against chain 0.9983 -- a difference of two ceilings; recording -0.0013 would have ranked this arm as the criterion's BEST). NOT from kmer either: there the order-3 chain scores 0.5452 against its own noise ceiling of 0.5512, i.e. BELOW it -- a comparator with no discriminating power is not a comparator. `both` is the only mode whose chain is genuinely above its noise floor (+0.0340) and the only mode the sibling arm is recorded against (NARROWING_INCUMBENT_MODE). An earlier version of this string said the sibling used a '3-mer null' versus our k=4: WRONG -- '3-mer null' is the order-3 chain, the SAME comparator, not a feature width; the sibling's artifact records no feature mode at all. ON THE CEILING-TO-CHAIN SCALE (now computable, since every arm file carries `control_self_natural_vs_natural_max`): both -> base 11.36x, finetuned 13.17x the chain's distance above the noise floor; codon -> base 0.89x, finetuned exactly 1.00x, which quantifies the saturation. ABSOLUTES: fine-tuned model 0.9985 (kmer) / 0.9980 (both) / 0.9996 (codon) against natural CDS, near-perfectly distinguishable; output is NOT degenerate in the obvious ways (alphabet 1.0, exact length 1.0, GC 0.5343 vs natural 0.5156). The base arm regressed on all 15 seed-by-mode cells, but given confound (1) that direction is a real MEASUREMENT whose CAUSE is not established. The 'exposure-bias-shaped' framing borrowed from the promoter arm is WITHDRAWN: no teacher-forced CDS loss was read for this run. THE CRITERION IS NOT SETTLED -- a fair test needs training and scoring to agree on conditioning, and enough steps to constitute training. Both are NEW arms to declare.",
+        "declared_at": "2026-12-07T22:12:55Z",
+        "resolved_at": "2026-12-09T01:35:51Z"
+      },
+      "cds-adapter-unconditional-rescore": {
+        "name": "cds-adapter-unconditional-rescore",
+        "cost_tier": "cheap",
+        "status": "killed",
+        "metric": null,
+        "evidence": "KILLED BEFORE RUN -- it cannot produce an interpretable number. dna_decode/glm/knob_contract.py::validate_comparison_mode REFUSES natural_set='cds' without --conditional, verified by executing the call and catching ComparisonModeError. Its reason is exactly the failure this arm existed to diagnose: \"An UNCONDITIONAL sample carries no frame anchor, so its codon phase is arbitrary and any frame-periodic structure the model did learn would be smeared across all three phases and become invisible to the discriminator -- reading as 'no frame capacity' when the real cause is a missing anchor.\" So the run would have returned 'no frame capacity' regardless of the truth. The conditioning mismatch can only be closed from the TRAINING side. This RETRACTS a conversation recommendation of the same day. It does NOT say the adapter is bad. Full record: wiki/glm_cds_unconditional_arm_killed_2026-12-09.json",
+        "declared_at": "2026-12-09T03:41:41Z",
+        "resolved_at": "2026-12-09"
+      },
+      "cds-conditioning-matched-retrain": {
+        "name": "cds-conditioning-matched-retrain",
+        "cost_tier": "large",
+        "status": "planned",
+        "metric": null,
+        "evidence": "DECLARED 2026-12-08, DELIBERATELY SEQUENCED AFTER cds-adapter-unconditional-rescore. A retrain that fixes whichever cause that cheap arm identifies -- either training on prompt-plus-CDS pairs so generation matches training, or raising batch size so the planned epochs actually complete (88,317 steps for 3 epochs over 58,879 sequences implies a batch of about 2, far below what a T4 holds for 300 bp inputs). Running this BEFORE the re-score would move both levers at once and re-confound exactly what the cheap arm is there to separate.",
+        "declared_at": "2026-12-09T03:41:41Z",
+        "resolved_at": ""
+      }
     }
   },
   "schema_version": 1

@@ -1,0 +1,66 @@
+{
+  "record": "mvp-criterion4-section-scoped-amendment-v1",
+  "date": "2026-12-09",
+  "authority": "USER RATIFIED 2026-12-09, verbatim: \"criterion 4's rewrite to project-state-row project_state/glm-generator-finetune-2026-10-07.md:C_NO_IMPROVEMENT ==> write it, use your best judgement, what ever adds most value to the project as a whole\". This is the ruling the constraint `mvp-criterion4-needs-section-scoped-match-in-evaluate` was explicitly waiting on.",
+  "what_changed": {
+    "the_bar_row": {
+      "before": "| 4 | The verdict is recorded here | project-state-row | Action Log row whose outcome names the verdict |",
+      "after": "| 4 | The verdict is recorded in this ledger's Action Log | project-state-row | `project_state/glm-generator-finetune-2026-10-07.md:Action Log:[verdict:C_NO_IMPROVEMENT]` |",
+      "ledger": "project_state/glm-generator-finetune-2026-10-07.md"
+    },
+    "the_mechanism": "dna_decode does NOT own the evaluator. `mvp_criteria.evaluate` gained a THIRD predicate shape, `<ledger>:<section>:<pattern>`, which matches only inside that `## <section>`. 0 colons stays prose-and-False; 1 colon stays a whole-file match; 2+ colons is the new section-scoped form, with `split(':', 2)` so a pattern may itself contain colons.",
+    "the_evidence_row": "Action Log row 5 gained a trailing bracketed verdict marker. Its meaning is unchanged; the marker makes an already-recorded fact machine-checkable and discriminable from rows that merely discuss it."
+  },
+  "WHY_THE_NAIVE_REWRITE_WAS_NOT_ENOUGH": {
+    "the_trap": "The instruction as originally drafted was the 2-part form `<ledger>:C_NO_IMPROVEMENT`. That is VACUOUS: `evaluate` matched the pattern against the WHOLE ledger, and the predicate cell that NAMES the pattern lives in that same ledger -- so the pattern matched itself.",
+    "it_was_measured_not_feared": "Recorded 2026-12-07 in wiki/mvp_bar_predicate_vacuity_2026-12-07.md: six predicates rewritten into the 2-part form all still evaluated True after deleting every Action Log line. Fail-CLOSED would have become fail-OPEN, which is worse than leaving the prose.",
+    "so_the_rewrite_alone_would_have_made_the_bar_weaker": "Writing the drafted form without touching the evaluator would have turned a permanently-unmet criterion into a permanently-met one. That is why the mechanism had to move first."
+  },
+  "VERIFICATION": {
+    "gate_used_is_the_one_the_constraint_PRESCRIBED": "The constraint's expiry_arg demands the GUTTED-LEDGER test -- delete the evidence section and assert the predicate reads False -- explicitly instead of a non-empty-pattern check, 'which would enforce the vacuous form'. That is the gate that was run.",
+    "non_vacuity": {
+      "with_the_real_action_log": true,
+      "with_every_action_log_ROW_deleted": false,
+      "token_still_present_elsewhere_in_the_file": true,
+      "why_that_matters": "The token survives at line 138 under `## Bellman-Inspired Decision Frame`, so the False result proves SCOPING rather than deletion.",
+      "old_whole_file_form_on_the_same_gutted_text": true,
+      "reading": "The two forms disagree on identical input, which is exactly the vacuity being removed."
+    },
+    "backward_compatibility": "TOTAL, and measured rather than argued: all 9 project-state-row predicates across this project's five GLM ledgers carry ZERO colons, so neither surviving branch can change their result. All 9 re-evaluated to False after the change.",
+    "fail_closed_preserved": "A named section that is ABSENT returns None from `section_text` and the criterion evaluates False. It never falls back to a whole-file match.",
+    "the_bar_now_evaluates": "4/4 MET on this ledger -- and genuinely: criterion 2's `pytest tests/test_glm_finetune_window_split.py -q` actually ran through `make_gated_runner`, 12 tests passed. This is the first time this family's bar has been fully evaluable.",
+    "known_cost_of_the_colon_delimiter": "A 2-part predicate whose PATTERN contains a colon is now read as 3-part, so `l.md:[verdict:X]` resolves section `[verdict` -> absent -> False. Fails CLOSED; no audited ledger carries a colon in a pattern (all 9 measured carry zero). Pinned by test_a_colon_in_a_two_part_pattern_is_read_as_a_section.",
+    "skill_suite": "64 tests pass in the evaluator's own suite (56 before, plus 8 new for this branch), including the two drivers that consume `evaluate`."
+  },
+  "THIS_DOES_NOT_DECLARE_THE_FAMILY_DONE_and_that_was_checked": {
+    "concern": "A bar going 4/4 could read as 'the question is answered', which today's direction work says it is not.",
+    "measured": "`ArmsLedger.blocking()` returns `blocked:untried-arm` for the ceiling criterion, naming `cds-adapter-unconditional-rescore` and `cds-conditioning-matched-retrain`, so `mvp-reached` cannot fire over this family.",
+    "the_two_mechanisms_are_complementary": "The MVP bar covers the FINE-TUNE question, whose verdict is settled (C_NO_IMPROVEMENT, GD-H1 falsified). The arms ledger covers the CEILING question, which today's work re-opened. Neither substitutes for the other."
+  },
+  "WHAT_I_DELIBERATELY_DID_NOT_DO": [
+    "Rewrite the other 8 prose project-state-row predicates. They belong to other families and the standing rule is not to bulk-fix them -- but the mechanism they need now exists, so each is a one-cell edit when its own family is being worked.",
+    "Widen `_SAFE_PREFIXES` to include `uv run`. That is the sibling constraint, and this project already set a PRECEDENT the other way: criterion 2's `uv run ` prefix was DROPPED on explicit user request (Action Log row 22), after which the command classifies safe and the bar runs. Widening the allowlist would quietly override that precedent for every project on this machine. The other four GLM ledgers still carry `uv run` and stay parked.",
+    "Change the criterion's INTENT. It still asserts that the verdict is recorded in the project's own execution record, which is a different and stronger claim than criterion 3's 'the wiki artifact exists'."
+  ],
+  "CARRY_THIS_FORWARD": {
+    "the_evaluator_edit_is_NOT_committed_by_this_session": "mvp_criteria.py lives in the my_skills repo, which has unrelated modified files and is ahead of its remote -- it is not this session's to push. The change is LIVE locally and needs committing there, or the next machine will have the migrated criterion-4 predicate and an evaluator that reads it as a whole-file match, i.e. silently vacuous again.",
+    "a_backup_exists": "mvp_criteria.py.bak-2026-12-09 beside the file.",
+    "reusable_lesson": "A self-referential acceptance predicate -- one whose pattern is named in the same file it searches -- is satisfied by its own text. Scope the match, and prove it by gutting the evidence while LEAVING the token elsewhere in the file, so a pass cannot come from deletion."
+  },
+  "CORRECTION_the_non_vacuity_claim_was_overstated": {
+    "status": "The all-rows test I ran is NECESSARY AND NOT SUFFICIENT, and I first read it as sufficient.",
+    "what_the_all_rows_test_actually_proves": "Deleting EVERY Action Log row proves the SECTION SCOPING works -- the criteria table's own predicate cell no longer satisfies the criterion. That part stands.",
+    "what_it_does_NOT_prove": "That the criterion discriminates the EVIDENCE row. Other rows in the same section may merely MENTION the token.",
+    "the_discriminating_test_and_its_first_result": "Delete ONLY the row that records the verdict. Run on this ledger it read TRUE: rows 6, 22 and 29 also named the token -- and row 29 was the row written to DOCUMENT this criterion, which had quoted the predicate verbatim. Self-reference one level down from the one the section scoping removed.",
+    "repair": "The evidence row now carries a bracketed marker `[verdict:C_NO_IMPROVEMENT]` -- the ledger's existing `[done:<id>]` convention -- borne ONLY by that row, and criterion 4 points at the marker rather than the bare token. The delete-only-the-verdict-row test then reads FALSE.",
+    "verified_after_repair": {
+      "real_ledger": true,
+      "only_the_verdict_row_removed": false,
+      "every_action_log_row_removed": false,
+      "rows_carrying_only_the_bare_token": 3,
+      "note": "those 3 no longer satisfy the criterion"
+    },
+    "standing_discipline_this_creates": "No Action-Log row may reproduce the literal marker. Prose about the criterion must describe it, not quote it. Artifacts outside the searched section (this file included) may quote it freely.",
+    "general_rule": "Scope the section AND pick a pattern only a genuine record can carry, then gate on deleting just that record."
+  }
+}
