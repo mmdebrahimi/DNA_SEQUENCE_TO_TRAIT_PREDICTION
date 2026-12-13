@@ -165,21 +165,35 @@ def test_the_frame_control_fails_the_range_rule_for_EVERY_arm(grid, result):
 
 
 def test_the_sign_standard_reading_is_recorded_and_recomputable(result, grid):
-    """The correction: the standard choice flips the verdict AND the Arm B consequence."""
-    key = "CORRECTION_2026-12-13_THE_STANDARD_CHOICE_FLIPS_THE_ARM_B_CONSEQUENCE_TOO"
-    assert key in result, "the sign-standard reading must be on the record"
-    corr = result[key]
+    """The sign reading stays on the record after being SUPERSEDED, not deleted.
+
+    Updated 2026-12-13: the standard choice was delegated and resolved -- the frozen
+    spread rule was KEPT -- so this block is now nested inside the correction that
+    superseded it. The content must survive the move.
+    """
+    key = "CORRECTION_2026-12-13_THE_BAR_SAYS_NO_GATE_DECISION_NOT_NOT_WARRANTED"
+    assert key in result, "the superseding correction must be on the record"
+    corr = result[key]["superseded_block_retained_for_the_record"]
     assert "WARRANTED" in corr["measured_under_the_sign_standard"]["resulting_outcome"]
     assert "NOT authorized" in corr["measured_under_the_sign_standard"]["resulting_outcome"]
     # 5/5 unanimity is p = 1/32 one-sided; the bar's own floor is derived from exactly this.
     assert abs(0.5 ** 5 - 0.03125) < 1e-12
-    # And the vacuity argument against it must be stated, not omitted.
+    # The vacuity argument must survive the move...
     assert "VACUOUSLY" in corr["a_substantive_argument_AGAINST_the_sign_standard_on_this_run"]
+    # ...and its WITHDRAWAL must be recorded, because it was mis-aimed: the frame band
+    # separates for base under any standard, so that is a readout property, not a
+    # defect of either standard.
+    dec = json.loads((_ROOT / "wiki" / "glm_cds_cond_standard_decision_2026-12-13.json").read_text())
+    assert "withdrawn_from_my_earlier_framing" in dec[
+        "THE_ARGUMENT_AGAINST_THE_SPREAD_RULE_IS_REAL_AND_IS_NOT_BEING_USED_HERE"]
 
-    # Arm B must no longer be reported as settled.
+    # Arm B must still not be reported as settled BY THE BAR -- now stated more
+    # precisely than "DEPENDS": the bar declines to decide.
     arm_b = result["ARM_B_CONSEQUENCE"]
-    assert "DEPENDS" in arm_b["warranted"]
-    assert "under_the_sign_standard" in arm_b and "under_the_range_standard" in arm_b
+    assert "DECLINES TO DECIDE" in arm_b["warranted"]
+    assert "NO GATE DECISION IS MADE" in arm_b["under_the_range_standard"]
+    # ...while the authority that DOES settle it is recorded separately.
+    assert "Arm B RUNS" in arm_b["authorization_RESOLVED_2026-12-13"]
 
 
 def test_the_result_reports_the_mechanical_verdict_first_and_unedited(result):

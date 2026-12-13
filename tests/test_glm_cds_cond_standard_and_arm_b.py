@@ -1,0 +1,266 @@
+"""The delegated sign-vs-spread decision, and Arm B's bar frozen before its run.
+
+Every number here is recomputed from the committed grid. Nothing is trusted from prose.
+"""
+import json, math, statistics as st
+from pathlib import Path
+import pytest
+
+WIKI = Path(__file__).resolve().parents[1] / "wiki"
+DECISION = WIKI / "glm_cds_cond_standard_decision_2026-12-13.json"
+ARM_B_BAR = WIKI / "glm_cds_cond_arm_b_bar_2026-12-13.json"
+RESULT = WIKI / "glm_cds_cond_matched_result_2026-12-13.json"
+GRID = WIKI / "glm_cds_cond_matched_raw_grid_2026-12-13.json"
+SEEDS = [7, 11, 13, 17, 19]
+T_CRIT_DF4 = 2.7764  # two-sided 0.05; verified against scipy.stats.t.ppf(0.975, 4)
+
+
+@pytest.fixture(scope="module")
+def grid():
+    return json.loads(GRID.read_text())["grid"]
+
+
+@pytest.fixture(scope="module")
+def decision():
+    return json.loads(DECISION.read_text())
+
+
+@pytest.fixture(scope="module")
+def bar_b():
+    return json.loads(ARM_B_BAR.read_text())
+
+
+@pytest.fixture(scope="module")
+def result():
+    return json.loads(RESULT.read_text())
+
+
+def _pct(grid, arm, nset, seed, mode="codon"):
+    c = grid[f"{arm}|{nset}|{seed}"][mode]
+    return (c["null"] - c["model"]) / (c["null"] - c["ceiling"]) * 100.0
+
+
+def _gap(grid, arm, nset, seed, mode="codon"):
+    c = grid[f"{arm}|{nset}|{seed}"][mode]
+    return c["model"] - c["null"]
+
+
+def _paired(d):
+    mu = sum(d) / len(d)
+    se = st.stdev(d) / math.sqrt(len(d))
+    return mu, se, mu / se
+
+
+# ---------------------------------------------------------------- the decision
+
+def test_the_decision_keeps_the_frozen_spread_rule_and_does_not_swap_it(decision):
+    assert "KEEP THE FROZEN SPREAD RULE" in decision["THE_DECISION"]["chosen"]
+    assert decision["THE_DECISION"]["verdict_unchanged"] == "INDETERMINATE_UNDERPOWERED"
+    assert decision["THE_DECISION"]["both_bar_files_remain"] == "byte-unchanged"
+
+
+def test_the_decision_records_the_users_words_verbatim_and_is_not_a_ratification(decision):
+    h = decision["HOW_THIS_DECISION_WAS_DELEGATED"]
+    assert "you pick sign vs spread standard" in h["user_words_verbatim"]
+    assert h["status"] == "AGENT_DECIDED_UNDER_EXPLICIT_DELEGATION"
+    # the delegation must NOT be laundered into ratification of the bar itself
+    assert "AGENT_DRAFTED_AWAITING_USER_RATIFICATION" in h["what_this_is_NOT"]
+
+
+def test_the_decision_discloses_it_was_made_after_the_numbers(decision):
+    assert "AFTER the numbers" in decision["HOW_THIS_DECISION_WAS_DELEGATED"]["disclosure"]
+
+
+def test_the_paired_t_is_labelled_descriptive_and_never_the_grade(decision):
+    blk = decision["THE_PAIRED_T_IS_A_POST_HOC_DESCRIPTIVE_AND_NEVER_THE_GRADE"]
+    assert blk["status"].startswith("DESCRIPTIVE ONLY")
+    assert "does NOT grade Arm A" in blk["status"]
+
+
+def test_the_decision_quotes_the_bars_literal_no_gate_decision(decision):
+    q = decision["WHAT_THE_FROZEN_BAR_LITERALLY_SAYS_ABOUT_ARM_B"]["quoted_verbatim"]
+    bar = json.loads((WIKI / "glm_cds_cond_matched_bar_2026-12-13.json").read_text())
+    assert q == bar["outcomes"]["INDETERMINATE_UNDERPOWERED"]["arm_B_consequence"]
+
+
+def test_arm_b_runs_and_the_pin_lift_is_stated_not_inferred(decision):
+    blk = decision["ARM_B_THEREFORE_RUNS"]
+    assert blk["decision"] == "RUN ARM B"
+    assert "lifting the pin" in blk["the_pin_is_lifted_by_todays_message"]
+
+
+# ------------------------------------------------- the recomputed statistics
+
+def test_paired_t_reproduces_for_the_attribution_contrast(grid):
+    d = [_pct(grid, "finetuned", "cds", s) - _pct(grid, "finetuned_bare_padmasked", "cds", s) for s in SEEDS]
+    mu, _, t = _paired(d)
+    assert round(mu, 4) == 4.2789
+    assert round(t, 2) == 4.63  # scipy.stats.ttest_rel -> t=4.6256, p=0.0098
+    assert abs(t) > T_CRIT_DF4
+
+
+def test_the_spread_rule_fails_where_the_paired_t_clears(grid):
+    """The two standards genuinely disagree -- this is the whole decision."""
+    d = [_pct(grid, "finetuned", "cds", s) - _pct(grid, "finetuned_bare_padmasked", "cds", s) for s in SEEDS]
+    mu, _, t = _paired(d)
+    assert abs(t) > T_CRIT_DF4, "paired t clears"
+    assert mu < (max(d) - min(d)), "max-minus-min fails"
+
+
+def test_base_frame_band_clears_in_points_and_fails_in_gaps(grid):
+    """The fourth-decimal near-tie, and why Amendment 3's conjunctivity is load-bearing."""
+    pts = [_pct(grid, "base", "cds", s) - _pct(grid, "base", "cds_frameshift1", s) for s in SEEDS]
+    gaps = [-(_gap(grid, "base", "cds", s) - _gap(grid, "base", "cds_frameshift1", s)) for s in SEEDS]
+    mu_p, rng_p = sum(pts) / 5, max(pts) - min(pts)
+    mu_g, rng_g = sum(gaps) / 5, max(gaps) - min(gaps)
+    assert mu_p > rng_p, "clears in points"
+    assert (mu_p - rng_p) < 0.01, "and only by a fourth-decimal margin"
+    assert mu_g < rng_g, "fails in gaps -- conjunctivity is what stops the claim"
+
+
+def test_the_corrected_bare_frame_band_figures_reproduce(grid, result):
+    row = result["WHY_NO_CLAIM_SURVIVES"]["contrasts"]["frame_control_band_bare_padmasked"]
+    gaps = [-(_gap(grid, "finetuned_bare_padmasked", "cds", s)
+              - _gap(grid, "finetuned_bare_padmasked", "cds_frameshift1", s)) for s in SEEDS]
+    assert round(sum(gaps) / 5, 4) == row["mean"] == 0.0047
+    assert round(max(gaps) - min(gaps), 4) == row["spread"] == 0.0066
+    assert row["separates_paired"] is False
+    assert "0.0040" in row["CORRECTS"], "the superseded figure must stay on the record"
+
+
+def test_the_committed_convention_reproduces_the_other_two_frame_rows(grid, result):
+    """Confirms the bare row was wrong rather than the convention."""
+    cx = result["WHY_NO_CLAIM_SURVIVES"]["contrasts"]
+    for arm, key in (("finetuned", "frame_control_band_finetuned"), ("base", "frame_control_band_base")):
+        gaps = [-(_gap(grid, arm, "cds", s) - _gap(grid, arm, "cds_frameshift1", s)) for s in SEEDS]
+        assert round(sum(gaps) / 5, 4) == cx[key]["mean"]
+        assert round(max(gaps) - min(gaps), 4) == cx[key]["spread"]
+
+
+# ------------------------------------------------------------- Arm B's bar
+
+def test_arm_b_bar_is_frozen_before_any_arm_b_number_exists(bar_b):
+    assert bar_b["ratification_status"] == "AGENT_DRAFTED_AWAITING_USER_RATIFICATION"
+    fb = bar_b["frozen_before"]
+    assert "kernel is pushed" in fb and "number exists" in fb
+    assert "already in flight; this one is not" in fb, "it must name the ordering Arm A got wrong"
+    # it must name no Arm B output file
+    blob = json.dumps(bar_b)
+    assert "arm_b_results" not in blob and "glm_cds_cond_arm_b_results" not in blob
+
+
+def test_arm_b_defines_spread_as_standard_error_not_max_minus_min(bar_b):
+    s = bar_b["ONE_STANDARD_NUMERICALLY_DEFINED"]
+    assert "sd/sqrt(5)" in s["spread_is_defined_as"]
+    assert "NOT max-minus-min" in s["spread_is_defined_as"]
+    assert "anti-monotone in n" in s["why_not_max_minus_min"]
+
+
+def test_arm_b_keeps_both_units_conjunctively_and_the_sign_floor(bar_b):
+    s = bar_b["ONE_STANDARD_NUMERICALLY_DEFINED"]["the_standard"]
+    assert "all 5 seeds agree in sign" in s
+    assert "BOTH units" in s and "percent-closed AND raw gap" in s
+
+
+def test_arm_b_does_not_retro_apply_its_standard_to_arm_a(bar_b):
+    assert "NOT retro-applied to Arm A" in bar_b["ONE_STANDARD_NUMERICALLY_DEFINED"]["disclosure"]
+
+
+def test_every_arm_b_outcome_has_a_consequence(bar_b):
+    for name, o in bar_b["OUTCOMES_EACH_WITH_ITS_CONSEQUENCE"].items():
+        assert o["criterion"].strip(), name
+        assert o["consequence"].strip(), name
+
+
+def test_arm_b_names_no_base_relative_range_test(bar_b):
+    """The unreachable-by-construction shape that Arm A's Amendment 2 shipped."""
+    blob = json.dumps(bar_b["OUTCOMES_EACH_WITH_ITS_CONSEQUENCE"])
+    assert "max-minus-min" not in blob
+
+
+def test_arm_b_reachability_is_checked_against_pilot_data(grid, bar_b):
+    """The reachability figures must be the ones the committed grid actually yields."""
+    reach = bar_b["REACHABILITY_CHECKED_AGAINST_ARM_A_AS_PILOT_DATA"]
+    d = [_pct(grid, "finetuned", "cds", s) - _pct(grid, "finetuned_bare_padmasked", "cds", s) for s in SEEDS]
+    _, se, _ = _paired(d)
+    assert round(T_CRIT_DF4 * se, 3) == 2.568
+    assert "2.568 points under paired-t" in reach["minimum_detectable_mean_effect"][
+        "using_Arm_A_attribution_dispersion_sd_2.0685"]
+
+
+def test_the_base_range_test_really_is_unreachable(grid, bar_b):
+    """Arm A's Amendment 2 control could only pass if the model closed nothing."""
+    base = [_pct(grid, "base", "cds", s) for s in SEEDS]
+    assert round(max(base) - min(base), 3) == 11.195
+    assert round(sum(base) / 5, 2) == 11.32
+    # a base-minus-model contrast can exceed base's own range only if model ~ 0
+    assert (max(base) - min(base)) > (sum(base) / 5) - 1.0
+
+
+def test_arm_b_makes_its_defining_contrast_in_run(bar_b):
+    blk = bar_b["THE_DEFINING_CONTRAST_IS_MADE_IN_RUN_NOT_CROSS_RUN"]
+    assert "6792-STEP CHECKPOINT" in blk["the_fix"]
+    assert "replication gate" in blk["it_doubles_as_a_replication_gate"].lower() or \
+           "reproduce Arm A's 4.44" in blk["it_doubles_as_a_replication_gate"]
+
+
+def test_arm_b_has_a_pre_committed_stall_rule(bar_b):
+    blk = bar_b["THE_STALL_RULE_PRE_COMMITTED"]
+    assert "44143" in blk["rule"], "the half-schedule floor must be numeric"
+    assert "Open Question 4" in blk["answers"]
+    assert "subsampl" in blk["what_this_rule_refuses"].lower()
+
+
+def test_arm_b_sizing_uses_the_measured_rate_not_the_plans(bar_b):
+    s = bar_b["SIZING_RE_MEASURED_FROM_ARM_A_NOT_FROM_THE_PLAN"]
+    assert s["measured"]["wall_clock_rate_sec_per_step"] == 0.424
+    assert "1.709" in s["the_plans_figure_was_wrong_for_this_arm"]
+    assert s["projection"]["total_h"] == 12.6
+    assert s["projection"]["share_of_30h_weekly_quota_pct"] == 42
+
+
+def test_arm_b_sizing_arithmetic_is_internally_consistent(bar_b):
+    p = bar_b["SIZING_RE_MEASURED_FROM_ARM_A_NOT_FROM_THE_PLAN"]["projection"]
+    rate = bar_b["SIZING_RE_MEASURED_FROM_ARM_A_NOT_FROM_THE_PLAN"]["measured"]["wall_clock_rate_sec_per_step"]
+    assert round(88287 * rate / 60) == p["train_conditioned_to_88287_steps_min"]
+    assert round(3 * 10 * 4.33) == p["score_3_arms_x_10_cells_at_4.33_min"]
+    assert (p["train_conditioned_to_88287_steps_min"]
+            + p["score_3_arms_x_10_cells_at_4.33_min"]) == p["total_min"]
+    assert round(p["total_min"] / 60, 1) == p["total_h"]
+
+
+def test_arm_b_bar_carries_the_pre_push_rules_that_were_earned(bar_b):
+    reqs = " ".join(bar_b["PRE_PUSH_REQUIREMENTS_NON_NEGOTIABLE"]).lower()
+    assert "dryrun_kernel.py" in reqs
+    assert "fresh slug" in reqs
+    assert "nvidiateslat4" in reqs
+
+
+# --------------------------------------------- the corrections on the result
+
+def test_the_result_no_longer_says_arm_b_is_not_warranted(result):
+    ab = result["ARM_B_CONSEQUENCE"]
+    assert "NO GATE DECISION IS MADE" in ab["under_the_range_standard"]
+    assert not ab["under_the_range_standard"].startswith("NOT warranted")
+    assert "DECLINES TO DECIDE" in ab["warranted"]
+
+
+def test_the_result_records_that_arm_b_now_runs(result):
+    assert "Arm B RUNS" in result["ARM_B_CONSEQUENCE"]["authorization_RESOLVED_2026-12-13"]
+
+
+def test_the_superseded_correction_block_is_retained_not_deleted(result):
+    blk = result["CORRECTION_2026-12-13_THE_BAR_SAYS_NO_GATE_DECISION_NOT_NOT_WARRANTED"]
+    assert "superseded_block_retained_for_the_record" in blk
+    assert "R6 forbids" in blk["the_severity"]
+
+
+def test_arm_a_claim_is_scoped_by_its_duration_denominator(result):
+    s = result["ARM_A_CLAIM_SCOPE"]
+    assert "6792 of 88287" in s["correct_phrasing"]
+    assert "7.7 percent" in s["so_arm_A_trained"]
+    assert "exposure bias" in s["what_must_not_be_cited"]
+
+
+def test_the_mechanical_verdict_was_not_edited_around(result):
+    assert result["MECHANICAL_VERDICT"] == "INDETERMINATE_UNDERPOWERED"

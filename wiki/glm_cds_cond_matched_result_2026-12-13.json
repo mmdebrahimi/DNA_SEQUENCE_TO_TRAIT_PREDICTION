@@ -1,197 +1,223 @@
 {
-  "record": "glm-cds-cond-matched-result-v1",
-  "date": "2026-12-13",
-  "slug": "glm-cds-cond-v1",
-  "graded_against": [
-    "wiki/glm_cds_cond_matched_bar_2026-12-13.json",
-    "wiki/glm_cds_cond_matched_bar_amendment_2026-12-13.json"
-  ],
-  "raw_data": "wiki/glm_cds_cond_matched_raw_grid_2026-12-13.json",
-  "bar_files_byte_unchanged_after_grading": true,
-  "MECHANICAL_VERDICT": "INDETERMINATE_UNDERPOWERED",
-  "mechanical_verdict_why": "The amendment gives INDETERMINATE_UNDERPOWERED precedence and makes it conditional on a positive control: the in-run base-over-finetuned deficit must resolve on 5/5 seeds AND exceed its own spread. The sign is unanimous 5/5, but the magnitude fails in BOTH units -- 6.88 points against a range of 11.43, and 0.0313 against a range of 0.0495. The amendment's words are 'whatever the finetuned number looks like', so this is the verdict the frozen text produces. It is reported FIRST and the bar was not edited to avoid it.",
-  "THE_RUN_ITSELF_WAS_CLEAN": {
-    "kernel_own_status": "COMPLETE",
-    "not_a_masked_failure": "the kernel catches SystemExit and Exception and records REFUSED or ERROR in its own status field, so Kaggle's COMPLETE is not evidence. Its OWN status is COMPLETE, and the log carries zero occurrences of REFUSE, ERROR, Traceback, SYNTHETIC_DRYRUN or INCOMPLETE_SCORING.",
-    "grid": "30 of 30 cells scored (3 arms x 2 natural sets x 5 seeds), so no contrast is short of the floor of 5.",
-    "duration_both_arms": "steps_done 6792 on BOTH trained arms -- the matched duration the design requires, so conditioning is genuinely the only moving variable against the predecessor.",
-    "wall": "205.6 min against a 430.0 min self-budget, so the budget was never binding and nothing was cut.",
-    "null_identical_across_arms": true,
-    "null_identity_evidence": "per seed the three arms share one null to 4 dp (0.9995 / 0.9977 / 0.9989 / 0.9958 / 0.9997) and one ceiling, so every paired contrast here is genuinely paired.",
-    "vram_handoff": {
-      "allocated_gb_after_each_arm": 0.017,
-      "reserved_gb_after_each_arm": 0.042,
-      "reading": "the inter-arm free was CLEAN. It does NOT show the guard was NEEDED -- the guard shipped with this run, so there is no un-patched run to compare against. Those are different claims and only the first is supported."
-    },
-    "scoring_cost_measured": {
-      "per_cell_minutes": "30 cells at 4.30-4.36 min each",
-      "why_it_matters": "the bar sized its powering floor against a <=11.8 min/cell bound; the real cost is ~4.33, which is why 30 cells fit in 205.6 of 430 minutes. This is also the sizing input Arm B would need.",
-      "consequence_for_the_bars_own_remedy": "the bar's INDETERMINATE_UNDERPOWERED branch recommends 're-run Arm A with a reduced grid that fits'. That remedy does NOT apply: the grid already fit with 54 percent of the budget unused. Nothing was cut, so there is nothing to reduce."
-    }
+ "record": "glm-cds-cond-matched-result-v1",
+ "date": "2026-12-13",
+ "slug": "glm-cds-cond-v1",
+ "graded_against": [
+  "wiki/glm_cds_cond_matched_bar_2026-12-13.json",
+  "wiki/glm_cds_cond_matched_bar_amendment_2026-12-13.json"
+ ],
+ "raw_data": "wiki/glm_cds_cond_matched_raw_grid_2026-12-13.json",
+ "bar_files_byte_unchanged_after_grading": true,
+ "MECHANICAL_VERDICT": "INDETERMINATE_UNDERPOWERED",
+ "mechanical_verdict_why": "The amendment gives INDETERMINATE_UNDERPOWERED precedence and makes it conditional on a positive control: the in-run base-over-finetuned deficit must resolve on 5/5 seeds AND exceed its own spread. The sign is unanimous 5/5, but the magnitude fails in BOTH units -- 6.88 points against a range of 11.43, and 0.0313 against a range of 0.0495. The amendment's words are 'whatever the finetuned number looks like', so this is the verdict the frozen text produces. It is reported FIRST and the bar was not edited to avoid it.",
+ "THE_RUN_ITSELF_WAS_CLEAN": {
+  "kernel_own_status": "COMPLETE",
+  "not_a_masked_failure": "the kernel catches SystemExit and Exception and records REFUSED or ERROR in its own status field, so Kaggle's COMPLETE is not evidence. Its OWN status is COMPLETE, and the log carries zero occurrences of REFUSE, ERROR, Traceback, SYNTHETIC_DRYRUN or INCOMPLETE_SCORING.",
+  "grid": "30 of 30 cells scored (3 arms x 2 natural sets x 5 seeds), so no contrast is short of the floor of 5.",
+  "duration_both_arms": "steps_done 6792 on BOTH trained arms -- the matched duration the design requires, so conditioning is genuinely the only moving variable against the predecessor.",
+  "wall": "205.6 min against a 430.0 min self-budget, so the budget was never binding and nothing was cut.",
+  "null_identical_across_arms": true,
+  "null_identity_evidence": "per seed the three arms share one null to 4 dp (0.9995 / 0.9977 / 0.9989 / 0.9958 / 0.9997) and one ceiling, so every paired contrast here is genuinely paired.",
+  "vram_handoff": {
+   "allocated_gb_after_each_arm": 0.017,
+   "reserved_gb_after_each_arm": 0.042,
+   "reading": "the inter-arm free was CLEAN. It does NOT show the guard was NEEDED -- the guard shipped with this run, so there is no un-patched run to compare against. Those are different claims and only the first is supported."
   },
-  "PRIMARY_NUMBERS": {
-    "statistic": "percent of codon headroom closed, per seed against that seed's OWN chain and ceiling, then averaged",
-    "direction": "HIGHER is better",
-    "natural_set": "cds",
-    "base_untrained": {
-      "per_seed": [
-        18.11,
-        10.82,
-        7.79,
-        12.97,
-        6.92
-      ],
-      "mean": 11.32,
-      "seeds_positive": "5/5"
-    },
-    "finetuned_conditioned": {
-      "per_seed": [
-        5.34,
-        4.83,
-        6.44,
-        4.92,
-        0.69
-      ],
-      "mean": 4.44,
-      "seeds_positive": "5/5"
-    },
-    "finetuned_bare_padmasked": {
-      "per_seed": [
-        0.0,
-        -0.13,
-        0.77,
-        0.12,
-        0.06
-      ],
-      "mean": 0.16,
-      "note": "the masking-and-padding-only control: trained on BARE CDS like the predecessor but scored through this run's padding and loss-masking path"
-    },
-    "committed_confounded_predecessor": {
-      "mean": -0.28,
-      "source": "wiki/glm_cds_capacity_direction_2026-12-08.json",
-      "role": "DIRECTIONAL ONLY"
-    }
-  },
-  "WHAT_THE_NUMBERS_SAY_BEFORE_ANY_RULE_IS_APPLIED": {
-    "the_movement_is_real_in_direction": "the conditioned arm closes 4.44 percent of codon headroom where the confounded predecessor closed -0.28, and it is positive on 5/5 seeds against the predecessor's 1/5 (and that one was +0.08, i.e. zero).",
-    "the_deficit_narrowed_but_did_not_close": "fine-tuning STILL loses to not fine-tuning at all. Base closes 11.32 and the conditioned arm 4.44, so base wins on 5/5 seeds. The predecessor's base-over-finetuned deficit was 11.61 points; here it is 6.88. Conditioning therefore recovered about 4.7 of the 11.6 points that fine-tuning had cost -- roughly 40 percent of the damage -- and left the rest.",
-    "internal_consistency_check": "that 4.7-point recovery is the same quantity as the finetuned arm moving -0.28 -> 4.44 (+4.72). Because the base arm is identical across the two runs this is an IDENTITY, not an independent confirmation -- an earlier wording here called it 'reached independently', which it is not.",
-    "the_base_arm_reproduces_the_predecessor_EXACTLY": "per-seed [18.11, 10.82, 7.79, 12.97, 6.92] and mean 11.32 are identical to the committed base figures to 2 dp on all five seeds. The base model is untouched and the natural corpus, seeds, nulls and ceilings evidently match, so this is a cross-run REPRODUCIBILITY check passing. It also means the base arm is not independent evidence -- it is the same measurement repeated."
-  },
-  "WHY_NO_CLAIM_SURVIVES": {
-    "the_binding_constraint": "every five-seed contrast in this run is UNANIMOUS IN SIGN and FAILS the 'mean exceeds its own spread' rule, where spread is max-minus-min.",
-    "contrasts": {
-      "positive_control_base_minus_finetuned": {
-        "per_seed_points": [
-          12.78,
-          6.0,
-          1.35,
-          8.05,
-          6.23
-        ],
-        "mean": 6.88,
-        "range": 11.43,
-        "mean_exceeds_range": false,
-        "unanimous": true
-      },
-      "attribution_finetuned_minus_bare_padmasked": {
-        "per_seed_points": [
-          5.34,
-          4.96,
-          5.67,
-          4.8,
-          0.63
-        ],
-        "mean": 4.28,
-        "range": 5.04,
-        "mean_exceeds_range": false,
-        "unanimous": true,
-        "gaps_mean": -0.0192,
-        "gaps_range": 0.0234,
-        "gaps_mean_exceeds_range": false
-      },
-      "frame_control_band_finetuned": {
-        "per_seed": [
-          0.029,
-          0.0234,
-          0.0394,
-          0.0274,
-          0.0109
-        ],
-        "mean": 0.026,
-        "spread": 0.0285,
-        "separates_paired": false,
-        "computed_by": "the repo's own paired_control_band in scripts/glm_cds_capacity_regrade.py, not a re-implementation"
-      },
-      "frame_control_band_base": {
-        "mean": 0.0454,
-        "spread": 0.0475,
-        "separates_paired": false,
-        "note": "the control fails to separate even for the UNTRAINED model, which closes 11.32 percent on 5/5 seeds. So the control's failure here is not a statement about the conditioned arm specifically."
-      }
-    },
-    "so_even_setting_the_power_gate_aside": "the substantive outcome would be IMPROVES_BUT_CONTROL_FAILS, not a win: the frame-shuffled control does not separate under the band rule, so the movement cannot be claimed as frame capacity. Both readings agree on the consequence."
-  },
-  "ARM_B_CONSEQUENCE": {
-    "warranted": "DEPENDS ON THE UNRESOLVED STANDARD CHOICE -- see CORRECTION_2026-12-13_THE_STANDARD_CHOICE_FLIPS_THE_ARM_B_CONSEQUENCE_TOO",
-    "under_the_range_standard": "NOT warranted. INDETERMINATE_UNDERPOWERED makes no gate decision; IMPROVES_BUT_CONTROL_FAILS says more duration buys more of a quantity the control cannot read.",
-    "under_the_sign_standard": "WARRANTED on the evidence, and explicitly NOT authorized by it.",
-    "authorization_unchanged": "PINNED by standing user position regardless. No outcome in the bar authorizes it, and it costs roughly half the 30.0 h weekly GPU quota shared with a peer session."
-  },
-  "CORRECTIONS_TO_MY_OWN_ARTIFACTS": {
-    "correction_1_the_positive_control_is_UNSATISFIABLE_BY_CONSTRUCTION": {
-      "what_I_wrote": "Amendment 2 made INDETERMINATE_UNDERPOWERED conditional on the base-over-finetuned deficit exceeding its own spread.",
-      "why_it_is_a_bad_control": "base's own per-seed range is 11.19 points against a mean of 11.32. So base-minus-finetuned can only exceed its own range if the finetuned arm closes approximately NOTHING. The gate can therefore never coexist with an improvement -- it is satisfiable only in the world where there is nothing to be powered to detect.",
-      "status": "the verdict it produces is reported as the mechanical verdict anyway, because re-specifying a frozen bar AFTER seeing the result is exactly the move the bar exists to prevent. Re-specifying it is a USER AUTHORITY call.",
-      "what_a_better_control_would_be": "a dispersion measure that does not grow with n. Comparing a mean against max-minus-min at n=5 demands roughly 5 standard errors, far stricter than the p<0.05 the bar's own powering floor was derived from -- which is the inconsistency below."
-    },
-    "correction_2_the_bar_is_internally_inconsistent_about_its_own_standard": {
-      "the_inconsistency": "the bar derives its powering floor of 5 from a one-sided SIGN test (5/5 unanimity gives p = 1/32 = 0.031), but the amendment then requires margins to exceed max-minus-min. Those two standards disagree sharply, and this run lands between them: every contrast is unanimous in sign (significant by the first) and fails the second.",
-      "consequence_stated_plainly": "which standard is operative decides this run's verdict. Choosing one now, after the numbers, would be choosing an outcome. It is recorded as an open authority call instead."
-    },
-    "correction_3_amendment_4s_PREMISE_is_false": {
-      "what_I_wrote": "that Arm A's nulls are refit on its own corpus and therefore CANNOT equal the predecessor's.",
-      "measured": "they evidently DO -- the base arm reproduces the predecessor's per-seed percentages exactly, which requires matching nulls and ceilings.",
-      "does_anything_hinge_on_it": "no. The cross-run comparator stays directional-only in the mechanical grade, and the cross-run paired delta would also fail the spread rule (about 4.7 against a range of about 5.8). The premise was wrong; the handling it produced was still right."
-    },
-    "correction_4_the_pattern_argument_is_a_REGEX_not_a_glob": {
-      "what_the_docs_and_my_checkpoint_said": "pull --pattern 'arm_*.json'",
-      "measured": "that returns the LOG ONLY and no arm files. An exact filename works, and 'arm_.*\\.json' returns all 30 in one call. Kaggle's file_pattern is a regex.",
-      "cost_of_the_error": "28 of 30 files were fetched one-at-a-time by exact name until Kaggle returned HTTP 429, and the amendment's own retrieval line carries the wrong form. Corrected in scripts/kaggle_push_poll.py and in the resume checkpoint."
-    }
-  },
-  "THE_NEAR_MISS_WORTH_RECORDING": {
-    "what_happened": "with 28 of 30 files the attribution gate read mean 5.19 against a range of 0.88 on four seeds -- clearing decisively, and I was one step from reporting that conditioning's contribution was established.",
-    "the_missing_cell": "the absent file was the bare-padmasked arm at seed 19, and seed 19 is the weak seed everywhere (the conditioned arm closes 0.69 there against 4.8-6.4 elsewhere).",
-    "with_all_five": "the attribution delta at seed 19 is 0.63 points, which takes the gate to mean 4.28 against a range of 5.04 -- it FAILS, in both units.",
-    "the_lesson": "a missing cell is not a neutral absence. Here it removed exactly the seed that carried the dispersion, and the gap was a RETRIEVAL failure of mine, not a shortfall of the run -- the kernel wrote all 30 files and the file listing showed all 30. Grading on what had downloaded would have manufactured a false positive."
-  },
-  "honest_limits": [
-    "One model, one organism, one corpus, at 7.7 percent of a full-duration schedule. Arm A holds duration fixed BY CONSTRUCTION and therefore says nothing about whether duration was the other half of the confound.",
-    "The frame-shuffled control does not separate for ANY arm, including the untrained base. So this run cannot speak to frame capacity at all -- not for the conditioned arm, and not against it. The instrument, not the arm, is what failed here.",
-    "The base arm reproducing the predecessor exactly means the two runs share nulls and ceilings; the base comparison is therefore a repeated measurement, not independent corroboration.",
-    "The bar and its amendment are AGENT-DRAFTED and were never user-ratified. A verdict graded against an unratified bar is a verdict against one agent's pre-registration, which is weaker than a ratified one -- but still stronger than grading after the fact.",
-    "Two of the thirty cells were first read from the kernel LOG before the raw files were recovered. The committed grid is built entirely from the raw files; the log values agreed where both existed.",
-    "More seeds cannot rescue this under the frozen rule: max-minus-min GROWS with n, so a larger grid makes the range test harder, not easier. Re-running for power would be spending GPU against a rule that penalises it."
-  ],
-  "CORRECTION_2026-12-13_THE_STANDARD_CHOICE_FLIPS_THE_ARM_B_CONSEQUENCE_TOO": {
-    "what_this_artifact_said": "'Both readings agree Arm B is not warranted.'",
-    "why_that_was_WRONG": "both of those readings sat on the SAME side of the open authority call. Correction 2 records sign-versus-range as unresolved, and then every reading offered was a range reading. Under the SIGN standard -- the one the bar's own powering floor of 5 is DERIVED from -- the picture inverts.",
-    "measured_under_the_sign_standard": {
-      "positive_control_base_minus_finetuned": "5/5 positive, p=0.03125 -> RESOLVES, so the run is NOT underpowered",
-      "attribution_finetuned_minus_bare_padmasked": "5/5 positive, p=0.03125 -> CLEARS, so the movement IS attributable to conditioning",
-      "frame_band_finetuned": "5/5 positive, p=0.03125 -> SEPARATES, so a frame claim is permitted",
-      "resulting_outcome": "CONDITIONING_EXPLAINS_THE_CONFOUND, whose pre-committed Arm B consequence is 'WARRANTED on the evidence -- but NOT authorized'."
-    },
-    "so_the_honest_statement": "the standard choice decides BOTH the verdict AND whether Arm B is warranted. Range standard -> INDETERMINATE_UNDERPOWERED and Arm B not warranted. Sign standard -> the win branch and Arm B warranted-but-unauthorized. Neither is selected here.",
-    "a_substantive_argument_AGAINST_the_sign_standard_on_this_run": "under the sign standard the frame control also separates 5/5 for the UNTRAINED base arm AND for the bare-padmasked arm. A control satisfied by a model that never saw coding sequence is satisfied VACUOUSLY -- which the bar's own anti-patterns name as 'the single error that control exists to prevent'. This is an argument, not a rule, and it is recorded on the side of the authority call rather than used to settle it.",
-    "authorization_unchanged_either_way": "Arm B remains PINNED by standing user position. 'Warranted' is a statement about evidence; authorizing the spend is the user's."
-  },
-  "CORRECTION_2026-12-13_I_LED_WITH_THE_PAIR_THE_KERNEL_SAYS_NOT_TO_ATTRIBUTE": {
-    "what_I_did": "headlined 'the conditioned arm closes 4.44 where the confounded predecessor closed -0.28'.",
-    "what_the_kernel_says_about_that_pair": "its own arm_comparability records 'finetuned vs the committed glm-cds-capacity-v1 (-0.28%)' as one_variable NONE -- 'this pair moves conditioning AND pad-masking AND BOS together' and 'DO NOT ATTRIBUTE. This is the comparison the control arm exists to replace.'",
-    "the_valid_in_run_statement": "conditioned 4.44 vs the bare-padmasked control 0.16, which the kernel records as one_variable = conditioning, with pad-masking, BOS handling, CDS content, step count, LoRA config and seeds all identical. That contrast is 5/5 in sign and fails the range rule, exactly as reported.",
-    "status_of_the_cross_run_number": "it remains a legitimate DIRECTION anchor and a pre-committed comparator. It is not an attribution.",
-    "note": "my Amendment 5 description of what the bare arm isolates was written before the run and is CONFIRMED verbatim by the kernel's own statement."
+  "scoring_cost_measured": {
+   "per_cell_minutes": "30 cells at 4.30-4.36 min each",
+   "why_it_matters": "the bar sized its powering floor against a <=11.8 min/cell bound; the real cost is ~4.33, which is why 30 cells fit in 205.6 of 430 minutes. This is also the sizing input Arm B would need.",
+   "consequence_for_the_bars_own_remedy": "the bar's INDETERMINATE_UNDERPOWERED branch recommends 're-run Arm A with a reduced grid that fits'. That remedy does NOT apply: the grid already fit with 54 percent of the budget unused. Nothing was cut, so there is nothing to reduce."
   }
+ },
+ "PRIMARY_NUMBERS": {
+  "statistic": "percent of codon headroom closed, per seed against that seed's OWN chain and ceiling, then averaged",
+  "direction": "HIGHER is better",
+  "natural_set": "cds",
+  "base_untrained": {
+   "per_seed": [
+    18.11,
+    10.82,
+    7.79,
+    12.97,
+    6.92
+   ],
+   "mean": 11.32,
+   "seeds_positive": "5/5"
+  },
+  "finetuned_conditioned": {
+   "per_seed": [
+    5.34,
+    4.83,
+    6.44,
+    4.92,
+    0.69
+   ],
+   "mean": 4.44,
+   "seeds_positive": "5/5"
+  },
+  "finetuned_bare_padmasked": {
+   "per_seed": [
+    0.0,
+    -0.13,
+    0.77,
+    0.12,
+    0.06
+   ],
+   "mean": 0.16,
+   "note": "the masking-and-padding-only control: trained on BARE CDS like the predecessor but scored through this run's padding and loss-masking path"
+  },
+  "committed_confounded_predecessor": {
+   "mean": -0.28,
+   "source": "wiki/glm_cds_capacity_direction_2026-12-08.json",
+   "role": "DIRECTIONAL ONLY"
+  }
+ },
+ "WHAT_THE_NUMBERS_SAY_BEFORE_ANY_RULE_IS_APPLIED": {
+  "the_movement_is_real_in_direction": "the conditioned arm closes 4.44 percent of codon headroom where the confounded predecessor closed -0.28, and it is positive on 5/5 seeds against the predecessor's 1/5 (and that one was +0.08, i.e. zero).",
+  "the_deficit_narrowed_but_did_not_close": "fine-tuning STILL loses to not fine-tuning at all. Base closes 11.32 and the conditioned arm 4.44, so base wins on 5/5 seeds. The predecessor's base-over-finetuned deficit was 11.61 points; here it is 6.88. Conditioning therefore recovered about 4.7 of the 11.6 points that fine-tuning had cost -- roughly 40 percent of the damage -- and left the rest.",
+  "internal_consistency_check": "that 4.7-point recovery is the same quantity as the finetuned arm moving -0.28 -> 4.44 (+4.72). Because the base arm is identical across the two runs this is an IDENTITY, not an independent confirmation -- an earlier wording here called it 'reached independently', which it is not.",
+  "the_base_arm_reproduces_the_predecessor_EXACTLY": "per-seed [18.11, 10.82, 7.79, 12.97, 6.92] and mean 11.32 are identical to the committed base figures to 2 dp on all five seeds. The base model is untouched and the natural corpus, seeds, nulls and ceilings evidently match, so this is a cross-run REPRODUCIBILITY check passing. It also means the base arm is not independent evidence -- it is the same measurement repeated."
+ },
+ "WHY_NO_CLAIM_SURVIVES": {
+  "the_binding_constraint": "every five-seed contrast in this run is UNANIMOUS IN SIGN and FAILS the 'mean exceeds its own spread' rule, where spread is max-minus-min.",
+  "contrasts": {
+   "positive_control_base_minus_finetuned": {
+    "per_seed_points": [
+     12.78,
+     6.0,
+     1.35,
+     8.05,
+     6.23
+    ],
+    "mean": 6.88,
+    "range": 11.43,
+    "mean_exceeds_range": false,
+    "unanimous": true
+   },
+   "attribution_finetuned_minus_bare_padmasked": {
+    "per_seed_points": [
+     5.34,
+     4.96,
+     5.67,
+     4.8,
+     0.63
+    ],
+    "mean": 4.28,
+    "range": 5.04,
+    "mean_exceeds_range": false,
+    "unanimous": true,
+    "gaps_mean": -0.0192,
+    "gaps_range": 0.0234,
+    "gaps_mean_exceeds_range": false
+   },
+   "frame_control_band_finetuned": {
+    "per_seed": [
+     0.029,
+     0.0234,
+     0.0394,
+     0.0274,
+     0.0109
+    ],
+    "mean": 0.026,
+    "spread": 0.0285,
+    "separates_paired": false,
+    "computed_by": "the repo's own paired_control_band in scripts/glm_cds_capacity_regrade.py, not a re-implementation"
+   },
+   "frame_control_band_base": {
+    "mean": 0.0454,
+    "spread": 0.0475,
+    "separates_paired": false,
+    "note": "the control fails to separate even for the UNTRAINED model, which closes 11.32 percent on 5/5 seeds. So the control's failure here is not a statement about the conditioned arm specifically."
+   },
+   "frame_control_band_bare_padmasked": {
+    "mean": 0.0047,
+    "spread": 0.0066,
+    "separates_paired": false,
+    "sign": "5/5 positive",
+    "unit": "raw gap",
+    "mean_points": 1.0218,
+    "spread_points": 1.5012,
+    "note": "added 2026-12-13. The third arm of the frame control was computed and reported to the user but never committed here, so the committed artifact carried only two of three rows.",
+    "CORRECTS": "I reported this contrast to the user as mean 0.0040 / spread 0.0056. Recomputed from the committed grid it is 0.0047 / 0.0066. The same recomputation reproduces the finetuned (0.0260/0.0285) and base (0.0454/0.0475) rows EXACTLY, so the convention is confirmed and the bare figures were the wrong ones. The verdict is unchanged -- it fails to separate under either pair of numbers."
+   }
+  },
+  "so_even_setting_the_power_gate_aside": "the substantive outcome would be IMPROVES_BUT_CONTROL_FAILS, not a win: the frame-shuffled control does not separate under the band rule, so the movement cannot be claimed as frame capacity. Both readings agree on the consequence."
+ },
+ "ARM_B_CONSEQUENCE": {
+  "warranted": "THE BAR DECLINES TO DECIDE. See CORRECTION_2026-12-13_THE_BAR_SAYS_NO_GATE_DECISION_NOT_NOT_WARRANTED.",
+  "under_the_range_standard": "NO GATE DECISION IS MADE -- that is the frozen bar's literal consequence for INDETERMINATE_UNDERPOWERED, quoted: \"no gate decision is made. The cheap correction is to re-run Arm A with a reduced grid that fits, not to escalate to Arm B.\" It does NOT say Arm B is unwarranted.",
+  "under_the_sign_standard": "WARRANTED on the evidence, and explicitly NOT authorized by it. Recorded for completeness; the sign standard was NOT adopted -- see wiki/glm_cds_cond_standard_decision_2026-12-13.json.",
+  "authorization_unchanged": "PINNED by standing user position regardless. No outcome in the bar authorizes it, and it costs roughly half the 30.0 h weekly GPU quota shared with a peer session.",
+  "authorization_RESOLVED_2026-12-13": "the user delegated \"whether Arm B runs\" as a technical call and said to move forward. Arm B RUNS. The bar does not authorize it and never could; the authority is the delegation, and the standing rules outside the bar (longer path under doubt, cheap-then-expensive, R6) all point the same way."
+ },
+ "CORRECTIONS_TO_MY_OWN_ARTIFACTS": {
+  "correction_1_the_positive_control_is_UNSATISFIABLE_BY_CONSTRUCTION": {
+   "what_I_wrote": "Amendment 2 made INDETERMINATE_UNDERPOWERED conditional on the base-over-finetuned deficit exceeding its own spread.",
+   "why_it_is_a_bad_control": "base's own per-seed range is 11.19 points against a mean of 11.32. So base-minus-finetuned can only exceed its own range if the finetuned arm closes approximately NOTHING. The gate can therefore never coexist with an improvement -- it is satisfiable only in the world where there is nothing to be powered to detect.",
+   "status": "the verdict it produces is reported as the mechanical verdict anyway, because re-specifying a frozen bar AFTER seeing the result is exactly the move the bar exists to prevent. Re-specifying it is a USER AUTHORITY call.",
+   "what_a_better_control_would_be": "a dispersion measure that does not grow with n. Comparing a mean against max-minus-min at n=5 demands roughly 5 standard errors, far stricter than the p<0.05 the bar's own powering floor was derived from -- which is the inconsistency below."
+  },
+  "correction_2_the_bar_is_internally_inconsistent_about_its_own_standard": {
+   "the_inconsistency": "the bar derives its powering floor of 5 from a one-sided SIGN test (5/5 unanimity gives p = 1/32 = 0.031), but the amendment then requires margins to exceed max-minus-min. Those two standards disagree sharply, and this run lands between them: every contrast is unanimous in sign (significant by the first) and fails the second.",
+   "consequence_stated_plainly": "which standard is operative decides this run's verdict. Choosing one now, after the numbers, would be choosing an outcome. It is recorded as an open authority call instead."
+  },
+  "correction_3_amendment_4s_PREMISE_is_false": {
+   "what_I_wrote": "that Arm A's nulls are refit on its own corpus and therefore CANNOT equal the predecessor's.",
+   "measured": "they evidently DO -- the base arm reproduces the predecessor's per-seed percentages exactly, which requires matching nulls and ceilings.",
+   "does_anything_hinge_on_it": "no. The cross-run comparator stays directional-only in the mechanical grade, and the cross-run paired delta would also fail the spread rule (about 4.7 against a range of about 5.8). The premise was wrong; the handling it produced was still right."
+  },
+  "correction_4_the_pattern_argument_is_a_REGEX_not_a_glob": {
+   "what_the_docs_and_my_checkpoint_said": "pull --pattern 'arm_*.json'",
+   "measured": "that returns the LOG ONLY and no arm files. An exact filename works, and 'arm_.*\\.json' returns all 30 in one call. Kaggle's file_pattern is a regex.",
+   "cost_of_the_error": "28 of 30 files were fetched one-at-a-time by exact name until Kaggle returned HTTP 429, and the amendment's own retrieval line carries the wrong form. Corrected in scripts/kaggle_push_poll.py and in the resume checkpoint."
+  }
+ },
+ "THE_NEAR_MISS_WORTH_RECORDING": {
+  "what_happened": "with 28 of 30 files the attribution gate read mean 5.19 against a range of 0.88 on four seeds -- clearing decisively, and I was one step from reporting that conditioning's contribution was established.",
+  "the_missing_cell": "the absent file was the bare-padmasked arm at seed 19, and seed 19 is the weak seed everywhere (the conditioned arm closes 0.69 there against 4.8-6.4 elsewhere).",
+  "with_all_five": "the attribution delta at seed 19 is 0.63 points, which takes the gate to mean 4.28 against a range of 5.04 -- it FAILS, in both units.",
+  "the_lesson": "a missing cell is not a neutral absence. Here it removed exactly the seed that carried the dispersion, and the gap was a RETRIEVAL failure of mine, not a shortfall of the run -- the kernel wrote all 30 files and the file listing showed all 30. Grading on what had downloaded would have manufactured a false positive."
+ },
+ "honest_limits": [
+  "One model, one organism, one corpus, at 7.7 percent of a full-duration schedule. Arm A holds duration fixed BY CONSTRUCTION and therefore says nothing about whether duration was the other half of the confound.",
+  "The frame-shuffled control does not separate for ANY arm, including the untrained base. So this run cannot speak to frame capacity at all -- not for the conditioned arm, and not against it. The instrument, not the arm, is what failed here.",
+  "The base arm reproducing the predecessor exactly means the two runs share nulls and ceilings; the base comparison is therefore a repeated measurement, not independent corroboration.",
+  "The bar and its amendment are AGENT-DRAFTED and were never user-ratified. A verdict graded against an unratified bar is a verdict against one agent's pre-registration, which is weaker than a ratified one -- but still stronger than grading after the fact.",
+  "Two of the thirty cells were first read from the kernel LOG before the raw files were recovered. The committed grid is built entirely from the raw files; the log values agreed where both existed.",
+  "More seeds cannot rescue this under the frozen rule: max-minus-min GROWS with n, so a larger grid makes the range test harder, not easier. Re-running for power would be spending GPU against a rule that penalises it."
+ ],
+ "CORRECTION_2026-12-13_I_LED_WITH_THE_PAIR_THE_KERNEL_SAYS_NOT_TO_ATTRIBUTE": {
+  "what_I_did": "headlined 'the conditioned arm closes 4.44 where the confounded predecessor closed -0.28'.",
+  "what_the_kernel_says_about_that_pair": "its own arm_comparability records 'finetuned vs the committed glm-cds-capacity-v1 (-0.28%)' as one_variable NONE -- 'this pair moves conditioning AND pad-masking AND BOS together' and 'DO NOT ATTRIBUTE. This is the comparison the control arm exists to replace.'",
+  "the_valid_in_run_statement": "conditioned 4.44 vs the bare-padmasked control 0.16, which the kernel records as one_variable = conditioning, with pad-masking, BOS handling, CDS content, step count, LoRA config and seeds all identical. That contrast is 5/5 in sign and fails the range rule, exactly as reported.",
+  "status_of_the_cross_run_number": "it remains a legitimate DIRECTION anchor and a pre-committed comparator. It is not an attribution.",
+  "note": "my Amendment 5 description of what the bare arm isolates was written before the run and is CONFIRMED verbatim by the kernel's own statement."
+ },
+ "ARM_A_CLAIM_SCOPE": {
+  "the_omission": "every statement of 4.44 percent in this artifact was made without its duration denominator",
+  "measured_from_the_kernels_own_note": "explicit_step_cap: from_steps 88287, to_steps 6792",
+  "so_arm_A_trained": "6792 of 88287 scheduled steps = 7.7 percent = about 0.23 of ONE epoch of a 3-epoch schedule",
+  "correct_phrasing": "conditioning closes 4.44 percent of codon headroom AT 6792 of 88287 steps (~0.23 epochs)",
+  "why_it_matters": "unqualified, 4.44 reads as what conditioning buys. It is what conditioning buys in the first quarter-epoch, which is what makes the duration arm the obvious next measurement rather than a long shot.",
+  "what_must_not_be_cited": "the teacher-forced loss trace, for or against Arm B. The kernel pre-registered that a TF loss drop cannot answer this readout because the failure mode is exposure bias."
+ },
+ "CORRECTION_2026-12-13_THE_BAR_SAYS_NO_GATE_DECISION_NOT_NOT_WARRANTED": {
+  "what_this_artifact_said": "under the range standard, Arm B is \"NOT warranted\".",
+  "why_that_was_WRONG": "the frozen bar's consequence for INDETERMINATE_UNDERPOWERED is \"no gate decision is made\". Declining to decide is not deciding against. The sentence then justified \"NOT warranted\" by quoting IMPROVES_BUT_CONTROL_FAILS -- a DIFFERENT outcome that this run did not reach -- so it imported another branch's consequence to reach a conclusion its own branch refuses to draw.",
+  "the_severity": "this is the same defect as the earlier \"both readings agree Arm B is not warranted\", surviving in a second place after the first was fixed. Both versions kill the expensive arm on the cheap arm's inconclusive result, which is exactly what R6 forbids.",
+  "also_wrong_in_the_same_sentence": "the bar's prescribed remedy -- \"re-run Arm A with a reduced grid that fits\" -- is VOID on the facts. All 30 of 30 cells completed in 205.6 of 430 minutes. Nothing was cut, so there is nothing to reduce, and no further Arm A data can decide the gate because max-minus-min grows with n.",
+  "superseded_block_retained_for_the_record": {
+   "what_this_artifact_said": "'Both readings agree Arm B is not warranted.'",
+   "why_that_was_WRONG": "both of those readings sat on the SAME side of the open authority call. Correction 2 records sign-versus-range as unresolved, and then every reading offered was a range reading. Under the SIGN standard -- the one the bar's own powering floor of 5 is DERIVED from -- the picture inverts.",
+   "measured_under_the_sign_standard": {
+    "positive_control_base_minus_finetuned": "5/5 positive, p=0.03125 -> RESOLVES, so the run is NOT underpowered",
+    "attribution_finetuned_minus_bare_padmasked": "5/5 positive, p=0.03125 -> CLEARS, so the movement IS attributable to conditioning",
+    "frame_band_finetuned": "5/5 positive, p=0.03125 -> SEPARATES, so a frame claim is permitted",
+    "resulting_outcome": "CONDITIONING_EXPLAINS_THE_CONFOUND, whose pre-committed Arm B consequence is 'WARRANTED on the evidence -- but NOT authorized'."
+   },
+   "so_the_honest_statement": "the standard choice decides BOTH the verdict AND whether Arm B is warranted. Range standard -> INDETERMINATE_UNDERPOWERED and Arm B not warranted. Sign standard -> the win branch and Arm B warranted-but-unauthorized. Neither is selected here.",
+   "a_substantive_argument_AGAINST_the_sign_standard_on_this_run": "under the sign standard the frame control also separates 5/5 for the UNTRAINED base arm AND for the bare-padmasked arm. A control satisfied by a model that never saw coding sequence is satisfied VACUOUSLY -- which the bar's own anti-patterns name as 'the single error that control exists to prevent'. This is an argument, not a rule, and it is recorded on the side of the authority call rather than used to settle it.",
+   "authorization_unchanged_either_way": "Arm B remains PINNED by standing user position. 'Warranted' is a statement about evidence; authorizing the spend is the user's."
+  }
+ }
 }
