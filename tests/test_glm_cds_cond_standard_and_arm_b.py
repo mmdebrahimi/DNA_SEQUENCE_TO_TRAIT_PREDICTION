@@ -425,9 +425,11 @@ def test_the_corpus_really_is_sorted_and_the_loop_really_has_no_shuffle():
 
 def test_the_truncation_arithmetic(sl):
     m = sl["THE_MEASUREMENT"]
-    assert m["arm_A_trained_on"] == 6792 * 2 == 13584
+    # 6792 optimizer steps, but the 6-step probe retrains batches 0-5, so 6786 DISTINCT batches
+    assert m["arm_A_trained_on"] == (6792 - 6) * 2 == 13572
     assert m["n_sequences"] == 58858
-    assert round(13584 / 58858 * 100, 2) == m["fraction_of_corpus_pct"] == 23.08
+    assert round(13572 / 58858 * 100, 2) == m["fraction_of_corpus_pct"] == 23.06
+    assert "trained twice" in m["arm_A_trained_on_CORRECTION"]
     # a full epoch is 29429 batches, so the cap never left epoch 0
     assert 6792 < 58858 // 2
 
@@ -516,9 +518,86 @@ def test_the_measurement_is_recheckable_when_the_corpus_is_present(sl):
     raw = cand[0].read_bytes()
     assert hashlib.sha256(raw).hexdigest() == sl["corpus_integrity"]["pulled_sha256"]
     seqs = [s for s in raw.decode("ascii").split("\n") if s]
-    slice_ = seqs[:13584]
+    slice_ = seqs[:13572]
     assert len(seqs) == sl["THE_MEASUREMENT"]["n_sequences"]
     assert all(s[0] == "A" for s in slice_)
     gc = lambda s: (s.count("G") + s.count("C")) / len(s)  # noqa: E731
     assert round(st.mean([gc(s) for s in slice_]) * 100, 2) == \
         sl["THE_MEASUREMENT"]["gc_mean_arm_A_slice_pct"]
+
+
+# ------------------------------------------------------------ AMENDMENT_7
+
+def test_training_is_unseeded_so_the_numeric_gate_was_unsafe():
+    """The premise behind AMENDMENT_7: re-derived from the live template."""
+    tpl = _TPL.read_text(encoding="utf-8")
+    i = tpl.index("def step5_train")
+    body = tpl[i:tpl.index("def _stub_arm_result")]
+    for seeder in ("manual_seed", "set_seed", "cuda.manual_seed", "use_deterministic"):
+        assert seeder not in body, f"{seeder} appeared -- AMENDMENT_7's premise would be void"
+
+
+def test_the_replication_gate_is_now_code_identity_not_numeric(amend_b):
+    a = amend_b["AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE"]
+    g = a["now"]["the_gate_becomes_CODE_IDENTITY"]
+    assert "by CONSTRUCTION, not by numeric agreement" in g
+    assert "ADDITIVE and DEFAULT to Arm A" in g
+    assert "no longer a gate" in a["now"]["the_numeric_comparison_is_RETAINED_but_REPURPOSED"]
+    assert "RETRAIN VARIANCE" in a["now"]["the_numeric_comparison_is_RETAINED_but_REPURPOSED"]
+
+
+def test_arm_a_rests_on_one_trained_model_per_arm_and_says_so(amend_b):
+    a = amend_b["AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE"]
+    w = a["now"]["why_that_matters_beyond_this_gate"]
+    assert "ONE trained model per arm" in w
+    assert "SAMPLING" in w and "NOT the training" in w
+
+
+def test_the_wall_clock_cut_defect_is_recorded_with_its_number(amend_b):
+    a = amend_b["AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE"][
+        "second_defect_the_wall_clock_cut_would_truncate_links_2_and_3"]
+    assert "193.5" in a["measured"]
+    assert a["re_derived_link_plan"]["total_h"] == 14.1
+    assert a["re_derived_link_plan"]["share_of_30h_weekly_quota_pct"] == 47
+    assert "12.6 h / 42 pct" in a["this_supersedes_the_12.6_h_figure"]
+
+
+def test_the_wall_clock_cut_really_fires_at_193_5_in_the_template():
+    tpl = _TPL.read_text(encoding="utf-8")
+    assert "mins() > TIME_BUDGET_MIN * 0.45" in tpl
+    assert "TIME_BUDGET_MIN = 430.0" in tpl
+    assert round(430.0 * 0.45, 1) == 193.5
+
+
+def test_link_plan_arithmetic_is_consistent(amend_b):
+    lp = amend_b["AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE"][
+        "second_defect_the_wall_clock_cut_would_truncate_links_2_and_3"]["re_derived_link_plan"]
+    assert round(lp["total_min"] / 60, 1) == lp["total_h"]
+    assert round(lp["total_h"] / 30.0 * 100) == lp["share_of_30h_weekly_quota_pct"]
+
+
+def test_duration_plus_coverage_is_the_DEFAULT_label(amend_b):
+    """The absence-of-evidence shape, caught a third time."""
+    a = amend_b["AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE"][
+        "third_defect_amendment_6_had_the_absence_of_evidence_shape_too"]
+    assert "DEFAULT label" in a["now"]
+    assert "only UPGRADE" in a["now"]
+    assert "3.00 points" in a["now"], "the upgrade must cite the equivalence bound"
+
+
+def test_the_resume_must_not_re_probe(amend_b):
+    a = amend_b["AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE"][
+        "fourth_defect_the_slice_count_was_off_by_12"]
+    assert "cumulative_step - 6" in a["consequence_for_the_chain"]
+    assert "13,572" in a["measured"]
+
+
+def test_the_probe_loop_interaction_is_real_in_the_template():
+    """Re-derive the off-by-12: the probe trains 0-5 and the main loop restarts at 0."""
+    tpl = _TPL.read_text(encoding="utf-8")
+    i = tpl.index("def step5_train")
+    body = tpl[i:tpl.index("def _stub_arm_result")]
+    assert "step = probe_steps" in body, "the main loop starts its counter AFTER the probe..."
+    assert "for i in range(n_batches)" in body, "...but restarts its batch index at 0"
+    # so distinct batches = cap - probe_steps
+    assert (6792 - 6) * 2 == 13572

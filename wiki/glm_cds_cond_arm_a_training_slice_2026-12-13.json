@@ -6,7 +6,7 @@
   "corpus_is_sorted": "step3_corpus line 458: seqs = sorted(set(seqs)), then written to CORPUS_TXT in that order",
   "encoding_preserves_order": "encode_conditioned iterates `for s in pairs`",
   "training_walks_sequentially": "step5_train: `for ep in range(EPOCHS): for i in range(n_batches)` -- no shuffle, no sampler, no RNG",
-  "so_a_step_cap_truncates": "6792 batches x batch size 2 = 13584 of 58858 sequences = 23.08 percent, entirely within epoch 0 (a full epoch is 29429 batches)"
+  "so_a_step_cap_truncates": "6792 optimizer steps at batch size 2, but the 6-step probe retrains batches 0-5, so 6786 DISTINCT batches = 13,572 of 58,858 sequences = 23.06 percent, entirely within epoch 0 (a full epoch is 29,429 batches)"
  },
  "corpus_integrity": {
   "pulled_sha256": "3060d3279a478af8d593856fb1a3539c4c281473731d499837ae9c7c1c43dd5e",
@@ -15,8 +15,8 @@
  },
  "THE_MEASUREMENT": {
   "n_sequences": 58858,
-  "arm_A_trained_on": 13584,
-  "fraction_of_corpus_pct": 23.08,
+  "arm_A_trained_on": 13572,
+  "fraction_of_corpus_pct": 23.06,
   "first_base_whole_corpus_pct": {
    "A": 23.39,
    "C": 27.42,
@@ -32,7 +32,8 @@
   "gc_mean_arm_A_slice_pct": 47.2,
   "gc_mean_shift_points": -6.02,
   "gc_median_whole_pct": 55.67,
-  "gc_median_arm_A_slice_pct": 44.67
+  "gc_median_arm_A_slice_pct": 44.67,
+  "arm_A_trained_on_CORRECTION": "13,572 DISTINCT sequences, not 13,584. The 6-step rate probe trains batches 0-5 and the main loop then RESTARTS at batch 0 with step already at 6, so batches 0-5 are trained twice and the loop reaches batch 6785: 6786 distinct batches x 2. The headline is unchanged -- 13,572 is still entirely inside the A-initial block."
  },
  "WHAT_THIS_MEANS": {
   "headline": "Arm A trained on 13,584 sequences that are 100.0 percent A-initial -- 98.7 percent of every A-initial sequence in the corpus, and nothing else. Its GC content sits 6.02 points below the corpus mean and 11.0 points below the corpus median.",

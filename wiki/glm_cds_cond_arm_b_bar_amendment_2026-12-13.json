@@ -106,5 +106,40 @@
   "why_NOT_just_shuffle_arm_B": "shuffling the chain would break the replication gate: the chain's 6792 checkpoint could no longer reproduce Arm A's 4.44, which is the only evidence that the chain runs Arm A's recipe at all. Keeping the order and adding a control preserves both properties.",
   "what_this_does_NOT_touch": "the attribution result. Both of Arm A's trained arms consumed the same 13,584 pairs in the same order, so finetuned-minus-bare is paired on identical data and the 4.28-point conditioning effect is unaffected.",
   "declared_under_R6": "the control is declared in the arms ledger at declaration time so that a passing replication gate cannot make it look redundant later."
+ },
+ "AMENDMENT_7_THE_REPLICATION_GATE_AS_WRITTEN_COULD_FAIL_A_CORRECT_RECIPE": {
+  "the_defect": "AMENDMENT_2 made the replication gate numeric -- the chain's 6792 checkpoint must reproduce 4.44 within 1.00 on the mean and 2.00 per seed. I set that without checking whether training is DETERMINISTIC. Grepped now: there is NO manual_seed, set_seed, cuda.manual_seed or deterministic flag anywhere in the template. The only hits for \"deterministic\" are in the stub docstrings.",
+  "so_the_LoRA_init_is_an_unseeded_fresh_draw": "a retrain is a NEW DRAW, not a reproduction. Arm A's own between-arm differences carry sd 2.07, so a correct re-run of the correct recipe could plausibly miss a 2.00-per-seed gate. The gate as written risks reporting INDETERMINATE_PLUMBING for a chain that is working.",
+  "now": {
+   "the_gate_becomes_CODE_IDENTITY": "the chain must run Arm A's recipe by CONSTRUCTION, not by numeric agreement. The resume parameters are ADDITIVE and DEFAULT to Arm A's exact behaviour, and a test asserts that at defaults the code path is unchanged. Identity of code is a stronger guarantee than agreement of two noisy draws.",
+   "the_numeric_comparison_is_RETAINED_but_REPURPOSED": "the chain's 6792 score against Arm A's 4.44 is no longer a gate. It is THE FIRST MEASUREMENT OF RETRAIN VARIANCE in this arm, which is currently unknown and which every Arm A figure silently assumes is small.",
+   "why_that_matters_beyond_this_gate": "every Arm A number is ONE trained model per arm scored on five SAMPLING seeds. The five seeds vary the falsifier's sampling, NOT the training. So nothing in Arm A bounds training variance, and the conditioning effect of 4.28 points rests on a single pair of trained models.",
+   "what_still_hard_fails": "steps_done not equal to the link target, a SYNTHETIC_DRYRUN prefix, or null_identical_across_arms violated within the run. Those are plumbing regardless of training noise.",
+   "alternative_rejected": "seeding the chain. Arm A was UNSEEDED, so a seeded chain could not reproduce Arm A's particular draw either -- it would buy reproducibility going forward at the cost of comparability backward, which is the wrong trade for the one contrast this arm exists to make."
+  },
+  "second_defect_the_wall_clock_cut_would_truncate_links_2_and_3": {
+   "measured": "step5_train's inner loop also stops on `mins() > TIME_BUDGET_MIN * 0.45` = 193.5 min, independent of STEP_CAP. My link plan put 285 and 292 training minutes in links 2 and 3; both would have been CUT at 193.5 and would have reported their truncated step counts as if complete.",
+   "now": "the 0.45 factor is PARAMETRISED per link. A training-only link uses 0.92 of budget (395 min); a link that also scores keeps enough headroom for its cells. The link target is a CUMULATIVE optimizer-step count, so a truncated link is visible as a shortfall against that target rather than hidden.",
+   "re_derived_link_plan": {
+    "link_1": "6792 sorted + 6792 shuffled-slice control + score 30 cells = about 226 min",
+    "link_2": "resume to about 47600 cumulative, training only = about 288 min",
+    "link_3": "resume to 88287 cumulative + score 10 cells = about 331 min",
+    "total_min": 845,
+    "total_h": 14.1,
+    "share_of_30h_weekly_quota_pct": 47
+   },
+   "this_supersedes_the_12.6_h_figure": "AMENDMENT_5 and the frozen bar both say 12.6 h / 42 pct. That omitted the shuffled-slice control (91 min) and assumed links could run past the wall-clock cut. The live figure is 14.1 h / 47 pct."
+  },
+  "third_defect_amendment_6_had_the_absence_of_evidence_shape_too": {
+   "the_defect": "AMENDMENT_6 said that if the shuffled slice \"performs like the sorted slice\", the duration contrast is readable as duration. That is the absence-of-evidence branch for the THIRD time in this bar -- failing to detect a coverage effect is not evidence there is none.",
+   "now": "DURATION_PLUS_COVERAGE is the DEFAULT label for the 6792-vs-88287 contrast. The control can only UPGRADE it to a duration claim by landing INSIDE the AMENDMENT_1 equivalence bound (3.00 points / 0.0135 gap). Otherwise the contrast ships as duration-plus-coverage, which is honest and still informative.",
+   "and_it_must_be_read_against_retrain_variance": "sorted-versus-shuffled is one trained model against one trained model, so it carries the same unmeasured training noise as the gate in this amendment. Read the two together: the chain's 6792-vs-Arm-A difference is the noise floor against which the sorted-vs-shuffled difference must be judged."
+  },
+  "fourth_defect_the_slice_count_was_off_by_12": {
+   "measured": "the 6-step rate probe trains batches 0-5, then the main loop RESTARTS at batch 0 with step already at 6. So batches 0-5 are trained TWICE and the main loop reaches batch 6785. Distinct batches = 6786, distinct sequences = 13,572, not 13,584.",
+   "headline_unchanged": "13,572 is still inside the A-initial block, so 100.0 percent A-initial stands. Corrected in wiki/glm_cds_cond_arm_a_training_slice_2026-12-13.json rather than left as a tidy-looking round number.",
+   "consequence_for_the_chain": "a resumed link must continue at batch (cumulative_step - 6) and must NOT re-probe, or it will retrain batches 0-5 again at every link."
+  },
+  "how_these_were_found": "by checking four cheap premises I had asserted rather than measured: determinism, the wall-clock cut, the probe/loop interaction, and whether the arms ledger actually lists the new control. Three were wrong. The ledger check passed -- ArmsLedger lists both untried arms as blocking."
  }
 }
