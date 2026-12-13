@@ -145,7 +145,13 @@ LR = 1e-4
 MAX_SEQ = 512        # the COMPARATOR value; this probe measures whether it fits a 600 bp pair
 STEP_CAP = None      # explicit optimizer-step cap; Arm A sets 6792 to match the comparator
 
-TIME_BUDGET_MIN = 430.0      # hard self-budget, well under the ~9 h GPU cap
+TIME_BUDGET_MIN = 430.0      # hard self-budget. The "well under the ~9 h GPU cap" rationale that
+                             # used to sit here was removed 2026-12-12: the cap is UNRESOLVED per
+                             # wiki/kaggle_session_limits_2026-11-15.json (six probe routes failed;
+                             # community figures disagree at 9 h / 12 h / 24 h). Verified instead:
+                             # a 30.0 h WEEKLY quota, and a longest-completed session of 8.57 h
+                             # that self-terminated at its own 8.0 h design ceiling -- a LOWER
+                             # bound. 430 min still stands on its own as a self-budget.
 RESULTS = OUT + "/cds_sizing_probe_results.json"
 MANIFEST = OUT + "/glm_cds_sizing_manifest.json"
 CORPUS_TXT = OUT + "/glm_cds_sizing_corpus.txt"

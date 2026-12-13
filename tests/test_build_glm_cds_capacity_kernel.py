@@ -103,35 +103,65 @@ def test_parameterization_did_not_change_what_the_builder_emits(tmp_path):
     assert om == nm, "payload file CONTENT changed"
 
 
-def test_the_committed_kernel_still_matches_on_everything_but_payloaded_sources():
-    """Narrower, and honest about what it can promise.
+# Every template/kernel pair the builder emits. Naming only ONE was the shape of the v3 defect
+# itself: the fix went to one file and the test named the file that had just been edited, so the
+# sibling shipped broken. Derived from the pairs rather than hand-listed per test.
+TEMPLATE_KERNEL_PAIRS = [
+    ("cds_capacity_kernel_template.py", "glm_cds_capacity_kernel.py"),
+    ("cds_cond_kernel_template.py", "glm_cds_cond_kernel.py"),
+    ("cds_sizing_probe_template.py", "glm_cds_sizing_probe_kernel.py"),
+]
 
-    The committed kernel's non-payload bytes come from the TEMPLATE, which this plan does not touch,
-    and its payload member SET comes from FILES, which it does not touch either. Member CONTENT is
-    allowed to differ for sources edited since the kernel was built -- that is ordinary drift, and
-    the files that drifted are named rather than tolerated silently.
+
+@pytest.mark.parametrize("template,kernel", TEMPLATE_KERNEL_PAIRS)
+def test_every_emitted_kernel_is_current_with_its_template_and_payload(template, kernel):
+    """A stale kernel is what gets PUSHED, so staleness is checked for all three, not one.
+
+    THIS DELIBERATELY RE-INTRODUCES THE FRAMING THE MODULE DOCSTRING REJECTS, and the distinction is
+    worth stating rather than glossing. That docstring's objection -- a fresh-build-vs-committed
+    comparison "conflates a builder regression with ordinary source drift and would have to be
+    re-baselined after every edit" -- is correct about BUILDER EQUIVALENCE, which is why
+    test_a_fresh_build_equals_the_pre_change_builder loads the old builder out of git instead and is
+    robust to source edits by construction.
+
+    But STALENESS is a different question, and for an artifact that gets pushed to a paid remote it
+    is the more expensive one. Here the "re-baselining burden" is not busywork: re-emitting the
+    kernel is the step you MUST perform before pushing anyway, so a test that forces it is making a
+    required action unskippable rather than inventing an obligation. During the 2026-12-12 dry-run
+    plan the staleness fired twice in one session -- once after editing the templates and once after
+    adding the dry-run step cap -- and on both occasions the stale kernel was the thing that would
+    have gone to Kaggle.
     """
     mod = _load()
-    fresh, _ = mod.build_body()
-    committed = COMMITTED.read_text(encoding="utf-8")
+    tpl = ROOT / "scripts" / "kaggle" / template
+    out = ROOT / "scripts" / "kaggle" / kernel
+    assert tpl.is_file() and out.is_file(), (template, kernel)
+    fresh, _ = mod.build_body(tpl)
+    committed = out.read_text(encoding="utf-8")
     fresh_text, fresh_p = _split_payload(fresh)
     comm_text, comm_p = _split_payload(committed)
-    assert fresh_text == comm_text, "template-derived bytes drifted from the committed kernel"
+    assert fresh_text == comm_text, (
+        "%s is STALE against %s -- re-emit it:\n"
+        "  uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \\\n"
+        "      --template scripts/kaggle/%s --out %s" % (kernel, template, template, kernel))
     fm, cm = _members(fresh_p), _members(comm_p)
-    assert set(fm) == set(cm), "payload file SET drifted from the committed kernel"
+    assert set(fm) == set(cm), "payload file SET drifted in %s" % (kernel,)
     drifted = sorted(k for k in fm if fm[k] != cm[k])
     assert drifted == [], (
-        "payload drift vs the committed kernel: %r.\n"
-        "The committed kernel is STALE: a payloaded source changed and the kernel was not "
-        "re-emitted. Fix by re-emitting, not by widening this list --\n"
-        "  uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \\\n"
-        "      --template scripts/kaggle/cds_capacity_kernel_template.py \\\n"
-        "      --out glm_cds_capacity_kernel.py\n"
-        "This assertion was ['dna_decode/glm/corpus.py'] while the kernel was awaiting re-emission "
-        "in the 2026-12-12 dry-run plan. It is [] now that it has been, and tightening it is the "
-        "point: a stale kernel is exactly what gets PUSHED to Kaggle, and during that plan the "
-        "staleness arose twice in one session -- once after editing the templates and once after "
-        "adding the dry-run step cap." % (drifted,))
+        "payload drift in %s: %r -- a payloaded source changed and the kernel was not re-emitted"
+        % (kernel, drifted))
+
+
+def test_the_drift_check_covers_every_kernel_the_builder_can_emit():
+    """Non-vacuity, and the guard against the hand-listed-set failure the pairs above describe."""
+    kaggle = ROOT / "scripts" / "kaggle"
+    on_disk = {p.name for p in kaggle.glob("glm_cds_*_kernel.py")}
+    covered = {k for _, k in TEMPLATE_KERNEL_PAIRS}
+    assert on_disk == covered, (
+        "emitted kernels on disk %r do not match the pairs this test covers %r -- a new kernel was "
+        "added without extending the staleness check" % (sorted(on_disk), sorted(covered)))
+    assert len(TEMPLATE_KERNEL_PAIRS) == 3
+
 
 
 def test_payload_equivalence_test_is_not_vacuous():

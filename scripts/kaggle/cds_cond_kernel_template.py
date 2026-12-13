@@ -184,12 +184,46 @@ LR = 1e-4
 # the geometry assumption broken and nothing said; at 101 the same corpus REFUSES. Binding the
 # constant to the measurement is what makes the measurement load-bearing.
 MAX_SEQ = 101
+
+
+def max_seq_for_arm(context_bp):
+    """The truncation threshold for ONE arm, derived rather than shared.
+
+    Applying the no-headroom argument consistently. MAX_SEQ=101 is exactly right for the conditioned
+    arm, but the bare arm's rows are 51 tokens wide -- so a single shared 101 hands that arm 50
+    tokens of slack, which is the very headroom the comment above rejects, just hidden behind a
+    constant that happens to be correct for the other arm.
+
+    The formula is the same structural fact the measurement confirmed: the tokenizer is k=6 and
+    non-overlapping, so N bases become N/6 tokens, plus exactly one BOS for the whole row.
+      conditioned: 300/6 + 300/6 + 1 = 101   (measured width_tokens 101)
+      bare:          0/6 + 300/6 + 1 =  51   (measured width_tokens 51)
+    Both match the real tokenizer, which is what makes the derivation trustworthy instead of tidy.
+    """
+    derived = context_bp // 6 + LENGTH // 6 + 1
+    if context_bp == CONTEXT and derived != MAX_SEQ:
+        raise SystemExit(
+            "REFUSE: the derived conditioned width (%d) disagrees with the probe-measured MAX_SEQ "
+            "(%d). One of them is wrong and training on either would be a guess." % (derived, MAX_SEQ))
+    return derived
 #: The matched-duration contract. 6792 is the comparator's optimizer-step count; holding it fixed is
 #: what makes conditioning the only variable between Arm A and glm-cds-capacity-v1. Both training
 #: arms run this many steps, so the bare-CDS control is duration-matched to Arm A as well.
 STEP_CAP = 6792
 
-TIME_BUDGET_MIN = 430.0      # hard self-budget, well under the ~9 h GPU cap
+TIME_BUDGET_MIN = 430.0      # hard self-budget. NOT "well under the ~9 h GPU cap" -- that claim
+                             # was removed 2026-12-12: wiki/kaggle_session_limits_2026-11-15.json
+                             # records gpu_session_cap.status == UNRESOLVED (six probe routes
+                             # failed; community figures disagree at 9 h / 12 h / 24 h). What IS
+                             # verified is a 30.0 h WEEKLY quota and a longest-completed session of
+                             # 8.57 h -- and that session self-terminated at its own 8.0 h design
+                             # ceiling, so it is a LOWER bound, not a cap measurement.
+#: UPPER bound on what the scoring grid needs, NOT a measurement. Bounded from glm-cds-capacity-v1's
+#: own log: its rate gate capped training at 193.5 min, leaving 236.5 min of 430, and it completed a
+#: 20-cell grid inside that -- so <= 11.8 min/cell, hence <= 355 min for this kernel's 30 cells. Used
+#: only to RECORD a projection; it never refuses, because refusing on a worst case would block work
+#: that likely fits. step6_score now measures the real per-cell cost (scoring_cell_minutes).
+SCORING_RESERVE_UPPER_MIN = 355.0
 RESULTS = OUT + "/cds_cond_results.json"
 MANIFEST = OUT + "/glm_cds_cond_manifest.json"
 CORPUS_TXT = OUT + "/glm_cds_cond_corpus.txt"
@@ -733,7 +767,7 @@ def step5_train(tok, model, dev, seqs, arm=None):
     if not trainable:
         raise SystemExit("REFUSE: LoRA attached but nothing is trainable")
 
-    ids, labels, attn, _enc_st = encode_conditioned(tok, seqs, ctx_bp, MAX_SEQ)
+    ids, labels, attn, _enc_st = encode_conditioned(tok, seqs, ctx_bp, max_seq_for_arm(ctx_bp))
     note("tokenized", arm=arm_name, n=int(ids.shape[0]), seq_len=int(ids.shape[1]))
     STATE.setdefault("train_arms", []).append({
         "arm": arm_name, "context_bp": ctx_bp, "score_label": arm["score_label"],
@@ -867,18 +901,56 @@ def step6_score(cli, merged_paths, device):
     if isinstance(merged_paths, str):
         merged_paths = {"finetuned": merged_paths}
     arms = [("base", "auto")] + [(k, v) for k, v in merged_paths.items()]
-    for label, path in arms:
-        for natural_set in ("cds", "cds_frameshift1"):
-            for seed in SEEDS:
+    # THE EXPECTED GRID, declared BEFORE scoring starts, so a short run is detectable rather than
+    # merely shorter. The budget cut below `return`s normally, so without this the kernel would set
+    # status COMPLETE on a run that scored base and cond and dropped the CONTROL arm entirely --
+    # and the control is scored LAST, so it is exactly what a cut removes. An unattributable
+    # two-arm contrast reported as complete is the failure this guard exists for.
+    # SEED-MAJOR ORDER, and this is the load-bearing choice rather than a style preference.
+    # Arm-major order scores base, then cond, then the control -- so a budget cut deletes the
+    # CONTROL ARM ENTIRELY and the run loses the one thing Step 4 added. Seed-major completes every
+    # arm at seed 7 before any arm reaches seed 11, so a cut costs SEEDS (less statistical power,
+    # evenly) instead of an ARM (no contrast at all). Degrade the power, never the design.
+    expected = [(lab, ns, sd) for sd in SEEDS
+                for lab, _ in arms for ns in ("cds", "cds_frameshift1")]
+    STATE["scoring_expected"] = {"n_cells": len(expected),
+                                 "arms": [lab for lab, _ in arms]}
+    done_cells = set()
+    _cell_minutes = []
+    for seed in SEEDS:
+        for label, path in arms:
+            for natural_set in ("cds", "cds_frameshift1"):
                 if mins() > TIME_BUDGET_MIN:
-                    note("scoring_cut_by_budget", at_min=round(mins(), 1))
+                    missed = [c for c in expected if c not in done_cells]
+                    missed_arms = sorted({c[0] for c in missed})
+                    STATE["scoring_incomplete"] = {
+                        "at_min": round(mins(), 1),
+                        "n_expected": len(expected), "n_scored": len(done_cells),
+                        "n_missed": len(missed), "arms_affected": missed_arms,
+                        "consequence": "this run cannot support an arm-to-arm comparison for the "
+                                       "affected arms; status must NOT read COMPLETE",
+                    }
+                    note("scoring_cut_by_budget", at_min=round(mins(), 1),
+                         n_scored=len(done_cells), n_missed=len(missed),
+                         arms_affected=missed_arms)
                     return
+                _c0 = mins()
                 try:
                     got = run_arm(cli, label, path, device, natural_set, seed)
                 except Exception as exc:
                     got = {"error": repr(exc)[:300], "traceback": traceback.format_exc()[-800:]}
                 STATE["arms"].append({"arm": label, "natural_set": natural_set,
                                       "seed": seed, "result": got})
+                _cell_minutes.append(round(mins() - _c0, 2))
+                STATE["scoring_cell_minutes"] = {
+                    "per_cell": _cell_minutes,
+                    "median": sorted(_cell_minutes)[len(_cell_minutes) // 2],
+                    "why_recorded": "nothing in this repo had ever measured what a scoring cell "
+                                    "costs, so the two-arm budget projection rested on an UPPER "
+                                    "bound inferred from the comparator's rate-gate allowance. "
+                                    "These numbers replace that inference with a measurement.",
+                }
+                done_cells.add((label, natural_set, seed))
                 note("arm_done", arm=label, natural_set=natural_set, seed=seed,
                      model=(got.get("model") or {}).get(PRIMARY_MODE),
                      null=(got.get("null") or {}).get(PRIMARY_MODE))
@@ -962,7 +1034,36 @@ def main():
         step2_eval_reference(src)
         seqs = step3_corpus(src, corpus_mod)
         merged_paths = {}
+        # TWO-ARM BUDGET PROJECTION, recorded between arms -- deliberately NOT a refusal.
+        #
+        # The rate gate inside step5_train is PER-ARM and knows nothing about how many arms follow,
+        # so with STEP_CAP binding (6792 < 17826) it passes twice over without ever asking whether
+        # the 30-cell scoring grid still fits. The budget arithmetic is genuinely tight and it is
+        # worth stating exactly, because it is derived from the comparator's own log rather than
+        # guessed: glm-cds-capacity-v1's gate capped training at 193.5 min (6792 steps x 1.709
+        # s/step), leaving 236.5 min of its 430 min budget, and it COMPLETED a 20-cell grid in that
+        # -- so a cell costs AT MOST 11.8 min. Scaled to 30 cells that is <= 355 min, and with two
+        # arms at 41.0 min each (0.3618 s/step under longest-padding) the worst case is ~437 min
+        # against 430.
+        #
+        # That bound is an UPPER bound, not a measurement -- nothing records what a cell ACTUALLY
+        # costs, and the comparator may have finished early. Refusing on a worst case would block
+        # work that very likely fits. So the projection is RECORDED, the grid is reordered below so
+        # a cut degrades gracefully, and the completeness guard in step6_score catches a real
+        # shortfall. The first real run MEASURES the per-cell cost and ends the guessing.
+        _arm_minutes = []
         for _arm in TRAIN_ARMS:
+            if _arm_minutes:
+                _spent, _next = mins(), max(_arm_minutes)
+                note("two_arm_budget_projection", spent_min=round(_spent, 1),
+                     next_arm_min=round(_next, 1), budget_min=TIME_BUDGET_MIN,
+                     left_for_scoring_min=round(TIME_BUDGET_MIN - _spent - _next, 1),
+                     upper_bound_needed_min=SCORING_RESERVE_UPPER_MIN,
+                     basis="<= 11.8 min/cell, bounded from glm-cds-capacity-v1's own rate-gate "
+                           "allowance; an UPPER bound, never measured directly",
+                     fits_under_the_upper_bound=bool(
+                         TIME_BUDGET_MIN - _spent - _next >= SCORING_RESERVE_UPPER_MIN))
+            _t0 = mins()
             # A FRESH BASE MODEL PER ARM, and this is correctness rather than hygiene.
             # `peft_model.merge_and_unload()` folds the adapter INTO the base weights and returns
             # that same object, so reusing it would start the second arm from the FIRST arm's
@@ -971,6 +1072,7 @@ def main():
             # the cost is a local disk read.
             tok, model, dev = step4_model()
             merged_paths[_arm["score_label"]] = step5_train(tok, model, dev, seqs, arm=_arm)
+            _arm_minutes.append(mins() - _t0)
             del model
         STATE["arm_comparability"] = ARM_COMPARABILITY
         if STUB_MODEL:
@@ -999,6 +1101,13 @@ def main():
             return
         step6_score(cli, merged_paths, dev)
         step7_verdict()
+        if STATE.get("scoring_incomplete"):
+            # A short grid is not a complete run. Saying so here is what keeps a dropped control
+            # arm from being read as evidence; the scored cells are still recorded and usable.
+            STATE["status"] = "INCOMPLETE_SCORING"
+            print("=== INCOMPLETE: scoring grid cut by budget; see scoring_incomplete ===",
+                  flush=True)
+            return
         STATE["status"] = "COMPLETE"
     except SystemExit as exc:
         STATE["status"] = "REFUSED"

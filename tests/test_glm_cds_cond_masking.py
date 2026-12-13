@@ -449,12 +449,53 @@ def test_the_unattributable_comparison_is_named_as_such():
 def test_each_arm_trains_from_a_FRESH_base_model():
     """merge_and_unload folds the adapter INTO the base weights and returns that object, so reusing
     it would start the control from the first arm's trained weights -- the control would measure
-    cond-then-bare and nothing downstream could see it."""
-    src = COND.read_text(encoding="utf-8")
-    main_src = src[src.index("def main("):]
-    i = main_src.index("for _arm in TRAIN_ARMS:")
-    j = main_src.index("step6_score")
-    body = main_src[i:j]
-    assert "step4_model()" in body, "the base model must be re-loaded inside the arm loop"
-    assert body.index("step4_model()") < body.index("step5_train("), (
+    cond-then-bare and nothing downstream could see it.
+
+    Rewritten 2026-12-12 to read the AST instead of slicing between two substrings.
+
+    The original sliced `main_src` from "for _arm in TRAIN_ARMS:" to "step6_score" -- and the moment
+    a COMMENT above the loop mentioned step6_score, the end boundary moved before the start and the
+    slice became the empty string. The assertion then failed with "the base model must be re-loaded
+    inside the arm loop" on code where it still was. A right verdict for a wrong reason is worse than
+    a wrong verdict: it sends the reader to the loop body, which is fine, instead of to the test.
+    Structural facts belong at the structure's level, where a comment cannot move them.
+    """
+    import ast as _a
+    tree = _a.parse(COND.read_text(encoding="utf-8"))
+    main_fn = next(n for n in tree.body
+                   if isinstance(n, _a.FunctionDef) and n.name == "main")
+
+    def _loops(node):
+        for n in _a.walk(node):
+            if isinstance(n, _a.For) and isinstance(n.iter, _a.Name) \
+                    and n.iter.id == "TRAIN_ARMS":
+                yield n
+
+    loops = list(_loops(main_fn))
+    assert len(loops) == 1, "expected exactly one arm loop in main(), found %d" % len(loops)
+    calls = [n.func.id for n in _a.walk(loops[0])
+             if isinstance(n, _a.Call) and isinstance(n.func, _a.Name)]
+    assert "step4_model" in calls, (
+        "the base model must be RE-LOADED inside the arm loop: merge_and_unload folds the adapter "
+        "into the base weights and returns that object, so a reused model would start the control "
+        "arm from the first arm's trained weights")
+    assert "step5_train" in calls, "the arm loop must train"
+    assert calls.index("step4_model") < calls.index("step5_train"), (
         "the fresh load must precede training, not follow it")
+
+
+def test_the_fresh_base_check_is_not_vacuous():
+    """It must fail on a loop that hoists the model load out, which is the bug it guards."""
+    import ast as _a
+    broken = _a.parse(
+        "def main():\n"
+        "    tok, model, dev = step4_model()\n"
+        "    for _arm in TRAIN_ARMS:\n"
+        "        step5_train(tok, model, dev, seqs, arm=_arm)\n")
+    main_fn = next(n for n in broken.body if isinstance(n, _a.FunctionDef))
+    loop = next(n for n in _a.walk(main_fn)
+                if isinstance(n, _a.For) and getattr(n.iter, "id", None) == "TRAIN_ARMS")
+    calls = [n.func.id for n in _a.walk(loop)
+             if isinstance(n, _a.Call) and isinstance(n.func, _a.Name)]
+    assert "step4_model" not in calls, (
+        "the hoisted-load bug must be detectable by the same check the real test performs")
