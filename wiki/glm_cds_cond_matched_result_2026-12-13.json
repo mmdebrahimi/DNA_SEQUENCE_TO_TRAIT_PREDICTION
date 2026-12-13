@@ -219,5 +219,30 @@
    "a_substantive_argument_AGAINST_the_sign_standard_on_this_run": "under the sign standard the frame control also separates 5/5 for the UNTRAINED base arm AND for the bare-padmasked arm. A control satisfied by a model that never saw coding sequence is satisfied VACUOUSLY -- which the bar's own anti-patterns name as 'the single error that control exists to prevent'. This is an argument, not a rule, and it is recorded on the side of the authority call rather than used to settle it.",
    "authorization_unchanged_either_way": "Arm B remains PINNED by standing user position. 'Warranted' is a statement about evidence; authorizing the spend is the user's."
   }
+ },
+ "CORRECTION_2026-12-13_THE_FRAME_BAND_IS_PART_A_CONSTANT_NULL_OFFSET": {
+  "what_this_artifact_and_my_report_said": "that the frame band is unanimous in sign (5/5) for every arm, offered as evidence that the control does not discriminate trained from untrained.",
+  "what_was_missed": "the band as computed is (model_frameshift - model_cds) + (null_cds - null_frameshift). The second term is a property of the two NATURAL SETS and is identical for every arm: +0.0067 mean, per seed [0.0056, 0.0071, 0.0092, 0.0024, 0.0090].",
+  "decomposition": {
+   "base": {
+    "band": 0.0454,
+    "model_term": 0.0388,
+    "null_offset": 0.0067
+   },
+   "finetuned": {
+    "band": 0.026,
+    "model_term": 0.0194,
+    "null_offset": 0.0067
+   },
+   "finetuned_bare_padmasked": {
+    "band": 0.0047,
+    "model_term": -0.002,
+    "null_offset": 0.0067
+   }
+  },
+  "the_sharp_consequence": "the bare arm is 5/5 positive on the band while its MODEL term is NEGATIVE -- that model scores marginally BETTER on frameshifted sequence. Its entire apparent frame sensitivity is an offset it gets for free. So the 5/5 unanimity I reported for that arm is not a statement about the model.",
+  "what_it_does_NOT_change": "the verdict. Every band still fails the spread rule, and the control still fails to separate for base, which was the reported finding.",
+  "what_it_DOES_change_and_it_is_an_improvement": "once the offset is removed the band discriminates in exactly the direction the headline predicts: base 0.0388 > finetuned 0.0194 > bare -0.0020. The untrained model is the most frame-sensitive, conditioned training reduces that, and bare-CDS training removes it. That is a cleaner reading than \"the control discriminates nothing\".",
+  "consequence_for_arm_B": "Arm B SCORES the frameshift cells and does NOT grade them -- wiki/glm_cds_cond_arm_b_bar_amendment_2026-12-13.json AMENDMENT_3."
  }
 }

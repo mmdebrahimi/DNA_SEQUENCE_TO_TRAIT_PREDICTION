@@ -264,3 +264,137 @@ def test_arm_a_claim_is_scoped_by_its_duration_denominator(result):
 
 def test_the_mechanical_verdict_was_not_edited_around(result):
     assert result["MECHANICAL_VERDICT"] == "INDETERMINATE_UNDERPOWERED"
+
+
+# ------------------------------------------------- Arm B bar amendment (5 clauses)
+
+ARM_B_AMEND = WIKI / "glm_cds_cond_arm_b_bar_amendment_2026-12-13.json"
+
+
+@pytest.fixture(scope="module")
+def amend_b():
+    return json.loads(ARM_B_AMEND.read_text())
+
+
+def test_arm_b_amendment_is_legitimate_because_no_arm_b_number_exists(amend_b):
+    assert "NO Arm B number exists" in amend_b["legitimacy"]
+    assert amend_b["ratification_status"] == "AGENT_DRAFTED_AWAITING_USER_RATIFICATION"
+
+
+def test_duration_buys_nothing_now_needs_positive_evidence_of_smallness(amend_b):
+    a = amend_b["AMENDMENT_1_DURATION_BUYS_NOTHING_REBUILT_AMENDMENT_2S_DEFECT"]
+    assert "ENTIRELY WITHIN the equivalence bound" in a["now"]
+    assert "BOTH units" in a["now"]
+
+
+def test_the_equivalence_bound_is_reachable_at_arm_a_dispersion(grid, amend_b):
+    """The exact failure Amendment 2 shipped: a bound below the CI half-width can never be met."""
+    b = amend_b["AMENDMENT_1_DURATION_BUYS_NOTHING_REBUILT_AMENDMENT_2S_DEFECT"][
+        "equivalence_bound_derived_not_asserted"]
+    for unit, fn, sgn in (("points", _pct, 1), ("gap", _gap, -1)):
+        d = [(fn(grid, "finetuned", "cds", s) - fn(grid, "finetuned_bare_padmasked", "cds", s)) * sgn
+             for s in SEEDS]
+        _, se, _ = _paired(d)
+        half = T_CRIT_DF4 * se
+        assert half < b[unit], f"{unit}: bound {b[unit]} is UNREACHABLE against half-width {half:.4f}"
+
+
+def test_the_gap_bound_uses_the_measured_conversion_not_a_remembered_one(grid, amend_b):
+    b = amend_b["AMENDMENT_1_DURATION_BUYS_NOTHING_REBUILT_AMENDMENT_2S_DEFECT"][
+        "equivalence_bound_derived_not_asserted"]
+    dp = [_pct(grid, "finetuned", "cds", s) - _pct(grid, "finetuned_bare_padmasked", "cds", s) for s in SEEDS]
+    dg = [-(_gap(grid, "finetuned", "cds", s) - _gap(grid, "finetuned_bare_padmasked", "cds", s)) for s in SEEDS]
+    ratio = (sum(dg) / 5) / (sum(dp) / 5)
+    assert f"{ratio:.6f}" in b["how_the_gap_bound_was_obtained"]
+    assert round(b["points"] * ratio, 4) == b["gap"]
+
+
+def test_an_underpowered_outcome_exists_and_kills_nothing(amend_b):
+    o = amend_b["AMENDMENT_1_DURATION_BUYS_NOTHING_REBUILT_AMENDMENT_2S_DEFECT"][
+        "NEW_OUTCOME_INDETERMINATE_UNDERPOWERED_KILLS_NOTHING"]
+    assert "NO kill" in o["consequence"]
+    assert "PRECEDENCE" in o["consequence"]
+
+
+def test_the_replication_gate_now_carries_numbers(grid, amend_b):
+    a = amend_b["AMENDMENT_2_THE_REPLICATION_GATE_NEEDED_A_NUMBER"]
+    assert "1.00 point" in a["now"] and "2.00 points" in a["now"]
+    committed = a["arm_A_committed_per_seed_for_this_gate"]
+    recomputed = [round(_pct(grid, "finetuned", "cds", s), 2) for s in SEEDS]
+    assert committed == recomputed, "the gate's reference values must be the committed ones"
+
+
+def test_the_replication_gate_catches_the_nearest_wrong_recipe(grid, amend_b):
+    """A 2.00-point per-seed gate must reject the bare arm, which is the recipe next door."""
+    bare = [_pct(grid, "finetuned_bare_padmasked", "cds", s) for s in SEEDS]
+    cond = [_pct(grid, "finetuned", "cds", s) for s in SEEDS]
+    worst = max(abs(c - b) for c, b in zip(cond, bare))
+    assert worst > 2.00, "the bare arm must fall outside the gate"
+
+
+def test_the_frame_band_decomposition_reproduces_and_bare_model_term_is_negative(grid, amend_b):
+    dec = amend_b["AMENDMENT_3_THE_FRAME_BAND_CARRIES_A_CONSTANT_NULL_OFFSET_AND_IS_NOT_GRADED"][
+        "the_decomposition"]
+    offsets = []
+    for arm, vals in dec.items():
+        band = [-(_gap(grid, arm, "cds", s) - _gap(grid, arm, "cds_frameshift1", s)) for s in SEEDS]
+        mterm = [grid[f"{arm}|cds_frameshift1|{s}"]["codon"]["model"]
+                 - grid[f"{arm}|cds|{s}"]["codon"]["model"] for s in SEEDS]
+        nterm = [grid[f"{arm}|cds|{s}"]["codon"]["null"] - grid[f"{arm}|cds_frameshift1|{s}"]["codon"]["null"]
+                 for s in SEEDS]
+        assert round(sum(band) / 5, 4) == vals["band"]
+        assert round(sum(mterm) / 5, 4) == vals["model_term"]
+        assert round(sum(nterm) / 5, 4) == vals["null_offset"]
+        offsets.append(round(sum(nterm) / 5, 4))
+    # the offset is a property of the natural sets, so it is IDENTICAL across arms
+    assert len(set(offsets)) == 1, f"null offset should not vary by arm: {offsets}"
+    assert dec["finetuned_bare_padmasked"]["model_term"] < 0, "the whole point of the correction"
+
+
+def test_the_frameshift_cells_are_scored_but_not_graded(amend_b):
+    a = amend_b["AMENDMENT_3_THE_FRAME_BAND_CARRIES_A_CONSTANT_NULL_OFFSET_AND_IS_NOT_GRADED"]
+    assert "does NOT grade them" in a["now"]
+    assert "never as a gate" in a["now"]
+
+
+def test_the_predecessor_full_duration_claim_is_struck(amend_b, bar_b):
+    a = amend_b["AMENDMENT_4_THE_PREDECESSOR_WAS_NEVER_RUN_AT_FULL_DURATION"]
+    assert "6,792 of 88,317" in a["measured"]
+    assert "ZERO duration evidence" in a["the_consequence_and_it_strengthens_arm_B"]
+    # the frozen bar still carries the false clause; the amendment is what corrects it
+    assert "weakly hints at" in bar_b["OUTCOMES_EACH_WITH_ITS_CONSEQUENCE"][
+        "DURATION_ACTIVELY_HURTS"]["reading"]
+    assert "struck entirely" in a["the_consequence_and_it_strengthens_arm_B"]
+
+
+def test_the_no_scheduler_finding_is_recorded_as_checked(amend_b):
+    s = amend_b["AMENDMENT_5_THE_LINK_STRUCTURE_IS_PINNED_AND_THE_RATE_GATE_IS_OVERRIDDEN"][
+        "NO_LR_SCHEDULE_CHECKED_NOT_ASSUMED"]
+    assert "LR = 1e-4 constant" in s and "no scheduler" in s
+    assert "blocking question" in s
+
+
+def test_the_no_scheduler_finding_is_TRUE_of_the_live_template():
+    """Re-derive it from the kernel rather than trusting the amendment's prose."""
+    tpl = (Path(__file__).resolve().parents[1] / "scripts" / "kaggle"
+           / "cds_cond_kernel_template.py").read_text(encoding="utf-8")
+    for forbidden in ("lr_scheduler", "get_linear_schedule", "get_cosine_schedule",
+                      "LambdaLR", "OneCycleLR", "warmup"):
+        assert forbidden not in tpl, f"a {forbidden} appeared -- the Arm B design assumes none exists"
+    assert "LR = 1e-4" in tpl
+
+
+def test_the_link_plan_puts_the_replication_gate_before_the_expensive_links(amend_b):
+    lp = amend_b["AMENDMENT_5_THE_LINK_STRUCTURE_IS_PINNED_AND_THE_RATE_GATE_IS_OVERRIDDEN"]["link_plan"]
+    assert "REPLICATION GATE" in lp["link_1"]
+    assert "BEFORE link 2 is pushed" in lp["link_1"]
+    assert "AHEAD of about ten hours" in lp["why_the_gate_sits_at_link_1"]
+    bare = lp["the_bare_arm_is_REMOVED_from_the_chain"]
+    assert "is not retrained" in bare and "second variable" in bare
+
+
+def test_resume_correctness_is_checked_in_the_dry_run_not_by_the_reconcile(amend_b):
+    r = amend_b["AMENDMENT_5_THE_LINK_STRUCTURE_IS_PINNED_AND_THE_RATE_GATE_IS_OVERRIDDEN"][
+        "resume_correctness_is_checked_in_the_DRY_RUN_not_assumed"]
+    assert "still adds steps and still passes" in r["why"]
+    assert len(r["what_the_stub_dry_run_must_confirm"]) >= 4
