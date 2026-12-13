@@ -250,3 +250,64 @@ def test_the_conditioned_manifest_reports_pair_length_not_cds_length():
     src = COND.read_text(encoding="utf-8")
     assert "len(seqs) * (CONTEXT + LENGTH)" in src
     assert "corpus_bp\": len(seqs) * LENGTH" not in src
+
+
+# ---------------------------------------------------------------------------
+# Step 6: the session-cap correction. The artifact must not assert a RESOLVED cap, because this
+# repo's own provenance artifact records it as UNRESOLVED and names the 12.0 h code comment as an
+# unverified claim. The plan that scheduled this fix asked for the 12.0 h figure; adopting it would
+# have swapped one unverified constant for another while upgrading its provenance to "documented".
+# ---------------------------------------------------------------------------
+import json as _json
+
+SIZING = ROOT / "wiki" / "glm_cds_sizing_probe_2026-12-10.json"
+LIMITS = ROOT / "wiki" / "kaggle_session_limits_2026-11-15.json"
+
+
+def test_the_sizing_artifact_reparses():
+    """The standing guard against a hand-edited unparseable artifact."""
+    assert isinstance(_json.loads(SIZING.read_text(encoding="utf-8")), dict)
+
+
+def test_the_cap_claim_is_retracted_and_not_replaced_by_another_unverified_one():
+    d = _json.loads(SIZING.read_text(encoding="utf-8"))
+    key = "CORRECTION_2026-12-12_THE_CAP_IS_UNRESOLVED_NOT_12H"
+    assert key in d, "the cap correction block is missing"
+    blob = _json.dumps(d[key])
+    assert "UNRESOLVED" in blob
+    assert "8.57" in blob, "the demonstrated ceiling must be stated"
+    # The old assertion is gone from the live limits.
+    lims = " ".join(d["honest_limits_2026-12-10"])
+    assert "~9 h session cap" not in lims
+    # And no 12.0 h cap is asserted as fact anywhere in the live limits.
+    assert "12.0 h" not in lims and "12 h cap" not in lims
+
+
+def test_the_demonstrated_ceiling_reconciles_arithmetically():
+    """8.87 h projected against 8.57 h demonstrated is a 0.30 h overshoot, not a cap margin."""
+    d = _json.loads(SIZING.read_text(encoding="utf-8"))
+    arm_b = d["HEADLINE_2026-12-10"]["arm_B_full_3_epochs_h"]
+    blk = d["CORRECTION_2026-12-12_THE_CAP_IS_UNRESOLVED_NOT_12H"]["what_IS_verified"]
+    demonstrated = blk["longest_session_actually_completed_h"]
+    assert arm_b == 8.87 and demonstrated == 8.57
+    assert round(arm_b - demonstrated, 2) == 0.30
+    assert blk["weekly_gpu_quota_h"] == 30.0
+
+
+def test_the_correction_agrees_with_the_provenance_artifact_it_cites():
+    """Written FROM the artifact, so the two cannot drift into disagreeing about the same fact."""
+    limits = _json.loads(LIMITS.read_text(encoding="utf-8"))
+    assert limits["gpu_session_cap"]["status"] == "UNRESOLVED"
+    assert limits["weekly_gpu_quota"]["total_hours"] == 30.0
+    named = " ".join(limits["gpu_session_cap"]["unverified_claims_in_this_repo"].keys())
+    assert "build_promoteratlas_finetune_kernel.py" in named, (
+        "the 12.0 h comment must still be the thing that artifact flags as unverified; if this "
+        "changes, the correction block above needs re-reading rather than trusting"
+    )
+
+
+def test_the_12h_comment_still_says_what_the_correction_quotes_it_as_saying():
+    """Non-vacuity for the quote: if the comment is ever edited, this fails rather than drifting."""
+    src = (ROOT / "scripts" / "kaggle" / "build_promoteratlas_finetune_kernel.py").read_text(
+        encoding="utf-8")
+    assert "Kaggle's batch GPU session cap is 12.0 h" in src
