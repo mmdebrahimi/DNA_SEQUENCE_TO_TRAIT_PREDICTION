@@ -26,7 +26,8 @@
    "exit": 0,
    "wall_seconds": 37.64,
    "note": "this kernel did not exist before 2026-12-12; the cond template had never been emitted. The plan's Step 5 named it as if it did.",
-   "arms": 2
+   "arms": 2,
+   "covered_steps": "0-7"
   },
   "wall_time_is_in_the_SECONDS_range": "21.7 s for the probe and 37.9 s for the two-arm cond kernel, against 30-70 min per Kaggle cycle. The plan's own bound was that a dry-run reaching MINUTES has become heavy work and belongs off this laptop; an uncapped stubbed run did reach 1.8 min at the real 6792-step cap, which is why CDS_MAX_STEPS exists.",
   "glm_cds_capacity_kernel.py": {
@@ -106,7 +107,7 @@
   "TOKENIZER VERSION SKEW IS REAL AND UNRESOLVED. Local transformers is 5.14.1; the Kaggle run reported 5.20.2. This bounds LOCAL agreement between training and inference, not remote agreement.",
   "Three of the four replayed defects are ones that ALREADY HAPPENED, and the fourth (BOS) is one this plan introduced the rail for. Catching a known defect is weaker evidence than catching an unknown one, and nothing here shows the harness would catch a fifth of a different shape.",
   "THE REMOTE STEP-COUNT BRANCH IS STILL UNTAKEN LOCALLY. On Kaggle STEP_CAP binds at 6792 and the rate gate is skipped; locally MAX_STEPS_DRYRUN binds at 24 first. The ordering was read and the arithmetic checked, but the branch itself has not been EXECUTED under remote conditions.",
-  "SCORING PLUMBING IS UNEXERCISED AND IT IS THE COSTLIEST SITE. step6_score and step7_verdict were both EDITED by Step 4 (multi-arm merged_paths, the primary-label contract) and neither has run. That is the one place a failure costs hours of quota instead of seconds, so Arm A is de-risked THROUGH TRAINING ONLY -- not end to end."
+  "THE REAL FALSIFIER INVOCATION INSIDE run_arm IS STILL UNEXERCISED. The scoring grid, its order, its completeness manifest and the verdict arithmetic all run locally now, but the actual sampling-and-scoring call is replaced by a canned result. A green dry-run says the kernel runs end to end without dying on plumbing; it says nothing about whether the falsifier scores correctly."
  ],
  "defects_this_step_found_in_the_harness_itself": [
   "The driver reported VERDICT: OK / exit 0 for a cond-kernel run that had printed '=== ERROR in 0.0 min ===' two lines earlier, because that kernel's main() catches its exception and returns, so the PROCESS exits 0. Branching on the exit code alone was a fail-open in the very harness built to close fail-opens. It now fails closed on the kernel's own recorded status: only COMPLETE passes, and an absent or unrecognised status is a failure rather than a default pass.",
@@ -196,6 +197,44 @@
   "4_the_truncation_threshold_is_now_PER_ARM": "MAX_SEQ=101 is exact for the conditioned arm but left the bare arm (51 tokens wide) 50 tokens of slack -- the very headroom the no-headroom argument rejects, hidden behind a constant that is correct for the OTHER arm. max_seq_for_arm derives it from the same structural fact the measurement confirmed (k=6 non-overlapping, so N bases -> N/6 tokens, plus one BOS): 300/6+300/6+1=101 and 0/6+300/6+1=51, both matching measured widths.",
   "5_the_staleness_check_named_ONE_of_three_kernels": "which is the shape of the v3 defect itself -- a fix applied to one file with the test naming the file just edited, so the sibling shipped broken. Now parametrized over all three template/kernel pairs, with a non-vacuity test that the covered set equals the kernels actually on disk. It caught a genuinely stale cond kernel on its first run.",
   "6_a_test_failed_for_the_wrong_reason_and_was_moved_to_the_AST": "test_each_arm_trains_from_a_FRESH_base_model sliced main() between the substrings 'for _arm in TRAIN_ARMS:' and 'step6_score'. A new COMMENT mentioning step6_score above the loop moved the end boundary before the start, the slice became '', and the test failed with 'the base model must be re-loaded inside the arm loop' on code where it still was. A right verdict for a wrong reason routes the reader to the loop instead of to the test. Now reads the AST, where a comment cannot move a structural fact, plus a non-vacuity test that a hoisted load is detectable.",
-  "7_a_stale_cap_claim_in_three_files": "`TIME_BUDGET_MIN = 430.0  # hard self-budget, well under the ~9 h GPU cap` restated the exact claim Step 6 had just retracted as UNRESOLVED, in all three templates. A correction has to reach every surface that restates the claim, so all three now carry the verified facts instead (30.0 h weekly quota; longest completed session 8.57 h, self-terminated at its own 8.0 h design ceiling, hence a LOWER bound)."
+  "7_a_stale_cap_claim_in_three_files": "`TIME_BUDGET_MIN = 430.0  # hard self-budget, well under the ~9 h GPU cap` restated the exact claim Step 6 had just retracted as UNRESOLVED, in all three templates. A correction has to reach every surface that restates the claim, so all three now carry the verified facts instead (30.0 h weekly quota; longest completed session 8.57 h, self-terminated at its own 8.0 h design ceiling, hence a LOWER bound).",
+  "8_the_scoring_plumbing_is_now_EXERCISED_not_skipped": {
+   "why_it_mattered_most": "step6_score and step7_verdict were BOTH edited by Step 4 (multi-arm merged_paths, the primary-label contract) and neither had ever run. That is the one place a defect costs hours of remote quota instead of seconds. 'A stub's samples are noise' is a reason to distrust the VERDICT, not a reason to leave the PLUMBING unrun.",
+   "how": "_stub_arm_result returns a canned result shaped exactly like run_arm's, deterministic in (label, natural_set, seed), with values chosen to drive step7 down its real branches -- five seeds, a model/null gap, a separating control set.",
+   "measured_end_to_end": {
+    "status": "COMPLETE",
+    "verdict": "SYNTHETIC_DRYRUN:FRAME_CAPACITY_DEMONSTRATED",
+    "scoring_expected": {
+     "n_cells": 30,
+     "arms": [
+      "base",
+      "finetuned",
+      "finetuned_bare_padmasked"
+     ]
+    },
+    "cells_scored": 30,
+    "cells_missed": 0,
+    "summary_keys": [
+     "base/cds",
+     "base/cds_frameshift1",
+     "finetuned/cds",
+     "finetuned/cds_frameshift1",
+     "finetuned_bare_padmasked/cds",
+     "finetuned_bare_padmasked/cds_frameshift1"
+    ]
+   },
+   "THE_PREFIX_COLLISION_CONCERN_IS_EMPIRICALLY_DEAD": "step7_verdict grades summary.get('finetuned/cds') by EXACT key, and the measured summary carries 'finetuned/cds' and 'finetuned_bare_padmasked/cds' as six distinct entries. The control arm cannot fold into the primary arm, and that is now observed rather than argued.",
+   "the_verdict_cannot_be_mistaken_for_a_result": "any run whose scoring came from the stub stamps the verdict 'SYNTHETIC_DRYRUN:' and sets VERDICT_IS_NOT_A_RESULT, and prints a line saying so. Exercising the arithmetic and publishing a number are different things."
+  },
+  "9_the_completeness_guard_was_SHOWN_to_fire": {
+   "why": "a guard that has never rejected anything is a guard nobody has tested. The whole point of guard 1 is a case that had never occurred locally.",
+   "method": "a temporary copy of the cond template with TIME_BUDGET_MIN lowered to 0.4 min, so the cut fires PARTWAY THROUGH the grid rather than before it starts; emitted to a scratch kernel name and deleted afterwards (verified gone).",
+   "result": {
+    "kernel_status": "INCOMPLETE_SCORING",
+    "driver_verdict": "STATUS_NOT_COMPLETE:INCOMPLETE_SCORING",
+    "exit": 4
+   },
+   "it_proves_two_things_at_once": "the kernel refuses to call a short grid COMPLETE, AND the driver's fail-closed `status != COMPLETE` branch fires -- one of the two driver verdicts that had never been reached by any real run."
+  }
  }
 }

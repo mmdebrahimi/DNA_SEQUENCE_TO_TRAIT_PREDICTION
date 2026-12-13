@@ -854,8 +854,37 @@ def step5_train(tok, model, dev, seqs, arm=None):
     return merged_dir
 
 
+def _stub_arm_result(label, natural_set, seed):
+    """A CANNED result shaped like run_arm's, so steps 6 and 7 can be EXERCISED locally.
+
+    This exists because the scoring half is the costliest place for a defect -- a failure there
+    burns hours of remote quota instead of seconds -- and Step 4 edited BOTH step6_score (multi-arm
+    merged_paths) and step7_verdict's inputs without either ever running. "A stub's samples are
+    noise" is a reason not to trust the VERDICT; it is not a reason to leave the PLUMBING untested.
+
+    The numbers are deterministic functions of (label, natural_set, seed) and are SYNTHETIC. They
+    are chosen to drive step7 down its real branches -- five seeds, a model/null gap, and a control
+    set that separates -- so the arithmetic, the keying and the frozen-bar comparison all execute.
+    Any verdict computed from them is stamped SYNTHETIC and must never be read as a result.
+    """
+    base = {"base": 0.74, "finetuned": 0.52, "finetuned_bare_padmasked": 0.61}.get(label, 0.70)
+    if natural_set == "cds_frameshift1":
+        base += 0.18                      # the control must separate, or step7's branch never runs
+    jitter = ((seed * 37) % 11) / 1000.0
+    model = round(base + jitter, 4)
+    return {"rc": 0, "SYNTHETIC_DRYRUN": True,
+            "model": {m: model for m in ("codon", "kmer", "both")},
+            "null": {m: round(0.60 + jitter, 4) for m in ("codon", "kmer", "both")},
+            "uniform": {m: 0.99 for m in ("codon", "kmer", "both")}}
+
+
 def run_arm(cli, label, model_path, device, natural_set, seed):
     """One falsifier invocation. Only model_path / natural_set / seed differ between arms."""
+    if STUB_MODEL:
+        print("  arm %s / %s / seed %d  [SYNTHETIC -- dry-run plumbing only]"
+              % (label, natural_set, seed), flush=True)
+        STATE["scoring_is_SYNTHETIC_DRYRUN"] = True
+        return _stub_arm_result(label, natural_set, seed)
     outfile = OUT + "/arm_%s_%s_s%d.json" % (label, natural_set, seed)
     argv = ["--model", model_path, "--device", device, "--conditional",
             "--context", str(CONTEXT), "--natural-set", natural_set,
@@ -1076,31 +1105,35 @@ def main():
             del model
         STATE["arm_comparability"] = ARM_COMPARABILITY
         if STUB_MODEL:
-            # THE DRY-RUN'S COVERAGE BOUNDARY, stated rather than implied. Steps 6 and 7 SAMPLE from
-            # the trained model and grade the result; a stub has random weights, so its samples are
-            # noise and any verdict computed from them would be a fiction wearing a verdict's shape.
-            # Worse, run_arm would try to load the stub's save_pretrained MARKER as a model.
-            # So the harness covers steps 0-5 -- mount, payload, imports, eval reference, corpus,
-            # geometry, frame rail, tokenization, BOS, masking, the training loop and the save/merge
-            # calls -- and stops. Scoring correctness is NOT in its scope and must not be inferred
-            # from a green dry-run.
+            # THE DRY-RUN'S COVERAGE BOUNDARY, stated rather than implied -- and it now INCLUDES the
+            # scoring plumbing. run_arm returns a canned, deterministic, SYNTHETIC result under the
+            # stub, so step6_score's grid order and completeness manifest and step7_verdict's
+            # keying, per-seed arithmetic and frozen-bar comparison all EXECUTE. What a stub cannot
+            # supply is a trustworthy NUMBER; that is a reason to distrust the verdict, not a reason
+            # to leave the code path unrun, and this is the costliest path to get wrong.
             STATE["dryrun_scope"] = {
-                "covered_steps": "0-5 (input mount, payload unpack, imports, eval reference, "
+                "covered_steps": "0-7 (input mount, payload unpack, imports, eval reference, "
                                  "corpus build, manifest geometry, frame rail, tokenization, BOS, "
-                                 "loss masking, training loop, save/merge call surface)",
-                "NOT_covered": "step6_score and step7_verdict -- they sample from the trained "
-                               "model, and a stub's samples are noise. Also the peft dispatch "
-                               "guard when peft is absent locally.",
+                                 "loss masking, training loop, save/merge, scoring grid order + "
+                                 "completeness manifest, verdict keying + arithmetic)",
+                "NOT_covered": "the real falsifier invocation inside run_arm (sampling from the "
+                               "model and scoring distinguishability), and the peft dispatch guard "
+                               "when peft is absent locally.",
+                "every_scoring_number_is_SYNTHETIC": "the verdict this run computes is stamped "
+                                                     "SYNTHETIC_DRYRUN and is a test of the "
+                                                     "arithmetic, never a result.",
                 "what_a_green_dryrun_does_NOT_mean": "it does not mean the arm will produce a "
-                                                     "correct verdict; it means the kernel reaches "
-                                                     "the scoring step without dying on plumbing.",
+                                                     "correct verdict; it means the kernel runs end "
+                                                     "to end without dying on plumbing.",
             }
-            note("dryrun_stopping_before_scoring", covered="steps 0-5",
-                 reason="a stub model's samples are noise; see dryrun_scope")
-            STATE["status"] = "COMPLETE"
-            return
         step6_score(cli, merged_paths, dev)
         step7_verdict()
+        if STATE.get("scoring_is_SYNTHETIC_DRYRUN"):
+            STATE["verdict"] = "SYNTHETIC_DRYRUN:" + str(STATE.get("verdict"))
+            STATE["VERDICT_IS_NOT_A_RESULT"] = (
+                "every scoring number in this run came from _stub_arm_result. The verdict exercises "
+                "the arithmetic and the keying; it measures NOTHING about the model.")
+            print("=== VERDICT ABOVE IS SYNTHETIC (dry-run plumbing only) ===", flush=True)
         if STATE.get("scoring_incomplete"):
             # A short grid is not a complete run. Saying so here is what keeps a dropped control
             # arm from being read as evidence; the scored cells are still recorded and usable.
