@@ -89,7 +89,8 @@ came back INVERTED — a disclosure, not a gate: `wiki/panel_direction_2026-12-0
 (MIT, fits a T4); Evo 2 is hosted-API-only here (FP8/Hopper + FlashAttention-vs-Turing).
 
 **NEVER PUSH A CDS KERNEL WITHOUT DRIVING IT LOCALLY FIRST (2026-12-12; record
-`wiki/glm_cds_dryrun_2026-12-12.json`).** A sizing probe burned FOUR Kaggle submissions at 30-70 min each for
+`wiki/glm_cds_dryrun_2026-12-12.json`; AGENT-INFERRED from the arc, keep/veto delegated 2026-12-12 —
+the user did not author it, so it is revocable).** A sizing probe burned FOUR Kaggle submissions at 30-70 min each for
 ONE measurement; three of the four failures were locally detectable in seconds.
 `uv run python scripts/kaggle/dryrun_kernel.py scripts/kaggle/glm_cds_cond_kernel.py` drives the EMITTED
 kernel (a template carries no payload) under a stub model but the REAL cached tokenizer, in 22-38 s. Exit

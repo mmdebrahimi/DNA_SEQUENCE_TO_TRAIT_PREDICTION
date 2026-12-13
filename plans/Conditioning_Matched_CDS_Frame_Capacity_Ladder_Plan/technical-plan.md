@@ -19,7 +19,17 @@ So the mismatch can only be closed from the **training** side, not the scoring s
 - **Arm A (cheap)** — conditioning-matched training at *matched duration* (same 6,792 optimizer steps), scored conditionally exactly as before. Isolates **conditioning** with duration held.
 - **Arm B (expensive)** — conditioning-matched training at *full duration*, via the repo's proven bounded session chain. Isolates **duration** given conditioning.
 
-Arm B has a hard sizing constraint measured in the completed run: `sec_per_step 1.709` × `total_steps 88317` = **2,515.9 min = 41.9 h**, against Kaggle's ~9 h GPU cap. It cannot be one session at current geometry, so this plan measures the available levers before committing.
+Arm B has a sizing constraint measured in the completed run: `sec_per_step 1.709` × `total_steps 88317` = **2,515.9 min = 41.9 h**. This paragraph's own next sentence promised to measure the levers before committing, and it did.
+
+> **AMENDED 2026-12-12 — the conclusion STANDS; the premise it rested on is replaced.** The original clause *"against Kaggle's ~9 h GPU cap"* is **withdrawn**: that cap was never measured (`wiki/kaggle_session_limits_2026-11-15.json` — six probe routes failed, community figures disagree at 9 h / 12 h / 24 h). The sizing probe then answered both lever questions and **changed the arithmetic without changing the verdict.**
+>
+> **The levers** (`wiki/glm_cds_sizing_probe_2026-12-10.json`): padding was the whole of it — the fastest cell is bs=2 + `padding="longest"` at **0.3618 s/step vs 1.6834 at max_length-512, a 4.65× speedup** — because every conditioned pair tokenizes to exactly 101 tokens, so longest-padding emits no padding at all. Batch size is **not** a lever: bs=4 and bs=8 are *"BOTH OOM on the T4 (14.56 GiB, 14.54 GiB already in use)"*. Three epochs over the probe's own corpus is **88,287 steps = 532.4 min = 8.87 h**, not 41.9 h.
+>
+> **But 8.87 h is TRAINING ALONE, and that is what carries the verdict.** `sec_per_step` is measured inside `time_cell`, so it excludes corpus build, model load and the **scoring grid** — the larger half. From `glm-cds-capacity-v1`'s own log: its rate gate capped training at 6,792 × 1.709 s = 193.5 min, leaving 236.5 min of its 430 min budget, in which it COMPLETED a 20-cell grid — so a cell costs **at most 11.8 min** and a 30-cell grid is **≤355 min**. Arm B is therefore **532.4 + ≤355 = ≤887 min ≈ 14.8 h**, and its training alone already exceeds this kernel's own `TIME_BUDGET_MIN = 430.0` before one scoring cell runs.
+>
+> **So the conclusion needs no cap at all, which is exactly why it survives the retraction.** Against this project's own record — a longest-COMPLETED session of **8.57 h**, itself a LOWER bound (it self-terminated at its own 8.0 h design ceiling rather than being cut off) — 14.8 h is not marginal. The sizing artifact says so in its own honest limits: *"Do NOT plan Arm B as one unattended 3-epoch session on this projection."* The verified **30.0 h WEEKLY quota** bounds the week, not the session. **The chained-session design is REQUIRED, not merely prudent.**
+>
+> **Hold 8.87 h loosely regardless.** It extrapolates **8 timed steps to 88,287 — roughly 11,000×** (`PROBE_STEPS = 8` in `cds_sizing_probe_template.py`): a projection from a measured rate, not a measured duration. Only running it settles the number — though not the verdict, which the scoring half already decides. (The `41.9 h` above is the COMPARATOR's anchor, 1.709 s/step × 88,317 steps; the probe's own max_length cell reads 41.3 h over its 88,287 — near-identical figures, different corpora.)
 
 ## Codebase Context
 

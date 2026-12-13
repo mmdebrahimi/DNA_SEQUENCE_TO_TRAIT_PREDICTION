@@ -565,20 +565,34 @@ outcome-neutral the way the 2026-11-28 amendment was.
 
 Record: `wiki/glm_cds_dryrun_2026-12-12.json`. Harness: `scripts/kaggle/dryrun_kernel.py`.
 
-- [ ] **ESCALATED, NOT FIXED — a retracted cap is still load-bearing in two plan documents.** The
-      claim that a time budget sits "well under the ~9 h GPU cap" was removed from all three kernel
-      templates on 2026-12-12, because `wiki/kaggle_session_limits_2026-11-15.json` records the Kaggle
-      GPU session cap as UNRESOLVED. Two surfaces still rest on it: `wiki/plans-index.md:1237` asserts
-      "ARM B CANNOT BE ONE KAGGLE SESSION" and "41.9 h against a ~9 h GPU cap", and
-      `plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md:22` carries the same
-      claim in its own words ("against Kaggle's ~9 h GPU cap"). **Why this was not edited here:**
-      that premise is what the plan's whole shape rests on (a sizing probe first, then a chained
-      rather than single-session Arm B), so changing the line is a
-      decision about the plan, not a documentation correction. **It does not follow that Arm B is
-      safe** — the sayable claim needs no cap at all: 8.87 h overshoots the longest session this
-      project has ever completed (8.57 h) by 0.30 h, and that figure rests on an ~11,000x extrapolation
-      from 8 probe steps. The cheap decisive test is already named in the limits artifact: run with a
-      9.5 h ceiling, and either completing or being cut resolves it.
+- [x] **RESOLVED 2026-12-12 — the user delegated the call, both documents are amended, and the
+      CONCLUSION SURVIVED while the premise was replaced.** `wiki/plans-index.md` and
+      `plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md:22` both rested on a
+      "~9 h GPU cap" that `wiki/kaggle_session_limits_2026-11-15.json` records as UNRESOLVED. Both now
+      withdraw the cap and rest the same verdict on facts that need no cap.
+      **CORRECTION to this entry's own earlier wording, which said 8.87 h overshoots the 8.57 h
+      longest-completed session "by 0.30 h": that compares TRAINING-ONLY time against a WHOLE session.**
+      `sec_per_step` is measured inside `time_cell`, so the 532.4 min excludes corpus build, model load
+      and the scoring grid — and scoring is the larger half: `glm-cds-capacity-v1`'s own log gives at
+      most 11.8 min per cell (236.5 residual min completed a 20-cell grid), so a 30-cell grid is ≤355
+      min and Arm B is **≤887 min ≈ 14.8 h**, with its training alone (532.4 min) already past the
+      kernel's own `TIME_BUDGET_MIN = 430.0`. So the margin is ~6 h, not 0.30 h, and **"ARM B CANNOT BE
+      ONE KAGGLE SESSION" stands on the project's own completed-session record alone** — the sizing
+      artifact's honest limits already said *"Do NOT plan Arm B as one unattended 3-epoch session on
+      this projection."* The chained design is REQUIRED, not merely prudent. The 8.87 h still rests on
+      an ~11,000x extrapolation from 8 probe steps and is held loosely; the 9.5 h-ceiling probe named in
+      the limits artifact would settle the DURATION but not the verdict, which the scoring half decides.
+- [x] **RESOLVED 2026-12-12 — the inferred `CLAUDE.md` rule was KEPT, with its provenance stamped.**
+      "NEVER PUSH A CDS KERNEL WITHOUT DRIVING IT LOCALLY FIRST" was written by the agent from the arc,
+      not stated by the user. Kept because it is cheap (22-38 s) against the 30-70 min failures it
+      prevents, and grounded in a measured four-submission sequence; the bullet now records that it is
+      AGENT-INFERRED with the keep/veto delegated, so a future session reads it as revocable rather than
+      as a user directive. +18 words, leaving 290 under the 34,000-word ceiling.
+- [x] **RESOLVED 2026-12-12 — `CHANGELOG.md`'s dormancy is now NOTED rather than back-filled.** It had
+      been silent since 2026-10-27 while five later dates went to `LESSONS_LEARNED.md`. An `[Unreleased]`
+      note records that the gap is a change of VENUE, not a quiet period, and points at the files that
+      hold the work. Entries were deliberately NOT reconstructed from memory — that would be the
+      undated restatement this repo keeps correcting. Reviving per-theme entries stays an open call.
 - [x] **RESOLVED 2026-12-12 by `605f5f0a` — the dry-run record contradicted itself about its own
       coverage, and the stale half was the narrower one.** `honest_limits[0]` read "the harness covers
       steps 0-5 ... does NOT cover step6_score or step7_verdict" while the same file recorded
