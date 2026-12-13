@@ -492,17 +492,16 @@ def _stub_model(tok):
         def enable_input_require_grads(self):
             return None
 
-        # The save/merge surface the training path calls. Writing a MARKER rather than weights:
-        # the dry-run tests that the calls are reachable and in the right order, and a stub's
-        # weights are meaningless, so persisting them would invite someone to score them.
-        def save_pretrained(self, path, **kw):
-            os.makedirs(path, exist_ok=True)
-            with io.open(os.path.join(path, "STUB_NOT_A_REAL_MODEL.txt"), "w",
-                         encoding="utf-8") as fh:
-                fh.write("Written by the local dry-run stub. Contains NO trained weights.\n")
-
-        def merge_and_unload(self):
-            return self
+        # The stub here deliberately carries NO adapter-persisting or adapter-folding methods. The
+        # capacity and cond stubs have them because those kernels train; this file is a sizing probe
+        # that trains nothing and saves no adapter, and its test pins that by asserting the two
+        # method names appear NOWHERE in this file. Adding them via a shared stub broke the pin,
+        # correctly, and the fix is to delete the dead code rather than relax an invariant stating
+        # this file cannot persist an adapter at all.
+        #
+        # This comment also cannot NAME them, which is the second half of the lesson: the first
+        # rewrite explained the absence using the very identifiers the test forbids, so the
+        # explanation re-broke the thing it was explaining.
 
     vocab = int(getattr(tok, "vocab_size", 0) or 4128)
     return _StubModel(vocab)
