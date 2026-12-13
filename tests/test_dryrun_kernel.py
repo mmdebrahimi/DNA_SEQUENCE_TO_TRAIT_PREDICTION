@@ -8,6 +8,7 @@ the BOS mismatch the harness was built to catch.
 from __future__ import annotations
 
 import ast
+import fnmatch
 import importlib.util
 import json
 import os
@@ -21,6 +22,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = ROOT / "scripts" / "kaggle" / "dryrun_kernel.py"
+KAGGLE = ROOT / "scripts" / "kaggle"
+CDS_TEMPLATES = sorted(KAGGLE.glob("cds_*_template.py"))
+COND_TEMPLATE = KAGGLE / "cds_cond_kernel_template.py"
 
 
 def _load_driver():
@@ -252,24 +256,50 @@ def test_the_same_kernel_with_the_right_corpus_bp_passes(tmp_path):
     assert rec["invariant_failures"] == []
 
 
-@pytest.mark.parametrize("tpl", sorted((ROOT / "scripts" / "kaggle").glob("cds_*_template.py")),
-                         ids=lambda p: p.name)
+def _driver_invariant_globs() -> list[str]:
+    """The glob patterns the driver feeds to `_one`, read OUT of the driver rather than restated.
+
+    Restating them is how a test stops describing the code it guards: the driver could change
+    `*manifest*.json` and this check would keep passing against the old pattern.
+    """
+    src = DRIVER.read_text(encoding="utf-8")
+    pats = re.findall(r'_one\([^,]+,\s*"([^"]+)"\)', src)
+    assert len(pats) == 3, pats          # results, manifest, corpus
+    return pats
+
+
+def _glob_hits(src: str, pattern: str) -> list[str]:
+    """Every `OUT + "/<name>"` literal in a template whose basename matches `pattern`."""
+    names = re.findall(r'OUT \+ "/([^"]+)"', src)
+    assert names, "no OUT-relative paths at all -- the check would be vacuous"
+    return [n for n in names if fnmatch.fnmatch(n, pattern)]
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
 def test_each_kernel_writes_exactly_one_file_per_globbed_invariant_input(tpl):
-    """`_one()` returns None on zero hits AND on two or more, and invariant 2 is then SKIPPED with
-    nothing recorded. That is the right fail-closed shape for the driver, but it means a kernel
-    that grew a second `*manifest*.json` would silently stop being checked -- so the uniqueness
-    the glob assumes is pinned on the kernel side, where it is a property of three literals."""
+    """`_one()` returns None on zero hits AND on two or more, and invariant 2 is then skipped with
+    NOTHING RECORDED -- so a kernel that grew a second `*manifest*.json` would stop being checked
+    and the record would look identical to a clean run. That is fail-OPEN, which is why the
+    uniqueness the globs assume is pinned here, on the kernel side, where it is a property of a
+    handful of literals.
+
+    Matched with `fnmatch` against the driver's OWN patterns, not against a substring: a substring
+    test on a list already filtered by that substring is a tautology, which is what this test
+    asserted when first committed.
+    """
     src = tpl.read_text(encoding="utf-8")
-    for pat, kind in ((r'^RESULTS = OUT \+ "(/[^"]+)"', "results"),
-                      (r'^MANIFEST = OUT \+ "(/[^"]+)"', "manifest"),
-                      (r'^CORPUS_TXT = OUT \+ "(/[^"]+)"', "corpus")):
-        names = re.findall(pat, src, flags=re.M)
-        assert len(names) == 1, (tpl.name, kind, names)
-        assert kind in names[0], (tpl.name, kind, names[0])     # the glob really matches it
-    # and no OTHER output path of this kernel collides with those three globs
-    others = [m for m in re.findall(r'OUT \+ "(/[^"]+\.(?:json|txt))"', src)
-              if not re.search(r"results|manifest|corpus", m)]
-    assert all(not re.search(r"results|manifest|corpus", o) for o in others), others
+    for pattern in _driver_invariant_globs():
+        hits = _glob_hits(src, pattern)
+        assert len(hits) == 1, (tpl.name, pattern, hits)
+
+
+def test_the_uniqueness_check_rejects_a_kernel_that_grew_a_second_manifest():
+    """Non-vacuity by mutation: the tautological first version passed this input."""
+    src = COND_TEMPLATE.read_text(encoding="utf-8")
+    pattern = next(p for p in _driver_invariant_globs() if "manifest" in p)
+    assert len(_glob_hits(src, pattern)) == 1
+    grown = src + '\nSCORING_MANIFEST = OUT + "/scoring_manifest.json"\n'
+    assert len(_glob_hits(grown, pattern)) == 2, "a second manifest literal is not detected"
 
 
 def test_a_kernel_that_never_records_its_import_provenance_fails_the_invariant(tmp_path):
@@ -325,8 +355,6 @@ def test_the_repo_fake_tokenizer_could_not_have_caught_the_bos_mismatch(tok_fact
 # missing variable MUST fall back to the Kaggle default -- otherwise the remote path changed.
 # --------------------------------------------------------------------------------------------- #
 
-CDS_TEMPLATES = sorted((ROOT / "scripts" / "kaggle").glob("cds_*_template.py"))
-
 #: THE OVERRIDE TABLE, and it is a table rather than four hand-listed prefixes because the hand
 #: listing is exactly how `CDS_MAX_STEPS` slipped: it was added to all three templates on
 #: 2026-12-12 and to the driver's `build_env`, and the two tests below -- written before it existed
@@ -348,22 +376,26 @@ OVERRIDES = {
 _LINE_PREFIXES = tuple(v[0] for v in OVERRIDES.values())
 
 
-def _eval_override_lines(tpl) -> dict:
-    """Exec every override assignment line of `tpl` in isolation and return the namespace.
+def _cds_vars_read(tpl) -> set:
+    """The `CDS_*` variable names a template actually reads from the environment."""
+    return set(re.findall(r'os\.environ\.get\(\s*"(CDS_[A-Z_]+)"',
+                          tpl.read_text(encoding="utf-8")))
 
-    Each prefix must match EXACTLY ONE line. A prefix matching zero lines would make the
-    corresponding assertion a KeyError rather than a silent pass, but an explicit count says which
-    variable went missing instead of leaving the reader to infer it from a traceback.
+
+def _eval_override_lines(tpl) -> dict:
+    """Exec every override assignment line present in `tpl` and return the namespace.
+
+    Deliberately NOT a per-template count of 5. `MAX_STEPS_DRYRUN` is DEFINED but never read in
+    `cds_sizing_probe_template.py` -- that probe times cells rather than running a training loop --
+    so requiring all five lines in every template would pin a dead assignment in place and fail an
+    honest cleanup. The variables are asserted over `ns` where present, and completeness is carried
+    by the UNION across templates below, which is the property that was actually missing.
     """
     ns: dict = {"os": os}
-    matched = 0
     for line in tpl.read_text(encoding="utf-8").splitlines():
         if line.startswith(_LINE_PREFIXES):
             exec(line, ns)                                     # noqa: S102 - one literal line
-            matched += 1
-    assert matched == len(OVERRIDES), (
-        f"{tpl.name}: matched {matched} override lines, expected {len(OVERRIDES)} -- "
-        f"missing {[n for _, n, *_ in OVERRIDES.values() if n not in ns]}")
+    assert len(ns) > 1, f"{tpl.name}: no override lines matched at all"
     return ns
 
 
@@ -379,6 +411,8 @@ def test_every_override_falls_back_to_its_kaggle_default(tpl, monkeypatch):
         monkeypatch.delenv(var, raising=False)
     ns = _eval_override_lines(tpl)
     for var, (_, name, kaggle_default, _s, _p) in OVERRIDES.items():
+        if name not in ns:
+            continue                      # not read by this template; the union check covers it
         assert ns[name] is kaggle_default or ns[name] == kaggle_default, (tpl.name, var, ns[name])
 
 
@@ -389,6 +423,8 @@ def test_every_override_is_actually_read_so_the_fallback_test_is_not_vacuous(tpl
         monkeypatch.setenv(var, override)
     ns = _eval_override_lines(tpl)
     for var, (_, name, kaggle_default, _s, parsed) in OVERRIDES.items():
+        if name not in ns:
+            continue
         assert ns[name] == parsed, (tpl.name, var, ns[name])
         assert ns[name] != kaggle_default, (tpl.name, var)      # the override really moved it
 
@@ -401,9 +437,20 @@ def test_every_cds_override_a_template_reads_is_in_the_table(tpl):
     four of five variables and stayed green. This reads the variable names OUT of the template and
     fails until each is in the table, so a new override cannot arrive uncovered.
     """
-    read = set(re.findall(r'os\.environ\.get\(\s*"(CDS_[A-Z_]+)"', tpl.read_text(encoding="utf-8")))
+    read = _cds_vars_read(tpl)
     assert read, tpl.name                                       # not vacuous: it reads some
-    assert read == set(OVERRIDES), (tpl.name, sorted(read ^ set(OVERRIDES)))
+    assert read <= set(OVERRIDES), (tpl.name, sorted(read - set(OVERRIDES)))
+
+
+def test_every_table_entry_is_an_override_some_template_really_reads():
+    """The other direction, as a UNION so no single template is forced to keep a dead assignment.
+
+    Together with the subset check above this is the completeness property the hand-listed prefix
+    tuple could not hold: a variable read anywhere must be in the table, and a table entry read
+    nowhere is a stale row.
+    """
+    union = set().union(*(_cds_vars_read(t) for t in CDS_TEMPLATES))
+    assert union == set(OVERRIDES), sorted(union ^ set(OVERRIDES))
 
 
 def test_the_driver_sets_every_override_the_templates_read(monkeypatch, tmp_path):
@@ -527,9 +574,6 @@ def test_both_stub_gate_checks_reject_a_template_whose_gate_is_removed():
     swallowed = re.sub(r"\n(\s+)if not STUB_MODEL:\n\s+raise\n", "\n", src)
     assert swallowed != src
     assert _ungated_peft_handlers(swallowed), "the peft-gate check accepts a swallowed ImportError"
-
-
-COND_TEMPLATE = ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
 
 
 def _load_cond_under_stub(tmp_path, monkeypatch):
@@ -676,3 +720,46 @@ def test_a_directory_is_not_a_genome_so_staging_counts_FILES(tmp_path):
         mod.find_genome_pairs(cache, 2)
     with pytest.raises(mod.HarnessError, match="refseq cache absent"):
         mod.find_genome_pairs(tmp_path / "nope", 1)
+
+
+def _ungated_stub_flag_reads(src: str) -> list[int]:
+    """Lines where `STUB_MODEL` is READ as something other than the test of an `if`.
+
+    One predicate, used by both the real-template test and the mutation that grades it -- a
+    mutation checked by a reimplementation proves the reimplementation works, not the shipped check.
+    """
+    tree = ast.parse(src)
+    gated = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.If):
+            t = n.test.operand if (isinstance(n.test, ast.UnaryOp)
+                                   and isinstance(n.test.op, ast.Not)) else n.test
+            if isinstance(t, ast.Name) and t.id == "STUB_MODEL":
+                gated.add(id(t))
+    loads = [n for n in ast.walk(tree)
+             if isinstance(n, ast.Name) and n.id == "STUB_MODEL"
+             and isinstance(n.ctx, ast.Load)]
+    assert len(loads) >= 4, f"the flag is read only {len(loads)} times -- check would be vacuous"
+    return sorted(n.lineno for n in loads if id(n) not in gated)
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_every_read_of_the_stub_flag_is_an_if_test(tpl):
+    """Closes the gate question for all three templates, not just the one with a canned arm result.
+
+    The call-site test above comes at this from the stub HELPERS; this one from the FLAG. Every load
+    of `STUB_MODEL` must be the test of an `if` (bare, or under `not`), so there is no third shape
+    -- no truthy value folded into a config, no `note(..., stub=STUB_MODEL)` that reads like a gate
+    without being one. Measured sites: capacity 5, sizing 4, cond 5.
+    """
+    assert _ungated_stub_flag_reads(tpl.read_text(encoding="utf-8")) == [], tpl.name
+
+
+def test_the_if_test_check_rejects_a_flag_read_that_is_not_a_gate():
+    """Non-vacuity: a read smuggled into a call argument must be detected, not accepted."""
+    src = COND_TEMPLATE.read_text(encoding="utf-8")
+    smuggled = src.replace('note("pip_skipped_dryrun", reason=',
+                           'note("pip_skipped_dryrun", stub=STUB_MODEL, reason=', 1)
+    assert smuggled != src
+    assert _ungated_stub_flag_reads(smuggled), \
+        "a STUB_MODEL read smuggled into a call argument is not detected"
