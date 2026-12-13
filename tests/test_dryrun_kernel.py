@@ -202,3 +202,71 @@ def test_the_repo_fake_tokenizer_could_not_have_caught_the_bos_mismatch(real_tok
     fake_len = len(pair) // 3                      # the FakeTok convention: 1 token per 3 bases
     real_len = len(real_tok(pair)["input_ids"])    # k=6 plus BOS
     assert fake_len != real_len, (fake_len, real_len)
+
+
+# --------------------------------------------------------------------------------------------- #
+# The env overrides must be INERT remotely. Kaggle's kernel-push API has no env field, so a
+# missing variable MUST fall back to the Kaggle default -- otherwise the remote path changed.
+# --------------------------------------------------------------------------------------------- #
+
+CDS_TEMPLATES = sorted((ROOT / "scripts" / "kaggle").glob("cds_*_template.py"))
+
+
+def test_there_are_three_cds_templates_to_check():
+    """Guards the two tests below against scoping to zero subjects."""
+    assert len(CDS_TEMPLATES) >= 3, [p.name for p in CDS_TEMPLATES]
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_every_override_falls_back_to_its_kaggle_default(tpl, monkeypatch):
+    """Evaluate each override line with the variable UNSET and confirm the Kaggle value."""
+    for var in ("CDS_OUT", "CDS_INPUT_ROOT", "CDS_MAX_GENOMES", "CDS_STUB_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+    src = tpl.read_text(encoding="utf-8")
+    ns: dict = {"os": os}
+    for line in src.splitlines():
+        if line.startswith(("OUT = os.environ", "INPUT_ROOT = os.environ",
+                            "MAX_GENOMES = int(os.environ", "STUB_MODEL = os.environ")):
+            exec(line, ns)                                     # noqa: S102 - one literal line
+    assert ns["OUT"] == "/kaggle/working", tpl.name
+    assert ns["INPUT_ROOT"] == "/kaggle/input", tpl.name
+    assert ns["MAX_GENOMES"] is None, tpl.name
+    assert ns["STUB_MODEL"] is False, tpl.name
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_every_override_is_actually_read_so_the_fallback_test_is_not_vacuous(tpl, monkeypatch):
+    """A fallback that is never overridden is indistinguishable from a hardcoded constant."""
+    monkeypatch.setenv("CDS_OUT", "/scratch/x")
+    monkeypatch.setenv("CDS_INPUT_ROOT", "/scratch/in")
+    monkeypatch.setenv("CDS_MAX_GENOMES", "3")
+    monkeypatch.setenv("CDS_STUB_MODEL", "1")
+    src = tpl.read_text(encoding="utf-8")
+    ns: dict = {"os": os}
+    for line in src.splitlines():
+        if line.startswith(("OUT = os.environ", "INPUT_ROOT = os.environ",
+                            "MAX_GENOMES = int(os.environ", "STUB_MODEL = os.environ")):
+            exec(line, ns)                                     # noqa: S102
+    assert ns["OUT"] == "/scratch/x"
+    assert ns["INPUT_ROOT"] == "/scratch/in"
+    assert ns["MAX_GENOMES"] == 3
+    assert ns["STUB_MODEL"] is True
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_pip_is_gated_behind_the_stub_flag(tpl):
+    """Locally `sys.executable` is this project's venv; an unstubbed dry-run would uninstall a
+    package from the developer's environment as a side effect of running a test."""
+    src = tpl.read_text(encoding="utf-8")
+    assert "pip uninstall -y -q torchao" in src, tpl.name
+    assert "if STUB_MODEL:" in src, tpl.name
+    i = src.index("pip uninstall -y -q torchao")
+    gate = src.rindex("if STUB_MODEL:", 0, i)
+    assert i - gate < 1200, f"{tpl.name}: the pip call is not inside the stub gate"
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_every_template_records_where_dna_decode_resolved_from(tpl):
+    """Without this field the driver cannot show the run used the payload and not the editable tree."""
+    src = tpl.read_text(encoding="utf-8")
+    assert 'STATE["dna_decode_resolved_from"]' in src, tpl.name

@@ -81,7 +81,23 @@ import traceback
 
 PAYLOAD = "__PAYLOAD__"
 
-OUT = "/kaggle/working"
+# ---- LOCAL DRY-RUN OVERRIDES ----------------------------------------------------------------
+# INERT ON KAGGLE BY CONSTRUCTION, not by discipline. Kaggle's kernel-push API has no env field at
+# all, so remotely `os.environ.get(X, <kaggle default>)` can only ever return its default. Locally
+# `scripts/kaggle/dryrun_kernel.py` sets them and drives this kernel in seconds with no GPU. The
+# pattern is lifted verbatim from build_promoteratlas_finetune_kernel.py:258-290, which records that
+# argument in full; a second shape for the same job is the duplication this whole change reduces.
+#
+# Why a local path at all: three of the four Kaggle submissions for this arm failed on defects that
+# were detectable locally in seconds, and the amplifier was that no local execution path existed.
+OUT = os.environ.get("CDS_OUT", "/kaggle/working")
+INPUT_ROOT = os.environ.get("CDS_INPUT_ROOT", "/kaggle/input")
+MAX_GENOMES = int(os.environ.get("CDS_MAX_GENOMES", "0")) or None
+STUB_MODEL = os.environ.get("CDS_STUB_MODEL", "") == "1"
+
+#: Credited in the corpus manifest. The probe inherited the COMPARATOR's
+#: credit line by fork and reported a bare-CDS builder for a conditioned corpus.
+TEMPLATE_NAME = "scripts/kaggle/cds_sizing_probe_template.py"
 REPO = OUT + "/repo"
 HF = OUT + "/hf_cache"
 ADAPTER = OUT + "/lora_adapter"
@@ -101,7 +117,12 @@ LIMIT_NATURAL = 1200
 BINS = 6
 SEEDS = [7, 11, 13, 17, 19]
 MODES = "kmer,both,codon"
-PRIMARY_MODE = "codon"   # the only FRAME-sensitive mode; kmer/both are blind to a frame shift
+# codon is the only mode that responds to frame AND ONLY frame. kmer and both are NOT frame-blind
+# -- that claim was measured and refuted. They score HIGHER on a frame-PRESERVING rotate-by-3 than
+# on a frame-breaking rotate-by-1 (kmer 0.9715 vs 0.8561, both 0.9042 vs 0.8294, 3 of 3 genomes),
+# so their separation is the rotation ARTIFACT, not frame: frame-INSENSITIVE and artifact-SENSITIVE.
+# wiki/glm_cds_capacity_mode_audit_2026-12-08.json.
+PRIMARY_MODE = "codon"
 
 # ---- the incumbent this is measured against ----
 PROMOTER_ARM_GAP = 0.11855   # generator minus its own seed-matched null, lost 10/10 seeds
@@ -163,9 +184,9 @@ def sh(cmd):
 def step0_find_input():
     """Diagnose the mount rather than assume it. An unready dataset mounts as NOTHING, silently."""
     print("=== STEP 0: what /kaggle/input actually holds ===", flush=True)
-    root = "/kaggle/input"
+    root = INPUT_ROOT
     if not os.path.isdir(root):
-        raise SystemExit("REFUSE: /kaggle/input does not exist at all")
+        raise SystemExit("REFUSE: %s does not exist at all" % root)
     seen = []
     for cur, dirs, files in os.walk(root):
         depth = cur[len(root):].count(os.sep)
@@ -200,7 +221,19 @@ def unpack():
     sys.path.insert(0, REPO)
     sys.path.insert(0, REPO + "/scripts")
     n = sum(len(fs) for _r, _d, fs in os.walk(REPO))
-    note("unpacked", n_files=n)
+    # WHERE `dna_decode` ACTUALLY RESOLVES FROM, recorded rather than assumed. On a dev box the
+    # package is installed EDITABLE, so `import dna_decode` resolves to the WORKING TREE from any
+    # cwd (measured 2026-12-12). A local dry-run that imported the working tree could not reproduce
+    # the dropped-unpack() defect -- the import would succeed either way -- and would exercise the
+    # developer's corpus.py instead of the payload the builder embedded, so a stale emit would pass
+    # locally and fail here. dryrun_kernel.py REFUSES a run whose provenance is not the payload.
+    try:
+        import importlib
+        _dd = importlib.import_module("dna_decode")
+        STATE["dna_decode_resolved_from"] = getattr(_dd, "__file__", "unknown")
+    except Exception as _exc:                                      # pragma: no cover - diagnostic
+        STATE["dna_decode_resolved_from"] = "IMPORT FAILED: %r" % (_exc,)
+    note("unpacked", n_files=n, dna_decode_from=STATE["dna_decode_resolved_from"])
 
 
 def step1_imports():
@@ -211,8 +244,15 @@ def step1_imports():
     # killed a run in 2026-10 AFTER the model download and a whole zero-shot arm. This run is fp32,
     # so nothing here needs a quantization library, and upgrading it could drag torch along -- and
     # the one thing that must not change between arms is the numerics.
-    sh(sys.executable + " -m pip uninstall -y -q torchao")
-    sh(sys.executable + " -m pip install -q peft")
+    # SKIPPED UNDER THE LOCAL DRY-RUN, and this is a SAFETY property rather than a speed one. On
+    # Kaggle `sys.executable` is a disposable container; locally it is this project's venv, so an
+    # unstubbed dry-run would uninstall torchao from the developer's environment as a side effect
+    # of running a test. The remote path is unchanged.
+    if STUB_MODEL:
+        note("pip_skipped_dryrun", reason="sys.executable is the local venv, not a Kaggle container")
+    else:
+        sh(sys.executable + " -m pip uninstall -y -q torchao")
+        sh(sys.executable + " -m pip install -q peft")
     import peft
     import torch
     import transformers
@@ -271,6 +311,12 @@ def step3_corpus(src_dir, corpus_mod):
         species = json.load(io.open(smap, encoding="utf-8"))
     accs = sorted({n[:-4] for n in os.listdir(src_dir) if n.endswith(".fna")}
                   - {EVAL_PREFIX})
+    if MAX_GENOMES:
+        # Local dry-run only; unset on Kaggle, so the remote corpus is unchanged. The corpus floor
+        # below stays INTACT rather than being relaxed for the dry-run: three cached genomes yield
+        # 12,617 conditioned pairs (measured 2026-12-12), comfortably clear of the 5,000 bar, so
+        # the harness exercises every rail at full strength.
+        accs = accs[:MAX_GENOMES]
     if not accs:
         raise SystemExit("REFUSE: no training genomes in the dataset (eval genome excluded)")
     seqs = []
@@ -309,29 +355,23 @@ def step3_corpus(src_dir, corpus_mod):
         for s in seqs:
             fh.write(s + "\n")
     sha = hashlib.sha256(io.open(CORPUS_TXT, "rb").read()).hexdigest()
-    # OFFSET CONTEXT, NOT 0 -- this template builds CONDITIONED pairs. Fixed 2026-12-10 after the
-    # SECOND run refused on it: the sibling conditioned template was fixed a day earlier and this
-    # copy was not, because the first fix pinned one FILE instead of deriving the rule. The test
-    # now applies to every template that calls build_conditioned_cds_pairs.
-    in_frame_atg = sum(1 for s in seqs if s[CONTEXT:CONTEXT + 3] == "ATG")
+    # GEOMETRY AND THE FRAME RAIL COME FROM THE CORPUS PACKAGE. The offset is DERIVED from
+    # context_bp, so this template can no longer disagree with its siblings about where the CDS
+    # starts -- which is exactly what happened: a conditioned corpus read at index 0 reported 1.4%
+    # (almost exactly 1/64, the chance rate) against the comparator's 80.7% and correctly REFUSED
+    # two consecutive Kaggle runs. The guard was right; its offset was wrong for this corpus.
+    geom = corpus_mod.corpus_geometry(context_bp=CONTEXT, length_bp=LENGTH, min_cds_len=MIN_CDS_LEN)
     man = {
-        "record": "glm-cds-corpus-manifest-v1",
-        "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py on a Kaggle T4",
+        "record": "glm-cds-cond-corpus-manifest-v1",
+        "built_by": "%s on a Kaggle T4" % TEMPLATE_NAME,
         "bar": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json",
         "selection": "wiki/glm_cds_corpus_selection_2026-12-07.json",
-        "geometry": {"length_bp": LENGTH, "min_cds_len": MIN_CDS_LEN,
-                     "truncation": "from the START, so index 0 IS codon position 0",
-                     "length_divisible_by_3": LENGTH % 3 == 0},
+        "geometry": geom,
+        "conditioning_skips": dict(COND_SKIPS),
         "n_genomes": len(accs), "n_sequences_raw": before, "n_sequences": len(seqs),
         "n_duplicates_dropped": before - len(seqs),
-        "corpus_bp": len(seqs) * LENGTH, "corpus_sha256": sha,
-        "frame_sanity": {
-            "n_starting_with_ATG": in_frame_atg,
-            "fraction_starting_with_ATG": round(in_frame_atg / max(1, len(seqs)), 4),
-            "measured_at_index": "CONTEXT (the CDS start inside the conditioned pair)",
-            "reading": "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction "
-                       "means the extractor or the GFF3 phase handling is wrong",
-        },
+        "corpus_bp": len(seqs) * geom["pair_bp"], "corpus_sha256": sha,
+        "frame_sanity": corpus_mod.frame_sanity(seqs, cds_offset=geom["cds_offset"]),
         "per_genome": per_genome,
         "eval_reference": {"accession": EVAL_ACC, "role": "held-out CDS scoring reference",
                            "honest_limit": "strain-level holdout only; a different E. coli is in "
@@ -347,6 +387,12 @@ def step3_corpus(src_dir, corpus_mod):
     with io.open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(man, fh, indent=2)
     json.load(io.open(MANIFEST, encoding="utf-8"))   # re-parse before it is ever cited
+    # THE ONE ASSERTION THAT WOULD HAVE CAUGHT THE THIRD DEFECT. A committed artifact reports
+    # corpus_bp 17,657,400 for a corpus file of 35,373,658 bytes, because the probe inherited the
+    # comparator's `len(seqs) * LENGTH` while its rows are CONTEXT+LENGTH long. Checked against the
+    # file on disk rather than recomputed from the same constants, so the check is independent of
+    # the arithmetic it is checking.
+    corpus_mod.assert_manifest_matches_corpus(man, CORPUS_TXT)
     note("corpus_built", n_sequences=len(seqs), corpus_mb=round(len(seqs) * LENGTH / 1e6, 2),
          sha256_12=sha[:12], atg_fraction=man["frame_sanity"]["fraction_starting_with_ATG"])
     STATE["manifest"] = man
@@ -363,10 +409,77 @@ def step3_corpus(src_dir, corpus_mod):
     return seqs
 
 
+def _stub_model(tok):
+    """A stand-in for the 1.2B base model. LOCAL DRY-RUN ONLY.
+
+    NARROW ON PURPOSE -- a stub that accepts anything proves nothing, and this stub's narrowness is
+    the whole basis for trusting the dry-run. It replaces the FORWARD and the parameter tensors and
+    NOTHING else. In particular the TOKENIZER stays real: a stub tokenizer would be the same defect
+    shape as everything the harness exists to catch (this repo's FakeTok emits one token per 3 bases
+    and carries no special tokens at all, so every test written against it is blind to BOS by
+    construction -- which is why the BOS mismatch survived into a pushed kernel).
+
+    `labels=-100` is honoured, so a masking defect still shows up as a changed scored-token count.
+    """
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    class _StubBlock(nn.Module):
+        def __init__(self, hidden):
+            super().__init__()
+            self.q_proj = nn.Linear(hidden, hidden)
+            self.k_proj = nn.Linear(hidden, hidden)
+            self.v_proj = nn.Linear(hidden, hidden)
+            self.o_proj = nn.Linear(hidden, hidden)
+
+    class _StubModel(nn.Module):
+        def __init__(self, vocab, hidden=32):
+            super().__init__()
+            self.config = type("C", (), {"vocab_size": vocab, "hidden_size": hidden,
+                                         "model_type": "stub", "is_encoder_decoder": False,
+                                         "use_cache": False})()
+            self.embed = nn.Embedding(vocab, hidden)
+            self.layers = nn.ModuleList([_StubBlock(hidden)])
+            self.lm_head = nn.Linear(hidden, vocab)
+
+        def forward(self, input_ids=None, attention_mask=None, labels=None, **kw):
+            h = self.embed(input_ids)
+            for blk in self.layers:
+                h = h + blk.o_proj(blk.v_proj(h))
+            logits = self.lm_head(h)
+            loss = None
+            if labels is not None:
+                loss = F.cross_entropy(logits[:, :-1].reshape(-1, logits.size(-1)),
+                                       labels[:, 1:].reshape(-1), ignore_index=-100)
+            return type("O", (), {"loss": loss, "logits": logits})()
+
+        def gradient_checkpointing_enable(self, **kw):
+            return None
+
+        def enable_input_require_grads(self):
+            return None
+
+    vocab = int(getattr(tok, "vocab_size", 0) or 4128)
+    return _StubModel(vocab)
+
+
 def step4_model():
     print("=== STEP 4: load the base model (fp32) ===", flush=True)
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    if STUB_MODEL:
+        # cache_dir is deliberately NOT passed here: OUT/hf_cache is a fresh scratch directory, so
+        # an offline load against it would fail. Unset, HF_HOME governs and the real cached
+        # snapshot resolves. Verified locally under transformers 5.14.1, HF_HUB_OFFLINE=1.
+        tok = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True)
+        model = _stub_model(tok)
+        dev = "cpu"
+        model.to(dev)
+        note("model_STUBBED_dryrun", device=dev, tokenizer=type(tok).__name__,
+             tokenizer_is_real=True,
+             n_params_m=round(sum(p.numel() for p in model.parameters()) / 1e6, 3),
+             scope="forward + parameters only; the tokenizer is the real cached DNAKmerTokenizer")
+        return tok, model, dev
     os.makedirs(HF, exist_ok=True)
     tok = AutoTokenizer.from_pretrained(MODEL_ID, cache_dir=HF, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(

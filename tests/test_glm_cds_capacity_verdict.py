@@ -98,6 +98,14 @@ def test_the_frozen_geometry_is_codon_aligned():
 def test_honest_limits_survive_into_the_artifact():
     _verdict([0.01] * 5, [0.40] * 5)
     joined = " ".join(K.STATE["honest_limits"]).lower()
-    assert "frame-blind" in joined
+    # NOT "frame-blind" -- that claim was measured and refuted (kmer/both score HIGHER on a
+    # frame-PRESERVING rotation). What must survive is the CORRECTED limit, so this test keeps
+    # asserting that the mode caveat reaches the artifact while no longer demanding the false form.
+    assert "frame-insensitive" in joined and "artifact-sensitive" in joined
+    # The ASSERTION form must be gone, not the word: retracting a claim requires naming it, and the
+    # corrected limit says "NOT frame-blind" on purpose. Banning the substring would forbid the
+    # retraction along with the claim.
+    assert "frame-blind by construction" not in joined
+    assert "mode_audit_2026-12-08" in joined
     assert "not enough data" in joined
     assert "strain level" in joined

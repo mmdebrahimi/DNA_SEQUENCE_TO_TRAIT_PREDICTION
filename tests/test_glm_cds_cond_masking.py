@@ -163,26 +163,87 @@ def test_the_atg_guard_reads_at_the_context_offset_not_index_zero():
     assert abs(at_zero - 1 / 64) < 0.02
 
 
-def test_every_template_building_conditioned_pairs_uses_the_context_offset():
-    """DERIVED from who builds conditioned pairs -- never a hardcoded file list.
+def _cds_templates():
+    """Every kernel template that builds a CDS corpus. DERIVED, never a hardcoded file list.
 
-    The first version of this test pinned ONE file. The sibling probe template had its own copy of
+    The first version of this rule pinned ONE file. The sibling probe template had its own copy of
     the index-0 check, so a second Kaggle run refused on the identical 1.4% ATG reading a day after
     the fix. A test that names a file cannot see a duplicate; a test that derives its subjects can.
     """
     kdir = ROOT / "scripts" / "kaggle"
-    subjects = [p for p in sorted(kdir.glob("*_template.py"))
-                if "build_conditioned_cds_pairs" in p.read_text(encoding="utf-8")]
-    assert len(subjects) >= 2, f"expected both conditioned templates, found {[p.name for p in subjects]}"
+    return [p for p in sorted(kdir.glob("*_template.py"))
+            if "corpus_mod.corpus_geometry(" in p.read_text(encoding="utf-8")]
+
+
+def test_no_template_computes_its_own_frame_check_or_geometry():
+    """THE RULE, in the form that survives the fix: the offset is not re-derivable per template.
+
+    Pinning the CORRECT literal was the previous shape of this test, and it could only ever hold
+    while each template kept its own copy. The duplicated code is now DELETED -- geometry and the
+    frame rail come from `dna_decode.glm.corpus`, where `cds_offset` is derived from `context_bp`
+    and cannot be defaulted to 0 by a caller. So the rule to enforce is the ABSENCE of a local
+    computation, which no amount of copy-paste can satisfy accidentally.
+    """
+    subjects = _cds_templates()
+    assert len(subjects) >= 3, (
+        "expected all three CDS templates to route through the corpus helpers, found "
+        f"{[p.name for p in subjects]} -- a shrinking subject set is how instance 3 slipped through"
+    )
     for p in subjects:
         src = p.read_text(encoding="utf-8")
-        assert 's[CONTEXT:CONTEXT + 3] == "ATG"' in src, f"{p.name} must read ATG at the CDS start"
-        assert 'for s in seqs if s[:3] == "ATG"' not in src, f"{p.name} still reads index 0"
+        assert '== "ATG"' not in src, (
+            f"{p.name} computes its own ATG check again; it must call corpus_mod.frame_sanity"
+        )
+        assert "corpus_mod.frame_sanity(seqs, cds_offset=geom[\"cds_offset\"])" in src, (
+            f"{p.name} must take the offset from the geometry helper, never from a literal"
+        )
+        assert 'corpus_bp": len(seqs) * geom["pair_bp"]' in src, (
+            f"{p.name} must size the corpus from geometry.pair_bp, not from a bare LENGTH"
+        )
 
-def test_the_bare_cds_comparator_still_uses_index_zero_which_is_correct_there():
-    """The comparator's corpus IS the CDS, so index 0 is codon position 0 for it."""
-    base = (ROOT / "scripts" / "kaggle" / "cds_capacity_kernel_template.py").read_text(encoding="utf-8")
-    assert 'for s in seqs if s[:3] == "ATG"' in base
+
+def test_each_template_declares_the_geometry_it_actually_builds():
+    """Bare comparator at context_bp=0; both conditioned arms at context_bp=CONTEXT."""
+    kdir = ROOT / "scripts" / "kaggle"
+    bare = (kdir / "cds_capacity_kernel_template.py").read_text(encoding="utf-8")
+    assert "corpus_geometry(context_bp=0, length_bp=LENGTH" in bare, (
+        "the comparator's corpus IS the CDS, so its declared context is 0 and index 0 is codon "
+        "position 0 -- this must stay behaviour-neutral under the extraction"
+    )
+    for name in ("cds_cond_kernel_template.py", "cds_sizing_probe_template.py"):
+        src = (kdir / name).read_text(encoding="utf-8")
+        assert "corpus_geometry(context_bp=CONTEXT, length_bp=LENGTH" in src, name
+        assert "build_conditioned_cds_pairs" in src, name
+
+
+def test_every_template_fires_the_corpus_bytes_invariant():
+    """The single assertion that would have caught instance 3, present wherever a manifest lands."""
+    for p in _cds_templates():
+        src = p.read_text(encoding="utf-8")
+        assert "corpus_mod.assert_manifest_matches_corpus(man, CORPUS_TXT)" in src, p.name
+
+
+def test_no_template_still_claims_kmer_and_both_are_frame_blind():
+    """A refuted claim, pinned absent. Measured: kmer and both score HIGHER on a frame-PRESERVING
+    rotate-by-3 than on a frame-breaking rotate-by-1 (0.9715 vs 0.8561, 0.9042 vs 0.8294), so they
+    are frame-INSENSITIVE and artifact-SENSITIVE, not blind.
+    wiki/glm_cds_capacity_mode_audit_2026-12-08.json.
+    """
+    kdir = ROOT / "scripts" / "kaggle"
+    subjects = sorted(kdir.glob("*_template.py"))
+    assert len(subjects) >= 3, [p.name for p in subjects]
+    for p in subjects:
+        src = p.read_text(encoding="utf-8")
+        assert "blind to a frame shift" not in src, p.name
+        assert "FRAME-BLIND by construction" not in src, p.name
+
+
+def test_the_frame_blind_absence_test_is_not_vacuous():
+    """The refuted phrasings must be things that CAN appear in these files -- otherwise the test
+    above asserts nothing. Checked against the correction that replaced them."""
+    src = (ROOT / "scripts" / "kaggle" / "cds_capacity_kernel_template.py").read_text(encoding="utf-8")
+    assert "frame-INSENSITIVE and artifact-SENSITIVE" in src
+    assert "glm_cds_capacity_mode_audit_2026-12-08.json" in src
 
 
 def test_the_conditioned_manifest_reports_pair_length_not_cds_length():
