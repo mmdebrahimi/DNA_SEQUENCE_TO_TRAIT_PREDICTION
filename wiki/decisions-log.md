@@ -1153,3 +1153,44 @@ when the mutation does not apply: confirm the edit landed before reading red-or-
 **Architecture gate output:** omitted. The architecture compare was not run this session, and `.sentrux/.last-compare.txt` exists but is 0 bytes and dated 2026-11-04, so it is not a record of this execution; embedding an empty verbatim block under this date would fabricate provenance. `.sentrux/baseline.json` remains modified and uncommitted from earlier sessions and was deliberately not touched.
 
 ---
+
+## [retrospective: epilogue agents found four defects in the just-committed dry-run work] 2026-12-12
+**Salience:** HIGH
+**Session:** freeform (manual /retrospective, scoping the phase AFTER the post-execute-plan entry
+above — the three epilogue agents' reports and the fixes they prompted, commits `605f5f0a`,
+`41f4c842`, `fe980d4d`, `67f9eaf8`)
+**Modules:** dna_decode/glm/corpus.py, scripts/kaggle/dryrun_kernel.py,
+scripts/kaggle/cds_sizing_probe_template.py, the three emitted glm_cds_*_kernel.py,
+tests/test_dryrun_kernel.py, tests/test_glm_cds_sizing_probe.py, wiki/glm_cds_dryrun_2026-12-12.json
+**Corrections:** Mine, not the user's — the user sent no message during this phase. (1) My commit
+`605f5f0a` contains `LESSONS_LEARNED.md` and `TODOS.md` edits belonging to the /documentation agent.
+I obeyed the explicit-path staging rule and it still happened, because `git add <path> && git commit`
+commits the ENTIRE INDEX, including whatever a concurrent agent staged in that instant: 3 files, 23
+insertions, 13 deletions, under a message describing a one-file artifact fix. The rule bounds what I
+*add*, not what the index holds. (2) I told the user the branch was 11 commits ahead when it was 15,
+having counted only my own; it ended at 21.
+**Reversals:** The /test-epilogue agent reported the exit-code defect rather than fixing it, on the
+stated grounds that the fix belongs in `dna_decode/glm/corpus.py`, which is payload-embedded, so
+editing it stales all three emitted kernels and trips the drift test. I rejected that reasoning and
+fixed it: re-emitting is one command and the drift test exists precisely to force it, so the friction
+is the feature rather than a reason to leave a defect in. Also reversed my own earlier choice to stop
+the harness before steps 6 and 7 — "a stub's samples are noise" is a reason to distrust the verdict,
+not a reason to leave the plumbing unrun, and scoring is where a defect costs hours of quota.
+**Discoveries:** Four defects, none found by a test. (1) The authoritative artifact CONTRADICTED
+ITSELF about its own coverage: `honest_limits[0]` said the harness covers steps 0-5 and not the
+scoring half, while the same file recorded `covered_steps: "0-7"` and 30 of 30 cells scored. It was
+true when written at `fca2e6e9` and I did not revise it when `5dcc3690` widened the coverage.
+(2) The driver could exit **1**, outside its own documented 0/3/4 contract: `int(manifest["corpus_bp"])`
+raises TypeError on a JSON null and `check_invariants` caught only ValueError, so it escaped `main()`.
+(3) The retracted "~9 h GPU cap" survived in the sizing-probe module docstring 144 lines ABOVE the
+comment retracting that exact figure. (4) The `status == "ERROR"` branch — the fail-open fix made
+earlier the same day — was covered by NO test; deleting it would have failed nothing, because the
+existing crash test raises and lands in the `rc != 0` branch instead.
+**Lesson:** A recorded limit is a claim with a timestamp, and the edit that widens what something
+covers is exactly the edit that falsifies the sentence recording what it does not — so when you
+extend scope, grep your own artifact for the limits that bounded the old scope. Expect no test to
+catch it: this drift under-claims, and under-claiming breaks nothing, which is why it survives. And
+when a delegate declines a fix, read its stated reason as a checkable claim rather than a constraint;
+here "re-emitting trips the drift test" was true and was not a reason to stop.
+
+---
