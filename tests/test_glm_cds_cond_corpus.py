@@ -170,3 +170,158 @@ def test_the_builder_emits_a_parseable_kernel_from_the_conditioned_template(tmp_
     body, n = mod.build_body(_COND_T)
     _ast.parse(body)                      # the gate the builder exists to enforce
     assert n > 1000 and "__PAYLOAD__" not in body
+
+
+# ---------------------------------------------------------------------------
+# Step 1 of the dry-run-harness plan: manifest geometry, the frame-sanity rail, and the
+# corpus-bytes invariant. These are the helpers the three forked kernel templates now call
+# instead of each computing their own -- see the module comment in `corpus.py` for the four
+# Kaggle runs that paid for them.
+# ---------------------------------------------------------------------------
+import io as _io
+import json as _json
+
+import pytest as _pytest
+
+from dna_decode.glm.corpus import (
+    assert_manifest_matches_corpus,
+    corpus_content_bytes,
+    corpus_geometry,
+    frame_sanity,
+)
+
+
+def _synthetic_pairs(n, *, context, length, seed=7):
+    """`n` pairs whose CDS half begins with ATG BY CONSTRUCTION."""
+    import random
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n):
+        ctx = "".join(rng.choice("ACGT") for _ in range(context))
+        cds = "ATG" + "".join(rng.choice("ACGT") for _ in range(length - 3))
+        out.append(ctx + cds)
+    return out
+
+
+def test_cds_offset_is_derived_not_passed_in():
+    """Bare geometry offsets at 0, conditioned at context_bp -- read from the helper's OWN output.
+
+    Asserting against a literal would re-encode the very constant the forked templates got wrong.
+    """
+    bare = corpus_geometry(context_bp=0, length_bp=300)
+    cond = corpus_geometry(context_bp=300, length_bp=300)
+    assert bare["cds_offset"] == 0
+    assert bare["pair_bp"] == bare["length_bp"]
+    assert bare["conditioned"] is False
+    assert cond["cds_offset"] == cond["context_bp"]
+    assert cond["pair_bp"] == cond["context_bp"] + cond["length_bp"]
+    assert cond["conditioned"] is True
+    # The layout STRING must differ, because it is what a human reads off the manifest.
+    assert bare["layout"] != cond["layout"]
+    assert "index 0" in bare["layout"]
+    assert "CONTEXT" in cond["layout"]
+
+
+def test_corpus_geometry_refuses_nonsense():
+    with _pytest.raises(ValueError):
+        corpus_geometry(context_bp=-3, length_bp=300)
+    with _pytest.raises(ValueError):
+        corpus_geometry(context_bp=300, length_bp=0)
+
+
+def test_frame_sanity_reproduces_the_historical_offset_defect():
+    """1.0 at the context offset, ~1/64 at index 0 -- the instance-2 signature, both directions."""
+    pairs = _synthetic_pairs(600, context=300, length=300)
+    good = frame_sanity(pairs, cds_offset=300)
+    bad = frame_sanity(pairs, cds_offset=0)
+    assert good["fraction_starting_with_ATG"] == 1.0
+    assert good["n_starting_with_ATG"] == 600
+    assert good["n_sequences_checked"] == 600
+    # The real Kaggle run reported 0.014 against the comparator's 0.807. Anything at the chance
+    # rate is the wrong-offset reading; bound it generously so the test is about the REGIME.
+    assert bad["fraction_starting_with_ATG"] < 0.10, bad
+    assert good["measured_at_index"] == 300
+    assert bad["measured_at_index"] == 0
+
+
+def test_frame_sanity_requires_the_offset_as_a_keyword():
+    """A positional or defaulted offset is how instance 2 and instance 3 both happened."""
+    pairs = _synthetic_pairs(10, context=300, length=300)
+    with _pytest.raises(TypeError):
+        frame_sanity(pairs)          # no default
+    with _pytest.raises(TypeError):
+        frame_sanity(pairs, 300)     # not positional
+
+
+def test_corpus_content_bytes_is_identical_under_lf_and_crlf(tmp_path):
+    """A Windows dry-run must not disagree with a Linux Kaggle run about corpus size."""
+    seqs = _synthetic_pairs(50, context=30, length=30)
+    lf = tmp_path / "lf.txt"
+    crlf = tmp_path / "crlf.txt"
+    with _io.open(lf, "w", encoding="utf-8", newline="\n") as fh:
+        for s in seqs:
+            fh.write(s + "\n")
+    with _io.open(crlf, "w", encoding="utf-8", newline="\r\n") as fh:
+        for s in seqs:
+            fh.write(s + "\n")
+    assert lf.stat().st_size != crlf.stat().st_size      # the files really do differ on disk
+    assert corpus_content_bytes(lf) == corpus_content_bytes(crlf) == 50 * 60
+
+
+def test_assert_manifest_matches_corpus_catches_the_committed_mismatch(tmp_path):
+    """The real defect, at scale: n*length on a corpus of n*(context+length)-long rows.
+
+    The committed artifact reports corpus_bp 17,657,400 for a 35,373,658-byte file
+    (58,858 rows x 601 bytes incl. newline => 35,314,800 content bytes). 17,657,400 is
+    58,858 x 300 -- the bare-CDS comparator's formula. Exactly half. Reproduced here at
+    tractable size with the identical arithmetic error.
+    """
+    n, context, length = 200, 300, 300
+    seqs = _synthetic_pairs(n, context=context, length=length)
+    corpus = tmp_path / "corpus.txt"
+    with _io.open(corpus, "w", encoding="utf-8", newline="\n") as fh:
+        for s in seqs:
+            fh.write(s + "\n")
+
+    geo = corpus_geometry(context_bp=context, length_bp=length)
+    wrong = {"geometry": geo, "corpus_bp": n * length}             # the inherited formula
+    right = {"geometry": geo, "corpus_bp": n * geo["pair_bp"]}     # derived from geometry
+
+    with _pytest.raises(ValueError) as ei:
+        assert_manifest_matches_corpus(wrong, corpus)
+    msg = str(ei.value)
+    assert "MISMATCH" in msg
+    assert f"{n * length:,}" in msg and f"{n * geo['pair_bp']:,}" in msg
+
+    ok = assert_manifest_matches_corpus(right, corpus)
+    assert ok["agrees"] is True
+    assert ok["corpus_bp_actual"] == n * (context + length)
+
+    # And the real committed numbers reconcile under the same arithmetic.
+    assert 58_858 * 300 == 17_657_400
+    assert 58_858 * 601 == 35_373_658
+    assert 35_373_658 - 58_858 == 58_858 * 600
+
+
+def test_assert_manifest_matches_corpus_refuses_a_manifest_with_no_corpus_bp(tmp_path):
+    corpus = tmp_path / "c.txt"
+    corpus.write_text("ACGT\n", encoding="utf-8")
+    with _pytest.raises(ValueError, match="no 'corpus_bp'"):
+        assert_manifest_matches_corpus({"geometry": {}}, corpus)
+
+
+def test_build_conditioned_cds_pairs_reports_its_own_offset():
+    """The code that CREATES the layout is the code that REPORTS it."""
+    from dna_decode.glm.corpus import UpstreamWindow, build_conditioned_cds_pairs
+    import random
+    rng = random.Random(3)
+    contig = "".join(rng.choice("ACGT") for _ in range(5000))
+    genome = {"c1": contig}
+    windows = [
+        UpstreamWindow(gene_id="g1", seqid="c1", strand="+",
+                       start=1000, end=1600, seq=contig[1000:1600])
+    ]
+    pairs, stats = build_conditioned_cds_pairs(genome, windows, context=300, length=300)
+    assert stats["cds_offset"] == stats["context_bp"] == 300
+    assert corpus_geometry(context_bp=stats["context_bp"],
+                           length_bp=stats["length_bp"])["cds_offset"] == stats["cds_offset"]

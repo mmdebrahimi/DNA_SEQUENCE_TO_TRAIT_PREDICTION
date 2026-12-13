@@ -264,8 +264,129 @@ def build_conditioned_cds_pairs(
         "length_bp": length,
         "pair_bp": context + length,
         "context_divisible_by_3": context % 3 == 0,
+        # The code that CREATES the layout reports the offset, so no downstream manifest writer has
+        # to re-derive it and get it wrong (it did, in two forked templates, for three Kaggle runs).
+        "cds_offset": context,
     }
     return pairs, stats
+
+
+# ---------------------------------------------------------------------------
+# Manifest geometry + the frame-sanity rail.
+#
+# WHY THESE LIVE HERE AND NOT IN EACH KERNEL TEMPLATE, and it is a correction paid for four times.
+# Three CDS kernel templates each computed their own `in_frame_atg` and wrote their own `geometry`
+# block. The probe template was forked from the BARE-CDS comparator and kept its manifest while
+# switching to CONDITIONED pairs, so it read ATG at index 0 of a pair whose CDS starts at index
+# `context` -- reporting 1.4% (almost exactly 1/64, the chance rate) against the comparator's 80.7%
+# and correctly REFUSING two consecutive Kaggle runs. The first fix edited the sibling template and
+# pinned the one FILE it had just edited, so the third run refused on the identical reading.
+#
+# The rule the three copies could not hold: THE CODE THAT CREATES THE LAYOUT MUST BE THE CODE THAT
+# REPORTS IT. `cds_offset` is therefore DERIVED from `context_bp` and is never a caller argument,
+# and `frame_sanity` takes `cds_offset` as a REQUIRED keyword so no caller can default it to 0 in
+# silence. The same fork also left `corpus_bp = n * length` on a corpus whose rows are
+# `context + length` long -- a committed artifact reports 17,657,400 bp for a 35,373,658-byte file --
+# which is what `assert_manifest_matches_corpus` exists to make impossible to commit again.
+# ---------------------------------------------------------------------------
+
+
+def corpus_geometry(*, context_bp: int, length_bp: int, min_cds_len: int | None = None) -> dict:
+    """The manifest `geometry` block for a CDS corpus, with `cds_offset` DERIVED.
+
+    `context_bp=0` is the BARE-CDS comparator geometry (codon position 0 at index 0);
+    `context_bp>0` is a CONDITIONED pair. Callers pass what they BUILT, never the offset -- the
+    offset is this function's output, which is the single-definition property the three forked
+    templates could not maintain by hand.
+    """
+    if context_bp < 0:
+        raise ValueError(f"context_bp={context_bp} must be >= 0 (0 means bare CDS)")
+    if length_bp <= 0:
+        raise ValueError(f"length_bp={length_bp} must be positive")
+    conditioned = context_bp > 0
+    g = {
+        "length_bp": length_bp,
+        "context_bp": context_bp,
+        "cds_offset": context_bp,
+        "pair_bp": context_bp + length_bp,
+        "conditioned": conditioned,
+        "layout": (
+            "CONTEXT upstream non-coding bases THEN the CDS, so codon position 0 is at index "
+            "CONTEXT -- not at index 0 as in the bare-CDS comparator"
+            if conditioned else
+            "bare CDS truncated from the START, so index 0 IS codon position 0"
+        ),
+        "length_divisible_by_3": length_bp % 3 == 0,
+        "context_divisible_by_3": context_bp % 3 == 0,
+    }
+    if min_cds_len is not None:
+        g["min_cds_len"] = min_cds_len
+    return g
+
+
+def frame_sanity(seqs, *, cds_offset: int) -> dict:
+    """The ATG-initiation rail, measured at `cds_offset` rather than at index 0.
+
+    `cds_offset` is REQUIRED and keyword-only on purpose: the defect this rail exists to catch is
+    precisely a caller reading the wrong offset, and a default of 0 would reintroduce it silently.
+    Pass `corpus_geometry(...)["cds_offset"]`, never a literal.
+    """
+    if cds_offset < 0:
+        raise ValueError(f"cds_offset={cds_offset} must be >= 0")
+    seqs = list(seqs)
+    n = sum(1 for s in seqs if s[cds_offset:cds_offset + 3] == "ATG")
+    return {
+        "n_starting_with_ATG": n,
+        "fraction_starting_with_ATG": round(n / max(1, len(seqs)), 4),
+        "n_sequences_checked": len(seqs),
+        "measured_at_index": cds_offset,
+        "measured_at": (
+            "CONTEXT (the CDS start inside the conditioned pair)" if cds_offset
+            else "0 (the CDS start in the bare-CDS comparator)"
+        ),
+        "reading": (
+            "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction means the "
+            "extractor or the GFF3 phase handling is wrong -- or, if it sits near 1/64 (~0.016), "
+            "that the check is reading the wrong OFFSET"
+        ),
+    }
+
+
+def corpus_content_bytes(corpus_path) -> int:
+    """Content bytes of a one-sequence-per-line corpus, excluding line terminators.
+
+    Counted as the sum of STRIPPED line lengths rather than `file size - n_lines`, so the figure is
+    identical whether the file was written LF or CRLF. The writers pin `newline="\n"`, but a
+    comparison that silently depends on that would pass remotely and fail on a Windows dry-run --
+    which is the class of defect this whole harness exists to surface locally.
+    """
+    total = 0
+    with open(corpus_path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            total += len(line.rstrip("\r\n"))
+    return total
+
+
+def assert_manifest_matches_corpus(manifest: dict, corpus_path) -> dict:
+    """Raise unless `manifest["corpus_bp"]` equals the corpus file's content byte count.
+
+    This is the one assertion that would have caught the probe template's inherited
+    `corpus_bp = n * length` on a corpus of `context + length`-long rows.
+    """
+    if "corpus_bp" not in manifest:
+        raise ValueError("manifest has no 'corpus_bp' field to check")
+    claimed = int(manifest["corpus_bp"])
+    actual = corpus_content_bytes(corpus_path)
+    if claimed != actual:
+        geo = manifest.get("geometry", {})
+        raise ValueError(
+            f"corpus_bp MISMATCH: manifest claims {claimed:,} bp, the corpus file holds "
+            f"{actual:,} content bytes (difference {actual - claimed:+,}). "
+            f"geometry.pair_bp={geo.get('pair_bp')} geometry.cds_offset={geo.get('cds_offset')}. "
+            "A conditioned corpus has rows of context+length bases; computing corpus_bp as "
+            "n_sequences * length is the bare-CDS comparator's formula and under-reports it."
+        )
+    return {"corpus_bp_claimed": claimed, "corpus_bp_actual": actual, "agrees": True}
 
 
 def random_genomic_windows(
