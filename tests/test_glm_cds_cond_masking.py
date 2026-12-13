@@ -311,3 +311,171 @@ def test_the_12h_comment_still_says_what_the_correction_quotes_it_as_saying():
     src = (ROOT / "scripts" / "kaggle" / "build_promoteratlas_finetune_kernel.py").read_text(
         encoding="utf-8")
     assert "Kaggle's batch GPU session cap is 12.0 h" in src
+
+
+# ---------------------------------------------------------------------------
+# Step 4: the BOS mismatch and the bare-CDS control arm, measured with the REAL tokenizer.
+#
+# These are the tests FakeTok cannot support. It emits one token per 3 bases and carries no special
+# tokens at all, so every test written against it is blind to BOS BY CONSTRUCTION -- which is how
+# the mismatch survived into a pushed kernel in the first place.
+# ---------------------------------------------------------------------------
+import os as _os
+import random as _random
+
+_SNAPSHOT = Path(
+    "D:/hf_cache/hub/models--GenerTeam--GENERator-v2-prokaryote-1.2b-base/snapshots/"
+    "8b2f768b0d293953518ff91d34600f9322ef1f94"
+)
+_needs_tok = pytest.mark.skipif(
+    not _SNAPSHOT.is_dir(), reason=f"GENERator tokenizer snapshot absent at {_SNAPSHOT}")
+
+
+@pytest.fixture(scope="module")
+def real_tok():
+    if not _SNAPSHOT.is_dir():
+        pytest.skip(f"GENERator tokenizer snapshot absent at {_SNAPSHOT}")
+    _os.environ.setdefault("HF_HOME", "D:/hf_cache")
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained(str(_SNAPSHOT), trust_remote_code=True)
+
+
+def _pairs(n, ctx=300, length=300, seed=11):
+    rng = _random.Random(seed)
+    out = []
+    for _ in range(n):
+        c = "".join(rng.choice("ACGT") for _ in range(ctx))
+        d = "ATG" + "".join(rng.choice("ACGT") for _ in range(length - 3))
+        out.append(c + d)
+    return out
+
+
+@_needs_tok
+def test_the_training_token_count_matches_the_inference_convention(real_tok):
+    """THE Arm-A blocker. generate.py:229 tokenizes every prompt with defaults and this tokenizer
+    sets add_bos_token=True, so inference ALWAYS supplies a leading BOS. Trained without it, the
+    model never sees the token that leads every prompt it is asked to continue.
+    """
+    enc = _load_fn(COND, "encode_conditioned")
+    pairs = _pairs(8)
+    ids, lab, att, st = enc(real_tok, pairs, 300, 512)
+    expected = (len(real_tok(pairs[0][:300])["input_ids"])
+                + len(real_tok(pairs[0][300:], add_special_tokens=False)["input_ids"]))
+    assert expected == 101, expected
+    assert int(att[0].sum()) == 101
+    assert st["width_tokens"] == 101
+    assert st["n_rows_with_wrong_bos"] == 0
+
+
+@_needs_tok
+def test_exactly_one_bos_leads_every_example(real_tok):
+    enc = _load_fn(COND, "encode_conditioned")
+    ids, lab, att, st = enc(real_tok, _pairs(16), 300, 512)
+    bos = real_tok.bos_token_id
+    assert st["bos_id"] == bos
+    for row in range(ids.shape[0]):
+        present = [int(x) for x in ids[row][: int(att[row].sum())]]
+        assert present[0] == bos, row
+        assert present.count(bos) == 1, (row, present.count(bos))
+
+
+@_needs_tok
+def test_bos_is_masked_and_the_scored_count_is_the_cds_half(real_tok):
+    """BOS is supplied at inference, not predicted, so scoring it would teach the model to emit a
+    token it is always given. Masking it leaves the gradient budget per step unchanged, which is
+    what keeps 'matched at 6792 steps' meaning a matched amount of learning."""
+    enc = _load_fn(COND, "encode_conditioned")
+    n = 10
+    ids, lab, att, st = enc(real_tok, _pairs(n), 300, 512)
+    assert st["bos_is_masked"] is True
+    assert (lab[:, 0] == -100).all(), "BOS must be masked"
+    cds_tokens = len(real_tok(_pairs(1)[0][300:], add_special_tokens=False)["input_ids"])
+    assert cds_tokens == 50
+    assert st["scored_tokens_total"] == n * cds_tokens
+    # The context (51 incl. BOS) is masked, the CDS half (50) is scored.
+    assert st["ctx_tokens_median"] == 51
+
+
+@_needs_tok
+def test_the_bare_cds_arm_degenerates_cleanly_at_context_zero(real_tok):
+    """`tok("")` is exactly [BOS], so context_bp=0 needs no special case and therefore adds no
+    second code path to keep in sync."""
+    enc = _load_fn(COND, "encode_conditioned")
+    bare = [p[300:] for p in _pairs(10)]
+    ids, lab, att, st = enc(real_tok, bare, 0, 512)
+    assert st["context_bp"] == 0
+    assert "bare CDS" in st["geometry"]
+    assert st["ctx_tokens_median"] == 1, "only BOS is masked in the bare arm"
+    assert st["n_rows_with_wrong_bos"] == 0
+    # Scored tokens = full row minus the single BOS.
+    assert st["width_tokens"] == 51
+    assert st["scored_tokens_total"] == 10 * 50
+    assert (lab[:, 0] == -100).all()
+    # And the row is token-identical to tokenizing the bare CDS with defaults.
+    whole = real_tok(bare[0])["input_ids"]
+    assert [int(x) for x in ids[0][: int(att[0].sum())]] == whole
+
+
+@_needs_tok
+def test_a_missing_bos_is_REFUSED_not_silently_trained(real_tok):
+    """Non-vacuity for the BOS rail: a tokenizer that never emits BOS must be refused outright."""
+    enc = _load_fn(COND, "encode_conditioned")
+
+    class _NoBosTok:
+        pad_token_id = real_tok.pad_token_id
+        bos_token_id = real_tok.bos_token_id
+
+        def __call__(self, s, add_special_tokens=True):
+            return real_tok(s, add_special_tokens=False)
+
+    with pytest.raises(SystemExit, match="exactly one BOS"):
+        enc(_NoBosTok(), _pairs(4), 300, 512)
+
+
+def test_the_two_training_arms_are_declared_and_differ_in_one_variable():
+    """Read off the template's own declaration rather than restated here."""
+    src = COND.read_text(encoding="utf-8")
+    ns = {}
+    tree = ast.parse(src)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in (
+                "TRAIN_ARMS", "ARM_COMPARABILITY", "CONTEXT"):
+            exec(compile(ast.Module(body=[node], type_ignores=[]), "<c>", "exec"), ns)
+    arms = ns["TRAIN_ARMS"]
+    assert len(arms) == 2, arms
+    assert arms[0]["name"] == "cond" and arms[0]["context_bp"] is None
+    assert arms[1]["name"] == "bare_padmasked" and arms[1]["context_bp"] == 0
+    # The primary arm MUST keep the label step7_verdict grades, or a frozen bar is silently re-graded.
+    assert arms[0]["score_label"] == "finetuned"
+    assert arms[1]["score_label"] != "finetuned"
+    assert 'summary.get("finetuned/cds")' in src
+
+
+def test_the_unattributable_comparison_is_named_as_such():
+    """The confound the control arm exists to replace must be recorded as DO-NOT-ATTRIBUTE, so a
+    later reader cannot rebuild it by differencing Arm A against the committed -0.28%."""
+    src = COND.read_text(encoding="utf-8")
+    ns = {}
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "ARM_COMPARABILITY":
+            exec(compile(ast.Module(body=[node], type_ignores=[]), "<c>", "exec"), ns)
+    comp = ns["ARM_COMPARABILITY"]
+    bad = [k for k, v in comp.items() if "DO NOT ATTRIBUTE" in v.get("status", "")]
+    assert len(bad) == 1, comp.keys()
+    assert "glm-cds-capacity-v1" in bad[0] and "finetuned vs" in bad[0]
+    good = comp["finetuned vs finetuned_bare_padmasked"]
+    assert "conditioning" in good["one_variable"]
+
+
+def test_each_arm_trains_from_a_FRESH_base_model():
+    """merge_and_unload folds the adapter INTO the base weights and returns that object, so reusing
+    it would start the control from the first arm's trained weights -- the control would measure
+    cond-then-bare and nothing downstream could see it."""
+    src = COND.read_text(encoding="utf-8")
+    main_src = src[src.index("def main("):]
+    i = main_src.index("for _arm in TRAIN_ARMS:")
+    j = main_src.index("step6_score")
+    body = main_src[i:j]
+    assert "step4_model()" in body, "the base model must be re-loaded inside the arm loop"
+    assert body.index("step4_model()") < body.index("step5_train("), (
+        "the fresh load must precede training, not follow it")

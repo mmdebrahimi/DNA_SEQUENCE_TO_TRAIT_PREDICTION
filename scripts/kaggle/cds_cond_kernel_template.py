@@ -86,6 +86,52 @@ REPO = OUT + "/repo"
 HF = OUT + "/hf_cache"
 ADAPTER = OUT + "/lora_adapter"
 MERGED = "/tmp/glm_cds_merged"
+
+#: THE TRAINING ARMS. Two, and the second one exists to make the first ATTRIBUTABLE.
+#:
+#: Arm A moves TWO things at once relative to the committed comparator: it conditions on 300 bp of
+#: upstream context, AND it fixes the comparator's pad-loss defect (which padded to max_length=512
+#: and called the model with labels covering every PAD position, no attention_mask -- so ~90% of its
+#: label positions were PAD). A difference against -0.28% therefore cannot be attributed to either.
+#:
+#: `bare_padmasked` holds conditioning OUT and the pad-masking IN: bare 300 bp CDS, one BOS, BOS
+#: masked, every CDS token scored, the SAME step count. Against the comparator it isolates the
+#: pad-loss fix; against Arm A it isolates conditioning. It is the only direct test of the pad-loss
+#: hypothesis, and at the probe-measured 0.3618 s/step it costs about 41 min.
+#:
+#: The CDS CONTENT is identical across the two arms -- the bare arm trains on `s[CONTEXT:]` of the
+#: very same pairs -- so corpus composition is held fixed by construction rather than by matching.
+TRAIN_ARMS = [
+    {"name": "cond", "context_bp": None, "score_label": "finetuned"},
+    {"name": "bare_padmasked", "context_bp": 0, "score_label": "finetuned_bare_padmasked"},
+]
+
+#: WHICH ARMS MAY BE COMPARED WITH WHICH, stamped into the output so a later reader cannot rebuild
+#: the confound by differencing two arms that move more than one thing. Every entry names the ONE
+#: variable that differs; a pair not listed here differs in more than one.
+ARM_COMPARABILITY = {
+    "finetuned vs base": {
+        "one_variable": "training (same run, same nulls, same seeds; base is untouched)",
+        "status": "PRIMARY and most robust -- in-run, so none of the encoding fixes touch it",
+    },
+    "finetuned vs finetuned_bare_padmasked": {
+        "one_variable": "conditioning (300 bp upstream context) -- pad-masking, BOS handling, CDS "
+                        "content, step count, LoRA config and seeds are identical",
+        "status": "the contrast Arm A exists to make, and it is only valid because the bare arm "
+                  "was added",
+    },
+    "finetuned_bare_padmasked vs the committed glm-cds-capacity-v1 (-0.28%)": {
+        "one_variable": "the pad-loss fix (attention_mask + labels that exclude PAD)",
+        "status": "the only direct test of the pad-loss hypothesis",
+        "caveat": "CROSS-RUN, so it also carries any run-to-run variance; read it beside the "
+                  "in-run base arm, never alone",
+    },
+    "finetuned vs the committed glm-cds-capacity-v1 (-0.28%)": {
+        "one_variable": "NONE -- this pair moves conditioning AND pad-masking AND BOS together",
+        "status": "DO NOT ATTRIBUTE. This is the comparison the control arm exists to replace; "
+                  "any difference here is unattributable among three changes.",
+    },
+}
 MODEL_ID = "GenerTeam/GENERator-v2-prokaryote-1.2b-base"
 
 DATASET_HINT = "glm-cds-corpus-genomes"
@@ -478,7 +524,7 @@ def step4_model():
 
 
 def encode_conditioned(tok, pairs, context_bp, max_seq):
-    """Tokenize the context and the CDS SEPARATELY, mask the context, pad to LONGEST.
+    """Tokenize the context and the CDS SEPARATELY, mask context AND BOS, pad to LONGEST.
 
     THREE DECISIONS, each measured or structural rather than stylistic.
 
@@ -506,6 +552,31 @@ def encode_conditioned(tok, pairs, context_bp, max_seq):
        of the comparator's gradient went into padding is measured by the sizing probe's
        token_geometry (COMPARATOR_PAD_LOSS_FRACTION).
 
+    4. EXACTLY ONE BOS LEADS THE PAIR, AND IT IS MASKED. This was a real train/inference mismatch.
+       The first version passed `add_special_tokens=False` to BOTH halves, so a training example
+       began with a bare context token -- while inference does NOT: generate.py:229 tokenizes the
+       prompt as `self._tok(pr, return_tensors="pt")` with defaults, and this tokenizer has
+       `add_bos_token=True`, so every prompt the model is ever asked to continue STARTS with BOS.
+       Trained without it, the model never sees the token that will lead every real prompt.
+
+       The fix tokenizes the CONTEXT with the tokenizer's default convention (which prepends BOS)
+       and the CDS half with `add_special_tokens=False`, so the row carries one BOS at position 0
+       and the context/CDS boundary stays exact. MEASURED locally under transformers 5.14.1 with the
+       real cached DNAKmerTokenizer: tok(ctx) is 51 tokens incl. BOS, tok(cds, no specials) is 50,
+       and their concatenation is TOKEN-IDENTICAL to tok(ctx + cds) with defaults at 101 -- the
+       figure the Kaggle sizing probe measured with zero spread. So the fix adds the missing BOS
+       without disturbing the boundary, which is the only way both properties can hold at once.
+
+       BOS is MASKED along with the context (-100). Inference SUPPLIES it rather than predicting it,
+       so scoring it would train the model to emit a token it is always given. The scored-token
+       count is therefore unchanged by this fix, which is what keeps the matched-duration contract
+       intact: the same gradient budget per step, now with the right leading token.
+
+       `context_bp=0` DEGENERATES CLEANLY and that is what makes the bare-CDS control arm free:
+       `tok("")` returns exactly `[BOS]`, so a bare row is BOS + CDS with BOS masked and every CDS
+       token scored -- token-identical to `tok(cds)` with defaults. No special case, no second code
+       path, and therefore no second thing to keep in sync.
+
     HONEST SCOPE. (2) and (3) are bug fixes that restore the comparator's own INTENT, but they do
     mean Arm A is not a pure one-variable contrast against the committed -0.28%. The robust
     comparator is Arm A's OWN in-run base arm -- same run, same nulls, and untrained, so none of
@@ -514,11 +585,18 @@ def encode_conditioned(tok, pairs, context_bp, max_seq):
     import torch
     ids_rows, lab_rows, n_ctx = [], [], []
     n_truncated = 0
+    n_bos_wrong = 0
+    bos_id = getattr(tok, "bos_token_id", None)
     for s in pairs:
-        c = tok(s[:context_bp], add_special_tokens=False)["input_ids"]
+        # DEFAULTS on the context half, so the tokenizer prepends BOS exactly as inference does.
+        # `tok("")` is `[BOS]`, so context_bp=0 gives a bare-CDS row with no special-casing.
+        c = tok(s[:context_bp])["input_ids"]
         d = tok(s[context_bp:], add_special_tokens=False)["input_ids"]
         row = c + d
+        # BOS is masked with the context: inference SUPPLIES it rather than predicting it.
         lab = [-100] * len(c) + list(d)
+        if bos_id is not None and (not row or row[0] != bos_id or row.count(bos_id) != 1):
+            n_bos_wrong += 1
         if len(row) > max_seq:
             n_truncated += 1
             row, lab = row[:max_seq], lab[:max_seq]
@@ -540,8 +618,20 @@ def encode_conditioned(tok, pairs, context_bp, max_seq):
           "scored_tokens_total": scored,
           "scored_fraction_of_grid": round(scored / float(len(ids_rows) * width), 4),
           "pad_fraction": round(1.0 - float(att.sum()) / (len(ids_rows) * width), 4),
-          "n_truncated": n_truncated}
+          "n_truncated": n_truncated,
+          "bos_id": bos_id, "n_rows_with_wrong_bos": n_bos_wrong,
+          "bos_is_masked": True,
+          "context_bp": context_bp,
+          "geometry": "bare CDS (BOS only is masked)" if context_bp == 0
+                      else "conditioned pair (BOS + context masked)"}
     note("encoded_conditioned", **st)
+    if n_bos_wrong:
+        raise SystemExit(
+            "REFUSE: %d of %d rows do not carry exactly one BOS at position 0. Training and "
+            "inference would disagree on the leading token: generate.py tokenizes every prompt with "
+            "the tokenizer's defaults, and this tokenizer sets add_bos_token=True, so a model "
+            "trained without BOS never sees the token that leads every prompt it is asked to "
+            "continue." % (n_bos_wrong, len(ids_rows)))
     if n_truncated:
         raise SystemExit("REFUSE: %d conditioned pairs exceed max_seq=%d, so the CDS half of each "
                          "was TRUNCATED -- the model would be trained with its target cut off. Raise "
@@ -549,25 +639,43 @@ def encode_conditioned(tok, pairs, context_bp, max_seq):
     return ids, lab, att, st
 
 
-def step5_train(tok, model, dev, seqs):
-    """LoRA fine-tune on CONDITIONED pairs, with an explicit step cap over the rate gate."""
+def step5_train(tok, model, dev, seqs, arm=None):
+    """LoRA fine-tune one arm, with an explicit step cap over the rate gate.
+
+    `arm=None` is the conditioned arm and is byte-equivalent to this function's single-arm form.
+    An arm with `context_bp=0` trains on BARE CDS carved from the same pairs, so the two arms differ
+    in conditioning and in nothing else.
+    """
+    arm = arm or TRAIN_ARMS[0]
+    arm_name = arm["name"]
+    ctx_bp = CONTEXT if arm["context_bp"] is None else arm["context_bp"]
+    adapter_dir = ADAPTER if arm_name == "cond" else ADAPTER + "_" + arm_name
+    merged_dir = MERGED if arm_name == "cond" else MERGED + "_" + arm_name
+    if ctx_bp == 0:
+        # Carve the CDS half out of the SAME pairs, so CDS content is held identical across arms.
+        seqs = [x[CONTEXT:] for x in seqs]
     if MAX_SEQ is None:
         raise SystemExit("REFUSE: MAX_SEQ is unset. It must come from the sizing probe "
                          "(wiki/glm_cds_sizing_probe_2026-12-09.json), not a guess -- a value "
                          "below the real pair token length silently truncates the CDS half of "
                          "every training example.")
-    print("=== STEP 5: LoRA fine-tune on frame-aligned CDS ===", flush=True)
+    print("=== STEP 5 [%s]: LoRA fine-tune on frame-aligned CDS (context_bp=%d) ==="
+          % (arm_name, ctx_bp), flush=True)
     import torch
     from peft import LoraConfig, get_peft_model
 
     peft_model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
     trainable = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
-    note("lora_attached", trainable_params=trainable)
+    note("lora_attached", arm=arm_name, trainable_params=trainable)
     if not trainable:
         raise SystemExit("REFUSE: LoRA attached but nothing is trainable")
 
-    ids, labels, attn, _enc_st = encode_conditioned(tok, seqs, CONTEXT, MAX_SEQ)
-    note("tokenized", n=int(ids.shape[0]), seq_len=int(ids.shape[1]))
+    ids, labels, attn, _enc_st = encode_conditioned(tok, seqs, ctx_bp, MAX_SEQ)
+    note("tokenized", arm=arm_name, n=int(ids.shape[0]), seq_len=int(ids.shape[1]))
+    STATE.setdefault("train_arms", []).append({
+        "arm": arm_name, "context_bp": ctx_bp, "score_label": arm["score_label"],
+        "adapter": adapter_dir, "merged": merged_dir, "encoding": _enc_st,
+    })
 
     opt = torch.optim.AdamW([p for p in peft_model.parameters() if p.requires_grad], lr=LR)
     bs = 2
@@ -627,18 +735,21 @@ def step5_train(tok, model, dev, seqs):
                       % (step, total_steps, float(loss.item()), mins()), flush=True)
         if stop:
             break
-    note("trained", steps_done=step, epochs_requested=EPOCHS,
+    note("trained", arm=arm_name, steps_done=step, epochs_requested=EPOCHS,
          loss_first=loss_trace[0] if loss_trace else None,
          loss_last=loss_trace[-1] if loss_trace else None,
          loss_trace=loss_trace[-12:],
          teacher_forced_caveat="a TF loss drop is NOT evidence of frame capacity; the readout is "
                                "sampled output, because the failure mode is exposure bias")
-    peft_model.save_pretrained(ADAPTER)
+    for rec in STATE.get("train_arms", []):
+        if rec["arm"] == arm_name:
+            rec["steps_done"] = step
+    peft_model.save_pretrained(adapter_dir)
     merged = peft_model.merge_and_unload()
-    merged.save_pretrained(MERGED)
-    tok.save_pretrained(MERGED)
-    note("merged_saved", at=MERGED)
-    return MERGED
+    merged.save_pretrained(merged_dir)
+    tok.save_pretrained(merged_dir)
+    note("merged_saved", arm=arm_name, at=merged_dir, steps_done=step)
+    return merged_dir
 
 
 def run_arm(cli, label, model_path, device, natural_set, seed):
@@ -673,10 +784,21 @@ def run_arm(cli, label, model_path, device, natural_set, seed):
     return got
 
 
-def step6_score(cli, merged_path, device):
-    """base and fine-tuned, each against the real CDS set and the frame-shift control, per seed."""
+def step6_score(cli, merged_paths, device):
+    """base and every trained arm, each against the real CDS set and the frame-shift control.
+
+    `merged_paths` maps score label -> merged model path. A plain string is accepted and means the
+    single conditioned arm, so the previous call shape still works.
+
+    THE PRIMARY ARM KEEPS THE LABEL "finetuned" DELIBERATELY. step7_verdict grades
+    `summary["finetuned/cds"]` against the FROZEN pre-registered bar; the control arm is recorded
+    under its own label and therefore adds evidence without re-grading a frozen bar, which would be
+    an authority call rather than an implementation detail.
+    """
     print("=== STEP 6: scoring grid (flushed after every arm) ===", flush=True)
-    arms = [("base", "auto"), ("finetuned", merged_path)]
+    if isinstance(merged_paths, str):
+        merged_paths = {"finetuned": merged_paths}
+    arms = [("base", "auto")] + [(k, v) for k, v in merged_paths.items()]
     for label, path in arms:
         for natural_set in ("cds", "cds_frameshift1"):
             for seed in SEEDS:
@@ -771,9 +893,19 @@ def main():
         cli, corpus_mod = step1_imports()
         step2_eval_reference(src)
         seqs = step3_corpus(src, corpus_mod)
-        tok, model, dev = step4_model()
-        merged = step5_train(tok, model, dev, seqs)
-        step6_score(cli, merged, dev)
+        merged_paths = {}
+        for _arm in TRAIN_ARMS:
+            # A FRESH BASE MODEL PER ARM, and this is correctness rather than hygiene.
+            # `peft_model.merge_and_unload()` folds the adapter INTO the base weights and returns
+            # that same object, so reusing it would start the second arm from the FIRST arm's
+            # trained weights -- the control would silently measure cond-then-bare instead of bare,
+            # and nothing downstream could see it. The weights are cached after the first load, so
+            # the cost is a local disk read.
+            tok, model, dev = step4_model()
+            merged_paths[_arm["score_label"]] = step5_train(tok, model, dev, seqs, arm=_arm)
+            del model
+        STATE["arm_comparability"] = ARM_COMPARABILITY
+        step6_score(cli, merged_paths, dev)
         step7_verdict()
         STATE["status"] = "COMPLETE"
     except SystemExit as exc:
