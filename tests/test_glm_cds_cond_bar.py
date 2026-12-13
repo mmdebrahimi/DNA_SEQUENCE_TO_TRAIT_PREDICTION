@@ -183,3 +183,132 @@ def test_the_anti_patterns_cover_the_three_known_misreadings(bar):
     assert "CLEAN" in text and "NEEDED" in text, (
         "the distinction between a clean handoff and a needed guard is the whole point"
     )
+
+
+# ---------------------------------------------------------------------------
+# The 2026-12-13 amendment. Six clauses of the frozen bar were under-specified
+# in ways a grader would otherwise have resolved AFTER seeing the numbers. The
+# amendment is a separate artifact so the frozen bar stays byte-unchanged.
+# ---------------------------------------------------------------------------
+
+_AMEND = _ROOT / "wiki" / "glm_cds_cond_matched_bar_amendment_2026-12-13.json"
+
+
+@pytest.fixture(scope="module")
+def amendment() -> dict:
+    assert _AMEND.exists(), f"the amendment is missing at {_AMEND}"
+    return json.loads(_AMEND.read_text(encoding="utf-8"))
+
+
+def test_amendment_parses_and_points_at_the_bar_it_amends(amendment, bar):
+    assert amendment["amends"].endswith("glm_cds_cond_matched_bar_2026-12-13.json")
+    assert amendment["amended_artifact_is_byte_unchanged"] is True
+    assert amendment["ratification_status"] == "AGENT_DRAFTED_AWAITING_USER_RATIFICATION", (
+        "the amendment carries no more authority than the bar it amends"
+    )
+    # "Byte-unchanged" means the bar was not edited to point FORWARD at this file.
+    # The bar does legitimately discuss amendments in the abstract -- it PRESCRIBES
+    # them as the way to record a divergent reading -- so a bare "amendment" search
+    # is the wrong check and fails on correct content.
+    assert "glm_cds_cond_matched_bar_amendment" not in json.dumps(bar), (
+        "the frozen bar must not reference the artifact that amends it"
+    )
+
+
+def test_amendment_1_requires_the_raw_arm_files_and_forbids_grading_from_the_summary(amendment):
+    """The ceiling is the denominator and the kernel's summary drops it."""
+    a1 = amendment["AMENDMENT_1_THE_GRADE_REQUIRES_THE_RAW_PER_ARM_FILES"]
+    assert "arm_<label>_<set>_s<seed>.json" in a1["now"]
+    assert "refused" in a1["now"].lower(), "grading from the summary must be refused, not discouraged"
+    # The mechanism must name the field, or a reader cannot check the claim.
+    assert "control_self_natural_vs_natural_max" in a1["the_mechanism_measured_not_assumed"]
+
+
+def test_amendment_1_marks_the_predecessor_ceilings_do_not_substitute(amendment):
+    """An imported denominator makes every percent wrong in a way nothing downstream catches."""
+    ref = amendment["AMENDMENT_1_THE_GRADE_REQUIRES_THE_RAW_PER_ARM_FILES"][
+        "measured_ceilings_for_reference_NOT_for_substitution"
+    ]
+    assert ref["codon"] == 0.5418
+    assert "DO_NOT_SUBSTITUTE" in ref
+    assert "own per-seed ceilings" in ref["DO_NOT_SUBSTITUTE"].lower()
+
+
+def test_amendment_2_gives_underpowered_precedence_over_no_movement(amendment):
+    """The two shared one criterion with opposite Arm B consequences."""
+    a2 = amendment["AMENDMENT_2_NO_MOVEMENT_AND_UNDERPOWERED_NO_LONGER_SHARE_A_CRITERION"]
+    assert "FIRST" in a2["PRECEDENCE"] and "wins" in a2["PRECEDENCE"]
+    assert "power failure is not a finding" in a2["PRECEDENCE"]
+    # The discriminator must be an independent control, not a self-certifying test.
+    assert "11.61" in a2["THE_DISCRIMINATOR_IS_A_POSITIVE_CONTROL"]
+    assert a2["powered"] and a2["underpowered"]
+
+
+def test_amendment_3_pins_both_units_conjunctively(amendment):
+    """On the committed data the mean-to-spread ratio is 1.15 in gaps and 1.02 in points."""
+    a3 = amendment["AMENDMENT_3_THE_SPREAD_RULE_IS_PINNED_IN_BOTH_UNITS_CONJUNCTIVELY"]
+    assert "BOTH" in a3["now"] and "Conjunctive" in a3["now"]
+    assert "1.15" in a3["why_it_is_outcome_determinative"]
+    assert "1.02" in a3["why_it_is_outcome_determinative"]
+    # 0.0526 / 0.0457 = 1.151 and 11.61 / 11.34 = 1.024 -- check the stated arithmetic.
+    assert abs(0.0526 / 0.0457 - 1.15) < 0.01
+    assert abs(11.61 / 11.34 - 1.02) < 0.01
+
+
+def test_amendment_3_records_the_per_seed_conversion_and_its_validation(amendment):
+    """mean-of-ratios is not ratio-of-means; the convention must be stated and validated."""
+    note = amendment["AMENDMENT_3_THE_SPREAD_RULE_IS_PINNED_IN_BOTH_UNITS_CONJUNCTIVELY"][
+        "note_on_conversion"
+    ]
+    assert "PER SEED" in note and "not pooled-then-converted" in note
+    # The validation claim: +0.0013 converts to -0.28 against the pooled codon headroom.
+    assert abs(-0.0013 / 0.4565 * 100 - (-0.28)) < 0.01, (
+        "the stated known-point validation must actually hold"
+    )
+    # And the 11.24-vs-11.32 signature of the per-seed convention.
+    assert abs(0.0513 / 0.4565 * 100 - 11.24) < 0.02
+
+
+def test_amendment_4_makes_the_cross_run_comparator_directional_only(amendment):
+    a4 = amendment["AMENDMENT_4_THE_CROSS_RUN_COMPARATOR_IS_DIRECTIONAL_ONLY"]
+    assert "DIRECTION ONLY" in a4["now"]
+    assert "never carry a paired margin" in a4["now"]
+    assert "WITHIN-RUN" in a4["now"], "null identity is a within-run requirement"
+    assert "tightening" in a4["consequence_for_the_outcomes"]
+
+
+def test_amendment_5_reads_the_bare_padmasked_arm_and_adds_its_outcome(amendment):
+    """The arm that separates conditioning from the masking change was scored and never read."""
+    a5 = amendment["AMENDMENT_5_THE_BARE_PADMASKED_ARM_IS_READ"]
+    assert a5["the_outcome_in_that_case"].startswith("MOVEMENT_NOT_ATTRIBUTABLE_TO_CONDITIONING")
+    assert "GATES the winning branch" in a5["how_it_is_read"]
+    assert "NOT be declared" in a5["how_it_is_read"]
+    assert "TWO ways at once" in a5["why_this_matters_more_than_it_looks"]
+
+
+def test_amendment_6_defines_completeness_per_contrast(amendment):
+    a6 = amendment["AMENDMENT_6_FIVE_SEEDS_COMPLETE_IS_DEFINED_PER_CONTRAST"]
+    per = a6["per_contrast"]
+    assert set(per) == {"in_run_base_anchor", "conditioning_attribution", "frame_control_band"}
+    assert "cds_frameshift1" in per["frame_control_band"]
+    assert "floor itself stays 5" in a6["unchanged"]
+
+
+def test_the_amendment_reads_no_arm_A_value(amendment):
+    """It may NAME the input files it requires; it must not contain an Arm A result."""
+    blob = json.dumps(amendment)
+    for forbidden in ("cds_cond_results.json", "glm_cds_cond_matched_raw", "/kaggle/working"):
+        assert forbidden not in blob, f"the amendment reaches into Arm A output: {forbidden}"
+    assert amendment["provenance"]["any_run_output_downloaded"] is False
+    assert amendment["provenance"]["kernel_status_when_written"] == "RUNNING"
+
+
+def test_the_amendment_states_its_own_failure_modes(amendment):
+    """Six resolutions taken without a human read need their limits on the record."""
+    limits = amendment["honest_limits"]
+    assert len(limits) >= 4
+    joined = " ".join(limits)
+    assert "NOT user-ratified" in joined
+    assert "conservative direction" in joined, (
+        "amendment 2's control can misread as underpowered; the direction of that error matters"
+    )
