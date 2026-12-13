@@ -1,8 +1,12 @@
 """Kaggle T4 kernel: the SIZING PROBE for the conditioning-matched CDS ladder.
 
 MEASURES THE TWO LEVERS NOBODY HAS MEASURED, and refuses to guess either. The comparator run
-recorded sec_per_step 1.709 over total_steps 88317 = 2515.9 min = 41.9 h, against a ~9 h GPU cap, so
-a full-duration arm cannot be one session at that geometry. Two things might move it and neither is
+recorded sec_per_step 1.709 over total_steps 88317 = 2515.9 min = 41.9 h, so a full-duration arm
+cannot be one session at that geometry. That conclusion does NOT rest on the "~9 h GPU cap" this line
+used to cite -- the GPU session cap is UNRESOLVED (wiki/kaggle_session_limits_2026-11-15.json; six
+probe routes failed and community figures disagree at 9 h / 12 h / 24 h). It rests on something
+verified and stronger: 41.9 h exceeds the measured 30.0 h WEEKLY quota outright, so it is not one
+session under ANY candidate cap, and it is not even one week. Two things might move it and neither is
 verified: MAX_SEQ is 512 with padding="max_length" while a CONDITIONED pair is 600 bp, and batch size
 is 2 on a 16 GB T4. How many TOKENS 600 bp is depends on the GENERator tokenizer's bases-per-token
 ratio, which no artifact in this repo records.
