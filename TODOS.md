@@ -579,12 +579,18 @@ Record: `wiki/glm_cds_dryrun_2026-12-12.json`. Harness: `scripts/kaggle/dryrun_k
       project has ever completed (8.57 h) by 0.30 h, and that figure rests on an ~11,000x extrapolation
       from 8 probe steps. The cheap decisive test is already named in the limits artifact: run with a
       9.5 h ceiling, and either completing or being cut resolves it.
-- [ ] **The dry-run record contradicts itself on its own scope, and the narrower half is the stale
-      one.** `honest_limits[0]` says the harness covers "steps 0-5 ... does NOT cover step6_score or
-      step7_verdict", while `guards_added_after_an_adversarial_read` item 8 and the kernel's own
-      `dryrun_scope.covered_steps` in the same run record `0-7` with 30 of 30 cells scored. The kernel's
-      stamp is the accurate one. Left for the authoring session rather than edited by a documentation
-      pass, since the artifact is that session's record.
+- [x] **RESOLVED 2026-12-12 by `605f5f0a` — the dry-run record contradicted itself about its own
+      coverage, and the stale half was the narrower one.** `honest_limits[0]` read "the harness covers
+      steps 0-5 ... does NOT cover step6_score or step7_verdict" while the same file recorded
+      `covered_steps` as `0-7` with 30 of 30 cells scored at status `COMPLETE`. It was TRUE when
+      written at `fca2e6e9` and was not revised when `5dcc3690` extended coverage to the scoring half.
+      **The reusable part: a limit is a claim with a timestamp, and widening what something covers is
+      exactly the edit that invalidates the limit recording what it does not.** The contradiction
+      pointed in the SAFE direction — it under-claimed — which is why nothing broke and also why
+      nothing caught it; under-claiming is as much a trust-surface falsehood as over-claiming, the
+      same pattern this repo has on record for the `forward` cell and the `--help` over-claim. Found
+      by reading the artifact against its own git history, not by any test: nothing checks a JSON
+      artifact for internal consistency.
 - [ ] **Four of the record's nine honest limits, carried forward because they gate the next push.** (a) The real
       falsifier invocation inside `run_arm` is still replaced by a canned result, so a green dry-run
       says the kernel runs end to end without dying on plumbing and says nothing about whether the
