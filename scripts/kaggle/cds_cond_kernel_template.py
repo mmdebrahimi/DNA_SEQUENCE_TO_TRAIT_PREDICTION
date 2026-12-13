@@ -1103,6 +1103,40 @@ def main():
             merged_paths[_arm["score_label"]] = step5_train(tok, model, dev, seqs, arm=_arm)
             _arm_minutes.append(mins() - _t0)
             del model
+            # THE VRAM HANDOFF BETWEEN ARMS -- and the dry-run is STRUCTURALLY BLIND to it, which
+            # is why this is not hygiene. A stub model has no CUDA footprint, so a GREEN dry-run
+            # says nothing whatever about whether arm 1's weights are gone before arm 2 loads its
+            # own. Two measured facts make it load-bearing. (1) The sizing probe OOM'd at batch
+            # size 4 reporting "14.54 GiB already in use" of 14.56 GiB, so ONE arm already sits
+            # near the ceiling and a retained second copy (1.2B params x fp32 = 4.8 GB) cannot fit
+            # beside it. (2) `del` drops a NAME, not an object: a PEFT wrapper holds parent
+            # back-references, so the modules sit in a reference CYCLE that plain refcounting
+            # never collects -- only the cycle collector does. Untreated, the failure mode is an
+            # OOM roughly 45 minutes into a remote run, which costs a BURNED SLUG rather than a
+            # retry, because a Kaggle slug is never re-pushed.
+            #
+            # The note is the point as much as the free() is: nothing in this project has ever
+            # MEASURED the inter-arm footprint, so the first real run ends the guessing instead of
+            # leaving a defensive two-liner that may be protecting against nothing.
+            import gc as _gc
+            _gc.collect()
+            try:
+                import torch as _torch
+                if _torch.cuda.is_available():
+                    _torch.cuda.empty_cache()
+                    note("vram_after_arm", arm=_arm["score_label"],
+                         allocated_gb=round(_torch.cuda.memory_allocated() / 1e9, 3),
+                         reserved_gb=round(_torch.cuda.memory_reserved() / 1e9, 3),
+                         why="a non-trivial allocated_gb here means the previous arm did NOT free; "
+                             "that is the OOM this guard exists to prevent, measured rather than "
+                             "assumed")
+            except Exception as _exc:
+                # RECORDED, never silently passed. A diagnostic must not break the run, but a bare
+                # `except: pass` is the exact shape that hid a dropped variant in this repo's smoke
+                # runner, so the failure is written down where the artifact can show it.
+                note("vram_probe_failed", arm=_arm["score_label"], error=repr(_exc),
+                     impact="the free() may not have run; training continues and an OOM on the "
+                            "next arm is the symptom to look for")
         STATE["arm_comparability"] = ARM_COMPARABILITY
         if STUB_MODEL:
             # THE DRY-RUN'S COVERAGE BOUNDARY, stated rather than implied -- and it now INCLUDES the
