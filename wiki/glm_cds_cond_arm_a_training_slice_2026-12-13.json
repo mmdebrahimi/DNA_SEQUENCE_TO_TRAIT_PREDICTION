@@ -1,0 +1,55 @@
+{
+ "record": "glm-cds-cond-arm-a-training-slice",
+ "date": "2026-12-13",
+ "why_this_exists": "Arm A's training order was never examined. The kernel sorts the corpus and the training loop walks it sequentially with NO shuffle, so a step cap does not sample the corpus -- it TRUNCATES a sorted list. Nobody had measured what that truncation selected.",
+ "verified_in_code_before_measuring": {
+  "corpus_is_sorted": "step3_corpus line 458: seqs = sorted(set(seqs)), then written to CORPUS_TXT in that order",
+  "encoding_preserves_order": "encode_conditioned iterates `for s in pairs`",
+  "training_walks_sequentially": "step5_train: `for ep in range(EPOCHS): for i in range(n_batches)` -- no shuffle, no sampler, no RNG",
+  "so_a_step_cap_truncates": "6792 batches x batch size 2 = 13584 of 58858 sequences = 23.08 percent, entirely within epoch 0 (a full epoch is 29429 batches)"
+ },
+ "corpus_integrity": {
+  "pulled_sha256": "3060d3279a478af8d593856fb1a3539c4c281473731d499837ae9c7c1c43dd5e",
+  "matches_arm_A_run_manifest": true,
+  "my_own_false_alarm_recorded": "my first integrity check compared against wiki/glm_cds_corpus_manifest.json and reported a MISMATCH. That file is the PREDECESSOR's corpus (58879 sequences, dated 2026-12-08), not this run's (58858). The digest matches Arm A's own run manifest exactly, all 64 characters. Comparing against a same-shaped sibling artifact is the shared-key trap in a new costume."
+ },
+ "THE_MEASUREMENT": {
+  "n_sequences": 58858,
+  "arm_A_trained_on": 13584,
+  "fraction_of_corpus_pct": 23.08,
+  "first_base_whole_corpus_pct": {
+   "A": 23.39,
+   "C": 27.42,
+   "G": 27.39,
+   "T": 21.79
+  },
+  "first_base_arm_A_slice_pct": {
+   "A": 100.0
+  },
+  "arm_A_slice_is_A_initial_pct": 100.0,
+  "share_of_all_A_initial_sequences_covered_pct": 98.7,
+  "gc_mean_whole_pct": 53.22,
+  "gc_mean_arm_A_slice_pct": 47.2,
+  "gc_mean_shift_points": -6.02,
+  "gc_median_whole_pct": 55.67,
+  "gc_median_arm_A_slice_pct": 44.67
+ },
+ "WHAT_THIS_MEANS": {
+  "headline": "Arm A trained on 13,584 sequences that are 100.0 percent A-initial -- 98.7 percent of every A-initial sequence in the corpus, and nothing else. Its GC content sits 6.02 points below the corpus mean and 11.0 points below the corpus median.",
+  "why_it_is_a_GENOME_bias_not_a_letter_bias": "this corpus is 18 SPECIES spanning roughly 28 percent GC (Borreliella burgdorferi) to roughly 72 percent (Streptomyces coelicolor). Sorting 600 bp strings lexicographically sorts largely by first base, and first-base frequency tracks genome GC -- so the A-initial block is enriched for AT-rich genomes and depleted of GC-rich ones. The GC shift measured above is the signature.",
+  "what_it_does_NOT_invalidate": "the conditioning contrast. Both trained arms consume the SAME 13,584 pairs in the SAME order -- the bare arm carves its CDS halves from those very pairs -- so finetuned-minus-bare is a paired comparison on identical data. The 4.28-point attribution result stands.",
+  "what_it_DOES_scope": "every absolute Arm A figure. 4.44 percent is what conditioning buys when trained on the AT-rich 23 percent of an 18-species corpus, not on the corpus."
+ },
+ "WHY_IT_IS_DESIGN_DETERMINATIVE_FOR_ARM_B": {
+  "the_problem": "Arm B trains to 88,287 steps = 3 epochs over ALL 58,858 sequences. So its contrast against the 6,792-step point moves THREE things at once: more gradient steps, more unique sequences, and a shift from a 100-percent-A-initial GC-47.2 slice to the full GC-53.2 corpus spanning every species.",
+  "the_risk_in_one_sentence": "a reader told 'duration helps' would conclude that more training helps, when it could be that seeing the GC-rich genomes helps.",
+  "this_is_the_SAME_SHAPE_as_the_confound_arm_A_was_built_to_fix": "the predecessor moved conditioning and pad-masking together and was unattributable; Arm B as specified moves duration and corpus coverage together. The fix is the same fix: a matched-duration control that holds the confound fixed.",
+  "the_fix": "a SHUFFLED-SLICE control arm -- 6,792 steps on a RANDOM 13,584 sequences at a fixed seed. Matched duration, matched data volume, differing only in WHICH sequences. It separates 'how much data' from 'which data' and costs about 48 min training plus 43 min scoring.",
+  "why_not_simply_shuffle_arm_B": "shuffling the chain's own corpus would break the replication gate -- the chain's 6,792-step checkpoint could no longer reproduce Arm A's 4.44, and with it the only evidence that the chain runs Arm A's recipe. Keeping the order and adding a control preserves both."
+ },
+ "honest_limits": [
+  "GC content is a PROXY for genome identity here. The corpus text carries no genome labels, so per-genome composition of the slice is inferred from GC rather than counted. A direct count would need the per-genome CDS lists, which the kernel did not emit.",
+  "the 6.02-point GC shift is a mean over 600 bp pairs that include 300 bp of non-coding upstream context, so it is not a coding-GC statistic.",
+  "this measures WHAT Arm A trained on. It does not measure whether the bias changed Arm A's result -- that is exactly what the shuffled-slice control would measure, and it has not been run."
+ ]
+}

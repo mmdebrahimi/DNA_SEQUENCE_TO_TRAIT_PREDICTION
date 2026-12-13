@@ -398,3 +398,127 @@ def test_resume_correctness_is_checked_in_the_dry_run_not_by_the_reconcile(amend
         "resume_correctness_is_checked_in_the_DRY_RUN_not_assumed"]
     assert "still adds steps and still passes" in r["why"]
     assert len(r["what_the_stub_dry_run_must_confirm"]) >= 4
+
+
+# ------------------------------------ the training-slice finding (AMENDMENT_6)
+
+SLICE = WIKI / "glm_cds_cond_arm_a_training_slice_2026-12-13.json"
+_TPL = Path(__file__).resolve().parents[1] / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
+
+
+@pytest.fixture(scope="module")
+def sl():
+    return json.loads(SLICE.read_text())
+
+
+def test_the_corpus_really_is_sorted_and_the_loop_really_has_no_shuffle():
+    """The structural claim, enforced against the live template rather than its prose."""
+    tpl = _TPL.read_text(encoding="utf-8")
+    assert "seqs = sorted(set(seqs))" in tpl, "the sort is what makes a step cap a truncation"
+    # the training loop must not sample
+    i = tpl.index("def step5_train")
+    body = tpl[i:tpl.index("def _stub_arm_result")]
+    for sampler in ("shuffle", "randperm", "RandomSampler", "random.sample", "permutation"):
+        assert sampler not in body, f"{sampler} appeared -- the slice finding assumes none exists"
+    assert "for i in range(n_batches)" in body
+
+
+def test_the_truncation_arithmetic(sl):
+    m = sl["THE_MEASUREMENT"]
+    assert m["arm_A_trained_on"] == 6792 * 2 == 13584
+    assert m["n_sequences"] == 58858
+    assert round(13584 / 58858 * 100, 2) == m["fraction_of_corpus_pct"] == 23.08
+    # a full epoch is 29429 batches, so the cap never left epoch 0
+    assert 6792 < 58858 // 2
+
+
+def test_the_slice_is_entirely_A_initial(sl):
+    m = sl["THE_MEASUREMENT"]
+    assert m["first_base_arm_A_slice_pct"] == {"A": 100.0}
+    assert m["arm_A_slice_is_A_initial_pct"] == 100.0
+    assert m["share_of_all_A_initial_sequences_covered_pct"] == 98.7
+    # and the whole corpus is NOT, which is what makes it a selection
+    assert set(m["first_base_whole_corpus_pct"]) == {"A", "C", "G", "T"}
+
+
+def test_the_gc_shift_is_recorded_with_its_sign(sl):
+    m = sl["THE_MEASUREMENT"]
+    assert m["gc_mean_shift_points"] == round(
+        m["gc_mean_arm_A_slice_pct"] - m["gc_mean_whole_pct"], 2)
+    assert m["gc_mean_shift_points"] < 0, "the slice must be AT-richer than the corpus"
+
+
+def test_the_finding_does_not_overclaim_against_the_attribution_result(sl):
+    w = sl["WHAT_THIS_MEANS"]
+    assert "does NOT invalidate" in w["what_it_does_NOT_invalidate"] or \
+           "the conditioning contrast" in w["what_it_does_NOT_invalidate"]
+    assert "4.28" in w["what_it_does_NOT_invalidate"]
+    assert "AT-rich 23 percent" in w["what_it_DOES_scope"]
+
+
+def test_the_false_integrity_alarm_is_recorded_not_hidden(sl):
+    c = sl["corpus_integrity"]
+    assert c["matches_arm_A_run_manifest"] is True
+    assert "PREDECESSOR" in c["my_own_false_alarm_recorded"]
+    assert "58879" in c["my_own_false_alarm_recorded"]
+
+
+def test_gc_as_a_proxy_is_declared_a_limit(sl):
+    assert any("PROXY" in L for L in sl["honest_limits"])
+    assert any("has not been run" in L for L in sl["honest_limits"])
+
+
+def test_amendment_6_adds_a_control_that_can_invalidate_arm_b(amend_b):
+    a = amend_b["AMENDMENT_6_DURATION_IS_CONFOUNDED_WITH_CORPUS_COVERAGE_AND_NEEDS_ITS_OWN_CONTROL"]
+    assert "SHUFFLED-SLICE CONTROL" in a["now"]["new_control_arm"]
+    assert "link 1" in a["now"]["where_it_runs"]
+    assert "duration-plus-coverage" in a["now"]["how_it_is_read"]
+    assert "unreportable" in a["now"]["this_control_can_make_arm_B_unreportable_as_specified"] or \
+           "unreportable" in list(a["now"])[-1]
+
+
+def test_amendment_6_explains_why_arm_b_is_not_simply_shuffled(amend_b):
+    a = amend_b["AMENDMENT_6_DURATION_IS_CONFOUNDED_WITH_CORPUS_COVERAGE_AND_NEEDS_ITS_OWN_CONTROL"]
+    assert "break the replication gate" in a["why_NOT_just_shuffle_arm_B"]
+
+
+def test_the_shuffled_slice_control_is_declared_in_the_arms_ledger():
+    """R6: declared at declaration time so a passing gate cannot retire it."""
+    led = json.loads((Path(__file__).resolve().parents[1] / "soraya_runs"
+                      / "arms-ledger.json").read_text(encoding="utf-8"))
+    found = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "cds-shuffled-slice-control-matched-duration":
+                    found.append(v)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(led)
+    assert len(found) == 1, "the control arm must be declared exactly once"
+    arm = found[0]
+    assert arm["status"] == "planned", "it has produced no number"
+    assert "NOT YET RUN" in arm["evidence"]
+    assert "100.0 pct A-initial" in arm["evidence"], "its reason must travel with it"
+
+
+@pytest.mark.skipif(not SLICE.exists(), reason="artifact absent")
+def test_the_measurement_is_recheckable_when_the_corpus_is_present(sl):
+    """The corpus is a 35 MB Kaggle output, not committed. Re-verify when it is on disk."""
+    import hashlib, collections, statistics as st
+    cand = list((Path(__file__).resolve().parents[1]).glob("**/glm_cds_cond_corpus.txt"))
+    if not cand:
+        pytest.skip("corpus not on disk; the structural claims above are what is enforced")
+    raw = cand[0].read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == sl["corpus_integrity"]["pulled_sha256"]
+    seqs = [s for s in raw.decode("ascii").split("\n") if s]
+    slice_ = seqs[:13584]
+    assert len(seqs) == sl["THE_MEASUREMENT"]["n_sequences"]
+    assert all(s[0] == "A" for s in slice_)
+    gc = lambda s: (s.count("G") + s.count("C")) / len(s)  # noqa: E731
+    assert round(st.mean([gc(s) for s in slice_]) * 100, 2) == \
+        sl["THE_MEASUREMENT"]["gc_mean_arm_A_slice_pct"]

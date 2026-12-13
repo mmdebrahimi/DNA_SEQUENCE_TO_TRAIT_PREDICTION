@@ -1,82 +1,110 @@
 {
-  "record": "glm-cds-cond-arm-b-bar-amendment",
-  "date": "2026-12-13",
-  "amends": "wiki/glm_cds_cond_arm_b_bar_2026-12-13.json",
-  "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
-  "legitimacy": "NO Arm B number exists. No kernel has been pushed, no chain link created. This is still pre-data, which is the only state in which a bar may be amended at all.",
-  "why_an_amendment_file_and_not_an_edit": "the same discipline Arm A used. Editing the bar in place would erase what it said when frozen; an amendment keeps both the original and the reason it changed.",
-
-  "AMENDMENT_1_DURATION_BUYS_NOTHING_REBUILT_AMENDMENT_2S_DEFECT": {
-    "the_defect": "the frozen Arm B bar defines DURATION_BUYS_NOTHING as 'the contrast does NOT clear the standard in either direction', and gives it the consequence of CLOSING the conditioned-fine-tune direction. A failure to clear is not evidence of smallness -- it is equally produced by a real effect the design could not resolve. So a 4-of-5-seed result, or a 3-point effect at p=0.07, would have KILLED the direction.",
-    "why_this_is_the_same_defect_twice": "Arm A's Amendment 2 shipped an outcome no data could satisfy; this shipped an outcome that absence of evidence alone could satisfy. Both come from writing a branch's criterion as the negation of another branch's rather than deriving it.",
-    "now": "DURATION_BUYS_NOTHING requires POSITIVE evidence of smallness: the 95 percent CI of the duration contrast must lie ENTIRELY WITHIN the equivalence bound, in BOTH units.",
-    "equivalence_bound_derived_not_asserted": {
-      "points": 3.0,
-      "gap": 0.0135,
-      "how_the_gap_bound_was_obtained": "from the MEASURED gap-per-point ratio on Arm A's attribution contrast, 0.004487, not from a remembered conversion. 3.00 x 0.004487 = 0.0135.",
-      "why_3.0_points": "it is three-quarters of what conditioning itself bought (4.28 points). An effect smaller than three-quarters of the conditioning effect is a defensible 'duration did not matter much'. It is NOT a claim that 3 points is biologically negligible.",
-      "REACHABILITY_CHECKED": "at Arm A's dispersion the 95 percent CI half-width is 2.5683 points / 0.0117 gap, so a zero point estimate yields a CI inside both bounds. A tighter bound would have been UNREACHABLE: anything at or below 2.5683 points cannot be met however small the true effect, which is Amendment 2's failure exactly.",
-      "stated_plainly": "the bound is set just above what the design can resolve. It is the smallest defensible bound that is reachable, not the smallest effect that would matter."
-    },
-    "NEW_OUTCOME_INDETERMINATE_UNDERPOWERED_KILLS_NOTHING": {
-      "criterion": "the contrast neither clears the standard NOR fits inside the equivalence bound -- the CI spans both 'nothing' and 'something'",
-      "reading": "the run cannot distinguish a null duration effect from a real one. This says nothing about duration.",
-      "consequence": "NO gate decision, and specifically NO kill. The direction stays open. This outcome takes PRECEDENCE over DURATION_BUYS_NOTHING whenever both could be read, the same precedence Arm A's Amendment 2 established."
-    },
-    "also_corrected_in_that_outcomes_reading": "it said Arm A 'discharged' the conditioning confound. Arm A's own grade is INDETERMINATE_UNDERPOWERED and refuses to say that. The reading now says Arm A measured conditioning's direction without resolving it to the bar's standard."
+ "record": "glm-cds-cond-arm-b-bar-amendment",
+ "date": "2026-12-13",
+ "amends": "wiki/glm_cds_cond_arm_b_bar_2026-12-13.json",
+ "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
+ "legitimacy": "NO Arm B number exists. No kernel has been pushed, no chain link created. This is still pre-data, which is the only state in which a bar may be amended at all.",
+ "why_an_amendment_file_and_not_an_edit": "the same discipline Arm A used. Editing the bar in place would erase what it said when frozen; an amendment keeps both the original and the reason it changed.",
+ "AMENDMENT_1_DURATION_BUYS_NOTHING_REBUILT_AMENDMENT_2S_DEFECT": {
+  "the_defect": "the frozen Arm B bar defines DURATION_BUYS_NOTHING as 'the contrast does NOT clear the standard in either direction', and gives it the consequence of CLOSING the conditioned-fine-tune direction. A failure to clear is not evidence of smallness -- it is equally produced by a real effect the design could not resolve. So a 4-of-5-seed result, or a 3-point effect at p=0.07, would have KILLED the direction.",
+  "why_this_is_the_same_defect_twice": "Arm A's Amendment 2 shipped an outcome no data could satisfy; this shipped an outcome that absence of evidence alone could satisfy. Both come from writing a branch's criterion as the negation of another branch's rather than deriving it.",
+  "now": "DURATION_BUYS_NOTHING requires POSITIVE evidence of smallness: the 95 percent CI of the duration contrast must lie ENTIRELY WITHIN the equivalence bound, in BOTH units.",
+  "equivalence_bound_derived_not_asserted": {
+   "points": 3.0,
+   "gap": 0.0135,
+   "how_the_gap_bound_was_obtained": "from the MEASURED gap-per-point ratio on Arm A's attribution contrast, 0.004487, not from a remembered conversion. 3.00 x 0.004487 = 0.0135.",
+   "why_3.0_points": "it is three-quarters of what conditioning itself bought (4.28 points). An effect smaller than three-quarters of the conditioning effect is a defensible 'duration did not matter much'. It is NOT a claim that 3 points is biologically negligible.",
+   "REACHABILITY_CHECKED": "at Arm A's dispersion the 95 percent CI half-width is 2.5683 points / 0.0117 gap, so a zero point estimate yields a CI inside both bounds. A tighter bound would have been UNREACHABLE: anything at or below 2.5683 points cannot be met however small the true effect, which is Amendment 2's failure exactly.",
+   "stated_plainly": "the bound is set just above what the design can resolve. It is the smallest defensible bound that is reachable, not the smallest effect that would matter."
   },
-
-  "AMENDMENT_2_THE_REPLICATION_GATE_NEEDED_A_NUMBER": {
-    "the_defect": "the gate said the chain's own 6792-step checkpoint must reproduce Arm A's 4.44 percent 'to within the paired spread'. No number, and 'the paired spread' of a single-arm reproduction is undefined -- there is no contrast to take a spread of.",
-    "now": "the chain's 6792 checkpoint reproduces Arm A when the MEAN percent-closed is within 1.00 point of 4.44 AND no individual seed differs from Arm A's committed per-seed value by more than 2.00 points.",
-    "arm_A_committed_per_seed_for_this_gate": [5.34, 4.83, 6.44, 4.92, 0.69],
-    "why_these_numbers": "the gate must catch a changed RECIPE, not punish floating-point drift. The nearest wrong recipe is the bare arm, which sits 4.28 points away -- so a 2.00-point per-seed gate catches it with margin to spare while tolerating cross-session nondeterminism.",
-    "what_makes_near_exact_reproduction_expectable": "see AMENDMENT_4 -- there is no learning-rate schedule, so resuming does not land mid-decay.",
-    "if_the_gate_fails": "INDETERMINATE_PLUMBING. The duration contrast is uninterpretable because the two endpoints are not the same recipe."
+  "NEW_OUTCOME_INDETERMINATE_UNDERPOWERED_KILLS_NOTHING": {
+   "criterion": "the contrast neither clears the standard NOR fits inside the equivalence bound -- the CI spans both 'nothing' and 'something'",
+   "reading": "the run cannot distinguish a null duration effect from a real one. This says nothing about duration.",
+   "consequence": "NO gate decision, and specifically NO kill. The direction stays open. This outcome takes PRECEDENCE over DURATION_BUYS_NOTHING whenever both could be read, the same precedence Arm A's Amendment 2 established."
   },
-
-  "AMENDMENT_3_THE_FRAME_BAND_CARRIES_A_CONSTANT_NULL_OFFSET_AND_IS_NOT_GRADED": {
-    "the_defect": "the frozen Arm B bar scores the frameshift cells and never says whether they are graded. The frozen Arm A bar graded them, and that grading is now known to be partly an artifact.",
-    "what_was_measured_today": "the band as computed is (model_frameshift - model_cds) + (null_cds - null_frameshift). The second term is a property of the two NATURAL SETS, not of any model, and is IDENTICAL for every arm: +0.0067 on average, per seed [0.0056, 0.0071, 0.0092, 0.0024, 0.0090].",
-    "the_decomposition": {
-      "base": {"band": 0.0454, "model_term": 0.0388, "null_offset": 0.0067},
-      "finetuned": {"band": 0.0260, "model_term": 0.0194, "null_offset": 0.0067},
-      "finetuned_bare_padmasked": {"band": 0.0047, "model_term": -0.0020, "null_offset": 0.0067}
-    },
-    "the_consequence_that_matters": "the bare arm's band is positive on 5 of 5 seeds while its MODEL term is NEGATIVE -- that model scores marginally BETTER on frameshifted sequence. Its entire apparent frame sensitivity is the null offset, which it inherits for free. So a positive band is not by itself evidence of frame sensitivity in any arm.",
-    "what_the_decomposition_also_shows": "once the offset is removed the band DOES discriminate, and in the direction the headline predicts: base 0.0388 > finetuned 0.0194 > bare -0.0020. The untrained model is the most frame-sensitive; conditioned training reduces that; bare-CDS training removes it.",
-    "now": "Arm B SCORES the frameshift cells and does NOT grade them. They ship as a reported diagnostic with the decomposition attached, never as a gate on any outcome. Grading a quantity whose sign is set by a constant both arms inherit would be the vacuous-satisfaction error the control was meant to prevent.",
-    "withdrawn_from_the_standard_decision_record": "that file says 'frame-shifted CDS scores worse than in-frame CDS for any model that has seen DNA at all'. That is FALSE as written -- the bare arm's model term is -0.0020. The true statement is the decomposition above. Corrected there as well."
+  "also_corrected_in_that_outcomes_reading": "it said Arm A 'discharged' the conditioning confound. Arm A's own grade is INDETERMINATE_UNDERPOWERED and refuses to say that. The reading now says Arm A measured conditioning's direction without resolving it to the bar's standard."
+ },
+ "AMENDMENT_2_THE_REPLICATION_GATE_NEEDED_A_NUMBER": {
+  "the_defect": "the gate said the chain's own 6792-step checkpoint must reproduce Arm A's 4.44 percent 'to within the paired spread'. No number, and 'the paired spread' of a single-arm reproduction is undefined -- there is no contrast to take a spread of.",
+  "now": "the chain's 6792 checkpoint reproduces Arm A when the MEAN percent-closed is within 1.00 point of 4.44 AND no individual seed differs from Arm A's committed per-seed value by more than 2.00 points.",
+  "arm_A_committed_per_seed_for_this_gate": [
+   5.34,
+   4.83,
+   6.44,
+   4.92,
+   0.69
+  ],
+  "why_these_numbers": "the gate must catch a changed RECIPE, not punish floating-point drift. The nearest wrong recipe is the bare arm, which sits 4.28 points away -- so a 2.00-point per-seed gate catches it with margin to spare while tolerating cross-session nondeterminism.",
+  "what_makes_near_exact_reproduction_expectable": "see AMENDMENT_4 -- there is no learning-rate schedule, so resuming does not land mid-decay.",
+  "if_the_gate_fails": "INDETERMINATE_PLUMBING. The duration contrast is uninterpretable because the two endpoints are not the same recipe."
+ },
+ "AMENDMENT_3_THE_FRAME_BAND_CARRIES_A_CONSTANT_NULL_OFFSET_AND_IS_NOT_GRADED": {
+  "the_defect": "the frozen Arm B bar scores the frameshift cells and never says whether they are graded. The frozen Arm A bar graded them, and that grading is now known to be partly an artifact.",
+  "what_was_measured_today": "the band as computed is (model_frameshift - model_cds) + (null_cds - null_frameshift). The second term is a property of the two NATURAL SETS, not of any model, and is IDENTICAL for every arm: +0.0067 on average, per seed [0.0056, 0.0071, 0.0092, 0.0024, 0.0090].",
+  "the_decomposition": {
+   "base": {
+    "band": 0.0454,
+    "model_term": 0.0388,
+    "null_offset": 0.0067
+   },
+   "finetuned": {
+    "band": 0.026,
+    "model_term": 0.0194,
+    "null_offset": 0.0067
+   },
+   "finetuned_bare_padmasked": {
+    "band": 0.0047,
+    "model_term": -0.002,
+    "null_offset": 0.0067
+   }
   },
-
-  "AMENDMENT_4_THE_PREDECESSOR_WAS_NEVER_RUN_AT_FULL_DURATION": {
-    "the_defect": "the frozen Arm B bar says DURATION_ACTIVELY_HURTS 'is the one the predecessor's -0.28 at full duration weakly hints at'. The predecessor was NOT run at full duration.",
-    "measured": "the plan records it verbatim: 'training was capped at 6,792 of 88,317 planned optimizer steps', and the run artifact carries rate_gate_capping from_steps=88317 to_steps=6792.",
-    "so_the_predecessor_was_matched_duration_too": "its -0.28 differs from the bare control's 0.16 by the PAD-MASKING fix, not by duration. The kernel's own arm_comparability says exactly that: one_variable is 'the pad-loss fix'.",
-    "the_consequence_and_it_strengthens_arm_B": "NO run in this project has ever trained past 6792 steps. There is ZERO duration evidence in either direction, so Arm B is not confirming a hint -- it is the first measurement of the variable. The 'weakly hints at' clause is struck entirely rather than reworded.",
-    "the_second_defect_it_reveals": "the sizing projection of 88287 steps is itself untested territory. Arm A's 0.424 s/step is measured over 6792 steps on a warm GPU; extrapolating it 13x assumes a constant rate. Recorded as a risk, not corrected -- the chain's per-link reconcile measures the real rate as it goes."
+  "the_consequence_that_matters": "the bare arm's band is positive on 5 of 5 seeds while its MODEL term is NEGATIVE -- that model scores marginally BETTER on frameshifted sequence. Its entire apparent frame sensitivity is the null offset, which it inherits for free. So a positive band is not by itself evidence of frame sensitivity in any arm.",
+  "what_the_decomposition_also_shows": "once the offset is removed the band DOES discriminate, and in the direction the headline predicts: base 0.0388 > finetuned 0.0194 > bare -0.0020. The untrained model is the most frame-sensitive; conditioned training reduces that; bare-CDS training removes it.",
+  "now": "Arm B SCORES the frameshift cells and does NOT grade them. They ship as a reported diagnostic with the decomposition attached, never as a gate on any outcome. Grading a quantity whose sign is set by a constant both arms inherit would be the vacuous-satisfaction error the control was meant to prevent.",
+  "withdrawn_from_the_standard_decision_record": "that file says 'frame-shifted CDS scores worse than in-frame CDS for any model that has seen DNA at all'. That is FALSE as written -- the bare arm's model term is -0.0020. The true statement is the decomposition above. Corrected there as well."
+ },
+ "AMENDMENT_4_THE_PREDECESSOR_WAS_NEVER_RUN_AT_FULL_DURATION": {
+  "the_defect": "the frozen Arm B bar says DURATION_ACTIVELY_HURTS 'is the one the predecessor's -0.28 at full duration weakly hints at'. The predecessor was NOT run at full duration.",
+  "measured": "the plan records it verbatim: 'training was capped at 6,792 of 88,317 planned optimizer steps', and the run artifact carries rate_gate_capping from_steps=88317 to_steps=6792.",
+  "so_the_predecessor_was_matched_duration_too": "its -0.28 differs from the bare control's 0.16 by the PAD-MASKING fix, not by duration. The kernel's own arm_comparability says exactly that: one_variable is 'the pad-loss fix'.",
+  "the_consequence_and_it_strengthens_arm_B": "NO run in this project has ever trained past 6792 steps. There is ZERO duration evidence in either direction, so Arm B is not confirming a hint -- it is the first measurement of the variable. The 'weakly hints at' clause is struck entirely rather than reworded.",
+  "the_second_defect_it_reveals": "the sizing projection of 88287 steps is itself untested territory. Arm A's 0.424 s/step is measured over 6792 steps on a warm GPU; extrapolating it 13x assumes a constant rate. Recorded as a risk, not corrected -- the chain's per-link reconcile measures the real rate as it goes."
+ },
+ "AMENDMENT_5_THE_LINK_STRUCTURE_IS_PINNED_AND_THE_RATE_GATE_IS_OVERRIDDEN": {
+  "why": "left alone the kernel's rate gate caps training at 45 percent of TIME_BUDGET_MIN using the COLD-GPU probe rate of 0.665 s/step, which would cap each link near 17400 steps and turn a 3-link plan into 6.",
+  "now": "every link sets STEP_CAP explicitly from the measured 0.424 s/step. Link targets are cumulative optimizer-step counts, not per-link counts, so a resumed link cannot silently restart its budget.",
+  "link_plan": {
+   "link_1": "train to 6792, SAVE the adapter, score the 6792 checkpoint AND base (20 cells). About 48 min training + 87 min scoring = 135 min. This is the REPLICATION GATE link and it is read locally BEFORE link 2 is pushed.",
+   "link_2": "resume, train to about 47000 cumulative (~285 min), save, no scoring",
+   "link_3": "resume, train to 88287 cumulative (~292 min), save, score the full-duration model (10 cells, 43 min)",
+   "why_the_gate_sits_at_link_1": "it puts the guard AHEAD of about ten hours of quota rather than behind it. The extra link costs only its startup minutes.",
+   "the_bare_arm_is_REMOVED_from_the_chain": "Arm B's question is duration given conditioning. The bare arm is a second variable and is not retrained; Arm A's bare numbers are not needed for any Arm B contrast."
   },
-
-  "AMENDMENT_5_THE_LINK_STRUCTURE_IS_PINNED_AND_THE_RATE_GATE_IS_OVERRIDDEN": {
-    "why": "left alone the kernel's rate gate caps training at 45 percent of TIME_BUDGET_MIN using the COLD-GPU probe rate of 0.665 s/step, which would cap each link near 17400 steps and turn a 3-link plan into 6.",
-    "now": "every link sets STEP_CAP explicitly from the measured 0.424 s/step. Link targets are cumulative optimizer-step counts, not per-link counts, so a resumed link cannot silently restart its budget.",
-    "link_plan": {
-      "link_1": "train to 6792, SAVE the adapter, score the 6792 checkpoint AND base (20 cells). About 48 min training + 87 min scoring = 135 min. This is the REPLICATION GATE link and it is read locally BEFORE link 2 is pushed.",
-      "link_2": "resume, train to about 47000 cumulative (~285 min), save, no scoring",
-      "link_3": "resume, train to 88287 cumulative (~292 min), save, score the full-duration model (10 cells, 43 min)",
-      "why_the_gate_sits_at_link_1": "it puts the guard AHEAD of about ten hours of quota rather than behind it. The extra link costs only its startup minutes.",
-      "the_bare_arm_is_REMOVED_from_the_chain": "Arm B's question is duration given conditioning. The bare arm is a second variable and is not retrained; Arm A's bare numbers are not needed for any Arm B contrast."
-    },
-    "resume_correctness_is_checked_in_the_DRY_RUN_not_assumed": {
-      "why": "reconcile_finetune_session.py confirms a link ADDED steps. A link that restarts its data order, or reloads an adapter without its optimizer state, still adds steps and still passes that check.",
-      "what_the_stub_dry_run_must_confirm": [
-        "the batch-index sequence after a resume equals the uninterrupted run's at the same cumulative step",
-        "the reloaded adapter is trainable and has Arm A's trainable-parameter count",
-        "AdamW moment buffers are restored, not reinitialised",
-        "per-seed nulls and ceilings are identical across links"
-      ],
-      "what_makes_this_tractable": "there is no LR schedule to restore -- see AMENDMENT_4's sibling finding below."
-    },
-    "NO_LR_SCHEDULE_CHECKED_NOT_ASSUMED": "grepped the template: LR = 1e-4 constant, a plain torch.optim.AdamW, and no scheduler, warmup or LambdaLR anywhere. This was the design's blocking question -- had a schedule been built from total_steps=6792, Arm A would have finished decaying at the step an 88287-step chain barely starts, the replication gate could not pass, and duration would be confounded with schedule. It is not. Recorded as CHECKED because assuming it would have been the kind of premise that silently invalidates a whole arm."
-  }
+  "resume_correctness_is_checked_in_the_DRY_RUN_not_assumed": {
+   "why": "reconcile_finetune_session.py confirms a link ADDED steps. A link that restarts its data order, or reloads an adapter without its optimizer state, still adds steps and still passes that check.",
+   "what_the_stub_dry_run_must_confirm": [
+    "the batch-index sequence after a resume equals the uninterrupted run's at the same cumulative step",
+    "the reloaded adapter is trainable and has Arm A's trainable-parameter count",
+    "AdamW moment buffers are restored, not reinitialised",
+    "per-seed nulls and ceilings are identical across links"
+   ],
+   "what_makes_this_tractable": "there is no LR schedule to restore -- see AMENDMENT_4's sibling finding below."
+  },
+  "NO_LR_SCHEDULE_CHECKED_NOT_ASSUMED": "grepped the template: LR = 1e-4 constant, a plain torch.optim.AdamW, and no scheduler, warmup or LambdaLR anywhere. This was the design's blocking question -- had a schedule been built from total_steps=6792, Arm A would have finished decaying at the step an 88287-step chain barely starts, the replication gate could not pass, and duration would be confounded with schedule. It is not. Recorded as CHECKED because assuming it would have been the kind of premise that silently invalidates a whole arm."
+ },
+ "AMENDMENT_6_DURATION_IS_CONFOUNDED_WITH_CORPUS_COVERAGE_AND_NEEDS_ITS_OWN_CONTROL": {
+  "the_defect": "the frozen Arm B bar treats the 6792-vs-88287 contrast as isolating DURATION. It does not. Measured today (wiki/glm_cds_cond_arm_a_training_slice_2026-12-13.json): the kernel SORTS its corpus and the training loop walks it sequentially with no shuffle, so Arm A's step cap TRUNCATED a sorted list rather than sampling it -- its 13,584 sequences are 100.0 percent A-initial, 98.7 percent of every A-initial sequence in the corpus, at GC 47.20 against the corpus mean 53.22.",
+  "so_the_contrast_moves_three_things": "more gradient steps, more unique sequences, and a shift from an AT-rich 23-percent slice to the full 18-species corpus. \"Duration helps\" would be indistinguishable from \"the GC-rich genomes help\".",
+  "it_is_the_same_shape_as_the_confound_this_whole_ladder_exists_to_fix": "the predecessor moved conditioning and pad-masking together and was unattributable. Arm B as frozen moves duration and corpus coverage together. Shipping it unfixed would have rebuilt the original defect one rung up the ladder.",
+  "now": {
+   "new_control_arm": "SHUFFLED-SLICE CONTROL: 6792 steps on a RANDOM 13,584 sequences drawn at a FIXED seed from the same 58,858. Matched duration, matched volume, differing only in WHICH sequences.",
+   "where_it_runs": "link 1, beside the replication gate, so both guards sit ahead of the expensive links",
+   "cost": "about 48 min training plus 43 min scoring (10 cells) -- link 1 becomes roughly 226 min, still inside the 430 min budget",
+   "how_it_is_read": "if the shuffled slice at 6792 steps performs like the sorted slice, Arm A's figure is not an artifact of the AT-rich block and the duration contrast is readable as duration. If it differs by a margin clearing the standard, then WHICH data matters at matched duration, and the 6792-vs-88287 contrast CANNOT be reported as a duration effect -- it must be reported as duration-plus-coverage.",
+   "this_control_can_make_arm_B_unreportable_as_specified": "and that is the point of running it first rather than discovering it afterwards"
+  },
+  "why_NOT_just_shuffle_arm_B": "shuffling the chain would break the replication gate: the chain's 6792 checkpoint could no longer reproduce Arm A's 4.44, which is the only evidence that the chain runs Arm A's recipe at all. Keeping the order and adding a control preserves both properties.",
+  "what_this_does_NOT_touch": "the attribution result. Both of Arm A's trained arms consumed the same 13,584 pairs in the same order, so finetuned-minus-bare is paired on identical data and the 4.28-point conditioning effect is unaffected.",
+  "declared_under_R6": "the control is declared in the arms ledger at declaration time so that a passing replication gate cannot make it look redundant later."
+ }
 }

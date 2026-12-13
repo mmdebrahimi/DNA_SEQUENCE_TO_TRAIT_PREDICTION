@@ -275,6 +275,12 @@
         "resolved_at": "",
         "authorized": true,
         "bar": "wiki/glm_cds_cond_arm_b_bar_2026-12-13.json"
+      },
+      "cds-shuffled-slice-control-matched-duration": {
+        "status": "planned",
+        "authorized": true,
+        "bar": "wiki/glm_cds_cond_arm_b_bar_amendment_2026-12-13.json AMENDMENT_6",
+        "evidence": "DECLARED 2026-12-13 under R6, at declaration time, so a passing replication gate cannot make it look redundant later. 6792 steps on a RANDOM 13,584 sequences at a fixed seed, against Arm A's sorted-slice 13,584. WHY IT EXISTS: the kernel sorts its corpus and trains sequentially with no shuffle, so Arm A's step cap truncated a sorted list -- its slice is 100.0 pct A-initial, 98.7 pct of all A-initial sequences, GC 47.20 vs the corpus 53.22 (wiki/glm_cds_cond_arm_a_training_slice_2026-12-13.json). Arm B's 6792-vs-88287 contrast therefore moves duration AND corpus coverage together, which is the same unattributable shape the predecessor had. This control holds duration and volume fixed and varies only WHICH sequences. Runs in link 1 beside the replication gate, about 91 min. IT CAN MAKE ARM B UNREPORTABLE AS SPECIFIED -- if which-data matters at matched duration, the duration contrast must be reported as duration-plus-coverage. NOT YET RUN."
       }
     }
   },
