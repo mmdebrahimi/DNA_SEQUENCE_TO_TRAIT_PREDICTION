@@ -186,3 +186,11 @@ wiki/glm_diffusion_samples_smoke.txt
 wiki/glm_diffusion_train_smoke.json
 wiki/glm_training_corpus_2026-11-21.txt
 wiki/glm_training_corpus_representative_2026-11-22.txt
+
+# Chain-kernel resume work directories (scratch for scripts/kaggle/verify_resume_equivalence.py
+# and the two-link dry run). Deterministic paths rather than tempfile, because mkdtemp
+# access-violates on this host once torch is imported.
+/_eqwork/
+/_eqwork_pytest/
+/_eqwork_ref/
+/_chainck/

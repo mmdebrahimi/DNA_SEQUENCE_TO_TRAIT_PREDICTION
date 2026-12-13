@@ -84,6 +84,33 @@ STUB_MODEL = os.environ.get("CDS_STUB_MODEL", "") == "1"
 #: laptop under the standing compute-placement rule.
 MAX_STEPS_DRYRUN = int(os.environ.get("CDS_MAX_STEPS", "0")) or None
 
+# ---- THE CHAIN PARAMETERS (Arm B) -----------------------------------------------------------
+# ADDITIVE AND DEFAULTED TO ARM A. This is the whole safety argument for the chain: amendment 7
+# replaced the numeric replication gate with a CODE-IDENTITY gate, because training is unseeded
+# (there is no manual_seed anywhere here) so a retrain is a fresh draw and could fail a numeric
+# gate while being perfectly correct. Code identity is only a real guarantee if the defaults
+# genuinely take no new branch -- `tests/test_cds_chain_resume.py` asserts exactly that, and every
+# one of these four reads resolves to Arm A's value when its variable is unset.
+#
+# Kaggle's push API carries no env field, so on Kaggle these can ONLY return their defaults; a link
+# past the first is launched by writing the value into the emitted kernel, not by an env var.
+#: Checkpoint directory written by the PREVIOUS link. "" = fresh start = Arm A.
+RESUME_FROM = os.environ.get("CDS_RESUME_FROM", "")
+#: CUMULATIVE optimizer-step target for THIS link, counted across the whole chain rather than per
+#: link. That is deliberate: a link cut short by the wall clock then shows up as a SHORTFALL against
+#: its own target instead of reporting a truncated run as if it were complete. 0 = use STEP_CAP.
+LINK_TARGET_STEPS = int(os.environ.get("CDS_LINK_TARGET_STEPS", "0")) or None
+#: Where THIS link writes its checkpoint for the next one. "" = write none = Arm A.
+CHECKPOINT_OUT = os.environ.get("CDS_CHECKPOINT_OUT", "")
+#: Minutes of wall clock this link may spend TRAINING. The hard-coded `TIME_BUDGET_MIN * 0.45`
+#: this replaces fired at 193.5 min REGARDLESS of the step cap, so links 2 and 3 of the planned
+#: chain (288 and 288 training minutes) would both have been silently truncated and would have
+#: reported their short step counts as finished work. Default reproduces 193.5 exactly.
+TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "0")) or None
+#: Bumped whenever the checkpoint's contents change meaning. A link refuses a checkpoint written
+#: under a different contract rather than silently resuming from a shape it cannot interpret.
+CHAIN_CONTRACT = "cds-chain-resume-v1"
+
 #: Credited in the corpus manifest. The probe inherited the COMPARATOR's
 #: credit line by fork and reported a bare-CDS builder for a conditioned corpus.
 TEMPLATE_NAME = "scripts/kaggle/cds_cond_kernel_template.py"
@@ -541,9 +568,22 @@ def _stub_model(tok):
     class _StubModel(nn.Module):
         def __init__(self, vocab, hidden=32):
             super().__init__()
-            self.config = type("C", (), {"vocab_size": vocab, "hidden_size": hidden,
-                                         "model_type": "stub", "is_encoder_decoder": False,
-                                         "use_cache": False})()
+            # A config that is BOTH attribute-readable and dict-convertible. peft's
+            # `BaseTuner.get_model_config` calls `to_dict()` and then tests `"_name_or_path" in
+            # model_config`, so a bare attribute-only object raises TypeError at adapter-save time.
+            # `_name_or_path` is deliberately ABSENT rather than faked: peft only uses it to stamp a
+            # base-model name into the adapter's model card, and stamping a real model id onto a
+            # stub's adapter is exactly the kind of label that later reads as provenance.
+            _cfg = {"vocab_size": vocab, "hidden_size": hidden, "model_type": "stub",
+                    "is_encoder_decoder": False, "use_cache": False}
+
+            class _StubConfig(dict):
+                __getattr__ = dict.get
+
+                def to_dict(self):
+                    return dict(self)
+
+            self.config = _StubConfig(_cfg)
             self.embed = nn.Embedding(vocab, hidden)
             self.layers = nn.ModuleList([_StubBlock(hidden)])
             self.lm_head = nn.Linear(hidden, vocab)
@@ -558,6 +598,15 @@ def _stub_model(tok):
                 loss = F.cross_entropy(logits[:, :-1].reshape(-1, logits.size(-1)),
                                        labels[:, 1:].reshape(-1), ignore_index=-100)
             return type("O", (), {"loss": loss, "logits": logits})()
+
+        def prepare_inputs_for_generation(self, input_ids, **kw):
+            # peft's PeftModelForCausalLM reads this attribute at wrap time. Present so the
+            # dry-run can exercise the REAL `get_peft_model` against the stub instead of falling
+            # back to an identity wrapper -- which is a strict COVERAGE GAIN: real LoRA layers now
+            # attach to the stub's q/k/v/o_proj, so the adapter plumbing the chain depends on is
+            # executed locally. The method is never CALLED here (nothing in this kernel generates
+            # through the training model); it exists so the wrap succeeds.
+            return {"input_ids": input_ids}
 
         def gradient_checkpointing_enable(self, **kw):
             return None
@@ -726,6 +775,152 @@ def encode_conditioned(tok, pairs, context_bp, max_seq):
     return ids, lab, att, st
 
 
+# ---- CHECKPOINT I/O -----------------------------------------------------------------------
+# What a link must carry forward, and WHY each item is here rather than merely nice to have. Every
+# one of these, dropped, still produces a link that "added steps" -- which is precisely why
+# "it added steps" is not the acceptance check.
+#
+#   adapter weights   -- peft's own save_pretrained/from_pretrained. Dropped: the link restarts
+#                        from a FRESH LoRA draw and throws away all prior training.
+#   optimizer state   -- AdamW's two moment tensors and its step counter. Dropped: Adam restarts
+#                        with zero moments and full bias correction, so the first steps after every
+#                        link boundary take wrongly-scaled updates. This is the quietest of the
+#                        four and the easiest to omit.
+#   RNG state         -- LORA sets lora_dropout 0.05, so a dropout mask is drawn EVERY step.
+#                        Dropped: the resumed link re-draws the same mask stream from scratch.
+#   corpus digest     -- not continuity but a REFUSAL: a checkpoint resumed against a different
+#                        corpus would train a coherent-looking chain on two different datasets.
+#
+# NOTE ON SEEDING, because the two questions get conflated: the INITIAL LoRA draw is deliberately
+# left unseeded, which keeps Arm B's starting distribution identical to Arm A's (amendment 7).
+# Saving the RNG state is about continuity WITHIN the chain, not about reproducing Arm A -- those
+# are different claims and only the second one is refused.
+
+def _trainable_digest(module):
+    """A content hash of the trainable tensors, so an adapter round-trip can be VERIFIED.
+
+    This is not a second load path. It is what distinguishes "peft loaded the adapter" from "peft
+    returned a module that merely has the right shape" -- e.g. an adapter loaded without
+    `is_trainable=True`, or loaded into the wrong submodule.
+    """
+    import torch
+    h = hashlib.sha256()
+    for name, prm in sorted((n, p) for n, p in module.named_parameters() if p.requires_grad):
+        h.update(name.encode())
+        h.update(prm.detach().to(torch.float32).cpu().numpy().tobytes())
+    return h.hexdigest()
+
+
+def save_chain_checkpoint(path, peft_model, opt, step, arm_name, ctx_bp, corpus_digest, n_seqs):
+    """Write everything the next link needs. Returns the recorded digest for the audit trail."""
+    import torch
+    os.makedirs(path, exist_ok=True)
+    peft_model.save_pretrained(path + "/adapter")
+    tdigest = _trainable_digest(peft_model)
+    blob = {
+        "contract": CHAIN_CONTRACT,
+        "step": int(step),
+        "arm": arm_name,
+        "context_bp": int(ctx_bp),
+        "corpus_digest": corpus_digest,
+        "n_seqs": int(n_seqs),
+        "trainable_digest": tdigest,
+        "optimizer": opt.state_dict(),
+        "rng_cpu": torch.get_rng_state(),
+        "rng_cuda": (torch.cuda.get_rng_state_all()
+                     if torch.cuda.is_available() else None),
+    }
+    torch.save(blob, path + "/chain_state.pt")
+    # NB: note()'s first positional parameter is itself named `step` (the pipeline step label), so
+    # a `step=` kwarg collides with it. Recorded as `at_step`.
+    note("chain_checkpoint_written", at=path, at_step=int(step), arm=arm_name,
+         trainable_digest=tdigest[:16], contract=CHAIN_CONTRACT)
+    return tdigest
+
+
+def load_chain_checkpoint(path, corpus_digest, arm_name, ctx_bp):
+    """Read a checkpoint and REFUSE anything that would make the chain incoherent."""
+    import torch
+    sp = path + "/chain_state.pt"
+    if not os.path.exists(sp):
+        raise SystemExit("REFUSE: resume requested but no chain_state.pt at %s. A missing "
+                         "optimizer state must NOT fall back to a fresh optimizer -- that silently "
+                         "zeroes AdamW's moments mid-chain." % sp)
+    blob = torch.load(sp, map_location="cpu", weights_only=False)
+    if blob.get("contract") != CHAIN_CONTRACT:
+        raise SystemExit("REFUSE: checkpoint contract %r != %r; its fields may not mean what this "
+                         "link thinks they mean." % (blob.get("contract"), CHAIN_CONTRACT))
+    if blob.get("corpus_digest") != corpus_digest:
+        raise SystemExit("REFUSE: checkpoint corpus digest %r != this link's %r. Resuming would "
+                         "continue one training run across two different corpora."
+                         % (blob.get("corpus_digest"), corpus_digest))
+    if blob.get("arm") != arm_name or int(blob.get("context_bp", -1)) != int(ctx_bp):
+        raise SystemExit("REFUSE: checkpoint is arm %r at context_bp %r; this link is arm %r at "
+                         "%r. Arms must not be crossed mid-chain."
+                         % (blob.get("arm"), blob.get("context_bp"), arm_name, ctx_bp))
+    return blob
+
+
+# ---- THE CHAIN SCHEDULE -------------------------------------------------------------------
+# Arm B needs 88,287 optimizer steps and no single Kaggle session can hold them, so the run is a
+# CHAIN of links. What follows is the only arithmetic that decides whether a chain is equivalent to
+# one uninterrupted run, and it is a PURE function so a test can check it without a GPU.
+#
+# The step/visit correspondence is NOT the identity, and the off-by-six it hides was a real defect:
+# the 6-step rate probe trains batches 0..5 and leaves `step = probe_steps`, then the main loop
+# RESTARTS its batch index at 0. So main-loop visit k is the (k+1)-th optimizer step after the
+# probe, and a link resuming at cumulative step S must begin at VISIT INDEX S - probe_steps -- not
+# at batch S. Resuming at batch S would skip six batches per link; re-running the probe would
+# retrain batches 0..5 at every link and inflate the step count.
+
+def link_visit_plan(resume_step, target_step, n_batches, epochs, probe_steps=6):
+    """The exact main-loop visit window one link must cover, as bounds rather than a list.
+
+    `resume_step` / `target_step` are CUMULATIVE optimizer-step counts across the whole chain, so a
+    link that is cut short is visible as a shortfall against its target instead of silently
+    reporting a smaller run as complete.
+    """
+    if n_batches < 1 or epochs < 1:
+        raise ValueError("REFUSE: n_batches and epochs must both be >= 1")
+    if resume_step < probe_steps:
+        raise ValueError(
+            "REFUSE: resume_step %d is below probe_steps %d. A link cannot begin before the rate "
+            "probe has run; link 1 starts at exactly probe_steps." % (resume_step, probe_steps))
+    if target_step <= resume_step:
+        raise ValueError(
+            "REFUSE: target_step %d does not advance past resume_step %d, so this link would do no "
+            "work while still looking like a completed link." % (target_step, resume_step))
+    # The kernel defines total_steps as n_batches * EPOCHS and breaks when `step >= total_steps`,
+    # so that product -- NOT the visit count -- is the ceiling on a cumulative target. (An
+    # uninterrupted full run therefore ends at exactly n_batches*epochs steps having made
+    # n_batches*epochs - probe_steps visits: the probe's six steps come out of the same budget, so
+    # the last six batches of the final epoch are never visited. That is Arm A's behaviour and the
+    # chain reproduces it rather than correcting it.)
+    total_visits = n_batches * epochs
+    if target_step > total_visits:
+        raise ValueError(
+            "REFUSE: target_step %d exceeds the schedule's %d total steps (%d batches x %d "
+            "epochs). The chain cannot be extended past its own corpus."
+            % (target_step, total_visits, n_batches, epochs))
+    first_visit = resume_step - probe_steps
+    last_visit_exclusive = target_step - probe_steps
+    first_ep, first_i = divmod(first_visit, n_batches)
+    last_ep, last_i = divmod(last_visit_exclusive - 1, n_batches)
+    return {
+        "resume_step": resume_step,
+        "target_step": target_step,
+        "n_steps_this_link": target_step - resume_step,
+        "first_visit": first_visit,
+        "last_visit_exclusive": last_visit_exclusive,
+        "first_ep": first_ep,
+        "first_i": first_i,
+        "last_ep": last_ep,
+        "last_i": last_i,
+        "runs_probe": first_visit == 0,
+        "total_visits_in_schedule": total_visits,
+    }
+
+
 def step5_train(tok, model, dev, seqs, arm=None):
     """LoRA fine-tune one arm, with an explicit step cap over the rate gate.
 
@@ -738,6 +933,14 @@ def step5_train(tok, model, dev, seqs, arm=None):
     ctx_bp = CONTEXT if arm["context_bp"] is None else arm["context_bp"]
     adapter_dir = ADAPTER if arm_name == "cond" else ADAPTER + "_" + arm_name
     merged_dir = MERGED if arm_name == "cond" else MERGED + "_" + arm_name
+    # PER-ARM checkpoints, on the same naming convention as the adapter above. Without this both
+    # training arms would read and write ONE checkpoint: the cross-arm refusal in
+    # load_chain_checkpoint would catch the read, but only by making a two-arm chain impossible
+    # rather than correct. The refusal stays as a guard against a genuinely crossed resume.
+    ck_out = (CHECKPOINT_OUT if arm_name == "cond" else CHECKPOINT_OUT + "_" + arm_name) \
+        if CHECKPOINT_OUT else ""
+    ck_in = (RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name) \
+        if RESUME_FROM else ""
     if ctx_bp == 0:
         # Carve the CDS half out of the SAME pairs, so CDS content is held identical across arms.
         seqs = [x[CONTEXT:] for x in seqs]
@@ -761,11 +964,42 @@ def step5_train(tok, model, dev, seqs, arm=None):
         def get_peft_model(m, _cfg):                                     # noqa: E306
             return m
 
-    peft_model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
+    # --- CHAIN: resume this arm's adapter, or draw a fresh one (Arm A's path) --------------
+    _corpus_digest = (STATE.get("manifest") or {}).get("corpus_sha256", "")
+    _resume = None
+    if ck_in:
+        _resume = load_chain_checkpoint(ck_in, _corpus_digest, arm_name, ctx_bp)
+
+    if _resume is None:
+        peft_model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
+    else:
+        try:
+            from peft import PeftModel
+        except ImportError:
+            raise SystemExit(
+                "REFUSE: resume needs peft to load the adapter. The stub's identity wrapper CAN "
+                "stand in for attaching a fresh LoRA, but it cannot stand in for loading a trained "
+                "one -- that would resume from an untrained module while reporting a resumed run.")
+        # `is_trainable=True` is load-bearing: the default loads the adapter for INFERENCE with
+        # requires_grad False, which would leave a resumed link optimizing nothing. The
+        # not-trainable refusal below is what catches it, and the digest check catches an adapter
+        # that loaded into the wrong place.
+        peft_model = PeftModel.from_pretrained(model, ck_in + "/adapter", is_trainable=True)
+
     trainable = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
-    note("lora_attached", arm=arm_name, trainable_params=trainable)
+    note("lora_attached", arm=arm_name, trainable_params=trainable, resumed=bool(_resume))
     if not trainable:
         raise SystemExit("REFUSE: LoRA attached but nothing is trainable")
+    if _resume is not None:
+        _got = _trainable_digest(peft_model)
+        if _got != _resume.get("trainable_digest"):
+            raise SystemExit(
+                "REFUSE: adapter round-trip digest mismatch -- saved %r, loaded %r. The weights "
+                "this link is about to train are NOT the weights the previous link ended with."
+                % (str(_resume.get("trainable_digest"))[:16], _got[:16]))
+        note("adapter_roundtrip_verified", arm=arm_name, digest=_got[:16],
+             why="proves the resumed module holds the PREVIOUS link's trained weights, not a "
+                 "fresh draw and not a correctly-shaped but wrong module")
 
     ids, labels, attn, _enc_st = encode_conditioned(tok, seqs, ctx_bp, max_seq_for_arm(ctx_bp))
     note("tokenized", arm=arm_name, n=int(ids.shape[0]), seq_len=int(ids.shape[1]))
@@ -779,25 +1013,57 @@ def step5_train(tok, model, dev, seqs, arm=None):
     n_batches = max(1, ids.shape[0] // bs)
     total_steps = n_batches * EPOCHS
     peft_model.train()
-
-    # --- rate gate: a two-point slope cancels fixed overhead; refuse what cannot finish ---
     probe_steps = 6
-    t_probe = time.time()
-    losses = []
-    for i in range(probe_steps):
-        sl = slice(i * bs, (i + 1) * bs)
-        b, lb, at = ids[sl].to(dev), labels[sl].to(dev), attn[sl].to(dev)
-        loss = peft_model(input_ids=b, attention_mask=at, labels=lb).loss
-        loss.backward()
-        opt.step()
-        opt.zero_grad()
-        losses.append(float(loss.item()))
-    per_step = (time.time() - t_probe) / probe_steps
-    projected = total_steps * per_step / 60.0
-    note("rate_measured", sec_per_step=round(per_step, 3), total_steps=total_steps,
-         projected_min=round(projected, 1), budget_min=TIME_BUDGET_MIN,
-         probe_losses=[round(x, 4) for x in losses])
-    if MAX_STEPS_DRYRUN:
+    #: Minutes this link may spend TRAINING. Default reproduces the old hard-coded
+    #: TIME_BUDGET_MIN * 0.45 = 193.5 exactly, so Arm A's cut is unchanged.
+    train_cut_min = TRAIN_BUDGET_MIN if TRAIN_BUDGET_MIN else TIME_BUDGET_MIN * 0.45
+
+    if _resume is not None:
+        # Continuity, not convenience: a fresh AdamW restarts with zero moments and full bias
+        # correction, so the first steps after every link boundary take wrongly-scaled updates --
+        # and the run still "adds steps" while doing it.
+        opt.load_state_dict(_resume["optimizer"])
+        torch.set_rng_state(_resume["rng_cpu"])
+        if _resume.get("rng_cuda") is not None and torch.cuda.is_available():
+            try:
+                torch.cuda.set_rng_state_all(_resume["rng_cuda"])
+            except Exception as _exc:          # recorded, never silently passed
+                note("cuda_rng_restore_failed", error=repr(_exc),
+                     impact="dropout masks diverge from the uninterrupted stream; training "
+                            "continues but this link is not bit-equivalent to one")
+        losses = []
+        per_step = None
+        note("chain_resumed", arm=arm_name, from_step=int(_resume["step"]),
+             optimizer_state_entries=len(opt.state_dict().get("state", {})),
+             probe_skipped=True,
+             why="re-running the 6-step rate probe would retrain batches 0-5 at EVERY link and "
+                 "inflate the cumulative step count against the chain's own target")
+    else:
+        # --- rate gate: a two-point slope cancels fixed overhead; refuse what cannot finish ---
+        t_probe = time.time()
+        losses = []
+        for i in range(probe_steps):
+            sl = slice(i * bs, (i + 1) * bs)
+            b, lb, at = ids[sl].to(dev), labels[sl].to(dev), attn[sl].to(dev)
+            loss = peft_model(input_ids=b, attention_mask=at, labels=lb).loss
+            loss.backward()
+            opt.step()
+            opt.zero_grad()
+            losses.append(float(loss.item()))
+        per_step = (time.time() - t_probe) / probe_steps
+        projected = total_steps * per_step / 60.0
+        note("rate_measured", sec_per_step=round(per_step, 3), total_steps=total_steps,
+             projected_min=round(projected, 1), budget_min=TIME_BUDGET_MIN,
+             train_cut_min=round(train_cut_min, 1),
+             probe_losses=[round(x, 4) for x in losses])
+
+    if LINK_TARGET_STEPS:
+        # The chain's target wins over every heuristic below. It is CUMULATIVE, so a short link is
+        # a visible shortfall rather than a quietly smaller run.
+        note("link_target_steps", from_steps=total_steps, to_steps=LINK_TARGET_STEPS,
+             reason="chain link target, cumulative across the whole run")
+        total_steps = LINK_TARGET_STEPS
+    elif MAX_STEPS_DRYRUN:
         note("dryrun_step_cap", from_steps=total_steps, to_steps=MAX_STEPS_DRYRUN,
              reason="LOCAL dry-run only; this is NOT the remote step count and no timing figure "
                     "from a capped stubbed run means anything")
@@ -810,33 +1076,53 @@ def step5_train(tok, model, dev, seqs, arm=None):
         note("explicit_step_cap", from_steps=total_steps, to_steps=STEP_CAP,
              reason="matched-duration contract: conditioning is the only variable")
         total_steps = STEP_CAP
-    elif projected > TIME_BUDGET_MIN * 0.45:
-        capped = int((TIME_BUDGET_MIN * 0.45 * 60.0) / per_step)
+    elif per_step is not None and projected > train_cut_min:
+        capped = int((train_cut_min * 60.0) / per_step)
         note("rate_gate_capping", from_steps=total_steps, to_steps=capped,
              reason="projected training alone would leave no room for the scoring grid")
         total_steps = max(probe_steps + 1, capped)
 
-    step = probe_steps
+    # --- THE TRAINING LOOP, driven by the chain schedule ----------------------------------
+    # One flat loop over MAIN-LOOP VISIT INDEX replaces the old nested epoch/batch pair. At Arm A's
+    # defaults the two are behaviourally identical -- visits 0..6785 as (ep 0, batch 0..6785),
+    # step 6 -> 6792 -- and `tests/test_cds_chain_resume.py` pins that. What the flat form adds is
+    # that a resumed link starts at visit (cumulative_step - probe_steps) BY CONSTRUCTION rather
+    # than by a hand-written offset, which is where the off-by-six lived.
+    resume_step = int(_resume["step"]) if _resume is not None else probe_steps
+    plan = link_visit_plan(resume_step, total_steps, n_batches, EPOCHS, probe_steps)
+    note("link_visit_plan", arm=arm_name, **plan)
+    step = resume_step
     loss_trace = list(losses)
     stop = False
-    for ep in range(EPOCHS):
-        for i in range(n_batches):
-            if step >= total_steps or mins() > TIME_BUDGET_MIN * 0.45:
-                stop = True
-                break
-            sl = slice(i * bs, (i + 1) * bs)
-            b, lb, at = ids[sl].to(dev), labels[sl].to(dev), attn[sl].to(dev)
-            loss = peft_model(input_ids=b, attention_mask=at, labels=lb).loss
-            loss.backward()
-            opt.step()
-            opt.zero_grad()
-            step += 1
-            if step % 50 == 0:
-                loss_trace.append(round(float(loss.item()), 4))
-                print("    step %d/%d  loss %.4f  (%.1f min)"
-                      % (step, total_steps, float(loss.item()), mins()), flush=True)
-        if stop:
+    for k in range(plan["first_visit"], plan["last_visit_exclusive"]):
+        if mins() > train_cut_min:
+            stop = True
             break
+        ep, i = divmod(k, n_batches)
+        sl = slice(i * bs, (i + 1) * bs)
+        b, lb, at = ids[sl].to(dev), labels[sl].to(dev), attn[sl].to(dev)
+        loss = peft_model(input_ids=b, attention_mask=at, labels=lb).loss
+        loss.backward()
+        opt.step()
+        opt.zero_grad()
+        step += 1
+        if step % 50 == 0:
+            loss_trace.append(round(float(loss.item()), 4))
+            print("    step %d/%d  loss %.4f  (ep %d, batch %d, %.1f min)"
+                  % (step, total_steps, float(loss.item()), ep, i, mins()), flush=True)
+
+    # A SHORTFALL IS A FIRST-CLASS OUTCOME, not an absence. The whole reason the link target is a
+    # cumulative step count is so a wall-clock cut is visible here instead of being reported as a
+    # completed link with a smaller number.
+    if step < total_steps:
+        note("link_shortfall", arm=arm_name, reached_step=int(step), target_step=int(total_steps),
+             short_by=int(total_steps - step), train_cut_min=round(train_cut_min, 1),
+             spent_min=round(mins(), 1),
+             consequence="the NEXT link must resume from reached_step, and the chain's final "
+                         "cumulative total will fall short of the full schedule unless a link is "
+                         "added -- do NOT read this link as complete")
+        STATE.setdefault("link_shortfalls", []).append(
+            {"arm": arm_name, "reached_step": int(step), "target_step": int(total_steps)})
     note("trained", arm=arm_name, steps_done=step, epochs_requested=EPOCHS,
          loss_first=loss_trace[0] if loss_trace else None,
          loss_last=loss_trace[-1] if loss_trace else None,
@@ -846,6 +1132,12 @@ def step5_train(tok, model, dev, seqs, arm=None):
     for rec in STATE.get("train_arms", []):
         if rec["arm"] == arm_name:
             rec["steps_done"] = step
+    # CHECKPOINT BEFORE THE MERGE, and the order is correctness rather than taste:
+    # `merge_and_unload()` folds the adapter INTO the base weights and returns that same object, so
+    # after it there is no separable adapter left to checkpoint.
+    if ck_out:
+        save_chain_checkpoint(ck_out, peft_model, opt, step, arm_name, ctx_bp,
+                              _corpus_digest, int(ids.shape[0]))
     peft_model.save_pretrained(adapter_dir)
     merged = peft_model.merge_and_unload()
     merged.save_pretrained(merged_dir)

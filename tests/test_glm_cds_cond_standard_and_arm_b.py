@@ -406,6 +406,20 @@ SLICE = WIKI / "glm_cds_cond_arm_a_training_slice_2026-12-13.json"
 _TPL = Path(__file__).resolve().parents[1] / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
 
 
+
+def _import_template():
+    """Import the kernel template as a module so tests can EXECUTE its pure functions.
+
+    The template has no top-level side effects beyond constants (main() is __main__-guarded), and
+    executing a claim beats string-matching one: a text assertion passes on prose and fails on a
+    rename, while this fails on a behaviour change -- which is what these tests are about.
+    """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cds_tpl_under_test", _TPL)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
 @pytest.fixture(scope="module")
 def sl():
     return json.loads(SLICE.read_text())
@@ -420,7 +434,11 @@ def test_the_corpus_really_is_sorted_and_the_loop_really_has_no_shuffle():
     body = tpl[i:tpl.index("def _stub_arm_result")]
     for sampler in ("shuffle", "randperm", "RandomSampler", "random.sample", "permutation"):
         assert sampler not in body, f"{sampler} appeared -- the slice finding assumes none exists"
-    assert "for i in range(n_batches)" in body
+    # The nested epoch/batch pair became ONE flat loop over main-loop visit index (the chain
+    # kernel, 2026-12-13). The claim is unchanged and so is the behaviour: `divmod` maps visit k to
+    # (epoch, batch) monotonically, so the corpus is still walked in order and never sampled.
+    assert "ep, i = divmod(k, n_batches)" in body, "the visit->batch mapping must be deterministic"
+    assert 'for k in range(plan["first_visit"], plan["last_visit_exclusive"])' in body
 
 
 def test_the_truncation_arithmetic(sl):
@@ -564,9 +582,17 @@ def test_the_wall_clock_cut_defect_is_recorded_with_its_number(amend_b):
 
 def test_the_wall_clock_cut_really_fires_at_193_5_in_the_template():
     tpl = _TPL.read_text(encoding="utf-8")
-    assert "mins() > TIME_BUDGET_MIN * 0.45" in tpl
     assert "TIME_BUDGET_MIN = 430.0" in tpl
     assert round(430.0 * 0.45, 1) == 193.5
+    # The cut is now PARAMETRISED (`train_cut_min`) because the hard-coded 0.45 fired at 193.5
+    # regardless of the step cap and would have truncated chain links 2 and 3. The claim this test
+    # exists to make -- that the DEFAULT is still exactly Arm A's 193.5 -- is asserted against the
+    # live module rather than against a string literal that has moved.
+    mod = _import_template()
+    assert mod.TRAIN_BUDGET_MIN is None, "unset by default, so the default branch is taken"
+    assert round(mod.TIME_BUDGET_MIN * 0.45, 1) == 193.5
+    assert "if mins() > train_cut_min" in tpl
+    assert "train_cut_min = TRAIN_BUDGET_MIN if TRAIN_BUDGET_MIN else TIME_BUDGET_MIN * 0.45" in tpl
 
 
 def test_link_plan_arithmetic_is_consistent(amend_b):
@@ -597,7 +623,15 @@ def test_the_probe_loop_interaction_is_real_in_the_template():
     tpl = _TPL.read_text(encoding="utf-8")
     i = tpl.index("def step5_train")
     body = tpl[i:tpl.index("def _stub_arm_result")]
-    assert "step = probe_steps" in body, "the main loop starts its counter AFTER the probe..."
-    assert "for i in range(n_batches)" in body, "...but restarts its batch index at 0"
+    # The counter still starts AFTER the probe; it is now written as a resume-aware default.
+    assert "resume_step = int(_resume[\"step\"]) if _resume is not None else probe_steps" in body
+    # And the off-by-six is now EXECUTED rather than inferred from loop text: the live schedule
+    # function is asked directly, so this test fails if the mapping regresses.
+    mod = _import_template()
+    fresh = mod.link_visit_plan(6, 6792, 29429, 3, 6)
+    assert (fresh["first_ep"], fresh["first_i"]) == (0, 0)
+    assert (fresh["last_ep"], fresh["last_i"]) == (0, 6785)
+    resumed = mod.link_visit_plan(6792, 47539, 29429, 3, 6)
+    assert resumed["first_i"] == 6792 - 6 == 6786, "resume is at step - probe_steps, not at step"
     # so distinct batches = cap - probe_steps
     assert (6792 - 6) * 2 == 13572
