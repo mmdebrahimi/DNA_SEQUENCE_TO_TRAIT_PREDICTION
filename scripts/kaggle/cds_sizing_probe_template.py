@@ -94,6 +94,11 @@ OUT = os.environ.get("CDS_OUT", "/kaggle/working")
 INPUT_ROOT = os.environ.get("CDS_INPUT_ROOT", "/kaggle/input")
 MAX_GENOMES = int(os.environ.get("CDS_MAX_GENOMES", "0")) or None
 STUB_MODEL = os.environ.get("CDS_STUB_MODEL", "") == "1"
+#: Local dry-run only. Unset on Kaggle, so the remote step count is untouched. Without it a stubbed
+#: run still executes the full STEP_CAP (verified once at 6792 steps, 108 s) which puts the harness
+#: into MINUTES -- and a dry-run that reaches minutes has become heavy work that belongs off this
+#: laptop under the standing compute-placement rule.
+MAX_STEPS_DRYRUN = int(os.environ.get("CDS_MAX_STEPS", "0")) or None
 
 #: Credited in the corpus manifest. The probe inherited the COMPARATOR's
 #: credit line by fork and reported a bare-CDS builder for a conditioned corpus.
@@ -253,32 +258,54 @@ def step1_imports():
     else:
         sh(sys.executable + " -m pip uninstall -y -q torchao")
         sh(sys.executable + " -m pip install -q peft")
-    import peft
     import torch
     import transformers
-    note("versions", peft=peft.__version__, transformers=transformers.__version__,
+    try:
+        import peft
+        _peft_ver = peft.__version__
+    except ImportError:
+        if not STUB_MODEL:
+            raise
+        # peft is NOT a declared dependency of this project (the heavy stack lives in the `ml`
+        # extra), so a local dry-run box may not have it. Installing it undeclared would be
+        # removed by the next `uv sync`, so the dry-run proceeds WITHOUT it and says so.
+        # HONEST COST, recorded rather than hidden: with peft absent the LoRA dispatch guard below
+        # does NOT run, so a dry-run on such a box cannot cover the peft dispatcher failure that
+        # killed a run in 2026-10. Everything else -- corpus, geometry, frame rail, tokenization,
+        # BOS, masking, manifest -- is covered. On a box WITH peft the guard runs as on Kaggle.
+        peft = None
+        _peft_ver = None
+    note("versions", peft=_peft_ver, transformers=transformers.__version__,
          torch=torch.__version__, cuda=torch.cuda.is_available())
+    if peft is None:
+        STATE["dryrun_coverage_gap"] = (
+            "peft absent locally: the LoRA dispatch guard and the real PEFT wrap were NOT exercised "
+            "by this dry-run. Corpus, geometry, frame rail, tokenization, BOS and manifest were."
+        )
+        note("peft_absent_dispatch_check_SKIPPED", covered=False,
+             reason="peft is not a declared dependency; see dryrun_coverage_gap in the result")
     import glm_generator_falsifier as cli  # noqa: F401
     from dna_decode.glm import corpus, falsifier, generate, knob_contract  # noqa: F401
 
     # the guard an import check cannot reach: the dispatcher only runs when an adapter is BUILT
     import torch.nn as nn
-    from peft import LoraConfig, get_peft_model
+    if peft is not None:
+        from peft import LoraConfig, get_peft_model
 
-    class _Tiny(nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.q_proj = nn.Linear(8, 8)
+        class _Tiny(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.q_proj = nn.Linear(8, 8)
 
-        def forward(self, x):
-            return self.q_proj(x)
+            def forward(self, x):
+                return self.q_proj(x)
 
-    tiny = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2))
-    n_train = sum(1 for q in tiny.parameters() if q.requires_grad)
-    if not n_train:
-        raise SystemExit("LORA DISPATCH DEAD: adapter built but nothing is trainable")
-    tiny(torch.zeros(1, 8)).sum().backward()
-    note("lora_dispatch_ok", trainable_tensors=n_train)
+        tiny = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2))
+        n_train = sum(1 for q in tiny.parameters() if q.requires_grad)
+        if not n_train:
+            raise SystemExit("LORA DISPATCH DEAD: adapter built but nothing is trainable")
+        tiny(torch.zeros(1, 8)).sum().backward()
+        note("lora_dispatch_ok", trainable_tensors=n_train)
 
     # the geometry guard, run EXPLICITLY so a bad constant costs milliseconds not hours
     knob_contract.validate_comparison_mode("cds", True, context=CONTEXT)
@@ -459,6 +486,18 @@ def _stub_model(tok):
         def enable_input_require_grads(self):
             return None
 
+        # The save/merge surface the training path calls. Writing a MARKER rather than weights:
+        # the dry-run tests that the calls are reachable and in the right order, and a stub's
+        # weights are meaningless, so persisting them would invite someone to score them.
+        def save_pretrained(self, path, **kw):
+            os.makedirs(path, exist_ok=True)
+            with io.open(os.path.join(path, "STUB_NOT_A_REAL_MODEL.txt"), "w",
+                         encoding="utf-8") as fh:
+                fh.write("Written by the local dry-run stub. Contains NO trained weights.\n")
+
+        def merge_and_unload(self):
+            return self
+
     vocab = int(getattr(tok, "vocab_size", 0) or 4128)
     return _StubModel(vocab)
 
@@ -580,7 +619,17 @@ def time_cell(peft_model, tok, pairs, dev, bs, padding):
 
 def step5_sizing(tok, model, dev, pairs, n_pairs):
     print("=== STEP 5: sizing grid (NO training, NO adapter saved) ===", flush=True)
-    from peft import LoraConfig, get_peft_model
+    try:
+        from peft import LoraConfig, get_peft_model
+    except ImportError:
+        if not STUB_MODEL:
+            raise
+        # The stub already exposes trainable parameters, so "wrap with LoRA" degenerates to
+        # identity. This is the PEFT-wrap half of the stub the dry-run is allowed to replace;
+        # the coverage it costs is recorded in STATE["dryrun_coverage_gap"].
+        LoraConfig = lambda **kw: None                                   # noqa: E731
+        def get_peft_model(m, _cfg):                                     # noqa: E306
+            return m
     peft_model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
     trainable = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
     if not trainable:

@@ -128,7 +128,8 @@ def stage_input(scratch: Path, n_genomes: int) -> tuple[Path, dict]:
     }
 
 
-def build_env(scratch: Path, src_dir: Path, n_genomes: int, hf_home: str) -> dict:
+def build_env(scratch: Path, src_dir: Path, n_genomes: int, hf_home: str,
+              max_steps: int = 24) -> dict:
     """The env overrides. INERT on Kaggle by construction -- the kernel-push API has no env field,
     so `os.environ.get(..., <kaggle default>)` can only ever return its default remotely. Mirrors
     `build_promoteratlas_finetune_kernel.py:258-290`, which records that argument in full."""
@@ -138,6 +139,10 @@ def build_env(scratch: Path, src_dir: Path, n_genomes: int, hf_home: str) -> dic
         "CDS_INPUT_ROOT": str(scratch / "input"),
         "CDS_MAX_GENOMES": str(n_genomes),
         "CDS_STUB_MODEL": "1",
+        # Keep the harness in the SECONDS range. A stubbed run still executes the real STEP_CAP
+        # otherwise (verified once at 6792 steps = 108 s), and a dry-run that reaches minutes has
+        # become heavy work that belongs off this laptop under the compute-placement rule.
+        "CDS_MAX_STEPS": str(max_steps),
         "HF_HOME": hf_home,
         "HF_HUB_OFFLINE": "1",
         "TRANSFORMERS_OFFLINE": "1",
@@ -220,6 +225,8 @@ def main(argv=None) -> int:
     ap.add_argument("--genomes", type=int, default=3)
     ap.add_argument("--scratch", default=None)
     ap.add_argument("--hf-home", default=os.environ.get("HF_HOME", HF_CACHE_DEFAULT))
+    ap.add_argument("--max-steps", type=int, default=24,
+                    help="training steps under the stub; keeps the run in seconds")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--keep", action="store_true", help="keep the scratch tree for inspection")
     ap.add_argument("--json-out", default=None)
@@ -245,7 +252,7 @@ def main(argv=None) -> int:
         (scratch / "working").mkdir(parents=True, exist_ok=True)
         src_dir, staging = stage_input(scratch, a.genomes)
         record["staging"] = staging
-        env = build_env(scratch, src_dir, a.genomes, a.hf_home)
+        env = build_env(scratch, src_dir, a.genomes, a.hf_home, a.max_steps)
     except HarnessError as exc:
         print(f"HARNESS: staging failed: {exc}", file=sys.stderr)
         return EXIT_HARNESS
@@ -268,12 +275,29 @@ def main(argv=None) -> int:
     fails = check_invariants(scratch, results)
     record["invariant_failures"] = fails
 
-    if results and results.get("status") == "REFUSED":
+    # FAIL CLOSED ON THE KERNEL'S OWN STATUS, and this was a real fail-open in the first version.
+    # The cond kernel's main() CATCHES its exception, records status=ERROR and returns None, so the
+    # process exits 0. Branching on the exit code alone reported "VERDICT: OK" for a run that had
+    # printed "=== ERROR in 0.0 min ===" two lines earlier. Only COMPLETE is a pass; an absent or
+    # unrecognised status cannot confirm completion and is therefore a failure, not a default pass.
+    status = (results or {}).get("status")
+    if status == "REFUSED":
         record["verdict"] = "REFUSED"
         record["refusal"] = results.get("refusal")
         verdict_code = EXIT_REFUSED
+    elif status == "ERROR":
+        record["verdict"] = "KERNEL_ERROR"
+        record["kernel_error"] = (results.get("error")
+                                  or (results.get("traceback") or "")[-600:])
+        verdict_code = EXIT_HARNESS
     elif rc != 0:
         record["verdict"] = "KERNEL_ERROR"
+        verdict_code = EXIT_HARNESS
+    elif results is None:
+        record["verdict"] = "NO_RESULTS_WRITTEN"
+        verdict_code = EXIT_HARNESS
+    elif status != "COMPLETE":
+        record["verdict"] = "STATUS_NOT_COMPLETE:%s" % (status,)
         verdict_code = EXIT_HARNESS
     elif fails:
         record["verdict"] = "INVARIANT_FAILED"

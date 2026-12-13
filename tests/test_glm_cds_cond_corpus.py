@@ -150,10 +150,43 @@ def test_the_drift_test_is_not_vacuous():
     assert len(FROZEN_KNOBS) >= 15
 
 
-def test_max_seq_and_step_cap_start_UNSET_so_a_guess_cannot_ship():
+def test_max_seq_and_step_cap_are_MEASURED_not_guessed():
+    """Retargeted 2026-12-12, and deliberately not weakened.
+
+    This test used to require both constants be None, on the reasoning that an unset value cannot be
+    a guess. That was right while nothing had measured them. The sizing probe has now measured the
+    token geometry (tokens_min == tokens_max == 101, zero spread, reproduced locally on an
+    11,884-pair corpus), so requiring None would force the kernel to keep refusing against a
+    measurement that exists -- the test would be enforcing ignorance.
+
+    The guard it is replaced with is stricter in the direction that matters: a SET value must equal
+    the measured token length exactly, and the source must name where the number came from. A bare
+    number with no provenance still fails, which is the case the original test existed to catch.
+    """
     cond = _consts(_COND_T)
-    assert cond["MAX_SEQ"] is None, "MAX_SEQ must come from the sizing probe, not a default"
-    assert cond["STEP_CAP"] is None, "STEP_CAP must be set per-arm, not defaulted"
+    src = _COND_T.read_text(encoding="utf-8")
+
+    assert cond["MAX_SEQ"] == 101, (
+        "MAX_SEQ must equal the probe's measured tokens_max (101) exactly. Headroom is NOT free "
+        "here: MAX_SEQ is only the truncation-refusal threshold and never the padded width, so a "
+        "larger value lets a drifted geometry train silently instead of refusing.")
+    assert "sizing probe" in src and "tokens_max" in src.replace("tokens_min", ""), (
+        "the MAX_SEQ provenance comment must name the measurement it came from")
+
+    # STEP_CAP is the comparator's optimizer-step count -- the matched-duration contract, not a
+    # tuning knob. It is shared by BOTH training arms, which is what duration-matches the control.
+    assert cond["STEP_CAP"] == 6792, "STEP_CAP must be the comparator's 6792 for a matched contrast"
+    assert "comparator" in src
+
+
+def test_the_max_seq_provenance_guard_is_not_vacuous():
+    """A provenance check that passes on a bare number would be theatre."""
+    src = _COND_T.read_text(encoding="utf-8")
+    i = src.index("MAX_SEQ = 101")
+    preamble = src[max(0, i - 1200):i]
+    assert "sizing probe" in preamble, (
+        "the provenance words must sit in the comment block ABOVE the assignment, not merely "
+        "somewhere in a 900-line file")
 
 
 def test_the_conditioned_template_writes_to_its_own_output_names():

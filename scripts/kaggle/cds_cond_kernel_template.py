@@ -78,6 +78,11 @@ OUT = os.environ.get("CDS_OUT", "/kaggle/working")
 INPUT_ROOT = os.environ.get("CDS_INPUT_ROOT", "/kaggle/input")
 MAX_GENOMES = int(os.environ.get("CDS_MAX_GENOMES", "0")) or None
 STUB_MODEL = os.environ.get("CDS_STUB_MODEL", "") == "1"
+#: Local dry-run only. Unset on Kaggle, so the remote step count is untouched. Without it a stubbed
+#: run still executes the full STEP_CAP (verified once at 6792 steps, 108 s) which puts the harness
+#: into MINUTES -- and a dry-run that reaches minutes has become heavy work that belongs off this
+#: laptop under the standing compute-placement rule.
+MAX_STEPS_DRYRUN = int(os.environ.get("CDS_MAX_STEPS", "0")) or None
 
 #: Credited in the corpus manifest. The probe inherited the COMPARATOR's
 #: credit line by fork and reported a bare-CDS builder for a conditioned corpus.
@@ -167,8 +172,22 @@ LR = 1e-4
 # records. The sizing probe measures it; this kernel REFUSES to train until it is set, because a
 # MAX_SEQ below the real pair length would silently TRUNCATE the CDS half of every training example
 # -- the model would be trained on prompts with the target cut off, and nothing downstream could see it.
-MAX_SEQ = None       # set from wiki/glm_cds_sizing_probe_2026-12-09.json
-STEP_CAP = None      # explicit optimizer-step cap; Arm A sets 6792 to match the comparator
+# MEASURED, not guessed. The sizing probe tokenized 512 conditioned pairs with the real GENERator
+# tokenizer and found tokens_min == tokens_median == tokens_p95 == tokens_max == 101, i.e. ZERO
+# spread -- structural, because every pair is exactly CONTEXT+LENGTH = 600 bp by construction and
+# the tokenizer is k=6 (100 content tokens) plus one BOS. Reproduced locally under transformers
+# 5.14.1 and again in the 2026-12-12 dry-run on an 11,884-pair corpus.
+# EXACTLY 101, with no headroom, and the first version of this line got it backwards. MAX_SEQ is
+# used in ONE place -- as the threshold of the truncation refusal -- and never to set the padded
+# width (padding is "longest", measured width 101). So headroom does not "cost nothing": it costs
+# the SIGNAL. At 128 a corpus whose pairs tokenized to 120 would train silently at width 120 with
+# the geometry assumption broken and nothing said; at 101 the same corpus REFUSES. Binding the
+# constant to the measurement is what makes the measurement load-bearing.
+MAX_SEQ = 101
+#: The matched-duration contract. 6792 is the comparator's optimizer-step count; holding it fixed is
+#: what makes conditioning the only variable between Arm A and glm-cds-capacity-v1. Both training
+#: arms run this many steps, so the bare-CDS control is duration-matched to Arm A as well.
+STEP_CAP = 6792
 
 TIME_BUDGET_MIN = 430.0      # hard self-budget, well under the ~9 h GPU cap
 RESULTS = OUT + "/cds_cond_results.json"
@@ -283,32 +302,54 @@ def step1_imports():
     else:
         sh(sys.executable + " -m pip uninstall -y -q torchao")
         sh(sys.executable + " -m pip install -q peft")
-    import peft
     import torch
     import transformers
-    note("versions", peft=peft.__version__, transformers=transformers.__version__,
+    try:
+        import peft
+        _peft_ver = peft.__version__
+    except ImportError:
+        if not STUB_MODEL:
+            raise
+        # peft is NOT a declared dependency of this project (the heavy stack lives in the `ml`
+        # extra), so a local dry-run box may not have it. Installing it undeclared would be
+        # removed by the next `uv sync`, so the dry-run proceeds WITHOUT it and says so.
+        # HONEST COST, recorded rather than hidden: with peft absent the LoRA dispatch guard below
+        # does NOT run, so a dry-run on such a box cannot cover the peft dispatcher failure that
+        # killed a run in 2026-10. Everything else -- corpus, geometry, frame rail, tokenization,
+        # BOS, masking, manifest -- is covered. On a box WITH peft the guard runs as on Kaggle.
+        peft = None
+        _peft_ver = None
+    note("versions", peft=_peft_ver, transformers=transformers.__version__,
          torch=torch.__version__, cuda=torch.cuda.is_available())
+    if peft is None:
+        STATE["dryrun_coverage_gap"] = (
+            "peft absent locally: the LoRA dispatch guard and the real PEFT wrap were NOT exercised "
+            "by this dry-run. Corpus, geometry, frame rail, tokenization, BOS and manifest were."
+        )
+        note("peft_absent_dispatch_check_SKIPPED", covered=False,
+             reason="peft is not a declared dependency; see dryrun_coverage_gap in the result")
     import glm_generator_falsifier as cli  # noqa: F401
     from dna_decode.glm import corpus, falsifier, generate, knob_contract  # noqa: F401
 
     # the guard an import check cannot reach: the dispatcher only runs when an adapter is BUILT
     import torch.nn as nn
-    from peft import LoraConfig, get_peft_model
+    if peft is not None:
+        from peft import LoraConfig, get_peft_model
 
-    class _Tiny(nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.q_proj = nn.Linear(8, 8)
+        class _Tiny(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.q_proj = nn.Linear(8, 8)
 
-        def forward(self, x):
-            return self.q_proj(x)
+            def forward(self, x):
+                return self.q_proj(x)
 
-    tiny = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2))
-    n_train = sum(1 for q in tiny.parameters() if q.requires_grad)
-    if not n_train:
-        raise SystemExit("LORA DISPATCH DEAD: adapter built but nothing is trainable")
-    tiny(torch.zeros(1, 8)).sum().backward()
-    note("lora_dispatch_ok", trainable_tensors=n_train)
+        tiny = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2))
+        n_train = sum(1 for q in tiny.parameters() if q.requires_grad)
+        if not n_train:
+            raise SystemExit("LORA DISPATCH DEAD: adapter built but nothing is trainable")
+        tiny(torch.zeros(1, 8)).sum().backward()
+        note("lora_dispatch_ok", trainable_tensors=n_train)
 
     # the geometry guard, run EXPLICITLY so a bad constant costs milliseconds not hours
     knob_contract.validate_comparison_mode("cds", True, context=CONTEXT)
@@ -490,6 +531,18 @@ def _stub_model(tok):
         def enable_input_require_grads(self):
             return None
 
+        # The save/merge surface the training path calls. Writing a MARKER rather than weights:
+        # the dry-run tests that the calls are reachable and in the right order, and a stub's
+        # weights are meaningless, so persisting them would invite someone to score them.
+        def save_pretrained(self, path, **kw):
+            os.makedirs(path, exist_ok=True)
+            with io.open(os.path.join(path, "STUB_NOT_A_REAL_MODEL.txt"), "w",
+                         encoding="utf-8") as fh:
+                fh.write("Written by the local dry-run stub. Contains NO trained weights.\n")
+
+        def merge_and_unload(self):
+            return self
+
     vocab = int(getattr(tok, "vocab_size", 0) or 4128)
     return _StubModel(vocab)
 
@@ -662,7 +715,17 @@ def step5_train(tok, model, dev, seqs, arm=None):
     print("=== STEP 5 [%s]: LoRA fine-tune on frame-aligned CDS (context_bp=%d) ==="
           % (arm_name, ctx_bp), flush=True)
     import torch
-    from peft import LoraConfig, get_peft_model
+    try:
+        from peft import LoraConfig, get_peft_model
+    except ImportError:
+        if not STUB_MODEL:
+            raise
+        # The stub already exposes trainable parameters, so "wrap with LoRA" degenerates to
+        # identity. This is the PEFT-wrap half of the stub the dry-run is allowed to replace;
+        # the coverage it costs is recorded in STATE["dryrun_coverage_gap"].
+        LoraConfig = lambda **kw: None                                   # noqa: E731
+        def get_peft_model(m, _cfg):                                     # noqa: E306
+            return m
 
     peft_model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
     trainable = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
@@ -700,7 +763,12 @@ def step5_train(tok, model, dev, seqs, arm=None):
     note("rate_measured", sec_per_step=round(per_step, 3), total_steps=total_steps,
          projected_min=round(projected, 1), budget_min=TIME_BUDGET_MIN,
          probe_losses=[round(x, 4) for x in losses])
-    if STEP_CAP is not None and STEP_CAP < total_steps:
+    if MAX_STEPS_DRYRUN:
+        note("dryrun_step_cap", from_steps=total_steps, to_steps=MAX_STEPS_DRYRUN,
+             reason="LOCAL dry-run only; this is NOT the remote step count and no timing figure "
+                    "from a capped stubbed run means anything")
+        total_steps = MAX_STEPS_DRYRUN
+    elif STEP_CAP is not None and STEP_CAP < total_steps:
         # EXPLICIT cap wins over the wall-clock gate. Arm A holds duration at the
         # comparator's 6792 steps; letting the rate gate choose would move duration too
         # whenever the measured per-step time improved, and the arm would answer neither
@@ -905,6 +973,30 @@ def main():
             merged_paths[_arm["score_label"]] = step5_train(tok, model, dev, seqs, arm=_arm)
             del model
         STATE["arm_comparability"] = ARM_COMPARABILITY
+        if STUB_MODEL:
+            # THE DRY-RUN'S COVERAGE BOUNDARY, stated rather than implied. Steps 6 and 7 SAMPLE from
+            # the trained model and grade the result; a stub has random weights, so its samples are
+            # noise and any verdict computed from them would be a fiction wearing a verdict's shape.
+            # Worse, run_arm would try to load the stub's save_pretrained MARKER as a model.
+            # So the harness covers steps 0-5 -- mount, payload, imports, eval reference, corpus,
+            # geometry, frame rail, tokenization, BOS, masking, the training loop and the save/merge
+            # calls -- and stops. Scoring correctness is NOT in its scope and must not be inferred
+            # from a green dry-run.
+            STATE["dryrun_scope"] = {
+                "covered_steps": "0-5 (input mount, payload unpack, imports, eval reference, "
+                                 "corpus build, manifest geometry, frame rail, tokenization, BOS, "
+                                 "loss masking, training loop, save/merge call surface)",
+                "NOT_covered": "step6_score and step7_verdict -- they sample from the trained "
+                               "model, and a stub's samples are noise. Also the peft dispatch "
+                               "guard when peft is absent locally.",
+                "what_a_green_dryrun_does_NOT_mean": "it does not mean the arm will produce a "
+                                                     "correct verdict; it means the kernel reaches "
+                                                     "the scoring step without dying on plumbing.",
+            }
+            note("dryrun_stopping_before_scoring", covered="steps 0-5",
+                 reason="a stub model's samples are noise; see dryrun_scope")
+            STATE["status"] = "COMPLETE"
+            return
         step6_score(cli, merged_paths, dev)
         step7_verdict()
         STATE["status"] = "COMPLETE"

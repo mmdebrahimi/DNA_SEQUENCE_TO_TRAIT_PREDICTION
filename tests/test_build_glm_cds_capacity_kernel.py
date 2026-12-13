@@ -120,8 +120,18 @@ def test_the_committed_kernel_still_matches_on_everything_but_payloaded_sources(
     fm, cm = _members(fresh_p), _members(comm_p)
     assert set(fm) == set(cm), "payload file SET drifted from the committed kernel"
     drifted = sorted(k for k in fm if fm[k] != cm[k])
-    assert drifted == ["dna_decode/glm/corpus.py"], (
-        "unexpected payload drift vs the committed kernel: %r" % (drifted,))
+    assert drifted == [], (
+        "payload drift vs the committed kernel: %r.\n"
+        "The committed kernel is STALE: a payloaded source changed and the kernel was not "
+        "re-emitted. Fix by re-emitting, not by widening this list --\n"
+        "  uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \\\n"
+        "      --template scripts/kaggle/cds_capacity_kernel_template.py \\\n"
+        "      --out glm_cds_capacity_kernel.py\n"
+        "This assertion was ['dna_decode/glm/corpus.py'] while the kernel was awaiting re-emission "
+        "in the 2026-12-12 dry-run plan. It is [] now that it has been, and tightening it is the "
+        "point: a stale kernel is exactly what gets PUSHED to Kaggle, and during that plan the "
+        "staleness arose twice in one session -- once after editing the templates and once after "
+        "adding the dry-run step cap." % (drifted,))
 
 
 def test_payload_equivalence_test_is_not_vacuous():
