@@ -19,10 +19,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = ROOT / "scripts" / "kaggle" / "dryrun_kernel.py"
-SNAPSHOT = Path(
-    "D:/hf_cache/hub/models--GenerTeam--GENERator-v2-prokaryote-1.2b-base/snapshots/"
-    "8b2f768b0d293953518ff91d34600f9322ef1f94"
-)
 
 
 def _load_driver():
@@ -142,66 +138,37 @@ def test_a_kernel_that_never_records_its_import_provenance_fails_the_invariant(t
 
 
 # --------------------------------------------------------------------------------------------- #
-# The REAL tokenizer. These are the tests a stub tokenizer could never support.
+# The REAL tokenizer. Measured out-of-process via the `tok_facts` fixture -- see tests/conftest.py
+# for why the process boundary is load-bearing on this host. NOT a stub: the probe loads the real
+# cached DNAKmerTokenizer.
 # --------------------------------------------------------------------------------------------- #
 
-_HAVE_SNAPSHOT = SNAPSHOT.is_dir()
-_skip_no_tok = pytest.mark.skipif(
-    not _HAVE_SNAPSHOT, reason=f"GENERator tokenizer snapshot absent at {SNAPSHOT}")
+
+def test_the_harness_tokenizer_is_real_and_reproduces_the_kaggle_geometry(tok_facts):
+    """If this SKIPS, Steps 2/4/5 are blocked -- a skip here reads green while proving nothing about
+    BOS, which is exactly the blindness the plan's own risk flag names."""
+    assert tok_facts["tokenizer_class"] == "DNAKmerTokenizer"
+    assert tok_facts["add_bos_token"] is True
+    assert tok_facts["len_pair_default"] == 101
+    assert tok_facts["halves_concat_equals_whole"] is True
 
 
-@pytest.fixture(scope="module")
-def real_tok():
-    if not _HAVE_SNAPSHOT:
-        pytest.skip(f"GENERator tokenizer snapshot absent at {SNAPSHOT}")
-    os.environ.setdefault("HF_HOME", "D:/hf_cache")
-    from transformers import AutoTokenizer
-    return AutoTokenizer.from_pretrained(str(SNAPSHOT), trust_remote_code=True)
+def test_the_local_transformers_version_is_recorded_for_skew(tok_facts):
+    """The dry-run bounds LOCAL train/inference agreement, not remote agreement.
 
-
-@_skip_no_tok
-def test_the_tokenizer_is_the_real_dnakmer_with_bos_enabled(real_tok):
-    """If this SKIPS, Steps 2/4/5 are blocked -- a skip here reads green while proving nothing
-    about BOS, which is exactly the blindness the plan's own risk flag names."""
-    assert type(real_tok).__name__ == "DNAKmerTokenizer"
-    assert getattr(real_tok, "add_bos_token") is True
-    assert getattr(real_tok, "add_eos_token") is False
-    assert real_tok.bos_token_id is not None
-
-
-@_skip_no_tok
-def test_a_600bp_pair_is_101_tokens_and_the_halves_reconcile(real_tok):
-    """The geometry Step 4's BOS fix depends on, measured rather than assumed.
-
-    `tok(ctx)` carries BOS; `tok(cds, add_special_tokens=False)` does not; concatenated they equal
-    tokenizing the whole 600 bp pair with defaults. That IS the Step 4 contract.
+    The Kaggle run reported transformers 5.20.2; this host runs its own version. The version is
+    RECORDED rather than asserted equal -- pinning it would fail on every upstream bump for a reason
+    unrelated to the thing under test, and the point is attributability, not a match.
     """
-    import random
-    rng = random.Random(0)
-    ctx = "".join(rng.choice("ACGT") for _ in range(300))
-    cds = "ATG" + "".join(rng.choice("ACGT") for _ in range(297))
-    whole = real_tok(ctx + cds)["input_ids"]
-    ctx_ids = real_tok(ctx)["input_ids"]
-    cds_ids = real_tok(cds, add_special_tokens=False)["input_ids"]
-
-    assert len(whole) == 101, len(whole)
-    assert len(real_tok(ctx + cds, add_special_tokens=False)["input_ids"]) == 100
-    assert ctx_ids + cds_ids == whole, "the two-half encoding must be token-identical to the whole"
-    assert len(ctx_ids) + len(cds_ids) == 101
-    assert whole[0] == real_tok.bos_token_id
-    assert whole.count(real_tok.bos_token_id) == 1, "exactly one BOS, at position 0"
+    ver = tok_facts["transformers_version"]
+    assert ver and ver[0].isdigit(), ver
+    assert tuple(int(x) for x in ver.split(".")[:2]) >= (4, 0), ver
 
 
-@_skip_no_tok
-def test_the_repo_fake_tokenizer_could_not_have_caught_the_bos_mismatch(real_tok):
+def test_the_repo_fake_tokenizer_could_not_have_caught_the_bos_mismatch(tok_facts):
     """Non-vacuity for the whole 'real tokenizer' requirement: the existing stub has NO special
     tokens, so a test written against it is blind to BOS by construction."""
-    import random
-    rng = random.Random(1)
-    pair = "".join(rng.choice("ACGT") for _ in range(600))
-    fake_len = len(pair) // 3                      # the FakeTok convention: 1 token per 3 bases
-    real_len = len(real_tok(pair)["input_ids"])    # k=6 plus BOS
-    assert fake_len != real_len, (fake_len, real_len)
+    assert tok_facts["faketok_len_for_600bp"] != tok_facts["len_pair_default"]
 
 
 # --------------------------------------------------------------------------------------------- #

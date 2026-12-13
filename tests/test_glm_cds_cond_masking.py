@@ -316,120 +316,99 @@ def test_the_12h_comment_still_says_what_the_correction_quotes_it_as_saying():
 # ---------------------------------------------------------------------------
 # Step 4: the BOS mismatch and the bare-CDS control arm, measured with the REAL tokenizer.
 #
-# These are the tests FakeTok cannot support. It emits one token per 3 bases and carries no special
-# tokens at all, so every test written against it is blind to BOS BY CONSTRUCTION -- which is how
-# the mismatch survived into a pushed kernel in the first place.
+# The measurements come from `tests/support/tokenizer_probe.py` via the session-scoped `tok_facts`
+# fixture, which runs it in a SUBPROCESS. That is not a stub -- the probe loads the real cached
+# DNAKmerTokenizer and really drives `encode_conditioned`; only the process boundary moved, because
+# an in-process load of this remote-code tokenizer crashes pytest's own tmp_path fixture on this
+# host (see tests/conftest.py for the measurement).
+#
+# These are the checks FakeTok cannot support at all. It emits one token per 3 bases and carries no
+# special tokens, so any test written against it is blind to BOS BY CONSTRUCTION -- which is how the
+# mismatch survived into a pushed kernel.
 # ---------------------------------------------------------------------------
-import os as _os
-import random as _random
-
-_SNAPSHOT = Path(
-    "D:/hf_cache/hub/models--GenerTeam--GENERator-v2-prokaryote-1.2b-base/snapshots/"
-    "8b2f768b0d293953518ff91d34600f9322ef1f94"
-)
-_needs_tok = pytest.mark.skipif(
-    not _SNAPSHOT.is_dir(), reason=f"GENERator tokenizer snapshot absent at {_SNAPSHOT}")
 
 
-@pytest.fixture(scope="module")
-def real_tok():
-    if not _SNAPSHOT.is_dir():
-        pytest.skip(f"GENERator tokenizer snapshot absent at {_SNAPSHOT}")
-    _os.environ.setdefault("HF_HOME", "D:/hf_cache")
-    from transformers import AutoTokenizer
-    return AutoTokenizer.from_pretrained(str(_SNAPSHOT), trust_remote_code=True)
+def test_the_tokenizer_is_the_real_one_with_bos_enabled(tok_facts):
+    assert tok_facts["tokenizer_class"] == "DNAKmerTokenizer"
+    assert tok_facts["add_bos_token"] is True
+    assert tok_facts["add_eos_token"] is False
+    assert tok_facts["bos_token_id"] is not None
+    assert tok_facts["padding_side"] == "right"
 
 
-def _pairs(n, ctx=300, length=300, seed=11):
-    rng = _random.Random(seed)
-    out = []
-    for _ in range(n):
-        c = "".join(rng.choice("ACGT") for _ in range(ctx))
-        d = "ATG" + "".join(rng.choice("ACGT") for _ in range(length - 3))
-        out.append(c + d)
-    return out
-
-
-@_needs_tok
-def test_the_training_token_count_matches_the_inference_convention(real_tok):
+def test_the_training_token_count_matches_the_inference_convention(tok_facts):
     """THE Arm-A blocker. generate.py:229 tokenizes every prompt with defaults and this tokenizer
     sets add_bos_token=True, so inference ALWAYS supplies a leading BOS. Trained without it, the
     model never sees the token that leads every prompt it is asked to continue.
     """
-    enc = _load_fn(COND, "encode_conditioned")
-    pairs = _pairs(8)
-    ids, lab, att, st = enc(real_tok, pairs, 300, 512)
-    expected = (len(real_tok(pairs[0][:300])["input_ids"])
-                + len(real_tok(pairs[0][300:], add_special_tokens=False)["input_ids"]))
-    assert expected == 101, expected
-    assert int(att[0].sum()) == 101
-    assert st["width_tokens"] == 101
-    assert st["n_rows_with_wrong_bos"] == 0
+    assert tok_facts["len_ctx_default"] == 51          # 50 context tokens + BOS
+    assert tok_facts["len_cds_nospecial"] == 50
+    assert tok_facts["len_ctx_default"] + tok_facts["len_cds_nospecial"] == 101
+    assert tok_facts["len_pair_default"] == 101        # the Kaggle-measured figure, reproduced
+    assert tok_facts["len_pair_nospecial"] == 100
+    # The identity that lets the fix add BOS WITHOUT moving the mask boundary.
+    assert tok_facts["halves_concat_equals_whole"] is True
+    assert tok_facts["cond"]["attn_row0_sum"] == 101
+    assert tok_facts["cond"]["stats"]["width_tokens"] == 101
 
 
-@_needs_tok
-def test_exactly_one_bos_leads_every_example(real_tok):
-    enc = _load_fn(COND, "encode_conditioned")
-    ids, lab, att, st = enc(real_tok, _pairs(16), 300, 512)
-    bos = real_tok.bos_token_id
-    assert st["bos_id"] == bos
-    for row in range(ids.shape[0]):
-        present = [int(x) for x in ids[row][: int(att[row].sum())]]
-        assert present[0] == bos, row
-        assert present.count(bos) == 1, (row, present.count(bos))
+def test_exactly_one_bos_leads_every_example(tok_facts):
+    assert tok_facts["pair_first_token_is_bos"] is True
+    assert tok_facts["pair_bos_count"] == 1
+    assert tok_facts["cond"]["all_rows_single_leading_bos"] is True
+    assert tok_facts["cond"]["stats"]["n_rows_with_wrong_bos"] == 0
+    assert tok_facts["cond"]["stats"]["bos_id"] == tok_facts["bos_token_id"]
 
 
-@_needs_tok
-def test_bos_is_masked_and_the_scored_count_is_the_cds_half(real_tok):
+def test_bos_is_masked_and_the_scored_count_is_the_cds_half(tok_facts):
     """BOS is supplied at inference, not predicted, so scoring it would teach the model to emit a
-    token it is always given. Masking it leaves the gradient budget per step unchanged, which is
-    what keeps 'matched at 6792 steps' meaning a matched amount of learning."""
-    enc = _load_fn(COND, "encode_conditioned")
-    n = 10
-    ids, lab, att, st = enc(real_tok, _pairs(n), 300, 512)
+    token it is always given. Masking leaves the gradient budget per step unchanged, which is what
+    keeps "matched at 6792 steps" meaning a matched amount of learning."""
+    st = tok_facts["cond"]["stats"]
     assert st["bos_is_masked"] is True
-    assert (lab[:, 0] == -100).all(), "BOS must be masked"
-    cds_tokens = len(real_tok(_pairs(1)[0][300:], add_special_tokens=False)["input_ids"])
-    assert cds_tokens == 50
-    assert st["scored_tokens_total"] == n * cds_tokens
-    # The context (51 incl. BOS) is masked, the CDS half (50) is scored.
-    assert st["ctx_tokens_median"] == 51
+    assert tok_facts["cond"]["label_col0_all_masked"] is True
+    assert st["ctx_tokens_median"] == 51, "BOS + the 300 bp context are masked together"
+    n = tok_facts["cond"]["n_examples"]
+    assert st["scored_tokens_total"] == n * tok_facts["len_cds_nospecial"]
+    assert st["context_bp"] == 300
+    assert "conditioned" in st["geometry"]
 
 
-@_needs_tok
-def test_the_bare_cds_arm_degenerates_cleanly_at_context_zero(real_tok):
+def test_the_bare_cds_arm_degenerates_cleanly_at_context_zero(tok_facts):
     """`tok("")` is exactly [BOS], so context_bp=0 needs no special case and therefore adds no
-    second code path to keep in sync."""
-    enc = _load_fn(COND, "encode_conditioned")
-    bare = [p[300:] for p in _pairs(10)]
-    ids, lab, att, st = enc(real_tok, bare, 0, 512)
+    second code path to keep in sync. That was checked before the control arm relied on it."""
+    assert tok_facts["empty_string_default"] == [tok_facts["bos_token_id"]]
+    st = tok_facts["bare"]["stats"]
     assert st["context_bp"] == 0
     assert "bare CDS" in st["geometry"]
     assert st["ctx_tokens_median"] == 1, "only BOS is masked in the bare arm"
     assert st["n_rows_with_wrong_bos"] == 0
-    # Scored tokens = full row minus the single BOS.
-    assert st["width_tokens"] == 51
-    assert st["scored_tokens_total"] == 10 * 50
-    assert (lab[:, 0] == -100).all()
-    # And the row is token-identical to tokenizing the bare CDS with defaults.
-    whole = real_tok(bare[0])["input_ids"]
-    assert [int(x) for x in ids[0][: int(att[0].sum())]] == whole
+    assert st["width_tokens"] == tok_facts["len_cds_nospecial"] + 1
+    n = tok_facts["bare"]["n_examples"]
+    assert st["scored_tokens_total"] == n * tok_facts["len_cds_nospecial"]
+    assert tok_facts["bare"]["label_col0_all_masked"] is True
+    # Token-identical to tokenizing the bare CDS with defaults.
+    assert tok_facts["bare"]["row0_equals_default_tokenization"] is True
 
 
-@_needs_tok
-def test_a_missing_bos_is_REFUSED_not_silently_trained(real_tok):
+def test_the_two_arms_score_the_same_tokens_per_example(tok_facts):
+    """The matched-duration contract: conditioning changes WHAT is masked, never HOW MUCH is scored."""
+    cond = tok_facts["cond"]["stats"]
+    bare = tok_facts["bare"]["stats"]
+    per_cond = cond["scored_tokens_total"] / tok_facts["cond"]["n_examples"]
+    per_bare = bare["scored_tokens_total"] / tok_facts["bare"]["n_examples"]
+    assert per_cond == per_bare == tok_facts["len_cds_nospecial"]
+
+
+def test_a_missing_bos_is_REFUSED_not_silently_trained(tok_facts):
     """Non-vacuity for the BOS rail: a tokenizer that never emits BOS must be refused outright."""
-    enc = _load_fn(COND, "encode_conditioned")
+    assert tok_facts["nobos_refused"] is True
+    assert "exactly one BOS" in (tok_facts["nobos_message"] or "")
 
-    class _NoBosTok:
-        pad_token_id = real_tok.pad_token_id
-        bos_token_id = real_tok.bos_token_id
 
-        def __call__(self, s, add_special_tokens=True):
-            return real_tok(s, add_special_tokens=False)
-
-    with pytest.raises(SystemExit, match="exactly one BOS"):
-        enc(_NoBosTok(), _pairs(4), 300, 512)
+def test_faketok_could_not_have_caught_this(tok_facts):
+    """Why the real tokenizer is load-bearing rather than a nicety."""
+    assert tok_facts["faketok_len_for_600bp"] != tok_facts["len_pair_default"]
 
 
 def test_the_two_training_arms_are_declared_and_differ_in_one_variable():
