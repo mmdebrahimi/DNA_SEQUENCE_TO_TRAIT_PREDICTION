@@ -16,7 +16,7 @@ against the weekly quota and against that lower bound, and put a self-budget in 
   status: uv run python scripts/kaggle_push_poll.py status <slug>
   files : uv run python scripts/kaggle_push_poll.py files  <slug>              # sizes, NO download
   logs  : uv run python scripts/kaggle_push_poll.py logs   <slug> [dest.log]   # kilobytes
-  pull  : uv run python scripts/kaggle_push_poll.py pull   <slug> <dest_dir> [--pattern GLOB]
+  pull  : uv run python scripts/kaggle_push_poll.py pull   <slug> <dest_dir> [--pattern REGEX]
 
 REACH FOR `logs` BEFORE `pull`. A kernel's output is whatever it left in /kaggle/working, so one that
 caches a model there files GIGABYTES of redownloadable weights as "output" -- see pull.__doc__ for the
@@ -99,6 +99,13 @@ def status(slug: str) -> int:
 
 def pull(slug: str, dest: str, pattern: str | None = None) -> int:
     """Download kernel output. `pattern` forwards Kaggle's own `file_pattern` filter.
+
+    `file_pattern` IS A REGEX, NOT A GLOB -- measured 2026-12-13 against a real finished kernel.
+    `--pattern 'arm_*.json'` returned the LOG ONLY and not one of the 30 matching files, while
+    `--pattern 'arm_.*\.json'` returned all 30 in a single call and an exact filename returns that
+    one file. The glob form fails SILENTLY in the worst way: it exits 0 and prints a success line,
+    so it reads as "there was nothing to fetch" rather than "your pattern matched nothing". An
+    earlier version of this docstring said GLOB and cost 30 one-file-at-a-time calls and an HTTP 429.
 
     WHY THE FILTER EXISTS, measured rather than anticipated. A kernel's output is whatever it
     left in /kaggle/working, and a kernel that passes `cache_dir=/kaggle/working/hf_cache` to
@@ -183,7 +190,9 @@ def main() -> int:
     s = sub.add_parser("status"); s.add_argument("slug")
     q = sub.add_parser("pull"); q.add_argument("slug"); q.add_argument("dest")
     q.add_argument("--pattern", default=None,
-                   help="Kaggle file_pattern filter; use it to avoid downloading a model cache "
+                   help="Kaggle file_pattern REGEX (not a glob -- 'arm_.*\\.json', never "
+                        "'arm_*.json', which matches nothing and still exits 0); "
+                        "use it to avoid downloading a model cache "
                         "that the kernel left in /kaggle/working (see pull.__doc__)")
     f = sub.add_parser("files"); f.add_argument("slug")
     g = sub.add_parser("logs"); g.add_argument("slug"); g.add_argument("dest", nargs="?", default=None)

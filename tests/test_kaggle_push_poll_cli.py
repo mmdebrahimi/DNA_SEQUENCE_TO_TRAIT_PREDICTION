@@ -140,3 +140,21 @@ def test_docstring_does_not_restate_an_unresolved_session_cap(mod):
         "the retraction should NAME the withdrawn claim verbatim and in quotes -- a reader who only "
         "remembers the old figure needs to find it and see it struck"
     )
+
+
+def test_pattern_is_documented_as_a_regex_not_a_glob():
+    """Measured 2026-12-13: `arm_*.json` returns the LOG ONLY and still exits 0.
+
+    The glob form fails silently -- success line, no files -- so a reader who trusts a GLOB
+    docstring concludes there was nothing to fetch. Pinned because the wrong form already cost
+    30 one-file-at-a-time calls and an HTTP 429.
+    """
+    mod = _load()
+    doc = mod.__doc__ or ""
+    pull_doc = mod.pull.__doc__ or ""
+    assert "REGEX" in doc, "the usage block must not advertise a GLOB"
+    assert "GLOB]" not in doc, "the pull usage line still says GLOB"
+    assert "REGEX, NOT A GLOB" in pull_doc
+    # The working form must appear, and the broken one only as the thing being warned against.
+    assert r"arm_.*\.json" in pull_doc
+    assert "exits 0" in pull_doc, "the silent-success failure mode is the load-bearing half"
