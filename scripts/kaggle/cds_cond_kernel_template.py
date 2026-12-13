@@ -110,6 +110,9 @@ TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "0")) or None
 #: Bumped whenever the checkpoint's contents change meaning. A link refuses a checkpoint written
 #: under a different contract rather than silently resuming from a shape it cannot interpret.
 CHAIN_CONTRACT = "cds-chain-resume-v1"
+# Dry-run-only base-weight pin; see step4_model. None on any real run (env unset).
+_ds = os.environ.get("CDS_DRYRUN_SEED", "")
+DRYRUN_SEED = int(_ds) if _ds else None
 
 #: Credited in the corpus manifest. The probe inherited the COMPARATOR's
 #: credit line by fork and reported a bare-CDS builder for a conditioned corpus.
@@ -639,6 +642,19 @@ def step4_model():
         # an offline load against it would fail. Unset, HF_HOME governs and the real cached
         # snapshot resolves. Verified locally under transformers 5.14.1, HF_HUB_OFFLINE=1.
         tok = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True)
+        # DRY-RUN ONLY, and unreachable on Kaggle: this whole branch is behind STUB_MODEL, which a
+        # real run never sets. `_stub_model` builds nn.Linear/nn.Embedding from the GLOBAL RNG with
+        # no seed, so every process gets a DIFFERENT base -- which makes a cross-process comparison
+        # of trained weights impossible, because the LoRA updates flow through those base weights.
+        # That blocks the one check the chain most needs: driving the REAL `step5_train` twice
+        # (12->24 against 12->18->24) and comparing the resulting adapters. Pinning the base is what
+        # makes the difference between those two runs attributable to the RESUME rather than to the
+        # scaffolding -- the same mistake the equivalence harness already made once, where an
+        # unseeded base reported a resume defect that did not exist.
+        # It does NOT weaken the unseeded-training property amendment 7 depends on: that is about
+        # the real run's LoRA draw, and this seeds a stub the real run never constructs.
+        if DRYRUN_SEED is not None:
+            torch.manual_seed(DRYRUN_SEED)
         model = _stub_model(tok)
         dev = "cpu"
         model.to(dev)
@@ -831,10 +847,54 @@ def save_chain_checkpoint(path, peft_model, opt, step, arm_name, ctx_bp, corpus_
                      if torch.cuda.is_available() else None),
     }
     torch.save(blob, path + "/chain_state.pt")
+
+    # SELF-VERIFY THE CHECKPOINT WE JUST WROTE, HERE, AT LINK 1.
+    # The whole point is WHERE this runs. A resume fault otherwise surfaces in link 2 -- after a
+    # burned slug and roughly 3 h of a 30.0 h weekly quota shared with a peer session. These checks
+    # cost milliseconds and run before any of that is spent.
+    # The CUDA RNG arm is the specific reason this exists: `rng_cuda` is written and restored only
+    # when `torch.cuda.is_available()`, and this project's host has NO CUDA (measured: available
+    # False, device_count 0), so that branch has NEVER EXECUTED ANYWHERE -- while LoRA dropout on a
+    # T4 draws from exactly that generator. A local dry run cannot cover it, so the kernel checks it
+    # on the machine that has it.
+    _rt = {}
+    try:
+        _back = torch.load(path + "/chain_state.pt", map_location="cpu", weights_only=False)
+        if _back["trainable_digest"] != tdigest:
+            raise RuntimeError("chain_state.pt reloads with a different trainable_digest")
+        if _back["step"] != int(step) or _back["arm"] != arm_name:
+            raise RuntimeError("chain_state.pt reloads with a different step/arm")
+        _rt["reload_ok"] = True
+
+        # Setting the state we just read back is semantically a no-op (it IS the current state), so
+        # this probes the save/restore API without perturbing the training stream.
+        torch.set_rng_state(_back["rng_cpu"])
+        if not torch.equal(torch.get_rng_state(), _back["rng_cpu"]):
+            raise RuntimeError("cpu RNG state does not round-trip")
+        _rt["rng_cpu_roundtrip"] = True
+
+        if torch.cuda.is_available():
+            if _back["rng_cuda"] is None:
+                raise RuntimeError("CUDA is available but rng_cuda was saved as None")
+            torch.cuda.set_rng_state_all(_back["rng_cuda"])
+            _now = torch.cuda.get_rng_state_all()
+            if len(_now) != len(_back["rng_cuda"]) or not all(
+                    torch.equal(a, b) for a, b in zip(_now, _back["rng_cuda"])):
+                raise RuntimeError("cuda RNG state does not round-trip")
+            _rt["rng_cuda_roundtrip"] = True
+        else:
+            # NOT "passed" -- NOT RUN. Stated so a green CPU dry run can never read as evidence
+            # that the CUDA path works.
+            _rt["rng_cuda_roundtrip"] = "NOT_EXERCISED_NO_CUDA_ON_THIS_HOST"
+    except Exception as exc:
+        note("chain_checkpoint_selfverify_FAILED", at=path, arm=arm_name,
+             error=f"{type(exc).__name__}: {exc}", checks=_rt)
+        raise
+
     # NB: note()'s first positional parameter is itself named `step` (the pipeline step label), so
     # a `step=` kwarg collides with it. Recorded as `at_step`.
     note("chain_checkpoint_written", at=path, at_step=int(step), arm=arm_name,
-         trainable_digest=tdigest[:16], contract=CHAIN_CONTRACT)
+         trainable_digest=tdigest[:16], contract=CHAIN_CONTRACT, selfverify=_rt)
     return tdigest
 
 

@@ -23,13 +23,23 @@ deliberately severs each guarantee in turn and the harness asserts the compariso
 four breakages are replayed by `tests/test_cds_chain_resume.py`.
 
 A HOST FACT THIS HARNESS HAD TO WORK AROUND, measured here 2026-12-13 and reusable: on this
-machine `tempfile.mkdtemp()` raises a Windows ACCESS VIOLATION (hard segfault, exit 139) once torch
-is imported -- even when given an explicit `dir=` -- while `os.makedirs` on the same path is fine,
-and `safetensors.save_file` on its own is fine. It is the same access-violation family CLAUDE.md
-already warns about for "the full suite while a torch job holds a model"; this pins the locus to
-`mkdtemp` specifically. The first version of this harness died there with NO output at all, which
-reads exactly like a failure of the thing under test rather than of the scaffolding around it. So:
-no tempfile anywhere below -- deterministic work directory, created and removed explicitly.
+machine `tempfile.mkdtemp()` raises a Windows ACCESS VIOLATION (hard segfault, exit 139) once
+**peft** is imported -- even when given an explicit `dir=` -- while `os.makedirs` on the same path
+is fine, and `safetensors.save_file` on its own is fine.
+
+ATTRIBUTED BY MEASUREMENT, AND MY FIRST ATTRIBUTION WAS WRONG. This docstring said "once torch is
+imported" for a day. Per-import, `import X` then `mkdtemp`: torch **exit 0**, transformers
+**exit 0**, accelerate **exit 0**, peft **exit 139**. So torch is harmless and peft alone is the
+trigger -- which is also why the suite's ~172 torch tests have always coexisted with `tmp_path`
+fixtures, a fact the torch wording could not explain and should have been checked against. The
+locus is `mkdtemp` specifically, not temp-dir creation: `os.makedirs` under the same peft import
+returns exit 0. It is adjacent to, but NOT the same as, the access-violation family CLAUDE.md warns
+about for "the full suite while a torch job holds a model" -- that one is about a model being held.
+
+The REMEDY is unchanged by the correction, because it never depended on which library it was: no
+tempfile anywhere below -- deterministic work directory, created and removed explicitly. The first
+version of this harness died there with NO output at all, which reads exactly like a failure of the
+thing under test rather than of the scaffolding around it.
 
 Run:  uv run python scripts/kaggle/verify_resume_equivalence.py
       uv run python scripts/kaggle/verify_resume_equivalence.py --all-breakages

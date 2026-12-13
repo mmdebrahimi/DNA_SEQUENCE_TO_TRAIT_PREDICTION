@@ -202,10 +202,11 @@ def test_the_chain_params_are_inert_on_kaggle_by_construction():
 
 
 # ========================================================== THE EQUIVALENCE HARNESS (subprocess)
-# Driven as a CHILD PROCESS on purpose. This host raises a Windows access violation when torch work
-# happens inside the pytest process (CLAUDE.md records the same family for "the full suite while a
-# torch job holds a model"), and the harness itself measured a precise instance: tempfile.mkdtemp()
-# segfaults once torch is imported. A child process keeps that entirely out of the test runner.
+# Driven as a CHILD PROCESS on purpose. On this host `tempfile.mkdtemp()` segfaults once **peft** is
+# imported (measured per-import: torch exit 0, transformers exit 0, accelerate exit 0, peft exit
+# 139), so heavy-library work is kept out of the pytest process entirely. An earlier version of this
+# comment blamed torch; that was wrong, and the suite's ~172 torch tests living happily beside
+# `tmp_path` was the evidence against it.
 
 import subprocess  # noqa: E402
 
@@ -215,13 +216,14 @@ _HARNESS = _ROOT / "scripts" / "kaggle" / "verify_resume_equivalence.py"
 def _peft_available():
     """Locate peft WITHOUT importing it.
 
-    `import peft` pulls torch into the PYTEST process, and that is the precise hazard the comment
-    above describes: with torch loaded, pytest's own `tmp_path` fixture access-violates inside
-    `pathlib.mkdir`, so an unrelated later test file dies with exit 139. Measured here: this file
-    plus tests/test_glm_cds_cond_corpus.py crashed in either order while each passed alone, and the
-    native traceback pointed at `_pytest/tmpdir.py getbasetemp` -- the same mkdir-under-temp fault
-    family as the `tempfile.mkdtemp` segfault recorded in verify_resume_equivalence.py.
-    `find_spec` resolves the module without executing it, so torch never enters this process.
+    `import peft` at COLLECTION time is itself the hazard: once peft is imported, pytest's own
+    `tmp_path` fixture access-violates inside `pathlib.mkdir`, so an unrelated LATER test file dies
+    with exit 139. Measured here: this file plus tests/test_glm_cds_cond_corpus.py crashed in either
+    order while each passed alone, and the native traceback pointed at `_pytest/tmpdir.py
+    getbasetemp` -- the same mkdir-under-temp locus as the `tempfile.mkdtemp` segfault recorded in
+    verify_resume_equivalence.py. peft is the trigger, NOT torch (per-import: torch exit 0, peft
+    exit 139), so the fix is not "keep torch out" but "do not import peft".
+    `find_spec` resolves the module without executing it, so peft never runs in this process.
     """
     return importlib.util.find_spec("peft") is not None
 
@@ -292,3 +294,67 @@ def test_the_checkpoint_path_is_PER_ARM_so_a_two_arm_chain_is_possible():
     assert 'ck_in = (RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name)' in body
     # and the convention matches the adapter/merged dirs it sits beside
     assert 'adapter_dir = ADAPTER if arm_name == "cond" else ADAPTER + "_" + arm_name' in body
+
+
+# ===================================================== THE REAL-PATH RESUME CHECK (2026-12-13)
+# The equivalence harness runs its OWN loop over a tiny GPT2 and borrows only the save/load
+# functions. That leaves the code that actually SHIPS -- `step5_train` -- checked at "a link added
+# steps" strength on optimizer and RNG continuity, which is the exact weakness this whole arm
+# exists to refuse. So the emitted kernel was driven twice through `dryrun_kernel.py`, one-shot
+# 12->24 against chained 12->18->24, and the resulting adapters compared:
+#
+#   cond            f89a72bef5d83f7448545fc6f2d443d3...  IDENTICAL on both paths
+#   bare_padmasked  9521238d96df8e46cc5c56c615f0dec7...  IDENTICAL on both paths
+#
+# non-vacuous: severing ONLY the RNG restore (2 lines) made both arms DIFFER while `steps_done`
+# stayed 24 on every run -- the project's own thesis, now measured on the real kernel rather than
+# on the harness. Non-trivial: steps 12/18/24 are 3 distinct digests, and the two arms differ from
+# each other. It needed `CDS_DRYRUN_SEED`, because `_stub_model` draws its base from the unseeded
+# global RNG, so each process had a different base and no cross-process comparison was possible.
+
+
+def test_dryrun_seed_cannot_affect_a_real_run(tpl):
+    """The base pin must be unreachable unless STUB_MODEL is set, which a real run never sets."""
+    assert tpl.DRYRUN_SEED is None, "with CDS_DRYRUN_SEED unset the pin must be absent entirely"
+    body = _TPL.read_text(encoding="utf-8")
+    i = body.index("def step4_model")
+    j = body.index("def step5_train")
+    step4 = body[i:j]
+    assert "if STUB_MODEL:" in step4
+    seed_at = step4.index("torch.manual_seed(DRYRUN_SEED)")
+    stub_at = step4.index("if STUB_MODEL:")
+    # the real-model branch begins at the post-stub os.makedirs(HF...)
+    real_at = step4.index("os.makedirs(HF")
+    assert stub_at < seed_at < real_at, (
+        "the seed must sit INSIDE the STUB_MODEL branch; outside it, it would pin a real run's "
+        "LoRA draw and silently break the unseeded-training property amendment 7 depends on"
+    )
+
+
+def test_checkpoint_selfverifies_at_save_time_and_raises_on_mismatch():
+    """A resume fault must surface at link 1, not at link 2 after ~3 h of a shared weekly quota."""
+    body = _TPL.read_text(encoding="utf-8")
+    i = body.index("def save_chain_checkpoint")
+    save = body[i:body.index("def load_chain_checkpoint")]
+    assert "weights_only=False" in save and 'chain_state.pt", map_location' in save, \
+        "the checkpoint must be RE-READ from disk, not trusted from the in-memory blob"
+    for expected in ("different trainable_digest", "does not round-trip", "raise"):
+        assert expected in save, f"save-time self-verification lost its {expected!r} check"
+
+
+def test_cuda_rng_arm_reports_not_exercised_rather_than_passing():
+    """A green CPU run must never read as evidence that the CUDA RNG path works.
+
+    `rng_cuda` is saved and restored only under `torch.cuda.is_available()`, and this host has no
+    CUDA at all (measured: available False, device_count 0), so that branch has never executed
+    anywhere -- while LoRA dropout on the T4 draws from exactly that generator.
+    """
+    body = _TPL.read_text(encoding="utf-8")
+    assert "NOT_EXERCISED_NO_CUDA_ON_THIS_HOST" in body, (
+        "the no-CUDA case must be recorded as NOT RUN; reporting it as a pass would make the one "
+        "untested property look verified"
+    )
+    i = body.index("def save_chain_checkpoint")
+    save = body[i:body.index("def load_chain_checkpoint")]
+    assert save.index("rng_cuda_roundtrip\"] = True") < save.index("NOT_EXERCISED_NO_CUDA"), \
+        "the real round-trip must be the CUDA branch and the marker the else branch"
