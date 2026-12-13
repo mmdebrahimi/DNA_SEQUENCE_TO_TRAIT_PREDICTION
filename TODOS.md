@@ -561,6 +561,49 @@ outcome-neutral the way the 2026-11-28 amendment was.
       **not** un-backtick it in README, which dodges the guard rather than answering it. Related and
       already open above: that same block still whitelists `--ignore` for prose deleted 2026-10-19.
 
+## CDS dry-run harness + the two Arm-A blockers — residuals (2026-12-12)
+
+Record: `wiki/glm_cds_dryrun_2026-12-12.json`. Harness: `scripts/kaggle/dryrun_kernel.py`.
+
+- [ ] **ESCALATED, NOT FIXED — a retracted cap is still load-bearing in two plan documents.** The
+      claim that a time budget sits "well under the ~9 h GPU cap" was removed from all three kernel
+      templates on 2026-12-12, because `wiki/kaggle_session_limits_2026-11-15.json` records the Kaggle
+      GPU session cap as UNRESOLVED. Two surfaces still rest on it: `wiki/plans-index.md:1237` asserts
+      "ARM B CANNOT BE ONE KAGGLE SESSION" and "41.9 h against a ~9 h GPU cap", and
+      `plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md:22` carries the same
+      sentence. **Why this was not edited here:** that premise is what the plan's whole shape rests on
+      (a sizing probe first, then a chained rather than single-session Arm B), so changing the line is a
+      decision about the plan, not a documentation correction. **It does not follow that Arm B is
+      safe** — the sayable claim needs no cap at all: 8.87 h overshoots the longest session this
+      project has ever completed (8.57 h) by 0.30 h, and that figure rests on an ~11,000x extrapolation
+      from 8 probe steps. The cheap decisive test is already named in the limits artifact: run with a
+      9.5 h ceiling, and either completing or being cut resolves it.
+- [ ] **The dry-run record contradicts itself on its own scope, and the narrower half is the stale
+      one.** `honest_limits[0]` says the harness covers "steps 0-5 ... does NOT cover step6_score or
+      step7_verdict", while `guards_added_after_an_adversarial_read` item 8 and the kernel's own
+      `dryrun_scope.covered_steps` in the same run record `0-7` with 30 of 30 cells scored. The kernel's
+      stamp is the accurate one. Left for the authoring session rather than edited by a documentation
+      pass, since the artifact is that session's record.
+- [ ] **Four gaps the harness cannot reach, carried forward verbatim from the record.** (a) The real
+      falsifier invocation inside `run_arm` is still replaced by a canned result, so a green dry-run
+      says the kernel runs end to end without dying on plumbing and says nothing about whether the
+      falsifier scores correctly. (b) `peft` is not a declared dependency and is absent on this host, so
+      the LoRA dispatch guard — which exists because a dispatcher failure killed a run in 2026-10 AFTER
+      the model download — was NOT exercised. (c) The remote step-count branch has never EXECUTED
+      locally: on Kaggle `STEP_CAP` binds at 6792 while locally `MAX_STEPS_DRYRUN` binds at 24 first;
+      the ordering was read and the arithmetic checked, not run. (d) Tokenizer version skew is real and
+      unresolved — local `transformers` 5.14.1 against 5.20.2 on the Kaggle run — so the measured
+      train/inference token agreement bounds LOCAL agreement only.
+- [ ] **The scoring-budget projection is an upper bound that one real run will replace.** Derived from
+      the comparator's own log rather than measured: a scoring cell costs AT MOST 11.8 min, so a 30-cell
+      grid is <= 355 min, and two training arms at ~41.0 min each give a worst case of ~437 min against
+      a 430 min self-budget. It RECORDS rather than refuses, because refusing on a worst case would
+      block work that very likely fits, and the seed-major grid order makes a real shortfall graceful.
+      `step6_score` now records per-cell minutes, so the first real run ends the guessing.
+- [ ] **Not backfilled:** the earlier CDS-ladder commits (2026-12-09 / 12-10, `1fcba461` through
+      `8e02d055`) produced no `LESSONS_LEARNED.md` entry either. The 2026-12-12 entry covers only the
+      dry-run harness and the two Arm-A blockers.
+
 ## Pre-existing known limitations (not bugs)
 
 - **Live BV-BRC API integration**: `pilot.fetch_bvbrc_drug_counts` raises `NotImplementedError` when no `--ast-tsv` flag / env var / config entry is provided. Live REST endpoint resolution deferred until first real-data run. Workaround: download an AST TSV/CSV from BV-BRC.

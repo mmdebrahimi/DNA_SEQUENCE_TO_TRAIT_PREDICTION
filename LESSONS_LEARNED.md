@@ -1728,3 +1728,83 @@ and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor
   measurement — leaving both clauses exactly as written — removes the trap without taking the user's
   decision, and `ast.dump` equality plus a zero non-comment-line diff proves the edit changed no
   behaviour. A third option existed between "rewrite a frozen claim" and "leave a reader to inherit it".
+
+## 2026-12-12 — a remote artifact with no local execution path, and the stub that could not see the bug
+
+- **When the only way to execute an artifact is to submit it somewhere, every defect in it costs a
+  full remote cycle — and the cheapest fix is usually a local driver, not a more careful author.** A
+  Kaggle sizing probe took FOUR submissions at 30-70 minutes each to produce ONE measurement, and
+  three of the four failures were a missing `unpack()` call, a frame check reading position 0 of a
+  sequence whose coding part starts at 300, and the identical reading again because the fix was
+  applied to one of three sibling templates. None of those needs a GPU, a model download, or a
+  network. `scripts/kaggle/dryrun_kernel.py` now drives the same kernels locally in 22-38 seconds.
+  **The driver must run the EMITTED file, not the template it was generated from:** the defect that
+  mattered most lived in the embedded payload, and a template carries no payload, so a
+  template-level check could never have reproduced it.
+- **A test double that abstracts away the very axis under test is not a test, and the repo had one
+  for months without noticing.** The existing `FakeTok` emits one token per three bases and defines
+  no special tokens at all, so every test built on it was blind to beginning-of-sequence tokens *by
+  construction* — which is precisely how a training/inference mismatch on that token reached a
+  pushed kernel. The dry-run therefore stubs only the 1.2-billion-parameter model forward pass and
+  the adapter wrapper, and loads the REAL cached tokenizer. It reproduced the remotely-measured
+  width of 101 tokens exactly, locally, before the fix was written.
+- **Stubbing can be a safety property rather than a speed one, and the distinction is worth stating
+  in the code.** These kernels run `pip uninstall -y -q torchao` against `sys.executable`. On Kaggle
+  that is a disposable container; on a developer machine it is the project's own virtual
+  environment, so an unstubbed local run would mutate the developer's environment as a side effect
+  of running a test.
+- **Green is not evidence that a rail works — it is evidence that the thing the rail watches for is
+  absent.** Three of the four replayed defects had already happened remotely. The fourth, the
+  beginning-of-sequence mismatch, is the one this work existed to fix, and it had only ever been
+  observed passing. That shows the FIX works and says nothing about the REFUSAL. Re-introducing it
+  into a throwaway copy made the rail fire on all 11,884 rows with a message naming the mechanism.
+  Each replay was run in both directions — corrected baseline passing before, restored template
+  passing after — because a harness that has never reproduced a past failure is no evidence against
+  the next one, and one that fails on everything is no evidence of anything.
+- **The harness built to close fail-opens shipped with a fail-open, and the cause was trusting the
+  subject's exit code.** The driver reported `VERDICT: OK / exit 0` for a run that had printed
+  `=== ERROR ===` two lines earlier, because that kernel's `main()` catches its own exception and
+  returns, so the process exits cleanly. It now fails closed on the kernel's own recorded status:
+  only `COMPLETE` passes, and an absent or unrecognised status is a failure rather than a default
+  pass. **When a subject reports its own outcome, read that report — and treat a missing report as
+  bad news, not as silence.**
+- **A budget cut that returns normally can delete a design instead of reducing power, and loop order
+  is what decides which.** The scoring grid iterated arm-major (base, then conditioned, then
+  control) and returned on a time cut, and because that return is the normal path the run went on to
+  record itself `COMPLETE`. A run that scored two arms and dropped the control would have reported
+  success while containing no contrast at all — and the control arm is the whole of what makes the
+  result attributable. Seed-major ordering costs seeds evenly across every arm instead. **Degrade
+  the power, never the design**, plus an expected-cell manifest declared before scoring starts.
+- **Headroom on a refusal threshold is not free — it costs exactly the signal the threshold exists
+  to protect.** `MAX_SEQ` was first set to 128 "for headroom" above a measured width of 101. But it
+  is used in exactly one place, as the condition for refusing to train on truncated input, and never
+  to size anything; at 128 a corpus whose rows tokenized to 120 would have trained silently with the
+  geometry assumption already broken, while at 101 it refuses. The same constant was then found to
+  be exact for one arm and 50 tokens of slack for the other, so it is now derived per arm from the
+  structural fact the measurement confirmed. **Before adding slack to a limit, check whether the
+  limit is a size or a question.**
+- **Prose about a forbidden token is still an occurrence of that token.** A test asserts that two
+  adapter-saving method names appear nowhere in a kernel that trains nothing, and the first rewrite
+  satisfied the deletion but added a comment EXPLAINING the absence — which named both identifiers
+  and so violated the thing it was explaining. The comment now says so, because the trap generalises
+  to every text-level guard.
+- **A right verdict for a wrong reason routes the reader to the wrong place.** A structural test
+  sliced a function's source between two literal substrings; a NEW COMMENT mentioning the closing
+  marker moved the end boundary above the start, the slice became empty, and the test failed with
+  "the base model must be re-loaded inside the arm loop" against code where it still was. Reading
+  the abstract syntax tree instead puts the assertion at the level of the fact, where a comment
+  cannot move it. (Fourth instance in this repo of the same shape.)
+- **A staleness check that names one of three siblings reproduces the defect it is meant to catch.**
+  The frame-offset bug shipped twice because a fix was applied to one template and the test written
+  to hold it named the file that had just been edited. The equivalent check is now parametrized over
+  all three template/kernel pairs, with a companion test asserting the covered set equals the
+  kernels actually on disk — and it caught a genuinely stale kernel on its first run.
+- **A scheduled correction can be wrong in the same way as the claim it replaces, and this one was
+  also a provenance upgrade.** Three kernel templates asserted a time budget sat "well under the
+  ~9 h GPU cap". The 9 hours was never read from anywhere, so flagging it was right. The planned
+  remedy — replace it with "the documented 12.0 h" from a sibling builder — would have swapped one
+  unverified constant for another AND promoted it from "my constant" to "documented", when the 12.0
+  figure is a CODE COMMENT. The repo had already recorded the answer in
+  `wiki/kaggle_session_limits_2026-11-15.json`, which carries the cap as UNRESOLVED after six failed
+  probe routes and names that very file as an unverified claim. **Read the artifact that already
+  investigated the question before correcting a claim about it.**
