@@ -1741,8 +1741,8 @@ and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor
   **The driver must run the EMITTED file, not the template it was generated from:** the defect that
   mattered most lived in the embedded payload, and a template carries no payload, so a
   template-level check could never have reproduced it.
-- **A test double that abstracts away the very axis under test is not a test, and the repo had one
-  for months without noticing.** The existing `FakeTok` emits one token per three bases and defines
+- **A test double that abstracts away the very axis under test is not a test, and this one had been
+  in the tree since 2026-06-23.** The existing `FakeTok` emits one token per three bases and defines
   no special tokens at all, so every test built on it was blind to beginning-of-sequence tokens *by
   construction* — which is precisely how a training/inference mismatch on that token reached a
   pushed kernel. The dry-run therefore stubs only the 1.2-billion-parameter model forward pass and
@@ -1793,18 +1793,21 @@ and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor
   marker moved the end boundary above the start, the slice became empty, and the test failed with
   "the base model must be re-loaded inside the arm loop" against code where it still was. Reading
   the abstract syntax tree instead puts the assertion at the level of the fact, where a comment
-  cannot move it. (Fourth instance in this repo of the same shape.)
+  cannot move it.
 - **A staleness check that names one of three siblings reproduces the defect it is meant to catch.**
   The frame-offset bug shipped twice because a fix was applied to one template and the test written
   to hold it named the file that had just been edited. The equivalent check is now parametrized over
   all three template/kernel pairs, with a companion test asserting the covered set equals the
   kernels actually on disk — and it caught a genuinely stale kernel on its first run.
 - **A scheduled correction can be wrong in the same way as the claim it replaces, and this one was
-  also a provenance upgrade.** Three kernel templates asserted a time budget sat "well under the
-  ~9 h GPU cap". The 9 hours was never read from anywhere, so flagging it was right. The planned
-  remedy — replace it with "the documented 12.0 h" from a sibling builder — would have swapped one
-  unverified constant for another AND promoted it from "my constant" to "documented", when the 12.0
-  figure is a CODE COMMENT. The repo had already recorded the answer in
+  also a provenance upgrade.** A committed sizing artifact asserted that a measured duration sat
+  against a "~9 h GPU cap". The 9 hours was never read from anywhere, so flagging it was right. The
+  planned remedy — replace it with "the documented 12.0 h" from a sibling builder — would have
+  swapped one unverified constant for another AND promoted it from "my constant" to "documented",
+  when the 12.0 figure is a CODE COMMENT. The repo had already recorded the answer in
   `wiki/kaggle_session_limits_2026-11-15.json`, which carries the cap as UNRESOLVED after six failed
   probe routes and names that very file as an unverified claim. **Read the artifact that already
-  investigated the question before correcting a claim about it.**
+  investigated the question before correcting a claim about it.** The same claim then turned up a
+  second time, restated as a comment in all three kernel templates and found only by a later
+  adversarial read — which is the ordinary shape of this failure rather than an unlucky extra: a
+  retraction reaches the surface that prompted it and stops there.

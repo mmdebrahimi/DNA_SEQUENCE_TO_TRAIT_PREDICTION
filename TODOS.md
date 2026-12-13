@@ -571,8 +571,9 @@ Record: `wiki/glm_cds_dryrun_2026-12-12.json`. Harness: `scripts/kaggle/dryrun_k
       GPU session cap as UNRESOLVED. Two surfaces still rest on it: `wiki/plans-index.md:1237` asserts
       "ARM B CANNOT BE ONE KAGGLE SESSION" and "41.9 h against a ~9 h GPU cap", and
       `plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md:22` carries the same
-      sentence. **Why this was not edited here:** that premise is what the plan's whole shape rests on
-      (a sizing probe first, then a chained rather than single-session Arm B), so changing the line is a
+      claim in its own words ("against Kaggle's ~9 h GPU cap"). **Why this was not edited here:**
+      that premise is what the plan's whole shape rests on (a sizing probe first, then a chained
+      rather than single-session Arm B), so changing the line is a
       decision about the plan, not a documentation correction. **It does not follow that Arm B is
       safe** — the sayable claim needs no cap at all: 8.87 h overshoots the longest session this
       project has ever completed (8.57 h) by 0.30 h, and that figure rests on an ~11,000x extrapolation
@@ -584,7 +585,7 @@ Record: `wiki/glm_cds_dryrun_2026-12-12.json`. Harness: `scripts/kaggle/dryrun_k
       `dryrun_scope.covered_steps` in the same run record `0-7` with 30 of 30 cells scored. The kernel's
       stamp is the accurate one. Left for the authoring session rather than edited by a documentation
       pass, since the artifact is that session's record.
-- [ ] **Four gaps the harness cannot reach, carried forward verbatim from the record.** (a) The real
+- [ ] **Four of the record's nine honest limits, carried forward because they gate the next push.** (a) The real
       falsifier invocation inside `run_arm` is still replaced by a canned result, so a green dry-run
       says the kernel runs end to end without dying on plumbing and says nothing about whether the
       falsifier scores correctly. (b) `peft` is not a declared dependency and is absent on this host, so

@@ -99,7 +99,7 @@
   "evidence": "no new slug exists; the three kernels were emitted and driven LOCALLY only. The whole point of the plan is that the next push is the first one it makes."
  },
  "honest_limits": [
-  "SCOPE: the harness covers steps 0-5 (mount, payload, imports, eval reference, corpus, geometry, frame rail, tokenization, BOS, masking, training loop, save/merge calls). It does NOT cover step6_score or step7_verdict, which sample from the trained model -- a stub's samples are noise. A green dry-run does NOT mean the arm will produce a correct verdict; it means the kernel reaches scoring without dying on plumbing.",
+  "SCOPE: the harness covers steps 0-7 -- mount, payload, imports, eval reference, corpus build, manifest geometry, frame rail, tokenization, BOS, loss masking, the training loop, the save/merge call surface, the scoring grid's ORDER and completeness manifest, and the verdict's keying and arithmetic. What it does NOT cover is the real falsifier invocation inside run_arm (limit 9 below) and the peft dispatch guard when peft is absent locally (limit 2). A green dry-run does NOT mean the arm will produce a correct verdict; it means the kernel runs end to end without dying on plumbing.",
   "peft is NOT a declared dependency of this project and is absent on this host, so the LoRA dispatch guard -- which exists because a peft dispatcher failure killed a run in 2026-10 AFTER the model download -- was NOT exercised. On a box with peft it runs as on Kaggle.",
   "NO TIMING FIGURE from this run means anything. The forward is a 0.27M-parameter stub on CPU and the step count is capped at 24. The real rate comes from the sizing probe's T4 grid, not from here.",
   "The eval reference is a SUBSTITUTE: the real MG1655 GCF_000005845.2 is not in this host's refseq cache, so a different cached genome is staged under that filename to exercise the copy path. Plumbing only, and no dry-run number is a statement about MG1655.",
@@ -236,5 +236,11 @@
    },
    "it_proves_two_things_at_once": "the kernel refuses to call a short grid COMPLETE, AND the driver's fail-closed `status != COMPLETE` branch fires -- one of the two driver verdicts that had never been reached by any real run."
   }
+ },
+ "CORRECTION_2026-12-12_this_file_contradicted_itself_about_its_own_coverage": {
+  "what_was_wrong": "honest_limits[0] read 'the harness covers steps 0-5 ... It does NOT cover step6_score or step7_verdict' while the SAME file recorded covered_steps '0-7' and guard 8's measured_end_to_end showed 30 of 30 cells scored at status COMPLETE.",
+  "how_it_happened": "the limit was TRUE when written at commit fca2e6e9 and was not revised when 5dcc3690 extended the coverage to the scoring half. A limit is a claim with a timestamp, and widening what a thing covers is precisely the edit that invalidates the limit recording what it does not.",
+  "why_it_matters_more_than_an_ordinary_typo": "this file is the authoritative record of the run, and the contradiction pointed in the SAFE direction -- it under-claimed -- which is why nothing broke and also why nothing caught it. Under-claiming is as much a trust-surface falsehood as over-claiming, and this repo has the same pattern on record for the `forward` cell and the `--help` over-claim: a document drifting out of step with the enforced behaviour it describes.",
+  "found_by": "the /retrospective epilogue agent reading the artifact against its own git history, not by any test -- nothing checks a JSON artifact for internal consistency."
  }
 }
