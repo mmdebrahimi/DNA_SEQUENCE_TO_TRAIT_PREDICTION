@@ -410,9 +410,11 @@ def test_every_override_falls_back_to_its_kaggle_default(tpl, monkeypatch):
     for var in OVERRIDES:
         monkeypatch.delenv(var, raising=False)
     ns = _eval_override_lines(tpl)
-    for var, (_, name, kaggle_default, _s, _p) in OVERRIDES.items():
-        if name not in ns:
-            continue                      # not read by this template; the union check covers it
+    for var in _cds_vars_read(tpl):
+        _pfx, name, kaggle_default, _s, _p = OVERRIDES[var]
+        # LOUD, not skipped: the template reads this variable, so its assignment line MUST have
+        # been evaluated. Skipping a missing binding would turn a reformatted line into a pass.
+        assert name in ns, f"{tpl.name} reads {var} but no `{_pfx}...` line was evaluated"
         assert ns[name] is kaggle_default or ns[name] == kaggle_default, (tpl.name, var, ns[name])
 
 
@@ -422,9 +424,9 @@ def test_every_override_is_actually_read_so_the_fallback_test_is_not_vacuous(tpl
     for var, (_, _n, _k, override, _p) in OVERRIDES.items():
         monkeypatch.setenv(var, override)
     ns = _eval_override_lines(tpl)
-    for var, (_, name, kaggle_default, _s, parsed) in OVERRIDES.items():
-        if name not in ns:
-            continue
+    for var in _cds_vars_read(tpl):
+        _pfx, name, kaggle_default, _s, parsed = OVERRIDES[var]
+        assert name in ns, f"{tpl.name} reads {var} but no `{_pfx}...` line was evaluated"
         assert ns[name] == parsed, (tpl.name, var, ns[name])
         assert ns[name] != kaggle_default, (tpl.name, var)      # the override really moved it
 
@@ -750,7 +752,9 @@ def test_every_read_of_the_stub_flag_is_an_if_test(tpl):
     The call-site test above comes at this from the stub HELPERS; this one from the FLAG. Every load
     of `STUB_MODEL` must be the test of an `if` (bare, or under `not`), so there is no third shape
     -- no truthy value folded into a config, no `note(..., stub=STUB_MODEL)` that reads like a gate
-    without being one. Measured sites: capacity 5, sizing 4, cond 5.
+    without being one. The floor in `_ungated_stub_flag_reads` keeps it non-vacuous; an exact
+    per-template count is deliberately NOT restated here, because the first version of this
+    docstring said "cond 5" when the real figure is 6.
     """
     assert _ungated_stub_flag_reads(tpl.read_text(encoding="utf-8")) == [], tpl.name
 
@@ -763,3 +767,50 @@ def test_the_if_test_check_rejects_a_flag_read_that_is_not_a_gate():
     assert smuggled != src
     assert _ungated_stub_flag_reads(smuggled), \
         "a STUB_MODEL read smuggled into a call argument is not detected"
+
+
+def test_the_override_binding_check_fires_on_a_reformatted_assignment(tmp_path):
+    """Non-vacuity for the `name in ns` assertion, which replaced a silent `continue`.
+
+    The prefix match is literal, so wrapping the right-hand side in parentheses still reads the
+    variable while no longer starting with the tested prefix. Before this assertion that produced a
+    PASS covering one fewer variable.
+    """
+    src = COND_TEMPLATE.read_text(encoding="utf-8")
+    old = 'STUB_MODEL = os.environ.get("CDS_STUB_MODEL", "") == "1"'
+    assert old in src
+    broken = tmp_path / "cds_reformatted_template.py"
+    broken.write_text(src.replace(old, 'STUB_MODEL = (os.environ.get("CDS_STUB_MODEL", "") == "1")'),
+                      encoding="utf-8")
+    assert "CDS_STUB_MODEL" in _cds_vars_read(broken)        # still read, so still required
+    ns = _eval_override_lines(broken)
+    assert "STUB_MODEL" not in ns, "the reformatted line was matched after all; pick another mutation"
+
+
+def test_the_declared_dryrun_coverage_matches_whether_the_stub_path_reaches_scoring():
+    """The two templates DIFFER here, and a reader who assumes otherwise is wrong in a costly way.
+
+    The cond kernel runs steps 0-7 under the stub, because `run_arm` returns a canned result. The
+    capacity kernel STOPS after step 5 and returns, because its `run_arm` has no stub and would try
+    to load the stub's `save_pretrained` MARKER as a model. Both say so in `dryrun_scope` -- so the
+    thing worth pinning is that each one's prose agrees with its control flow, which is the same
+    class of defect as a `--help` that advertises a retired screen.
+    """
+    checked = 0
+    for tpl in CDS_TEMPLATES:
+        tree = ast.parse(tpl.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.If) and isinstance(node.test, ast.Name)
+                    and node.test.id == "STUB_MODEL"):
+                continue
+            block = ast.unparse(node.body)
+            if "dryrun_scope" not in block:
+                continue
+            declares_scoring = "scoring" in block.split("NOT_covered")[0]
+            returns_early = any(isinstance(n, ast.Return) for n in ast.walk(node))
+            assert declares_scoring != returns_early, (
+                f"{tpl.name}: dryrun_scope says scoring is "
+                f"{'covered' if declares_scoring else 'not covered'} but the stub branch "
+                f"{'returns before it' if returns_early else 'falls through to it'}")
+            checked += 1
+    assert checked == 2, f"expected the capacity and cond templates to declare a scope; got {checked}"
