@@ -98,11 +98,11 @@ OUT = os.environ.get("CDS_OUT", "/kaggle/working")
 INPUT_ROOT = os.environ.get("CDS_INPUT_ROOT", "/kaggle/input")
 MAX_GENOMES = int(os.environ.get("CDS_MAX_GENOMES", "0")) or None
 STUB_MODEL = os.environ.get("CDS_STUB_MODEL", "") == "1"
-#: Local dry-run only. Unset on Kaggle, so the remote step count is untouched. Without it a stubbed
-#: run still executes the full STEP_CAP (verified once at 6792 steps, 108 s) which puts the harness
-#: into MINUTES -- and a dry-run that reaches minutes has become heavy work that belongs off this
-#: laptop under the standing compute-placement rule.
-MAX_STEPS_DRYRUN = int(os.environ.get("CDS_MAX_STEPS", "0")) or None
+#: NO dry-run step cap here, deliberately. The capacity and cond templates define one because
+#: they run a training loop that would otherwise execute the full remote step count locally;
+#: this file times individual grid cells and trains nothing, so there is no loop to cap. A
+#: constant defined and never read invites a future reader to set CDS_MAX_STEPS against this
+#: kernel and conclude it had an effect.
 
 #: Credited in the corpus manifest. The probe inherited the COMPARATOR's
 #: credit line by fork and reported a bare-CDS builder for a conditioned corpus.
@@ -496,16 +496,18 @@ def _stub_model(tok):
         def enable_input_require_grads(self):
             return None
 
-        # The stub here deliberately carries NO adapter-persisting or adapter-folding methods. The
-        # capacity and cond stubs have them because those kernels train; this file is a sizing probe
-        # that trains nothing and saves no adapter, and its test pins that by asserting the two
-        # method names appear NOWHERE in this file. Adding them via a shared stub broke the pin,
-        # correctly, and the fix is to delete the dead code rather than relax an invariant stating
-        # this file cannot persist an adapter at all.
+        # NO save_pretrained and NO merge_and_unload here, deliberately. The capacity and cond
+        # stubs define both because those kernels train and their training path calls them; this
+        # file is a sizing probe that trains nothing and saves no adapter, so there is no call site
+        # and they would be dead code pretending to be a capability.
         #
-        # This comment also cannot NAME them, which is the second half of the lesson: the first
-        # rewrite explained the absence using the very identifiers the test forbids, so the
-        # explanation re-broke the thing it was explaining.
+        # This comment can NAME them now, and that is the point. The pin in
+        # tests/test_glm_cds_sizing_probe.py used to be a substring search over this source, so the
+        # first attempt to explain the absence re-broke the test by mentioning the identifiers --
+        # and the tempting next move is to keep rephrasing until the grep goes quiet, which is
+        # editing the explanation to satisfy a check that was asking the wrong question. The pin
+        # now reads the AST and asserts that nothing DEFINES or CALLS either method, which is the
+        # behavioural fact, and honest prose about it costs nothing.
 
     vocab = int(getattr(tok, "vocab_size", 0) or 4128)
     return _StubModel(vocab)

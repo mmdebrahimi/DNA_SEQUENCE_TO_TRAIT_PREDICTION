@@ -814,3 +814,80 @@ def test_the_declared_dryrun_coverage_matches_whether_the_stub_path_reaches_scor
                 f"{'returns before it' if returns_early else 'falls through to it'}")
             checked += 1
     assert checked == 2, f"expected the capacity and cond templates to declare a scope; got {checked}"
+
+
+# --------------------------------------------------------------------------------------------- #
+# The driver's exit-code contract is 0 / 3 / 4, and it was reachable OUTSIDE that contract.
+#
+# `assert_manifest_matches_corpus` did `int(manifest["corpus_bp"])`, which raises TypeError on a
+# JSON `"corpus_bp": null` -- an entirely ordinary way for an interrupted kernel to leave the field.
+# `check_invariants` caught only ValueError, so the TypeError escaped main() and the process exited
+# 1: a code nothing documents, which a caller branching on 3-vs-4 reads as neither a fired rail nor
+# a harness fault. Found by the /test-epilogue epilogue agent on 2026-12-12.
+#
+# Fixed at BOTH levels on purpose. The helper now raises the type its own docstring promises, and
+# the driver treats ANY exception from an invariant check as a harness fault -- because the next
+# invariant added will have its own error types, and a handler listing types one at a time is a
+# handler that goes stale the moment someone adds a check.
+# --------------------------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize("corpus_bp,why", [
+    (None, "a JSON null, the interrupted-kernel case that caused the escape"),
+    ("not-a-number", "a string that cannot be parsed"),
+    ([1, 2], "a list"),
+    ({"a": 1}, "a dict"),
+    (object(), "an arbitrary object"),
+])
+def test_a_malformed_corpus_bp_raises_the_DOCUMENTED_error_type(tmp_path, corpus_bp, why):
+    """Not TypeError, not AttributeError -- ValueError, which is what callers catch."""
+    sys.path.insert(0, str(ROOT))
+    from dna_decode.glm.corpus import assert_manifest_matches_corpus
+    corpus = tmp_path / "glm_cds_cond_corpus.txt"
+    corpus.write_text("ACGT\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        assert_manifest_matches_corpus({"corpus_bp": corpus_bp}, corpus)
+
+
+def test_check_invariants_REPORTS_a_malformed_manifest_instead_of_raising(tmp_path):
+    """The driver-level half: a malformed manifest must become a FAILURE, never an exception.
+
+    check_invariants returning a list is what keeps the verdict inside 0/3/4. If it raises, main()
+    has no handler and the process exits 1.
+    """
+    mod = _load_driver()
+    work = tmp_path / "working"
+    work.mkdir()
+    (work / "repo").mkdir()
+    (work / "glm_cds_cond_manifest.json").write_text(
+        json.dumps({"corpus_bp": None}), encoding="utf-8")
+    (work / "glm_cds_cond_corpus.txt").write_text("ACGT\n", encoding="utf-8")
+    fails = mod.check_invariants(tmp_path, {"dna_decode_resolved_from": str(work / "repo")})
+    assert any("corpus_bp" in f for f in fails), fails
+
+
+def test_the_invariant_handler_catches_MORE_than_ValueError(tmp_path, monkeypatch):
+    """Non-vacuity, and it guards the generalisation rather than the one fixed symptom.
+
+    The point of widening the handler is the NEXT invariant, whose error types nobody has seen yet.
+    So the check forces an exception type that is not ValueError and requires it to be reported as a
+    harness fault rather than propagated.
+    """
+    mod = _load_driver()
+    work = tmp_path / "working"
+    work.mkdir()
+    (work / "repo").mkdir()
+    (work / "glm_cds_cond_manifest.json").write_text(
+        json.dumps({"corpus_bp": 4}), encoding="utf-8")
+    (work / "glm_cds_cond_corpus.txt").write_text("ACGT\n", encoding="utf-8")
+
+    import dna_decode.glm.corpus as _corpus_mod
+
+    def _boom(*a, **k):
+        raise RuntimeError("a future invariant with an unforeseen error type")
+
+    monkeypatch.setattr(_corpus_mod, "assert_manifest_matches_corpus", _boom)
+    fails = mod.check_invariants(tmp_path, {"dna_decode_resolved_from": str(work / "repo")})
+    assert any("CRASHED" in f and "RuntimeError" in f for f in fails), fails
+    assert any("harness fault" in f for f in fails), (
+        "a crashing check must be labelled a harness fault, not left to read as a kernel verdict")

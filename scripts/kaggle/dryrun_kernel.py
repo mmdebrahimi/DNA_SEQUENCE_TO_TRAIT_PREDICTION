@@ -216,6 +216,14 @@ def check_invariants(scratch: Path, results: dict | None) -> list[str]:
             assert_manifest_matches_corpus(json.loads(man_p.read_text(encoding="utf-8")), corpus_p)
         except ValueError as exc:
             fails.append(f"manifest-vs-corpus: {exc}")
+        except Exception as exc:                                    # noqa: BLE001
+            # An invariant check that CRASHES is a harness fault and must land inside the declared
+            # exit-code contract (0 clean / 3 a rail fired / 4 a harness fault), not escape main()
+            # and exit 1 -- a code nothing documents and a caller branching on 3-vs-4 misreads as
+            # neither. Narrowing this to ValueError let a TypeError from `int(None)` do exactly
+            # that. The failure is still REPORTED, with its type, so a crash is never silence.
+            fails.append("manifest-vs-corpus check CRASHED (%s): %s -- this is a harness fault, "
+                         "not a verdict about the kernel" % (type(exc).__name__, exc))
     return fails
 
 

@@ -71,7 +71,66 @@ def test_an_oom_cell_is_reported_not_retried_smaller():
     assert "never silently retried" in src
 
 
+_PERSIST = ("save_pretrained", "merge_and_unload")
+
+
 def test_the_probe_trains_nothing_and_saves_no_adapter():
-    src = PROBE.read_text(encoding="utf-8")
-    assert "merge_and_unload" not in src and "save_pretrained" not in src
-    assert "TRAINS NOTHING AND SAVES NO ADAPTER" in src
+    """Rewritten 2026-12-12 to read the AST rather than grep the source text.
+
+    The substring form was RIGHT about the invariant and WRONG about where to check it, and it cost
+    two rounds to see that. Removing the two methods from this template left a comment explaining
+    their absence -- which NAMED them, so the grep stayed red and the explanation re-broke the thing
+    it explained. The reflex that follows is to keep rephrasing until the grep goes quiet, and that
+    is precisely the reflex this repo already has on record twice over: prose about a forbidden
+    token is still an occurrence of it, so a source-text search cannot distinguish "this file can
+    persist an adapter" from "this file discusses not persisting one".
+
+    The invariant that actually matters is behavioural: nothing here DEFINES either method and
+    nothing CALLS either one. Both are structural facts, so they are asserted against the parse
+    tree, where a comment cannot reach them.
+    """
+    import ast as _a
+    tree = _a.parse(PROBE.read_text(encoding="utf-8"))
+
+    defined = [n.name for n in _a.walk(tree)
+               if isinstance(n, (_a.FunctionDef, _a.AsyncFunctionDef)) and n.name in _PERSIST]
+    assert not defined, (
+        "the sizing probe defines %r -- it trains nothing and must not be able to persist an "
+        "adapter at all" % (defined,))
+
+    called = sorted({
+        n.func.attr if isinstance(n.func, _a.Attribute) else n.func.id
+        for n in _a.walk(tree)
+        if isinstance(n, _a.Call)
+        and ((isinstance(n.func, _a.Attribute) and n.func.attr in _PERSIST)
+             or (isinstance(n.func, _a.Name) and n.func.id in _PERSIST))
+    })
+    assert not called, "the sizing probe calls %r" % (called,)
+
+    assert "TRAINS NOTHING AND SAVES NO ADAPTER" in PROBE.read_text(encoding="utf-8")
+
+
+def test_the_no_adapter_check_reads_structure_and_not_prose():
+    """Two directions, because the point is that the two differ.
+
+    A comment naming the methods must NOT fail the check (that is the regression this rewrite
+    fixes), and a real definition or call MUST fail it (that is the invariant it still has to
+    enforce). A check that only satisfies one of those is either theatre or a tripwire.
+    """
+    import ast as _a
+
+    prose_only = _a.parse(
+        '"""A docstring mentioning save_pretrained and merge_and_unload."""\n'
+        "# save_pretrained, merge_and_unload\n"
+        "X = 1\n")
+    assert not [n for n in _a.walk(prose_only)
+                if isinstance(n, _a.FunctionDef) and n.name in _PERSIST]
+    assert not [n for n in _a.walk(prose_only) if isinstance(n, _a.Call)]
+
+    real = _a.parse("class M:\n    def save_pretrained(self, p):\n        pass\n"
+                    "m = M()\nm.save_pretrained('/tmp/x')\n")
+    assert [n.name for n in _a.walk(real)
+            if isinstance(n, _a.FunctionDef) and n.name in _PERSIST] == ["save_pretrained"]
+    assert [n.func.attr for n in _a.walk(real)
+            if isinstance(n, _a.Call) and isinstance(n.func, _a.Attribute)
+            and n.func.attr in _PERSIST] == ["save_pretrained"]

@@ -375,7 +375,18 @@ def assert_manifest_matches_corpus(manifest: dict, corpus_path) -> dict:
     """
     if "corpus_bp" not in manifest:
         raise ValueError("manifest has no 'corpus_bp' field to check")
-    claimed = int(manifest["corpus_bp"])
+    # int(None) raises TypeError, not ValueError, and a JSON manifest carrying "corpus_bp": null is
+    # an entirely ordinary way for an interrupted kernel to leave the field. The docstring promises
+    # a raise, and callers catch what the docstring names -- so a stray TypeError escaped the
+    # dry-run driver's own invariant handler and exited the process 1, a code outside its declared
+    # 0/3/4 contract. Normalising here keeps the promise at the place that makes it.
+    try:
+        claimed = int(manifest["corpus_bp"])
+    except (TypeError, ValueError):
+        raise ValueError(
+            "manifest 'corpus_bp' is %r, which is not an integer byte count. An absent or null "
+            "value usually means the kernel was interrupted before it finished the manifest."
+            % (manifest["corpus_bp"],)) from None
     actual = corpus_content_bytes(corpus_path)
     if claimed != actual:
         geo = manifest.get("geometry", {})
