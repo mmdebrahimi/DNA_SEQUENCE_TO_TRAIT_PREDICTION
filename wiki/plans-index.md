@@ -1239,3 +1239,27 @@ nothing to remove.
 - THE COMPARATOR MUST NOT MOVE. The confounded `glm-cds-capacity-v1` result is Arm A's baseline, so the builder is parameterized rather than forked and a golden sha256 test asserts the no-argument emission still matches the committed kernel byte-for-byte.
 
 ---
+## [plan_file: Local_Dry_Run_Harness_And_The_Two_Arm_A_Blockers_Plan/] 2026-12-12
+**Status:** as-built
+**Executed:** 2026-12-12 (sequential, all 6 steps) -> `executed_plans/Local_Dry_Run_Harness_And_The_Two_Arm_A_Blockers_Plan/`
+**Why as-built, not executed:** execution diverged from the plan in four recorded ways, each in
+`wiki/glm_cds_dryrun_2026-12-12.json`. (1) Step 6's premise was FALSE -- the plan and its /save-plan
+amendment both said to correct the session cap "to the documented 12.0 h", but
+`wiki/kaggle_session_limits_2026-11-15.json` records `gpu_session_cap.status == UNRESOLVED` and lists
+that very 12.0 h figure under `unverified_claims_in_this_repo`; the honest correction was written
+instead. (2) The plan's Pre-Change Baseline was stale (it said 14 failed / 6759 passed; the recorded
+`wiki/suite_baseline_2026-12-02.txt` says 43 failed / 10,010 passed / 148 skipped). (3) Step 5 named
+`scripts/kaggle/glm_cds_cond_kernel.py` as if it existed -- the cond template had never been emitted,
+so that kernel was CREATED here. (4) `MAX_SEQ` and `STEP_CAP` were left UNSET by the plan and are now
+armed from the measurement (101 / 6792), which required retargeting the guard that required them to
+be None. Scope also grew past the plan: a fourth defect replay (the BOS rail itself), the scoring
+plumbing exercised under a canned result, and a seed-major scoring grid.
+**Summary:** A sizing probe took four Kaggle submissions to produce one measurement, and all three failures were detectable locally in seconds with no GPU; this builds a dry-run that drives the EMITTED kernel locally and clears the two Arm-A blockers through it before the next submission.
+**Key decisions:**
+- Root cause is fork-by-copy with no shared core — three templates at 553/684/543 lines, 95% identical-line overlap between two of them, eleven functions defined in all three; one defect class produced three instances in three days and a fourth class is live at six occurrences across four files.
+- The narrow extraction is deliberate: manifest geometry and the frame-sanity check move beside `build_conditioned_cds_pairs` so the code that CREATES the layout is the code that REPORTS it, rather than extracting all eleven shared functions. Step 3 carries an explicit trigger to widen it if the same edit has to be made three times without deleting anything.
+- The dry-run uses the REAL cached `DNAKmerTokenizer` and stubs only the model forward and the PEFT wrap, because a stub tokenizer is the same defect shape the plan exists to fix — the existing `FakeTok` tests have no special tokens and could never surface the BOS mismatch.
+- Two Arm-A blockers are cleared in-plan: `encode_conditioned` passes `add_special_tokens=False` to both halves while `generate.py:229` prepends BOS at inference, and Arm A moves conditioning and pad-masking together, so a bare-CDS pad-masked control arm at the same 6,792 steps restores the one-variable contrast and is the only direct test of the pad-loss hypothesis.
+- Reuse is the repo's own `BAKED_*`/env override pattern at `build_promoteratlas_finetune_kernel.py:258-290`, whose inertness argument is load-bearing: the Kaggle kernel-push API has no env field, so the overrides are inert remotely and active locally by construction.
+
+---
