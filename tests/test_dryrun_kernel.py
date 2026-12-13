@@ -7,9 +7,11 @@ the BOS mismatch the harness was built to catch.
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import textwrap
@@ -123,6 +125,153 @@ def test_working_tree_import_is_an_invariant_failure(tmp_path):
     assert any("WORKING TREE" in f for f in rec["invariant_failures"]), rec["invariant_failures"]
 
 
+#: Enough of a results file to clear invariant 1, so these tests exercise the VERDICT branch rather
+#: than tripping over import provenance on the way to it.
+_PROV = 'os.path.join(out, "repo", "dna_decode")'
+
+
+def test_a_kernel_that_writes_no_results_is_NO_RESULTS_WRITTEN(tmp_path):
+    """The one verdict no real run has ever produced, so nothing had shown it fails CLOSED.
+
+    Exit 0 with no `*results*.json` is the shape of a kernel that died between its last flush and
+    its first write -- or of a driver whose glob stopped matching. Either way the run proves
+    nothing, and 'the process came back 0' is not evidence it ran.
+    """
+    k = _write_fake_kernel(tmp_path / "fake_silent_exit_kernel.py", '''
+        import os
+        os.makedirs(os.environ["CDS_OUT"], exist_ok=True)   # exits 0, writes NOTHING
+    ''')
+    proc, rec = _run_driver(k, tmp_path)
+    assert proc.returncode == 4, (proc.returncode, proc.stdout[-2000:], proc.stderr[-2000:])
+    assert rec["verdict"] == "NO_RESULTS_WRITTEN"
+    assert rec["results_found"] is False
+
+
+def test_an_unreadable_results_file_is_not_a_pass(tmp_path):
+    """`read_results` returns None on a JSONDecodeError, so a truncated flush lands in the same
+    fail-closed branch. Pinned separately because the CAUSE differs: here the file exists."""
+    k = _write_fake_kernel(tmp_path / "fake_truncated_kernel.py", '''
+        import os
+        out = os.environ["CDS_OUT"]
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "fake_results.json"), "w", encoding="utf-8") as fh:
+            fh.write('{"status": "COMPL')        # a flush cut mid-write
+    ''')
+    proc, rec = _run_driver(k, tmp_path)
+    assert proc.returncode == 4, (proc.returncode, proc.stdout[-2000:])
+    assert rec["verdict"] == "NO_RESULTS_WRITTEN"
+
+
+def test_a_kernel_that_records_ERROR_but_exits_zero_is_not_OK(tmp_path):
+    """THE FAIL-OPEN THIS BRANCH WAS ADDED FOR, and no test reached it before now.
+
+    The cond kernel's `main()` CATCHES its exception, records `status=ERROR` and returns, so the
+    process exits 0. The existing crash test raises instead, which lands in the `rc != 0` branch --
+    so deleting the `status == "ERROR"` branch would not have failed a single test, and a run that
+    printed `=== ERROR in 0.0 min ===` would have been graded by its exit code alone.
+    """
+    k = _write_fake_kernel(tmp_path / "fake_caught_error_kernel.py", f'''
+        import json, os
+        out = os.environ["CDS_OUT"]
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "fake_results.json"), "w", encoding="utf-8") as fh:
+            json.dump({{"status": "ERROR", "error": "caught and recorded, not raised",
+                       "dna_decode_resolved_from": {_PROV}}}, fh)
+    ''')
+    proc, rec = _run_driver(k, tmp_path)
+    # NON-VACUITY: the kernel really did exit 0, so the `rc != 0` branch cannot be what fired.
+    assert rec["kernel_exit"] == 0, rec
+    assert proc.returncode == 4, (proc.returncode, proc.stdout[-2000:])
+    assert rec["verdict"] == "KERNEL_ERROR", rec
+    assert "caught and recorded" in rec["kernel_error"]
+
+
+def test_an_incomplete_scoring_grid_is_not_reported_COMPLETE(tmp_path):
+    """The kernel-side completeness guard sets `status=INCOMPLETE_SCORING` and returns NORMALLY.
+
+    It was shown firing once, on a temporary template copy with TIME_BUDGET_MIN cut to 0.4 min,
+    which was then deleted -- so the driver half of that chain had no standing evidence. Only
+    COMPLETE is a pass; an unrecognised status cannot confirm completion.
+    """
+    k = _write_fake_kernel(tmp_path / "fake_short_grid_kernel.py", f'''
+        import json, os
+        out = os.environ["CDS_OUT"]
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "fake_results.json"), "w", encoding="utf-8") as fh:
+            json.dump({{"status": "INCOMPLETE_SCORING",
+                       "scoring_incomplete": {{"n_expected": 30, "n_scored": 6}},
+                       "dna_decode_resolved_from": {_PROV}}}, fh)
+    ''')
+    proc, rec = _run_driver(k, tmp_path)
+    assert proc.returncode == 4, (proc.returncode, proc.stdout[-2000:])
+    assert rec["verdict"] == "STATUS_NOT_COMPLETE:INCOMPLETE_SCORING", rec["verdict"]
+
+
+# --------------------------------------------------------------------------------------------- #
+# Invariant 2 -- the manifest-vs-corpus check. Reachable only when the run leaves BOTH a
+# `*manifest*.json` and a `*corpus*.txt`, which no fake kernel did, so the driver's only use of
+# `assert_manifest_matches_corpus` had never executed in a test. The helper's own unit tests live
+# in tests/test_glm_cds_cond_corpus.py; these two pin the WIRING, in both directions.
+# --------------------------------------------------------------------------------------------- #
+
+_CORPUS_KERNEL = '''
+    import json, os
+    out = os.environ["CDS_OUT"]
+    os.makedirs(out, exist_ok=True)
+    n, context, length = 20, 30, 30
+    rows = ["A" * context + "ATG" + "C" * (length - 3) for _ in range(n)]
+    with open(os.path.join(out, "fake_corpus.txt"), "w", encoding="utf-8", newline="\\n") as fh:
+        for r in rows:
+            fh.write(r + "\\n")
+    with open(os.path.join(out, "fake_manifest.json"), "w", encoding="utf-8") as fh:
+        json.dump({"corpus_bp": n * %s,
+                   "geometry": {"pair_bp": context + length, "cds_offset": context}}, fh)
+    with open(os.path.join(out, "fake_results.json"), "w", encoding="utf-8") as fh:
+        json.dump({"status": "COMPLETE",
+                   "dna_decode_resolved_from": os.path.join(out, "repo", "dna_decode")}, fh)
+'''
+
+
+def test_the_driver_catches_a_manifest_that_disagrees_with_its_corpus(tmp_path):
+    """`corpus_bp = n * length` on rows of `context + length` bases -- the committed defect, which
+    reported 17,657,400 bp for a 35,373,658-byte file. Here at tractable size, same arithmetic."""
+    k = _write_fake_kernel(tmp_path / "fake_badbp_kernel.py", _CORPUS_KERNEL % "length")
+    proc, rec = _run_driver(k, tmp_path)
+    assert proc.returncode == 4, (proc.returncode, proc.stdout[-2000:])
+    assert rec["verdict"] == "INVARIANT_FAILED", rec["verdict"]
+    assert any("manifest-vs-corpus" in f for f in rec["invariant_failures"]), \
+        rec["invariant_failures"]
+
+
+def test_the_same_kernel_with_the_right_corpus_bp_passes(tmp_path):
+    """Non-vacuity for the test above: it fails for the ARITHMETIC, not for writing a manifest."""
+    k = _write_fake_kernel(tmp_path / "fake_goodbp_kernel.py", _CORPUS_KERNEL % "(context + length)")
+    proc, rec = _run_driver(k, tmp_path)
+    assert proc.returncode == 0, (proc.returncode, proc.stdout[-2000:], proc.stderr[-2000:])
+    assert rec["verdict"] == "OK"
+    assert rec["invariant_failures"] == []
+
+
+@pytest.mark.parametrize("tpl", sorted((ROOT / "scripts" / "kaggle").glob("cds_*_template.py")),
+                         ids=lambda p: p.name)
+def test_each_kernel_writes_exactly_one_file_per_globbed_invariant_input(tpl):
+    """`_one()` returns None on zero hits AND on two or more, and invariant 2 is then SKIPPED with
+    nothing recorded. That is the right fail-closed shape for the driver, but it means a kernel
+    that grew a second `*manifest*.json` would silently stop being checked -- so the uniqueness
+    the glob assumes is pinned on the kernel side, where it is a property of three literals."""
+    src = tpl.read_text(encoding="utf-8")
+    for pat, kind in ((r'^RESULTS = OUT \+ "(/[^"]+)"', "results"),
+                      (r'^MANIFEST = OUT \+ "(/[^"]+)"', "manifest"),
+                      (r'^CORPUS_TXT = OUT \+ "(/[^"]+)"', "corpus")):
+        names = re.findall(pat, src, flags=re.M)
+        assert len(names) == 1, (tpl.name, kind, names)
+        assert kind in names[0], (tpl.name, kind, names[0])     # the glob really matches it
+    # and no OTHER output path of this kernel collides with those three globs
+    others = [m for m in re.findall(r'OUT \+ "(/[^"]+\.(?:json|txt))"', src)
+              if not re.search(r"results|manifest|corpus", m)]
+    assert all(not re.search(r"results|manifest|corpus", o) for o in others), others
+
+
 def test_a_kernel_that_never_records_its_import_provenance_fails_the_invariant(tmp_path):
     """Silence is not a pass. A missing field means the run cannot SHOW it used the payload."""
     k = _write_fake_kernel(tmp_path / "fake_silent_kernel.py", '''
@@ -178,46 +327,98 @@ def test_the_repo_fake_tokenizer_could_not_have_caught_the_bos_mismatch(tok_fact
 
 CDS_TEMPLATES = sorted((ROOT / "scripts" / "kaggle").glob("cds_*_template.py"))
 
+#: THE OVERRIDE TABLE, and it is a table rather than four hand-listed prefixes because the hand
+#: listing is exactly how `CDS_MAX_STEPS` slipped: it was added to all three templates on
+#: 2026-12-12 and to the driver's `build_env`, and the two tests below -- written before it existed
+#: -- kept passing while covering four of five variables. One table now feeds both directions AND
+#: the completeness check against the templates' real reads, so a sixth variable cannot be silently
+#: uncovered: `test_every_cds_override_a_template_reads_is_in_the_table` fails until it is listed.
+#:
+#: env var -> (the assignment line's prefix, the module name it binds, the KAGGLE value when unset,
+#:             the string to override it with, the value that override must parse to)
+OVERRIDES = {
+    "CDS_OUT": ("OUT = os.environ", "OUT", "/kaggle/working", "/scratch/x", "/scratch/x"),
+    "CDS_INPUT_ROOT": ("INPUT_ROOT = os.environ", "INPUT_ROOT", "/kaggle/input",
+                       "/scratch/in", "/scratch/in"),
+    "CDS_MAX_GENOMES": ("MAX_GENOMES = int(os.environ", "MAX_GENOMES", None, "3", 3),
+    "CDS_STUB_MODEL": ("STUB_MODEL = os.environ", "STUB_MODEL", False, "1", True),
+    "CDS_MAX_STEPS": ("MAX_STEPS_DRYRUN = int(os.environ", "MAX_STEPS_DRYRUN", None, "24", 24),
+}
+
+_LINE_PREFIXES = tuple(v[0] for v in OVERRIDES.values())
+
+
+def _eval_override_lines(tpl) -> dict:
+    """Exec every override assignment line of `tpl` in isolation and return the namespace.
+
+    Each prefix must match EXACTLY ONE line. A prefix matching zero lines would make the
+    corresponding assertion a KeyError rather than a silent pass, but an explicit count says which
+    variable went missing instead of leaving the reader to infer it from a traceback.
+    """
+    ns: dict = {"os": os}
+    matched = 0
+    for line in tpl.read_text(encoding="utf-8").splitlines():
+        if line.startswith(_LINE_PREFIXES):
+            exec(line, ns)                                     # noqa: S102 - one literal line
+            matched += 1
+    assert matched == len(OVERRIDES), (
+        f"{tpl.name}: matched {matched} override lines, expected {len(OVERRIDES)} -- "
+        f"missing {[n for _, n, *_ in OVERRIDES.values() if n not in ns]}")
+    return ns
+
 
 def test_there_are_three_cds_templates_to_check():
-    """Guards the two tests below against scoping to zero subjects."""
+    """Guards the tests below against scoping to zero subjects."""
     assert len(CDS_TEMPLATES) >= 3, [p.name for p in CDS_TEMPLATES]
 
 
 @pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
 def test_every_override_falls_back_to_its_kaggle_default(tpl, monkeypatch):
     """Evaluate each override line with the variable UNSET and confirm the Kaggle value."""
-    for var in ("CDS_OUT", "CDS_INPUT_ROOT", "CDS_MAX_GENOMES", "CDS_STUB_MODEL"):
+    for var in OVERRIDES:
         monkeypatch.delenv(var, raising=False)
-    src = tpl.read_text(encoding="utf-8")
-    ns: dict = {"os": os}
-    for line in src.splitlines():
-        if line.startswith(("OUT = os.environ", "INPUT_ROOT = os.environ",
-                            "MAX_GENOMES = int(os.environ", "STUB_MODEL = os.environ")):
-            exec(line, ns)                                     # noqa: S102 - one literal line
-    assert ns["OUT"] == "/kaggle/working", tpl.name
-    assert ns["INPUT_ROOT"] == "/kaggle/input", tpl.name
-    assert ns["MAX_GENOMES"] is None, tpl.name
-    assert ns["STUB_MODEL"] is False, tpl.name
+    ns = _eval_override_lines(tpl)
+    for var, (_, name, kaggle_default, _s, _p) in OVERRIDES.items():
+        assert ns[name] is kaggle_default or ns[name] == kaggle_default, (tpl.name, var, ns[name])
 
 
 @pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
 def test_every_override_is_actually_read_so_the_fallback_test_is_not_vacuous(tpl, monkeypatch):
     """A fallback that is never overridden is indistinguishable from a hardcoded constant."""
-    monkeypatch.setenv("CDS_OUT", "/scratch/x")
-    monkeypatch.setenv("CDS_INPUT_ROOT", "/scratch/in")
-    monkeypatch.setenv("CDS_MAX_GENOMES", "3")
-    monkeypatch.setenv("CDS_STUB_MODEL", "1")
-    src = tpl.read_text(encoding="utf-8")
-    ns: dict = {"os": os}
-    for line in src.splitlines():
-        if line.startswith(("OUT = os.environ", "INPUT_ROOT = os.environ",
-                            "MAX_GENOMES = int(os.environ", "STUB_MODEL = os.environ")):
-            exec(line, ns)                                     # noqa: S102
-    assert ns["OUT"] == "/scratch/x"
-    assert ns["INPUT_ROOT"] == "/scratch/in"
-    assert ns["MAX_GENOMES"] == 3
-    assert ns["STUB_MODEL"] is True
+    for var, (_, _n, _k, override, _p) in OVERRIDES.items():
+        monkeypatch.setenv(var, override)
+    ns = _eval_override_lines(tpl)
+    for var, (_, name, kaggle_default, _s, parsed) in OVERRIDES.items():
+        assert ns[name] == parsed, (tpl.name, var, ns[name])
+        assert ns[name] != kaggle_default, (tpl.name, var)      # the override really moved it
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_every_cds_override_a_template_reads_is_in_the_table(tpl):
+    """The completeness direction the hand-listed prefixes could not hold.
+
+    `CDS_MAX_STEPS` was read by all three templates for a day while the inertness tests covered
+    four of five variables and stayed green. This reads the variable names OUT of the template and
+    fails until each is in the table, so a new override cannot arrive uncovered.
+    """
+    read = set(re.findall(r'os\.environ\.get\(\s*"(CDS_[A-Z_]+)"', tpl.read_text(encoding="utf-8")))
+    assert read, tpl.name                                       # not vacuous: it reads some
+    assert read == set(OVERRIDES), (tpl.name, sorted(read ^ set(OVERRIDES)))
+
+
+def test_the_driver_sets_every_override_the_templates_read(monkeypatch, tmp_path):
+    """A variable a template reads but the driver never sets is inert LOCALLY too -- which makes
+    the local dry-run quietly take the Kaggle path (for `CDS_MAX_STEPS`, the full 6792-step cap)."""
+    for k in [k for k in os.environ if k.startswith("CDS_")]:
+        monkeypatch.delenv(k, raising=False)
+    mod = _load_driver()
+    env = mod.build_env(tmp_path, tmp_path / "in", 3, "D:/hf_cache", 24)
+    driver_sets = {k for k in env if k.startswith("CDS_")}
+    assert set(OVERRIDES) <= driver_sets, sorted(set(OVERRIDES) - driver_sets)
+    assert env["CDS_MAX_STEPS"] == "24" and env["CDS_STUB_MODEL"] == "1"
+    # A developer's exported CDS_MIN_CORPUS must not leak into a dry-run.
+    monkeypatch.setenv("CDS_MIN_CORPUS", "999999")
+    assert "CDS_MIN_CORPUS" not in mod.build_env(tmp_path, tmp_path / "in", 3, "D:/hf", 24)
 
 
 @pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
@@ -237,3 +438,241 @@ def test_every_template_records_where_dna_decode_resolved_from(tpl):
     """Without this field the driver cannot show the run used the payload and not the editable tree."""
     src = tpl.read_text(encoding="utf-8")
     assert 'STATE["dna_decode_resolved_from"]' in src, tpl.name
+
+
+# --------------------------------------------------------------------------------------------- #
+# The `if STUB_MODEL:` branches. The override tests above prove the FLAG parses; these prove what
+# the flag GATES. Static first (a stub reachable on Kaggle would replace the 1.2B model with a
+# 32-hidden toy on the remote run), then behavioural for the canned scoring result.
+# --------------------------------------------------------------------------------------------- #
+
+
+def _if_stub_model_line_ranges(tree) -> list[tuple[int, int]]:
+    """Line spans of every `if STUB_MODEL:` body in `tree` (the gate, not its else-branch)."""
+    out = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.If) and isinstance(n.test, ast.Name) and n.test.id == "STUB_MODEL":
+            body = n.body
+            out.append((body[0].lineno, max(getattr(s, "end_lineno", s.lineno) for s in body)))
+    return out
+
+
+def _ungated_stub_calls(src: str) -> list[str]:
+    """Calls to a `_stub*` helper that sit OUTSIDE every `if STUB_MODEL:` body.
+
+    Returned rather than asserted so the same predicate grades a real template and a deliberately
+    broken copy of one -- a check that has only ever been run on passing input is a check nobody
+    has tested.
+    """
+    tree = ast.parse(src)
+    ranges = _if_stub_model_line_ranges(tree)
+    stub_names = {n.name for n in ast.walk(tree)
+                  if isinstance(n, ast.FunctionDef) and n.name.startswith("_stub")}
+    calls = [n for n in ast.walk(tree)
+             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+             and n.func.id in stub_names]
+    assert calls, "no stub call sites at all -- the check would be vacuous"
+    return [f"{c.func.id}:{c.lineno}" for c in calls
+            if not any(lo <= c.lineno <= hi for lo, hi in ranges)]
+
+
+def _ungated_peft_handlers(src: str) -> list[str]:
+    """peft `except ImportError` handlers that do NOT open with `if not STUB_MODEL: raise`."""
+    bad, seen = [], 0
+    for node in ast.walk(ast.parse(src)):
+        if not isinstance(node, ast.Try) or "peft" not in ast.unparse(node.body):
+            continue
+        for h in node.handlers:
+            if h.type is None or "ImportError" not in ast.unparse(h.type):
+                continue
+            seen += 1
+            first = h.body[0]
+            if not (isinstance(first, ast.If) and ast.unparse(first.test) == "not STUB_MODEL"
+                    and isinstance(first.body[0], ast.Raise)):
+                bad.append(f"line {h.lineno}: {ast.unparse(first)[:60]}")
+    assert seen >= 2, f"found {seen} peft ImportError handlers; expected the import guard AND the " \
+                      "LoRA wrap, so the check is not scoped to zero subjects"
+    return bad
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_the_stub_substitutes_are_reachable_only_under_the_stub_flag(tpl):
+    """Every CALL to a stub substitute sits inside an `if STUB_MODEL:` body.
+
+    The stub's narrowness is the entire basis for trusting the dry-run, and that argument assumes
+    the remote run cannot reach it. A call that drifted out of the gate would make a Kaggle run
+    train a 32-hidden toy and report numbers for it.
+    """
+    assert _ungated_stub_calls(tpl.read_text(encoding="utf-8")) == [], tpl.name
+
+
+@pytest.mark.parametrize("tpl", CDS_TEMPLATES, ids=lambda p: p.name)
+def test_a_missing_peft_is_tolerated_only_under_the_stub_flag(tpl):
+    """`peft` is deliberately undeclared here (the heavy stack lives in the `ml` extra), so the
+    dry-run proceeds without it and records the coverage it costs. REMOTELY the same silence would
+    mean `get_peft_model` degenerates to identity and the run fine-tunes all 1.2B parameters
+    instead of a LoRA adapter -- so each handler must re-raise unless the stub flag is set."""
+    assert _ungated_peft_handlers(tpl.read_text(encoding="utf-8")) == [], tpl.name
+
+
+def test_both_stub_gate_checks_reject_a_template_whose_gate_is_removed():
+    """Non-vacuity, by MUTATION rather than by assertion -- the two checks above pass on every
+    template today, which on its own is equally consistent with their checking nothing."""
+    src = (ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py").read_text(encoding="utf-8")
+    # (1) the call is no longer conditional on the flag
+    unflagged = src.replace("if STUB_MODEL:", "if True:")
+    assert unflagged != src
+    assert _ungated_stub_calls(unflagged), "the stub-gate check accepts an ungated stub call"
+    # (2) the peft re-raise is dropped, so a remote import failure would be swallowed
+    swallowed = re.sub(r"\n(\s+)if not STUB_MODEL:\n\s+raise\n", "\n", src)
+    assert swallowed != src
+    assert _ungated_peft_handlers(swallowed), "the peft-gate check accepts a swallowed ImportError"
+
+
+COND_TEMPLATE = ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
+
+
+def _load_cond_under_stub(tmp_path, monkeypatch):
+    """Load the conditioned template with the stub flag ALREADY SET, so `STUB_MODEL` is True the
+    way a dry-run sets it rather than by patching the attribute afterwards.
+
+    Loaded fresh per test: the module's `STATE` is module-level mutable, and a fresh exec is the
+    cheapest way to keep these cases independent. Only constants and `def`s run at import.
+    `CDS_OUT` is redirected so `note()`'s flush writes into tmp_path, not `/kaggle/working`.
+    """
+    monkeypatch.setenv("CDS_STUB_MODEL", "1")
+    monkeypatch.setenv("CDS_OUT", str(tmp_path))
+    spec = importlib.util.spec_from_file_location("_cds_cond_tpl_under_stub", COND_TEMPLATE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.STUB_MODEL is True
+    return mod
+
+
+def test_the_canned_arm_result_is_deterministic_and_stamped_synthetic(tmp_path, monkeypatch):
+    """Determinism is what lets a dry-run be re-run and compared; the stamp is what stops any of
+    its numbers being read as a measurement."""
+    K = _load_cond_under_stub(tmp_path, monkeypatch)
+    a = K._stub_arm_result("finetuned", "cds", 7)
+    assert a == K._stub_arm_result("finetuned", "cds", 7)
+    assert a != K._stub_arm_result("finetuned", "cds", 11)       # the seed really moves it
+    assert a["SYNTHETIC_DRYRUN"] is True
+    assert set(a["model"]) == set(a["null"]) and K.PRIMARY_MODE in a["model"]
+
+
+def test_the_canned_result_drives_step7_down_a_real_branch_not_straight_to_indeterminate(
+        tmp_path, monkeypatch):
+    """The stub's value claim, pinned: steps 6 and 7 were EDITED and had never executed, and
+    scoring is the one place a defect costs remote hours instead of local seconds.
+
+    A canned result valued anywhere would make step6 run and step7 return
+    INDETERMINATE_UNDERPOWERED without touching the per-seed arithmetic, the control comparison or
+    the frozen bar -- a green dry-run covering nothing. The `+0.18` on the control set exists for
+    exactly that reason, so the branch it reaches is what gets asserted.
+    """
+    K = _load_cond_under_stub(tmp_path, monkeypatch)
+    merged = {a["score_label"]: "/stub/%s" % a["name"] for a in K.TRAIN_ARMS}
+    K.step6_score(None, merged, "cpu")
+
+    n_expected = len(K.SEEDS) * (len(K.TRAIN_ARMS) + 1) * 2      # +1 for the untrained base arm
+    assert K.STATE["scoring_expected"]["n_cells"] == n_expected
+    assert len(K.STATE["arms"]) == n_expected
+    assert "scoring_incomplete" not in K.STATE
+    assert K.STATE["scoring_is_SYNTHETIC_DRYRUN"] is True
+
+    K.step7_verdict()
+    summary = K.STATE["summary"]
+    # The prefix-collision concern, pinned rather than argued: `finetuned` and
+    # `finetuned_bare_padmasked` must stay SEPARATE keys, or the control folds into the graded arm.
+    assert len(summary) == (len(K.TRAIN_ARMS) + 1) * 2, sorted(summary)
+    assert "finetuned/cds" in summary and "finetuned_bare_padmasked/cds" in summary
+    assert summary["finetuned/cds"]["n_seeds"] == len(K.SEEDS)
+    # Step 7 got past the power gate AND the control separated, so the arithmetic really ran.
+    assert K.STATE["verdict"] != "INDETERMINATE_UNDERPOWERED", K.STATE["verdict_why"]
+    ctrl = summary["finetuned/cds_frameshift1"]["mean_gap"]
+    real = summary["finetuned/cds"]["mean_gap"]
+    assert ctrl - real > (summary["finetuned/cds"]["spread"] or 0.0), (real, ctrl)
+
+
+def test_a_grid_cut_by_budget_costs_SEEDS_not_an_ARM_and_is_refused_as_incomplete(
+        tmp_path, monkeypatch):
+    """Seed-major order is the load-bearing choice, and it was only ever demonstrated on a
+    temporary template copy that was deleted afterwards.
+
+    Arm-major order would score base, then cond, then the control -- so a cut deletes the CONTROL
+    ARM ENTIRELY and the run loses its only attribution. Seed-major completes every arm at seed 7
+    before any arm reaches seed 11, so a cut costs power evenly. Cut here after exactly one seed
+    block by moving the budget below any clock reading, which fires the real guard rather than a
+    patched `mins()` whose call count is an implementation detail.
+    """
+    K = _load_cond_under_stub(tmp_path, monkeypatch)
+    cells_per_seed = (len(K.TRAIN_ARMS) + 1) * 2
+    seen: list[tuple] = []
+    real_run_arm = K.run_arm
+
+    def counting(cli, label, path, device, natural_set, seed):
+        seen.append((label, natural_set, seed))
+        if len(seen) == cells_per_seed:
+            K.TIME_BUDGET_MIN = -1.0                            # cut at the NEXT cell
+        return real_run_arm(cli, label, path, device, natural_set, seed)
+
+    monkeypatch.setattr(K, "run_arm", counting)
+    merged = {a["score_label"]: "/stub/%s" % a["name"] for a in K.TRAIN_ARMS}
+    K.step6_score(None, merged, "cpu")
+
+    cut = K.STATE.get("scoring_incomplete")
+    assert cut, "the completeness guard did not fire"
+    assert cut["n_scored"] == cells_per_seed
+    assert cut["n_missed"] == cut["n_expected"] - cells_per_seed
+    # THE PAYOFF: one seed block covers EVERY arm, including the control arm scored last.
+    assert {lab for lab, _ns, _sd in seen} == set(K.STATE["scoring_expected"]["arms"])
+    assert {ns for _lab, ns, _sd in seen} == {"cds", "cds_frameshift1"}
+    assert {sd for *_x, sd in seen} == {K.SEEDS[0]}              # exactly one seed, not one arm
+
+
+def test_the_seed_major_claim_is_not_vacuous_because_arm_major_would_fail_it(tmp_path, monkeypatch):
+    """The test above passes; this shows the assertion it passes is DISCRIMINATING.
+
+    Same cells, same cut point, the other enumeration order. Under arm-major the first block is one
+    ARM at every seed, so the control arm -- scored last -- contributes nothing at all, which is
+    precisely the failure seed-major order exists to prevent.
+    """
+    K = _load_cond_under_stub(tmp_path, monkeypatch)
+    arms = ["base"] + [a["score_label"] for a in K.TRAIN_ARMS]
+    sets = ("cds", "cds_frameshift1")
+    cells_per_seed = len(arms) * len(sets)
+
+    seed_major = [(lab, ns, sd) for sd in K.SEEDS for lab in arms for ns in sets]
+    arm_major = [(lab, ns, sd) for lab in arms for ns in sets for sd in K.SEEDS]
+    assert len(seed_major) == len(arm_major)
+
+    assert {lab for lab, _, _ in seed_major[:cells_per_seed]} == set(arms)
+    assert {lab for lab, _, _ in arm_major[:cells_per_seed]} != set(arms)
+    assert len({lab for lab, _, _ in arm_major[:cells_per_seed]}) == 1   # one arm, all its seeds
+    # And the live kernel really enumerates the seed-major one.
+    K.step6_score(None, {a["score_label"]: "/stub" for a in K.TRAIN_ARMS}, "cpu")
+    assert [(a["arm"], a["natural_set"], a["seed"]) for a in K.STATE["arms"]] == seed_major
+
+
+def test_a_directory_is_not_a_genome_so_staging_counts_FILES(tmp_path):
+    """`find_genome_pairs` tests for both FILES, never for a directory listing.
+
+    This host's refseq cache holds 680 accession directories of which only ~465 carry a
+    `genome.fna`; the rest are empty shells. Counting directories would stage an absent genome
+    under a real accession name and the kernel would report a small corpus rather than a fault.
+    """
+    mod = _load_driver()
+    cache = tmp_path / "refseq_cache"
+    (cache / "GCF_complete").mkdir(parents=True)
+    (cache / "GCF_complete" / "genome.fna").write_text(">c\nACGT\n", encoding="utf-8")
+    (cache / "GCF_complete" / "annotations.gff3").write_text("##gff-version 3\n", encoding="utf-8")
+    (cache / "GCF_shell").mkdir()                                   # an empty shell
+    (cache / "GCF_fasta_only").mkdir()
+    (cache / "GCF_fasta_only" / "genome.fna").write_text(">c\nACGT\n", encoding="utf-8")
+
+    assert [p.name for p in mod.find_genome_pairs(cache, 1)] == ["GCF_complete"]
+    # Asking for more than exist is a HARNESS fault, not a quietly shorter run.
+    with pytest.raises(mod.HarnessError, match="only 1 of the requested 2"):
+        mod.find_genome_pairs(cache, 2)
+    with pytest.raises(mod.HarnessError, match="refseq cache absent"):
+        mod.find_genome_pairs(tmp_path / "nope", 1)
