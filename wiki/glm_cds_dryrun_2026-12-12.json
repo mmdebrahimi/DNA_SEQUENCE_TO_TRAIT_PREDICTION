@@ -235,6 +235,22 @@
     "exit": 4
    },
    "it_proves_two_things_at_once": "the kernel refuses to call a short grid COMPLETE, AND the driver's fail-closed `status != COMPLETE` branch fires -- one of the two driver verdicts that had never been reached by any real run."
+  },
+  "10_the_driver_could_exit_OUTSIDE_its_own_contract": {
+   "found_by": "the /test-epilogue epilogue agent, 2026-12-12",
+   "mechanism": "assert_manifest_matches_corpus did int(manifest['corpus_bp']), which raises TypeError on a JSON \"corpus_bp\": null -- an ordinary way for an interrupted kernel to leave the field. check_invariants caught only ValueError, so the TypeError escaped main() and the process exited 1: a code the exit-code docstring does not define, which a caller branching on 3-vs-4 reads as neither a fired rail nor a harness fault.",
+   "fixed_at_both_levels_on_purpose": {
+    "helper": "raises the type its own docstring promises for every malformed shape -- null, unparseable string, list, dict, arbitrary object -- each verified",
+    "driver": "treats ANY exception from an invariant check as a harness fault, because the next invariant will have its own error types and a handler listing them one at a time goes stale the moment someone adds a check. The crash is still REPORTED, with its type and labelled a harness fault, so it is never silence."
+   },
+   "the_agents_reason_for_not_fixing_it_did_not_hold": "it reported rather than fixed because the fix belongs in dna_decode/glm/corpus.py, which is payload-embedded, so editing stales all three emitted kernels and trips the drift test. But re-emitting is ONE command and the drift test exists precisely to force it -- the friction is the feature, not a reason to leave a defect in.",
+   "re_verified": "all three dry-runs green after the change: probe 21.8 s, capacity 31.3 s, cond 49.5 s"
+  },
+  "11_the_sizing_probe_pin_grepped_SOURCE_TEXT_and_cost_two_rounds": {
+   "what_happened": "removing the two adapter-persisting methods left a comment explaining their absence which NAMED them, so the substring pin stayed red and the explanation re-broke the thing it explained. The reflex that follows is to keep rephrasing until the grep goes quiet -- editing prose to satisfy a check asking the wrong question.",
+   "the_right_level": "the invariant is behavioural: nothing DEFINES and nothing CALLS either method. Both are structural facts, asserted against the parse tree where a comment cannot reach them.",
+   "the_payoff_is_the_proof": "the honest comment naming both methods is restored, so the source text now CONTAINS them: the old substring pin would be RED and the AST pin is green. The discrimination is shown on the real file, not only on synthetic trees.",
+   "third_recurrence": "this repo already records two instances of the same lesson in memory/feedback_assert_structural_facts_at_the_structures_level.md"
   }
  },
  "CORRECTION_2026-12-12_this_file_contradicted_itself_about_its_own_coverage": {
