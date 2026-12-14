@@ -1265,3 +1265,14 @@ plumbing exercised under a canned result, and a seed-major scoring grid.
 - Reuse is the repo's own `BAKED_*`/env override pattern at `build_promoteratlas_finetune_kernel.py:258-290`, whose inertness argument is load-bearing: the Kaggle kernel-push API has no env field, so the overrides are inert remotely and active locally by construction.
 
 ---
+## [plan_file: Unsquat_The_Reserved_Ceiling_Namespace_Without_Costing_The_Auto_Optimize_Rail_Plan/] 2026-12-14
+**Status:** candidate
+**Summary:** `scripts/declare_successor_arms.py:115` raises unless exactly one criterion key starts with `ceiling:`; the ledger has two, so one key cascades into 88 test failures across the 19 arms-ledger-reading files, red since commit `2ffab24d` on 2026-12-07.
+**Key decisions:**
+- The plan DIVERGES from the review's own recommendation. The review said to rename the squatting criterion off `ceiling:`, as the in-repo regression guard instructs. Measurement then showed `optimize_driver.py:226` filters on that exact tag and its comment states the rule — "Tagging a criterion `ceiling:` IS the opt-in" — so a rename silently drops the GENERator capacity question out of auto-optimize (rail R12), the precise rail that exists to stop an expensive arm being cancelled by a cheap one.
+- Two parts of the system hold contradictory assumptions and the plan resolves which wins: `declare_successor_arms` treats the `ceiling:` namespace as single-tenant, while `optimize_driver` builds a plural ceiling set by design. The fix makes the narrower consumer name its target instead of inferring it from namespace uniqueness.
+- The R5/R6 half is measured as SAFE either way: `ArmsLedger.all_ceiling_verdicts()` iterates every criterion without filtering, so `blocking()` protection survives a rename; only the R12 trigger is lost. That distinction is what makes the divergence decidable rather than a preference.
+- The fix overrides a written regression guard that was earned — the same squat previously took down 125 tests — so Step 2 re-points that guard to the stronger invariant and records which side won, rather than deleting it.
+- Step 3 re-applies the human-substrate criterion reverted earlier on 2026-12-14, under the `ceiling:` tag so R12 still sees it. The earlier revert's stated reason (a red surface where a regression could not be told from noise) is discharged by Steps 1-2; the real blocker was that the new criterion was a third squat on the same reserved namespace.
+
+---

@@ -1,0 +1,53 @@
+{
+  "schema": "arms-ledger-namespace-fix-v1",
+  "date": "2026-12-14",
+  "plan": "plans/Unsquat_The_Reserved_Ceiling_Namespace_Without_Costing_The_Auto_Optimize_Rail_Plan/technical-plan.md",
+  "status": "as-built",
+  "defect": {
+    "summary": "Three scripts resolved 'the ceiling criterion' by assuming the `ceiling:` namespace held exactly one member. A second ceiling criterion was declared on 2026-12-07 (commit 2ffab24d), so the assumption broke and stayed broken for 7 days.",
+    "sites": {
+      "scripts/declare_successor_arms.py": "raised DeclareError; 7 call sites across 2 scripts route through it",
+      "scripts/freeze_positional_arm_bar.py": "raised BarRefused; the function is PUBLIC and imported by 3 sibling freeze scripts",
+      "scripts/positional_arm_memo.py": "FAILED SILENTLY - a len(crits)==1 guard simply skipped, so the memo rendered without its DECISIONS verdict and printed no error"
+    },
+    "why_the_naive_fix_was_rejected": "The in-repo regression guard instructs renaming the squatting criterion off `ceiling:`. Measured: optimize_driver.py:226 filters on that exact tag and its own comment states 'Tagging a criterion `ceiling:` IS the opt-in' for auto-optimize, so a rename silently drops the GENERator capacity question out of rail R12. ArmsLedger.all_ceiling_verdicts() does NOT filter, so blocking() - and R5/R6 - survive a rename; only R12 is lost. That asymmetry is what made the choice decidable.",
+    "the_fix": "Anchor the resolver on `ceiling: best achievable prediction of bacterial promoter`. NOT invented here: tests/test_arms_ledger_name_and_unit_hygiene.py:63 and tests/test_arms_ledger_stack_arm.py:115 already defined exactly that string. A fallback accepts a lone bare `ceiling:` criterion, because an uncrowded namespace is unambiguous without an anchor and every synthetic fixture uses a generic key."
+  },
+  "measured": {
+    "baseline": {
+      "failed": 79,
+      "passed": 430,
+      "skipped": 4,
+      "files": 20,
+      "exit": 1
+    },
+    "after": {
+      "failed": 8,
+      "passed": "see note",
+      "files": 20
+    },
+    "failures_fixed": 71,
+    "regressions_introduced": 0,
+    "residual_all_pre_existing": true,
+    "residual_tests": [
+      "tests/test_positional_arm_record.py::test_a_direct_edit_round_trips_the_annotation_keys",
+      "tests/test_positional_arm_record.py::test_best_is_the_max_over_measured_metrics",
+      "tests/test_positional_arm_record.py::test_every_measured_arm_carries_a_metric_and_evidence",
+      "tests/test_positional_arm_record.py::test_measure_arm_would_raise_on_this_arm_which_is_why_the_write_is_direct",
+      "tests/test_positional_arm_record.py::test_the_arm_carries_off_schema_annotation_keys",
+      "tests/test_positional_arm_record.py::test_the_arm_is_declared_on_the_single_ceiling_criterion",
+      "tests/test_positional_arm_record.py::test_the_arms_partition_reconciles_with_the_declared_arm_count",
+      "tests/test_positional_arm_record.py::test_the_live_ceiling_verdict_agrees_with_the_partition_it_decomposes"
+    ],
+    "residual_attribution": "All 8 appear verbatim in the baseline failure list (set difference against the baseline is EMPTY). They are confined to one file and are not touched by this change."
+  },
+  "baseline_correction": "The plan recorded 88 failed / 372 passed over 19 files. That was stale by one commit: tests/test_mission_prose_claims.py was repaired earlier the same day, and tests/test_freeze_positional_arm_bar.py was ADDED to the set here because it holds the second defect site. The live baseline measured at execute time is 79/430/4 over 20 files, and that is what the comparison uses.",
+  "step_3_not_landed": {
+    "what": "Moving substrate-change-constructed-eukaryotic-or-human-panel-UNRUN onto its own HUMAN lentiMPRA ceiling criterion.",
+    "built_and_measured": true,
+    "cost": "30 additional failures, measured by reverting it and re-running the 8 affected files: 43 failures with the move vs 13 without, on identical code.",
+    "why_deferred": "About thirty guards pin the arm's presence UNDER the bacterial criterion by name (test_the_eukaryotic_arm_is_still_present, test_the_human_arms_metric_is_not_read_as_best, ...). They are not wrong, they are located. Re-pointing them is a distinct change needing its own plan.",
+    "what_changed_for_it": "The namespace collision WAS the blocker and is now gone. Verified while the move was applied: blocking() reported the new criterion at blocked:single-arm and the bacterial ceiling stayed met, exactly as designed."
+  },
+  "frozen_five_unchanged": true
+}

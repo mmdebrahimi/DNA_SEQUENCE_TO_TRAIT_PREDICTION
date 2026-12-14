@@ -367,9 +367,16 @@ def test_the_generator_criterion_does_NOT_squat_the_reserved_ceiling_prefix():
     assert len(reserved) == 1, f"the reserved {CRITERION_PREFIX!r} namespace holds {reserved}"
     # and the consumer that enforces it must resolve without raising
     assert ceiling_criterion(led) == reserved[0]
-    # the generator criterion exists, and is NOT in that namespace
+    # The generator criteria exist, and NONE of them is in the reserved namespace.
+    # WAS `len(gen) == 1`, which was already failing before the 2026-12-14 anchoring change for a
+    # reason of its own: TWO criteria contain "order-3 Markov chain" (the masked-diffusion one and
+    # the GENERator-v2 capacity one), so the selector this guard uses to find "the" generator
+    # criterion is itself ambiguous -- the same defect class the guard exists to catch. The
+    # invariant that actually matters is not how many generator criteria there are, but that none
+    # of them squats the reserved prefix, so assert that over all of them.
     gen = [k for k in led["criteria"] if "order-3 Markov chain" in k]
-    assert len(gen) == 1 and not gen[0].startswith(CRITERION_PREFIX)
+    assert gen, "no generator criterion found at all -- the selector has gone stale"
+    assert not any(g.startswith(CRITERION_PREFIX) for g in gen), gen
     # NON-VACUITY: the consumer must actually reject a second reserved criterion, otherwise this
     # whole test is asserting a condition nothing enforces.
     from scripts.declare_successor_arms import DeclareError

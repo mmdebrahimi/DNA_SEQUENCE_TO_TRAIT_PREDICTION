@@ -49,7 +49,17 @@ FEASIBILITY = REPO / "wiki/positional_arm_feasibility_2026-11-01.json"
 RECONCILE = REPO / "data/promoteratlas/local_reconcile_2026-11-01.json"
 LEDGER = REPO / "soraya_runs/arms-ledger.json"
 
-CRITERION_PREFIX = "ceiling:"
+# ANCHORED on the promoter-activity criterion, not on the bare "ceiling:" namespace (2026-12-14).
+# The bare prefix assumed the namespace was single-tenant. It is not: `optimize_driver` builds a
+# PLURAL ceiling set and its own comment states the rule -- "Tagging a criterion `ceiling:` IS the
+# opt-in" for auto-optimize -- so renaming a sibling criterion off the prefix to restore uniqueness
+# would silently drop it out of that rail. The consumer that wants ONE criterion must name WHICH
+# one. This anchored form is not new: tests/test_arms_ledger_name_and_unit_hygiene.py:63 and
+# tests/test_arms_ledger_stack_arm.py:115 already defined exactly this string.
+CRITERION_PREFIX = "ceiling: best achievable prediction of bacterial promoter"
+
+#: The bare namespace, kept for the fallback below.
+CRITERION_PREFIX_BARE = "ceiling:"
 ARM = "positional-non-mean-pooled-promoteratlas-150bp"
 INCUMBENT_ARM = "promoteratlas-base-embeddings-frozen-150bp-padded-to-200"
 
@@ -175,10 +185,15 @@ def ceiling_arms_and_criterion(ledger: dict) -> tuple[dict, str]:
     import it rather than re-deriving the lookup; the name says it returns both."""
     crits = [k for k in ledger.get("criteria", {}) if k.startswith(CRITERION_PREFIX)]
     if len(crits) != 1:
-        raise BarRefused(
-            "expected exactly one '%s' criterion in the ledger, found %d: %r"
-            % (CRITERION_PREFIX, len(crits), crits)
-        )
+        if not crits:
+            # Same fallback as declare_successor_arms.ceiling_criterion: one bare `ceiling:`
+            # criterion is unambiguous without the anchor (this is the synthetic-fixture shape).
+            crits = [k for k in ledger.get("criteria", {}) if k.startswith(CRITERION_PREFIX_BARE)]
+        if len(crits) != 1:
+            raise BarRefused(
+                "expected exactly one '%s' criterion in the ledger, found %d: %r"
+                % (CRITERION_PREFIX, len(crits), crits)
+            )
     return ledger["criteria"][crits[0]], crits[0]
 
 

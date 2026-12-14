@@ -210,18 +210,30 @@ headroom.
 - **Φ bounds proposals, not quality.** Σ budgets = **15** (4+4+3+3+1), so the mission is finite by
   construction; that is a termination guarantee, not evidence that any gap will close. Σ rose from 12
   because step 4 became a real gap instead of a footnote in this section.
-- **A LIVE structural defect is recorded here and deliberately NOT fixed.** The human arm
-  (`substrate-change-constructed-eukaryotic-or-human-panel-UNRUN` — the `-UNRUN` suffix is a stale
-  declaration label; its status is `measured`) still sits under the ceiling criterion whose text reads
-  *"bacterial promoter activity"*. `ceiling_verdict` takes `best` as a max over arm metrics, and the
-  K562 sibling result **0.5237 already exceeds the bacterial best 0.5076** — so this is live, not
-  hypothetical: a human lentiMPRA number can become `best` on a bacterial criterion. The arm's own
-  `metric_not_commensurable_with_siblings` field flagged it and left it. Moving it to its own criterion
-  was built and measured on 2026-12-14 and **reverted**, for a reason worth keeping: **the arms-ledger
-  test surface is already red** (19 ledger-reading test files, **88 failures measured at HEAD** before any
-  change; the move itself took that to 102, so it added 14), and a structural move made on top of a red
-  surface cannot be distinguished from a regression. Fix the surface first, or take the move as an explicit authority call. Recorded so it
-  cannot be re-discovered as new.
+- **The commensurability defect is UNBLOCKED but NOT fixed, and the reason the first attempt failed
+  was not the one recorded.** The human arm (`substrate-change-constructed-eukaryotic-or-human-panel-UNRUN`
+  — the `-UNRUN` suffix is a stale declaration label; its status is `measured`) still sits under the
+  ceiling criterion whose text reads *"bacterial promoter activity"*. `ceiling_verdict` takes `best` as
+  a max over arm metrics, and the K562 sibling result **0.5237 already exceeds the bacterial best
+  0.5076**, so this is live, not hypothetical.
+  **The earlier revert blamed the wrong cause.** It said the move could not be told apart from a
+  regression on a red surface. The real cause was that three scripts resolved "the ceiling criterion"
+  by assuming the `ceiling:` namespace held exactly one member — `declare_successor_arms` and
+  `freeze_positional_arm_bar` raised, and `positional_arm_memo` **degraded silently**, rendering its
+  memo without a DECISIONS verdict and printing nothing. Anchoring all three on
+  `ceiling: best achievable prediction of bacterial promoter` — the form the repo's own TESTS already
+  used — took the arms-ledger suite from **79 failures to 8, all 8 pre-existing, zero regressions**
+  (2026-12-14).
+  **What the move still costs, measured rather than assumed: 30 further failures.** Roughly thirty
+  guards pin the arm's presence *under the bacterial criterion* by name
+  (`test_the_eukaryotic_arm_is_still_present`, `test_the_human_arms_metric_is_not_read_as_best`, and
+  others). They are not wrong, they are located, and re-pointing them is its own change with its own
+  plan. The namespace was the blocker; it is gone. The move is now a scoped piece of work, not a
+  blocked one.
+- **A second instance of the same hazard is live and is NOT fixed.** The fragment-rung arm's `0.185`
+  is a FRACTION of a different ceiling (0.7928), not a Spearman, and sits in the same `max()` as tile
+  Spearmans. Its own ledger note says so and names this exact guard-structure question. It is harmless
+  today only because 0.185 is far below the bacterial best.
 - **Reopening the AMR track is a scope decision the user made, and its scope is narrow:** what CABBAGE
   contradicts is the premise that no usable label substrate exists. It does not reopen the embedding
   negatives and does not change the generative north star.

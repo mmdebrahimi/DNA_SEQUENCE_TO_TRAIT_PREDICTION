@@ -349,7 +349,12 @@ def test_verify_refuses_an_absent_anchor_source(tmp_path):
 @pytest.mark.skipif(not FEASIBILITY.is_file(), reason="feasibility artifact absent; run the probe")
 def test_verify_refuses_a_ledger_without_exactly_one_ceiling_criterion(tmp_path):
     _rec, led, rp, lp = _copies(tmp_path)
-    led["criteria"]["ceiling: a second one that should not exist"] = {}
+    # Must match the ANCHORED prefix (2026-12-14): a bare "ceiling: ..." key is no longer
+    # ambiguous, because the resolver now names WHICH ceiling criterion it wants. The
+    # condition this test pins -- two criteria answering the same question -- needs a key
+    # that actually collides with the promoter anchor.
+    from scripts.freeze_positional_arm_bar import CRITERION_PREFIX as _P
+    led["criteria"][_P + " a second one that should not exist"] = {}
     with pytest.raises(BarRefused, match="expected exactly one"):
         verify(reconcile_path=rp, ledger_path=_write(lp, led))
 
