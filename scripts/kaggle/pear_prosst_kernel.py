@@ -135,12 +135,32 @@ def pdb_sequence(pdb_path):
     return "".join(seq)
 
 
+def _dump(obj):
+    """Write the result file wherever the run currently stands. Safe to call repeatedly."""
+    try:
+        os.makedirs(OUT, exist_ok=True)
+        with open(f"{OUT}/pear_prosst_result.json", "w") as fh:
+            json.dump(obj, fh, indent=2)
+    except Exception:
+        traceback.print_exc()
+
+
 def main():
     mature = translate(MATURE_CDS).rstrip("*")
     print(f"mature protein: {len(mature)} aa\n{mature}\n", flush=True)
 
     result = {"mature_len": len(mature)}
+    globals()["RESULT"] = result          # so the finally in __main__ can dump a partial run
+    result["stage"] = "started"
+    # Write the stub IMMEDIATELY. On Kaggle /kaggle/working always exists and a crash still left a
+    # log, so a single end-of-run dump was survivable. Driven on Colab it is not: a disconnect, an
+    # OOM kill or an interrupted cell produced NO result file at all, and the only symptom the
+    # reader got was FileNotFoundError on the reporting cell -- a dead end that says nothing about
+    # what failed. An artifact that exists from the first second is diagnosable; one written only
+    # on success is evidence of success and of nothing else.
+    _dump(result)
 
+    result["stage"] = "esm2_masked_marginals"; _dump(result)
     # ---- 1. ESM2-650M masked marginals (GPU) --------------------------------------------------
     # DO NOT upgrade transformers/torch here. Kaggle ships a working GPU stack, and `pip install
     # --upgrade transformers torch` broke it on the first attempt with
@@ -180,6 +200,7 @@ def main():
     torch.cuda.empty_cache()
     print(f"freed ESM2; cuda reserved={torch.cuda.memory_reserved() / 2**30:.2f} GiB", flush=True)
 
+    result["stage"] = "resolve_structure"; _dump(result)
     # ---- 2. resolve structure + numbering (ABORTS rather than guessing) ------------------------
     # AlphaFold has NO model for any CTX-M-14 UniProt entry -- all 9 that contain the mature sequence
     # 404, because AlphaFold DB covers reference proteomes and these are plasmid-borne entries from
@@ -223,6 +244,7 @@ def main():
     result.update({"structure_source": "ESMFold v1, folded from the mature sequence",
                    "full_len": len(full_seq), "offset": offset, "pdb_matches_scored_seq": True})
 
+    result["stage"] = "prosst_table"; _dump(result)
     # ---- 3. ProSST structure tokens + variant table --------------------------------------------
     # ProSST-only deps. Deliberately NOT touching torch/transformers (see the note above).
     # torch_scatter is imported by the ProSST GVP encoder but only its scatter ops are used; the wheel
@@ -415,9 +437,20 @@ def main():
         result["prosst_table_path"] = "prosst_ctxm14_mature_UNVALIDATED.json"
         result["prosst_verdict"] = "QUANTIZER_FALLBACK_UNVALIDATED_NOT_A_MEASUREMENT"
         print("WROTE UNVALIDATED TABLE -- do NOT report this as a ProSST score", flush=True)
-    json.dump(result, open(f"{OUT}/pear_prosst_result.json", "w"), indent=2)
+    result["stage"] = "complete"
+    _dump(result)
     print("\nRESULT:", json.dumps(result, indent=2)[:2000], flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException:
+        # BaseException, not Exception: a KeyboardInterrupt (an interrupted Colab cell) is exactly
+        # the case that previously left nothing behind.
+        traceback.print_exc()
+        _r = globals().get("RESULT") or {}
+        _r["stage"] = f"crashed_at:{_r.get('stage', 'unknown')}"
+        _r["fatal_error"] = traceback.format_exc()[-4000:]
+        _dump(_r)
+        raise
