@@ -58,6 +58,7 @@ import shutil
 import io
 import json
 import os
+import random
 import subprocess
 import sys
 import tarfile
@@ -111,6 +112,19 @@ TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "0")) or None
 #: Bumped whenever the checkpoint's contents change meaning. A link refuses a checkpoint written
 #: under a different contract rather than silently resuming from a shape it cannot interpret.
 CHAIN_CONTRACT = "cds-chain-resume-v1"
+#: WHICH ARMS THIS LINK TRAINS, comma-separated names from ARM_CATALOGUE. "" = Arm A's own two-arm
+#: selection, so the default is byte-unchanged. A chain link bakes its own selection: link 1 trains
+#: the conditioned arm beside the shuffled-slice control, links 2 and 3 train the conditioned arm
+#: alone (the bare arm is a second variable and Arm B does not retrain it).
+LINK_ARMS = os.environ.get("CDS_LINK_ARMS", "")
+#: "none" skips the scoring grid entirely, for a training-only middle link. "" = score as Arm A
+#: does. A link that trains for five hours and then scores nothing must say so in its own artifact
+#: rather than looking like a scoring failure.
+LINK_SCORE = os.environ.get("CDS_LINK_SCORE", "")
+#: AMENDMENT_8D: the coverage control's permutation seed. Fixed so the control is reproducible, and
+#: consumed ONLY by a private random.Random -- never by torch.manual_seed, which would seed the
+#: LoRA init as a side effect and silently convert this unseeded arm into a seeded one.
+SHUFFLE_SEED = 4242
 # Dry-run-only base-weight pin; see step4_model. None on any real run (env unset).
 _ds = os.environ.get("CDS_DRYRUN_SEED", "")
 DRYRUN_SEED = int(_ds) if _ds else None
@@ -137,10 +151,38 @@ MERGED = "/tmp/glm_cds_merged"
 #:
 #: The CDS CONTENT is identical across the two arms -- the bare arm trains on `s[CONTEXT:]` of the
 #: very same pairs -- so corpus composition is held fixed by construction rather than by matching.
-TRAIN_ARMS = [
-    {"name": "cond", "context_bp": None, "score_label": "finetuned"},
-    {"name": "bare_padmasked", "context_bp": 0, "score_label": "finetuned_bare_padmasked"},
-]
+#: EVERY ARM THIS TEMPLATE KNOWS HOW TO TRAIN, keyed by name. `TRAIN_ARMS` below is Arm A's
+#: selection and resolves to exactly the previous two-element list at defaults -- the code-identity
+#: gate (AMENDMENT_7) is about the DEFAULT path, and a catalogue entry nothing selects is not on it.
+ARM_CATALOGUE = {
+    "cond": {"name": "cond", "context_bp": None, "score_label": "finetuned",
+             "shuffle_seed": None},
+    "bare_padmasked": {"name": "bare_padmasked", "context_bp": 0,
+                       "score_label": "finetuned_bare_padmasked", "shuffle_seed": None},
+    #: THE COVERAGE CONTROL (bar AMENDMENT_6, re-specified by AMENDMENT_8D). Conditioned exactly as
+    #: `cond` is -- same context, same encoding, same step target -- and differing ONLY in the order
+    #: the corpus is walked. It exists because the kernel SORTS its corpus and trains sequentially
+    #: with no shuffle, so a step cap TRUNCATES a sorted list rather than sampling it: Arm A's slice
+    #: is 100.0 pct A-initial at GC 47.20 against the corpus mean 53.22. Without this control,
+    #: "duration helps" and "the GC-rich genomes help" are the same observation.
+    #:
+    #: MATCHED BY CONSTRUCTION, NOT BY A COUNT. It permutes the full corpus and lets the same step
+    #: cap truncate it, so n_batches, total_steps and the visit window are identical and both arms
+    #: consume the same number of distinct sequences (13,572 -- NOT the 13,584 AMENDMENT_6 asserted;
+    #: the probe trains batches 0-5 and the main loop restarts at batch 0). Drawing a subset instead
+    #: would change n_batches and therefore the schedule, answering a different question.
+    "cond_shuffled": {"name": "cond_shuffled", "context_bp": None,
+                      "score_label": "finetuned_shuffled_slice", "shuffle_seed": SHUFFLE_SEED},
+}
+TRAIN_ARMS = [ARM_CATALOGUE["cond"], ARM_CATALOGUE["bare_padmasked"]]
+if LINK_ARMS:
+    _unknown = [n for n in LINK_ARMS.split(",") if n.strip() not in ARM_CATALOGUE]
+    if _unknown:
+        raise SystemExit(
+            "REFUSE: LINK_ARMS names %r, which is not in ARM_CATALOGUE (%s). A link that silently "
+            "dropped an unknown arm name would train fewer arms than its own plan says and report "
+            "the shortfall nowhere." % (_unknown, ", ".join(sorted(ARM_CATALOGUE))))
+    TRAIN_ARMS = [ARM_CATALOGUE[n.strip()] for n in LINK_ARMS.split(",")]
 
 #: WHICH ARMS MAY BE COMPARED WITH WHICH, stamped into the output so a later reader cannot rebuild
 #: the confound by differencing two arms that move more than one thing. Every entry names the ONE
@@ -935,6 +977,53 @@ def save_chain_checkpoint(path, peft_model, opt, step, arm_name, ctx_bp, corpus_
     return tdigest
 
 
+def resolve_resume_root(spec, input_root=None):
+    """Turn a resume SPEC into a real directory, or REFUSE. 'AUTO' searches the input mount.
+
+    WHY THIS EXISTS AND WHY IT REFUSES RATHER THAN GUESSES. A link past the first reads the previous
+    link's checkpoint off whatever Kaggle mounts, and the mount path is NOT predictable: the prior
+    chain measured that a dataset attached via `dataset_sources`, with status `ready`, did NOT appear
+    at /kaggle/input/<slug> at all, and that `kaggle datasets create` SKIPS subdirectories by default
+    while `--dir-mode zip` FLATTENS them. This checkpoint is a directory -- chain_state.pt beside an
+    `adapter/` subdirectory -- so a flattening transport yields a mount that looks present and breaks
+    `PeftModel.from_pretrained` only once the model is loaded, deep into a paid session.
+
+    So: find chain_state.pt BY NAME, require EXACTLY ONE, and require the adapter beside it. Zero
+    matches and many matches have different fixes and must not share a message; a flattened adapter
+    is reported as a TRANSPORT fault rather than as a missing checkpoint.
+    """
+    if spec != "AUTO":
+        return spec
+    root = input_root or INPUT_ROOT
+    hits = []
+    for dirpath, _dirnames, filenames in os.walk(root):
+        if "chain_state.pt" in filenames:
+            hits.append(dirpath.replace("\\", "/"))
+    hits.sort()
+    if not hits:
+        raise SystemExit(
+            "REFUSE: resume is AUTO but no chain_state.pt exists anywhere under %s. The previous "
+            "link's checkpoint did not reach this session -- check that it was attached and that "
+            "its source finished writing. Training a fresh adapter here would report a RESUMED run "
+            "that silently restarted from step zero." % root)
+    if len(hits) > 1:
+        raise SystemExit(
+            "REFUSE: resume is AUTO and %d checkpoints exist under %s (%s). Picking one would be a "
+            "guess about WHICH link this resumes, and the wrong guess re-trains an earlier segment "
+            "while reporting the later step count. Attach exactly one."
+            % (len(hits), root, ", ".join(hits)))
+    if not os.path.isdir(hits[0] + "/adapter"):
+        raise SystemExit(
+            "REFUSE: found chain_state.pt at %s but no adapter/ directory beside it. This is the "
+            "FLATTENING failure mode, not a missing checkpoint: the transport delivered the file "
+            "and dropped the directory, so the optimizer state is present and the WEIGHTS are not."
+            % hits[0])
+    note("resume_root_resolved", at=hits[0], searched=root,
+         why="located by filename under the input mount, because the mount path for an attached "
+             "source is not predictable on Kaggle")
+    return hits[0]
+
+
 def load_chain_checkpoint(path, corpus_digest, arm_name, ctx_bp):
     """Read a checkpoint and REFUSE anything that would make the chain incoherent."""
     import torch
@@ -1036,11 +1125,34 @@ def step5_train(tok, model, dev, seqs, arm=None):
     # rather than correct. The refusal stays as a guard against a genuinely crossed resume.
     ck_out = (CHECKPOINT_OUT if arm_name == "cond" else CHECKPOINT_OUT + "_" + arm_name) \
         if CHECKPOINT_OUT else ""
-    ck_in = (RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name) \
-        if RESUME_FROM else ""
+    # AUTO resolves to ONE discovered directory and is NOT per-arm suffixed -- there is a single
+    # mounted checkpoint and the arm-identity refusal inside load_chain_checkpoint is what catches a
+    # crossed resume. Suffixing a discovered path would instead fabricate a directory that does not
+    # exist and report it as a missing checkpoint, sending the diagnosis to the transport.
+    if not RESUME_FROM:
+        ck_in = ""
+    elif RESUME_FROM == "AUTO":
+        ck_in = resolve_resume_root(RESUME_FROM)
+    else:
+        ck_in = RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name
     if ctx_bp == 0:
         # Carve the CDS half out of the SAME pairs, so CDS content is held identical across arms.
         seqs = [x[CONTEXT:] for x in seqs]
+    _shuffle_seed = arm.get("shuffle_seed")
+    if _shuffle_seed is not None:
+        # A PRIVATE Mersenne state. `random.Random(seed)` leaves BOTH the `random` module's global
+        # state and torch's generators untouched; `torch.manual_seed` here would seed the LoRA init
+        # as a side effect, which is precisely what the code-identity gate (AMENDMENT_7) rests on
+        # NOT happening -- it would convert an unseeded arm into a seeded one and make its draw
+        # non-comparable to Arm A's while every log line still looked right.
+        # The COPY is correctness, not hygiene: shuffling in place would hand every later arm a
+        # permuted corpus, so the arms would differ in order AND in whatever else they vary.
+        seqs = list(seqs)
+        random.Random(_shuffle_seed).shuffle(seqs)
+        note("corpus_permuted", arm=arm_name, shuffle_seed=int(_shuffle_seed), n=len(seqs),
+             head_sha256=hashlib.sha256("".join(seqs[:8]).encode()).hexdigest()[:16],
+             why="coverage control: same corpus, same step cap, same visit window -- the ONLY "
+                 "difference is which sequences the truncation reaches")
     if MAX_SEQ is None:
         raise SystemExit("REFUSE: MAX_SEQ is unset. It must come from the sizing probe "
                          "(wiki/glm_cds_sizing_probe_2026-12-09.json), not a guess -- a value "
@@ -1549,6 +1661,19 @@ def main():
                                                      "correct verdict; it means the kernel runs end "
                                                      "to end without dying on plumbing.",
             }
+        if LINK_SCORE == "none":
+            # A TRAINING-ONLY MIDDLE LINK. Stated in the artifact rather than inferred from an empty
+            # `arms` list, because "scored nothing by design" and "the scoring grid died" produce
+            # the same absence and have opposite consequences.
+            STATE["scoring_skipped_by_design"] = {
+                "why": "LINK_SCORE=none; this link exists to advance optimizer steps only",
+                "what_this_link_is_evidence_for": "the step count and the checkpoint it wrote, "
+                                                  "nothing else",
+                "what_it_must_NOT_be_read_as": "a scoring failure, and not as any Arm B number",
+            }
+            print("=== scoring SKIPPED by design (LINK_SCORE=none) ===", flush=True)
+            STATE["status"] = "COMPLETE"
+            return
         step6_score(cli, merged_paths, dev)
         step7_verdict()
         if STATE.get("scoring_is_SYNTHETIC_DRYRUN"):

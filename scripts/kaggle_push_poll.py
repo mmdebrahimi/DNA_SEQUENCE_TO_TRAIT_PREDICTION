@@ -13,6 +13,7 @@ against the weekly quota and against that lower bound, and put a self-budget in 
 
   push  : uv run python scripts/kaggle_push_poll.py push  <code.py> <slug> [--gpu] [--no-internet]
                                                           [--dataset <owner/slug>]
+                                                          [--kernel-source <slug>]
   status: uv run python scripts/kaggle_push_poll.py status <slug>
   files : uv run python scripts/kaggle_push_poll.py files  <slug>              # sizes, NO download
   logs  : uv run python scripts/kaggle_push_poll.py logs   <slug> [dest.log]   # kilobytes
@@ -42,7 +43,24 @@ def _api():
     return api
 
 
-def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None = None) -> int:
+def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None = None,
+         kernel_source: list[str] | None = None) -> int:
+    """Create a script kernel. `kernel_source` attaches ANOTHER KERNEL'S OUTPUT as an input.
+
+    WHY `kernel_sources` AND NOT A DATASET ROUND TRIP. A chained run needs the previous link's
+    checkpoint, and the dataset route is measured to be hostile to it: `kaggle datasets create`
+    defaults to `--dir-mode skip` so a staging folder with a subdirectory uploads NOTHING, while
+    `--dir-mode zip` uploads and then FLATTENS, and a dataset attached via `dataset_sources` with
+    status `ready` was measured NOT to appear at /kaggle/input/<slug> at all. This chain's
+    checkpoint is a DIRECTORY (chain_state.pt beside adapter/), so flattening it silently destroys
+    the weights while leaving the optimizer state present.
+
+    A kernel's output is a real file tree, so attaching it preserves the directory -- and it costs
+    no download to this host and no upload back, which matters on a C: drive this project documents
+    as running 85-99 percent full. The kernel side does NOT rely on the mount path either way: it
+    locates chain_state.pt by NAME under the input root and refuses on zero, many, or a missing
+    adapter/ beside it.
+    """
     api = _api()
     user = api.get_config_value("username") or "emanueleebrahimi"
     kid = f"{user}/{slug}"
@@ -58,6 +76,8 @@ def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None
         if dataset:
             # attach a dataset (e.g. the precomputed GEMME tables) at /kaggle/input/<slug>/
             meta["dataset_sources"] = [dataset if "/" in dataset else f"{user}/{dataset}"]
+        if kernel_source:
+            meta["kernel_sources"] = [k if "/" in k else f"{user}/{k}" for k in kernel_source]
         if gpu:
             # enable_gpu alone provisions a Tesla P100 (CC 6.0) that Kaggle's current torch (CC 7.0+)
             # cannot run ("no kernel image available"). Pin the T4. See memory
@@ -185,6 +205,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("push"); p.add_argument("code_py"); p.add_argument("slug")
+    p.add_argument("--kernel-source", action="append", default=[], metavar="SLUG",
+                   help="attach another kernel's OUTPUT as an input (repeatable). Use this to "
+                        "chain a checkpoint; it preserves directories, which the dataset route "
+                        "does not.")
     p.add_argument("--gpu", action="store_true"); p.add_argument("--no-internet", action="store_true")
     p.add_argument("--dataset", default=None, help="attach a Kaggle dataset slug at /kaggle/input/<slug>/")
     s = sub.add_parser("status"); s.add_argument("slug")
@@ -198,7 +222,7 @@ def main() -> int:
     g = sub.add_parser("logs"); g.add_argument("slug"); g.add_argument("dest", nargs="?", default=None)
     a = ap.parse_args()
     if a.cmd == "push":
-        return push(a.code_py, a.slug, a.gpu, not a.no_internet, a.dataset)
+        return push(a.code_py, a.slug, a.gpu, not a.no_internet, a.dataset, a.kernel_source)
     if a.cmd == "status":
         return status(a.slug)
     if a.cmd == "pull":

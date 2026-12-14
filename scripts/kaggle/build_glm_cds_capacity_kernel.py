@@ -92,6 +92,74 @@ def build_body(template_path: Path | None = None,
     return body, len(payload)
 
 
+#: The ONLY defaults a link kernel may bake. Every one is the default side of an
+#: `os.environ.get("CDS_...", "...")`, so baking leaves the local dry-run override working on the
+#: very artifact that ships -- a baked constant that removed the env read would make the shipped
+#: kernel untestable by the harness meant to test it.
+LINK_BAKEABLE = (
+    "CDS_RESUME_FROM",
+    "CDS_LINK_TARGET_STEPS",
+    "CDS_CHECKPOINT_OUT",
+    "CDS_TRAIN_BUDGET_MIN",
+    "CDS_LINK_ARMS",
+    "CDS_LINK_SCORE",
+)
+
+#: Named link recipes, so a target is never hand-typed at a shell prompt. Only the recipes whose
+#: numbers are FIXED by the bar live here; links 2 and 3 take their cumulative targets from
+#: `--link-param`, because the per-step rate past 6792 steps has never been measured (bar
+#: AMENDMENT_4 records that extrapolating Arm A's 0.424 s/step 13x is an assumption) and the
+#: honest source for them is the rate link 1 actually reports.
+LINK_RECIPES = {
+    # The real-GPU transport smoke (bar AMENDMENT_8E). Tiny targets, no scoring: it tests the
+    # resume path on hardware this host does not have, and NOTHING numeric.
+    "smoke1": {"CDS_LINK_TARGET_STEPS": "10", "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck",
+               "CDS_LINK_ARMS": "cond", "CDS_LINK_SCORE": "none",
+               "CDS_TRAIN_BUDGET_MIN": "180"},
+    "smoke2": {"CDS_RESUME_FROM": "AUTO", "CDS_LINK_TARGET_STEPS": "16",
+               "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck", "CDS_LINK_ARMS": "cond",
+               "CDS_LINK_SCORE": "none", "CDS_TRAIN_BUDGET_MIN": "180"},
+    # Link 1: the replication/variance point AND the coverage control, both of which are guards that
+    # the bar deliberately puts AHEAD of about ten hours of quota. Scores 30 cells.
+    # TRAIN_BUDGET_MIN=210: `mins()` is measured from kernel start, not from the arm's start, so this
+    # single cut must cover the corpus build plus BOTH arms (2 x ~48 min at Arm A's measured 0.424
+    # s/step). It leaves 220 min for a 30-cell grid at the measured 4.33 min/cell = 130 min.
+    "1": {"CDS_LINK_TARGET_STEPS": "6792", "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck",
+          "CDS_LINK_ARMS": "cond,cond_shuffled", "CDS_TRAIN_BUDGET_MIN": "210"},
+}
+
+
+def bake_link(body: str, params: dict) -> tuple[str, list[str]]:
+    """Rewrite the DEFAULT side of each named `os.environ.get` exactly once. Returns the new body.
+
+    REFUSES on anything but exactly one match. A silent zero-match bake is the failure that matters:
+    it emits a kernel that looks baked, runs as Arm A on Kaggle, and burns a slug -- which is what
+    the unbaked kernel would have done, so nothing downstream could tell the two apart.
+    """
+    changed = []
+    for key in sorted(params):
+        if key not in LINK_BAKEABLE:
+            raise SystemExit("REFUSE: %r is not bakeable. Only %s are the default side of a CDS_ "
+                             "env read; anything else would need a code change, not a bake."
+                             % (key, ", ".join(LINK_BAKEABLE)))
+        val = str(params[key])
+        if '"' in val or "\\" in val or "\n" in val:
+            raise SystemExit("REFUSE: value for %s contains a quote, backslash or newline (%r); it "
+                             "would break the string literal it is baked into." % (key, val))
+        pat = 'os.environ.get("%s", "' % key
+        n = body.count(pat)
+        if n != 1:
+            raise SystemExit("REFUSE: %s appears %d times in the body, expected exactly 1. The "
+                             "template's knob shape changed and this bake would write the wrong "
+                             "line (or none at all)." % (pat, n))
+        i = body.index(pat) + len(pat)
+        j = body.index('"', i)
+        old = body[i:j]
+        body = body[:i] + val + body[j:]
+        changed.append("%s: %r -> %r" % (key, old, val))
+    return body, changed
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--template", default=None,
@@ -100,9 +168,35 @@ def main(argv=None) -> int:
                     help="emitted kernel filename under scripts/kaggle/ (default: %s)" % OUT_NAME)
     ap.add_argument("--extra-file", action="append", default=[],
                     help="repo-relative module to ADD to the payload, repeatable")
+    ap.add_argument("--link", default=None, choices=sorted(LINK_RECIPES),
+                    help="bake a named link recipe into the emitted kernel")
+    ap.add_argument("--link-param", action="append", default=[], metavar="CDS_X=VALUE",
+                    help="bake one knob, repeatable; overrides the recipe's value for that knob")
     a = ap.parse_args(argv)
     files = FILES + [f for f in a.extra_file if f not in FILES]
     body, n_payload = build_body(a.template, files)
+    baked: list[str] = []
+    if a.link or a.link_param:
+        params = dict(LINK_RECIPES.get(a.link, {}))
+        for kv in a.link_param:
+            if "=" not in kv:
+                raise SystemExit("REFUSE: --link-param %r is not KEY=VALUE" % kv)
+            k, v = kv.split("=", 1)
+            params[k.strip()] = v
+        if not params:
+            raise SystemExit("REFUSE: --link given with no parameters to bake")
+        unbaked = body
+        body, baked = bake_link(body, params)
+        # THE DIFF IS CHECKED, not trusted. A bake that touched anything but the lines it names
+        # would be a silent template edit shipped under a link's name.
+        ua, ba = unbaked.splitlines(), body.splitlines()
+        if len(ua) != len(ba):
+            raise SystemExit("REFUSE: baking changed the LINE COUNT (%d -> %d); it must only "
+                             "rewrite defaults in place." % (len(ua), len(ba)))
+        diff_lines = [i for i, (x, y) in enumerate(zip(ua, ba)) if x != y]
+        if len(diff_lines) != len(params):
+            raise SystemExit("REFUSE: baked %d knobs but %d lines differ (%s). Exactly one line per "
+                             "knob must change." % (len(params), len(diff_lines), diff_lines))
     try:
         ast.parse(body)
     except SyntaxError as e:
@@ -112,6 +206,11 @@ def main(argv=None) -> int:
     out.write_text(body, encoding="utf-8")
     print("wrote %s  (%d KB, payload %d KB, %d files)"
           % (out, len(body) // 1024, n_payload // 1024, len(files)))
+    for line in baked:
+        print("  baked %s" % line)
+    if not baked:
+        print("  NOT a link kernel: every chain knob keeps its Arm A default. Kaggle has no env "
+              "field, so pushing this runs Arm A.")
     return 0
 
 

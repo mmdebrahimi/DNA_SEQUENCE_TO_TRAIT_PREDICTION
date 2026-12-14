@@ -291,7 +291,12 @@ def test_the_checkpoint_path_is_PER_ARM_so_a_two_arm_chain_is_possible():
     cross-arm refusal fire on every legitimate two-arm resume."""
     body = _step5_body()
     assert 'ck_out = (CHECKPOINT_OUT if arm_name == "cond" else CHECKPOINT_OUT + "_" + arm_name)' in body
-    assert 'ck_in = (RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name)' in body
+    # RE-POINTED 2026-12-13, not weakened. The expression became an if/elif/else when AUTO
+    # discovery landed, so the single-line form no longer exists; the PROPERTY it pinned does, and
+    # the AUTO branch gets its own assertion below rather than silently widening this one.
+    assert 'ck_in = RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name' in body
+    assert 'elif RESUME_FROM == "AUTO":' in body
+    assert 'ck_in = resolve_resume_root(RESUME_FROM)' in body
     # and the convention matches the adapter/merged dirs it sits beside
     assert 'adapter_dir = ADAPTER if arm_name == "cond" else ADAPTER + "_" + arm_name' in body
 
@@ -434,3 +439,185 @@ def test_the_chain_preflight_runs_before_training_and_only_in_chain_mode():
         "a plain Arm A run must not pay for it"
     assert "optimizer restored with EMPTY state" in step1, \
         "an empty-moment restore is the silent failure the preflight exists to catch"
+
+
+# ===================================================== THE SHIPPABLE LINK (2026-12-13, bar A8)
+# Everything above verifies an ENV-DRIVEN chain. Kaggle's push API has no env field, so the artifact
+# that ships is a BAKED kernel and these pin the two things that makes possible: the arm catalogue
+# (so a link can select its arms) and AUTO checkpoint discovery (so a link can find the previous
+# link's output under an unpredictable mount).
+
+
+def test_the_default_arm_selection_is_still_exactly_arm_A(tpl):
+    """The code-identity gate is about the DEFAULT path. A catalogue entry nothing selects is not
+    on it -- but that is only true while TRAIN_ARMS still resolves to Arm A's own two arms."""
+    assert [a["name"] for a in tpl.TRAIN_ARMS] == ["cond", "bare_padmasked"]
+    assert tpl.LINK_ARMS == ""
+    assert tpl.LINK_SCORE == ""
+    assert tpl.TRAIN_ARMS[0] is tpl.ARM_CATALOGUE["cond"]
+    assert tpl.TRAIN_ARMS[1] is tpl.ARM_CATALOGUE["bare_padmasked"]
+
+
+def test_the_coverage_control_is_conditioned_exactly_like_arm_A(tpl):
+    """It must differ from `cond` in ORDER ALONE. A different context_bp would make it a second
+    variable and it would stop being a control for coverage."""
+    cond, shuf = tpl.ARM_CATALOGUE["cond"], tpl.ARM_CATALOGUE["cond_shuffled"]
+    assert shuf["context_bp"] == cond["context_bp"] is None
+    assert shuf["shuffle_seed"] == tpl.SHUFFLE_SEED == 4242
+    assert cond["shuffle_seed"] is None
+    assert shuf["score_label"] == "finetuned_shuffled_slice" != cond["score_label"]
+
+
+def test_the_permutation_never_touches_torchs_global_rng(tpl):
+    """THE AMENDMENT_7 RAIL. Training is unseeded by design -- that is why the replication gate
+    became code identity. `torch.manual_seed` here would seed the LoRA init as a side effect and
+    silently convert this arm into a seeded one, with every log line still reading correctly."""
+    body = _step5_body()
+    assert "random.Random(_shuffle_seed).shuffle(seqs)" in body
+    # COMMENTS STRIPPED FIRST. The first version of this assertion failed on its own explanatory
+    # comment, which names `torch.manual_seed` as the thing not to do -- a predicate that matches
+    # the prose about it rather than the code is the self-referential trap in reverse. The claim is
+    # about executable lines, so only those are searched.
+    code = "\n".join(ln.split("#", 1)[0] for ln in body.splitlines())
+    assert "manual_seed" not in code
+    # and the copy, so the permutation cannot leak into a later arm
+    assert "seqs = list(seqs)" in body
+
+
+def test_an_unknown_link_arm_is_refused_rather_than_dropped():
+    """A silently dropped arm name trains fewer arms than the link plan says and reports it
+    nowhere -- the exact shape of the smoke runner's swallowed-variant defect."""
+    import os as _os
+    import importlib.util as _ilu
+    env_before = _os.environ.get("CDS_LINK_ARMS")
+    _os.environ["CDS_LINK_ARMS"] = "cond,not_an_arm"
+    try:
+        spec = _ilu.spec_from_file_location("cds_tpl_bad", _TPL)
+        mod = _ilu.module_from_spec(spec)
+        with pytest.raises(SystemExit) as e:
+            spec.loader.exec_module(mod)
+        assert "not_an_arm" in str(e.value)
+    finally:
+        if env_before is None:
+            _os.environ.pop("CDS_LINK_ARMS", None)
+        else:
+            _os.environ["CDS_LINK_ARMS"] = env_before
+
+
+def test_resolve_resume_root_passes_a_real_path_through_untouched(tpl):
+    assert tpl.resolve_resume_root("/some/explicit/dir") == "/some/explicit/dir"
+    assert tpl.resolve_resume_root("") == ""
+
+
+def test_resolve_resume_root_refuses_zero_and_many_and_a_flattened_adapter(tpl, tmp_path):
+    # zero
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(SystemExit) as e:
+        tpl.resolve_resume_root("AUTO", input_root=str(tmp_path / "empty"))
+    assert "no chain_state.pt" in str(e.value)
+
+    # exactly one, but the adapter directory did not survive the transport
+    flat = tmp_path / "flat" / "ck"
+    flat.mkdir(parents=True)
+    (flat / "chain_state.pt").write_bytes(b"x")
+    with pytest.raises(SystemExit) as e:
+        tpl.resolve_resume_root("AUTO", input_root=str(tmp_path / "flat"))
+    assert "FLATTENING" in str(e.value), "a dropped adapter/ must be reported as TRANSPORT, not " \
+                                         "as a missing checkpoint"
+
+    # exactly one, complete -> returns it
+    (flat / "adapter").mkdir()
+    got = tpl.resolve_resume_root("AUTO", input_root=str(tmp_path / "flat"))
+    assert got.endswith("/ck") and Path(got).is_dir()
+
+    # many
+    second = tmp_path / "flat" / "ck2"
+    (second / "adapter").mkdir(parents=True)
+    (second / "chain_state.pt").write_bytes(b"x")
+    with pytest.raises(SystemExit) as e:
+        tpl.resolve_resume_root("AUTO", input_root=str(tmp_path / "flat"))
+    assert "2 checkpoints" in str(e.value)
+
+
+def test_a_training_only_link_says_so_instead_of_looking_like_a_scoring_failure():
+    body = _TPL.read_text(encoding="utf-8")
+    assert 'if LINK_SCORE == "none":' in body
+    assert '"scoring_skipped_by_design"' in body
+    # and it must sit BEFORE the scoring call, or it skips nothing
+    assert body.index('if LINK_SCORE == "none":') < body.index("step6_score(cli, merged_paths, dev)")
+
+
+# ===================================================== THE BAKE (2026-12-13, bar AMENDMENT_8B)
+# Kaggle's push API has no env field, so the artifact that ships is a BAKED kernel. A bake that
+# matched nothing would emit a kernel that LOOKS baked and runs as Arm A remotely -- which is what
+# the unbaked kernel does, so no downstream signal could tell the two apart. These pin the refusals.
+
+def _builder():
+    spec = importlib.util.spec_from_file_location(
+        "cds_builder", _ROOT / "scripts" / "kaggle" / "build_glm_cds_capacity_kernel.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_bake_rewrites_exactly_one_default_per_knob():
+    b = _builder()
+    body = 'A = os.environ.get("CDS_RESUME_FROM", "")\nB = os.environ.get("CDS_LINK_ARMS", "")\n'
+    out, changed = b.bake_link(body, {"CDS_RESUME_FROM": "AUTO", "CDS_LINK_ARMS": "cond"})
+    assert 'os.environ.get("CDS_RESUME_FROM", "AUTO")' in out
+    assert 'os.environ.get("CDS_LINK_ARMS", "cond")' in out
+    assert len(changed) == 2
+    assert len(out.splitlines()) == len(body.splitlines())
+
+
+def test_bake_refuses_a_knob_that_is_not_a_cds_env_default():
+    b = _builder()
+    with pytest.raises(SystemExit) as e:
+        b.bake_link('x = 1\n', {"STEP_CAP": "99"})
+    assert "not bakeable" in str(e.value)
+
+
+def test_bake_refuses_a_value_that_would_break_the_string_literal():
+    b = _builder()
+    body = 'A = os.environ.get("CDS_RESUME_FROM", "")\n'
+    with pytest.raises(SystemExit) as e:
+        b.bake_link(body, {"CDS_RESUME_FROM": 'a"b'})
+    assert "quote" in str(e.value)
+
+
+def test_bake_refuses_zero_matches_rather_than_emitting_an_unbaked_kernel():
+    """THE FAILURE THAT MATTERS. A zero-match bake is indistinguishable downstream from no bake at
+    all: the kernel runs Arm A on Kaggle and burns a slug."""
+    b = _builder()
+    with pytest.raises(SystemExit) as e:
+        b.bake_link('nothing here\n', {"CDS_RESUME_FROM": "AUTO"})
+    assert "expected exactly 1" in str(e.value)
+
+
+def test_the_link_1_recipe_is_the_bars_link_1():
+    """The recipe is the single source for link 1's numbers, so it must match the bar it implements:
+    6792 cumulative steps, the conditioned arm beside the coverage control, and a checkpoint out."""
+    r = _builder().LINK_RECIPES["1"]
+    assert r["CDS_LINK_TARGET_STEPS"] == "6792"
+    assert r["CDS_LINK_ARMS"] == "cond,cond_shuffled"
+    assert r["CDS_CHECKPOINT_OUT"].startswith("/kaggle/working/")
+    assert "CDS_RESUME_FROM" not in r, "link 1 starts fresh; a resume here would be Arm A's own run"
+    assert "CDS_LINK_SCORE" not in r, "link 1 is the scored gate link"
+    # links 2 and 3 are deliberately absent: the per-step rate past 6792 has never been measured, so
+    # their cumulative targets come from what link 1 reports, not from a recipe frozen before it.
+    assert set(_builder().LINK_RECIPES) == {"smoke1", "smoke2", "1"}
+
+
+def test_the_emitted_link_kernel_differs_from_the_default_in_exactly_the_baked_lines():
+    """Checked against the real emitted artifacts, not a synthetic body."""
+    kd = _ROOT / "scripts" / "kaggle" / "glm_cds_cond_kernel.py"
+    kl = _ROOT / "scripts" / "kaggle" / "glm_cds_cond_link1_kernel.py"
+    if not (kd.is_file() and kl.is_file()):
+        pytest.skip("emit both kernels first")
+    a = kd.read_text(encoding="utf-8").splitlines()
+    c = kl.read_text(encoding="utf-8").splitlines()
+    assert len(a) == len(c)
+    diff = [i for i, (x, y) in enumerate(zip(a, c)) if x != y]
+    assert len(diff) == 4, "expected 4 baked lines, got %d: %s" % (len(diff), diff)
+    for i in diff:
+        assert "os.environ.get(\"CDS_" in c[i], "line %d is not a CDS_ env default: %r" % (i, c[i])
