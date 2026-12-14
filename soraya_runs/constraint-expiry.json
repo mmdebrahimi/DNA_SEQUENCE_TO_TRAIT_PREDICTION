@@ -10,7 +10,7 @@
       "registered_at": "2026-10-10T12:52:49Z",
       "last_checked": "2026-11-25T00:46:33Z",
       "last_verdict": "still-binding",
-      "resolved": false
+      "resolved": true
     },
     "ecoff-values-still-unsourced": {
       "cid": "ecoff-values-still-unsourced",

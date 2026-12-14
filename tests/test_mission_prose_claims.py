@@ -159,12 +159,27 @@ def test_f3_points_at_the_live_status_rather_than_asserting_permanence():
 # 2. north-star step 4 -- cross-reference guard
 # --------------------------------------------------------------------------- #
 
-def test_step_four_is_carried_by_a_named_arm_not_declared_absent():
+def test_step_four_is_carried_by_a_named_gap_and_the_arm_is_still_named():
+    """SUPERSEDED 2026-12-14. The old form required the literal phrase
+    "CARRIED by a declared, unrun arm". That became FALSE on 2026-11-01, when the
+    arm RAN: its status is `measured`, metric 0.4853 (HepG2; K562 0.5237). A gap
+    carried by a SPENT placeholder is carried by nothing, which is why the user
+    raised `substrate-is-not-the-subject` a third time. Step 4 is now a real
+    mission GAP. The guard is NOT weakened: it still refuses "deliberately
+    absent" as a live claim, still requires the arm named verbatim so the
+    cross-reference cannot dangle, and now additionally refuses the stale
+    unrun-arm phrasing from creeping back.
+    """
     text = _text()
     stale = _live_claim_occurrences("deliberately absent", text)
     assert not stale, f"'deliberately absent' still reads as a live claim: {stale}"
     assert EUK_ARM in text, "the carrier arm must be named verbatim"
-    assert "CARRIED by a declared, unrun arm" in text
+    assert "eukaryotic-substrate-scored-against-its-own-incumbents" in text, (
+        "step 4 must be carried by its own gap id"
+    )
+    assert "CARRIED by a declared, unrun arm" not in text, (
+        "the arm ran on 2026-11-01; that phrasing is false and must not return"
+    )
 
 
 def test_the_named_carrier_arm_actually_exists_in_the_ledger():
@@ -185,14 +200,22 @@ def test_step_four_rewording_does_not_reopen_the_embedding_negative():
     assert "CONSTRUCTED eukaryotic panel" in text
 
 
-def test_sigma_budget_is_unchanged_by_the_rewording():
-    """Answering substrate-is-not-the-subject must not cost a duplicate gap."""
+def test_sigma_budget_records_the_step_four_gap():
+    """SUPERSEDED 2026-12-14. The old form pinned Σ==12 / 4 gaps on the rationale
+    that answering `substrate-is-not-the-subject` "must not cost a duplicate gap"
+    -- sound ONLY while the arm genuinely carried step 4. It did not: the arm was
+    already `measured`, so the position was being answered by pointing at a
+    placeholder that had been spent a month earlier. Step 4 is now its own gap
+    (budget 4), so Σ is 15 over 5 gaps. The guard is NOT weakened -- Σ is still
+    pinned to an exact value, and the prose must still state the change rather
+    than let a budget drift silently.
+    """
     import big_idea
 
     bi = big_idea.parse_big_idea(_text())
-    assert sum(g.strategy_budget for g in bi.gaps) == 12
-    assert len(bi.gaps) == 4
-    assert "Σ stays 12" in _text() or "stays 12" in _text()
+    assert sum(g.strategy_budget for g in bi.gaps) == 15
+    assert len(bi.gaps) == 5
+    assert "Σ rose from 12" in _text()
 
 
 # --------------------------------------------------------------------------- #
