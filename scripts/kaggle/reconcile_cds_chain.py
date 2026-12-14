@@ -36,6 +36,11 @@ ARM = "cond"
 #: exactly what a paired cross-link contrast must hold fixed. Committed here so the gate cannot be
 #: re-derived after a result is seen.
 SUBSTRATE = ROOT / "wiki" / "glm_cds_cond_arm_b_bar_amendment8_2026-12-13.json"
+#: Bar AMENDMENT_9A. `base` is the UNTRAINED model, so its score carries no training at all and is a
+#: pure function of (weights, corpus, seed) through the GPU SAMPLING path -- the one thing
+#: AMENDMENT_8C's substrate fingerprint does NOT cover. If sampling is reproducible across sessions
+#: base must reproduce exactly; if it is not, base is where that shows.
+BASE_REF = ROOT / "wiki" / "glm_cds_cond_arm_b_bar_amendment9_2026-12-13.json"
 
 
 def load_results(spec: str) -> dict:
@@ -98,6 +103,57 @@ def check_substrate(res: dict, fails: list[str]) -> dict:
                      "The two duration points were not scored against the same nulls, so a paired "
                      "margin across links is not admissible."
                      % (len(rep["cells_differing"]), rep["cells_differing"][0]))
+    return rep
+
+
+def base_values(res: dict) -> dict:
+    """Per-cell base MODEL scores, keyed `<natural_set>|<seed>`. Empty if this link scored no base."""
+    out = {}
+    for a in res.get("arms", []):
+        if a.get("arm") == "base":
+            out["%s|%s" % (a["natural_set"], a["seed"])] = (a.get("result") or {}).get("model")
+    return out
+
+
+def check_base_reproduction(cur: dict, prev: dict | None, fails: list[str]) -> dict:
+    """AMENDMENT_9A. Link 1 against Arm A's committed base; a later link against the link before it.
+
+    WHY THIS IS A SEPARATE GATE FROM THE SUBSTRATE ONE. The nulls and ceilings prove the two duration
+    points were scored against the same corpus, sets and seeds. They say nothing about GPU SAMPLING,
+    which is where a model score comes from and which differs in machine and session between link 1
+    and link 3. Base shares that path and carries no adapter, so it isolates it.
+    """
+    got = base_values(cur)
+    rep = {"checked": bool(got), "cells_compared": 0, "cells_differing": [], "source": None}
+    if not got:
+        rep["note"] = "this link scored no base arm, so the sampling path is not checkable here"
+        return rep
+    if prev is not None and base_values(prev):
+        want, rep["source"] = base_values(prev), "the previous link"
+    else:
+        if not BASE_REF.is_file():
+            fails.append("the committed base reference %s is missing, so the cross-session "
+                         "sampling path cannot be checked at all" % BASE_REF)
+            return rep
+        ref = json.loads(BASE_REF.read_text(encoding="utf-8"))
+        want = ref["AMENDMENT_9A_8C_COVERS_THE_SUBSTRATE_AND_NOT_THE_SAMPLING_PATH"][
+            "THE_BASE_REPRODUCTION_GATE"]["arm_A_committed_base_model_values"]
+        rep["source"] = "Arm A's committed base values"
+    for cell, modes in sorted(want.items()):
+        have = got.get(cell) or {}
+        for mode, v in modes.items():
+            rep["cells_compared"] += 1
+            if have.get(mode) != v:
+                rep["cells_differing"].append({"cell": cell, "mode": mode,
+                                               "got": have.get(mode), "want": v})
+    if rep["cells_differing"]:
+        fails.append(
+            "base does NOT reproduce %s at %d of %d cells (e.g. %s). Base is the UNTRAINED model, "
+            "so this is the GPU sampling path differing across sessions, not training noise. Under "
+            "AMENDMENT_9A the cross-session paired margin becomes inadmissible and the duration "
+            "contrast reverts to DIRECTION ONLY."
+            % (rep["source"], len(rep["cells_differing"]), rep["cells_compared"],
+               rep["cells_differing"][0]))
     return rep
 
 
@@ -179,6 +235,19 @@ def main() -> int:
                     fails.append("the optimizer was restored with EMPTY state, so AdamW's moments "
                                  "were silently zeroed at the link boundary")
                 rep["optimizer_state_entries"] = r.get("optimizer_state_entries")
+            # THE NOTE THE KERNEL WRITES AND THEN CONTINUES PAST. `cuda_rng_restore_failed` is
+            # recorded rather than raised on purpose -- a diagnostic must not kill a paid run -- but
+            # its own stated impact is that "dropout masks diverge from the uninterrupted stream;
+            # this link is not bit-equivalent to one", which is precisely the property this chain
+            # exists to preserve. Nothing read it until now, so a link could have carried a broken
+            # dropout stream through a clean reconciliation.
+            rng_fail = notes(cur, "cuda_rng_restore_failed", arm=None)
+            if rng_fail:
+                fails.append("cuda_rng_restore_failed: %r. LoRA dropout draws from the CUDA "
+                             "generator, so this link's masks diverge from an uninterrupted run's "
+                             "even though it resumed and added steps."
+                             % (rng_fail[-1].get("error") or "")[:160])
+            rep["cuda_rng_restore_failed"] = bool(rng_fail)
             ver = notes(cur, "adapter_roundtrip_verified")
             if not ver:
                 fails.append("no adapter_roundtrip_verified note: the resumed weights were never "
@@ -209,6 +278,7 @@ def main() -> int:
                          % (trained[-1].get("steps_done"), a.expect_target))
 
     rep["substrate"] = check_substrate(cur, fails)
+    rep["base_reproduction"] = check_base_reproduction(cur, prev, fails)
     rep["RECONCILED"] = not fails
     rep["failures"] = fails
     rep["what_this_does_not_prove"] = (

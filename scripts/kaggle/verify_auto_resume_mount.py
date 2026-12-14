@@ -167,6 +167,63 @@ def main() -> int:
         fails.append("the flattened mount was refused but not diagnosed as transport: %r"
                      % refusal3[:160])
 
+    # ---- the REAL shape: link 1's WHOLE output tree, carrying TWO checkpoints ----------------
+    # The happy path above stages only `chain_ck`, and the Kaggle A->B smoke carried one checkpoint
+    # because its link trained one arm. REAL link 2 attaches real link 1's entire output, which
+    # holds the conditioned arm's checkpoint AND the coverage control's, beside a corpus file, a
+    # manifest, an unpacked repo and an HF cache. That is the mount discovery has to survive.
+    print("FULL TREE (link 1's whole output, two checkpoints, nested under the mount)")
+    k1real = ROOT / "scripts" / "kaggle" / "glm_cds_cond_link1_kernel.py"
+    s4, s5 = SCRATCH / "real1", SCRATCH / "real2"
+    r4 = _run(k1real, s4, {"CDS_LINK_TARGET_STEPS": "10",
+                           "CDS_CHECKPOINT_OUT": str(s4 / "working" / "chain_ck")}, "real1")
+    if (r4["results"] or {}).get("status") != "COMPLETE":
+        fails.append("the baked link-1 kernel did not COMPLETE on a tiny target")
+        return _report(fails)
+    arms_written = {w.get("arm") for w in _notes(r4["results"], "chain_checkpoint_written")}
+    if not {"cond", "cond_shuffled"} <= arms_written:
+        fails.append("link 1 wrote checkpoints for %r, expected both cond and cond_shuffled -- the "
+                     "two-checkpoint case this phase exists for did not occur" % sorted(arms_written))
+        return _report(fails)
+    real_digest = [w for w in _notes(r4["results"], "chain_checkpoint_written")
+                   if w.get("arm") == "cond"][-1]["trainable_digest"]
+
+    if s5.exists():
+        shutil.rmtree(s5)
+    (s5 / "working").mkdir(parents=True, exist_ok=True)
+    src_dir, _st = H.stage_input(s5, GENOMES)
+    nest5 = Path(H.build_env(s5, src_dir, GENOMES, HF_HOME)["CDS_INPUT_ROOT"]) / "prev-link-output"
+    shutil.copytree(s4 / "working", nest5)
+    env5 = H.build_env(s5, src_dir, GENOMES, HF_HOME, max_steps=24)
+    env5.update({"CDS_LINK_TARGET_STEPS": "16",
+                 "CDS_CHECKPOINT_OUT": str(s5 / "working" / "chain_ck")})
+    rc5, out5, _e5 = H.run_kernel(k2, env5, 900)
+    (s5 / "real2.log").write_text(out5, encoding="utf-8", errors="replace")
+    res5 = H.read_results(s5)
+    print("  real2    exit=%d  status=%s  log=%s" % (rc5, (res5 or {}).get("status"), s5 / "real2.log"))
+    if (res5 or {}).get("status") != "COMPLETE":
+        fails.append("link 2 over a FULL link-1 tree is %r, not COMPLETE"
+                     % (res5 or {}).get("status"))
+    filt = _notes(res5, "resume_candidates_filtered_by_arm")
+    if not filt:
+        fails.append("two checkpoints were mounted but the arm filter never ran")
+    else:
+        if filt[-1].get("found", 0) < 2:
+            fails.append("the filter saw %r candidates; the two-checkpoint case did not reach it"
+                         % filt[-1].get("found"))
+        if filt[-1].get("matching") != 1:
+            fails.append("the arm filter matched %r candidates, not 1" % filt[-1].get("matching"))
+    ver5 = _notes(res5, "adapter_roundtrip_verified")
+    if not ver5 or ver5[-1].get("digest") != real_digest:
+        fails.append("over a full tree, link 2 resumed digest %r but link 1's cond arm saved %r -- "
+                     "it may have picked the COVERAGE CONTROL's checkpoint"
+                     % ((ver5[-1].get("digest") if ver5 else None), real_digest))
+    # and step 0 must still find the GENOME dataset, not a checkpoint directory
+    found = _notes(res5, "input_found")
+    if found and "prev-link-output" in found[-1].get("dir", ""):
+        fails.append("step 0 resolved its corpus input INSIDE the attached checkpoint tree (%r)"
+                     % found[-1].get("dir"))
+
     return _report(fails)
 
 
