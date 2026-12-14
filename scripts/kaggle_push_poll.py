@@ -57,9 +57,17 @@ def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None
 
     A kernel's output is a real file tree, so attaching it preserves the directory -- and it costs
     no download to this host and no upload back, which matters on a C: drive this project documents
-    as running 85-99 percent full. The kernel side does NOT rely on the mount path either way: it
+    as running 85-99 percent full. THAT WAS AN ARGUMENT WHEN THE CHAIN WAS DESIGNED AROUND IT AND IT
+    IS NOW A MEASUREMENT (bar amendment 10C, 2026-12-13): glm-cds-chain-smoke-b attached
+    glm-cds-chain-smoke-a's output via kernel_sources and found chain_state.pt at
+    /kaggle/input/notebooks/emanueleebrahimi/glm-cds-chain-smoke-a/chain_ck with adapter/ intact
+    beside it -- proven intact because PeftModel.from_pretrained then loaded weights hashing to the
+    digest smoke A recorded on save.
+
+    DO NOT START HARDCODING THAT PATH. One observation of one mount layout is not a contract Kaggle
+    has offered, and the kernel side deliberately does NOT rely on the mount path either way: it
     locates chain_state.pt by NAME under the input root and refuses on zero, many, or a missing
-    adapter/ beside it.
+    adapter/ beside it. The path above was DISCOVERED by that search, not predicted by it.
     """
     api = _api()
     user = api.get_config_value("username") or "emanueleebrahimi"
