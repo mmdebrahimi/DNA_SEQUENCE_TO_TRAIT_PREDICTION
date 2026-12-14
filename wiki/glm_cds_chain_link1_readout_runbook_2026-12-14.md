@@ -144,3 +144,37 @@ already running and nothing can be concluded from reading alone.
 `CDS_LINK_ARMS=cond,cond_shuffled`, and assert that the two arms resolve to DIFFERENT checkpoint
 directories and that each `adapter_roundtrip_verified.digest` equals the digest link 1 saved FOR
 THAT SAME ARM. Asserting only that both resumed would pass under the exact failure this is aimed at.
+
+## 10. RESOLVED — section 9 was MIS-SCOPED, and the real check has now been driven
+
+Section 9 above is kept verbatim because the general observation stands, but **its scope was wrong
+and it would have misdirected a reader.** `size_cds_chain_links.py`, run against link 1's real
+results, sizes links 2 and 3 as **`CDS_LINK_ARMS=cond` — the conditioned arm ONLY.** The coverage
+control is a SHORT-duration control: it is trained to 6792 at link 1, scored there, and NOT
+continued. That is also why link 3 scores 20 cells (base + finetuned) and not 30, exactly as bar
+amendment 9B says.
+
+So link 2's real shape is ONE arm resuming from a TWO-checkpoint tree, which is precisely what the
+full-tree phase already covered. **The two-arm resume that section 9 worried about is not on the
+chain's path at all.** Had I acted on section 9 as written I would have built a guard for a
+configuration this chain never runs.
+
+**The right check was run instead, against the SHIPPED link-2 artifact rather than a structurally
+similar smoke:** phase 1 drove the real link-1 kernel at a tiny target so it genuinely wrote two
+checkpoints (`cond` e284eb979bee2dea, `cond_shuffled` ad57f38efb947745, distinct), phase 2 copied
+link 1's WHOLE working tree under a nested mount and drove the real link-2 kernel over it.
+
+```
+filter: found=2 matching=1 arm=cond
+adapter digest matches link 1's COND checkpoint: e284eb979bee2dea
+chain_resumed from_step=10 probe_skipped=True opt_entries=4
+=== LINK2_DRIVE: VERIFIED ===
+```
+
+The load-bearing assertion is the DIGEST one, not the resume one: asserting merely that link 2
+resumed would pass even if it had loaded the coverage control's weights. It matched the `cond`
+checkpoint specifically.
+
+**Link 2 was pushed after that drive, as `glm-cds-chain-l2`**, with both sources attached (the genome
+dataset and link 1's output). The file pushed is byte-identical to the one the recipe now
+reproduces.
