@@ -1,0 +1,121 @@
+# Link 1 readout + link 2 go/no-go — an executable runbook
+
+Written 2026-12-14 while `glm-cds-chain-l1` was RUNNING, deliberately BEFORE its outcome was
+visible, so the branch rules are not fitted to the result. A session already died once tonight; this
+file exists so a bare "continue" can finish the job without re-deriving anything.
+
+**Slug:** `glm-cds-chain-l1` · pushed 2026-12-14, RUNNING as of 00:58 · recipe `1` ·
+6792 cumulative steps · arms `cond,cond_shuffled` · 30-cell grid · projected about 226 min.
+
+## 0. The one thing to know before reading anything
+
+**Link 1 CANNOT be graded on its own.** `grade_cds_cond_arm_b.py` takes BOTH `--link1-grid` and
+`--link3-grid`: the Arm B verdict is a PAIRED contrast between the short-duration point and the
+long-duration point. So the deliverables available after link 1 are its RECONCILIATION, its
+BASE-REPRODUCTION check, and its GRID — not a verdict. Do not report an Arm B outcome from link 1.
+
+## 1. Read the status
+
+```
+cd "C:/Users/Laptop Portable/pythonprojects/dna_decode"
+uv run python scripts/kaggle_push_poll.py status glm-cds-chain-l1
+```
+
+`RUNNING` -> leave it; re-arm a waiter rather than polling in the foreground.
+
+## 2. On COMPLETE — reconcile FIRST, before looking at any number
+
+```
+D=<scratch dir>
+uv run python scripts/kaggle_push_poll.py pull glm-cds-chain-l1 "$D/l1" --pattern 'cds_cond_results\.json'
+uv run python scripts/kaggle/reconcile_cds_chain.py --link "$D/l1/cds_cond_results.json" \
+    --expect-target 6792 --out wiki/glm_cds_chain_link1_reconcile_2026-12-14.json
+```
+
+No `--against`: link 1 is the FIRST link and should report `link_position: first`. Exit 0
+reconciled / 1 a property failed / 2 inputs unreadable.
+
+This single call also fires the **base-reproduction gate** (bar amendment 9A), because link 1 scores
+the `base` arm: it compares all 30 of Arm A's committed per-seed base MODEL triples for exact
+equality. A link that scored no base reports `checked: false`, never a clean pass.
+
+## 3. Branch on what the reconciler says
+
+| Outcome | What it means | Action |
+|---|---|---|
+| `RECONCILED true`, base 30/30 equal | transport, step accounting and the SAMPLING PATH all hold | go to step 4 |
+| `RECONCILED true`, base DIFFERS | sampling is not reproducible across sessions | 9A's consequence is **direction-only**: the paired cross-link contrast loses its numeric standing, the sign may still be read. **The chain may still continue** — the defect is in cross-session COMPARABILITY, not in resume. Record the differing cells verbatim and say so. |
+| `cuda_rng_restore_failed true` | LoRA dropout masks diverged from an uninterrupted run | a hard failure of this link's premise. Do NOT push link 2 on top of it. Surface it. |
+| shortfall below 6792 | the link ran out of budget mid-training | link 1's own duration point is NOT at 6792 and is unreadable as the bar's short point. **Link 2 may still resume from the checkpoint** — resume keys on the checkpoint's recorded step, not on the target — but the chain's endpoints move and `size_cds_chain_links.py` must be re-run from the real step count. Surface before pushing. |
+| grid cut short (fewer than 30 cells) | `INCOMPLETE_SCORING` | the grid is **seed-major by design**, so a cut costs SEEDS (power) and never an ARM (design). Report cells present; do not report a short grid as measured without saying so. |
+| `ERROR` | kernel failed | read `logs` first. **NEVER re-push the slug.** At most ONE fresh-slug retry without asking, and only if the logs name a cause that is already fixed. |
+
+## 4. Build link 1's grid and bank it
+
+```
+uv run python scripts/kaggle_push_poll.py pull glm-cds-chain-l1 "$D/l1raw" --pattern 'arm_.*\.json'
+uv run python scripts/build_cds_grid_from_arms.py --dir "$D/l1raw" \
+    --out wiki/glm_cds_chain_link1_grid_2026-12-14.json
+```
+
+The extractor identifies the model candidate BY EXCLUSION and refuses anything but exactly one; it
+refuses a `ceiling` that is not the max of its own `control_self_values`; it refuses a filename that
+does not reconstruct from the file's own contents. Let it refuse — do not work around it.
+
+Sanity check it against the path already validated: `--validate --arm-a-dir <Arm A raw dir>` rebuilds
+Arm A's committed grid and demands exact equality.
+
+## 5. Size links 2 and 3 from link 1's OWN measured rate
+
+```
+uv run python scripts/kaggle/size_cds_chain_links.py --link "$D/l1/cds_cond_results.json"
+```
+
+It prints the `--link-param` lines to bake and REFUSES to size from a stub run. It uses the
+**WALL-CLOCK** rate, not the kernel's 2-point probe: on Arm A the probe said 0.665 s/step against
+0.424 s/step measured, a 57 pct overstatement that would cut the chain into six links instead of
+three. Do not substitute the probe's number.
+
+## 6. Bake, DRIVE LOCALLY, then push link 2
+
+```
+uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \
+    --template scripts/kaggle/cds_cond_kernel_template.py \
+    --link-param CDS_RESUME_FROM=AUTO --link-param CDS_LINK_TARGET_STEPS=<from step 5> \
+    --link-param CDS_CHECKPOINT_OUT=/kaggle/working/chain_ck \
+    --link-param CDS_LINK_ARMS=cond,cond_shuffled \
+    --link-param CDS_TRAIN_BUDGET_MIN=<from step 5> \
+    --out glm_cds_cond_link2_kernel.py
+```
+
+Confirm the builder printed EXACTLY ONE baked line per knob — that one-line-per-knob diff is what
+verifies the target, and it is checked by the builder, not by the drive.
+
+**NEVER PUSH A CDS KERNEL WITHOUT DRIVING IT LOCALLY FIRST.** Link 2 bakes `CDS_RESUME_FROM=AUTO`, so
+the plain `dryrun_kernel.py` cannot drive it — it has no predecessor tree to resume from. Use
+`scripts/kaggle/verify_auto_resume_mount.py`, whose FULL TREE phase stages a real predecessor
+tree with BOTH arms' checkpoints. Override the step target down via the environment for the drive;
+the shipped file keeps the baked value.
+
+Then:
+
+```
+uv run python scripts/kaggle_push_poll.py push scripts/kaggle/glm_cds_cond_link2_kernel.py \
+    glm-cds-chain-l2 --gpu --dataset glm-cds-corpus-genomes --kernel-source glm-cds-chain-l1
+```
+
+Link 2 needs BOTH sources — the genome dataset AND link 1's output. That combination is already
+verified: smoke B carried both and resolved its checkpoint by filename search.
+
+## 7. The quota fact that bounds a retry
+
+Bar amendment 11A: in-window GPU spend is a RANGE, 3.5 h at the floor and about 8.4 h at the
+ceiling, and the ceiling is the better-supported reading. Adding link 1 and links 2-3 projects to
+19.2-24.1 h of 30.0 h. **At the ceiling the headroom is about 5.9 h, which is less than one link-2
+retry at 6.6 h.** So if link 2 fails, do not assume it can simply be re-run inside this window —
+the operator UI read becomes load-bearing at that point.
+
+## 8. Do not start anything long near link 1's landing
+
+The turnaround between link 1 landing and link 2 starting is the only latency under local control.
+Hold the local machine free around then. Do not run a test selection while a drive holds torch.
