@@ -126,6 +126,29 @@ LINK_RECIPES = {
     # s/step). It leaves 220 min for a 30-cell grid at the measured 4.33 min/cell = 130 min.
     "1": {"CDS_LINK_TARGET_STEPS": "6792", "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck",
           "CDS_LINK_ARMS": "cond,cond_shuffled", "CDS_TRAIN_BUDGET_MIN": "210"},
+    # Links 2 and 3 are SIZED, not frozen: bar AMENDMENT_4 pins the endpoints (6792 and 88287) and
+    # leaves the middle split to measurement, because a rate measured over 6792 warm-GPU steps does
+    # not extrapolate 13x. These come from size_cds_chain_links.py run against link 1's OWN results
+    # (glm-cds-chain-l1: 0.408 s/step wall-clock over 6792 steps per arm, against the cold probe's
+    # 0.574 -- the probe overstates, which is why the sizer ignores it). Link 2 trains only `cond`:
+    # the coverage control is a SHORT-duration control, finished at link 1 and not continued, which
+    # is why link 3 scores 20 cells (base + finetuned) and not 30.
+    #
+    # THESE LIVE HERE AS PYTHON LITERALS RATHER THAN IN A --link-param INVOCATION, FOR A MEASURED
+    # REASON (2026-12-14): baking link 2 from Git Bash rewrote
+    # `CDS_CHECKPOINT_OUT=/kaggle/working/chain_ck` into 'C:/Program Files/Git/kaggle/working/
+    # chain_ck' by MSYS path conversion, and EVERY builder guard passed -- they check the SHAPE of a
+    # bake (one pattern, one changed line, the file parses) and never the MEANING of a value, so a
+    # well-formed path pointing at the wrong filesystem is invisible to all of them. It would have
+    # surfaced only at the END of link 2's ~6.6 h paid session, with link 3 then finding no
+    # checkpoint to resume. A Python literal never crosses a shell; link 1 was never at risk because
+    # it was always baked from its recipe. See wiki/glm_cds_link_bake_pathconv_defect_2026-12-14.json.
+    "2": {"CDS_RESUME_FROM": "AUTO", "CDS_LINK_TARGET_STEPS": "61198",
+          "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck", "CDS_LINK_ARMS": "cond",
+          "CDS_LINK_SCORE": "none", "CDS_TRAIN_BUDGET_MIN": "395"},
+    "3": {"CDS_RESUME_FROM": "AUTO", "CDS_LINK_TARGET_STEPS": "88287",
+          "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck", "CDS_LINK_ARMS": "cond",
+          "CDS_TRAIN_BUDGET_MIN": "333"},
 }
 
 

@@ -119,6 +119,8 @@ TEMPLATE_KERNEL_PAIRS = [
 # is exactly where staleness costs a slug.
 LINK_KERNEL_TRIPLES = [
     ("cds_cond_kernel_template.py", "glm_cds_cond_link1_kernel.py", "1"),
+    ("cds_cond_kernel_template.py", "glm_cds_cond_link2_kernel.py", "2"),
+    ("cds_cond_kernel_template.py", "glm_cds_cond_link3_kernel.py", "3"),
     ("cds_cond_kernel_template.py", "glm_cds_cond_smoke1_kernel.py", "smoke1"),
     ("cds_cond_kernel_template.py", "glm_cds_cond_smoke2_kernel.py", "smoke2"),
 ]
@@ -172,7 +174,7 @@ def test_the_drift_check_covers_every_kernel_the_builder_can_emit():
         "emitted kernels on disk %r do not match the pairs this test covers %r -- a new kernel was "
         "added without extending the staleness check" % (sorted(on_disk), sorted(covered)))
     assert len(TEMPLATE_KERNEL_PAIRS) == 3
-    assert len(LINK_KERNEL_TRIPLES) == 3
+    assert len(LINK_KERNEL_TRIPLES) == 5          # 1, 2, 3 + the two transport smokes
     # every link recipe the builder offers must have an emitted kernel under test, or a recipe
     # could be added and pushed with nothing checking it
     assert {r for _, _, r in LINK_KERNEL_TRIPLES} == set(_load().LINK_RECIPES)
