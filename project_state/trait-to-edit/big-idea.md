@@ -214,16 +214,27 @@ headroom.
   was not the one recorded.** The human arm (`substrate-change-constructed-eukaryotic-or-human-panel-UNRUN`
   — the `-UNRUN` suffix is a stale declaration label; its status is `measured`) still sits under the
   ceiling criterion whose text reads *"bacterial promoter activity"*. `ceiling_verdict` takes `best` as
-  a max over arm metrics, and the K562 sibling result **0.5237 already exceeds the bacterial best
-  0.5076**, so this is live, not hypothetical.
+  a max over arm metrics, so a human lentiMPRA number can become `best` on a bacterial criterion.
+  **CORRECTED 2026-12-14 — an earlier version of this entry said the K562 result "already exceeds the
+  bacterial best 0.5076" and BOTH numbers were wrong as a comparison.** Re-derived live from
+  `soraya_runs/arms-ledger.json`: the arm's stored `metric` is **0.4853** (HepG2), its K562 sibling is
+  0.5237, and the bacterial best is **0.6405** (`finetuned-promoteratlas-encoder-150bp`) — 0.5076 is one
+  specific frozen-embedding arm, not the max. So the structural defect is real and the EXCEEDANCE IS NOT
+  REALISED today; it becomes live the moment a human arm clears 0.6405. Quote the ledger, not this line.
   **The earlier revert blamed the wrong cause.** It said the move could not be told apart from a
   regression on a red surface. The real cause was that three scripts resolved "the ceiling criterion"
   by assuming the `ceiling:` namespace held exactly one member — `declare_successor_arms` and
   `freeze_positional_arm_bar` raised, and `positional_arm_memo` **degraded silently**, rendering its
   memo without a DECISIONS verdict and printing nothing. Anchoring all three on
   `ceiling: best achievable prediction of bacterial promoter` — the form the repo's own TESTS already
-  used — took the arms-ledger suite from **79 failures to 8, all 8 pre-existing, zero regressions**
-  (2026-12-14).
+  used — took the arms-ledger suite from **79 failures to ZERO** (2026-12-14; 512 passed / 8 skipped /
+  exit 0). **Two corrections to the first write-up of that number, both found on review.** The 8
+  residual failures reported as "pre-existing" were this defect's OWN blast radius, in a FOURTH
+  resolver inside `tests/test_positional_arm_record.py` that the three-script fix never touched —
+  green at 16/0 on the 2026-12-02 baseline, so "pre-existing" held only against a baseline taken
+  seven days into the breakage. And of the 79, **75 are assertions now passing while 4 are guards
+  legitimately RETIRED as skips** (their subject, a `planned` arm, is gone) — a fail that becomes a
+  skip is not a fix.
   **What the move still costs, measured rather than assumed: 30 further failures.** Roughly thirty
   guards pin the arm's presence *under the bacterial criterion* by name
   (`test_the_eukaryotic_arm_is_still_present`, `test_the_human_arms_metric_is_not_read_as_best`, and

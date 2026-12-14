@@ -1061,7 +1061,12 @@ conditional distribution cannot already express on this substrate.
    ordinary percentiles within the set (0.335, 0.41, 0.955, 0.531, 0.347, 0.054). The committed cell
    reproduces exactly, which is what makes the other three cells trustworthy.
 
-4. **A permissive writer API is not the invariant.** Declaring the re-pretrain arm created a ledger
+4. **[RECURRED 2026-12-07, fixed 2026-12-14; the remedy recorded below is NOT the general fix — see
+   the 2026-12-14
+   section at the end of this file. The consumer no longer "requires exactly one such key" (it is
+   anchored), and renaming a key off the `ceiling:` prefix is now measured to cost the auto-optimize
+   rail, because that tag IS the opt-in. The bullet below is kept as written.]**
+   **A permissive writer API is not the invariant.** Declaring the re-pretrain arm created a ledger
    criterion whose key began `ceiling:`. `ArmsLedger.declare_arm` uses `setdefault` and accepts any
    criterion key, but a CONSUMER — `scripts/declare_successor_arms.py::ceiling_criterion` — requires
    **exactly one** such key and raises otherwise. That single raise took down **125 tests across eight
@@ -1811,3 +1816,48 @@ and was measured on **one** substrate (51,620 rows / 1,251 loci / 500 kb / floor
   second time, restated as a comment in all three kernel templates and found only by a later
   adversarial read — which is the ordinary shape of this failure rather than an unlucky extra: a
   retraction reaches the surface that prompted it and stops there.
+
+## 2026-12-14 — a reserved namespace with many readers, and what "pre-existing" hid
+
+- **The same consumer broke the same way a second time, and the second break lasted seven days.**
+  The 2026-11-24 entry's item 4 records a newly-declared `ceiling:` criterion taking down 125 tests
+  across eight arms-ledger files. A second `ceiling:` criterion was declared on 2026-12-07
+  (`2ffab24d`) and the identical assumption broke again: **79 failures across 20 arms-ledger test
+  files**, among them the regression guard that names the cause, red for a week. A lesson recorded
+  only as prose cannot reach the code it is about — the writer API still accepts any key, so the
+  next declaration had no way to learn it. **The anchored string was already in the repo before
+  this fix** — `tests/test_arms_ledger_name_and_unit_hygiene.py` and
+  `tests/test_arms_ledger_stack_arm.py` define it, and `scripts/freeze_eukaryotic_arm_bar.py` and
+  `scripts/verify_tile_arm_claims.py` already carried it at `10d29da5^` (checked, not assumed) —
+  while three sibling scripts kept the bare prefix. The solution existed and had not spread.
+- **Check every reader of a tag before renaming off it; the tag may be an opt-in rather than a
+  label.** The in-repo guard instructs renaming the squatting criterion out of the namespace, and
+  that is what November did (`generator-ceiling:`). Measured in December: `optimize_driver` filters
+  on exactly that prefix and its own comment states the rule — tagging a criterion `ceiling:` IS the
+  opt-in for auto-optimize — while `ArmsLedger.all_ceiling_verdicts()` does **not** filter. So a
+  rename keeps the arm-protection rails and silently drops the criterion out of auto-optimize. The
+  filter is `arms_ledger.is_ceiling`, a `.strip().lower().startswith("ceiling:")` and **not** a
+  substring test, so this was read off the code rather than inferred: `generator-ceiling:` does not
+  match, and the November rename therefore took that criterion out of auto-optimize. Recorded as a
+  measured consequence, not as an asserted intent.
+- **A set difference against a baseline taken while the defect was live cannot tell an unrelated
+  failure from the same defect at a site the fix did not reach.** The fix reports *"79 failures to
+  8, all 8 verbatim in the baseline, zero regressions"*, every word of which is true. Measured here:
+  **all 8 are one `assert len(crits) == 1` at `tests/test_positional_arm_record.py:39`** (8 of 8
+  tracebacks name that line), reached through that file's **own** bare-prefix resolver at line 38 —
+  a reader of the namespace the three-script fix did not touch. The full-suite baseline at
+  `wiki/suite_baseline_2026-12-02.txt` (untracked and local-only; file mtime 2026-12-02 23:28, five
+  days before the declaration) shows that file at **16 passed, 0 failed**, and it is unmodified
+  since. The 8 were green before `2ffab24d` and went red with the other 71. **"Pre-existing" was
+  measured against a baseline seven days into the breakage; attribute a residual by root cause, not
+  by its presence in the before-list.**
+- **Three further readers of the LIVE ledger are green only by dict insertion order, which is a
+  property of the file and not of the code.** `tests/test_journal_and_memo_state.py:36` and
+  `tests/test_scoring_frame_artifact.py:156,165` resolve the criterion with `next(...)` over
+  `soraya_runs/arms-ledger.json` — first match, no assertion — so with two `ceiling:` keys present
+  they read whichever comes first, and the promoter criterion happens to be first today. (Two more
+  first-match helpers, `tests/test_freeze_finetune_arm_bar.py:70` and
+  `tests/test_freeze_positional_arm_bar.py:221`, run on single-key synthetic fixtures, where first
+  match is unambiguous.) Inferred from key order, **not mutation-tested** — and it is the ordinary
+  shape of the silent half of this defect: **a resolver that raises buys a seven-day outage with an
+  error message; a resolver that takes the first match buys an answer.**

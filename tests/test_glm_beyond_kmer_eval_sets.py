@@ -350,7 +350,7 @@ def test_the_reading_rule_was_frozen_before_any_model_number():
 
 # ---- the declared arm must actually bind --------------------------------------------------------
 
-def test_the_generator_criterion_does_NOT_squat_the_reserved_ceiling_prefix():
+def test_the_generator_criterion_does_NOT_collide_with_the_promoter_resolver():
     """REGRESSION GUARD, written because this exact mistake was made here.
 
     `scripts/declare_successor_arms.py::ceiling_criterion` requires EXACTLY ONE criterion whose key
@@ -358,13 +358,19 @@ def test_the_generator_criterion_does_NOT_squat_the_reserved_ceiling_prefix():
     prefix made two, which took down 125 tests across 8 arms-ledger files at once -- none of which
     this plan touched, and none of which a targeted test run would have exercised.
 
-    The `ceiling:` namespace belongs to the promoter-activity portfolio. A criterion about a
-    different question gets a different prefix.
+    RENAMED + REWORDED 2026-12-14, because the old name asserted a rule the repo deliberately
+    STOPPED following and the guard passed anyway -- the `--help` over-claim pattern, in a test name.
+    Bare-`ceiling:` CO-TENANCY IS NOW INTENTIONAL: `optimize_driver` gates auto-optimize on that
+    exact tag (its own comment: "Tagging a criterion `ceiling:` IS the opt-in"), so the generator's
+    capacity question is tagged on purpose and moving it off would cost the R12 rail. What the three
+    resolver scripts were changed to require is not "one `ceiling:` key" but "one key matching the
+    PROMOTER anchor", so that is what this now checks. The invariant is COLLISION-freedom with the
+    promoter resolver, NOT namespace exclusivity.
     """
     from scripts.declare_successor_arms import CRITERION_PREFIX, ceiling_criterion
     led = json.loads((ROOT / "soraya_runs" / "arms-ledger.json").read_text(encoding="utf-8"))
     reserved = [k for k in led["criteria"] if k.startswith(CRITERION_PREFIX)]
-    assert len(reserved) == 1, f"the reserved {CRITERION_PREFIX!r} namespace holds {reserved}"
+    assert len(reserved) == 1, f"the promoter anchor {CRITERION_PREFIX!r} resolves to {reserved}"
     # and the consumer that enforces it must resolve without raising
     assert ceiling_criterion(led) == reserved[0]
     # The generator criteria exist, and NONE of them is in the reserved namespace.

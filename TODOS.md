@@ -899,3 +899,62 @@ and deleted as vacuous.
       `verdict_is_a_problem` lists it as a FINDING, not a refusal. **So the remedy is to DELETE the
       duplicated clause**, leaving the two the function's own docstring already names correctly — not to
       add a third. Left for the memo's author; the CODE is correct and tested.
+
+## Ceiling-namespace collision — fourth reader CLOSED, three still silent on the live ledger (2026-12-14)
+
+`10d29da5` anchored the ceiling-criterion resolver in three scripts, taking the arms-ledger test
+surface from 79 failures to 8; a post-epilogue pass anchored the FOURTH reader and took it to **ZERO**
+(512 passed / 8 skipped / exit 0 over the 20 files). Of the 79, **75 are assertions now passing and 4
+are guards legitimately RETIRED as skips** — their subject, a `planned` arm, is gone — so "79 fixed"
+would overstate by 4. Full record:
+`wiki/arms_ledger_namespace_fix_2026-12-14.json`; the eukaryotic-arm half is written up in
+`project_state/trait-to-edit/big-idea.md`.
+
+- [x] **RESOLVED 2026-12-14 (same day). The 8 were the SAME defect at a fourth reader, not unrelated debt.**
+      `tests/test_positional_arm_record.py::_crit` now resolves through the promoter anchor with the
+      same bare-prefix fallback as the three scripts; that file and its siblings run **78 passed / 0
+      failed**. Kept below because the diagnosis is the reusable part, and because it corrects a claim
+      this project published twice — that the residuals were "pre-existing".
+- [x] Original entry, retained verbatim:
+      `tests/test_positional_arm_record.py:38` carries its own bare `ceiling:` resolver and asserts
+      `len(crits) == 1`; all 8 tracebacks name line 39, and the file was **16 passed / 0 failed** in
+      `wiki/suite_baseline_2026-12-02.txt` (untracked, local-only; mtime 2026-12-02 23:28), five days
+      before the second criterion was declared.
+      Measured 2026-12-14: `8 failed, 8 passed in 1.19s`. **They are NOT absent-data failures** and
+      should not be counted with the suite's known absent-data set.
+      **No fix is prescribed here.** The assert is a rail whose premise — one ceiling criterion —
+      ended on 2026-12-07, and the repo's standing rule is that a red rail is a question for the
+      user, not a line to edit green. The options are to anchor it like the three scripts, to point
+      it at a shared resolver, or to decide the rail should now pin something else.
+- [ ] **Three more readers of the LIVE ledger are green by insertion order alone.**
+      `tests/test_journal_and_memo_state.py:36` and `tests/test_scoring_frame_artifact.py:156` and
+      `:165` take the FIRST `ceiling:` match via `next(...)` over `soraya_runs/arms-ledger.json`,
+      with no assertion. They read the intended criterion only because it is first in that file;
+      reordering it silently re-points all three — and `:156` would then assert its sixteen-arm count
+      against the wrong criterion. Inferred from key order, **not mutation-tested**; a cheap next step
+      is to reorder a copy of the ledger and watch them stay green on the wrong arms dict.
+      Two sibling helpers, `tests/test_freeze_finetune_arm_bar.py:70` and
+      `tests/test_freeze_positional_arm_bar.py:221`, use the same first-match form but run on
+      single-key synthetic fixtures, where it is unambiguous — listed so they are not re-flagged.
+- [ ] **`scripts/positional_arm_memo.py` can still go silent, and it is the only one of the three
+      fixed sites without the bare-prefix fallback.** Its anchored filter feeds `if len(crits) == 1:`
+      with no `else`; only an exception prints a note. A ledger whose sole ceiling key is generic —
+      the shape of every synthetic fixture in this repo, and the exact case the other two sites added
+      a fallback for — yields zero matches, and the memo renders without its DECISIONS verdict having
+      printed nothing. Make the zero-match case loud, or give it the same fallback.
+- [ ] **The anchor string is a literal in nine files** (`scripts/declare_successor_arms.py`,
+      `freeze_eukaryotic_arm_bar.py`, `freeze_positional_arm_bar.py`, `positional_arm_memo.py`,
+      `verify_tile_arm_claims.py` and four `tests/test_*`). A single shared resolver would close the
+      three items above at once; until then each new reader is a fresh chance to type the bare
+      prefix.
+- [ ] **Moving the eukaryotic/human arm onto its own lentiMPRA ceiling criterion is now SCOPED work,
+      not blocked work.** Built on 2026-12-14, measured at **+30 failures** from roughly thirty
+      guards that pin the arm under the bacterial criterion by name
+      (`test_the_eukaryotic_arm_is_still_present`, `test_the_human_arms_metric_is_not_read_as_best`,
+      others), and reverted. Those guards are located, not wrong. The namespace collision was the
+      blocker and is gone; re-pointing the guards needs its own plan. The structural defect stands —
+      a human lentiMPRA arm sits under a criterion whose text reads *"bacterial promoter activity"*
+      and `best` is a `max()` over arm metrics — but **do not quote `big-idea.md`'s 0.5237-exceeds-
+      0.5076 framing**: read live, the ledger gives that arm **0.4853** (as `README.md` does) against
+      a bacterial max of **0.6405** (`finetuned-promoteratlas-encoder-150bp`), so the exceedance is
+      not currently realised. Re-derive from `soraya_runs/arms-ledger.json` before restating it.
