@@ -25,7 +25,12 @@ import sys
 import traceback
 
 os.environ.setdefault("PYTHONUTF8", "1")
-OUT = "/kaggle/working"
+# Output root. DEFAULTS to Kaggle's working dir so a Kaggle push behaves exactly as before; set
+# PEAR_OUT to drive this same kernel on another host (Colab, a server, a local dry run). The CDS
+# link kernels are parameterised this way for the same reason -- a kernel that hardcodes its host
+# can only ever be tested on that host, and this one's quantizer failure is a property of the
+# Kaggle image specifically.
+OUT = os.environ.get("PEAR_OUT", "/kaggle/working")
 
 # The PEAR reference, mature blaCTX-M-14 (795 nt -> 264 aa). Inlined so the kernel needs no upload.
 MATURE_CDS = (
@@ -306,9 +311,10 @@ def main():
         sys.modules["torch_scatter"] = m
         print("torch_scatter ABSENT -> pure-python shim installed "
               "(scatter_sum/mean/max)", flush=True)
-    sh("git clone -q https://github.com/ai4protein/ProSST.git /kaggle/working/ProSST", check=False)
-    sys.path.insert(0, "/kaggle/working/ProSST")
-    os.environ["PROSST_REPO"] = "/kaggle/working/ProSST"
+    _repo = f"{OUT}/ProSST"
+    sh(f"git clone -q https://github.com/ai4protein/ProSST.git {_repo}", check=False)
+    sys.path.insert(0, _repo)
+    os.environ["PROSST_REPO"] = _repo
 
     prosst = {}
     try:
