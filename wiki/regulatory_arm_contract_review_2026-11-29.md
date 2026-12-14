@@ -1,8 +1,40 @@
 <!-- doc-status: active -->
-<!-- measured-on: 2026-11-29 -->
-<!-- recheck-after: 2026-12-13 -->
+<!-- measured-on: 2026-12-14 -->
+<!-- recheck-after: 2026-12-28 -->
 
-# The regulatory arm's contracts, reviewed — the bar's pins are intact and the bar is unsatisfiable as written
+# The regulatory arm's contracts, reviewed — the bar's pins are intact, and its "unsatisfiable" half is DISCHARGED
+
+> **RECHECK DISCHARGED 2026-12-14 — THE TITLE'S SECOND HALF WAS FALSIFIED THIRTEEN DAYS AGO AND THIS
+> DOCUMENT STAYED `active` THROUGHOUT.** The `recheck-after: 2026-12-13` marker lapsed by one day and
+> `advance_ranker` surfaced it; discharging it found the central claim already dead. Re-run of this
+> document's OWN re-runnable probe (`scripts/regulatory_bar_satisfiability_probe.py`, written to
+> `wiki/regulatory_bar_satisfiability_2026-12-14.json`): **`satisfiable_as_written: True`, 2 of 2 panel
+> members scorable, `unreachable_outcomes` EMPTY, and `REGULATORY_SIGNAL` REACHABLE.**
+>
+> **The exact date it died, from the dated probe artifacts — not from reasoning:**
+>
+> | probe date | `satisfiable_as_written` | panel |
+> |---|---|---|
+> | 2026-11-29 | **False** | gc_content, kmer_ridge, mean_profile, locus_label_shuffled, tissue_label_shuffled |
+> | 2026-12-01 | **True** | gc_content, kmer_ridge, locus_label_shuffled |
+> | 2026-12-02 | True | gc_content, kmer_ridge, locus_label_shuffled |
+> | 2026-12-14 | True | gc_content, kmer_ridge |
+>
+> So **THE ONE DECISION FOR THE USER below was TAKEN on 2026-12-01**, two days after this was written:
+> `mean_profile` and `tissue_label_shuffled` — the two members this document measured as never able to
+> carry a figure — were retired from `panel_order`, and `locus_label_shuffled` followed on 2026-12-06 for
+> a different reason (wrong KIND of quantity). The decision section is kept VERBATIM below because it was
+> correct when measured and it is the record of why those members went; it is **no longer a decision, and
+> no longer a blocker**.
+>
+> **What this does NOT say.** It does not say the arm now returns a verdict. The live blocker moved
+> downstream and is a PRODUCER defect: `kmer_ridge` is still the hardcoded stand-in primary, so
+> `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE` fires and the arm returns no verdict. Satisfiable-in-principle is
+> not satisfied-in-fact. Supplying a learned primary is the open move; no bar edit is needed.
+>
+> **Why the title was edited rather than the doc marked `superseded`:** everything else here — the
+> contract inventory, the corrections, the settled decisions — still stands and was re-verified as
+> standing. Marking the whole document superseded would have discarded live content to retire one claim.
 
 A review pass over everything built in the regulatory-metric arm between 2026-11-26 and 2026-11-29:
 the frozen acceptance bar, the scorer built to grade it, the three scorer defects closed, and the
