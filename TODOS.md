@@ -910,6 +910,17 @@ would overstate by 4. Full record:
 `wiki/arms_ledger_namespace_fix_2026-12-14.json`; the eukaryotic-arm half is written up in
 `project_state/trait-to-edit/big-idea.md`.
 
+- [ ] **The fallback added on 2026-12-14 has a named failure mode: it binds SILENTLY to the wrong
+      criterion if the promoter key is ever renamed.** All four anchored resolvers fall back to "exactly
+      one bare `ceiling:` criterion" when the promoter anchor matches nothing. That is correct today and
+      is what makes the synthetic fixtures work. But if the promoter criterion's text is reworded so the
+      anchor stops matching, the fallback finds exactly one remaining `ceiling:` key -- the GENERator
+      capacity question -- and every promoter freeze script would then resolve, without raising, against
+      a criterion about a different question. The loud failure the anchor replaced becomes a quiet wrong
+      answer. Options: have the fallback refuse when the single bare match does NOT look like the
+      promoter criterion, or assert the anchor resolves at import time. Surfaced by review of the fix
+      itself, not by a test.
+
 - [x] **RESOLVED 2026-12-14 (same day). The 8 were the SAME defect at a fourth reader, not unrelated debt.**
       `tests/test_positional_arm_record.py::_crit` now resolves through the promoter anchor with the
       same bare-prefix fallback as the three scripts; that file and its siblings run **78 passed / 0
