@@ -643,3 +643,58 @@ def test_the_emitted_link_kernel_differs_from_the_default_in_exactly_the_baked_l
     assert len(diff) == 4, "expected 4 baked lines, got %d: %s" % (len(diff), diff)
     for i in diff:
         assert "os.environ.get(\"CDS_" in c[i], "line %d is not a CDS_ env default: %r" % (i, c[i])
+
+
+# ===================================================== SIZING THE REMAINING LINKS (2026-12-13)
+# The bar freezes link 1 at 6792 and the endpoint at 88287 and deliberately does NOT freeze the
+# middle split, because the per-step rate past 6792 has never been measured. These pin the two
+# properties that make measuring it safe: the stub cannot size a GPU chain, and the SCORING link
+# gets the headroom.
+
+def _sizer():
+    spec = importlib.util.spec_from_file_location(
+        "cds_sizer", _ROOT / "scripts" / "kaggle" / "size_cds_chain_links.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_sizer_refuses_to_size_a_gpu_chain_from_a_stub_run():
+    m = _sizer()
+    with pytest.raises(SystemExit) as e:
+        m.measured_rate({"dryrun_scope": {"covered_steps": "0-7"}, "steps": []})
+    assert "STUB" in str(e.value)
+
+
+def test_the_sizer_reproduces_the_bars_own_split_at_arm_As_measured_rate():
+    """An independent check on the arithmetic: at 0.424 s/step the bar projected link 2 at 'about
+    47600' cumulative. The sizer loads link 2 further than that on purpose (see the next test), so
+    what is checked here is that both links together reach the frozen endpoint and no further."""
+    p = _sizer().plan(6792, 0.424)
+    assert p["three_links_suffice"] is True
+    assert [L["link"] for L in p["links"]] == [2, 3]
+    assert p["links"][-1]["target"] == 88287, "the chain must end at the schedule's own ceiling"
+    assert p["links"][0]["target"] < 88287
+    assert sum(L["train_steps"] for L in p["links"]) == 88287 - 6792
+
+
+def test_the_scoring_link_gets_the_headroom_not_an_even_split():
+    """A shortfall on the FINAL link costs the 20-cell grid, which is what makes the duration
+    contrast readable at all -- so link 2, which scores nothing and therefore has the larger
+    capacity, carries the larger share."""
+    m = _sizer()
+    p = m.plan(6792, 0.424)
+    l2, l3 = p["links"]
+    assert l2["train_steps"] > l3["train_steps"], "the training-only link must carry more"
+    total = l3["train_min"] + 20 * m.CELL_MIN + m.STARTUP_MIN
+    assert total < m.TIME_BUDGET_MIN, "link 3 does not fit its own budget: %.1f" % total
+    assert m.TIME_BUDGET_MIN - total > 60, "less than an hour of slack on the scoring link"
+
+
+def test_the_sizer_says_so_when_three_links_cannot_reach_the_end():
+    """A slower-than-projected rate must surface as 'more links needed', never as a quietly lower
+    endpoint -- the endpoint is frozen and only the number of links may move."""
+    p = _sizer().plan(6792, 2.0)      # ~5x slower than Arm A measured
+    assert p["three_links_suffice"] is False
+    assert "DO NOT REACH 88287" in p["note"]
+    assert [L["link"] for L in p["links"]] == [2]
