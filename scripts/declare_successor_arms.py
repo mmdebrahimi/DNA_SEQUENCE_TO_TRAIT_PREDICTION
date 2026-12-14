@@ -135,8 +135,11 @@ def ceiling_criterion(data: dict) -> str:
         crits = [k for k in data.get("criteria", {}) if k.startswith(CRITERION_PREFIX_BARE)]
         if len(crits) == 1:
             return crits[0]
+    # Name BOTH prefixes. The fallback searches the bare namespace, so quoting only the
+    # anchored prefix beside bare matches reads as if the listed keys start with it.
     raise DeclareError(
-        "expected exactly one %r criterion, found %d: %r" % (CRITERION_PREFIX, len(crits), crits)
+        "expected exactly one criterion matching %r (or, failing that, exactly one %r), "
+        "found %d: %r" % (CRITERION_PREFIX, CRITERION_PREFIX_BARE, len(crits), crits)
     )
 
 

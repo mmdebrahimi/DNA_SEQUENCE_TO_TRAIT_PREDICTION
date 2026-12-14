@@ -360,6 +360,97 @@ def test_verify_refuses_a_ledger_without_exactly_one_ceiling_criterion(tmp_path)
 
 
 # --------------------------------------------------------------------------------------------------
+# the criterion resolver itself -- the ANCHOR and its FALLBACK (2026-12-14)
+#
+# `ceiling_arms_and_criterion` is PUBLIC: three sibling freeze scripts import it rather than
+# re-deriving the lookup, so its refusal shape is a contract and not an implementation detail.
+# The test above reaches it only through `verify()` against the live ledger, which always takes
+# the ANCHORED path. MEASURED, not assumed: disabling the 2026-12-14 fallback branch in the source
+# turned five PRE-EXISTING tests red in the declare sibling and ZERO in this file, so the fallback
+# arrived here with no coverage in either direction. These exercise the resolver as the pure
+# dict->dict function it is: no `tmp_path`, no artifacts, no `FEASIBILITY` skipif.
+# --------------------------------------------------------------------------------------------------
+def _led(*keys: str) -> dict:
+    """A ledger whose criteria are exactly `keys`, each holding a distinguishable arms dict."""
+    return {"criteria": {k: {"arm-of-" + str(i): {}} for i, k in enumerate(keys)}}
+
+
+def test_the_resolver_accepts_a_lone_BARE_ceiling_criterion_via_the_fallback():
+    """Zero anchor matches, exactly one bare match -> ACCEPT.
+
+    The anchor exists to disambiguate a crowded namespace, not to reject an uncrowded one, and
+    every synthetic fixture in this repo keys its criterion generically. Without this branch the
+    anchoring change broke five fixtures outright.
+    """
+    from scripts.freeze_positional_arm_bar import (
+        CRITERION_PREFIX,
+        CRITERION_PREFIX_BARE,
+        ceiling_arms_and_criterion,
+    )
+    key = "ceiling: synthetic criterion"
+    # the fixture really is un-anchored, or this test would be taking the anchored path instead
+    assert not key.startswith(CRITERION_PREFIX)
+    assert key.startswith(CRITERION_PREFIX_BARE)
+
+    led = _led(key)
+    arms, crit = ceiling_arms_and_criterion(led)
+    assert crit == key
+    # IDENTITY, not equality: callers (`_as_at_freeze_time`, the status/metric refusal tests)
+    # mutate the returned dict in place and expect the ledger to change with it.
+    assert arms is led["criteria"][key]
+
+
+def test_the_fallback_is_what_carries_that_acceptance_and_not_the_anchor(monkeypatch):
+    """NON-VACUITY for the test above: break only the bare namespace and the same ledger refuses."""
+    import scripts.freeze_positional_arm_bar as mod
+    led = _led("ceiling: synthetic criterion")
+    assert mod.ceiling_arms_and_criterion(led)[1] == "ceiling: synthetic criterion"
+
+    monkeypatch.setattr(mod, "CRITERION_PREFIX_BARE", "no-such-namespace:")
+    with pytest.raises(BarRefused, match="expected exactly one"):
+        mod.ceiling_arms_and_criterion(led)
+
+
+def test_the_resolver_refuses_TWO_bare_ceiling_criteria():
+    """Zero anchor matches, two bare matches -> RAISE. The genuinely ambiguous case:
+    nothing to anchor on and nothing to prefer."""
+    from scripts.freeze_positional_arm_bar import ceiling_arms_and_criterion
+    led = _led("ceiling: one question", "ceiling: a different question")
+    with pytest.raises(BarRefused, match="expected exactly one") as exc:
+        ceiling_arms_and_criterion(led)
+    # both colliding keys must be named, so the operator can see WHICH two collided
+    for key in led["criteria"]:
+        assert key in str(exc.value)
+
+
+def test_the_resolver_refuses_a_ledger_with_no_ceiling_criterion_at_all():
+    from scripts.freeze_positional_arm_bar import ceiling_arms_and_criterion
+    with pytest.raises(BarRefused, match="expected exactly one"):
+        ceiling_arms_and_criterion({"criteria": {}})
+    with pytest.raises(BarRefused, match="expected exactly one"):
+        ceiling_arms_and_criterion(_led("floor: something else entirely"))
+
+
+def test_the_ANCHOR_wins_and_the_fallback_is_not_consulted_when_a_bare_sibling_exists():
+    """One anchor match beside a bare sibling -> the ANCHORED key. This IS the 2026-12-14 fix.
+
+    Until now only the live ledger exercised this, which makes it a state pin: it would stop
+    being tested the moment the second ceiling criterion were renamed or removed. Asserted here
+    against a synthetic ledger so it says something about the function.
+    """
+    from scripts.freeze_positional_arm_bar import CRITERION_PREFIX, ceiling_arms_and_criterion
+    anchored = CRITERION_PREFIX + " activity from sequence"
+    sibling = "ceiling: a different question declared later"
+    led = _led(anchored, sibling)
+    arms, crit = ceiling_arms_and_criterion(led)
+    assert crit == anchored, "the bare sibling was allowed to shadow the anchored criterion"
+    assert arms is led["criteria"][anchored]
+    # and order must not decide it
+    arms2, crit2 = ceiling_arms_and_criterion(_led(sibling, anchored))
+    assert crit2 == anchored
+
+
+# --------------------------------------------------------------------------------------------------
 # the written bar
 # --------------------------------------------------------------------------------------------------
 @pytest.mark.skipif(not OUT.is_file(), reason="bar not frozen yet")

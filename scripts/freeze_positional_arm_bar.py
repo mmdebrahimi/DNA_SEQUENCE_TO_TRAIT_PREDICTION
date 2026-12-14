@@ -190,9 +190,11 @@ def ceiling_arms_and_criterion(ledger: dict) -> tuple[dict, str]:
             # criterion is unambiguous without the anchor (this is the synthetic-fixture shape).
             crits = [k for k in ledger.get("criteria", {}) if k.startswith(CRITERION_PREFIX_BARE)]
         if len(crits) != 1:
+            # Name BOTH prefixes -- see declare_successor_arms.ceiling_criterion.
             raise BarRefused(
-                "expected exactly one '%s' criterion in the ledger, found %d: %r"
-                % (CRITERION_PREFIX, len(crits), crits)
+                "expected exactly one criterion matching '%s' (or, failing that, exactly "
+                "one '%s') in the ledger, found %d: %r"
+                % (CRITERION_PREFIX, CRITERION_PREFIX_BARE, len(crits), crits)
             )
     return ledger["criteria"][crits[0]], crits[0]
 

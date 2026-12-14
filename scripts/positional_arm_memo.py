@@ -285,8 +285,12 @@ def main(argv=None) -> int:
         # Anchored for the same reason as the two raising sites. This one FAILED SILENTLY:
         # with two `ceiling:` criteria the len==1 guard below simply skipped, and the memo
         # rendered without its DECISIONS verdict with no error printed at all.
-        crits = [c for c in led._data["criteria"]
-                 if c.startswith("ceiling: best achievable prediction of bacterial promoter")]
+        # IMPORT the constant rather than hand-copying the string a third time: this file was
+        # the third copy, and a literal that drifts from the two resolvers is exactly how a
+        # silent site stays silent. This one still has NO fallback and still degrades quietly
+        # on zero or two-plus matches -- recorded, not fixed here.
+        from scripts.declare_successor_arms import CRITERION_PREFIX as _ANCHOR
+        crits = [c for c in led._data["criteria"] if c.startswith(_ANCHOR)]
         if len(crits) == 1:
             ceiling = led.ceiling_verdict(crits[0]).to_dict()
     except Exception as e:                                  # pragma: no cover - advisory only

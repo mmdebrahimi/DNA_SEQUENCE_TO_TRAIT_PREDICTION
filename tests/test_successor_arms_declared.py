@@ -161,6 +161,60 @@ def test_declare_refuses_a_ledger_without_exactly_one_ceiling_criterion():
         declare(d)
     with pytest.raises(DeclareError, match="expected exactly one"):
         declare({"criteria": {}})
+    # NOTE: `_synthetic()` keys its criterion `ceiling: synthetic criterion`, which carries NO
+    # promoter anchor -- so the first case above is the zero-anchor/two-bare row of the 2026-12-14
+    # fallback, already covered here. The rows it does NOT cover are the two below.
+
+
+def test_the_fallback_accepts_a_lone_BARE_ceiling_criterion(monkeypatch):
+    """Zero anchor matches, exactly one bare match -> ACCEPT.
+
+    Every `_synthetic()` test in this file runs through this branch, so it was already
+    EXERCISED -- MEASURED, not assumed: disabling the fallback in the source turns five
+    PRE-EXISTING tests in this file red. But nothing NAMED it, and a test that fails for an
+    unrelated-looking reason ("declare raised") is not a guard on the behaviour. Asserted
+    directly, with the non-vacuity check that the bare namespace carries the acceptance.
+    """
+    import scripts.declare_successor_arms as mod
+    from scripts.declare_successor_arms import (
+        CRITERION_PREFIX,
+        CRITERION_PREFIX_BARE,
+        ceiling_criterion,
+    )
+
+    key = "ceiling: synthetic criterion"
+    assert not key.startswith(CRITERION_PREFIX), "the fixture must be UN-anchored"
+    assert key.startswith(CRITERION_PREFIX_BARE)
+    assert ceiling_criterion({"criteria": {key: {}}}) == key
+
+    # NON-VACUITY: break only the bare namespace and the same ledger must refuse.
+    monkeypatch.setattr(mod, "CRITERION_PREFIX_BARE", "no-such-namespace:")
+    with pytest.raises(DeclareError, match="expected exactly one"):
+        mod.ceiling_criterion({"criteria": {key: {}}})
+
+
+def test_the_ANCHOR_wins_over_a_bare_sibling_and_declare_resolves_against_it():
+    """One anchor match beside a bare sibling -> the ANCHORED key. This IS the 2026-12-14 fix.
+
+    The live ledger has carried this shape since 2026-12-07, but asserting it only against the
+    live file makes it a state pin that evaporates if that sibling is ever renamed. Here the
+    whole `declare()` path is driven over a synthetic two-criterion ledger, so the arms land on
+    the anchored criterion and the sibling is left untouched.
+    """
+    from scripts.declare_successor_arms import CRITERION_PREFIX, ceiling_criterion
+
+    anchored = CRITERION_PREFIX + " activity from sequence"
+    sibling = "ceiling: a different question declared later"
+    d = _synthetic()
+    d["criteria"][anchored] = d["criteria"].pop("ceiling: synthetic criterion")
+    d["criteria"][sibling] = {}
+
+    assert ceiling_criterion(d) == anchored, "a bare sibling shadowed the anchored criterion"
+    added, present = declare(d, now="stamp")
+    assert added == sorted(NEW_ARMS) and present == []
+    for name in NEW_ARMS:
+        assert name in d["criteria"][anchored]
+    assert d["criteria"][sibling] == {}, "the unrelated ceiling criterion was written into"
 
 
 def test_a_declared_arm_would_be_refused_by_the_planned_state_guard_if_evidence_were_parked():
