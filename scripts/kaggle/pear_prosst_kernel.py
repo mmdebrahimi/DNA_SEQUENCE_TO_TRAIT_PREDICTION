@@ -223,7 +223,49 @@ def main():
     # torch_scatter is imported by the ProSST GVP encoder but only its scatter ops are used; the wheel
     # rarely builds. Install what does build, and shim torch_scatter in pure python if it is absent.
     sh("pip -q install torch_geometric biotite pathos biopython joblib", check=False)
-    sh("pip -q install torch_cluster -f https://data.pyg.org/whl/torch-2.6.0+cu124.html", check=False)
+
+    # torch_cluster: the wheel index is keyed by the EXACT torch+CUDA build, so it MUST be derived
+    # from the running interpreter, never hardcoded. The 2026-09-02 run pinned
+    # `torch-2.6.0+cu124` with check=False, torch_cluster was absent at import (OSError),
+    # torch_geometric fell back for graph construction, and the resulting chance-level CTX-M-14
+    # score was published as "structure adds nothing on CTX-M-14".
+    #
+    # WHY THE OBVIOUS EXPLANATION IS WRONG -- measured 2026-12-14, do not restate it. The tempting
+    # story is "that index had no matching wheel". It is FALSE: GET on
+    # https://data.pyg.org/whl/torch-2.6.0+cu124.html returns HTTP 200 and lists 16 torch_cluster
+    # wheels. The index was fine.
+    #
+    # HYPOTHESIS, NOT ESTABLISHED FACT: the wheel installed but was built against torch 2.6.0+cu124
+    # while Kaggle's image runs a different torch, so the extension fails to load its symbols and
+    # surfaces as OSError at IMPORT -- the classic PyG ABI mismatch, which a pinned index causes and
+    # a derived index avoids. This run RECORDS `torch_build` so the hypothesis is testable from the
+    # artifact instead of argued. Either way a pinned index is a claim about someone else's image.
+    import torch as _t
+    _tv = _t.__version__.split("+")[0]
+    _cu = ("cu" + _t.version.cuda.replace(".", "")) if _t.version.cuda else "cpu"
+    _idx = f"https://data.pyg.org/whl/torch-{_tv}+{_cu}.html"
+    print(f"torch_cluster wheel index (DERIVED, not pinned): {_idx}", flush=True)
+    result["torch_build"] = f"{_t.__version__} / cuda {_t.version.cuda}"
+    result["torch_cluster_wheel_index"] = _idx
+    sh(f"pip -q install torch_cluster -f {_idx}", check=False)
+    try:
+        import torch_cluster  # noqa: F401
+        result["torch_cluster_installed"] = True
+        print(f"torch_cluster OK ({torch_cluster.__version__})", flush=True)
+    except Exception as _e:
+        # Last resort: let pip resolve/build it without the index pin.
+        print(f"torch_cluster absent from derived index ({type(_e).__name__}); trying unpinned",
+              flush=True)
+        sh("pip -q install torch_cluster", check=False)
+        try:
+            import torch_cluster  # noqa: F401
+            result["torch_cluster_installed"] = True
+            print("torch_cluster OK (unpinned build)", flush=True)
+        except Exception as _e2:
+            result["torch_cluster_installed"] = False
+            result["torch_cluster_error"] = f"{type(_e2).__name__}: {_e2}"
+            print("torch_cluster STILL ABSENT -- any ProSST score from this run is UNVALIDATED",
+                  flush=True)
     try:
         import torch_scatter  # noqa: F401
         print("torch_scatter present", flush=True)
@@ -351,7 +393,22 @@ def main():
         traceback.print_exc()
         result["prosst_error"] = traceback.format_exc()[-2000:]
 
-    json.dump(prosst, open(f"{OUT}/prosst_ctxm14_mature.json", "w"))
+    # HONESTY GATE. A ProSST table built while torch_cluster is missing came off the
+    # torch_geometric fallback graph-construction path, which has NEVER been validated on this
+    # protein (locally it was validated only on GRB2, 217/217, WITH torch_cluster present). Such a
+    # table is not a measurement, so it does not get the measurement's filename -- otherwise the
+    # next reader joins it like any other score, which is exactly how the chance-level CTX-M-14
+    # number entered the record as evidence that structure adds nothing.
+    _validated = bool(result.get("torch_cluster_installed"))
+    result["prosst_quantizer_validated"] = _validated
+    if _validated:
+        json.dump(prosst, open(f"{OUT}/prosst_ctxm14_mature.json", "w"))
+        result["prosst_table_path"] = "prosst_ctxm14_mature.json"
+    else:
+        json.dump(prosst, open(f"{OUT}/prosst_ctxm14_mature_UNVALIDATED.json", "w"))
+        result["prosst_table_path"] = "prosst_ctxm14_mature_UNVALIDATED.json"
+        result["prosst_verdict"] = "QUANTIZER_FALLBACK_UNVALIDATED_NOT_A_MEASUREMENT"
+        print("WROTE UNVALIDATED TABLE -- do NOT report this as a ProSST score", flush=True)
     json.dump(result, open(f"{OUT}/pear_prosst_result.json", "w"), indent=2)
     print("\nRESULT:", json.dumps(result, indent=2)[:2000], flush=True)
 
