@@ -119,3 +119,28 @@ the operator UI read becomes load-bearing at that point.
 
 The turnaround between link 1 landing and link 2 starting is the only latency under local control.
 Hold the local machine free around then. Do not run a test selection while a drive holds torch.
+
+## 9. THE ONE UNREHEARSED THING — do this before pushing link 2
+
+`verify_auto_resume_mount.py`'s FULL TREE phase drives `real1` as the link-1 kernel (BOTH arms, so
+it genuinely writes two checkpoints) but drives `real2` as the baked **smoke2** kernel, which is
+`CDS_LINK_ARMS=cond` -- a SINGLE arm. So what is verified is ONE arm correctly picking its own
+checkpoint out of a two-checkpoint tree. What is NOT verified, anywhere, is link 2's actual shape:
+**TWO arms resuming, each having to find its OWN checkpoint** -- `cond` from `chain_ck` and
+`cond_shuffled` from `chain_ck_cond_shuffled`.
+
+This is the same class as the row-39 defect (invisible locally because every driver trained one arm),
+and the bad outcome is worse than a refusal: if the arm filter returned the conditioned arm's
+checkpoint for BOTH arms, the coverage control would silently resume from the conditioned arm's
+weights and STOP BEING A CONTROL, while every step count and digest still looked healthy.
+
+**By inspection the code is correct** and this is a REHEARSAL gap, not a known defect: discovery
+filters candidates on `blob["arm"]`, the checkpoint's own recorded identity, rather than on a path
+convention, and `load_chain_checkpoint` carries an independent cross-arm refusal. Two mechanisms
+would both have to fail. It is recorded here rather than acted on because it was found with link 1
+already running and nothing can be concluded from reading alone.
+
+**The cheap fix:** extend the FULL TREE phase so `real2` drives a kernel baked with
+`CDS_LINK_ARMS=cond,cond_shuffled`, and assert that the two arms resolve to DIFFERENT checkpoint
+directories and that each `adapter_roundtrip_verified.digest` equals the digest link 1 saved FOR
+THAT SAME ARM. Asserting only that both resumed would pass under the exact failure this is aimed at.
