@@ -178,3 +178,64 @@ checkpoint specifically.
 **Link 2 was pushed after that drive, as `glm-cds-chain-l2`**, with both sources attached (the genome
 dataset and link 1's output). The file pushed is byte-identical to the one the recipe now
 reproduces.
+
+## 11. TWO CORRECTIONS TO MY OWN COMMITTED REASONING — fold into the next ledger row
+
+**(a) "The ceiling is better supported" assumed a rolling window, and that assumption is not safe.**
+Amendment 11A argues the ~8.4 h ceiling is the better-supported reading because "the floor requires a
+reset boundary falling between capacity-v1 and Arm A, which nothing supports." That holds only if the
+quota window is a 7-day ROLLING one. Kaggle's quota is widely described as resetting WEEKLY on a
+fixed boundary, and under a fixed reset a boundary falling between `glm-cds-capacity-v1` and Arm A is
+entirely ordinary -- those two are days apart in run order. So the honest form is: **state the range
+3.5-8.4 h, PLAN on the ceiling because planning on the floor is the unsafe direction, and do not
+claim the ceiling is better supported.** The operational consequence is unchanged; the justification
+was overstated.
+
+**(b) Do NOT record CLAUDE.md's "30-70 min each" sizing-probe figure as an error.** Ledger row 41
+contrasts the measured probe runtimes (41-124 s each, 4.5 min for all four) against CLAUDE.md's "FOUR
+Kaggle submissions at 30-70 min each" and implies CLAUDE.md is wrong. That contrast is not sound:
+the measured figure is KERNEL time from each log's own timestamps, while 30-70 min is most plausibly
+TURNAROUND -- queue plus run plus the wait to read a result -- which is the cost a human actually
+paid and exactly what that passage is about. **Two different quantities, not a contradiction.** The
+measured runtimes stand; the claim that CLAUDE.md asserts something false does not, and should be
+withdrawn rather than repeated.
+
+## 12. THE WHOLE CHAIN NOW DRIVES LOCALLY, AND TWO OPEN QUESTIONS ARE ANSWERED
+
+`scripts/kaggle/drive_cds_chain_local.py` (committed, takes `--link KERNEL.py:TARGET` repeatably)
+drove all three SHIPPED link kernels in sequence, each over its predecessor's whole output tree
+nested the way Kaggle nests a mount:
+
+```
+link1  glm_cds_cond_link1_kernel.py  COMPLETE  cond dc304b26772f2988 / cond_shuffled e5ba17fb7b9d12bd
+                                               scored base, finetuned, finetuned_shuffled_slice (30 cells)
+link2  glm_cds_cond_link2_kernel.py  COMPLETE  filter found=2 matching=1 arm=cond
+                                               adapter digest == link 1's cond; from_step 10, probe skipped
+link3  glm_cds_cond_link3_kernel.py  COMPLETE  adapter digest == link 2's cond; from_step 16, probe skipped
+                                               scored base, finetuned (20 cells)
+=== CDS_CHAIN_LOCAL_DRIVE: VERIFIED ===
+```
+
+**(1) The base gate DOES work on link 3 even though its `--against` is link 2, which scored no base.**
+Bar amendment 9A says link 3 is compared against link 1, and the reconciler is handed link 2 — so the
+worry was that it would report `checked: false` and pass vacuously. It does not. It falls back to
+`"source": "Arm A's committed base values"` and compares 30 triples (10 cells x 3 modes). That is the
+right anchor transitively: link 1 already matched Arm A on all 30. **The gate also demonstrated
+NON-VACUITY by failing** — on the stub run it reported differing cells, because stub values are
+meaningless. A gate that can fail is a gate.
+
+**(2) A 20-cell link-3 grid with no control arm is ACCEPTED, by design, and cannot weaken the
+verdict.** The grader refuses a partial grid at the CELL level, so every cell it looks up must be
+present — but the coverage control is deliberately optional: when it is absent the grader records
+`"the coverage control is absent, so the default label stands; it can only ever be UPGRADED by the
+control, never by its absence"`, and the default label is `DURATION_PLUS_COVERAGE`. The control is
+measured ONCE, at link 1, where it has its own 10 cells. So link1-grid carries three arms and
+link3-grid carries two, and that asymmetry is the intended shape rather than a shortfall.
+
+**Structural limit found while testing this, and it is not a defect.** The extractor and grader
+CANNOT be rehearsed end-to-end from a local drive: under `STUB_MODEL` the scoring path returns
+`_stub_arm_result(...)` and never writes an `arm_*.json` at all, so a stub run produces zero raw
+per-arm files — link 1 on Kaggle wrote 30, a local drive writes none. The extractor and grader were
+therefore validated the other available way, against Arm A's real committed record, where the
+extractor rebuilds the committed grid exactly and the grader reproduces the published 4.2789 / p
+0.009840. No synthetic grid was fabricated to paper over this.
