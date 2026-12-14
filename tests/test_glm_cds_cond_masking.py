@@ -417,8 +417,12 @@ def test_the_two_training_arms_are_declared_and_differ_in_one_variable():
     ns = {}
     tree = ast.parse(src)
     for node in tree.body:
+        # SHUFFLE_SEED and ARM_CATALOGUE joined the names this must exec: TRAIN_ARMS is now a
+        # selection FROM the catalogue (the chain needs to pick arms per link), so exec'ing it
+        # alone raises NameError. Collecting them in source order resolves the references without
+        # restating any value here, which is the whole point of reading the declaration.
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in (
-                "TRAIN_ARMS", "ARM_COMPARABILITY", "CONTEXT"):
+                "SHUFFLE_SEED", "ARM_CATALOGUE", "TRAIN_ARMS", "ARM_COMPARABILITY", "CONTEXT"):
             exec(compile(ast.Module(body=[node], type_ignores=[]), "<c>", "exec"), ns)
     arms = ns["TRAIN_ARMS"]
     assert len(arms) == 2, arms
@@ -428,6 +432,12 @@ def test_the_two_training_arms_are_declared_and_differ_in_one_variable():
     assert arms[0]["score_label"] == "finetuned"
     assert arms[1]["score_label"] != "finetuned"
     assert 'summary.get("finetuned/cds")' in src
+    # The catalogue may offer MORE arms than Arm A trains -- the chain's coverage control lives
+    # there -- but the DEFAULT selection must stay these two, because that selection is what the
+    # code-identity gate (bar AMENDMENT_7) is about.
+    assert "cond_shuffled" in ns["ARM_CATALOGUE"], "the coverage control must be declared"
+    assert "cond_shuffled" not in [a["name"] for a in arms], (
+        "the coverage control must NOT be in the default selection; Arm A trains two arms")
 
 
 def test_the_unattributable_comparison_is_named_as_such():

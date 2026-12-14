@@ -371,7 +371,38 @@ OVERRIDES = {
     "CDS_MAX_GENOMES": ("MAX_GENOMES = int(os.environ", "MAX_GENOMES", None, "3", 3),
     "CDS_STUB_MODEL": ("STUB_MODEL = os.environ", "STUB_MODEL", False, "1", True),
     "CDS_MAX_STEPS": ("MAX_STEPS_DRYRUN = int(os.environ", "MAX_STEPS_DRYRUN", None, "24", 24),
+    # THE CHAIN KNOBS. FIVE of these were read by the cond template from 2026-12-13 and never
+    # registered here, so this registry -- whose entire job is to catch an unregistered override --
+    # was red for the whole of that work and nobody saw it, because the test selection that was run
+    # did not include this file. That is the same failure the comment above describes, one layer up:
+    # the mechanism existed and the thing that RUNS it did not cover the file.
+    "CDS_RESUME_FROM": ("RESUME_FROM = os.environ", "RESUME_FROM", "", "/scratch/ck", "/scratch/ck"),
+    "CDS_LINK_TARGET_STEPS": ("LINK_TARGET_STEPS = int(os.environ", "LINK_TARGET_STEPS", None,
+                              "24", 24),
+    "CDS_CHECKPOINT_OUT": ("CHECKPOINT_OUT = os.environ", "CHECKPOINT_OUT", "", "/scratch/out",
+                           "/scratch/out"),
+    "CDS_TRAIN_BUDGET_MIN": ("TRAIN_BUDGET_MIN = float(os.environ", "TRAIN_BUDGET_MIN", None,
+                             "99", 99.0),
+    # NAMES THE INTERMEDIATE, and that is deliberate. This knob's value is produced by TWO lines
+    # (`_ds = os.environ.get(...)` then `DRYRUN_SEED = int(_ds) if _ds else None`), and the table
+    # evaluates ONE line, so naming DRYRUN_SEED leaves it unbound. `_ds` IS the environment read,
+    # which is what this registry is about; that the derived value is None at defaults is asserted
+    # separately by test_the_dryrun_seed_cannot_affect_a_real_run in the chain-resume file.
+    # Collapsing the template to one line was the alternative and is rejected: `int(...) or None`
+    # would silently turn a legitimate seed of 0 into "unset".
+    "CDS_DRYRUN_SEED": ("_ds = os.environ", "_ds", "", "7", "7"),
+    "CDS_LINK_ARMS": ("LINK_ARMS = os.environ", "LINK_ARMS", "", "cond", "cond"),
+    "CDS_LINK_SCORE": ("LINK_SCORE = os.environ", "LINK_SCORE", "", "none", "none"),
 }
+
+#: The overrides the DRY-RUN DRIVER itself must set. The chain knobs are deliberately NOT here:
+#: they are per-LINK values a caller supplies (verify_chain_on_real_kernel.py and
+#: verify_auto_resume_mount.py both do), and a driver that forced a resume would make every plain
+#: dry run a chain link. For these the Kaggle default IS the right local behaviour -- it is Arm A's.
+#: The completeness property is unchanged: every CDS_ variable a template reads is still registered
+#: in OVERRIDES above, which is what catches an unregistered knob.
+DRIVER_SET = ("CDS_OUT", "CDS_INPUT_ROOT", "CDS_MAX_GENOMES", "CDS_STUB_MODEL", "CDS_MAX_STEPS")
+CALLER_SET = tuple(k for k in OVERRIDES if k not in DRIVER_SET)
 
 _LINE_PREFIXES = tuple(v[0] for v in OVERRIDES.values())
 
@@ -463,8 +494,13 @@ def test_the_driver_sets_every_override_the_templates_read(monkeypatch, tmp_path
     mod = _load_driver()
     env = mod.build_env(tmp_path, tmp_path / "in", 3, "D:/hf_cache", 24)
     driver_sets = {k for k in env if k.startswith("CDS_")}
-    assert set(OVERRIDES) <= driver_sets, sorted(set(OVERRIDES) - driver_sets)
+    assert set(DRIVER_SET) <= driver_sets, sorted(set(DRIVER_SET) - driver_sets)
     assert env["CDS_MAX_STEPS"] == "24" and env["CDS_STUB_MODEL"] == "1"
+    # The chain knobs must NOT be set by the driver, or every plain dry run becomes a chain link.
+    assert not (set(CALLER_SET) & driver_sets), sorted(set(CALLER_SET) & driver_sets)
+    # and the split must be exhaustive, so a knob cannot escape both groups
+    assert set(DRIVER_SET) | set(CALLER_SET) == set(OVERRIDES)
+    assert CALLER_SET, "an empty caller set would make the assertion above vacuous"
     # A developer's exported CDS_MIN_CORPUS must not leak into a dry-run.
     monkeypatch.setenv("CDS_MIN_CORPUS", "999999")
     assert "CDS_MIN_CORPUS" not in mod.build_env(tmp_path, tmp_path / "in", 3, "D:/hf", 24)
@@ -536,6 +572,15 @@ def _ungated_peft_handlers(src: str) -> list[str]:
                 continue
             seen += 1
             first = h.body[0]
+            # AN UNCONDITIONAL RAISE SATISFIES THIS MAXIMALLY and must not be reported as a defect.
+            # The property being enforced is that a missing peft can never leave the remote run
+            # silently fine-tuning all 1.2B parameters through an identity wrapper. `if not
+            # STUB_MODEL: raise` permits the stub to continue; a bare `raise` permits nobody to.
+            # The resume path is deliberately the stricter kind -- the stub's identity wrapper can
+            # stand in for ATTACHING a fresh LoRA but not for LOADING a trained one, which would
+            # resume from an untrained module while reporting a resumed run.
+            if isinstance(first, ast.Raise):
+                continue
             if not (isinstance(first, ast.If) and ast.unparse(first.test) == "not STUB_MODEL"
                     and isinstance(first.body[0], ast.Raise)):
                 bad.append(f"line {h.lineno}: {ast.unparse(first)[:60]}")

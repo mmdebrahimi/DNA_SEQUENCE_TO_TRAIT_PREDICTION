@@ -112,6 +112,17 @@ TEMPLATE_KERNEL_PAIRS = [
     ("cds_sizing_probe_template.py", "glm_cds_sizing_probe_kernel.py"),
 ]
 
+# The BAKED link kernels. Same template, different baked knobs, so they cannot be checked against a
+# plain rebuild -- a link kernel SHOULD differ from the default one. Each is checked against a
+# rebuild WITH ITS OWN RECIPE instead, which keeps the staleness guarantee for the artifacts that
+# actually get pushed. Leaving them out of the coverage set was not an option: the pushed artifact
+# is exactly where staleness costs a slug.
+LINK_KERNEL_TRIPLES = [
+    ("cds_cond_kernel_template.py", "glm_cds_cond_link1_kernel.py", "1"),
+    ("cds_cond_kernel_template.py", "glm_cds_cond_smoke1_kernel.py", "smoke1"),
+    ("cds_cond_kernel_template.py", "glm_cds_cond_smoke2_kernel.py", "smoke2"),
+]
+
 
 @pytest.mark.parametrize("template,kernel", TEMPLATE_KERNEL_PAIRS)
 def test_every_emitted_kernel_is_current_with_its_template_and_payload(template, kernel):
@@ -156,11 +167,38 @@ def test_the_drift_check_covers_every_kernel_the_builder_can_emit():
     """Non-vacuity, and the guard against the hand-listed-set failure the pairs above describe."""
     kaggle = ROOT / "scripts" / "kaggle"
     on_disk = {p.name for p in kaggle.glob("glm_cds_*_kernel.py")}
-    covered = {k for _, k in TEMPLATE_KERNEL_PAIRS}
+    covered = {k for _, k in TEMPLATE_KERNEL_PAIRS} | {k for _, k, _ in LINK_KERNEL_TRIPLES}
     assert on_disk == covered, (
         "emitted kernels on disk %r do not match the pairs this test covers %r -- a new kernel was "
         "added without extending the staleness check" % (sorted(on_disk), sorted(covered)))
     assert len(TEMPLATE_KERNEL_PAIRS) == 3
+    assert len(LINK_KERNEL_TRIPLES) == 3
+    # every link recipe the builder offers must have an emitted kernel under test, or a recipe
+    # could be added and pushed with nothing checking it
+    assert {r for _, _, r in LINK_KERNEL_TRIPLES} == set(_load().LINK_RECIPES)
+
+
+@pytest.mark.parametrize("template,kernel,recipe", LINK_KERNEL_TRIPLES)
+def test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe(
+        template, kernel, recipe):
+    """A stale LINK kernel is the one that gets pushed to a paid remote with the wrong target."""
+    mod = _load()
+    tpl = ROOT / "scripts" / "kaggle" / template
+    out = ROOT / "scripts" / "kaggle" / kernel
+    assert tpl.is_file() and out.is_file(), (template, kernel)
+    fresh, _ = mod.build_body(tpl)
+    fresh, baked = mod.bake_link(fresh, mod.LINK_RECIPES[recipe])
+    assert baked, "recipe %r baked nothing, so this check compares two unbaked kernels" % recipe
+    fresh_text, fresh_p = _split_payload(fresh)
+    comm_text, comm_p = _split_payload(out.read_text(encoding="utf-8"))
+    assert fresh_text == comm_text, (
+        "%s is STALE against %s + recipe %r -- re-emit it:\n"
+        "  uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \\\n"
+        "      --template scripts/kaggle/%s --out %s --link %s"
+        % (kernel, template, recipe, template, kernel, recipe))
+    fm, cm = _members(fresh_p), _members(comm_p)
+    assert set(fm) == set(cm), "payload file SET drifted in %s" % (kernel,)
+    assert sorted(k for k in fm if fm[k] != cm[k]) == [], "payload drift in %s" % (kernel,)
 
 
 

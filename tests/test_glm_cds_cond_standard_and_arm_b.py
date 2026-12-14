@@ -432,8 +432,23 @@ def test_the_corpus_really_is_sorted_and_the_loop_really_has_no_shuffle():
     # the training loop must not sample
     i = tpl.index("def step5_train")
     body = tpl[i:tpl.index("def _stub_arm_result")]
-    for sampler in ("shuffle", "randperm", "RandomSampler", "random.sample", "permutation"):
+    # THESE STAY ABSOLUTELY BANNED. Any of them would reorder the corpus for EVERY arm.
+    for sampler in ("randperm", "RandomSampler", "random.sample", "permutation"):
         assert sampler not in body, f"{sampler} appeared -- the slice finding assumes none exists"
+    # `shuffle` IS now present, and the claim is narrowed rather than dropped: the coverage control
+    # (bar AMENDMENT_6) exists precisely BECAUSE the cap truncates a sorted list, so the one arm
+    # that permutes is the control for that finding. What must still hold is that the permutation
+    # is GATED on an arm's own shuffle_seed and that the conditioned arm's is None -- otherwise the
+    # slice finding would describe no arm that actually ran.
+    shuffles = [ln.strip() for ln in body.splitlines()
+                if "shuffle(" in ln.split("#", 1)[0]]
+    assert shuffles == ["random.Random(_shuffle_seed).shuffle(seqs)"], shuffles
+    assert "if _shuffle_seed is not None:" in body, "the permutation must be arm-gated"
+    i2 = tpl.index("ARM_CATALOGUE = {")
+    cat = tpl[i2:tpl.index("TRAIN_ARMS = [")]
+    assert '"cond": {"name": "cond", "context_bp": None, "score_label": "finetuned",\n' \
+           '             "shuffle_seed": None}' in cat, (
+        "the conditioned arm must carry shuffle_seed None, or Arm A's slice was never sorted")
     # The nested epoch/batch pair became ONE flat loop over main-loop visit index (the chain
     # kernel, 2026-12-13). The claim is unchanged and so is the behaviour: `divmod` maps visit k to
     # (epoch, batch) monotonically, so the corpus is still walked in order and never sampled.
@@ -551,8 +566,14 @@ def test_training_is_unseeded_so_the_numeric_gate_was_unsafe():
     tpl = _TPL.read_text(encoding="utf-8")
     i = tpl.index("def step5_train")
     body = tpl[i:tpl.index("def _stub_arm_result")]
+    # COMMENTS STRIPPED. step5_train now EXPLAINS why torch.manual_seed must not be used here (the
+    # coverage control permutes with a private random.Random for exactly that reason), so a raw
+    # substring search matches the prose about the rule and fails on the rule being documented.
+    code = "\n".join(ln.split("#", 1)[0] for ln in body.splitlines())
     for seeder in ("manual_seed", "set_seed", "cuda.manual_seed", "use_deterministic"):
-        assert seeder not in body, f"{seeder} appeared -- AMENDMENT_7's premise would be void"
+        assert seeder not in code, f"{seeder} appeared -- AMENDMENT_7's premise would be void"
+    # and the permutation that DOES exist must use a private generator, never a global one
+    assert "random.Random(" in code, "the control must permute from its own Mersenne state"
 
 
 def test_the_replication_gate_is_now_code_identity_not_numeric(amend_b):
