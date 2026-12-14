@@ -296,7 +296,7 @@ def test_the_checkpoint_path_is_PER_ARM_so_a_two_arm_chain_is_possible():
     # the AUTO branch gets its own assertion below rather than silently widening this one.
     assert 'ck_in = RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name' in body
     assert 'elif RESUME_FROM == "AUTO":' in body
-    assert 'ck_in = resolve_resume_root(RESUME_FROM)' in body
+    assert 'ck_in = resolve_resume_root(RESUME_FROM, arm_name)' in body
     # and the convention matches the adapter/merged dirs it sits beside
     assert 'adapter_dir = ADAPTER if arm_name == "cond" else ADAPTER + "_" + arm_name' in body
 
@@ -530,12 +530,34 @@ def test_resolve_resume_root_refuses_zero_and_many_and_a_flattened_adapter(tpl, 
     got = tpl.resolve_resume_root("AUTO", input_root=str(tmp_path / "flat"))
     assert got.endswith("/ck") and Path(got).is_dir()
 
-    # many
+    # many, with no arm to disambiguate by
     second = tmp_path / "flat" / "ck2"
     (second / "adapter").mkdir(parents=True)
     (second / "chain_state.pt").write_bytes(b"x")
     with pytest.raises(SystemExit) as e:
         tpl.resolve_resume_root("AUTO", input_root=str(tmp_path / "flat"))
+    assert "2 checkpoints" in str(e.value)
+
+
+def test_two_checkpoints_are_the_NORMAL_case_and_the_recorded_arm_picks_one(tpl, tmp_path):
+    """Link 1 trains the conditioned arm BESIDE the coverage control and writes a checkpoint for
+    EACH, so its output carries two. Without arm-aware discovery every later link would refuse its
+    own predecessor -- a defect that would only have surfaced on Kaggle, at link 2, after link 1's
+    quota was already spent."""
+    torch = pytest.importorskip("torch")
+    root = tmp_path / "mount"
+    for name, arm in (("chain_ck", "cond"), ("chain_ck_cond_shuffled", "cond_shuffled")):
+        d = root / "prev-link" / name
+        (d / "adapter").mkdir(parents=True)
+        torch.save({"contract": tpl.CHAIN_CONTRACT, "arm": arm, "step": 6792},
+                   str(d / "chain_state.pt"))
+    got = tpl.resolve_resume_root("AUTO", "cond", input_root=str(root))
+    assert got.endswith("/chain_ck"), got
+    other = tpl.resolve_resume_root("AUTO", "cond_shuffled", input_root=str(root))
+    assert other.endswith("/chain_ck_cond_shuffled"), other
+    # and an arm present in NEITHER checkpoint still refuses rather than picking the first
+    with pytest.raises(SystemExit) as e:
+        tpl.resolve_resume_root("AUTO", "bare_padmasked", input_root=str(root))
     assert "2 checkpoints" in str(e.value)
 
 
