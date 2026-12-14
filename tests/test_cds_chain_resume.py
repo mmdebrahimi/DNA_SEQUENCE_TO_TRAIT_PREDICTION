@@ -358,3 +358,79 @@ def test_cuda_rng_arm_reports_not_exercised_rather_than_passing():
     save = body[i:body.index("def load_chain_checkpoint")]
     assert save.index("rng_cuda_roundtrip\"] = True") < save.index("NOT_EXERCISED_NO_CUDA"), \
         "the real round-trip must be the CUDA branch and the marker the else branch"
+
+
+# ======================================= THE REAL-KERNEL DRIVER'S OWN CONTRACT (2026-12-13)
+# `scripts/kaggle/verify_chain_on_real_kernel.py` is the gate between the re-implemented harness
+# and the kernel that ships. These tests are static reads of its source -- no torch, no subprocess
+# -- and they exist because the driver's FIRST version was itself broken in the exact way this arm
+# refuses: it built an env dict and never passed it, so no CDS_* variable reached the kernel, every
+# link ran as a plain dry run, and the resulting absent checkpoints were reported as
+# PRECONDITION_FAILED_RUNS_NOT_REPRODUCIBLE. A broken harness produced a confident verdict about
+# the code under test.
+
+_DRIVER = _ROOT / "scripts" / "kaggle" / "verify_chain_on_real_kernel.py"
+
+
+def test_the_real_kernel_driver_exists_and_compares_against_an_UNINTERRUPTED_run():
+    """The baseline must be a fresh run, not a second resume.
+
+    Resume-vs-resume is strictly weaker and in a way that matters: anything applied identically on
+    every resume CANCELS, so a consistent step-to-visit error gives identical digests on both
+    paths, and the first boundary -- fresh `get_peft_model` plus the rate probe, against
+    `PeftModel.from_pretrained` with the probe skipped -- is never crossed at all.
+    """
+    src = _DRIVER.read_text(encoding="utf-8")
+    assert "_link(kernel, work, f\"{tag}_fresh\", target=TARGET, out=fresh)" in src, \
+        "the baseline link must pass NO resume= argument"
+    assert "resume=mid" in src, "the chained path must actually resume"
+
+
+def test_the_real_kernel_driver_passes_its_env_to_the_subprocess():
+    """The measured defect: an env dict built and discarded makes every link a plain dry run."""
+    src = _DRIVER.read_text(encoding="utf-8")
+    i = src.index("subprocess.run([sys.executable, str(DRYRUN)")
+    call = src[i:src.index(")", src.index("text=True", i))]
+    assert "env=env" in call, (
+        "subprocess.run must receive env=env; without it CDS_RESUME_FROM / CDS_LINK_TARGET_STEPS / "
+        "CDS_CHECKPOINT_OUT never reach the kernel and the driver silently measures nothing"
+    )
+
+
+def test_the_real_kernel_driver_refuses_a_link_that_wrote_no_checkpoint():
+    """Exit code alone would have missed it -- the broken links all exited 0."""
+    src = _DRIVER.read_text(encoding="utf-8")
+    assert "exited 0 but wrote NO checkpoint" in src, \
+        "a link that succeeds without writing its checkpoint must refuse, not return"
+    assert "never saw CDS_CHECKPOINT_OUT" in src, \
+        "the refusal must name the likely cause so it is not re-diagnosed from scratch"
+
+
+def test_the_real_kernel_driver_requires_reproducible_fresh_runs_first():
+    """Without the precondition, a later difference is not attributable to the resume."""
+    src = _DRIVER.read_text(encoding="utf-8")
+    assert "PRECONDITION_FAILED_RUNS_NOT_REPRODUCIBLE" in src
+    assert src.index("precondition_two_fresh_runs_agree") < src.index("_run_pair(kernel, work"), \
+        "the precondition must be checked BEFORE the comparison it licenses"
+
+
+def test_the_real_kernel_driver_severs_both_restored_properties():
+    """One sever is not a sensitivity check: RNG and optimizer are separate guarantees."""
+    src = _DRIVER.read_text(encoding="utf-8")
+    assert '"no-rng-state"' in src and '"no-optimizer-state"' in src
+    assert "step_count_still_correct" in src, (
+        "each breakage must record that the STEP COUNT stayed right -- that is the whole claim: "
+        "every way a link can be wrong still produces the right number of steps"
+    )
+
+
+def test_the_chain_preflight_runs_before_training_and_only_in_chain_mode():
+    """A CUDA fault must cost seconds at kernel start, not an arm's training plus a burned slug."""
+    body = _TPL.read_text(encoding="utf-8")
+    i = body.index("def step1_imports")
+    step1 = body[i:body.index("def step2_eval_reference")]
+    assert "chain_preflight_ok" in step1, "the preflight must live in step1, before step4/step5"
+    assert "if RESUME_FROM or CHECKPOINT_OUT or LINK_TARGET_STEPS:" in step1, \
+        "a plain Arm A run must not pay for it"
+    assert "optimizer restored with EMPTY state" in step1, \
+        "an empty-moment restore is the silent failure the preflight exists to catch"

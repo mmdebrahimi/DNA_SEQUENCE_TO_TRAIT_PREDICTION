@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import shutil
 import io
 import json
 import os
@@ -414,6 +415,42 @@ def step1_imports():
             raise SystemExit("LORA DISPATCH DEAD: adapter built but nothing is trainable")
         tiny(torch.zeros(1, 8)).sum().backward()
         note("lora_dispatch_ok", trainable_tensors=n_train)
+
+        # CHAIN PREFLIGHT -- the whole save/restore round trip, on the REAL DEVICE, before any
+        # training. It runs only when this is a chain link, so a plain Arm A run is untouched.
+        #
+        # WHY IT IS HERE AND NOT AT SAVE TIME. `save_chain_checkpoint` runs when an ARM FINISHES, so
+        # the self-verification inside it first executes after link 1's first arm has already
+        # trained -- the slug is burned by then. Worse, the CUDA half of that check is itself code
+        # that has never run (this host has no CUDA: available False, device_count 0), so a false
+        # positive there would kill a GOOD link at the same late point. Exercising the identical
+        # path on a 2-parameter adapter costs seconds and moves both risks before the cost.
+        if RESUME_FROM or CHECKPOINT_OUT or LINK_TARGET_STEPS:
+            _dev = "cuda" if torch.cuda.is_available() else "cpu"
+            _pf = os.path.join(OUT, "_chain_preflight")
+            _t2 = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2)).to(_dev)
+            _opt = torch.optim.AdamW([q for q in _t2.parameters() if q.requires_grad], lr=1e-3)
+            _t2(torch.zeros(1, 8, device=_dev)).sum().backward()
+            _opt.step()                     # so the optimizer carries real moments to restore
+            _before = _trainable_digest(_t2)
+            save_chain_checkpoint(_pf, _t2, _opt, 1, "preflight", CONTEXT, "preflight", 0)
+            _st = load_chain_checkpoint(_pf, "preflight", "preflight", CONTEXT)
+            _t3 = get_peft_model(_Tiny(), LoraConfig(target_modules=["q_proj"], r=2)).to(_dev)
+            _o3 = torch.optim.AdamW([q for q in _t3.parameters() if q.requires_grad], lr=1e-3)
+            _o3.load_state_dict(_st["optimizer"])
+            torch.set_rng_state(_st["rng_cpu"])
+            if _st.get("rng_cuda") is not None and torch.cuda.is_available():
+                torch.cuda.set_rng_state_all(_st["rng_cuda"])
+            if _st["trainable_digest"] != _before:
+                raise SystemExit("CHAIN PREFLIGHT FAILED: saved trainable_digest does not match")
+            if not _o3.state_dict()["state"]:
+                raise SystemExit("CHAIN PREFLIGHT FAILED: optimizer restored with EMPTY state -- a "
+                                 "resumed link would silently restart AdamW from zero moments")
+            note("chain_preflight_ok", device=_dev, at=_pf,
+                 optimizer_state_entries=len(_o3.state_dict()["state"]),
+                 rng_cuda_exercised=bool(_st.get("rng_cuda") is not None
+                                         and torch.cuda.is_available()))
+            shutil.rmtree(_pf, ignore_errors=True)
 
     # the geometry guard, run EXPLICITLY so a bad constant costs milliseconds not hours
     knob_contract.validate_comparison_mode("cds", True, context=CONTEXT)
