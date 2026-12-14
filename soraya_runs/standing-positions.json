@@ -65,10 +65,10 @@
       ],
       "count_corrections": [],
       "increments_without_id": 0,
-      "status": "open",
-      "resolved_by": "",
-      "tested_exactly": "",
-      "resolved_at": ""
+      "status": "adopted-user-was-right",
+      "resolved_by": "The pin is LIFTED because the run it reserved is in flight. Kaggle kernel glm-cds-chain-l1 (link 1 of 3, 6792 cumulative optimizer steps, arms cond + cond_shuffled, 30-cell grid) was pushed 2026-12-14 after its precondition was discharged by measurement: bar AMENDMENT_8E required a two-link real-GPU smoke on fresh slugs whose link 2 reports chain_resumed with a verified adapter digest, and glm-cds-chain-smoke-a plus glm-cds-chain-smoke-b delivered exactly that -- resumed from_step 10 with probe_skipped true, adapter digest 77749b6694196225 equal to the digest smoke A recorded on save, optimizer_state_entries 208 restored onto cuda, no cuda_rng_restore_failed, and reconcile_cds_chain.py returning RECONCILED with zero failures. The shipped kernel was driven locally first per the standing rule (dryrun_kernel.py, VERDICT OK, kernel exit 0, 570s) and both arms wrote distinct checkpoints with distinct digests.",
+      "tested_exactly": "The committed-later arm stops being a marker and starts spending quota. What changes concretely: (1) link 1 is RUNNING rather than declared, at about 3.8 h of the verified 30.0 h weekly GPU quota, against about 3.5 h already spent this window; (2) links 2 and 3 are no longer hypothetical -- they are sized from link 1's own measured WALL-CLOCK rate by size_cds_chain_links.py, deliberately not from the kernel's cold-GPU rate probe, which overstated by 57 percent on Arm A; (3) the grading path is built and validated ahead of the result rather than fitted to it -- build_cds_grid_from_arms.py reproduces Arm A's committed grid exactly and grade_cds_cond_arm_b.py reproduces the published 4.2789 / p 0.009840 contrast from it. The pin claimed the question was PINNED and not CLOSED; it was carried, the family stayed open, and the run is now happening. NOTE the honest limit: nothing here is an Arm B RESULT. The smokes establish transport and resume mechanics only and score nothing, and link 1's verdict is not readable until its raw per-arm files are pulled and graded.",
+      "resolved_at": "2026-12-14T05:58:43Z"
     },
     "technical-calls-are-sorayas-not-the-users": {
       "pid": "technical-calls-are-sorayas-not-the-users",
