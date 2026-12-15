@@ -1,0 +1,150 @@
+{
+ "record": "glm-cds-cond-arm-b-bar-amendment-12",
+ "date": "2026-12-15",
+ "amends": "wiki/glm_cds_cond_arm_b_bar_2026-12-13.json",
+ "status": "FROZEN BEFORE THE RUN. Written while every fresh-seed value is unknown; the only data in hand are the five seeds 7/11/13/17/19 already published.",
+ "WHY_THIS_EXISTS": {
+  "the_defect": "ONE_STANDARD_NUMERICALLY_DEFINED reads 'all 5 seeds agree in sign'. That clause is ANTI-MONOTONE IN n: the more seeds you add, the harder unanimity becomes, for any effect smaller than about 3 sd. The duration contrast is already 3 positive and 2 negative at n=5, so a larger-n re-score graded under the literal clause can return only BUYS_NOTHING or INDETERMINATE -- never CLEARS.",
+  "measured_not_argued": "4,000-replicate simulation over 4 truths x 3 dispersion models x n in {30,45,81} = 36 cells. P(CLEARS) under the literal clause is 0.0 percent in ALL 36. At the pilot point estimate it returns INDETERMINATE 100 percent of the time.",
+  "this_is_the_same_class_as_the_failure_being_repaired": "the bar already recognised the pattern ONCE and fixed it for SPREAD -- it pins spread at sd/sqrt(n) and says max-minus-min 'is anti-monotone in n and would punish adding seeds'. The sign clause is anti-monotone in n for exactly the same reason and was left in. Buying 45 seeds against the literal clause would have been a second run pre-committed to INDETERMINATE before it was pushed."
+ },
+ "AMENDMENT_12": {
+  "scope": "Applies ONLY when a contrast is graded at n != 5. At n = 5 nothing changes, and that is proved below rather than asserted.",
+  "the_robustness_companion_is_now": "a ONE-SIDED exact Wilcoxon signed-rank test at alpha = 0.05 on the per-seed differences, one-sided in the direction of the point estimate.",
+  "t_test": "unchanged in form; t_crit moves from the hard-coded 2.776 (df=4) to the two-sided 0.05 critical value at df = n-1. Still required in BOTH units, conjunctively.",
+  "equivalence_bound": "UNCHANGED at 3.00 points / 0.0135 gap. Amendment 12 does not touch what counts as small; it touches only how robustness is tested.",
+  "PROOF_OF_OUTCOME_NEUTRALITY_AT_n_5": {
+   "claim": "at n = 5 the signed-rank companion IS the literal clause, exactly -- not approximately",
+   "derivation": "W+ ranges 0..15 over 2^5 sign assignments. P(W+ = 15) = 1/32 = 0.03125 <= 0.05; P(W+ >= 14) = 2/32 = 0.06250 > 0.05. So the only configuration clearing alpha = 0.05 at n = 5 is W+ = 15, which occurs iff ALL FIVE differences are positive.",
+   "consequence": "every contrast already graded under the frozen bar grades identically. Arm A's attribution contrast (5/5, p = 0.0098) still CLEARS; the base frame-band contrast still fails, because what killed it was the conjunctive both-units t-test and not the sign clause.",
+   "verify": "uv run python scripts/grade_cds_duration_nway.py --self-check"
+  },
+  "THE_REJECTED_ALTERNATIVE_AND_WHY": {
+   "candidate": "a one-sided exact SIGN test at alpha = 0.05",
+   "it_is_equally_neutral_at_n_5": "smallest k with P(X >= k | n=5, p=0.5) <= 0.05 is k = 5, i.e. unanimity. So neutrality at n=5 did NOT decide between the two.",
+   "why_rejected": "it is a test about the MEDIAN, while the bar's primary is a test about the MEAN. A median companion can veto a real mean effect that is concentrated in a minority of seeds -- and this contrast has exactly that shape (2 of 5 seeds carry it). Under the sign test, P(CLEARS) at the pilot point estimate and the pilot's own empirical shape is 33.1 percent at n=45 against 99.5 percent for signed-rank, because the sign test needs 29 of 45 positive while the pilot's positive rate is 3 of 5.",
+   "the_principled_reason_not_the_numeric_one": "the bar's stated purpose for the clause is that 'no contrast can clear on four seeds dragging one outlier'. Signed-rank SERVES that purpose -- a single extreme seed takes rank n and contributes n of n(n+1)/2, which is 4.3 percent of the statistic at n=45 and cannot carry significance alone -- while still crediting magnitude, which the bar's own primary uses and the sign test discards.",
+   "honesty": "both candidates were simulated BEFORE any fresh seed existed, and the choice is recorded here with the losing candidate's numbers so a reader can see it was a choice."
+  },
+  "false_positive_control_measured": "at a true effect of exactly zero the amended rule returns CLEARS 3.9 to 4.8 percent of the time across n in {20,30,45,81}, i.e. at alpha. The sign test is conservative at 2.6 to 3.3 percent. Neither inflates type I error."
+ },
+ "THE_CONFIRMATORY_DESIGN_FROZEN_HERE": {
+  "n": 45,
+  "seeds": "the first 45 primes greater than 19, DISJOINT from the published 7/11/13/17/19 by construction: 23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241",
+  "why_fresh_and_disjoint": "both this rule and the sample size were chosen AFTER seeing the five published seeds. Grading the confirmatory test on those same seeds would be grading a hypothesis on the data that generated it. The primary grade is the 45 fresh seeds ALONE; the 50-seed pooled grade is reported as SECONDARY and labelled as such.",
+  "blocks": {
+   "A": "23 seeds (23..127) + 2 reconcile cells = 48 cells = 4.05 h",
+   "B": "22 seeds (131..241) = 44 cells = 3.75 h",
+   "why_split": "7.79 h total exceeds neither the weekly quota nor a session, but a single 7.8 h session would exceed the kernel's own 430-minute self-budget and sit above the only VERIFIED session length (8.57 h completed, itself a lower bound). Two blocks also mean a broken reload costs block A, not the whole buy."
+  },
+  "the_cells_are_identical_under_either_rule": "this matters and is why the run is not held hostage to ratification: amendment 12 changes only how the SAME 92 cells are graded. The grader emits both the literal and the amended verdict side by side.",
+  "arms": "two -- the l1 adapter at 6,792 cumulative steps and the l3 adapter at 88,287. natural_set = cds only.",
+  "what_is_DELIBERATELY_not_bought": {
+   "the_base_arm_at_the_fresh_seeds": "declared as a follow-on arm rather than dropped. It is the bar's own PRIMARY comparability pair and the three 5-seed point estimates sit base 11.32 / l1 7.99 / l3 12.59 -- so l1 is BELOW untrained and l3 is barely above it, and 'is any of this better than no training' is arguably the sharper question. It is not bought NOW because a third arm costs +50 percent (10.8 h) against <= 12.06 h of measured headroom.",
+   "base_cells_are_a_permanent_asset": "the untrained base arm reproduced BIT-IDENTICALLY across all three independent Kaggle runs at all five seeds (sd = 0.0000), so base cells never need re-scoring and can be bought in any later session and pooled by seed.",
+   "the_frameshift_band": "scored-not-graded by AMENDMENT_3, so it is dropped from this run. This halves the cell count and grades nothing differently."
+  }
+ },
+ "WHY_MORE_SCORING_SEEDS_IS_THE_RIGHT_LEVER_MEASURED": {
+  "scoring_is_bit_deterministic_given_the_seed": "the untrained base arm returns the SAME percent-closed at every seed across glm-cds-cond-v1, glm-cds-chain-l1 and glm-cds-chain-l3 -- three separate sessions, three separate model loads, sd = 0.0000 at all five seeds. So a per-seed value is a draw from a fixed distribution, and the standard error of its mean falls as 1/sqrt(n). This is what makes the repair work at all.",
+  "the_variance_is_NOT_mostly_AUROC_sampling_noise": "Hanley-McNeil at the observed geometry (600 natural vs 60 generated, A = 0.9514) gives a per-cell SE of 0.00859 AUROC, so 0.01215 for a difference -- only 20.4 percent of the observed dAUROC variance (sd 0.02688). The remaining ~80 percent is which 120 sequences the model drew at that seed.",
+  "24_percent_of_the_POINTS_variance_is_the_DENOMINATOR": "percent-closed divides by (null - ceiling), which varies 1.36x across seeds (0.37510 to 0.51060). Holding it at its mean drops the contrast sd from 6.7627 to 5.8888. The raw-gap unit has no denominator and is therefore the cleaner of the two; POINTS is the binding unit of the conjunctive pair and the design is sized on it.",
+  "raising_n_generated_was_considered_and_is_cost_neutral": "if per-cell noise scales as 1/sqrt(n_gen), then n seeds at 120 and n*120/G seeds at G cost the same for the same variance. Seeds win on three tie-breakers: they buy degrees of freedom for the t-test, they resample the natural set and the null as well as the generation, and they keep the instrument byte-identical to the committed l1 and l3 cells -- which is what makes the reconcile gate below exact."
+ },
+ "THE_RECONCILE_GATE_FROZEN_BEFORE_THE_RUN": {
+  "why": "this path reloads a SAVED adapter and re-merges, where l1 and l3 merged in-session. The local stub dry-run is structurally blind to it: a stub has no real adapter to load.",
+  "gate_1_digest_seconds": {
+   "l1_6792": {
+    "expected_step": 6792,
+    "trainable_digest": "5ff26561b3a78e09"
+   },
+   "l3_88287": {
+    "expected_step": 88287,
+    "trainable_digest": "0b8abe1b68981ad2"
+   },
+   "what_it_proves": "the loaded trainable tensors hash bit-identically to what the original run checkpointed. _trainable_digest sorts by name and hashes fp32 bytes, so it is exact."
+  },
+  "gate_2_one_cell_per_arm_about_9_minutes": {
+   "cells": "finetuned|cds|seed 11 for each adapter, scored FIRST, before any fresh seed",
+   "why_seed_11": "it is the seed that separates the two adapters most (model 0.98030 vs 0.92400), so a reload that silently loaded the wrong adapter cannot pass by coincidence",
+   "l1_6792_codon": {
+    "model": 0.9803,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "l3_88287_codon": {
+    "model": 0.924,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "tolerance": 1e-06,
+   "and_null_and_ceiling_too": "not just model -- null and ceiling are shared across arms at a seed, so checking them catches a corpus or natural-set drift that a model-only check misses."
+  },
+  "WHAT_A_MISS_MEANS_decided_in_advance": "a miss is NOT a licence to widen the tolerance. It means the re-scored cells are not the same instrument as the committed ones, so the published five seeds may NOT be pooled with the fresh 45 and the SECONDARY pooled grade is withdrawn. The fresh block still stands alone as a primary grade on its own instrument. The kernel REFUSES and prints the per-number deltas rather than scoring 45 seeds against an unverified reload."
+ },
+ "OUTCOME_TABLE_AT_n_45_simulated_before_the_run": {
+  "method": "6,000 replicates; dAUROC drawn per seed, denominator bootstrapped from the five observed values; both units derived and graded exactly as the grader does",
+  "literal_rule_every_cell": {
+   "CLEARS": "0.0%",
+   "note": "the blocker"
+  },
+  "amended_rule": {
+   "truth 0, pilot sd": {
+    "CLEARS": "4.0%",
+    "BUYS_NOTHING": "79.6%",
+    "INDET": "16.3%"
+   },
+   "truth 0, pilot shape": {
+    "CLEARS": "4.9%",
+    "BUYS_NOTHING": "90.4%",
+    "INDET": "4.7%"
+   },
+   "truth 0, 1.5x sd": {
+    "CLEARS": "4.2%",
+    "BUYS_NOTHING": "16.3%",
+    "INDET": "79.5%"
+   },
+   "truth 0, 2x sd": {
+    "CLEARS": "4.5%",
+    "BUYS_NOTHING": "0.3%",
+    "INDET": "95.2%"
+   },
+   "truth = bound, pilot sd": {
+    "CLEARS": "90.4%",
+    "BUYS_NOTHING": "1.9%",
+    "INDET": "7.6%"
+   },
+   "truth = pilot est, pilot sd": {
+    "CLEARS": "99.7%",
+    "BUYS_NOTHING": "0.0%",
+    "INDET": "0.3%"
+   },
+   "truth = pilot est, pilot shape": {
+    "CLEARS": "99.6%",
+    "BUYS_NOTHING": "0.0%",
+    "INDET": "0.4%"
+   },
+   "truth = pilot est, 1.5x sd": {
+    "CLEARS": "86.3%",
+    "BUYS_NOTHING": "0.1%",
+    "INDET": "13.6%"
+   },
+   "truth = pilot est, 2x sd": {
+    "CLEARS": "61.4%",
+    "BUYS_NOTHING": "0.0%",
+    "INDET": "38.6%"
+   }
+  },
+  "READ_THIS_BEFORE_QUOTING_THE_TABLE": "the honest headline is a RANGE, not a number. If the effect is real at the size the pilot suggests, n=45 returns CLEARS with 61 to 100 percent probability depending on the true dispersion. If the effect is truly zero, it returns BUYS_NOTHING with 80 to 90 percent probability at the pilot dispersion but only 0.3 percent if the true sd is 2x the pilot. The pilot sd is itself a 5-point estimate with roughly a 0.6x-2.9x interval, and THAT residual is not removed by this design -- it is bounded and disclosed.",
+  "the_run_is_informative_even_when_the_verdict_is_INDETERMINATE": "at n=45 the CI half-width on percent-closed is about 2.0 points against the current 8.4, so the run yields a usable ESTIMATE of what duration buys whatever label the bar attaches. The verdict probabilities understate the value for that reason."
+ },
+ "WHAT_THIS_AMENDMENT_DOES_NOT_FIX": [
+  "it does not make the equivalence bound reachable if the true sd is 2x the pilot: at n=45 the half-width would be 3.54 points against a 3.00 bound, so DURATION_BUYS_NOTHING would be unreachable and the run would return an informative INDETERMINATE with a measured sd.",
+  "it says nothing about whether one training TRAJECTORY generalises. Both duration points are two checkpoints of ONE run, so n=1 at the training level stands untouched; the retrain-replicate arm remains declared and planned.",
+  "it does not re-open the frozen equivalence bound (3.00 / 0.0135), which was set with a 14 percent cushion against a pilot that under-estimated the dispersion 3.27x. That cushion is the original defect and amendment 12 does not repair it -- it only stops the SIGN clause from making the repair ungradable."
+ ],
+ "AUTHORITY": {
+  "what_is_mine": "the kernel, the grader, the seed list, the sizing and the reconcile gate.",
+  "what_is_YOURS_to_ratify": "amendment 12 itself -- replacing the sign clause with signed-rank at n != 5. It is frozen here before any fresh seed exists and proved outcome-neutral at n=5, and the 92 cells are identical under either rule, so the run can proceed and be graded BOTH ways. If you reject it, the fresh seeds still give the estimate and the equivalence test; only the CLEARS branch becomes unreachable, which is the status quo."
+ }
+}

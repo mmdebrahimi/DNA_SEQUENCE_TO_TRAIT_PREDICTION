@@ -121,6 +121,40 @@ LINK_ARMS = os.environ.get("CDS_LINK_ARMS", "")
 #: does. A link that trains for five hours and then scores nothing must say so in its own artifact
 #: rather than looking like a scoring failure.
 LINK_SCORE = os.environ.get("CDS_LINK_SCORE", "")
+#: SCORE-ONLY MODE (bar AMENDMENT_12, 2026-12-15). "1" scores SAVED adapters and trains NOTHING.
+#:
+#: WHY IT CANNOT BE FAKED WITH A ONE-STEP LINK. `link_visit_plan` REFUSES a target that does not
+#: advance past the resume step, and rightly: a link that "does no work" while reporting a completed
+#: link is the failure that refusal exists for. Advancing the target by one step to get past it
+#: would CHANGE THE ADAPTER, which destroys the one thing this mode is for -- re-scoring the exact
+#: weights an earlier link already scored, so the fresh cells pool with the published ones.
+#:
+#: WHAT IT IS FOR. The Arm B duration contrast came back INDETERMINATE_UNDERPOWERED at 5 scoring
+#: seeds (CI half-width 8.4 points against a 3.00 bound). The variance is in the SCORING, not the
+#: training: the untrained base arm reproduces BIT-IDENTICALLY across three independent sessions at
+#: every seed, so a per-seed value is a draw from a fixed distribution and its mean's error falls as
+#: 1/sqrt(n). More seeds on the SAME two adapters is therefore the whole repair, and it needs no GPU
+#: training at all -- which is why this mode exists rather than a fourth link.
+SCORE_ONLY = os.environ.get("CDS_SCORE_ONLY", "") == "1"
+#: WHICH SAVED ADAPTERS TO SCORE, as `label:expected_step:trainable_digest` entries, comma-separated.
+#: Both the step and the digest are REQUIRED and both are checked, because neither alone is enough:
+#: two mounted checkpoints can record the same arm (l1 and l3 are both arm `cond`), so the step is
+#: what tells them apart, and a step is just a recorded integer, so the digest is what proves the
+#: WEIGHTS are the ones that step belongs to. Selecting by mount PATH was rejected -- Kaggle's mount
+#: layout is not a contract this project is owed, which is the whole reason resolve_resume_root
+#: searches by filename.
+SCORE_ADAPTERS = os.environ.get("CDS_SCORE_ADAPTERS", "")
+#: THE SCORING SEED LIST. Default is Arm A's five, so the default path is byte-unchanged.
+SEED_LIST = os.environ.get("CDS_SEEDS", "7,11,13,17,19")
+#: WHICH NATURAL SETS THE GRID COVERS. Default is Arm A's pair, so the default path is unchanged.
+#: A score-only repair of the duration contrast bakes "cds" alone: AMENDMENT_3 scores the frameshift
+#: band and does NOT grade it, so carrying it would double the cell count and change no verdict.
+SET_LIST = os.environ.get("CDS_SCORE_SETS", "cds,cds_frameshift1")
+#: THE RECONCILE GATE, as `label:seed:model:null:ceiling` entries in the PRIMARY mode, comma-
+#: separated. These cells are scored FIRST and the run REFUSES unless they reproduce. This is the
+#: only cover for the real adapter reload: the local stub dry-run is STRUCTURALLY blind to it,
+#: because a stub has no trained adapter to load. "" = no gate (Arm A's path).
+RECONCILE = os.environ.get("CDS_RECONCILE", "")
 #: AMENDMENT_8D: the coverage control's permutation seed. Fixed so the control is reproducible, and
 #: consumed ONLY by a private random.Random -- never by torch.manual_seed, which would seed the
 #: LoRA init as a side effect and silently convert this unseeded arm into a seeded one.
@@ -183,6 +217,13 @@ if LINK_ARMS:
             "dropped an unknown arm name would train fewer arms than its own plan says and report "
             "the shortfall nowhere." % (_unknown, ", ".join(sorted(ARM_CATALOGUE))))
     TRAIN_ARMS = [ARM_CATALOGUE[n.strip()] for n in LINK_ARMS.split(",")]
+if SCORE_ONLY:
+    # TRAINS NOTHING, and the empty list is how that is expressed rather than a branch around the
+    # training loop: the loop then iterates over zero arms and every guard inside it stays exactly
+    # as written for the chain links. `STATE["train_arms"]` is legitimately empty in this mode and
+    # main() says so in the artifact, because "trained no arms by design" and "the training loop
+    # died" otherwise produce the same absence.
+    TRAIN_ARMS = []
 
 #: WHICH ARMS MAY BE COMPARED WITH WHICH, stamped into the output so a later reader cannot rebuild
 #: the confound by differencing two arms that move more than one thing. Every entry names the ONE
@@ -223,7 +264,16 @@ MIN_CDS_LEN = 300
 N_GEN = 120
 LIMIT_NATURAL = 1200
 BINS = 6
-SEEDS = [7, 11, 13, 17, 19]
+SEEDS = [int(x) for x in SEED_LIST.split(",") if x.strip()]
+#: The natural sets the grid walks. Resolves to Arm A's exact pair at the default.
+SCORE_SETS = tuple(x.strip() for x in SET_LIST.split(",") if x.strip())
+if not SEEDS or len(set(SEEDS)) != len(SEEDS):
+    raise SystemExit("REFUSE: CDS_SEEDS is empty or holds a duplicate (%r). A duplicated seed "
+                     "scores the SAME deterministic cell twice and would be counted as two "
+                     "independent draws, inflating n against the bar's own t-test." % SEED_LIST)
+if not SCORE_SETS:
+    raise SystemExit("REFUSE: CDS_SCORE_SETS is empty; a grid with no natural set scores nothing "
+                     "while still reporting a completed run.")
 MODES = "kmer,both,codon"
 # codon is the only mode that responds to frame AND ONLY frame. kmer and both are NOT frame-blind
 # -- that claim was measured and refuted. They score HIGHER on a frame-PRESERVING rotate-by-3 than
@@ -977,7 +1027,68 @@ def save_chain_checkpoint(path, peft_model, opt, step, arm_name, ctx_bp, corpus_
     return tdigest
 
 
-def resolve_resume_root(spec, arm_name=None, input_root=None):
+def parse_score_adapters(spec):
+    """`label:step:digest,...` -> list of dicts. PURE, so a test checks it without a GPU.
+
+    REFUSES a malformed entry rather than skipping it. A silently dropped adapter would score fewer
+    arms than the run's own plan names and report the shortfall nowhere -- the same failure shape
+    LINK_ARMS already refuses for arm names.
+    """
+    out = []
+    for raw in [x.strip() for x in spec.split(",") if x.strip()]:
+        parts = raw.split(":")
+        if len(parts) != 3:
+            raise SystemExit(
+                "REFUSE: score-adapter entry %r is not label:expected_step:trainable_digest. Both "
+                "the step and the digest are required -- the step tells two same-arm checkpoints "
+                "apart and the digest proves the weights belong to that step." % raw)
+        label, step, digest = parts[0].strip(), parts[1].strip(), parts[2].strip().lower()
+        if not label or not step.isdigit() or int(step) < 1:
+            raise SystemExit("REFUSE: score-adapter entry %r has an empty label or a non-positive "
+                             "step." % raw)
+        if len(digest) < 8 or any(c not in "0123456789abcdef" for c in digest):
+            raise SystemExit("REFUSE: score-adapter entry %r carries %r as a digest; it must be at "
+                             "least 8 hex characters of the sha256 that _trainable_digest records."
+                             % (raw, digest))
+        out.append({"label": label, "expected_step": int(step), "digest": digest})
+    if not out:
+        raise SystemExit("REFUSE: CDS_SCORE_ONLY is set but CDS_SCORE_ADAPTERS is empty, so there "
+                         "is nothing to score. A score-only run with no adapters would load the "
+                         "base model, score nothing, and report COMPLETE.")
+    labels = [d["label"] for d in out]
+    if len(set(labels)) != len(labels):
+        raise SystemExit("REFUSE: duplicate score-adapter label in %r. Two arms under one label "
+                         "overwrite each other in the scoring grid." % spec)
+    steps = [d["expected_step"] for d in out]
+    if len(set(steps)) != len(steps):
+        raise SystemExit("REFUSE: two score-adapters name the SAME expected_step in %r. The step is "
+                         "what distinguishes same-arm checkpoints, so duplicates make the selection "
+                         "ambiguous and it must refuse rather than pick." % spec)
+    return out
+
+
+def parse_reconcile(spec):
+    """`label:seed:model:null:ceiling,...` -> list of dicts. PURE.
+
+    The expected numbers come from the COMMITTED grid of the run that produced the adapter, so this
+    gate compares a fresh reload against the published record rather than against itself.
+    """
+    out = []
+    for raw in [x.strip() for x in spec.split(",") if x.strip()]:
+        parts = raw.split(":")
+        if len(parts) != 5:
+            raise SystemExit("REFUSE: reconcile entry %r is not "
+                             "label:seed:model:null:ceiling." % raw)
+        try:
+            out.append({"label": parts[0].strip(), "seed": int(parts[1]),
+                        "model": float(parts[2]), "null": float(parts[3]),
+                        "ceiling": float(parts[4])})
+        except ValueError:
+            raise SystemExit("REFUSE: reconcile entry %r has a non-numeric seed or value." % raw)
+    return out
+
+
+def resolve_resume_root(spec, arm_name=None, input_root=None, expected_step=None):
     """Turn a resume SPEC into a real directory, or REFUSE. 'AUTO' searches the input mount.
 
     WHY THIS EXISTS AND WHY IT REFUSES RATHER THAN GUESSES. A link past the first reads the previous
@@ -1028,6 +1139,49 @@ def resolve_resume_root(spec, arm_name=None, input_root=None):
              matching=len(matched), candidates=hits)
         if len(matched) == 1:
             hits = matched
+    # AND BY THE RECORDED STEP, when the caller named one. This is what makes a score-only run
+    # possible at all: l1's and l3's checkpoints are BOTH arm `cond`, so the arm filter above leaves
+    # two and the refusal below fires. The step is the identity the duration contrast is actually
+    # about, it is recorded in the checkpoint's own contents, and it differs (6792 vs 88287) -- so it
+    # separates them without inventing a path convention. `expected_step=None` leaves every chain
+    # link's behaviour byte-unchanged.
+    #
+    # IT SITS OUTSIDE THE len(hits) > 1 BLOCK, AND THAT PLACEMENT IS THE WHOLE GUARD. Nested inside
+    # it, a run with only ONE checkpoint mounted skipped the check and returned that one whatever
+    # step it recorded -- so a MISSING l3 attachment would have quietly handed back l1's adapter and
+    # produced a duration contrast of exactly zero with complete confidence. Caught by
+    # tests/test_cds_score_only.py before this ever reached Kaggle; the test is kept pointing at
+    # exactly that case.
+    if expected_step is not None:
+        import torch
+        by_step = []
+        for h in hits:
+            try:
+                blob = torch.load(h + "/chain_state.pt", map_location="cpu", weights_only=False)
+            except Exception as exc:
+                note("resume_candidate_unreadable_at_step_filter", at=h, error=repr(exc)[:200],
+                     impact="this candidate cannot be identified, so it is neither chosen nor used "
+                            "to rule another one out")
+                continue
+            if int(blob.get("step", -1)) == int(expected_step) \
+                    and (arm_name is None or blob.get("arm") == arm_name):
+                by_step.append(h)
+        note("resume_candidates_filtered_by_step", arm=arm_name,
+             expected_step=int(expected_step), found=len(hits), matching=len(by_step),
+             candidates=by_step)
+        if not by_step:
+            raise SystemExit(
+                "REFUSE: no mounted checkpoint records arm %r at step %d. The adapters this run "
+                "scores are named by STEP precisely so a wrong or missing attachment cannot be "
+                "silently substituted -- without this the run would score the OTHER duration point "
+                "and report a contrast of zero. Found %d candidate(s) under %s."
+                % (arm_name, int(expected_step), len(hits), root))
+        if len(by_step) > 1:
+            raise SystemExit(
+                "REFUSE: %d mounted checkpoints record arm %r at step %d (%s). Picking one would be "
+                "a guess about which copy is authoritative."
+                % (len(by_step), arm_name, int(expected_step), ", ".join(by_step)))
+        hits = by_step
     if len(hits) > 1:
         raise SystemExit(
             "REFUSE: resume is AUTO and %d checkpoints under %s match arm %r (%s). Picking one "
@@ -1377,6 +1531,95 @@ def step5_train(tok, model, dev, seqs, arm=None):
     return merged_dir
 
 
+def step5_load_only(tok, model, dev, spec):
+    """Load ONE saved adapter, verify it, merge it. No optimizer, no step, no training.
+
+    This is deliberately the adapter-loading HALF of step5_train with nothing added: the same
+    resolver, the same load_chain_checkpoint refusals (contract, corpus digest, arm, context), the
+    same `is_trainable=True` load and the same _trainable_digest round-trip check. What it adds is
+    one gate the chain links do not need -- the digest must also equal the digest PINNED from the
+    record, which is what turns "an adapter loaded" into "THE adapter that produced the published
+    numbers loaded".
+
+    Nothing here advances a step, so nothing here can change the weights. That is the point: the
+    cells this run scores must be drawn from the same fixed distribution as the published ones, or
+    they cannot be pooled with them.
+    """
+    arm_name, ctx_bp = "cond", CONTEXT
+    label = spec["label"]
+    merged_dir = MERGED + "_score_" + label
+    print("=== STEP 5 [score-only: %s]: load + verify + merge a SAVED adapter (step %d) ==="
+          % (label, spec["expected_step"]), flush=True)
+    if MAX_SEQ is None:
+        raise SystemExit("REFUSE: MAX_SEQ is unset; see step5_train.")
+    if STUB_MODEL:
+        # THE DRY-RUN'S BOUNDARY HERE, and it is a boundary rather than a refusal on purpose. A stub
+        # has no trained adapter on disk, so the real reload CANNOT be exercised locally -- but
+        # refusing would also leave the scoring grid, the reconcile gate's plumbing, the verdict
+        # keying and the per-seed arithmetic unrun, and those are the costliest paths to get wrong.
+        # So the load is SKIPPED and loudly stamped; what covers the real reload is the digest gate
+        # and the reconcile cells ON KAGGLE, which is recorded in dryrun_scope below.
+        STATE["scoring_is_SYNTHETIC_DRYRUN"] = True
+        STATE.setdefault("dryrun_coverage_gap", []).append(
+            "score-only adapter reload for %r: a stub has no trained adapter, so neither the "
+            "PeftModel load, the pinned-digest gate nor merge_and_unload ran. On Kaggle these are "
+            "covered by the digest gate (seconds) and the reconcile cells (about 9 minutes), and a "
+            "GREEN DRY-RUN IS NOT EVIDENCE THAT THE RELOAD WORKS." % label)
+        note("score_only_adapter_SKIPPED_under_stub", label=label,
+             expected_step=int(spec["expected_step"]), pinned=spec["digest"],
+             VERDICT_IS_NOT_A_RESULT=True)
+        return MERGED
+    try:
+        from peft import PeftModel
+    except ImportError:
+        raise SystemExit(
+            "REFUSE: score-only needs peft to load a trained adapter. There is no fallback: an "
+            "identity wrapper can stand in for ATTACHING a fresh LoRA but never for LOADING a "
+            "trained one -- it would score an untrained module while reporting a scored checkpoint.")
+    ck_in = resolve_resume_root(RESUME_FROM or "AUTO", arm_name,
+                                expected_step=spec["expected_step"])
+    _corpus_digest = (STATE.get("manifest") or {}).get("corpus_sha256", "")
+    blob = load_chain_checkpoint(ck_in, _corpus_digest, arm_name, ctx_bp)
+    if int(blob.get("step", -1)) != int(spec["expected_step"]):
+        raise SystemExit(
+            "REFUSE: checkpoint at %s records step %r, not the %d this arm is declared as. Scoring "
+            "it would file one duration point's numbers under the other's label -- which is exactly "
+            "the contrast this run exists to measure."
+            % (ck_in, blob.get("step"), int(spec["expected_step"])))
+    peft_model = PeftModel.from_pretrained(model, ck_in + "/adapter", is_trainable=True)
+    trainable = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
+    if not trainable:
+        raise SystemExit("REFUSE: adapter loaded but nothing is trainable, so the LoRA weights are "
+                         "not where _trainable_digest can see them and the gate below would hash an "
+                         "empty set and pass vacuously.")
+    got = _trainable_digest(peft_model)
+    if got != blob.get("trainable_digest"):
+        raise SystemExit(
+            "REFUSE: adapter round-trip digest mismatch -- checkpoint says %r, reload gives %r."
+            % (str(blob.get("trainable_digest"))[:16], got[:16]))
+    if not got.startswith(spec["digest"]):
+        raise SystemExit(
+            "REFUSE: the reloaded adapter hashes to %s but this arm is PINNED to %s from the "
+            "record. The weights are not the ones that produced the published numbers, so the "
+            "fresh cells could not be pooled with them -- and a run that scored them anyway would "
+            "report a larger n over two different instruments."
+            % (got[:16], spec["digest"]))
+    note("score_only_adapter_verified", label=label, at=ck_in, step=int(blob["step"]),
+         digest=got[:16], pinned=spec["digest"], trainable_params=int(trainable),
+         why="step matches the declared duration point AND the weights hash to the digest pinned "
+             "from the committed record, so this is the adapter that produced the published cells")
+    STATE.setdefault("score_only_arms", []).append(
+        {"label": label, "resolved_from": ck_in, "step": int(blob["step"]),
+         "trainable_digest": got[:16], "pinned_digest": spec["digest"],
+         "merged": merged_dir, "trainable_params": int(trainable)})
+    merged = peft_model.merge_and_unload()
+    merged.save_pretrained(merged_dir)
+    tok.save_pretrained(merged_dir)
+    note("merged_saved", arm=label, at=merged_dir, steps_done=int(blob["step"]),
+         trained_this_run=False)
+    return merged_dir
+
+
 def _stub_arm_result(label, natural_set, seed):
     """A CANNED result shaped like run_arm's, so steps 6 and 7 can be EXERCISED locally.
 
@@ -1438,6 +1681,123 @@ def run_arm(cli, label, model_path, device, natural_set, seed):
     return got
 
 
+def cell_from_arm_file(d, mode):
+    """-> {"model","null","ceiling"} for ONE feature mode of a raw arm file's parsed JSON. PURE.
+
+    The model candidate is identified BY EXCLUSION, exactly as scripts/build_cds_grid_from_arms.py
+    does, because its name carries the checkpoint path and cannot be matched by name. Anything but
+    exactly one such candidate is refused rather than guessed at -- a mis-identified candidate would
+    compare the Markov null against a pinned model number and report a reconcile failure whose
+    diagnosis points at the adapter instead of at the parse.
+    """
+    cands, out = [], {}
+    for e in d.get("results", []):
+        if e.get("feature_mode") != mode:
+            continue
+        cand = e.get("candidate")
+        auroc = e.get("distinguishability_auroc_LOWER_IS_BETTER")
+        if cand == "markov-k3":
+            out["null"] = auroc
+        elif cand == "uniform":
+            pass
+        else:
+            cands.append((cand, auroc))
+        out["ceiling"] = e.get("control_self_natural_vs_natural_max")
+    if len(cands) != 1:
+        raise SystemExit("REFUSE: mode %r has %d model candidates (%r); exactly one is required."
+                         % (mode, len(cands), [c for c, _ in cands]))
+    out["model"] = cands[0][1]
+    for f in ("model", "null", "ceiling"):
+        if out.get(f) is None:
+            raise SystemExit("REFUSE: mode %r is missing %r in the raw arm file." % (mode, f))
+    return out
+
+
+def _reconcile_gate(cli, arm_paths, device):
+    """Score the pinned cells FIRST and REFUSE unless they reproduce the committed record.
+
+    WHY BEFORE ANYTHING ELSE. This run reloads a SAVED adapter and re-merges it, where the runs that
+    produced the published numbers merged in-session. The local stub dry-run is STRUCTURALLY blind
+    to that difference -- a stub has no trained adapter to load -- so this is the only cover the
+    real reload gets, and a reload that silently loaded the wrong weights would otherwise surface as
+    45 seeds of confidently wrong numbers.
+
+    WHY IT IS AN EXACT CHECK AND NOT A TOLERANT ONE. Scoring is bit-deterministic given the seed:
+    the untrained base arm returned identical percent-closed at every seed across three independent
+    sessions. So the expected answer is the published number itself, and a tolerance exists only to
+    absorb float serialisation, not disagreement.
+
+    A MISS IS NOT A LICENCE TO WIDEN THE TOLERANCE (bar AMENDMENT_12). It means the reload is not
+    the same instrument as the record, so the published seeds may not be pooled with the fresh ones.
+    The run refuses and prints every delta rather than spending the budget.
+    """
+    specs = parse_reconcile(RECONCILE)
+    if not specs:
+        return True
+    print("=== RECONCILE GATE: %d pinned cell(s) before any fresh seed ===" % len(specs), flush=True)
+    tol, rows, bad = 1e-6, [], []
+    for sp in specs:
+        path = arm_paths.get(sp["label"])
+        if path is None:
+            raise SystemExit("REFUSE: reconcile names arm %r, which this run does not score (%s). "
+                             "A gate that silently skips its own cell verifies nothing."
+                             % (sp["label"], ", ".join(sorted(arm_paths))))
+        outfile = OUT + "/arm_%s_%s_s%d.json" % (sp["label"], "cds", sp["seed"])
+        run_arm(cli, sp["label"], path, device, "cds", sp["seed"])
+        if STUB_MODEL:
+            note("reconcile_SKIPPED_under_stub", label=sp["label"], seed=sp["seed"],
+                 why="run_arm returns a canned result under the stub, so comparing it to the "
+                     "committed record would compare the record against _stub_arm_result",
+                 VERDICT_IS_NOT_A_RESULT=True)
+            continue
+        try:
+            got = cell_from_arm_file(json.load(io.open(outfile, encoding="utf-8")), PRIMARY_MODE)
+        except SystemExit:
+            raise
+        except Exception as exc:
+            raise SystemExit("REFUSE: reconcile cell %s/s%d produced no readable output (%r)."
+                             % (sp["label"], sp["seed"], exc))
+        deltas = {f: round(float(got[f]) - float(sp[f]), 9) for f in ("model", "null", "ceiling")}
+        ok = all(abs(v) <= tol for v in deltas.values())
+        rows.append({"label": sp["label"], "seed": sp["seed"], "mode": PRIMARY_MODE,
+                     "expected": {f: sp[f] for f in ("model", "null", "ceiling")},
+                     "observed": {f: got[f] for f in ("model", "null", "ceiling")},
+                     "delta": deltas, "within_tolerance": ok})
+        note("reconcile_cell", label=sp["label"], seed=sp["seed"], within_tolerance=ok,
+             expected={f: sp[f] for f in ("model", "null", "ceiling")},
+             observed={f: got[f] for f in ("model", "null", "ceiling")}, delta=deltas)
+        if not ok:
+            bad.append("%s/s%d %s" % (sp["label"], sp["seed"], deltas))
+    STATE["reconcile"] = {"tolerance": tol, "cells": rows, "all_reproduced": not bad,
+                          "what_a_miss_means": "the reload is NOT the same instrument as the "
+                                               "committed record; the published seeds may not be "
+                                               "pooled with the fresh ones (bar AMENDMENT_12)"}
+    if bad:
+        STATE["status"] = "REFUSED"
+        STATE["refusal"] = ("reconcile gate failed on %d cell(s): %s" % (len(bad), "; ".join(bad)))
+        note("reconcile_FAILED", cells=bad,
+             consequence="refusing BEFORE the fresh seeds; widening the tolerance is not the fix")
+        print("REFUSED: reconcile gate failed: %s" % "; ".join(bad), flush=True)
+        return False
+    if not rows:
+        # A CHECK THAT PASSED WHILE EXAMINING NOTHING IS VACUOUS, and saying "passed" here is the
+        # exact costume this repo's own rule gate exists to strip off. It happens only under the
+        # stub (every cell is skipped because run_arm returns a canned result), and on Kaggle rows
+        # is never empty when specs is not -- but the NOTE would be read by someone holding a stub
+        # artifact, so it must say what actually happened.
+        STATE["reconcile"]["all_reproduced"] = None
+        STATE["reconcile"]["VACUOUS"] = (
+            "%d cell(s) were declared and NONE was compared, so this gate verified nothing. Under "
+            "the stub that is expected; anywhere else it is a defect." % len(specs))
+        note("reconcile_VACUOUS", declared=len(specs), compared=0, under_stub=bool(STUB_MODEL),
+             why="no cell was compared, so nothing was verified -- this is NOT a pass")
+        return True
+    note("reconcile_passed", n_cells=len(rows), tolerance=tol,
+         why="the reloaded adapters reproduce the committed cells exactly, so the fresh seeds are "
+             "drawn from the same instrument and pool with the published ones")
+    return True
+
+
 def step6_score(cli, merged_paths, device):
     """base and every trained arm, each against the real CDS set and the frame-shift control.
 
@@ -1453,6 +1813,19 @@ def step6_score(cli, merged_paths, device):
     if isinstance(merged_paths, str):
         merged_paths = {"finetuned": merged_paths}
     arms = [("base", "auto")] + [(k, v) for k, v in merged_paths.items()]
+    if SCORE_ONLY:
+        # A SCORE-ONLY RUN DOES NOT RE-SCORE `base`. It is dropped rather than kept-and-ignored
+        # because base reproduces BIT-IDENTICALLY across every run measured so far (sd = 0.0000 at
+        # all five published seeds, three independent sessions), so its cells are a permanent asset
+        # that can be bought in any later session and pooled by seed. Spending a third of this
+        # budget re-deriving numbers that are already exact would cost 50 percent more cells and
+        # buy nothing. The base arm at the fresh seeds stays DECLARED as a follow-on.
+        arms = [(k, v) for k, v in merged_paths.items()]
+        note("base_arm_dropped_by_design", why="score-only re-scores saved adapters; base is "
+             "bit-reproducible and is a declared follow-on arm, not a dropped one",
+             arms=[k for k, _ in arms])
+    if not _reconcile_gate(cli, dict(arms), device):
+        return
     # THE EXPECTED GRID, declared BEFORE scoring starts, so a short run is detectable rather than
     # merely shorter. The budget cut below `return`s normally, so without this the kernel would set
     # status COMPLETE on a run that scored base and cond and dropped the CONTROL arm entirely --
@@ -1464,14 +1837,14 @@ def step6_score(cli, merged_paths, device):
     # arm at seed 7 before any arm reaches seed 11, so a cut costs SEEDS (less statistical power,
     # evenly) instead of an ARM (no contrast at all). Degrade the power, never the design.
     expected = [(lab, ns, sd) for sd in SEEDS
-                for lab, _ in arms for ns in ("cds", "cds_frameshift1")]
+                for lab, _ in arms for ns in SCORE_SETS]
     STATE["scoring_expected"] = {"n_cells": len(expected),
                                  "arms": [lab for lab, _ in arms]}
     done_cells = set()
     _cell_minutes = []
     for seed in SEEDS:
         for label, path in arms:
-            for natural_set in ("cds", "cds_frameshift1"):
+            for natural_set in SCORE_SETS:
                 if mins() > TIME_BUDGET_MIN:
                     missed = [c for c in expected if c not in done_cells]
                     missed_arms = sorted({c[0] for c in missed})
@@ -1623,6 +1996,44 @@ def main():
         # work that very likely fits. So the projection is RECORDED, the grid is reordered below so
         # a cut degrades gracefully, and the completeness guard in step6_score catches a real
         # shortfall. The first real run MEASURES the per-cell cost and ends the guessing.
+        dev = None
+        if SCORE_ONLY:
+            # THE SCORE-ONLY ARM BUILD. One fresh base model per adapter, for the same correctness
+            # reason the training loop reloads one per arm: merge_and_unload folds the adapter INTO
+            # the base weights and returns that same object, so reusing it would merge the second
+            # adapter on top of the first and silently score l3-on-top-of-l1 as if it were l3.
+            _specs = parse_score_adapters(SCORE_ADAPTERS)
+            STATE["score_only"] = {
+                "declared": [{"label": s["label"], "expected_step": s["expected_step"],
+                              "pinned_digest": s["digest"]} for s in _specs],
+                "trains_nothing": True,
+                "why": "the Arm B duration contrast was INDETERMINATE_UNDERPOWERED at 5 scoring "
+                       "seeds; the variance is in the scoring, not the training, so the repair is "
+                       "more seeds on the SAME saved adapters and needs no GPU training",
+                "what_this_run_is_evidence_for": "the duration contrast at a larger scoring n, on "
+                                                 "the SAME two adapters the chain already produced",
+                "what_it_must_NOT_be_read_as": "a new training run, a third duration point, or any "
+                                               "evidence about retraining variance",
+            }
+            note("score_only_mode", n_adapters=len(_specs), seeds=SEEDS, sets=list(SCORE_SETS),
+                 expected_cells=len(_specs) * len(SEEDS) * len(SCORE_SETS))
+            for _spec in _specs:
+                tok, model, dev = step4_model()
+                merged_paths[_spec["label"]] = step5_load_only(tok, model, dev, _spec)
+                del model
+                import gc as _gc
+                _gc.collect()
+                try:
+                    import torch as _torch
+                    if _torch.cuda.is_available():
+                        _torch.cuda.empty_cache()
+                        note("vram_after_score_only_arm", arm=_spec["label"],
+                             allocated_gb=round(_torch.cuda.memory_allocated() / 1e9, 3),
+                             reserved_gb=round(_torch.cuda.memory_reserved() / 1e9, 3))
+                except Exception as _exc:
+                    note("vram_probe_failed", arm=_spec["label"], error=repr(_exc),
+                         impact="the free() may not have run; an OOM on the next load is the "
+                                "symptom to look for")
         _arm_minutes = []
         for _arm in TRAIN_ARMS:
             if _arm_minutes:
@@ -1680,6 +2091,12 @@ def main():
                 note("vram_probe_failed", arm=_arm["score_label"], error=repr(_exc),
                      impact="the free() may not have run; training continues and an OOM on the "
                             "next arm is the symptom to look for")
+        if SCORE_ONLY:
+            STATE["trained_nothing_by_design"] = {
+                "why": "CDS_SCORE_ONLY=1; every arm came from a saved, digest-verified adapter",
+                "what_it_must_NOT_be_read_as": "a training failure -- train_arms is empty BY "
+                                               "DESIGN and score_only_arms carries the provenance",
+            }
         STATE["arm_comparability"] = ARM_COMPARABILITY
         if STUB_MODEL:
             # THE DRY-RUN'S COVERAGE BOUNDARY, stated rather than implied -- and it now INCLUDES the
@@ -1702,6 +2119,22 @@ def main():
                 "what_a_green_dryrun_does_NOT_mean": "it does not mean the arm will produce a "
                                                      "correct verdict; it means the kernel runs end "
                                                      "to end without dying on plumbing.",
+            }
+        if SCORE_ONLY:
+            # step7_verdict grades `summary["finetuned/cds"]` against the FROZEN Arm A bar. A
+            # score-only run labels its arms by DURATION POINT (l1_6792 / l3_88287), so that label
+            # is absent and the verdict reads INDETERMINATE_UNDERPOWERED for a purely mechanical
+            # reason. Saying so here is the point: "the bar's primary arm is not in this grid" and
+            # "the duration contrast is underpowered" print the same words and mean opposite
+            # things, and the second is the sentence this entire run exists to stop being true.
+            STATE["VERDICT_IS_NOT_THIS_RUNS_RESULT"] = {
+                "why": "this grid carries no arm labelled `finetuned`, which is what step7_verdict "
+                       "grades; its INDETERMINATE_UNDERPOWERED is about that absence, not about "
+                       "the duration contrast",
+                "where_the_result_actually_comes_from": "scripts/build_cds_grid_from_arms.py over "
+                       "this run's raw arm_*.json files, then "
+                       "scripts/grade_cds_duration_nway.py --fresh <grid> under bar AMENDMENT_12",
+                "do_NOT_quote": "the verdict field of this artifact as the Arm B duration verdict",
             }
         if LINK_SCORE == "none":
             # A TRAINING-ONLY MIDDLE LINK. Stated in the artifact rather than inferred from an empty

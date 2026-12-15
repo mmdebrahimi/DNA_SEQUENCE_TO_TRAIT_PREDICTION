@@ -1,0 +1,374 @@
+#!/usr/bin/env python
+"""Grade the Arm B duration contrast at ANY scoring n, under bar AMENDMENT_12. Read-only.
+
+WHY A SECOND GRADER RATHER THAN A WIDER FIRST ONE. `scripts/grade_cds_cond_arm_b.py` implements the
+bar as frozen: `SEEDS` and `T_CRIT_DF4 = 2.776` are module constants, and its docstring quotes the
+standard as "all 5 seeds agree in sign ... |t| > 2.776 at df=4". That file is the record of how the
+published five-seed grade was computed and it is left alone, because a grader edited to accept a
+different n can no longer show what the original verdict was.
+
+THE DEFECT AMENDMENT_12 REPAIRS. The frozen clause "all 5 seeds agree in sign" is ANTI-MONOTONE IN
+n: the more seeds you add, the harder unanimity becomes, for any effect smaller than about 3 sd. The
+duration contrast is 3 positive and 2 negative at n=5, so a larger-n re-score graded under the
+literal clause can return only BUYS_NOTHING or INDETERMINATE -- NEVER `CLEARS`. Simulated over 4
+truths x 3 dispersion models x n in {30,45,81}: P(CLEARS) is 0.0 percent in all 36 cells. The bar had
+already recognised this exact pattern ONCE -- it pins spread at sd/sqrt(n) because max-minus-min "is
+anti-monotone in n and would punish adding seeds" -- and left the sign clause in.
+
+THE REPLACEMENT, and it is outcome-neutral at n=5 BY CONSTRUCTION rather than by argument: a
+ONE-SIDED exact Wilcoxon signed-rank test at alpha = 0.05, one-sided in the direction of the point
+estimate. At n = 5 the only configuration clearing 0.05 is all five differences agreeing in sign
+(p = 1/32 = 0.03125); the most favourable 4-1 split, with the lone dissenter the SMALLEST in
+magnitude, gives 0.0625 and fails. So every contrast already graded grades identically -- and
+`--self-check` proves it by re-deriving Arm A's published figures with this file's own arithmetic.
+
+WHY SIGNED-RANK AND NOT A SIGN TEST. A one-sided sign test is ALSO exactly unanimity at n=5, so
+neutrality did not decide it. The sign test is a test about the MEDIAN while the bar's primary is a
+test about the MEAN, and a median companion can veto a real mean effect concentrated in a minority
+of seeds -- which is this contrast's measured shape. Signed-rank still serves the clause's stated
+purpose ("no contrast can clear on four seeds dragging one outlier"): one extreme seed takes rank n
+and contributes n of n(n+1)/2, which is 4.3 percent of the statistic at n=45 and cannot carry
+significance alone. The sign test is computed and REPORTED anyway, so the choice stays visible.
+
+  self-check : uv run python scripts/grade_cds_duration_nway.py --self-check
+  grade      : uv run python scripts/grade_cds_duration_nway.py --fresh FRESH.json \
+                   --minuend l3_88287 --subtrahend l1_6792 \
+                   [--pooled-l1 L1.json --pooled-l3 L3.json] [--out OUT.json]
+
+Exit 0 graded / 2 inputs unusable / 3 the self-check failed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ARM_A_GRID = ROOT / "wiki" / "glm_cds_cond_matched_raw_grid_2026-12-13.json"
+L1_GRID = ROOT / "wiki" / "glm_cds_chain_link1_grid_2026-12-14.json"
+L3_GRID = ROOT / "wiki" / "glm_cds_cond_l3_raw_grid_2026-12-15.json"
+PRIMARY_MODE = "codon"
+#: UNCHANGED by amendment 12. It touches how robustness is tested, never what counts as small.
+EQUIV_POINTS = 3.00
+EQUIV_GAP = 0.0135
+ALPHA = 0.05
+PUBLISHED_SEEDS = (7, 11, 13, 17, 19)
+
+
+def _grid(obj: dict) -> dict:
+    return obj.get("grid", obj)
+
+
+def load_grid(path: str) -> dict:
+    try:
+        return _grid(json.loads(Path(path).read_text(encoding="utf-8")))
+    except Exception as exc:
+        raise SystemExit("REFUSE: cannot read grid %s (%r)" % (path, exc))
+
+
+def seeds_in(grid: dict, arm: str, natural_set: str = "cds") -> list[int]:
+    """Read the seed set FROM THE GRID rather than from a constant.
+
+    A hardcoded seed list is precisely what made the frozen grader n=5-only, and a grader that
+    asserts its own seeds cannot notice that the grid holds different ones -- it would grade
+    whichever cells happened to match and report the rest as missing.
+    """
+    pre = "%s|%s|" % (arm, natural_set)
+    out = sorted(int(k[len(pre):]) for k in grid if k.startswith(pre))
+    if not out:
+        raise SystemExit("REFUSE: grid holds no cell for arm %r at natural_set %r. Grading would "
+                         "report a contrast computed on nothing." % (arm, natural_set))
+    return out
+
+
+def cell(grid: dict, arm: str, natural_set: str, seed: int, mode: str = PRIMARY_MODE) -> dict:
+    key = "%s|%s|%d" % (arm, natural_set, seed)
+    if key not in grid:
+        raise SystemExit("REFUSE: grid has no cell %r. Grading a partial grid would report a "
+                         "contrast computed on whichever seeds happened to land." % key)
+    if mode not in grid[key]:
+        raise SystemExit("REFUSE: cell %r carries no mode %r." % (key, mode))
+    return grid[key][mode]
+
+
+def percent_closed(e: dict) -> float:
+    """Per seed, against THAT seed's own chain and ceiling. Copied from the frozen grader."""
+    denom = e["null"] - e["ceiling"]
+    if denom == 0:
+        raise SystemExit("REFUSE: null equals ceiling, so percent-closed has no denominator")
+    return (e["null"] - e["model"]) / denom * 100.0
+
+
+def raw_gap(e: dict) -> float:
+    """model minus its OWN seed-matched null. LOWER IS BETTER, so a NEGATIVE gap beats the chain."""
+    return e["model"] - e["null"]
+
+
+def t_crit(df: int) -> float:
+    """Two-sided 0.05 critical value. REFUSES rather than interpolating a table.
+
+    The frozen grader hardcodes 2.776 for df=4. Guessing a value for df=44 from a printed table is
+    the shape of error that silently moves a threshold, so this refuses without scipy instead --
+    the same choice the duration-power audit made for its own sizing arithmetic.
+    """
+    if df < 1:
+        raise SystemExit("REFUSE: t has no critical value at df=%d; a contrast needs n >= 2." % df)
+    try:
+        from scipy import stats
+    except ImportError:
+        raise SystemExit(
+            "REFUSE: scipy is required to grade at n != 5, because t_crit at df = n-1 must be "
+            "computed rather than read off a table. The frozen grader's 2.776 is df=4 only; using "
+            "it at any other n would silently apply the wrong threshold.")
+    return float(stats.t.ppf(1 - ALPHA / 2, df))
+
+
+def signed_rank_p(diffs: list[float]) -> float | None:
+    """One-sided exact Wilcoxon signed-rank p, in the direction of the point estimate."""
+    try:
+        from scipy import stats
+    except ImportError:
+        return None
+    if all(d == 0 for d in diffs):
+        return 1.0
+    mean = sum(diffs) / len(diffs)
+    alt = "greater" if mean >= 0 else "less"
+    try:
+        return float(stats.wilcoxon(diffs, alternative=alt,
+                                    zero_method="wilcox").pvalue)
+    except Exception as exc:                      # recorded, never silently treated as a pass
+        raise SystemExit("REFUSE: the signed-rank companion could not be computed (%r). It is the "
+                         "robustness half of the amended standard; a contrast must not be graded "
+                         "with it missing." % exc)
+
+
+def sign_test_p(diffs: list[float]) -> float:
+    """One-sided exact binomial sign test, reported so the rejected alternative stays visible."""
+    from math import comb
+    nz = [d for d in diffs if d != 0]
+    n = len(nz)
+    if n == 0:
+        return 1.0
+    npos = sum(1 for d in nz if d > 0)
+    k = max(npos, n - npos)
+    return sum(comb(n, i) for i in range(k, n + 1)) / float(2 ** n)
+
+
+def paired(diffs: list[float]) -> dict:
+    """Paired two-sided t, with the bar's own spread definition and df = n-1."""
+    n = len(diffs)
+    if n < 2:
+        raise SystemExit("REFUSE: a paired t needs at least 2 seeds; got %d." % n)
+    mean = sum(diffs) / n
+    var = sum((d - mean) ** 2 for d in diffs) / (n - 1)
+    sd = math.sqrt(var)
+    se = sd / math.sqrt(n)                      # THE BAR'S SPREAD. Not max-minus-min.
+    t = mean / se if se else (float("inf") if mean else 0.0)
+    tc = t_crit(n - 1)
+    half = tc * se
+    try:
+        from scipy import stats
+        p = float(2 * stats.t.sf(abs(t), n - 1))
+    except Exception:
+        p = None
+    npos = sum(1 for d in diffs if d > 0)
+    return {"n": n, "mean": mean, "sd": sd, "se": se, "t": t, "df": n - 1, "t_crit": tc,
+            "p_two_sided": p, "ci95": [mean - half, mean + half], "ci95_half_width": half,
+            "n_positive": npos, "n_negative": n - npos,
+            "all_same_sign": npos == n or npos == 0,
+            "clears_t": abs(t) > tc,
+            "signed_rank_p_one_sided": signed_rank_p(diffs),
+            "sign_test_p_one_sided": sign_test_p(diffs),
+            "spread_definition": "sd/sqrt(n); max-minus-min is NOT used",
+            "per_seed": [round(d, 6) for d in diffs]}
+
+
+def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
+             seeds: list[int], natural_set: str = "cds") -> dict:
+    """arm_a MINUS arm_b, per seed, in BOTH units, graded under the literal AND amended rules."""
+    pts, gaps = [], []
+    for s in seeds:
+        ca, cb = cell(grid_a, arm_a, natural_set, s), cell(grid_b, arm_b, natural_set, s)
+        pts.append(percent_closed(ca) - percent_closed(cb))
+        gaps.append(raw_gap(ca) - raw_gap(cb))
+    points, gap = paired(pts), paired(gaps)
+    equiv = bool(abs(points["ci95"][0]) <= EQUIV_POINTS and abs(points["ci95"][1]) <= EQUIV_POINTS
+                 and abs(gap["ci95"][0]) <= EQUIV_GAP and abs(gap["ci95"][1]) <= EQUIV_GAP)
+    t_both = bool(points["clears_t"] and gap["clears_t"])
+    robust_literal = bool(points["all_same_sign"] and gap["all_same_sign"])
+    srp, srg = points["signed_rank_p_one_sided"], gap["signed_rank_p_one_sided"]
+    robust_amended = bool(srp is not None and srg is not None and srp <= ALPHA and srg <= ALPHA)
+
+    def verdict(robust: bool) -> str:
+        if robust and t_both:
+            return "CLEARS_THE_STANDARD"
+        # INDETERMINATE TAKES PRECEDENCE over equivalence only when the CI is too wide to be inside
+        # the bound; a CI genuinely inside it IS the positive evidence of smallness the bar demands.
+        if equiv:
+            return "DURATION_BUYS_NOTHING_within_the_equivalence_bound"
+        return "INDETERMINATE_UNDERPOWERED"
+
+    return {
+        "minuend": arm_a, "subtrahend": arm_b, "natural_set": natural_set,
+        "n_seeds": len(seeds), "seeds": seeds,
+        "points": points, "gap": gap,
+        "WITHIN_EQUIVALENCE_BOUND": equiv,
+        "clears_t_in_both_units": t_both,
+        "robustness_literal_all_same_sign": robust_literal,
+        "robustness_amended_signed_rank": robust_amended,
+        "VERDICT_LITERAL_RULE": verdict(robust_literal),
+        "VERDICT_AMENDED_RULE": verdict(robust_amended),
+        "rules_agree": verdict(robust_literal) == verdict(robust_amended),
+        "WHY_BOTH_ARE_REPORTED": "amendment 12 is a USER ratification, and the same cells grade under"
+                                 " either rule. Reporting both means the run is not held hostage to"
+                                 " the ratification and the reader can see exactly what the choice"
+                                 " changes.",
+    }
+
+
+def self_check() -> int:
+    """Three things, and the first two are what make this file trustworthy at all.
+
+    1. This arithmetic reproduces Arm A's PUBLISHED attribution contrast (5/5, p = 0.0098). A grader
+       that cannot reproduce the one contrast already in the record cannot be trusted with a new one.
+    2. The amended rule is OUTCOME-NEUTRAL at n = 5 -- proved by exhausting all 32 sign assignments
+       of a 5-seed contrast and checking the two rules agree on every one, not by asserting it.
+    3. The literal rule's defect is REAL: on the published duration contrast, with one seed's sign
+       flipped, the literal rule cannot clear while the amended one can.
+    """
+    fails = []
+    grid = _grid(json.loads(ARM_A_GRID.read_text(encoding="utf-8")))
+    c = contrast(grid, "finetuned", grid, "finetuned_bare_padmasked", list(PUBLISHED_SEEDS))
+    print("1. Arm A attribution contrast, recomputed here:")
+    print("   points mean %+.4f  t %.4f  p %.4f  5/5 same sign %s"
+          % (c["points"]["mean"], c["points"]["t"], c["points"]["p_two_sided"] or -1,
+             c["points"]["all_same_sign"]))
+    if not c["points"]["all_same_sign"]:
+        fails.append("Arm A's attribution contrast is not 5/5 here")
+    if c["points"]["p_two_sided"] is None or abs(c["points"]["p_two_sided"] - 0.0098) > 5e-4:
+        fails.append("Arm A's p is %r, published 0.0098" % c["points"]["p_two_sided"])
+    if c["VERDICT_LITERAL_RULE"] != "CLEARS_THE_STANDARD":
+        fails.append("Arm A does not CLEAR under the literal rule here")
+    if c["VERDICT_AMENDED_RULE"] != "CLEARS_THE_STANDARD":
+        fails.append("Arm A does not CLEAR under the amended rule -- neutrality broken")
+
+    print("2. Outcome-neutrality at n=5, over all 32 sign assignments:")
+    import itertools
+    base = [abs(x) for x in c["points"]["per_seed"]]
+    disagree = []
+    for signs in itertools.product((1, -1), repeat=5):
+        d = [s * v for s, v in zip(signs, base)]
+        pt = paired(d)
+        lit = pt["all_same_sign"]
+        srp = pt["signed_rank_p_one_sided"]
+        amd = srp is not None and srp <= ALPHA
+        if lit != amd:
+            disagree.append((signs, lit, amd, srp))
+    print("   assignments where the two robustness rules DISAGREE: %d of 32" % len(disagree))
+    if disagree:
+        fails.append("the rules disagree at n=5 on %d of 32 sign assignments: %r"
+                     % (len(disagree), disagree[:3]))
+
+    print("3. The literal rule's defect, on the real published duration contrast:")
+    l1, l3 = _grid(json.loads(L1_GRID.read_text(encoding="utf-8"))), \
+        _grid(json.loads(L3_GRID.read_text(encoding="utf-8")))
+    d = contrast(l3, "finetuned", l1, "finetuned", list(PUBLISHED_SEEDS))
+    print("   published 5-seed duration contrast: points mean %+.4f  sd %.4f  t %.4f"
+          % (d["points"]["mean"], d["points"]["sd"], d["points"]["t"]))
+    print("   literal %s   amended %s"
+          % (d["VERDICT_LITERAL_RULE"], d["VERDICT_AMENDED_RULE"]))
+    if d["points"]["n_positive"] != 3:
+        fails.append("the published duration contrast is not 3-positive-of-5 here")
+    if d["VERDICT_LITERAL_RULE"] != "INDETERMINATE_UNDERPOWERED":
+        fails.append("the published duration contrast no longer reads INDETERMINATE_UNDERPOWERED")
+    # the amended rule must ALSO not clear it at n=5 -- the repair is more seeds, not a looser rule
+    if d["VERDICT_AMENDED_RULE"] == "CLEARS_THE_STANDARD":
+        fails.append("the amended rule CLEARS the 5-seed contrast; it must not -- amendment 12 is a"
+                     " generalisation, not a weakening, and at n=5 it is the literal rule exactly")
+
+    print()
+    if fails:
+        for f in fails:
+            print("SELF-CHECK FAILED: %s" % f)
+        return 3
+    print("SELF-CHECK PASSED: reproduces the record, neutral at n=5 on all 32 assignments, and does"
+          " NOT clear the 5-seed contrast it is meant to re-measure.")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--self-check", action="store_true")
+    ap.add_argument("--fresh", help="raw grid from the score-only run (the PRIMARY grade)")
+    ap.add_argument("--minuend", default="l3_88287")
+    ap.add_argument("--subtrahend", default="l1_6792")
+    ap.add_argument("--pooled-l1", default=None, help="committed l1 grid, for the SECONDARY pooled grade")
+    ap.add_argument("--pooled-l3", default=None, help="committed l3 grid, for the SECONDARY pooled grade")
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args(argv)
+    if a.self_check:
+        return self_check()
+    if not a.fresh:
+        ap.error("--fresh is required unless --self-check")
+    g = load_grid(a.fresh)
+    seeds = seeds_in(g, a.minuend)
+    other = seeds_in(g, a.subtrahend)
+    if seeds != other:
+        raise SystemExit("REFUSE: the two arms do not cover the same seeds (%d vs %d). A contrast "
+                         "over mismatched seeds is not paired." % (len(seeds), len(other)))
+    overlap = sorted(set(seeds) & set(PUBLISHED_SEEDS))
+    fresh_seeds = [s for s in seeds if s not in PUBLISHED_SEEDS]
+    if not fresh_seeds:
+        raise SystemExit("REFUSE: this grid holds no seed outside the published five. Both the"
+                         " amended rule and the sample size were chosen after seeing those, so a"
+                         " grade over them alone would be graded on the data that chose it.")
+    out = {
+        "record": "glm-cds-duration-nway-grade",
+        "graded_under": "wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json",
+        "fresh_grid": a.fresh,
+        "PRIMARY_fresh_seeds_only": contrast(g, a.minuend, g, a.subtrahend, fresh_seeds),
+        "reconcile_seeds_present_in_this_grid": overlap,
+        "why_the_primary_excludes_the_published_seeds":
+            "the amended rule and n were both chosen after seeing seeds 7/11/13/17/19. Any cell at"
+            " those seeds in this grid is a RECONCILE cell, scored to prove the reloaded adapter"
+            " reproduces the record -- it is not fresh evidence and is excluded from the primary.",
+    }
+    if overlap:
+        out["reconcile_contrast_not_evidence"] = contrast(g, a.minuend, g, a.subtrahend, overlap)
+    if a.pooled_l1 and a.pooled_l3:
+        pl1, pl3 = load_grid(a.pooled_l1), load_grid(a.pooled_l3)
+        pooled_pts, pooled_gap = [], []
+        for s in PUBLISHED_SEEDS:
+            ca, cb = cell(pl3, "finetuned", "cds", s), cell(pl1, "finetuned", "cds", s)
+            pooled_pts.append(percent_closed(ca) - percent_closed(cb))
+            pooled_gap.append(raw_gap(ca) - raw_gap(cb))
+        fresh = out["PRIMARY_fresh_seeds_only"]
+        allp = fresh["points"]["per_seed"] + [round(x, 6) for x in pooled_pts]
+        allg = fresh["gap"]["per_seed"] + [round(x, 6) for x in pooled_gap]
+        pts, gp = paired(allp), paired(allg)
+        equiv = bool(abs(pts["ci95"][0]) <= EQUIV_POINTS and abs(pts["ci95"][1]) <= EQUIV_POINTS
+                     and abs(gp["ci95"][0]) <= EQUIV_GAP and abs(gp["ci95"][1]) <= EQUIV_GAP)
+        out["SECONDARY_pooled"] = {
+            "n_seeds": pts["n"], "points": pts, "gap": gp, "WITHIN_EQUIVALENCE_BOUND": equiv,
+            "STATUS": "SECONDARY. Pooling is only legitimate if the reconcile gate reproduced the"
+                      " committed cells exactly; if it did not, the published seeds are a different"
+                      " instrument and this block must be withdrawn (bar AMENDMENT_12).",
+        }
+    txt = json.dumps(out, indent=1, ensure_ascii=False)
+    if a.out:
+        Path(a.out).write_text(txt + "\n", encoding="utf-8")
+        print("wrote %s" % a.out)
+    p = out["PRIMARY_fresh_seeds_only"]
+    print("PRIMARY (n=%d fresh seeds)  points mean %+.4f  sd %.4f  CI95 [%+.4f, %+.4f]  hw %.4f"
+          % (p["n_seeds"], p["points"]["mean"], p["points"]["sd"],
+             p["points"]["ci95"][0], p["points"]["ci95"][1], p["points"]["ci95_half_width"]))
+    print("  literal rule : %s" % p["VERDICT_LITERAL_RULE"])
+    print("  amended rule : %s" % p["VERDICT_AMENDED_RULE"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

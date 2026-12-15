@@ -625,9 +625,18 @@ def test_the_link_1_recipe_is_the_bars_link_1():
     assert r["CDS_CHECKPOINT_OUT"].startswith("/kaggle/working/")
     assert "CDS_RESUME_FROM" not in r, "link 1 starts fresh; a resume here would be Arm A's own run"
     assert "CDS_LINK_SCORE" not in r, "link 1 is the scored gate link"
-    # links 2 and 3 are deliberately absent: the per-step rate past 6792 has never been measured, so
-    # their cumulative targets come from what link 1 reports, not from a recipe frozen before it.
-    assert set(_builder().LINK_RECIPES) == {"smoke1", "smoke2", "1"}
+    # THIS PIN WENT STALE ON 2026-12-14 AND WAS RED FOR A DAY, which is worth recording rather than
+    # quietly correcting. It asserted {smoke1, smoke2, 1} on the premise that "links 2 and 3 are
+    # deliberately absent: the per-step rate past 6792 has never been measured". That premise was
+    # overtaken the moment link 1 FINISHED and size_cds_chain_links.py derived the split from its own
+    # wall-clock rate -- recipes 2 and 3 were then added, with their derivation recorded in the
+    # builder, and nobody updated the pin. A widened scope falsifies the limit that bounded the old
+    # scope, and the drift under-claims, so nothing else caught it.
+    #
+    # The pin is KEPT because its real job survives: the recipe set is explicit, so a recipe cannot
+    # be added silently. What it must no longer assert is the 2026-12-13 membership.
+    assert set(_builder().LINK_RECIPES) == {
+        "smoke1", "smoke2", "1", "2", "3", "scoreonly-a", "scoreonly-b"}
 
 
 def test_the_emitted_link_kernel_differs_from_the_default_in_exactly_the_baked_lines():

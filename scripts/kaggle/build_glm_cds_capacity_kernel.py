@@ -103,6 +103,12 @@ LINK_BAKEABLE = (
     "CDS_TRAIN_BUDGET_MIN",
     "CDS_LINK_ARMS",
     "CDS_LINK_SCORE",
+    # bar AMENDMENT_12 (2026-12-15): the score-only repair of the duration contrast.
+    "CDS_SCORE_ONLY",
+    "CDS_SCORE_ADAPTERS",
+    "CDS_SEEDS",
+    "CDS_SCORE_SETS",
+    "CDS_RECONCILE",
 )
 
 #: Named link recipes, so a target is never hand-typed at a shell prompt. Only the recipes whose
@@ -149,6 +155,33 @@ LINK_RECIPES = {
     "3": {"CDS_RESUME_FROM": "AUTO", "CDS_LINK_TARGET_STEPS": "88287",
           "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck", "CDS_LINK_ARMS": "cond",
           "CDS_TRAIN_BUDGET_MIN": "333"},
+    # ---- THE SCORE-ONLY POWER REPAIR (bar AMENDMENT_12, 2026-12-15) --------------------------
+    # Trains NOTHING. Attach BOTH glm-cds-chain-l1 and glm-cds-chain-l3 as kernel_sources; the
+    # kernel selects each adapter by its recorded STEP and verifies its weights against the digest
+    # pinned below, because l1 and l3 are both arm `cond` and the arm filter alone leaves two.
+    #
+    # WHY TWO BLOCKS AND NOT ONE RUN. 45 fresh seeds x 2 arms x 4.54 measured min/cell = 409 min,
+    # which exceeds the kernel's own 430-minute self-budget once the ~25 min of corpus build and
+    # two model loads are added, and sits above the only VERIFIED session length (8.57 h completed,
+    # itself a LOWER bound -- the real cap is unresolved and must not be restated). Splitting also
+    # means a reload that fails the reconcile gate costs block A rather than the whole buy. The
+    # blocks pool by simple concatenation because the cells are seed-disjoint and deterministic.
+    #
+    # SEEDS: the first 45 primes greater than 19, disjoint from the published 7/11/13/17/19 BY
+    # CONSTRUCTION. Both the amended rule and this sample size were chosen after seeing those five,
+    # so the primary grade is the fresh seeds ALONE and the pooled 50-seed grade is secondary.
+    #
+    # RECONCILE: seed 11 on each adapter, scored FIRST, refusing unless it reproduces the committed
+    # grid exactly. Seed 11 is the seed that separates the two adapters most (model 0.98030 vs
+    # 0.92400), so a reload that loaded the wrong adapter cannot pass it by coincidence. It is
+    # carried in BOTH blocks: each session is a fresh mount and a fresh image, and 9 minutes of 225
+    # is the cheapest insurance in this run.
+    "scoreonly-a": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
+                    "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127",
+                    "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
+    "scoreonly-b": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
+                    "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241",
+                    "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
 }
 
 
