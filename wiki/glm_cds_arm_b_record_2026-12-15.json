@@ -1,0 +1,206 @@
+{
+ "record": "glm-cds-arm-b-first-real-number-v1",
+ "measured_on": "2026-12-15",
+ "headline": "THE EXPENSIVE ARM RAN AND PRODUCED A NUMBER. The number is INDETERMINATE_UNDERPOWERED, which kills nothing and establishes nothing about duration. The arm is now MEASURED rather than planned -- that is the change, not a win.",
+ "what_was_asked": "Does training GENERator-v2-prokaryote-1.2b 13x longer (6,792 -> 88,287 cumulative optimizer steps) move the conditioned CDS generation contrast? The verdict is a PAIRED contrast between link 1's grid and link 3's, which is why nothing was readable until link 3.",
+ "chain_completion": {
+  "slug": "glm-cds-chain-l3",
+  "kaggle_status": "COMPLETE",
+  "steps_done": 88287,
+  "cumulative_target": 88287,
+  "shortfall": 0,
+  "wall_minutes": 281.54,
+  "wall_hours": 4.69,
+  "projected_hours_pre_push": 4.48,
+  "cells_scored": 20,
+  "scoring_skipped_by_design": false
+ },
+ "integrity_all_green": {
+  "resume_root": "/kaggle/input/notebooks/emanueleebrahimi/glm-cds-chain-l2/chain_ck",
+  "adapter_roundtrip_digest": "8989d36d29f50986",
+  "equals_l2_saved_cond_digest": true,
+  "from_step": 61198,
+  "steps_this_link": 27089,
+  "optimizer_state_entries": 208,
+  "cuda_rng_restore_failed": false,
+  "corpus_sha256_12": "3060d3279a47",
+  "reconcile_verdict": "RECONCILED",
+  "reconcile_failures": [],
+  "substrate_cells_compared": 120,
+  "substrate_cells_differing": 0,
+  "base_reproduction_cells_compared": 30,
+  "base_reproduction_cells_differing": 0,
+  "why_base_reproduction_matters": "it proves the GPU SAMPLING path reproduces exactly in a different session on different hardware, so the paired contrast keeps NUMERIC standing instead of falling back to direction-only"
+ },
+ "PRIMARY_duration_contrast": {
+  "comparison": "link 3 (88,287 steps) vs link 1 (6,792 steps), finetuned, natural_set=cds",
+  "primary_mode": "codon",
+  "points": {
+   "per_seed": [
+    -0.297687,
+    15.009331,
+    1.412974,
+    -0.900901,
+    7.790627
+   ],
+   "mean": 4.602868662814821,
+   "se": 3.0243893184828514,
+   "t": 1.5219167170990389,
+   "p_two_sided": 0.20268405343436507,
+   "ci95": [
+    -3.7928360852935743,
+    12.998573410923216
+   ],
+   "all_same_sign": false,
+   "clears_t": false
+  },
+  "gap": {
+   "per_seed": [
+    0.0013,
+    -0.0563,
+    -0.0066,
+    0.0046,
+    -0.0384
+   ],
+   "mean": -0.019080000000000007,
+   "se": 0.012021705369871587,
+   "t": -1.5871292310837772,
+   "p_two_sided": 0.18767381004913175,
+   "ci95": [
+    -0.05245225410676353,
+    0.014292254106763519
+   ],
+   "all_same_sign": false,
+   "clears_t": false
+  },
+  "CLEARS_THE_STANDARD": false,
+  "WITHIN_EQUIVALENCE_BOUND": false,
+  "OUTCOME": "INDETERMINATE_UNDERPOWERED",
+  "graders_own_reading": "the CI spans both nothing and something, so the run cannot distinguish a null duration effect from a real one. This says NOTHING about duration and specifically kills NOTHING. The direction stays open.",
+  "note_the_two_units_disagree_in_sign_on_the_mean": "points mean is +4.60 while gap mean is -0.0191, and neither clears; two units pointing opposite ways on a non-clearing contrast is itself a noise signature, not a finding"
+ },
+ "base_vs_finetuned_at_full_duration": {
+  "comparison": "base minus finetuned at 88,287 steps, natural_set=cds",
+  "points": {
+   "mean": -1.2695176266468562,
+   "t": -0.4180334236822207,
+   "p_two_sided": 0.6973891404365351,
+   "ci95": [
+    -9.699898385508552,
+    7.160863132214841
+   ],
+   "all_same_sign": false
+  },
+  "gap": {
+   "mean": 0.005159999999999987,
+   "t": 0.401603728459889,
+   "p_two_sided": 0.7085072247051686,
+   "ci95": [
+    -0.03050739794705522,
+    0.04082739794705519
+   ],
+   "all_same_sign": false
+  },
+  "CLEARS_THE_STANDARD": false,
+  "WITHIN_EQUIVALENCE_BOUND": false,
+  "reading": "at FULL duration the fine-tuned model is not distinguishable from base on this contrast (p=0.70, CI spanning [-9.7,+7.2] points, seeds disagreeing in sign). It is ALSO not inside the equivalence bound, so 'fine-tuning buys nothing' is NOT established either. Both directions stay open."
+ },
+ "THE_POSITIVE_CONTROL_FIRED_AND_THAT_IS_THE_LOAD_BEARING_PART": {
+  "comparison": "finetuned_shuffled_slice minus finetuned, natural_set=cds (the coverage control)",
+  "points": {
+   "mean": -5.516044521024584,
+   "t": -4.876486405934689,
+   "p_two_sided": 0.008181309532791722,
+   "ci95": [
+    -8.656120862000101,
+    -2.3759681800490684
+   ],
+   "all_same_sign": true
+  },
+  "gap": {
+   "mean": 0.025859999999999973,
+   "t": 4.105454997998118,
+   "p_two_sided": 0.014786946010786634,
+   "ci95": [
+    0.008374152503192792,
+    0.04334584749680716
+   ],
+   "all_same_sign": true
+  },
+  "CLEARS_THE_STANDARD": true,
+  "why_this_matters_most": "the apparatus is NOT blind. A control that shuffles the corpus slice costs 5.52 points with all 5 seeds agreeing in sign and p=0.008 in both units. So the two null results above are NOT an instrument that cannot measure anything -- they are genuine non-detections at n=5 by a rig that demonstrably detects a real effect of this size. Without this the nulls would be uninterpretable."
+ },
+ "duration_label": "DURATION_PLUS_COVERAGE",
+ "why_that_label": "DURATION_PLUS_COVERAGE is the DEFAULT and the control did not land inside the equivalence bound. Failing to detect a coverage effect is not evidence of none, so the contrast moves gradient steps AND corpus coverage together and is reported as such -- it is NOT a clean duration-only manipulation.",
+ "WHAT_THIS_DOES_NOT_SHOW": [
+  "It does NOT show duration buys nothing. The equivalence bound was not met, so a real effect is still live.",
+  "It does NOT show duration buys something. The standard was not cleared, seeds disagree in sign, p=0.20.",
+  "It does NOT settle whether the GLM beats an order-3 Markov chain. That is the ceiling criterion's question and this grade does not answer it; the base-vs-finetuned block is not distinguishable from zero either way.",
+  "It is NOT a clean duration experiment -- the label is DURATION_PLUS_COVERAGE, so steps and corpus coverage moved together.",
+  "The frameshift cells are SCORED and NOT GRADED per AMENDMENT_3: the band carries a constant null offset every arm inherits, so a positive band is not by itself evidence of frame sensitivity.",
+  "n=5 seeds. A non-clearing t-test at n=5 is weak evidence about the world and strong evidence only about the power of this design."
+ ],
+ "WHAT_IT_DOES_SHOW": [
+  "The expensive arm has now produced executed evidence, so it can be moved off `planned` by its OWN result rather than being cancelled as redundant -- which is the exact failure the innovation rails exist to prevent.",
+  "The three-link chain ran end to end: 88,287 of 88,287 steps with zero shortfall, weights carried by verified digest at every hop, substrate and base-sampling reproducing cell-for-cell.",
+  "The measurement rig detects a real 5.5-point effect at p=0.008, so its nulls are informative about power rather than about blindness."
+ ],
+ "honest_cost": {
+  "link1_hours": 3.77,
+  "link2_hours": 6.07,
+  "link3_hours": 4.69,
+  "chain_total_hours": 14.53,
+  "note": "about 14.5 h of free Kaggle GPU quota bought one INDETERMINATE verdict plus a verified chain and a fired positive control. That is a real and disappointing price, and recording it is the point -- the alternative on offer was never running the arm at all."
+ },
+ "artifacts": {
+  "link3_result": "wiki/glm_cds_chain_l3_result_2026-12-15.json",
+  "grade": "wiki/glm_cds_arm_b_grade_2026-12-15.json",
+  "link3_raw_grid": "wiki/glm_cds_cond_l3_raw_grid_2026-12-15.json",
+  "link2_record": "wiki/glm_cds_chain_l2_record_2026-12-14.json",
+  "arm_a_grid": "wiki/glm_cds_cond_matched_raw_grid_2026-12-13.json",
+  "reproduce": "uv run python scripts/grade_cds_cond_arm_b.py --link1-grid <l1 grid> --link3-grid wiki/glm_cds_cond_l3_raw_grid_2026-12-15.json"
+ },
+ "percent_closed_levels": {
+  "unit": "percent of codon headroom closed on real CDS; same scale across these rows; NOT an AUROC",
+  "link1_6792_steps": {
+   "base": 11.3226,
+   "finetuned": 7.9893,
+   "finetuned_shuffled_slice": 2.4732
+  },
+  "link3_88287_steps": {
+   "base": 11.3226,
+   "finetuned": 12.5921
+  },
+  "base_is_identical_across_links": true,
+  "why_base_is_identical": "base is the untrained model, so it must score identically; this is the base_reproduction 30/30 check and it holds exactly",
+  "the_one_new_fact": "at 6,792 steps the fine-tuned model LOSES to untrained base (7.9893 vs 11.3226). At 88,287 steps it EXCEEDS it (12.5921 vs 11.3226) for the first time on this arm. Base went from winning 5/5 seeds to winning 1/5.",
+  "but": "base_minus_cond at full duration is -1.27 points at p=0.697 with CI95 [-9.70,+7.16] and seeds disagreeing in sign. The crossing is NOT statistically established and must not be quoted as the model beating base."
+ },
+ "run_to_run_variance_bounds_everything": {
+  "arm_A_glm_cds_cond_v1_finetuned": 4.44,
+  "link1_glm_cds_chain_l1_finetuned": 7.9893,
+  "both_at_steps": 6792,
+  "spread_points": 3.5493,
+  "cause": "training is UNSEEDED -- reconcile_cds_chain.py states this explicitly as why remote equivalence cannot be re-established",
+  "why_it_matters": "two runs of an IDENTICAL configuration differ by 3.55 points, which is the same magnitude as the +4.60 duration effect under test. This is the most economical explanation of INDETERMINATE_UNDERPOWERED and it bounds every contrast on this criterion. Any future attempt needs more seeds or a seeded trainer, not more steps."
+ },
+ "arm_set_state": {
+  "ceiling_verdict": "met",
+  "blocking": [],
+  "WHAT_MET_MEANS": "the ARM SET IS EXHAUSTED -- 5 of 6 arms measured, 1 killed by its own executed evidence, 0 planned. It is a PROCEDURAL state about arm coverage.",
+  "WHAT_MET_DOES_NOT_MEAN": "it does NOT mean GENERator beat an order-3 Markov chain, which is what the criterion text asks. No arm established that. Report best_of_measured, never optimal or won.",
+  "best_of_measured": {
+   "arm": "cds-conditioning-matched-full-duration-arm-B",
+   "metric": 12.5921,
+   "caveat": "best among arms ACTUALLY MEASURED under a bounded search; the two contrasts that would make it a win both fail to clear"
+  },
+  "arms": {
+   "promoter-lora-150bp-finetune": -0.11855,
+   "frame-aligned-cds-corpus-pretrain-then-finetune": -0.4139,
+   "cds-adapter-unconditional-rescore": "killed before run -- cannot produce an interpretable number",
+   "cds-conditioning-matched-retrain": 4.44,
+   "cds-conditioning-matched-full-duration-arm-B": 12.5921,
+   "cds-shuffled-slice-control-matched-duration": 2.4732
+  }
+ }
+}
