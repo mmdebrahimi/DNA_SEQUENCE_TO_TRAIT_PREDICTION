@@ -44,5 +44,22 @@
   "A point reading. Kaggle describes the GPU allowance as floating, so the total may differ in a later week; the refresh date is the only part that is a schedule rather than a reading.",
   "The per-cell cost 4.54 min and the 25 min startup are measured from glm-cds-chain-l3, not from a score-only run. A score-only kernel skips training setup, so its startup may be lower; that would make both blocks cheaper than quoted, never dearer.",
   "`timeReserved` reads 0 s while a job is RUNNING, so a live session's consumption is not reflected until it ends. The 9.28 h therefore does NOT yet net out block A."
- ]
+ ],
+ "RECHECK": {
+  "recheck_after": "2026-12-19",
+  "why": "This file is a BALANCE READING, the archetypal claim that decays -- the whole reason it exists is that the 2026-11-15 reading was quoted for a month while usage climbed from 0.41 h to 20.72 h. The refresh date IS the recheck date: on 2026-12-19 every number in `measured` is void and `DECISION_THIS_SETTLES` must be re-derived from a fresh `uv run kaggle quota`.",
+  "how": "uv run kaggle quota   # read used / remaining / total, not the raw API object",
+  "FIELD_NOT_HEADER_AND_WHY": "The repo's validity convention is an HTML comment (`<!-- recheck-after: ... -->`, scanned in the first 30 lines by doc_validity). That is STRUCTURALLY IMPOSSIBLE here: prepending it makes the file fail json.loads at char 0, verified. So this is a FIELD, and nothing currently reads it -- see HANDOFF_DOC_VALIDITY_DOES_NOT_COVER_JSON below. It is written anyway so a human reader sees the obligation and so the field is already in place if a JSON-side convention lands."
+ },
+ "HANDOFF_DOC_VALIDITY_DOES_NOT_COVER_JSON": {
+  "owner": "C:/my_skills/skills/soraya/scripts/doc_validity.py (the soraya SKILL, NOT this repo -- not patched here)",
+  "measured_2026-12-15": {
+   "wiki_md_files": 767,
+   "wiki_json_files": 990,
+   "ranker_call": "advance_ranker._attach_doc_validity_warning calls dv.sweep(root / 'wiki') with NO pattern argument, and sweep's signature defaults to pattern='*.md'",
+   "consequence": "the UNDECLARED DOCUMENT VALIDITY warning (undeclared 760/767) is computed over markdown ONLY. The 990 JSON sidecars are not scanned at all -- and in this repo the JSON side is where the NUMBERS live (every *_result_*.json, every provenance_disjoint_validation_*.json, the validation report card, this file). So the rail covers the PROSE and misses the MEASUREMENTS, which is the half that decays."
+  },
+  "why_widening_the_glob_is_NOT_the_fix": "A .json cannot carry the HTML-comment header (json.loads fails at char 0, tested). Widening the pattern would report all 990 as UNDECLARED with no reachable way to declare any of them -- turning a true warning into an unactionable one. A JSON-side convention needs a FIELD (e.g. a reserved `doc_status` / `measured_on` / `recheck_after` key) plus a parser branch on suffix.",
+  "evidence_this_gap_is_live": "the stale 2026-11-15 quota reading this very file corrects is a JSON artifact."
+ }
 }
