@@ -266,6 +266,17 @@
       "last_verdict": "needs-human",
       "resolved": false,
       "resolution_note": "STILL OPEN 2026-12-09, but now with a PRECEDENT rather than a blank choice. This constraint asks which side to change. dna_decode answered it for ONE ledger on explicit user request (glm-generator-finetune Action Log row 22): DROP the `uv run ` prefix, after which the command classifies safe and the bar genuinely runs -- verified 2026-12-09, 12 tests passed through make_gated_runner. `_SAFE_PREFIXES` was deliberately NOT widened: that would quietly override this precedent for every project on the machine. The other four GLM ledgers still carry `uv run` and remain silently parked; untouched per the standing do-not-bulk-fix rule. Resolving this needs a ruling for those four, not for this one."
+    },
+    "base-arm-at-fresh-scoring-seeds-quota-deferred-2026-12-15": {
+      "cid": "base-arm-at-fresh-scoring-seeds-quota-deferred-2026-12-15",
+      "blocked": "Scoring the UNTRAINED base arm at the 45 fresh seeds (45 cells, 3.82 h on a Kaggle T4). It answers the question behind 'is a longer run worth buying' -- whether EITHER checkpoint beats NO training -- which the l3-minus-l1 duration contrast structurally cannot: at the published five seeds base is 11.3226, l1 is 7.9893 and l3 is 12.5921, so 6,792 steps left the model BELOW untrained. Without this arm a CLEARS verdict says long beats short and stays silent on the question a reader is usually asking.",
+      "rationale": "Measured 2026-12-15: `kaggle quota` reports 20.72 h used / 9.28 h remaining / 30.00 h total, refresh 2026-12-19T00:00:00+00:00. Blocks A (4.05 h) and B (3.75 h) consume 7.79 h and leave about 1.49 h, so 3.82 h cannot be bought this quota week. This is a BUDGET deferral with a dated refresh, NOT a judgement that the arm is low value and NOT a money gate -- Kaggle GPU hours are included in the account, so nothing is purchased. The arm stays `planned` in the arms ledger, where R6 refuses a redundancy kill, so clearing the duration bar cannot delete it.",
+      "expiry_kind": "manual",
+      "expiry_arg": "after 2026-12-19T00:00:00+00:00 re-run `uv run kaggle quota`; the arm is purchasable when GPU remaining >= 4.0 h",
+      "registered_at": "2026-12-15T23:11:16Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": false
     }
   }
 }
