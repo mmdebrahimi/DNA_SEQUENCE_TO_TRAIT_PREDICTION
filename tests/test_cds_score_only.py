@@ -374,3 +374,42 @@ def test_the_reconcile_gate_refuses_an_arm_it_does_not_score(tmp_path):
     with pytest.raises(SystemExit) as exc:
         m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
     assert "does not score" in str(exc.value)
+
+
+def test_no_note_call_collides_with_notes_own_positional_parameter():
+    """STATIC guard for the class of bug that killed glm-cds-scoreonly-a 1.5 min into a paid session.
+
+    `note(step, **kw)` takes `step` POSITIONALLY, so `note("x", step=1)` raises
+    `TypeError: note() got multiple values for argument 'step'`. The dry-run could not catch it
+    because the stub path returned before that line -- a boundary this repo's own harness added --
+    so a GREEN local run said nothing about a line that executes on every real run.
+
+    Checking the whole template statically catches every call site at once, including any added
+    later and any the stub happens not to reach. That is the right shape here: runtime coverage of
+    a kernel is partial by construction, because the expensive half cannot run locally at all.
+    """
+    import ast
+    tree = ast.parse(_TEMPLATE.read_text(encoding="utf-8"))
+    reserved = next([a.arg for a in n.args.args] for n in ast.walk(tree)
+                    if isinstance(n, ast.FunctionDef) and n.name == "note")
+    assert reserved == ["step"], "note()'s signature moved; update this guard"
+    bad = [(n.lineno, kw.arg) for n in ast.walk(tree)
+           if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "note"
+           for kw in n.keywords if kw.arg in reserved]
+    assert not bad, ("note() call sites pass a keyword that collides with its own positional "
+                     "parameter %r: %r" % (reserved, bad))
+
+
+def test_the_adapter_verified_note_is_reachable_from_the_stub_path():
+    """The stub must execute the REAL note call, not skip it.
+
+    This is the specific repair for the blindness above: `_note_adapter_verified` is shared, so the
+    dry-run runs the same argument list the Kaggle run does. Calling it here with stub-shaped values
+    is the unit-level version of that.
+    """
+    m = _template()
+    m.STATE.setdefault("steps", [])
+    m._note_adapter_verified("l1_6792", "(stub)", 6792, "(stub)", "5ff26561b3a78e09", 0, True)
+    last = m.STATE["steps"][-1]
+    assert last["step"] == "score_only_adapter_verified"
+    assert last["at_step"] == 6792 and last["SYNTHETIC_STUB_VALUES"] is True

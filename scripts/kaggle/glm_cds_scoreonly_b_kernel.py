@@ -1531,6 +1531,22 @@ def step5_train(tok, model, dev, seqs, arm=None):
     return merged_dir
 
 
+def _note_adapter_verified(label, at, at_step, digest, pinned, trainable, synthetic):
+    """ONE call site for the adapter-verified note, shared by the real and the stub path.
+
+    It exists because the stub path used to return BEFORE this note, so a dry-run could not reach
+    it -- and the first version passed `step=`, which collides with `note(step, **kw)`'s own
+    positional parameter. That TypeError killed glm-cds-scoreonly-a 1.5 minutes into a paid session
+    after a green local run. Sharing the call means the dry-run executes the real argument list.
+    """
+    note("score_only_adapter_verified", label=label, at=at, at_step=int(at_step),
+         digest=digest, pinned=pinned, trainable_params=int(trainable),
+         SYNTHETIC_STUB_VALUES=bool(synthetic),
+         why="the recorded step matches the declared duration point AND the weights hash to the "
+             "digest pinned from the committed record, so this is the adapter that produced the "
+             "published cells")
+
+
 def step5_load_only(tok, model, dev, spec):
     """Load ONE saved adapter, verify it, merge it. No optimizer, no step, no training.
 
@@ -1568,6 +1584,13 @@ def step5_load_only(tok, model, dev, spec):
         note("score_only_adapter_SKIPPED_under_stub", label=label,
              expected_step=int(spec["expected_step"]), pinned=spec["digest"],
              VERDICT_IS_NOT_A_RESULT=True)
+        # RUN THE REAL NOTE CALL WITH PLACEHOLDER VALUES. Returning before it is what made the
+        # dry-run blind to a TypeError in its argument list -- `note(step, **kw)` takes `step`
+        # positionally, so a `step=` keyword collided, and glm-cds-scoreonly-a died on that line
+        # 1.5 minutes into a paid session after a GREEN local run. The values here are synthetic and
+        # stamped so; the CALL SHAPE is the thing being exercised.
+        _note_adapter_verified(label, "(stub)", int(spec["expected_step"]), "(stub)",
+                               spec["digest"], 0, synthetic=True)
         return MERGED
     try:
         from peft import PeftModel
@@ -1604,10 +1627,8 @@ def step5_load_only(tok, model, dev, spec):
             "fresh cells could not be pooled with them -- and a run that scored them anyway would "
             "report a larger n over two different instruments."
             % (got[:16], spec["digest"]))
-    note("score_only_adapter_verified", label=label, at=ck_in, step=int(blob["step"]),
-         digest=got[:16], pinned=spec["digest"], trainable_params=int(trainable),
-         why="step matches the declared duration point AND the weights hash to the digest pinned "
-             "from the committed record, so this is the adapter that produced the published cells")
+    _note_adapter_verified(label, ck_in, int(blob["step"]), got[:16], spec["digest"],
+                           int(trainable), synthetic=False)
     STATE.setdefault("score_only_arms", []).append(
         {"label": label, "resolved_from": ck_in, "step": int(blob["step"]),
          "trainable_digest": got[:16], "pinned_digest": spec["digest"],

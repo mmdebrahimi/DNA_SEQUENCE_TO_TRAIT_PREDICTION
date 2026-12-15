@@ -1259,3 +1259,25 @@ here "re-emitting trips the drift test" was true and was not a reason to stop.
 **Also, two defects my own tests caught before Kaggle, and one pre-existing red test fixed:** the new step filter was written nested inside the resolver's `len(hits) > 1` branch, so with only ONE checkpoint mounted it never ran and a **missing l3 attachment would have returned l1's adapter and produced a duration contrast of exactly zero with complete confidence** — the test that caught it is kept pointing at exactly that case; and the reconcile gate emitted `reconcile_passed` with `n_cells: 0` under the stub, a pass that examined nothing, now `reconcile_VACUOUS`. Separately, `tests/test_cds_chain_resume.py::test_the_link_1_recipe_is_the_bars_link_1` had been **red since 2026-12-14** — it pinned the recipe set to `{smoke1, smoke2, 1}` on the premise that links 2 and 3 must not be frozen because their rate was unmeasured, and that premise expired the moment link 1 finished and the split was derived from its own wall-clock rate. A widened scope falsified the limit that bounded the old scope, the drift under-claimed, and nothing else caught it.
 
 ---
+## [retrospective: a green dry-run that could not reach the broken line] 2026-12-15
+**Salience:** HIGH
+**Session:** freeform
+**Modules:** scripts/kaggle/cds_cond_kernel_template.py, tests/test_cds_score_only.py, scripts/grade_cds_duration_nway.py
+**Corrections:** none from the user — the defects were found by my own tests, my own dry-run, and a burned Kaggle session.
+**Reversals:** none.
+**Discoveries:** The acceptance bar's "all 5 seeds agree in sign" clause is anti-monotone in n, so the
+authorised 45-seed repair was pre-committed to INDETERMINATE before it was pushed — P(CLEARS) measured at
+0.0% across 36 simulated cells. The same bar had already diagnosed that exact pattern in the clause next
+door, pinning spread at sd/sqrt(n) because max-minus-min "is anti-monotone in n and would punish adding
+seeds", and left this one alone. Separately: a scoring cell costs a measured 4.54 min, not the <=11.8 min
+upper bound every prior figure used, which reopened a scope decision rather than only lowering a price.
+**Lesson:** A stub boundary added to let a harness run further can make that harness blind to the exact
+line it stops above — and a green result then says nothing about it. `glm-cds-scoreonly-a` died 1.5 min
+into a paid session on a TypeError in an argument list the local dry-run had never executed, because the
+stub returned from `step5_load_only` immediately above it. When you add an early return for a stub,
+enumerate what now sits below it and either share those calls between both branches or guard them
+statically. For a kernel whose expensive half cannot run locally at all, runtime coverage is partial by
+construction, so a static check that reads the callee's own signature catches a whole class at once —
+including the sites the stub still cannot reach.
+
+---
