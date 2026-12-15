@@ -351,14 +351,20 @@ def test_the_reconcile_gate_fires_on_every_number_it_pins(tmp_path, perturb, exp
     m.run_arm = fake_run_arm
     m.RECONCILE = "l1_6792:11:0.98030:0.99770:0.62260"
     m.STATE.setdefault("arms", [])
-    got = m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
-    assert got is expect_pass
+    if expect_pass:
+        assert m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu") is True
+    else:
+        # IT MUST RAISE, NOT RETURN FALSE. A returned False only made step6_score return, after
+        # which main() ran step7_verdict() and set status COMPLETE -- overwriting the REFUSED the
+        # gate had written, so a run whose reconcile FAILED filed as a completed one with 45 seeds
+        # of unverified numbers. Asserting the raise is asserting that main()'s handler owns it.
+        with pytest.raises(SystemExit) as exc:
+            m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
+        assert "reconcile gate failed" in str(exc.value)
+        assert "Widening the tolerance is NOT the fix" in str(exc.value)
     rec = m.STATE["reconcile"]
     assert rec["all_reproduced"] is expect_pass
     assert len(rec["cells"]) == 1, "the gate must have actually compared a cell, not skipped it"
-    if not expect_pass:
-        assert m.STATE["status"] == "REFUSED"
-        assert "reconcile gate failed" in m.STATE["refusal"]
 
 
 def test_the_reconcile_gate_refuses_an_arm_it_does_not_score(tmp_path):

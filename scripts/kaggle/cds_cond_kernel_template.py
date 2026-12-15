@@ -1773,12 +1773,17 @@ def _reconcile_gate(cli, arm_paths, device):
                                                "committed record; the published seeds may not be "
                                                "pooled with the fresh ones (bar AMENDMENT_12)"}
     if bad:
-        STATE["status"] = "REFUSED"
-        STATE["refusal"] = ("reconcile gate failed on %d cell(s): %s" % (len(bad), "; ".join(bad)))
         note("reconcile_FAILED", cells=bad,
              consequence="refusing BEFORE the fresh seeds; widening the tolerance is not the fix")
-        print("REFUSED: reconcile gate failed: %s" % "; ".join(bad), flush=True)
-        return False
+        # RAISE, DO NOT RETURN FALSE. Returning merely made step6_score return, after which main()
+        # went on to step7_verdict() and set STATE["status"] = "COMPLETE" -- overwriting the REFUSED
+        # this gate had just written, and filing a run whose reconcile FAILED as a completed one.
+        # SystemExit is what main()'s own handler turns into a recorded refusal, so the refusal
+        # survives to the artifact instead of being the last thing overwritten.
+        raise SystemExit("reconcile gate failed on %d cell(s): %s. The reloaded adapter does not "
+                         "reproduce the committed record, so the fresh seeds would be a different "
+                         "instrument. Widening the tolerance is NOT the fix -- diagnose which of "
+                         "model / null / ceiling moved." % (len(bad), "; ".join(bad)))
     if not rows:
         # A CHECK THAT PASSED WHILE EXAMINING NOTHING IS VACUOUS, and saying "passed" here is the
         # exact costume this repo's own rule gate exists to strip off. It happens only under the
@@ -1824,8 +1829,8 @@ def step6_score(cli, merged_paths, device):
         note("base_arm_dropped_by_design", why="score-only re-scores saved adapters; base is "
              "bit-reproducible and is a declared follow-on arm, not a dropped one",
              arms=[k for k, _ in arms])
-    if not _reconcile_gate(cli, dict(arms), device):
-        return
+    # Raises on a miss; main()'s handler records the refusal. Nothing to branch on.
+    _reconcile_gate(cli, dict(arms), device)
     # THE EXPECTED GRID, declared BEFORE scoring starts, so a short run is detectable rather than
     # merely shorter. The budget cut below `return`s normally, so without this the kernel would set
     # status COMPLETE on a run that scored base and cond and dropped the CONTROL arm entirely --

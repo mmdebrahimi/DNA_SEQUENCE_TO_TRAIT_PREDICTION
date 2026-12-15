@@ -202,7 +202,16 @@ def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
     robust_amended = bool(srp is not None and srg is not None and srp <= ALPHA and srg <= ALPHA)
 
     def verdict(robust: bool) -> str:
-        if robust and t_both:
+        clears = robust and t_both
+        # BOTH CAN BE TRUE AT ONCE, and the precedence is DECLARED here rather than left to
+        # whichever `if` happens to come first. A CI that excludes zero AND lies entirely inside
+        # +/-3.00 says two non-contradictory things: the effect is real, and it is smaller than the
+        # bound the bar set as the threshold of mattering. That is reachable here -- it needs the sd
+        # under about 5 points -- and it is arguably the MOST informative outcome available, so it
+        # gets its own label instead of being filed under either neighbour.
+        if clears and equiv:
+            return "REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND"
+        if clears:
             return "CLEARS_THE_STANDARD"
         # INDETERMINATE TAKES PRECEDENCE over equivalence only when the CI is too wide to be inside
         # the bound; a CI genuinely inside it IS the positive evidence of smallness the bar demands.
@@ -221,6 +230,19 @@ def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
         "VERDICT_LITERAL_RULE": verdict(robust_literal),
         "VERDICT_AMENDED_RULE": verdict(robust_amended),
         "rules_agree": verdict(robust_literal) == verdict(robust_amended),
+        # THE STANDARD IS SIGN-BLIND, so the verdict alone does not say WHICH WAY. A negative mean
+        # means the LONGER run was WORSE, and "CLEARS" would then be clearing in the direction that
+        # says duration HURT -- the opposite decision from the one the word suggests.
+        "DIRECTION": ("longer training is BETTER (l3 closes more headroom than l1)"
+                      if points["mean"] > 0 else
+                      "longer training is WORSE -- the 88,287-step checkpoint closes LESS headroom "
+                      "than the 6,792-step one" if points["mean"] < 0 else
+                      "exactly zero"),
+        "WHAT_CLEARS_DOES_AND_DOES_NOT_MEAN": "this contrast is l3 MINUS l1, so it compares LONG "
+            "training against SHORT training. It says nothing about whether either beats NO "
+            "training: at the published five seeds base is 11.3226, l1 is 7.9893 and l3 is 12.5921, "
+            "so l1 sits BELOW untrained. `base-arm-at-fresh-scoring-seeds` is the declared arm for "
+            "that question and it has not been bought.",
         "WHY_BOTH_ARE_REPORTED": "amendment 12 is a USER ratification, and the same cells grade under"
                                  " either rule. Reporting both means the run is not held hostage to"
                                  " the ratification and the reader can see exactly what the choice"
@@ -337,7 +359,26 @@ def main(argv=None) -> int:
             " reproduces the record -- it is not fresh evidence and is excluded from the primary.",
     }
     if overlap:
-        out["reconcile_contrast_not_evidence"] = contrast(g, a.minuend, g, a.subtrahend, overlap)
+        # NOT A CONTRAST AND DELIBERATELY NOT RUN THROUGH `contrast`. The shipped design carries ONE
+        # reconcile seed per block, and a paired t at n=1 has no spread -- `paired` rightly refuses
+        # it. Caught by rehearsing the grader on a grid of the real shape BEFORE any data existed;
+        # run against the real result it would have crashed at the moment the numbers landed, which
+        # is the worst moment to be debugging a grader. So the overlap is reported as RAW per-seed
+        # differences, which is all it is for: evidence that the reload reproduced, never evidence
+        # about duration.
+        per_seed = []
+        for s in overlap:
+            ca = cell(g, a.minuend, "cds", s)
+            cb = cell(g, a.subtrahend, "cds", s)
+            per_seed.append({"seed": s,
+                             "points": round(percent_closed(ca) - percent_closed(cb), 6),
+                             "gap": round(raw_gap(ca) - raw_gap(cb), 6)})
+        out["reconcile_cells_NOT_EVIDENCE"] = {
+            "per_seed": per_seed,
+            "why_no_statistics": "these seeds are published; they are scored again only to prove the"
+                                 " reloaded adapter reproduces the record. Running a t-test over "
+                                 "them would re-use the data that chose the rule and the n.",
+        }
     if a.pooled_l1 and a.pooled_l3:
         pl1, pl3 = load_grid(a.pooled_l1), load_grid(a.pooled_l3)
         pooled_pts, pooled_gap = [], []

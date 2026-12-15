@@ -80,7 +80,7 @@
    "tolerance": 1e-06,
    "and_null_and_ceiling_too": "not just model -- null and ceiling are shared across arms at a seed, so checking them catches a corpus or natural-set drift that a model-only check misses."
   },
-  "WHAT_A_MISS_MEANS_decided_in_advance": "a miss is NOT a licence to widen the tolerance. It means the re-scored cells are not the same instrument as the committed ones, so the published five seeds may NOT be pooled with the fresh 45 and the SECONDARY pooled grade is withdrawn. The fresh block still stands alone as a primary grade on its own instrument. The kernel REFUSES and prints the per-number deltas rather than scoring 45 seeds against an unverified reload."
+  "WHAT_A_MISS_MEANS_decided_in_advance": "CORRECTED 2026-12-15, same day, because the first wording contradicted the kernel. It said 'the fresh block still stands alone as a primary grade on its own instrument' -- but the gate is scored FIRST and REFUSES, so on a miss there IS no fresh block to stand. The refusal is deliberate and stays: 45 seeds against an unverified reload is the expensive mistake. So the decided-in-advance rule is: a miss REFUSES before the fresh seeds, prints the per-number deltas for model / null / ceiling, and the next step is to DIAGNOSE which number moved -- not to widen the tolerance and not to re-push with the gate removed. If a miss is ever diagnosed as benign, re-running WITHOUT the pooled secondary (fresh seeds only, on the reload's own instrument) is the legitimate recovery, and it is a fresh decision rather than something this amendment pre-authorises."
  },
  "OUTCOME_TABLE_AT_n_45_simulated_before_the_run": {
   "method": "6,000 replicates; dAUROC drawn per seed, denominator bootstrapped from the five observed values; both units derived and graded exactly as the grader does",
@@ -146,5 +146,20 @@
  "AUTHORITY": {
   "what_is_mine": "the kernel, the grader, the seed list, the sizing and the reconcile gate.",
   "what_is_YOURS_to_ratify": "amendment 12 itself -- replacing the sign clause with signed-rank at n != 5. It is frozen here before any fresh seed exists and proved outcome-neutral at n=5, and the 92 cells are identical under either rule, so the run can proceed and be graded BOTH ways. If you reject it, the fresh seeds still give the estimate and the equivalence test; only the CLEARS branch becomes unreachable, which is the status quo."
+ },
+ "VERDICT_PRECEDENCE_AND_SCOPE_declared_in_advance": {
+  "significant_AND_small_is_its_own_verdict": {
+   "label": "REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND",
+   "when": "the 95 percent CI excludes zero in both units AND lies entirely within +/-3.00 points / +/-0.0135 gap",
+   "why_it_needs_its_own_label": "both statements are true and they do not contradict -- the effect is real AND it is smaller than the bound the bar set as the threshold of mattering. Filing it under CLEARS overstates it and filing it under BUYS_NOTHING denies a measured effect. It is REACHABLE (it needs the sd under about 5 points) and is arguably the most informative outcome available, so the precedence is declared here rather than left to whichever branch comes first in the grader.",
+   "decision_implication": "duration buys something measurable but less than 3 points, i.e. less than three quarters of what conditioning itself bought. Treat as: do not buy more duration."
+  },
+  "the_standard_is_SIGN_BLIND": "CLEARS says the contrast is resolvable, NOT which way. The contrast is l3 MINUS l1, so a NEGATIVE mean means the 88,287-step checkpoint closes LESS headroom than the 6,792-step one -- longer training HURT. The grader emits a DIRECTION field for exactly this reason; never quote CLEARS without it.",
+  "WHAT_CLEARS_DOES_NOT_MEAN_and_this_is_the_headline_caveat": "it compares LONG training against SHORT training. It says NOTHING about whether either beats NO training. At the published five seeds base is 11.3226, l1 is 7.9893 and l3 is 12.5921 -- so 6,792 steps left the model BELOW untrained and 88,287 brought it back to roughly untrained. A reader deciding whether to 'buy a longer run' is usually asking the second question, and the arm that answers it (`base-arm-at-fresh-scoring-seeds`) is declared and NOT bought.",
+  "if_only_block_A_lands": "block A alone is 23 fresh seeds. It is graded the same way and is a legitimate primary at n=23 -- the seeds are fresh, disjoint and pre-registered, and the blocks pool by concatenation because the cells are deterministic and seed-disjoint. But the design was SIZED at 45, so a block-A-only result that lands INDETERMINATE must be read as 'not yet finished' rather than as the answer, and block B is then the cheapest next move rather than a new decision."
+ },
+ "HONEST_LIMITS_ON_THE_SIZING": {
+  "the_quota_headroom_is_an_UPPER_bound": "<= 12.06 h is 30.0 h minus the four GPU runs this project can account for (Arm A 205.6, l1 224.8, l2 364.3, l3 281.5 min = 17.94 h). It does NOT subtract glm-cds-chain-smoke-a/-b, glm-queue-probe-bare-a, or any GPU time from the ~30 `rostam-*` kernels that share this Kaggle account from a peer session this one cannot see. Kaggle exposes no quota endpoint, so the figure cannot be tightened -- push block A, read its wall time, and re-derive before block B.",
+  "the_pilot_sd_is_still_a_5_point_estimate": "every outcome probability in this amendment is conditional on a dispersion model, and the pilot sd (6.7627 points) has roughly a 0.6x-2.9x interval at n=5. That residual is BOUNDED AND DISCLOSED by reporting the table across 0.0269 / 0.0403 / 0.0538 and the pilot's own empirical shape -- it is not removed. The fresh run MEASURES the sd at n=45, which is the first time this contrast will have a dispersion estimate worth sizing anything else from."
  }
 }
