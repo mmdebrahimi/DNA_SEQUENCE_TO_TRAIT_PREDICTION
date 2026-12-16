@@ -144,6 +144,14 @@ SCORE_ONLY = os.environ.get("CDS_SCORE_ONLY", "1") == "1"
 #: layout is not a contract this project is owed, which is the whole reason resolve_resume_root
 #: searches by filename.
 SCORE_ADAPTERS = os.environ.get("CDS_SCORE_ADAPTERS", "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2")
+#: Keep the UNTRAINED base arm in a score-only run. Default off, because the original score-only job
+#: deliberately dropped base: its cells reproduce bit-identically across sessions (measured sd 0.0000
+#: at all five published seeds, three independent runs, and `base|cds|11` is byte-equal in the link-1
+#: and l3 committed grids), so re-deriving them spends a third of a budget on numbers already exact.
+#: Set it when base at the FRESH seeds is the thing being bought -- which it is once the duration
+#: contrast clears, because that contrast compares two checkpoints and is SILENT on whether either
+#: beats no training at all.
+SCORE_BASE = os.environ.get("CDS_SCORE_BASE", "0") == "1"
 #: THE SCORING SEED LIST. Default is Arm A's five, so the default path is byte-unchanged.
 SEED_LIST = os.environ.get("CDS_SEEDS", "131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241")
 #: WHICH NATURAL SETS THE GRID COVERS. Default is Arm A's pair, so the default path is unchanged.
@@ -1027,7 +1035,7 @@ def save_chain_checkpoint(path, peft_model, opt, step, arm_name, ctx_bp, corpus_
     return tdigest
 
 
-def parse_score_adapters(spec):
+def parse_score_adapters(spec, allow_empty=False):
     """`label:step:digest,...` -> list of dicts. PURE, so a test checks it without a GPU.
 
     REFUSES a malformed entry rather than skipping it. A silently dropped adapter would score fewer
@@ -1051,10 +1059,14 @@ def parse_score_adapters(spec):
                              "least 8 hex characters of the sha256 that _trainable_digest records."
                              % (raw, digest))
         out.append({"label": label, "expected_step": int(step), "digest": digest})
-    if not out:
+    if not out and not allow_empty:
+        # Still the right refusal in the DEFAULT shape, where base is dropped: no adapters would then
+        # mean no arms at all. `allow_empty` is passed only when CDS_SCORE_BASE keeps base in the
+        # arms list, so the run has exactly one arm and the premise of this message is false.
         raise SystemExit("REFUSE: CDS_SCORE_ONLY is set but CDS_SCORE_ADAPTERS is empty, so there "
                          "is nothing to score. A score-only run with no adapters would load the "
-                         "base model, score nothing, and report COMPLETE.")
+                         "base model, score nothing, and report COMPLETE. (Set CDS_SCORE_BASE=1 if "
+                         "scoring the untrained base arm is the intent.)")
     labels = [d["label"] for d in out]
     if len(set(labels)) != len(labels):
         raise SystemExit("REFUSE: duplicate score-adapter label in %r. Two arms under one label "
@@ -1846,10 +1858,20 @@ def step6_score(cli, merged_paths, device):
         # that can be bought in any later session and pooled by seed. Spending a third of this
         # budget re-deriving numbers that are already exact would cost 50 percent more cells and
         # buy nothing. The base arm at the fresh seeds stays DECLARED as a follow-on.
-        arms = [(k, v) for k, v in merged_paths.items()]
-        note("base_arm_dropped_by_design", why="score-only re-scores saved adapters; base is "
-             "bit-reproducible and is a declared follow-on arm, not a dropped one",
-             arms=[k for k, _ in arms])
+        if SCORE_BASE:
+            # THE FOLLOW-ON ARM THIS COMMENT NAMED IS NOW THE JOB. Keeping base is not a relaxation
+            # of the drop rule above -- it is that rule's own stated exception, reached once the
+            # duration contrast cleared and the open question became whether EITHER checkpoint beats
+            # no training. base keeps its reconcile pin like any other arm (`base|cds|11` is
+            # byte-equal across two committed grids), so the instrument is checked, not assumed.
+            note("base_arm_KEPT_by_request", why="CDS_SCORE_BASE=1; the duration contrast compares "
+                 "two checkpoints and cannot say whether either beats no training, which is what "
+                 "this arm measures", arms=[k for k, _ in arms])
+        else:
+            arms = [(k, v) for k, v in merged_paths.items()]
+            note("base_arm_dropped_by_design", why="score-only re-scores saved adapters; base is "
+                 "bit-reproducible and is a declared follow-on arm, not a dropped one",
+                 arms=[k for k, _ in arms])
     # Raises on a miss; main()'s handler records the refusal. Nothing to branch on.
     _reconcile_gate(cli, dict(arms), device)
     # THE EXPECTED GRID, declared BEFORE scoring starts, so a short run is detectable rather than
@@ -2028,7 +2050,7 @@ def main():
             # reason the training loop reloads one per arm: merge_and_unload folds the adapter INTO
             # the base weights and returns that same object, so reusing it would merge the second
             # adapter on top of the first and silently score l3-on-top-of-l1 as if it were l3.
-            _specs = parse_score_adapters(SCORE_ADAPTERS)
+            _specs = parse_score_adapters(SCORE_ADAPTERS, allow_empty=SCORE_BASE)
             STATE["score_only"] = {
                 "declared": [{"label": s["label"], "expected_step": s["expected_step"],
                               "pinned_digest": s["digest"]} for s in _specs],
@@ -2041,8 +2063,12 @@ def main():
                 "what_it_must_NOT_be_read_as": "a new training run, a third duration point, or any "
                                                "evidence about retraining variance",
             }
-            note("score_only_mode", n_adapters=len(_specs), seeds=SEEDS, sets=list(SCORE_SETS),
-                 expected_cells=len(_specs) * len(SEEDS) * len(SCORE_SETS))
+            # +1 arm when base is kept, or the declared cell count understates the run and the
+            # short-run detector compares against a number smaller than the grid it will build.
+            _n_arms = len(_specs) + (1 if SCORE_BASE else 0)
+            note("score_only_mode", n_adapters=len(_specs), score_base=SCORE_BASE,
+                 n_arms=_n_arms, seeds=SEEDS, sets=list(SCORE_SETS),
+                 expected_cells=_n_arms * len(SEEDS) * len(SCORE_SETS))
             for _spec in _specs:
                 tok, model, dev = step4_model()
                 merged_paths[_spec["label"]] = step5_load_only(tok, model, dev, _spec)
