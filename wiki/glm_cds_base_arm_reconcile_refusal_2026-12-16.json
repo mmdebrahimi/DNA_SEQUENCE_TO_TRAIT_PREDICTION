@@ -1,0 +1,49 @@
+{
+ "WHAT_HAPPENED": "The base arm at block A's 23 fresh seeds was pushed as glm-cds-base-at-blocka-seeds and REFUSED at its own reconcile gate after 33.2 min, before spending a single fresh seed. The gate is the reason there is a finding here instead of a number nobody would have questioned.",
+ "THE_DISCREPANCY": {
+  "cell": "base|cds|11 (codon)",
+  "expected": {
+   "model": 0.9571,
+   "null": 0.9977,
+   "ceiling": 0.6226
+  },
+  "observed": {
+   "model": 0.975,
+   "null": 0.9977,
+   "ceiling": 0.6226
+  },
+  "delta": {
+   "model": 0.0179,
+   "null": 0.0,
+   "ceiling": 0.0
+  },
+  "WHY_THE_SHAPE_IS_THE_WHOLE_POINT": "null and ceiling reproduced EXACTLY. Those are the Markov-k3 fit and the self-control ceiling -- both computed from the natural sequence set and the eval windows, and neither touches the neural model. Their exactness proves the natural set, the windows and the Markov fit are bit-identical between the runs, so the difference is confined to the GENERATED SEQUENCES."
+ },
+ "WHAT_THIS_CORRECTS": {
+  "the_claim": "The kernel comment and my own 2026-12-16 commit message said base is bit-reproducible, citing sd 0.0000 at all five published seeds across three independent sessions plus base|cds|11 being byte-equal in two committed grids. I called that byte-equality 'an independent re-confirmation of the bit-determinism claim'.",
+  "what_is_actually_true": "MEASURED: all three grids carrying base|cds|11 come from CHAIN-SHAPED runs -- glm_cds_chain_link1_grid_2026-12-14, glm_cds_cond_l3_raw_grid_2026-12-15 and glm_cds_cond_matched_raw_grid_2026-12-13, each of which TRAINS an arm. All three report exactly 0.95710. So the determinism was only ever tested WITHIN one kernel structure. This base-only score-only run is the first test ACROSS structures, and base did not reproduce.",
+  "the_reusable_rule": "Three runs agreeing is evidence about the conditions those three runs shared. Count the STRUCTURES, not the sessions."
+ },
+ "WHY_THE_ADAPTERS_REPRODUCED_AND_BASE_DID_NOT": "Sharp and specific: blocks A and B both PASSED the same gate on the SAME chain-produced pins with deltas of exactly 0.0, on l1_6792 and l3_88287. So adapters survive chain -> score-only and base does not. The adapters and base reach the falsifier by DIFFERENT load paths -- an adapter is loaded, merged and written to disk by step5_load_only and then read back from that merged copy, while base is handed to the falsifier as the bare HF model id.",
+ "MECHANISM_IS_A_HYPOTHESIS_NOT_A_FINDING": {
+  "status": "unfalsified",
+  "candidates": [
+   "fp16 GPU nondeterminism sensitive to allocator state: the chain runs had a step-4 model resident in VRAM before the falsifier loaded its own copy; this run did not (the step sequence confirms no model_loaded note fired). Different allocator state can change cuBLAS/cuDNN algorithm selection, and torch.manual_seed does not pin that.",
+   "the chain preflight: chain_checkpoint_written and chain_preflight_ok both fired in the chain runs and in block A, and neither fired here. The preflight attaches a LoRA and round-trips a checkpoint.",
+   "a load-path difference in run_arm's 'auto' branch when no merged model exists."
+  ],
+  "why_I_am_not_picking_one": "They are not distinguishable from the logs. Publishing a mechanism here would be the confident-first-principles-diagnosis pattern that this project has paid for before.",
+  "the_cheap_decisive_test": "Re-run the base arm in the SAME score-only shape. If it returns 0.97500 again, score-only-base is self-consistent and the difference is structural, which means base can simply be re-pinned against a score-only reference. If it returns a THIRD value, neural generation is nondeterministic run-to-run and the whole reconcile approach needs rethinking for this arm. About 0.5 h of quota either way."
+ },
+ "WHAT_IS_NOT_AFFECTED": [
+  "The n=45 duration contrast. Both its blocks reconciled exactly, it never scores base, and the pins it checked are the adapter pins.",
+  "Every published base number. They were all produced in chain-shaped runs and agree with each other; nothing says 0.95710 is wrong IN THAT SHAPE.",
+  "The frozen AMR surface and the prospective lock: untouched, re-verified."
+ ],
+ "THE_GATE_EARNED_ITS_KEEP_TWICE": "Once by catching this, and once by catching it on the arm whose reproducibility was supposedly MOST certain -- the arm I had argued needed no re-derivation. Without the gate this run would have produced 23 fresh base cells from a subtly different instrument and compared them against l1/l3 cells from another, and the only symptom would have been a slightly wrong answer to the headline question.",
+ "HONEST_LIMITS": [
+  "ONE cell. The gate refuses before the fresh seeds by design, so the discrepancy is measured at seed 11 only and its size at other seeds is unknown.",
+  "0.0179 in AUROC is small in absolute terms; whether it matters depends on the percent-closed denominator, which is 0.3751 here, so it is worth roughly 4.8 percent-closed points -- comparable to the duration effect itself, which is why it cannot be waved through.",
+  "The direction (observed WORSE than expected) is from one cell and should not be read as a trend."
+ ]
+}
