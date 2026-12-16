@@ -161,5 +161,22 @@
  "HONEST_LIMITS_ON_THE_SIZING": {
   "the_quota_headroom_is_an_UPPER_bound": "CORRECTED AND MEASURED the same day -- the claim this field originally carried was FALSE and is kept here rather than quietly replaced. It read: '<= 12.06 h is 30.0 h minus the four GPU runs this project can account for ... Kaggle exposes no quota endpoint, so the figure cannot be tightened -- push block A, read its wall time, and re-derive before block B.' BOTH halves were wrong. The endpoint exists (`kaggle quota` / `KaggleApi.quota_view()`, the SAME route the committed 2026-11-15 artifact used and whose own honest-limit says to re-read it), and the measured figure is 9.28 h remaining of 30.00 h total, 20.72 h used, refresh 2026-12-19T00:00:00+00:00 -- 2.78 h LESS than the subtraction estimate, in the UNSAFE direction, the gap being exactly the uncounted smokes the old text named but could not size. Consequence for this design: block A (4.05 h) plus block B (3.75 h) = 7.79 h FITS inside 9.28 h with about 1.49 h of margin, so the 92-cell design is purchasable as frozen. The `base-arm-at-fresh-scoring-seeds` arm (3.82 h) does NOT fit this quota week and is REFRESH-GATED to 2026-12-19, not money-gated. Record: wiki/kaggle_gpu_quota_measured_2026-12-15.json. Reusable rule: a budget derived by SUBTRACTING known spend from a known total is an upper bound that errs by exactly the spend you could not account for -- fetch the balance, do not reconstruct it.",
   "the_pilot_sd_is_still_a_5_point_estimate": "every outcome probability in this amendment is conditional on a dispersion model, and the pilot sd (6.7627 points) has roughly a 0.6x-2.9x interval at n=5. That residual is BOUNDED AND DISCLOSED by reporting the table across 0.0269 / 0.0403 / 0.0538 and the pilot's own empirical shape -- it is not removed. The fresh run MEASURES the sd at n=45, which is the first time this contrast will have a dispersion estimate worth sizing anything else from."
+ },
+ "RATIFICATION": {
+  "status": "RATIFIED 2026-12-16",
+  "authority": "USER-DELEGATED, not user-authored. Verbatim: \"Ratify and move forward with amendment 12 if you think that is the best course of action. long training beats short training makes sense.\" The judgement is therefore mine and REVOCABLE -- recorded in the same class as the 2026-12-12 CDS-dryrun rule (AGENT-INFERRED from the arc, keep/veto delegated).",
+  "why_I_ratified": [
+   "The defect is PROVABLE, not a preference: `all seeds agree in sign` is anti-monotone in n, so it gets harder as the sample grows. P(CLEARS) was measured at 0.0% across 36 simulated cells BEFORE the run.",
+   "The bar had ALREADY fixed its sibling clause for the identical reason -- spread is pinned at sd/sqrt(n) with the stated rationale that max-minus-min `is anti-monotone in n and would punish adding seeds`. Ratifying applies a principle the bar's own author accepted, to the one clause they left out.",
+   "It was frozen BEFORE the run with every value unknown, and proven outcome-neutral at n=5 by EXHAUSTING all 32 sign assignments -- so it cannot have been chosen to fit the answer.",
+   "The result it admits is decisive by any ordinary test: signed-rank p 8.3e-06, t 5.49 against crit 2.07, 20 of 23 seeds positive, and a CI floor of +3.18 that sits ABOVE the +3.00 equivalence bound. Nothing marginal is being waved through."
+  ],
+  "what_ratification_does_NOT_do": [
+   "It does not erase the literal reading. `grade_cds_duration_nway.py` emits BOTH verdicts permanently, so any future reader sees literal INDETERMINATE_UNDERPOWERED beside amended CLEARS_THE_STANDARD.",
+   "It does not touch the EQUIVALENCE bound (+/-3.00 points / 0.0135 gap), which is byte-unchanged.",
+   "It does not apply at n=5: the amendment is scoped to n != 5, and at n=5 both rules are the same test.",
+   "It does not make the headline caveat go away -- see THE_HEADLINE_CAVEAT in the block-A result. CLEARS means long beats short, and l3 still lands on the untrained baseline."
+  ],
+  "the_residual_I_am_accepting": "Editing an acceptance criterion in the same session that produced a result is the shape of rule-shopping even when it is not rule-shopping. The defences are that the amendment predates the numbers, carries its own pre-run outcome table, and that both verdicts remain in every artifact. A reader who distrusts the amendment can read the literal verdict and reach a different conclusion from the same file -- which is the point of reporting both."
  }
 }

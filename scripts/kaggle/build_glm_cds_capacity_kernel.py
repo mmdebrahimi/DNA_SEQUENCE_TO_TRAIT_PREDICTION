@@ -105,6 +105,7 @@ LINK_BAKEABLE = (
     "CDS_LINK_SCORE",
     # bar AMENDMENT_12 (2026-12-15): the score-only repair of the duration contrast.
     "CDS_SCORE_ONLY",
+    "CDS_SCORE_BASE",
     "CDS_SCORE_ADAPTERS",
     "CDS_SEEDS",
     "CDS_SCORE_SETS",
@@ -179,6 +180,17 @@ LINK_RECIPES = {
     "scoreonly-a": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
                     "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127",
                     "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
+    "base-at-blockA-seeds": {
+        "CDS_SCORE_ONLY": "1",
+        "CDS_SCORE_BASE": "1",
+        # CDS_SCORE_ADAPTERS is deliberately NOT baked: the template default is already "" and the
+        # builder refuses a knob whose bake changes no line (it did, on the first attempt here).
+        # Scoring base ALONE is the point -- re-scoring l1/l3 would spend budget on cells block A
+        # already produced.
+        "CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127",
+        "CDS_SCORE_SETS": "cds",
+        "CDS_RECONCILE": "base:11:0.95710:0.99770:0.62260",
+    },
     "scoreonly-b": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
                     "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241",
                     "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
