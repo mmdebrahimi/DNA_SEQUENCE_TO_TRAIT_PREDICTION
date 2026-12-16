@@ -1,0 +1,109 @@
+{
+ "record": "glm-cds-scoreonly-block-A-result-2026-12-15",
+ "kernel": "glm-cds-scoreonly-a2 (Kaggle T4, 217.90 min, COMPLETE). NOTE glm-cds-scoreonly-a was BURNED at 1.5 min on a TypeError; never re-push either slug.",
+ "WHAT_THIS_IS": "Block A of the scoring-seed power repair: the two ALREADY-SAVED LoRA adapters (l1 step 6792, l3 step 88287) re-scored at 23 FRESH seeds. NOTHING WAS TRAINED. The kernel's own built-in `verdict` field reads INDETERMINATE_UNDERPOWERED with is_arm_B_verdict=false -- that is INHERITED arm-B logic about a fine-tune that did not happen here, and it is NOT this run's result. The grade below comes from scripts/grade_cds_duration_nway.py.",
+ "THE_INSTRUMENT_IS_VERIFIED_AND_THIS_IS_THE_LOAD_BEARING_PART": {
+  "reconcile": "PASSED on 2 pinned cells at tolerance 1e-06, and the deltas are EXACTLY 0.0 on all three numbers (model / null / ceiling) for BOTH adapters -- not merely within tolerance.",
+  "l1_6792_seed11": {
+   "expected": {
+    "model": 0.9803,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "observed": {
+    "model": 0.9803,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "delta": 0.0
+  },
+  "l3_88287_seed11": {
+   "expected": {
+    "model": 0.924,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "observed": {
+    "model": 0.924,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "delta": 0.0
+  },
+  "adapters_verified_by_digest": {
+   "l1_6792": "5ff26561b3a78e09 == pinned",
+   "l3_88287": "0b8abe1b68981ad2 == pinned",
+   "SYNTHETIC_STUB_VALUES": false,
+   "trainable_params": 5324800
+  },
+  "not_vacuous": "n_cells=2, and `reconcile_VACUOUS` does NOT appear in the log. all([]) is true, so the pass flag alone would not have been evidence.",
+  "independent_cross_check": "the seed-11 reconcile cell scores +15.0093 points, matching the PUBLISHED per-seed value for seed 11 exactly (published series [-0.298, +15.009, +1.413, -0.901, +7.791] over seeds 7/11/13/17/19)."
+ },
+ "THE_GRADE": {
+  "n_fresh_seeds": 23,
+  "seeds": [
+   23,
+   29,
+   31,
+   37,
+   41,
+   43,
+   47,
+   53,
+   59,
+   61,
+   67,
+   71,
+   73,
+   79,
+   83,
+   89,
+   97,
+   101,
+   103,
+   107,
+   109,
+   113,
+   127
+  ],
+  "points_mean": 5.1145,
+  "points_sd": 4.4657,
+  "points_se": 0.9312,
+  "ci95": [
+   3.1834,
+   7.0456
+  ],
+  "t": 5.4926,
+  "t_crit": 2.0739,
+  "signed_rank_p_one_sided": 8.344650268554688e-06,
+  "sign_test_p_one_sided": 0.000244140625,
+  "seeds_positive": 20,
+  "seeds_negative": 3,
+  "VERDICT_LITERAL_RULE": "INDETERMINATE_UNDERPOWERED",
+  "VERDICT_AMENDED_RULE": "CLEARS_THE_STANDARD",
+  "DIRECTION": "longer training is BETTER (l3 closes more headroom than l1)",
+  "primary_mode": "codon (grade_cds_duration_nway.PRIMARY_MODE); kmer and both percent-closed are NOT interpretable on this scale because their null-minus-ceiling denominators are near zero, which is why the grader keys on codon"
+ },
+ "THE_AMENDMENT_DID_EXACTLY_WHAT_IT_WAS_FROZEN_FOR": "The two rules DISAGREE and the disagreement is outcome-determinative: literal INDETERMINATE_UNDERPOWERED, amended CLEARS_THE_STANDARD. The literal clause requires ALL seeds to agree in sign; 20 of 23 are positive and 3 are negative (-2.7496, -1.8891, -0.0669), so it fails -- while the signed-rank test returns p=8.3e-06. This is the anti-monotone defect measured in advance (P(CLEARS)=0.0% across 36 simulated cells) now observed on real data. The amendment was frozen BEFORE the run with every value unknown and proven outcome-neutral at n=5 by exhausting all 32 sign assignments, so this is a pre-registered amendment firing as registered, NOT a rule chosen after seeing the numbers. RATIFICATION IS STILL THE USER'S.",
+ "THE_HEADLINE_CAVEAT_READ_THIS_BEFORE_QUOTING_THE_VERDICT": {
+  "claim": "CLEARS_THE_STANDARD means LONG training beats SHORT training. It does NOT mean training beats NO training, and on the numbers available it very nearly does not.",
+  "fresh_seed_l1_mean_percent_closed": 6.1813,
+  "fresh_seed_l3_mean_percent_closed": 11.2958,
+  "published_5seed_base_untrained": 11.3226,
+  "l3_minus_published_base": -0.0268,
+  "reading": "l3 at the fresh seeds lands at 11.2958 against a published UNTRAINED base of 11.3226 -- a difference of -0.0268 points, i.e. indistinguishable. So 13x more training (6,792 -> 88,287 steps) recovers to roughly the untrained level and no further. The +5.1145 contrast is almost entirely l1 climbing out of a hole it dug: l1 sits 5.14 points BELOW untrained.",
+  "WHY_THIS_IS_INDICATIVE_AND_NOT_SETTLED": "the base arm has NOT been scored at these 23 fresh seeds. Comparing a 23-fresh-seed l3 mean to a 5-published-seed base mean MIXES SEED SETS, and the per-seed spread is large (l3 sd 4.25, range 3.04 to 17.58), so a 0.03-point difference is far inside seed noise in either direction.",
+  "WHAT_SETTLES_IT": "the `base-arm-at-fresh-scoring-seeds` arm (45 cells, 3.82 h), declared `planned` in the arms ledger and REFRESH-GATED by constraint base-arm-at-fresh-scoring-seeds-quota-deferred-2026-12-15 to the 2026-12-19 quota refresh. This result RAISES its value sharply: it is no longer a nice-to-have, it is the arm that decides whether 88,287 steps bought anything at all."
+ },
+ "WHAT_BLOCK_B_WOULD_AND_WOULD_NOT_ADD": "Block B (22 more fresh seeds, 3.75 h) would take the primary to n=45 and roughly halve the CI half-width (1.93 -> about 1.35). It would NOT change the verdict: n=23 already clears with signed-rank p=8.3e-06 and a CI lower bound of +3.18, above the +3.00 equivalence bound. So block B is now a PRECISION purchase, not a decisiveness one, and spending that quota on the base arm instead is the higher-value move -- which is a USER call, not mine.",
+ "HONEST_LIMITS": [
+  "One organism, one corpus, one model, one natural set (cds). The contrast is between two checkpoints of the SAME training run, not between methods.",
+  "Scoring is bit-deterministic given the seed (proven again here: the two reconcile cells reproduce to 0.0), so these 23 seeds are a clean sample of SCORING noise -- they say nothing about TRAINING-seed variance, which is a separate declared arm (retrain-variance-floor-seeded-replicates, still planned).",
+  "The 3 negative seeds mean the effect is not universal per-seed; it is a mean effect with real dispersion.",
+  "percent-closed divides by (null - ceiling); in kmer and both modes that denominator is near zero and the statistic is uninterpretable. Only codon is quoted."
+ ],
+ "RECHECK": {
+  "recheck_after": "2026-12-19",
+  "why": "the base-arm comparison above is the open question and becomes purchasable at the quota refresh."
+ }
+}
