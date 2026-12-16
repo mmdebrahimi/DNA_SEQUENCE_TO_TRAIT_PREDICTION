@@ -51,5 +51,8 @@
   "Both blocks score the SAME two adapters, so A and B are not independent replications of the finding; they are more seeds on one instrument.",
   "codon mode only. kmer and both are uninterpretable here (percent-closed denominators near zero: 3527 and 1073), which is why PRIMARY_MODE is codon.",
   "The l3 adapter is a CHAIN checkpoint, so its 88,287 steps include the l1 trajectory; this is a duration contrast along one run, not two independent runs of different lengths."
- ]
+ ],
+ "DURATION_LABEL": "DURATION_PLUS_COVERAGE -- NOT a duration effect. The link-1 coverage control cleared the standard at -5.5160 points (5/5 same sign, p 0.0082), a confound 1.22x the size of this finding. This field was MISSING when the artifact was first written on 2026-12-16 and is the correction.",
+ "FINAL_VERDICT": "CLEARS_THE_STANDARD (decided 2026-12-16; see the DECISION block in wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json). Scoped to the contrast under ONE_STANDARD; it does NOT settle Arm B's outcome.",
+ "CORRECTION_THE_BASE_COMPARISON_IS_UNKNOWN_IN_BOTH_DIRECTIONS": "SUPERSEDES THE_HEADLINE_CAVEAT above and the 2026-12-15 block-A claim that 'l3 lands on the untrained baseline'. That claim rested on a base value now known to be KERNEL-SHAPE DEPENDENT, not merely seed-mixed: at the one cell measured, base moved from 10.8238 percent-closed (chain-shaped) to 6.0517 (score-only) -- a 4.77-point shift, the size of the entire duration-plus-coverage effect. The shift's direction would move the comparison in l3's favour, which is exactly why it must be MEASURED and not estimated. State the base comparison as unknown in both directions until the base arm is re-run."
 }

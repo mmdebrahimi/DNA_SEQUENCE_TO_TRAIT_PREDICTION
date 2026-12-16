@@ -105,5 +105,6 @@
  "RECHECK": {
   "recheck_after": "2026-12-19",
   "why": "the base-arm comparison above is the open question and becomes purchasable at the quota refresh."
- }
+ },
+ "CORRECTED_2026-12-16": "this artifact's base comparison is SUPERSEDED. base is kernel-shape dependent by 4.77 percent-closed points at the one cell measured, so 'l3 lands on the untrained baseline' is not supported in either direction. See wiki/glm_cds_base_arm_reconcile_refusal_2026-12-16.json and the CORRECTION block in wiki/glm_cds_duration_n45_result_2026-12-16.json."
 }

@@ -178,5 +178,27 @@
    "It does not make the headline caveat go away -- see THE_HEADLINE_CAVEAT in the block-A result. CLEARS means long beats short, and l3 still lands on the untrained baseline."
   ],
   "the_residual_I_am_accepting": "Editing an acceptance criterion in the same session that produced a result is the shape of rule-shopping even when it is not rule-shopping. The defences are that the amendment predates the numbers, carries its own pre-run outcome table, and that both verdicts remain in every artifact. A reader who distrusts the amendment can read the literal verdict and reach a different conclusion from the same file -- which is the point of reporting both."
+ },
+ "FINAL_VERDICT_DECISION_2026-12-16": {
+  "DECISION": "CLEARS_THE_STANDARD is FINAL. The amended rule governs; the unanimity reading is superseded.",
+  "scope_of_what_clears": "the l3_88287 minus l1_6792 contrast, graded against ONE_STANDARD at n=45 fresh scoring seeds. Direction: the later checkpoint closes MORE headroom.",
+  "authority": "user pre-approved the call in advance and delegated the judgement ('choose one based on your judgement, make it final, whatever you choose, i approve'). The judgement is mine and revocable.",
+  "WHY_IT_IS_FINAL_RATHER_THAN_MERELY_PREFERRED": {
+   "the_reason_is_PRE_REGISTRATION_not_reinterpretation": "the signed-rank clause and the unchanged equivalence bound are both present in commit ca89a4db (2026-12-15T15:30:45-05:00) and the REAL_BUT_WITHIN precedence in 5311504e (15:43:27) -- all before block A's 3.63 h run could have started, and 6.5 h before its result landed in 9ecee74f (22:11:53). Verified from git, not from this file's own status string.",
+   "the_amendment_cannot_have_been_fitted_to_the_answer": "it is outcome-neutral at n=5 over all 32 sign assignments, so every previously graded contrast grades identically.",
+   "the_superseded_rule_was_unsatisfiable": "P(CLEARS) under unanimity measured 0.0 percent in all 36 simulated cells. A rule that cannot return the verdict is not a stricter standard; it is no standard.",
+   "the_verdict_does_not_depend_on_the_companion_CHOSEN": "the amendment's own REJECTED alternative (exact sign test) also clears here at p 7.69e-06, as does a conjunctive rule requiring both. Only unanimity-versus-anything separates the two verdicts."
+  },
+  "A_ROUTE_I_CONSIDERED_AND_REJECTED": {
+   "the_route": "arguing the unanimity clause is INAPPLICABLE rather than failed at n=45, because it hard-codes two n=5 constants ('all 5 seeds', 'df=4') and the amendment already generalised the second.",
+   "why_rejected": "it is factually true but it is a post-result re-reading of the losing rule, constructed after the numbers were in. The decision rests on pre-registration, which needs no reinterpretation. VERDICT_LITERAL_RULE keeps its label and the grader keeps emitting it."
+  },
+  "WHAT_THIS_VERDICT_DOES_NOT_LICENSE": {
+   "1_it_is_NOT_a_duration_effect": "the project's own assigned label is DURATION_PLUS_COVERAGE. The coverage control RAN in link 1 and CLEARED the standard (shuffled minus sorted slice, mean -5.5160 points, 5 of 5 seeds same sign, t -4.876, p 0.0082), so WHICH sequences the model saw matters at MATCHED duration. The confound is 1.22x the SIZE of the finding. The kernel sorts its corpus and walks it unshuffled, so l1 saw a 100 percent A-initial slice at GC 47.20 against the corpus mean 53.22, while l3 saw the full 18-species corpus. Report as duration-plus-coverage, never as duration.",
+   "2_Arm_Bs_OUTCOME_is_NOT_thereby_settled": "the bar has no bare CLEARS outcome. Of its four named outcomes, DURATION_CLOSES_THE_GAP_TO_BASE is the one whose criteria now both read true -- but its second condition ('cond-at-full is no longer below base by a contrast that clears') is satisfied by an UNDERPOWERED NULL, not by evidence: base minus cond-at-full is -1.2695 at p 0.697, n=5. Failing to detect is not evidence of none, which is the bar's own stated reasoning for the coverage label. Recorded as criteria-met-second-condition-unearned.",
+   "3_the_two_strength_claims_are_NOT_equal": "'non-zero' clears by 3.35x the critical value (t 6.750). 'exceeds the 3.00 bound' clears by 1.12x (t 2.257), i.e. by 0.162 points of mean; in gap units t 2.344 against the same 2.015. Do not let p 7.6e-09 lend confidence to 'not small' -- and the amendment itself calls that bound's 14 percent cushion the original defect.",
+   "4_training_variance_is_still_n_equals_1": "both points are checkpoints of ONE unseeded run and the late one's trajectory CONTAINS the early one. The retrain-replicate arm stays declared and unrun."
+  },
+  "COUNTING_DISCIPLINE": "points and gap share a numerator (t 6.750 vs -6.775); the signed-rank, sign and t tests all consume the same 45 differences; and 'the two level shifts differ by 0.0955' and 'the contrast moved 0.0955' are the SAME number by algebra, against a 5-seed standard error near 2.0. One fact each."
  }
 }
