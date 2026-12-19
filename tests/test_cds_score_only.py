@@ -490,3 +490,48 @@ def test_an_empty_adapter_spec_is_refused_by_default_and_allowed_only_for_a_base
     assert "CDS_SCORE_BASE" in str(e.value), (
         "the refusal should name the flag that legitimately permits an empty spec"
     )
+
+
+def test_run_arm_refuses_a_non_string_device_instead_of_silently_scoring_on_cpu():
+    """THE 2026-12-19 DEFECT, pinned at the seam every arm goes through.
+
+    `dev` started at None and was assigned only inside the score-only ADAPTER loop, so a base-ONLY
+    run passed None to run_arm. Nothing downstream complained: argparse accepts a None in argv,
+    HFGenerator skips its GPU-selection branch because None != "auto", and `.to(None)` is a no-op
+    that leaves the model on CPU -- while device_report() keeps printing the host GPU, so the log
+    looks clean. The run cost 2.36 h and returned 0.97500 instead of the GPU value 0.95710.
+
+    The guard has to be a REFUSAL rather than a coercion: silently rewriting None to "auto" would
+    hide the caller bug that produced it, and the caller is what actually needs fixing.
+    """
+    m = _template()
+    for bad in (None, "", 0):
+        with pytest.raises(SystemExit) as e:
+            m.run_arm(object(), "base", "auto", bad, "cds", 11)
+        msg = str(e.value)
+        assert "REFUSE" in msg and "device" in msg, (
+            "a non-string device must be refused by name, got: %s" % msg
+        )
+        assert "cpu" in msg.lower(), (
+            "the refusal should say what goes wrong -- the model stays on CPU -- so the next reader "
+            "does not have to re-derive it from an 8x slowdown"
+        )
+
+
+def test_the_score_only_base_path_starts_dev_at_auto_and_never_none():
+    """Non-vacuity for the test above: the guard would be dead code if the caller still passed None.
+
+    Read as source rather than executed, because reaching the assignment needs a real GPU run. The
+    assignment sits in main() under the SCORE_ONLY branch and is the ONLY initialiser of `dev` that
+    a base-only run reaches -- `tok, model, dev = step4_model()` lives inside the per-adapter loop,
+    which a run with zero adapters never enters.
+    """
+    src = _TEMPLATE.read_text(encoding="utf-8")
+    assert "\n        dev = None\n" not in src, (
+        "dev is initialised to None again; a base-only score-only run would pass it to run_arm and "
+        "score a 1.2B model in fp16 emulated on CPU, which is what produced 0.97500"
+    )
+    assert "\n        dev = \"auto\"\n" in src, (
+        "the score-only path must hand run_arm a real device string so HFGenerator selects cuda and "
+        "keeps its VRAM guard"
+    )

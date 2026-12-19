@@ -1685,6 +1685,16 @@ def run_arm(cli, label, model_path, device, natural_set, seed):
         STATE["scoring_is_SYNTHETIC_DRYRUN"] = True
         return _stub_arm_result(label, natural_set, seed)
     outfile = OUT + "/arm_%s_%s_s%d.json" % (label, natural_set, seed)
+    # A non-string device is REFUSED, never passed. argparse accepts a None in argv silently, and
+    # downstream `.to(None)` is a no-op that leaves the model on CPU while device_report() still
+    # prints the host GPU -- so the failure is invisible in the log and shows up only as an 8x
+    # slowdown and a wrong number. Fail loudly at the one place every arm goes through.
+    if not isinstance(device, str) or not device:
+        raise SystemExit(
+            "REFUSE: run_arm got device=%r for arm %s/%s/seed %d. argparse would accept it in argv "
+            "and the model would silently stay on CPU (.to(None) is a no-op) while device_report() "
+            "still printed the host GPU. Pass 'auto', 'cuda' or 'cpu'." % (device, label, natural_set, seed)
+        )
     argv = ["--model", model_path, "--device", device, "--conditional",
             "--context", str(CONTEXT), "--natural-set", natural_set,
             "--n", str(N_GEN), "--length", str(LENGTH),
@@ -2044,7 +2054,23 @@ def main():
         # work that very likely fits. So the projection is RECORDED, the grid is reordered below so
         # a cut degrades gracefully, and the completeness guard in step6_score catches a real
         # shortfall. The first real run MEASURES the per-cell cost and ends the guessing.
-        dev = None
+        # NOT None. MEASURED DEFECT 2026-12-19, and it cost a 2.36 h run its meaning.
+        # `dev` used to start at None and is assigned ONLY inside the score-only adapter loop
+        # (`tok, model, dev = step4_model()`). A base-ONLY run has zero adapters, so that loop never
+        # ran, None reached run_arm, and `--device None` went into argv. argparse ACCEPTS a None in
+        # argv without error (verified), so a.device became None; HFGenerator then skipped its
+        # `if dev == "auto"` GPU-selection branch because None != "auto", and `.to(None)` is a
+        # PyTorch NO-OP (verified), leaving the model on CPU where from_pretrained put it. Worse,
+        # recommended_dtype(None) returns float16 on a T4 (None != "cpu", CC 7.5 >= 7.0), so the run
+        # was fp16 EMULATED ON CPU -- which generate.py's own docstring calls slower than fp32.
+        # Symptoms, all explained at once: generation at 17.4 s/seq against 2.0-2.2 everywhere else,
+        # a model score of 0.97500 against the chain-shaped 0.95710, exact run-to-run reproduction
+        # (CPU is deterministic), and null + ceiling untouched (neither touches the neural model).
+        # device_report() kept printing "Tesla T4" throughout because it reports the HOST, not the
+        # placement -- which is why the log looked clean. "auto" lets HFGenerator select cuda and
+        # keep its VRAM guard; run_arm now also REFUSES a non-string device so this cannot recur
+        # silently.
+        dev = "auto"
         if SCORE_ONLY:
             # THE SCORE-ONLY ARM BUILD. One fresh base model per adapter, for the same correctness
             # reason the training loop reloads one per arm: merge_and_unload folds the adapter INTO
