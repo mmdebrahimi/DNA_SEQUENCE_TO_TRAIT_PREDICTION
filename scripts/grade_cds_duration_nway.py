@@ -214,8 +214,14 @@ def _equiv_label(arm_a: str, arm_b: str) -> str:
     and the scope sentence were both derived from the arms earlier that day; the equivalence verdict
     itself stayed hardcoded to "DURATION", so a base pair landing inside the bound would have
     returned DURATION_BUYS_NOTHING for a contrast that has no duration axis. That is not a remote
-    branch -- equivalence is arguably the MOST LIKELY outcome for base-vs-l3, because the open
-    question is precisely whether the trained arm is distinguishable from the untrained one. A
+    branch: the open question is precisely whether the trained arm is distinguishable from the
+    untrained one, so a pair landing inside the bound is a live outcome. An earlier version of this
+    docstring called equivalence "arguably the MOST LIKELY outcome" -- STRUCK 2026-12-19, same day,
+    on a second review. Reachability does not require likelihood, and the likelihood is not
+    knowable here: half-width at n=45 is 2.04 at the base-minus-cond pilot sd of 6.79 but 1.35 at
+    the 4.4793 measured for l3-minus-l1, so the same mean falls on OPPOSITE sides of the bound
+    depending on which spread is borrowed. Equivalence also needs BOTH reporting units inside
+    their bounds (+/-3.00 points AND +/-0.0135 gap), and that arithmetic covered only points. A
     verdict naming the wrong mechanism is worse here than elsewhere: the verdict string is the field
     a reader quotes.
 
