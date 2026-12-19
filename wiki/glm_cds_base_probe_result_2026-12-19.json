@@ -1,0 +1,115 @@
+{
+  "record": "glm-cds-base-scoreonly-probe-result-v1",
+  "date": "2026-12-19",
+  "kernel_slug": "glm-cds-base-probe-a",
+  "graded_against": "wiki/glm_cds_base_probe_bar_2026-12-19.json",
+  "gpu_hours_spent": 2.36,
+  "wallclock_min": 141.5,
+
+  "DECISIONS_NEEDED": {
+    "1_whether_to_run_the_prior_load_probe": "The one test that can both identify which base value is canonical AND decide whether the base arm is affordable. Cost ~0.7 h of a 27.64 h remaining quota. Needs a fresh slug. Recommended.",
+    "2_whether_DURATION_CLOSES_THE_GAP_TO_BASE_is_retired": "STILL OPEN from 2026-12-16 and still the user's call. Unchanged by this probe.",
+    "3_whether_to_bank_the_n45_duration_result_and_stop": "The alternative to spending more on the base arm at all. The n=45 duration contrast already CLEARS and is final; the base arm answers a different and now visibly harder question."
+  },
+
+  "CORRECTIONS": {
+    "the_frozen_bars_REPRODUCES_consequence_must_not_be_executed": {
+      "what_the_bar_said": "REPRODUCES -> 'score-only-base is self-consistent and the difference is structural, which means base can simply be re-pinned against a score-only reference.'",
+      "why_that_is_now_wrong": "The bar was frozen before the cost signal was visible. The probe DID reproduce, but it reproduced the output of a configuration that is the unique throughput outlier across every run in this body of work. Re-pinning would enshrine the anomalous configuration as the new reference.",
+      "status": "The binary outcome stands as REPRODUCES. The CONSEQUENCE is withheld pending the prior-load probe. A bar's pre-registered consequence is binding against hindsight about the RESULT; it is not binding against a defect in the instrument that the bar could not see."
+    },
+    "the_plans_per_cell_cost_estimate_was_2_2x_low": {
+      "planned": "~15.7 min/cell, flagged [unverified]",
+      "measured": "35.4 min/cell",
+      "note": "and the measurement turned out to be the finding, not the budget line"
+    }
+  },
+
+  "PRE_REGISTERED_OUTCOME": {
+    "verdict": "REPRODUCES",
+    "reconcile_cell": {
+      "label": "base", "seed": 11, "within_tolerance": true,
+      "expected": {"model": 0.975, "null": 0.9977, "ceiling": 0.6226},
+      "observed": {"model": 0.975, "null": 0.9977, "ceiling": 0.6226},
+      "delta": {"model": 0.0, "null": 0.0, "ceiling": 0.0}
+    },
+    "reconcile_passed": {"n_cells": 1, "tolerance": 1e-06},
+    "blindness_check_from_the_bar": "n_cells >= 1 and no reconcile_VACUOUS -- both satisfied, so the gate examined something.",
+    "the_claim_this_supports": "seed 11 returned 0.97500 in two independent score-only runs. NOT 'base is deterministic' (one seed, two runs) and NOT 'base is the same instrument as the adapter arms' -- the throughput finding below is direct evidence against the latter."
+  },
+
+  "THE_THROUGHPUT_FINDING": {
+    "what_was_measured": "conditional generation seconds-per-sequence, read from the falsifier's own cond-gen progress lines, 25 samples per cell",
+    "score_only_base_no_prior_model_load": {"s_per_seq": [17.30, 17.40, 17.50, 17.40], "seeds": [11, 23, 29, 31], "min_per_cell": 35.4},
+    "chain_base_step4_trained_a_model_first": {"s_per_seq": [2.10, 2.00, 2.10, 2.10, 2.10], "seeds": [7, 11, 13, 17, 19], "min_per_cell": 4.3},
+    "score_only_adapters_step5_load_only_DID_run": {"s_per_seq_median": 2.20, "n_cells": 48, "run": "glm-cds-scoreonly-a2"},
+    "ratio": "8.3x, bimodal and tight within each group",
+    "WHAT_THIS_RULES_OUT": [
+      "score-only mode being intrinsically slow -- adapters in score-only mode run at 2.20 s/seq over 48 cells",
+      "a cold weight-load artifact -- weight loading took 0.03 min (score-only) vs 0.02 min (chain); the cost is in GENERATION, not loading",
+      "a CPU fallback or dtype split -- both runs print 'device: Tesla T4  dtype=float16'",
+      "a sample-size confound -- no recipe bakes N_GEN or LIMIT_NATURAL; both runs report 120 real prompts of 300 bp and 1200 windows -> fit 600 / eval 600",
+      "a library-version difference -- both report peft 0.21.2 / transformers 5.20.2 / torch 2.11.0+cu130"
+    ],
+    "WHAT_IT_LEAVES": "The sole surviving difference is whether a model was loaded into the process before the falsifier loaded its own copy. In the chain runs step4 trained one (model_loaded fired twice); in block A2 step5_load_only merged adapters; in this probe merged_paths was empty, step5_load_only never ran, and model_loaded never fired.",
+    "MECHANISM_STILL_A_HYPOTHESIS": "Which kernel path differs, and why fp16 generation would then diverge by 0.0179 AUROC, is UNFALSIFIED. Candidates 1 and 2 of wiki/glm_cds_base_arm_reconcile_refusal_2026-12-16.json survive and candidate 3 (a load-path difference in run_arm's 'auto' branch) is WEAKENED: run_arm has no base-specific branch, and --model auto resolves to HFGenerator(DEFAULT_MODEL) through the same constructor the adapters use. Naming a mechanism here would be the confident-first-principles-diagnosis pattern this project has paid for."
+  },
+
+  "WHICH_BASE_VALUE_IS_CANONICAL": {
+    "position": "0.95710 (chain-shaped) is now the better-supported value, and this REVERSES the direction the frozen bar pointed.",
+    "argument": "0.95710 was produced in the execution environment shared by every adapter arm whose pins reproduce exactly (2.0-2.3 s/seq). 0.97500 was produced in the only configuration anywhere in this work that generates at 17.4 s/seq. The anomalous number and the anomalous configuration coincide.",
+    "this_is_association_not_causation": "The co-occurrence is measured and tight. The causal link is not established, so this is a reason to WITHHOLD the re-pin, not yet a reason to declare 0.97500 wrong.",
+    "consequence_for_amendment_9A": "THE_BASE_REPRODUCTION_GATE names 0.95710 as canonical and demands exact equality. That now looks correct rather than merely incumbent, so no amendment is proposed."
+  },
+
+  "PER_SEED_BASE_LEVELS_codon_mode": {
+    "source": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json, rebuilt from the raw arm files by scripts/build_cds_grid_from_arms.py",
+    "builder_was_NOT_revalidated_this_session": "--validate requires --arm-a-dir and Arm A's raw files are not on this host. The builder was validated against Arm A's committed grid earlier in this work; it was not re-checked today.",
+    "score_only": [
+      {"seed": 11, "model": 0.9750, "null": 0.9977, "ceiling": 0.6226, "percent_closed": 6.0517},
+      {"seed": 23, "model": 0.9445, "null": 0.9981, "ceiling": 0.5431, "percent_closed": 11.7802},
+      {"seed": 29, "model": 0.9607, "null": 0.9981, "ceiling": 0.5288, "percent_closed": 7.9693},
+      {"seed": 31, "model": 0.9806, "null": 0.9974, "ceiling": 0.5240, "percent_closed": 3.5488}
+    ],
+    "score_only_summary": {"n": 4, "mean": 7.3375, "sd": 3.4710, "range": [3.5488, 11.7802]},
+    "chain_published_5_seed": {"n": 5, "mean": 11.3226, "sd": 4.498, "range": [6.9182, 18.1131],
+      "note": "reproduces the published 11.3226 exactly from the committed link-1 grid"},
+    "NOT_EVIDENCE_do_not_contrast_these": "The 4-cell score-only mean and the 5-seed chain mean share only seed 11, so differencing them mixes seed sets -- the error already retracted once in this work. The only matched comparison is seed 11: chain 10.8238 vs score-only 6.0517, gap -4.7721."
+  },
+
+  "A_SECOND_FINDING_THE_CEILING_IS_AN_EXTREME_ORDER_STATISTIC": {
+    "observation": "ceiling = control_self_natural_vs_natural_max is the MAX of 5 self-control draws. Across these 4 cells it spans 0.5240 to 0.6226, a 22.2% swing in the percent-closed denominator.",
+    "seed_11_is_the_outlier": "its own draws are [0.4858, 0.5445, 0.5129, 0.6226, 0.4992] -- the max sits well above its siblings, while other seeds' draws cluster near 0.50.",
+    "why_it_matters": "In a PAIRED per-seed contrast the null and ceiling are shared, so the denominator does not cancel -- it SCALES the difference. pc(A)-pc(B) = 100*(model_B-model_A)/(null-ceiling). A seed with a small denominator amplifies the same model gap by up to 1.36x.",
+    "scope": "This is heteroscedasticity in the paired contrast, not a bias. It does not threaten the n=45 duration result (CI95 [+3.1615, +5.8530], t 6.750 against crit 2.015 -- far from the boundary). It is recorded because it is a property of the instrument that no bar has named.",
+    "status": "observation, n=4 cells, not pursued"
+  },
+
+  "TWO_NARRATIVE_DEFECTS_IN_THE_KERNELS_OWN_OUTPUT": {
+    "1": "reconcile_passed printed 'the reloaded adapters reproduce the committed cells exactly' on a run with ZERO adapters. The gate was correct; its explanation names the wrong objects.",
+    "2": "step7 stamped verdict INDETERMINATE_UNDERPOWERED / 'fewer than 5 seeds completed on the fine-tuned real-CDS arm' / is_arm_B_verdict true, on a 3-seed base-only probe that has no fine-tuned arm at all. Literally true and wholly irrelevant; it must not be relayed as this probe's verdict.",
+    "status": "recorded, not patched -- neither is in the frozen surface, but both are in the pinned kernel template and a cosmetic edit would force a re-emit"
+  },
+
+  "COST_MODEL_FOR_THE_BASE_ARM": {
+    "measured_per_cell": {"base_score_only": "35.4 min", "base_chain_shape": "4.3 min", "adapter_either_shape": "~4.5 min"},
+    "kernel_self_budget_min": 430.0,
+    "quota": {"used_h": 2.36, "remaining_h": 27.64, "total_h": 30.0, "refresh": "2026-12-26"},
+    "if_base_stays_slow": {"cells": 45, "gpu_h": 26.25, "sessions": 4, "verdict": "essentially the entire weekly quota for one arm, spanning a quota refresh if anything slips"},
+    "if_the_prior_load_fixes_it": {"cells": 45, "gpu_h": 3.2, "sessions": 1, "verdict": "affordable in a single session"},
+    "WHY_THE_PROBE_IS_WORTH_0_7_H": "It is the same 0.7 h either way, and it decides an 8x swing in the price of the arm as well as which base value is canonical."
+  },
+
+  "THE_RECOMMENDED_NEXT_TEST": {
+    "design": "one score-only run at seed 11 ONLY, with CDS_SCORE_BASE=1 AND CDS_SCORE_ADAPTERS set to a single adapter so step5_load_only runs, reconcile pinned to the CHAIN value base:11:0.95710:0.99770:0.62260",
+    "fresh_slug_required": true,
+    "cost": "~0.7 h if base stays slow, ~0.2 h if it goes fast",
+    "the_signal_is_visible_in_30_seconds": "the first cond-gen line prints s/seq; 2.x means the prior load fixed it, 17.x means it did not",
+    "PRE_REGISTERED_OUTCOMES": {
+      "base_runs_fast_AND_reconcile_PASSES_at_0.95710": "The defect is 'base needs a prior model load in the process'. 0.97500 is the artifact, Amendment 9A stands unamended, and the base arm drops to ~3.2 h for 45 cells.",
+      "base_runs_fast_but_returns_a_THIRD_value": "Generation is environment-sensitive beyond a binary. The reconcile approach cannot pin this arm and the base arm must not be bought in any shape.",
+      "base_still_runs_at_17_s_per_seq": "The prior-load hypothesis is dead. Do not spend further quota on diagnosis; bank the n=45 duration result and stop."
+    },
+    "WHAT_THIS_PROBE_WILL_NOT_SETTLE": "Whether the base-vs-l3 comparison is worth buying even at 3.2 h. Base's own per-seed sd is ~3.5-4.5 percent-closed points on 4-5 seeds, so the published 5-seed base figure of 11.3226 carries a 95% interval of roughly [5.7, 16.9] -- wide enough that base-vs-l3 is currently unanswerable at either base value. That is a sizing question, and it is downstream of this one."
+  }
+}

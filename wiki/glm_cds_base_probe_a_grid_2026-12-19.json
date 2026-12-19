@@ -1,0 +1,175 @@
+{
+ "record": "glm-cds-cond-raw-grid",
+ "source_dir": "C:/Users/Laptop Portable/AppData/Local/Temp/claude/f0f4ede77745879a/95959058-844a-462a-87f2-f7fc265c5b06/scratchpad/probe_a_out",
+ "n_cells": 4,
+ "arms": [
+  "base"
+ ],
+ "note": "the ceiling is control_self_natural_vs_natural_max, which the kernel's summary DROPS and which percent-closed divides by",
+ "grid": {
+  "base|cds|11": {
+   "kmer": {
+    "null": 0.5088,
+    "ceiling": 0.5684,
+    "ceiling_values": [
+     0.4479,
+     0.497,
+     0.541,
+     0.5684,
+     0.5211
+    ],
+    "uniform": 0.9968,
+    "model": 0.9517
+   },
+   "both": {
+    "null": 0.5562,
+    "ceiling": 0.5737,
+    "ceiling_values": [
+     0.4705,
+     0.5002,
+     0.549,
+     0.5737,
+     0.5141
+    ],
+    "uniform": 0.9976,
+    "model": 0.9557
+   },
+   "codon": {
+    "null": 0.9977,
+    "ceiling": 0.6226,
+    "ceiling_values": [
+     0.4858,
+     0.5445,
+     0.5129,
+     0.6226,
+     0.4992
+    ],
+    "uniform": 0.9996,
+    "model": 0.975
+   }
+  },
+  "base|cds|23": {
+   "kmer": {
+    "null": 0.4625,
+    "ceiling": 0.5107,
+    "ceiling_values": [
+     0.4839,
+     0.5107,
+     0.5015,
+     0.4769,
+     0.5038
+    ],
+    "uniform": 0.9986,
+    "model": 0.9003
+   },
+   "both": {
+    "null": 0.5382,
+    "ceiling": 0.5605,
+    "ceiling_values": [
+     0.4726,
+     0.5605,
+     0.4811,
+     0.4751,
+     0.4676
+    ],
+    "uniform": 0.9986,
+    "model": 0.9004
+   },
+   "codon": {
+    "null": 0.9981,
+    "ceiling": 0.5431,
+    "ceiling_values": [
+     0.4708,
+     0.4973,
+     0.5152,
+     0.5431,
+     0.4855
+    ],
+    "uniform": 0.9998,
+    "model": 0.9445
+   }
+  },
+  "base|cds|29": {
+   "kmer": {
+    "null": 0.5366,
+    "ceiling": 0.5051,
+    "ceiling_values": [
+     0.5051,
+     0.5049,
+     0.4801,
+     0.4271,
+     0.4541
+    ],
+    "uniform": 0.9986,
+    "model": 0.9222
+   },
+   "both": {
+    "null": 0.6162,
+    "ceiling": 0.5129,
+    "ceiling_values": [
+     0.5129,
+     0.4663,
+     0.4935,
+     0.4778,
+     0.4738
+    ],
+    "uniform": 0.9969,
+    "model": 0.9344
+   },
+   "codon": {
+    "null": 0.9981,
+    "ceiling": 0.5288,
+    "ceiling_values": [
+     0.5288,
+     0.5194,
+     0.4945,
+     0.5109,
+     0.5121
+    ],
+    "uniform": 0.9998,
+    "model": 0.9607
+   }
+  },
+  "base|cds|31": {
+   "kmer": {
+    "null": 0.5697,
+    "ceiling": 0.5291,
+    "ceiling_values": [
+     0.4945,
+     0.5291,
+     0.5058,
+     0.4972,
+     0.5125
+    ],
+    "uniform": 0.9976,
+    "model": 0.9558
+   },
+   "both": {
+    "null": 0.6667,
+    "ceiling": 0.5466,
+    "ceiling_values": [
+     0.4915,
+     0.5466,
+     0.5157,
+     0.4877,
+     0.5176
+    ],
+    "uniform": 0.9983,
+    "model": 0.9464
+   },
+   "codon": {
+    "null": 0.9974,
+    "ceiling": 0.524,
+    "ceiling_values": [
+     0.5159,
+     0.4367,
+     0.5,
+     0.524,
+     0.5034
+    ],
+    "uniform": 1.0,
+    "model": 0.9806
+   }
+  }
+ }
+}
