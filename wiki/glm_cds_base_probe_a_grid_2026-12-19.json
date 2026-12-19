@@ -171,5 +171,15 @@
     "model": 0.9806
    }
   }
+ },
+ "EVERY_CELL_IN_THIS_GRID_IS_A_CPU_ARTIFACT_DO_NOT_MERGE": {
+  "added": "2026-12-19, after the glm-cds-base-n45 run's reconcile gate",
+  "what_is_wrong": "All four cells were produced by the run whose model was scored fp16-EMULATED-ON-CPU, because `dev` stayed None on a zero-adapter score-only run. The values are not wrong-by-noise; they are a different instrument.",
+  "the_evidence": "The n45 run, with placement fixed, reconciled base|cds|11 to model 0.9571 at delta 0.0 against the chain-shaped GPU reference. This grid records 0.975 for the same cell.",
+  "why_the_reproduction_was_not_reassurance": "CPU execution is deterministic, so this grid reproduced to delta 0.0 across two runs. Exact reproduction was never evidence of correctness -- it was evidence of a deterministic wrong path.",
+  "THE_SPECIFIC_MERGE_HAZARD": "Seeds 23, 29 and 31 here are ALSO in the n45 fresh seed set. The cell keys (base|cds|23 etc.) are byte-identical between this grid and the GPU one, so any merge that globs base grids, or that lets an earlier file win, silently substitutes CPU values into three fresh seeds. This is the shared-key silent-overwrite trap.",
+  "what_a_merge_tool_must_do": "take explicit file arguments, never a glob, and refuse any grid carrying this key.",
+  "what_this_grid_IS_still_good_for": "It is the CPU arm of a four-seed CPU-vs-GPU divergence measurement (seeds 11, 23, 29, 31). It is kept, not deleted, for exactly that reason.",
+  "superseded_by": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json"
  }
 }

@@ -28,5 +28,14 @@
   "ONE cell at ONE seed. Nothing here says the 4.77-point shape gap holds at other seeds.",
   "The direction (score-only scores WORSE, i.e. closes less headroom) is from this single cell.",
   "The mechanism is an UNFALSIFIED HYPOTHESIS recorded in wiki/glm_cds_base_arm_reconcile_refusal_2026-12-16.json; this file makes no causal claim."
- ]
+ ],
+ "SUPERSEDED_THIS_REFERENCE_PINS_A_CPU_ARTIFACT": {
+  "added": "2026-12-19, after the glm-cds-base-n45 run's reconcile gate",
+  "what_this_file_pinned": "0.975 as the score-only base reference, on the premise that base's level is kernel-shape dependent.",
+  "why_that_premise_is_now_false": "There is no shape dependence. Score-only base on GPU reconciles to the chain-shaped 0.9571 at delta 0.0. The 4.77-point gap this reference existed to document was entirely the CPU-placement defect.",
+  "DO_NOT_USE_AS_A_RECONCILE_TARGET": "A new run with placement fixed cannot produce 0.975, so a gate pinned here FAILS spuriously; and were the defect to recur, the same gate would PASS by reproducing the artifact. Both failure directions are wrong.",
+  "the_canonical_value": "0.9571 (chain-shaped, GPU), per wiki/glm_cds_base_n45_gate_record_2026-12-19.json.",
+  "KNOWN_LIVE_CONSUMER": "scripts/kaggle/build_glm_cds_capacity_kernel.py:198 hardcodes this value as CDS_RECONCILE. That literal is correct for the probe it built and is deliberately NOT being rewritten; a comment stamp blocks inheritance instead.",
+  "superseded_by": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json"
+ }
 }

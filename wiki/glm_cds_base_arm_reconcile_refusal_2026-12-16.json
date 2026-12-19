@@ -45,5 +45,13 @@
   "ONE cell. The gate refuses before the fresh seeds by design, so the discrepancy is measured at seed 11 only and its size at other seeds is unknown.",
   "0.0179 in AUROC is small in absolute terms; whether it matters depends on the percent-closed denominator, which is 0.3751 here, so it is worth roughly 4.8 percent-closed points -- comparable to the duration effect itself, which is why it cannot be waved through.",
   "The direction (observed WORSE than expected) is from one cell and should not be read as a trend."
- ]
+ ],
+ "RESOLVED_2026_12_19_THE_MECHANISM_WAS_FOUND": {
+  "status": "RESOLVED. The three candidate mechanisms recorded here as an unfalsified hypothesis are settled -- none of them was the cause.",
+  "the_actual_cause": "CPU placement. `dev` was initialised to None and assigned only inside the per-adapter loop; a base-only run has zero adapters, so the loop never ran and `dev` stayed None. argparse accepts None in argv, `if dev == \"auto\"` is False so cuda is never selected, `.to(None)` is a verified no-op, and recommended_dtype(None) returns float16 because its guard tests `== \"cpu\"`. A 1.2B model was therefore scored fp16-emulated on CPU.",
+  "what_this_file_got_RIGHT": "It confined the difference to the GENERATED SEQUENCES, on the grounds that the Markov null and the self-control ceiling reproduced exactly. That was correct and it is why the search landed on the generation path: neither the null nor the ceiling touches the neural model.",
+  "the_confirmation": "The glm-cds-base-n45 run, with placement fixed, reconciled base|cds|11 in score-only shape to model 0.9571 -- the chain-shaped GPU value -- at delta 0.0.",
+  "the_reusable_lesson": "Exact run-to-run reproduction was treated here as a reason to trust the instrument. It was not: CPU execution is deterministic, so the wrong path reproduced perfectly. A deterministic wrong path reproduces to delta 0.0, which means reproduction bounds VARIANCE and says nothing about PLACEMENT or correctness.",
+  "superseded_by": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json"
+ }
 }

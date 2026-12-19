@@ -195,6 +195,14 @@ LINK_RECIPES = {
         # score-only run against the score-only reference tests whether that shape reproduces
         # ITSELF -- the measurement this probe exists to make. Source:
         # wiki/glm_cds_base_scoreonly_reference_2026-12-16.json
+        # STAMPED 2026-12-19 -- 0.975 IS A CPU ARTIFACT. DO NOT COPY THIS LITERAL INTO A NEW BUILD.
+        # The glm-cds-base-n45 run reconciled base|cds|11 to model 0.9571 (chain-shaped, GPU) at
+        # delta 0.0, so there is no kernel-shape dependence: the 4.77-point gap was the CPU-placement
+        # defect (`dev` stayed None on a zero-adapter score-only run -> fp16 emulated on CPU).
+        # The literal is LEFT UNCHANGED on purpose: it is correct for the probe this builder built,
+        # which did reproduce 0.975 on CPU -- that WAS the measurement. Rewriting it would falsify a
+        # historical record that reproduced honestly. Any NEW reconcile target must be 0.9571.
+        # See wiki/glm_cds_base_n45_gate_record_2026-12-19.json.
         "CDS_RECONCILE": "base:11:0.975:0.9977:0.6226",
     },
     "base-at-blockA-seeds": {
