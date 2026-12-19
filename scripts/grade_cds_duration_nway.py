@@ -135,9 +135,15 @@ def signed_rank_p(diffs: list[float]) -> float | None:
         return 1.0
     mean = sum(diffs) / len(diffs)
     alt = "greater" if mean >= 0 else "less"
+    # method="exact" is PASSED, not left to scipy's auto switch. MEASURED on scipy 1.17.1: auto and
+    # exact agree at n=23/45/46/50 and DIVERGE at n=51 (6.56e-08 vs 2.26e-09) and n=68 -- scipy falls
+    # back to the normal approximation above n=50. This grader is generic over --minuend/--subtrahend
+    # and any seed count, so a pooled run crossing 50 would silently change WHICH TEST ran while the
+    # field name still said signed-rank. The amended standard names an EXACT test; honour it. Exact
+    # copes with ties here (verified: a tied vector returns 0.078125 rather than raising).
     try:
-        return float(stats.wilcoxon(diffs, alternative=alt,
-                                    zero_method="wilcox").pvalue)
+        return float(stats.wilcoxon(diffs, alternative=alt, zero_method="wilcox",
+                                    method="exact").pvalue)
     except Exception as exc:                      # recorded, never silently treated as a pass
         raise SystemExit("REFUSE: the signed-rank companion could not be computed (%r). It is the "
                          "robustness half of the amended standard; a contrast must not be graded "
@@ -183,6 +189,37 @@ def paired(diffs: list[float]) -> dict:
             "sign_test_p_one_sided": sign_test_p(diffs),
             "spread_definition": "sd/sqrt(n); max-minus-min is NOT used",
             "per_seed": [round(d, 6) for d in diffs]}
+
+
+def _direction(arm_a: str, arm_b: str, mean: float) -> str:
+    """What the SIGN means for THIS pair, derived from the labels.
+
+    These strings used to be hardcoded to l3-vs-l1 ("longer training is BETTER"), which is false for
+    any other invocation -- and the script already accepts --minuend/--subtrahend, so a base-vs-l3
+    run would have shipped a confident sentence about training DURATION for a contrast that has no
+    duration axis at all. The standard is sign-blind, so the verdict alone never says which way;
+    this is the sentence that does, and it has to be about the arms actually compared.
+    """
+    if mean == 0:
+        return "exactly zero"
+    better, worse = (arm_a, arm_b) if mean > 0 else (arm_b, arm_a)
+    return "%s is BETTER: it closes MORE headroom than %s (contrast is %s minus %s, and higher " \
+           "percent-closed is better)" % (better, worse, arm_a, arm_b)
+
+
+def _scope(arm_a: str, arm_b: str) -> str:
+    """What CLEARS does and does not license, for THIS pair."""
+    arms = {arm_a, arm_b}
+    if "base" in arms:
+        trained = (arms - {"base"}).pop() if len(arms) > 1 else "itself"
+        return ("this contrast involves the UNTRAINED arm, so it DOES speak to whether training "
+                "beats no training -- that is the one question the duration contrast could not "
+                "answer. It is scoped to %s against base, at these seeds, in percent-closed under "
+                "PRIMARY_MODE=%s. It says nothing about any OTHER checkpoint, and nothing about "
+                "whether more training would help further." % (trained, PRIMARY_MODE))
+    return ("this contrast is %s MINUS %s, and NEITHER is the untrained arm, so it compares two "
+            "trained checkpoints and says nothing about whether either beats NO training. The base "
+            "arm is the declared arm for that question." % (arm_a, arm_b))
 
 
 def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
@@ -233,16 +270,8 @@ def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
         # THE STANDARD IS SIGN-BLIND, so the verdict alone does not say WHICH WAY. A negative mean
         # means the LONGER run was WORSE, and "CLEARS" would then be clearing in the direction that
         # says duration HURT -- the opposite decision from the one the word suggests.
-        "DIRECTION": ("longer training is BETTER (l3 closes more headroom than l1)"
-                      if points["mean"] > 0 else
-                      "longer training is WORSE -- the 88,287-step checkpoint closes LESS headroom "
-                      "than the 6,792-step one" if points["mean"] < 0 else
-                      "exactly zero"),
-        "WHAT_CLEARS_DOES_AND_DOES_NOT_MEAN": "this contrast is l3 MINUS l1, so it compares LONG "
-            "training against SHORT training. It says nothing about whether either beats NO "
-            "training: at the published five seeds base is 11.3226, l1 is 7.9893 and l3 is 12.5921, "
-            "so l1 sits BELOW untrained. `base-arm-at-fresh-scoring-seeds` is the declared arm for "
-            "that question and it has not been bought.",
+        "DIRECTION": _direction(arm_a, arm_b, points["mean"]),
+        "WHAT_CLEARS_DOES_AND_DOES_NOT_MEAN": _scope(arm_a, arm_b),
         "WHY_BOTH_ARE_REPORTED": "amendment 12 is a USER ratification, and the same cells grade under"
                                  " either rule. Reporting both means the run is not held hostage to"
                                  " the ratification and the reader can see exactly what the choice"
