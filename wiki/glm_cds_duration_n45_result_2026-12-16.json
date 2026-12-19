@@ -1,0 +1,58 @@
+{
+ "WHAT_THIS_IS": "The pre-registered n=45 confirmatory grade of the CDS duration contrast (6,792 steps vs 88,287 steps on the SAME two saved adapters), pooled from score-only blocks A and B. No training ran in either block; the variance being repaired is SCORING variance.",
+ "PRIMARY_n45": {
+  "n_seeds": 45,
+  "mean_points": 4.507246979654527,
+  "sd": 4.479263936200487,
+  "se": 0.6677292433671713,
+  "ci95": [
+   3.1615271140644614,
+   5.852966845244592
+  ],
+  "half_width": 1.3457198655900653,
+  "half_width_at_n23": 1.9311,
+  "t": 6.750111702350708,
+  "t_crit": 2.015367574443763,
+  "signed_rank_p_one_sided": 7.602267260153894e-09,
+  "sign_test_p_one_sided": 7.687045098236922e-06,
+  "seeds_positive": 37,
+  "seeds_negative": 8,
+  "VERDICT_LITERAL_RULE": "INDETERMINATE_UNDERPOWERED",
+  "VERDICT_AMENDED_RULE": "CLEARS_THE_STANDARD",
+  "DIRECTION": "longer training is BETTER (l3 closes more headroom than l1)"
+ },
+ "WHY_THE_TWO_VERDICTS_DISAGREE": "The literal bar requires EVERY seed to agree in sign. 8 of 45 are negative, so it reads INDETERMINATE_UNDERPOWERED -- and it would read that at ANY n for an effect this size, which is the anti-monotone defect amendment 12 was frozen to fix before this run. The amended rule uses a one-sided exact signed-rank companion: p 7.60e-09.",
+ "NOT_MERELY_REAL_BUT_SMALL": {
+  "ci_lower": 3.1615271140644614,
+  "equivalence_bound_points": 3.0,
+  "reading": "the CI floor sits ABOVE the +3.00 equivalence bound, so the effect is not inside the band the bar calls practically nil."
+ },
+ "ABSOLUTE_LEVELS_codon_percent_closed": {
+  "n_fresh_seeds": 45,
+  "l1_6792_mean": 5.829124650457179,
+  "l3_88287_mean": 10.336371630111705,
+  "published_5seed_untrained_base": 11.3226,
+  "l3_minus_published_base": -0.9862283698882948,
+  "THE_HEADLINE_CAVEAT": "CLEARS says longer training beats shorter training. It does NOT say either beats no training. Against the published 5-seed untrained base, l3 sits about 1 point BELOW it -- but that comparison MIXES SEED SETS and is therefore indicative only. The base arm at these seeds is what settles it, and its first attempt REFUSED (see the sibling artifact).",
+  "MOVED_SINCE_n23": "at n=23 l3 read 11.2958 (l3-base -0.0268); at n=45 it reads 10.3364 (-0.9862). The mixed-seed-set comparison is not stable, which is further reason not to quote it as a result."
+ },
+ "PROVENANCE": {
+  "blocks": [
+   "glm-cds-scoreonly-a2 (23 seeds)",
+   "glm-cds-scoreonly-b (22 seeds)"
+  ],
+  "reconcile": "both blocks PASSED their seed-11 reconcile gate against the chain-produced pins with deltas of exactly 0.0 on model, null and ceiling",
+  "bar": "wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json (frozen before the run; RATIFIED 2026-12-16)",
+  "grader": "scripts/grade_cds_duration_nway.py",
+  "grid": "wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json"
+ },
+ "HONEST_LIMITS": [
+  "ONE training run per duration. This repairs SCORING variance only and says nothing about run-to-run TRAINING variance -- two seeds of the same duration were never trained.",
+  "Both blocks score the SAME two adapters, so A and B are not independent replications of the finding; they are more seeds on one instrument.",
+  "codon mode only. kmer and both are uninterpretable here (percent-closed denominators near zero: 3527 and 1073), which is why PRIMARY_MODE is codon.",
+  "The l3 adapter is a CHAIN checkpoint, so its 88,287 steps include the l1 trajectory; this is a duration contrast along one run, not two independent runs of different lengths."
+ ],
+ "DURATION_LABEL": "DURATION_PLUS_COVERAGE -- NOT a duration effect. The link-1 coverage control cleared the standard at -5.5160 points (5/5 same sign, p 0.0082), a confound 1.22x the size of this finding. This field was MISSING when the artifact was first written on 2026-12-16 and is the correction.",
+ "FINAL_VERDICT": "CLEARS_THE_STANDARD (decided 2026-12-16; see the DECISION block in wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json). Scoped to the contrast under ONE_STANDARD; it does NOT settle Arm B's outcome.",
+ "CORRECTION_THE_BASE_COMPARISON_IS_UNKNOWN_IN_BOTH_DIRECTIONS": "SUPERSEDES THE_HEADLINE_CAVEAT above and the 2026-12-15 block-A claim that 'l3 lands on the untrained baseline'. That claim rested on a base value now known to be KERNEL-SHAPE DEPENDENT, not merely seed-mixed: at the one cell measured, base moved from 10.8238 percent-closed (chain-shaped) to 6.0517 (score-only) -- a 4.77-point shift, the size of the entire duration-plus-coverage effect. The shift's direction would move the comparison in l3's favour, which is exactly why it must be MEASURED and not estimated. State the base comparison as unknown in both directions until the base arm is re-run."
+}

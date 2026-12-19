@@ -171,13 +171,12 @@ def test_the_split_is_disjoint_on_CONTENT_not_just_on_fold_ids():
 
 
 @needs_data
-def test_WTC11_still_refuses_with_the_loaders_own_reason():
-    """A sudden WTC11 pass would mean the join-rate guard had broken, not that data improved."""
-    with pytest.raises(HumanNaturalError) as e:
-        human_natural_set("WTC11", DATA)
-    msg = str(e.value)
-    assert "WTC11" in msg
-    assert "0.95" in msg or "join" in msg.lower()
+def test_WTC11_joins_by_the_resolved_forward_suffix_rule():
+    """WTC11 is now a measured 23,064-row join; a 0.000 join would be a loader regression."""
+    seqs, st = human_natural_set("WTC11", DATA, limit=100)
+    assert len(seqs) == 100
+    assert st["n_joined"] == 23064
+    assert st["join_rate"] == 1.0
 
 
 @needs_data

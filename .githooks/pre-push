@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Tier 0 of the rule gate, in front of every push. TRACKED, so it travels with the repo.
+#
+# WHY HERE: a Makefile target or a line in CLAUDE.md runs only when someone remembers it, which
+# is the "it is just a record" failure this gate exists to end. A push is the moment state leaves
+# this machine, so it is the cheapest honest chokepoint.
+#
+# TIER 0 ONLY, and that placement is measured rather than chosen for convenience. Tier 0 is
+# ~3-5 s (measured, 3 runs) of pure Python. Tier 1 runs pytest node ids and takes minutes, and a pre-push hook that costs
+# minutes gets routed around with --no-verify, which is strictly worse than not having one. So
+# Tier 1 is therefore NOT automatic ANYWHERE: the CI step that would run it was blocked by a
+# token scope (wiki/ci_rule_gate_step_2026-12-06.md), so it runs only when someone types
+# `make rules-all`. 5 of the 13 enforced rules run automatically; the other 8 are on demand.
+#
+# Escape hatch is deliberate and loud: SKIP_RULES=1 git push. A gate with no escape hatch gets
+# disabled wholesale the first time it is wrong.
+set -uo pipefail
+
+if [ "${SKIP_RULES:-0}" = "1" ]; then
+    echo "pre-push: rule gate SKIPPED (SKIP_RULES=1)" >&2
+    exit 0
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 0
+
+# `uv run python`, never python3: python3 on this host is a non-functional MS Store stub.
+if command -v uv >/dev/null 2>&1; then
+    runner=(uv run python)
+elif command -v python >/dev/null 2>&1; then
+    runner=(python)
+else
+    echo "pre-push: no python found; rule gate SKIPPED (not treated as a pass)" >&2
+    exit 0
+fi
+
+"${runner[@]}" scripts/check_rules.py
+rc=$?
+if [ "$rc" -ne 0 ]; then
+    cat >&2 <<'MSG'
+
+pre-push BLOCKED by the rule gate above.
+
+A red rail is a question addressed to you: read what it is asking before changing it.
+  - re-run on demand : uv run python scripts/check_rules.py
+  - see every rule   : uv run python scripts/check_rules.py --list
+  - push anyway      : SKIP_RULES=1 git push
+MSG
+fi
+exit "$rc"

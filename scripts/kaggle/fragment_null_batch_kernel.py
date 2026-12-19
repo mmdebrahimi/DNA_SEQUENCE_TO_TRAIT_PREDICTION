@@ -24,6 +24,18 @@ WHY BATCHES. At the MEASURED 4.945 min/seed (197.79 min for 40 seeds on a T4) 22
 batches of 55 project to ~4.96 h and land near ~4.5 h actual -- deliberately generous margin,
 because the guard exists precisely to avoid losing a near-complete run to a timeout.
 
+AMENDED 2026-12-13 -- the batching DECISION stands; the cap it cites was never measured. "A Kaggle
+GPU session cap of ~9 h" is WITHDRAWN as a statement of fact: `wiki/kaggle_session_limits_2026-11-15.json`
+records six probe routes failing with community figures disagreeing at 9 / 12 / 24 h, and CLAUDE.md
+now says in terms not to restate a ~9 h or a 12.0 h cap. The decision never needed one. What IS
+verified is a 30.0 h WEEKLY quota and a longest-completed session of 8.57 h, and that session
+self-terminated at its own 8.0 h design ceiling -- so it is a LOWER bound on the cap, not the cap.
+Against the lower bound alone, ~18.1 h in one session overshoots the longest session this project has
+ever completed by more than 2x, and this kernel's own 8 h projection guard would have stopped it
+regardless of what Kaggle allows. Four batches of ~4.96 h was therefore right for reasons that
+survive the retraction, and the campaign did complete in four batches. Left in place rather than
+rewritten, because the paragraph records the reasoning as it stood and the conclusion was sound.
+
 POOLING VALIDITY. `PINNED_SHA` is UNCHANGED from the seeds-10..49 run and matches the `head` field
 of `wiki/fragment_null_ext_summary_2026-10-29.json` exactly, so all 270 seeds are drawn from
 byte-identical code. A bumped pin would silently make the pooled median a mixture of two estimators.

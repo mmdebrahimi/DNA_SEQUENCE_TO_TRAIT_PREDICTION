@@ -2,12 +2,29 @@
 """Push a self-contained Kaggle SCRIPT kernel + poll its status / pull its output.
 
 Reuses the authenticated kaggle module (auth already works on this host as emanueleebrahimi). A script
-kernel runs one .py file headless on Kaggle's CPU/GPU with internet, up to 12 h (CPU). Free tier -> no
-money gate.
+kernel runs one .py file headless on Kaggle's CPU/GPU with internet. Free tier -> no money gate.
+
+THE SESSION CAP IS UNRESOLVED AND THIS DOCSTRING USED TO ASSERT ONE ("up to 12 h (CPU)"), which
+CLAUDE.md says in terms not to restate: `wiki/kaggle_session_limits_2026-11-15.json` records six probe
+routes failing and community figures disagreeing at 9 / 12 / 24 h. Nothing here needs a cap. What IS
+verified is a 30.0 h WEEKLY quota and a longest-completed session of 8.57 h, and that session
+self-terminated at its own 8.0 h design ceiling, so it is a LOWER bound rather than the cap. Size a run
+against the weekly quota and against that lower bound, and put a self-budget in the kernel.
 
   push  : uv run python scripts/kaggle_push_poll.py push  <code.py> <slug> [--gpu] [--no-internet]
+                                                          [--dataset <owner/slug>]
+                                                          [--kernel-source <slug>]
   status: uv run python scripts/kaggle_push_poll.py status <slug>
-  pull  : uv run python scripts/kaggle_push_poll.py pull   <slug> <dest_dir>
+  files : uv run python scripts/kaggle_push_poll.py files  <slug>              # sizes, NO download
+  logs  : uv run python scripts/kaggle_push_poll.py logs   <slug> [dest.log]   # kilobytes
+  pull  : uv run python scripts/kaggle_push_poll.py pull   <slug> <dest_dir> [--pattern REGEX]
+
+REACH FOR `logs` BEFORE `pull`. A kernel's output is whatever it left in /kaggle/working, so one that
+caches a model there files GIGABYTES of redownloadable weights as "output" -- see pull.__doc__ for the
+measured case. `files` shows the sizes before you pay for them, `logs` usually carries the whole answer
+(every note() line is printed), and `--pattern` fetches only the artifacts. Kaggle exposes NEITHER logs
+nor the file list while a kernel is still RUNNING, so both report that and exit 1 rather than looking
+empty; `status` is the only live signal.
 """
 import argparse
 import json
@@ -26,7 +43,32 @@ def _api():
     return api
 
 
-def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None = None) -> int:
+def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None = None,
+         kernel_source: list[str] | None = None) -> int:
+    """Create a script kernel. `kernel_source` attaches ANOTHER KERNEL'S OUTPUT as an input.
+
+    WHY `kernel_sources` AND NOT A DATASET ROUND TRIP. A chained run needs the previous link's
+    checkpoint, and the dataset route is measured to be hostile to it: `kaggle datasets create`
+    defaults to `--dir-mode skip` so a staging folder with a subdirectory uploads NOTHING, while
+    `--dir-mode zip` uploads and then FLATTENS, and a dataset attached via `dataset_sources` with
+    status `ready` was measured NOT to appear at /kaggle/input/<slug> at all. This chain's
+    checkpoint is a DIRECTORY (chain_state.pt beside adapter/), so flattening it silently destroys
+    the weights while leaving the optimizer state present.
+
+    A kernel's output is a real file tree, so attaching it preserves the directory -- and it costs
+    no download to this host and no upload back, which matters on a C: drive this project documents
+    as running 85-99 percent full. THAT WAS AN ARGUMENT WHEN THE CHAIN WAS DESIGNED AROUND IT AND IT
+    IS NOW A MEASUREMENT (bar amendment 10C, 2026-12-13): glm-cds-chain-smoke-b attached
+    glm-cds-chain-smoke-a's output via kernel_sources and found chain_state.pt at
+    /kaggle/input/notebooks/emanueleebrahimi/glm-cds-chain-smoke-a/chain_ck with adapter/ intact
+    beside it -- proven intact because PeftModel.from_pretrained then loaded weights hashing to the
+    digest smoke A recorded on save.
+
+    DO NOT START HARDCODING THAT PATH. One observation of one mount layout is not a contract Kaggle
+    has offered, and the kernel side deliberately does NOT rely on the mount path either way: it
+    locates chain_state.pt by NAME under the input root and refuses on zero, many, or a missing
+    adapter/ beside it. The path above was DISCOVERED by that search, not predicted by it.
+    """
     api = _api()
     user = api.get_config_value("username") or "emanueleebrahimi"
     kid = f"{user}/{slug}"
@@ -42,6 +84,8 @@ def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None
         if dataset:
             # attach a dataset (e.g. the precomputed GEMME tables) at /kaggle/input/<slug>/
             meta["dataset_sources"] = [dataset if "/" in dataset else f"{user}/{dataset}"]
+        if kernel_source:
+            meta["kernel_sources"] = [k if "/" in k else f"{user}/{k}" for k in kernel_source]
         if gpu:
             # enable_gpu alone provisions a Tesla P100 (CC 6.0) that Kaggle's current torch (CC 7.0+)
             # cannot run ("no kernel image available"). Pin the T4. See memory
@@ -81,14 +125,87 @@ def status(slug: str) -> int:
     return 0
 
 
-def pull(slug: str, dest: str) -> int:
+def pull(slug: str, dest: str, pattern: str | None = None) -> int:
+    """Download kernel output. `pattern` forwards Kaggle's own `file_pattern` filter.
+
+    `file_pattern` IS A REGEX, NOT A GLOB -- measured 2026-12-13 against a real finished kernel.
+    `--pattern 'arm_*.json'` returned the LOG ONLY and not one of the 30 matching files, while
+    `--pattern 'arm_.*\.json'` returned all 30 in a single call and an exact filename returns that
+    one file. The glob form fails SILENTLY in the worst way: it exits 0 and prints a success line,
+    so it reads as "there was nothing to fetch" rather than "your pattern matched nothing". An
+    earlier version of this docstring said GLOB and cost 30 one-file-at-a-time calls and an HTTP 429.
+
+    WHY THE FILTER EXISTS, measured rather than anticipated. A kernel's output is whatever it
+    left in /kaggle/working, and a kernel that passes `cache_dir=/kaggle/working/hf_cache` to
+    `from_pretrained` puts the MODEL there -- for GENERator-v2-prokaryote-1.2b at fp32 that is
+    about 4.8 GB of weights filed under "output". `glm_cds_cond_kernel.py` does exactly this
+    (its MERGED dir is correctly on /tmp, but HF is not), so a bare pull would download several
+    gigabytes of redownloadable weights onto a C: drive this project documents as running at
+    85-99% full. The ARTIFACT is the handful of JSONs and the log; the weights are not an
+    artifact at all, they are a cache that happens to live in the output directory.
+
+    Prefer `files` to see what is there and `logs` to read the result, then pull by pattern.
+    """
     api = _api()
     user = api.get_config_value("username") or "emanueleebrahimi"
     Path(dest).mkdir(parents=True, exist_ok=True)
-    api.kernels_output(f"{user}/{slug}", path=dest)
-    print(f"pulled output of {user}/{slug} -> {dest}")
+    if pattern:
+        api.kernels_output(f"{user}/{slug}", path=dest, file_pattern=pattern)
+        print(f"pulled output of {user}/{slug} matching {pattern!r} -> {dest}")
+    else:
+        api.kernels_output(f"{user}/{slug}", path=dest)
+        print(f"pulled ALL output of {user}/{slug} -> {dest}")
     for p in sorted(Path(dest).iterdir()):
-        print("  ", p.name)
+        try:
+            mb = p.stat().st_size / 1e6
+            print("   %-50s %9.2f MB" % (p.name, mb))
+        except OSError:
+            print("  ", p.name)
+    return 0
+
+
+def files(slug: str) -> int:
+    """List the kernel's output files WITHOUT downloading them, so size is known before cost."""
+    api = _api()
+    user = api.get_config_value("username") or "emanueleebrahimi"
+    res = api.kernels_list_files(f"{user}/{slug}", page_size=200)
+    rows = getattr(res, "files", None) or []
+    if not rows:
+        print(f"no output files listed for {user}/{slug} "
+              "(still running, or the kernel wrote nothing)", file=sys.stderr)
+        return 1
+    total = 0.0
+    for f in rows:
+        size = getattr(f, "size", None)
+        name = getattr(f, "name", getattr(f, "fileName", "?"))
+        try:
+            mb = float(size) / 1e6
+            total += mb
+            print("   %-60s %9.2f MB" % (name, mb))
+        except (TypeError, ValueError):
+            print("   %-60s %9s" % (name, size))
+    print("   %-60s %9.2f MB" % ("TOTAL", total))
+    return 0
+
+
+def logs(slug: str, dest: str | None = None) -> int:
+    """Fetch only the kernel LOG. This is usually the whole answer and costs kilobytes.
+
+    Every `note(...)` line a kernel emits is printed, so the verdict, the per-arm timings and
+    the guard notes are all here. Reaching for this before `pull` is the cheap path.
+    """
+    api = _api()
+    user = api.get_config_value("username") or "emanueleebrahimi"
+    text = api.kernels_logs(f"{user}/{slug}")
+    if not text:
+        print(f"empty log for {user}/{slug} (not started, or no output yet)", file=sys.stderr)
+        return 1
+    if dest:
+        Path(dest).parent.mkdir(parents=True, exist_ok=True)
+        Path(dest).write_text(text, encoding="utf-8")
+        print(f"wrote {len(text)} chars of log -> {dest}")
+    else:
+        print(text)
     return 0
 
 
@@ -96,17 +213,32 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("push"); p.add_argument("code_py"); p.add_argument("slug")
+    p.add_argument("--kernel-source", action="append", default=[], metavar="SLUG",
+                   help="attach another kernel's OUTPUT as an input (repeatable). Use this to "
+                        "chain a checkpoint; it preserves directories, which the dataset route "
+                        "does not.")
     p.add_argument("--gpu", action="store_true"); p.add_argument("--no-internet", action="store_true")
     p.add_argument("--dataset", default=None, help="attach a Kaggle dataset slug at /kaggle/input/<slug>/")
     s = sub.add_parser("status"); s.add_argument("slug")
     q = sub.add_parser("pull"); q.add_argument("slug"); q.add_argument("dest")
+    q.add_argument("--pattern", default=None,
+                   help="Kaggle file_pattern REGEX (not a glob -- 'arm_.*\\.json', never "
+                        "'arm_*.json', which matches nothing and still exits 0); "
+                        "use it to avoid downloading a model cache "
+                        "that the kernel left in /kaggle/working (see pull.__doc__)")
+    f = sub.add_parser("files"); f.add_argument("slug")
+    g = sub.add_parser("logs"); g.add_argument("slug"); g.add_argument("dest", nargs="?", default=None)
     a = ap.parse_args()
     if a.cmd == "push":
-        return push(a.code_py, a.slug, a.gpu, not a.no_internet, a.dataset)
+        return push(a.code_py, a.slug, a.gpu, not a.no_internet, a.dataset, a.kernel_source)
     if a.cmd == "status":
         return status(a.slug)
     if a.cmd == "pull":
-        return pull(a.slug, a.dest)
+        return pull(a.slug, a.dest, a.pattern)
+    if a.cmd == "files":
+        return files(a.slug)
+    if a.cmd == "logs":
+        return logs(a.slug, a.dest)
     return 1
 
 

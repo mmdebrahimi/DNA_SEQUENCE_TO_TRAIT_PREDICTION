@@ -1,0 +1,492 @@
+"""The score-only power repair: the pure parsers, the step-aware resolver, and the reconcile gate.
+
+WHY THESE ARE WORTH PINNING. The score-only mode exists because the Arm B duration contrast came
+back INDETERMINATE_UNDERPOWERED at five scoring seeds, and the repair is more seeds on the SAME two
+saved adapters. Every guard here protects one way that can be quietly wrong:
+
+  * both mounted checkpoints record arm `cond`, so selecting by arm alone leaves two and the
+    pre-existing refusal fires -- the STEP is what tells them apart
+  * a step is a recorded integer, so the DIGEST is what proves the weights belong to that step
+  * the default path must stay byte-equivalent to Arm A, because the chain's whole safety argument
+    (bar AMENDMENT_7) is a code-identity gate on the defaults
+
+The local stub dry-run cannot reach the real adapter reload, so these tests plus the on-Kaggle
+reconcile gate are the only cover it gets.
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+_ROOT = Path(__file__).resolve().parents[1]
+_TEMPLATE = _ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
+
+
+def _template():
+    """Import the TEMPLATE, not an emitted kernel: the template is the single source and an emitted
+    kernel would also drag its payload. The module-level code runs, which is itself part of the
+    test -- the knob block must resolve without an environment."""
+    spec = importlib.util.spec_from_file_location("_cds_tmpl", _TEMPLATE)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["_cds_tmpl"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ---- the default path is Arm A's, which is the chain's whole safety argument -------------------
+
+def test_the_defaults_are_arm_as_values_so_the_code_identity_gate_still_holds():
+    m = _template()
+    assert m.SCORE_ONLY is False
+    assert m.SCORE_ADAPTERS == ""
+    assert m.RECONCILE == ""
+    assert m.SEEDS == [7, 11, 13, 17, 19]
+    assert m.SCORE_SETS == ("cds", "cds_frameshift1")
+
+
+def test_an_empty_or_duplicated_seed_list_is_refused():
+    """A duplicated seed scores the SAME deterministic cell twice. Because scoring is
+    bit-deterministic given the seed, that is not a second draw -- it is the first one counted
+    again, and it would inflate n against the bar's own t-test."""
+    import os
+    m = _template()
+    for bad in ("", "7,7,11", "11,11"):
+        os.environ["CDS_SEEDS"] = bad
+        try:
+            with pytest.raises(SystemExit):
+                _template()
+        finally:
+            os.environ.pop("CDS_SEEDS", None)
+
+
+# ---- parse_score_adapters ----------------------------------------------------------------------
+
+def test_parse_score_adapters_accepts_the_shipped_recipe():
+    m = _template()
+    got = m.parse_score_adapters(
+        "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2")
+    assert got == [
+        {"label": "l1_6792", "expected_step": 6792, "digest": "5ff26561b3a78e09"},
+        {"label": "l3_88287", "expected_step": 88287, "digest": "0b8abe1b68981ad2"},
+    ]
+
+
+@pytest.mark.parametrize("spec", [
+    "",                                   # nothing to score at all
+    "l1:6792",                            # no digest -- a step alone does not identify weights
+    "l1:6792:5ff2",                       # digest too short to discriminate
+    "l1:6792:zzzzzzzz",                   # not hex
+    "l1:0:5ff26561b3a78e09",              # non-positive step
+    ":6792:5ff26561b3a78e09",             # empty label
+    "l1:6792:5ff26561b3a78e09,l1:88287:0b8abe1b68981ad2",   # duplicate LABEL
+    "l1:6792:5ff26561b3a78e09,l2:6792:0b8abe1b68981ad2",    # duplicate STEP
+])
+def test_parse_score_adapters_refuses_rather_than_dropping(spec):
+    """Every one of these REFUSES. A silently dropped adapter would score fewer arms than the run's
+    own plan names and report the shortfall nowhere -- and a duplicate step makes the step-based
+    selection ambiguous, which is the one thing it exists to resolve."""
+    m = _template()
+    with pytest.raises(SystemExit):
+        m.parse_score_adapters(spec)
+
+
+# ---- parse_reconcile -----------------------------------------------------------------------
+
+def test_parse_reconcile_accepts_the_shipped_pins_and_refuses_a_short_entry():
+    m = _template()
+    got = m.parse_reconcile(
+        "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260")
+    assert got[0] == {"label": "l1_6792", "seed": 11, "model": 0.98030,
+                      "null": 0.99770, "ceiling": 0.62260}
+    assert got[1]["model"] == 0.92400
+    assert m.parse_reconcile("") == []
+    with pytest.raises(SystemExit):
+        m.parse_reconcile("l1_6792:11:0.98030")
+    with pytest.raises(SystemExit):
+        m.parse_reconcile("l1_6792:x:0.98030:0.99770:0.62260")
+
+
+def test_the_reconcile_pins_match_the_committed_grids_rather_than_this_file():
+    """The gate is only meaningful if its pinned numbers ARE the published ones. Comparing against a
+    hand-typed literal here would let a typo define the expectation, so they are re-read from the
+    committed grids -- the same files scripts/grade_cds_cond_arm_b.py grades from."""
+    import json
+    m = _template()
+    grids = {
+        "l1_6792": _ROOT / "wiki" / "glm_cds_chain_link1_grid_2026-12-14.json",
+        "l3_88287": _ROOT / "wiki" / "glm_cds_cond_l3_raw_grid_2026-12-15.json",
+    }
+    builder = _ROOT / "scripts" / "kaggle" / "build_glm_cds_capacity_kernel.py"
+    import ast
+    tree = ast.parse(builder.read_text(encoding="utf-8"))
+    recipes = next(ast.literal_eval(n.value) for n in tree.body
+                   if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "LINK_RECIPES")
+    for block in ("scoreonly-a", "scoreonly-b"):
+        for pin in m.parse_reconcile(recipes[block]["CDS_RECONCILE"]):
+            g = json.loads(grids[pin["label"]].read_text(encoding="utf-8"))
+            cell = g.get("grid", g)["finetuned|cds|%d" % pin["seed"]][m.PRIMARY_MODE]
+            for field in ("model", "null", "ceiling"):
+                assert abs(cell[field] - pin[field]) <= 1e-9, (block, pin["label"], field)
+
+
+def test_the_pinned_digests_are_the_ones_the_two_runs_actually_recorded():
+    """6792 -> 5ff26561b3a78e09 is from glm-cds-chain-l1's own `chain_checkpoint_written` note and
+    88287 -> 0b8abe1b68981ad2 from glm-cds-chain-l3's committed result artifact. A wrong digest here
+    would refuse a CORRECT adapter, which is the safe direction but still a burned session."""
+    import ast
+    import json
+    m = _template()
+    tree = ast.parse((_ROOT / "scripts" / "kaggle"
+                      / "build_glm_cds_capacity_kernel.py").read_text(encoding="utf-8"))
+    recipes = next(ast.literal_eval(n.value) for n in tree.body
+                   if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "LINK_RECIPES")
+    specs = m.parse_score_adapters(recipes["scoreonly-a"]["CDS_SCORE_ADAPTERS"])
+    by_step = {s["expected_step"]: s["digest"] for s in specs}
+    assert by_step[6792] == "5ff26561b3a78e09"
+    l3 = json.loads((_ROOT / "wiki" / "glm_cds_chain_l3_result_2026-12-15.json")
+                    .read_text(encoding="utf-8"))
+    recorded = [s for s in l3["steps"]
+                if s.get("step") == "chain_checkpoint_written" and s.get("arm") == "cond"]
+    assert len(recorded) == 1, "l3 should have written exactly one cond checkpoint"
+    assert recorded[0]["at_step"] == 88287
+    assert by_step[88287] == recorded[0]["trainable_digest"]
+
+
+# ---- cell_from_arm_file --------------------------------------------------------------------
+
+def _raw(mode="codon", model_cand="hf:glm_cds_merged", model=0.9803, null=0.9977, ceil=0.6226):
+    return {"results": [
+        {"feature_mode": mode, "candidate": model_cand,
+         "distinguishability_auroc_LOWER_IS_BETTER": model,
+         "control_self_natural_vs_natural_max": ceil},
+        {"feature_mode": mode, "candidate": "markov-k3",
+         "distinguishability_auroc_LOWER_IS_BETTER": null,
+         "control_self_natural_vs_natural_max": ceil},
+        {"feature_mode": mode, "candidate": "uniform",
+         "distinguishability_auroc_LOWER_IS_BETTER": 0.99,
+         "control_self_natural_vs_natural_max": ceil},
+    ]}
+
+
+def test_cell_from_arm_file_identifies_the_model_candidate_by_exclusion():
+    m = _template()
+    assert m.cell_from_arm_file(_raw(), "codon") == {
+        "model": 0.9803, "null": 0.9977, "ceiling": 0.6226}
+
+
+def test_cell_from_arm_file_refuses_zero_or_two_model_candidates():
+    """Identification is BY EXCLUSION because the model candidate's name carries the checkpoint
+    path. Guessing would compare the Markov null against a pinned model number and send the
+    reconcile diagnosis to the adapter instead of to the parse."""
+    m = _template()
+    d = _raw()
+    d["results"].append({"feature_mode": "codon", "candidate": "hf:another",
+                         "distinguishability_auroc_LOWER_IS_BETTER": 0.5,
+                         "control_self_natural_vs_natural_max": 0.6226})
+    with pytest.raises(SystemExit):
+        m.cell_from_arm_file(d, "codon")
+    with pytest.raises(SystemExit):
+        m.cell_from_arm_file(_raw(), "a_mode_that_is_not_present")
+
+
+def test_cell_from_arm_file_refuses_a_missing_ceiling():
+    """The ceiling is percent-closed's DENOMINATOR, so a missing one must refuse rather than
+    default -- a cell with no denominator cannot be graded and must not look gradable."""
+    m = _template()
+    d = _raw()
+    for r in d["results"]:
+        r.pop("control_self_natural_vs_natural_max")
+    with pytest.raises(SystemExit):
+        m.cell_from_arm_file(d, "codon")
+
+
+# ---- the step-aware resolver -----------------------------------------------------------------
+
+def test_resolve_resume_root_passes_an_explicit_spec_through_untouched():
+    m = _template()
+    assert m.resolve_resume_root("/some/dir", "cond") == "/some/dir"
+    assert m.resolve_resume_root("/some/dir", "cond", expected_step=6792) == "/some/dir"
+
+
+def test_the_resolver_signature_defaults_expected_step_to_none():
+    """Every chain link calls the resolver without this argument, so the default MUST be None or
+    the chain's behaviour changes -- which is exactly what bar AMENDMENT_7's code-identity gate
+    forbids."""
+    import inspect
+    m = _template()
+    sig = inspect.signature(m.resolve_resume_root)
+    assert sig.parameters["expected_step"].default is None
+
+
+def test_the_two_shipped_blocks_are_seed_disjoint_from_the_published_five():
+    """Both the amended rule and the sample size were chosen after seeing 7/11/13/17/19, so the
+    confirmatory seeds must not overlap them. Disjointness is checked here rather than trusted."""
+    import ast
+    m = _template()
+    tree = ast.parse((_ROOT / "scripts" / "kaggle"
+                      / "build_glm_cds_capacity_kernel.py").read_text(encoding="utf-8"))
+    recipes = next(ast.literal_eval(n.value) for n in tree.body
+                   if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "LINK_RECIPES")
+    a = [int(x) for x in recipes["scoreonly-a"]["CDS_SEEDS"].split(",")]
+    b = [int(x) for x in recipes["scoreonly-b"]["CDS_SEEDS"].split(",")]
+    assert len(a) == 23 and len(b) == 22 and len(a) + len(b) == 45
+    assert not set(a) & set(b), "the two blocks must not share a seed"
+    assert not (set(a) | set(b)) & {7, 11, 13, 17, 19}
+    assert all(n > 19 and all(n % p for p in range(2, int(n ** 0.5) + 1)) for n in a + b), \
+        "the seed list is 'the first 45 primes greater than 19', so every member must be one"
+    assert sorted(a + b) == a + b, "the blocks must partition the list in order"
+
+
+# ---- THE TWO NEW GUARDS, SHOWN TO FIRE ------------------------------------------------------
+# A guard that has never rejected anything is a guard nobody has tested. Both of these are the
+# load-bearing additions -- the step filter is what makes a two-adapter run possible at all, and the
+# reconcile gate is the ONLY cover the real adapter reload gets, because the stub dry-run cannot
+# reach it. So both are exercised against data they must reject.
+
+def _template_with_env(**env):
+    import importlib.util
+    import os
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update({k: str(v) for k, v in env.items()})
+    try:
+        spec = importlib.util.spec_from_file_location("_cds_tmpl_env", _TEMPLATE)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["_cds_tmpl_env"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+def _fake_checkpoint(root, name, arm, step, digest="deadbeefdeadbeef"):
+    """A real torch-serialised chain_state.pt beside a real adapter/ directory, so the resolver's
+    own torch.load path is exercised rather than mocked."""
+    import torch
+    d = root / name
+    (d / "adapter").mkdir(parents=True)
+    torch.save({"contract": "cds-chain-resume-v1", "arm": arm, "step": step,
+                "corpus_digest": "x", "context_bp": 300, "trainable_digest": digest},
+               str(d / "chain_state.pt"))
+    return str(d).replace("\\", "/")
+
+
+def test_the_step_filter_separates_two_checkpoints_that_share_an_arm(tmp_path):
+    """THE DEFECT THIS EXISTS FOR, reproduced: l1 and l3 both record arm `cond`, so with both
+    mounted the arm filter leaves two and the pre-existing refusal fires. The step separates them."""
+    m = _template_with_env(CDS_INPUT_ROOT=str(tmp_path))
+    _fake_checkpoint(tmp_path, "l1_mount/chain_ck", "cond", 6792)
+    _fake_checkpoint(tmp_path, "l3_mount/chain_ck", "cond", 88287)
+    # without the step, the arm filter leaves two and it must REFUSE rather than pick
+    with pytest.raises(SystemExit) as exc:
+        m.resolve_resume_root("AUTO", "cond", input_root=str(tmp_path))
+    assert "match arm" in str(exc.value)
+    # with the step, each resolves to exactly one -- and to the RIGHT one
+    assert m.resolve_resume_root("AUTO", "cond", input_root=str(tmp_path),
+                                 expected_step=6792).endswith("l1_mount/chain_ck")
+    assert m.resolve_resume_root("AUTO", "cond", input_root=str(tmp_path),
+                                 expected_step=88287).endswith("l3_mount/chain_ck")
+
+
+def test_the_step_filter_refuses_an_absent_step_rather_than_falling_back(tmp_path):
+    """A missing attachment must not quietly resolve to the other duration point. That is the one
+    substitution that would produce a confident, completely wrong duration contrast."""
+    m = _template_with_env(CDS_INPUT_ROOT=str(tmp_path))
+    _fake_checkpoint(tmp_path, "l1_mount/chain_ck", "cond", 6792)
+    with pytest.raises(SystemExit) as exc:
+        m.resolve_resume_root("AUTO", "cond", input_root=str(tmp_path), expected_step=88287)
+    assert "no mounted checkpoint records arm" in str(exc.value)
+    assert "88287" in str(exc.value)
+
+
+def test_the_step_filter_is_inert_when_no_step_is_named(tmp_path):
+    """Every chain link calls the resolver without a step, so a single mounted checkpoint must
+    still resolve exactly as it did before this change."""
+    m = _template_with_env(CDS_INPUT_ROOT=str(tmp_path))
+    _fake_checkpoint(tmp_path, "only/chain_ck", "cond", 61198)
+    assert m.resolve_resume_root("AUTO", "cond", input_root=str(tmp_path)).endswith("only/chain_ck")
+
+
+def _write_arm_file(out_dir, label, seed, model, null, ceiling):
+    import json
+    p = out_dir / ("arm_%s_cds_s%d.json" % (label, seed))
+    p.write_text(json.dumps({"results": [
+        {"feature_mode": "codon", "candidate": "hf:glm_cds_merged",
+         "distinguishability_auroc_LOWER_IS_BETTER": model,
+         "control_self_natural_vs_natural_max": ceiling},
+        {"feature_mode": "codon", "candidate": "markov-k3",
+         "distinguishability_auroc_LOWER_IS_BETTER": null,
+         "control_self_natural_vs_natural_max": ceiling},
+    ]}), encoding="utf-8")
+    return p
+
+
+@pytest.mark.parametrize("perturb,expect_pass", [
+    ({}, True),                                  # reproduces exactly -> passes
+    ({"model": 1e-3}, False),                    # the adapter is not the pinned one
+    ({"model": 1e-5}, False),                    # even a small drift fails: scoring is EXACT
+    ({"null": 1e-3}, False),                     # the corpus or the natural set moved
+    ({"ceiling": 1e-3}, False),                  # percent-closed's DENOMINATOR moved
+])
+def test_the_reconcile_gate_fires_on_every_number_it_pins(tmp_path, perturb, expect_pass):
+    """Shown to fire, on each of the three pinned numbers separately. `null` and `ceiling` are
+    checked as well as `model` precisely because they are SHARED across arms at a seed -- a
+    model-only check would miss a corpus or natural-set drift that moves both arms together and
+    cancels out of the contrast's numerator while still invalidating the pooling."""
+    m = _template_with_env(CDS_OUT=str(tmp_path), CDS_STUB_MODEL="")
+    assert m.STUB_MODEL is False, "the comparison branch must be live for this to test anything"
+    base = {"model": 0.98030, "null": 0.99770, "ceiling": 0.62260}
+    vals = {k: v + perturb.get(k, 0.0) for k, v in base.items()}
+
+    def fake_run_arm(cli, label, path, device, natural_set, seed):
+        _write_arm_file(tmp_path, label, seed, **vals)
+        return {}
+
+    m.run_arm = fake_run_arm
+    m.RECONCILE = "l1_6792:11:0.98030:0.99770:0.62260"
+    m.STATE.setdefault("arms", [])
+    if expect_pass:
+        assert m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu") is True
+    else:
+        # IT MUST RAISE, NOT RETURN FALSE. A returned False only made step6_score return, after
+        # which main() ran step7_verdict() and set status COMPLETE -- overwriting the REFUSED the
+        # gate had written, so a run whose reconcile FAILED filed as a completed one with 45 seeds
+        # of unverified numbers. Asserting the raise is asserting that main()'s handler owns it.
+        with pytest.raises(SystemExit) as exc:
+            m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
+        assert "reconcile gate failed" in str(exc.value)
+        assert "Widening the tolerance is NOT the fix" in str(exc.value)
+    rec = m.STATE["reconcile"]
+    assert rec["all_reproduced"] is expect_pass
+    assert len(rec["cells"]) == 1, "the gate must have actually compared a cell, not skipped it"
+
+
+def test_the_reconcile_gate_refuses_an_arm_it_does_not_score(tmp_path):
+    """A gate that silently skips its own cell verifies nothing -- the vacuous-pass shape."""
+    m = _template_with_env(CDS_OUT=str(tmp_path), CDS_STUB_MODEL="")
+    m.RECONCILE = "an_arm_not_in_this_run:11:0.9:0.9:0.6"
+    with pytest.raises(SystemExit) as exc:
+        m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
+    assert "does not score" in str(exc.value)
+
+
+def test_no_note_call_collides_with_notes_own_positional_parameter():
+    """STATIC guard for the class of bug that killed glm-cds-scoreonly-a 1.5 min into a paid session.
+
+    `note(step, **kw)` takes `step` POSITIONALLY, so `note("x", step=1)` raises
+    `TypeError: note() got multiple values for argument 'step'`. The dry-run could not catch it
+    because the stub path returned before that line -- a boundary this repo's own harness added --
+    so a GREEN local run said nothing about a line that executes on every real run.
+
+    Checking the whole template statically catches every call site at once, including any added
+    later and any the stub happens not to reach. That is the right shape here: runtime coverage of
+    a kernel is partial by construction, because the expensive half cannot run locally at all.
+    """
+    import ast
+    tree = ast.parse(_TEMPLATE.read_text(encoding="utf-8"))
+    reserved = next([a.arg for a in n.args.args] for n in ast.walk(tree)
+                    if isinstance(n, ast.FunctionDef) and n.name == "note")
+    assert reserved == ["step"], "note()'s signature moved; update this guard"
+    bad = [(n.lineno, kw.arg) for n in ast.walk(tree)
+           if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "note"
+           for kw in n.keywords if kw.arg in reserved]
+    assert not bad, ("note() call sites pass a keyword that collides with its own positional "
+                     "parameter %r: %r" % (reserved, bad))
+
+
+def test_the_adapter_verified_note_is_reachable_from_the_stub_path():
+    """The stub must execute the REAL note call, not skip it.
+
+    This is the specific repair for the blindness above: `_note_adapter_verified` is shared, so the
+    dry-run runs the same argument list the Kaggle run does. Calling it here with stub-shaped values
+    is the unit-level version of that.
+    """
+    m = _template()
+    m.STATE.setdefault("steps", [])
+    m._note_adapter_verified("l1_6792", "(stub)", 6792, "(stub)", "5ff26561b3a78e09", 0, True)
+    last = m.STATE["steps"][-1]
+    assert last["step"] == "score_only_adapter_verified"
+    assert last["at_step"] == 6792 and last["SYNTHETIC_STUB_VALUES"] is True
+
+
+# --- the base arm's own pin (added 2026-12-19) ---------------------------------------------------
+#
+# WHY THESE EXIST. `glm-cds-base-at-blocka-seeds` REFUSED at its reconcile gate because it was
+# pinned at the CHAIN-shaped base value (0.9571) while running in SCORE-ONLY shape, where base
+# scores 0.97500. That is a 4.77-point gap in percent-closed -- the size of the whole duration
+# effect -- so the pin is not a formality. These guards stop it drifting back.
+
+
+def test_parse_reconcile_accepts_a_base_labelled_pin():
+    """The base arm is pinned like any other arm. `parse_reconcile` must not special-case labels:
+    the score-only probe's entire design depends on being able to pin `base`."""
+    m = _template()
+    got = m.parse_reconcile("base:11:0.975:0.9977:0.6226")
+    assert len(got) == 1
+    e = got[0]
+    assert e["label"] == "base"
+    assert isinstance(e["seed"], int) and e["seed"] == 11
+    assert isinstance(e["model"], float) and abs(e["model"] - 0.97500) < 1e-9
+    assert isinstance(e["null"], float) and abs(e["null"] - 0.99770) < 1e-9
+    assert isinstance(e["ceiling"], float) and abs(e["ceiling"] - 0.62260) < 1e-9
+
+
+def test_the_base_probe_recipe_pins_the_score_only_value_and_not_the_chain_value():
+    """The defect this guards is EXACTLY the one that burned a Kaggle session: pinning base at the
+    value three committed CHAIN-shaped grids agree on, while running in score-only shape.
+
+    The expected number is read from the committed reference artifact, never typed here -- a pin
+    asserted against a literal in its own test file verifies nothing.
+    """
+    import json
+
+    ref = json.loads(
+        (_ROOT / "wiki" / "glm_cds_base_scoreonly_reference_2026-12-16.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    expected_model = ref["THE_CELL"]["model"]
+    chain_model = ref["THE_VALUE_IT_DISAGREES_WITH"]["chain_shaped_model"]
+    assert abs(expected_model - chain_model) > 1e-3, (
+        "the reference no longer records two DIFFERENT values, so this test has nothing to "
+        "discriminate and the pin it protects has lost its purpose"
+    )
+
+    builder = (_ROOT / "scripts" / "kaggle" / "build_glm_cds_capacity_kernel.py").read_text(
+        encoding="utf-8"
+    )
+    import re
+
+    block = re.search(
+        r'"base-scoreonly-probe":\s*\{(.*?)\n    \},', builder, re.S
+    )
+    assert block, "the base-scoreonly-probe recipe is gone; update or delete this guard"
+    pin = re.search(r'"CDS_RECONCILE":\s*"([^"]+)"', block.group(1))
+    assert pin, "the probe recipe no longer bakes a reconcile pin"
+    parts = pin.group(1).split(":")
+    assert parts[0] == "base" and int(parts[1]) == 11
+    assert abs(float(parts[2]) - expected_model) < 1e-9, (
+        "the probe's pin is %s but the committed score-only reference is %s" % (parts[2], expected_model)
+    )
+    assert abs(float(parts[2]) - chain_model) > 1e-3, (
+        "the probe's pin has drifted back to the CHAIN value, which is what caused the refusal"
+    )
+
+
+def test_an_empty_adapter_spec_is_refused_by_default_and_allowed_only_for_a_base_only_run():
+    """`allow_empty` exists so a base-only score-only run has one arm and no adapters. The DEFAULT
+    must keep refusing, because in the ordinary shape (base dropped) no adapters means no arms at
+    all -- a run that would load the model, score nothing, and report COMPLETE."""
+    m = _template()
+    assert m.parse_score_adapters("", allow_empty=True) == []
+    with pytest.raises(SystemExit) as e:
+        m.parse_score_adapters("")
+    assert "CDS_SCORE_BASE" in str(e.value), (
+        "the refusal should name the flag that legitimately permits an empty spec"
+    )

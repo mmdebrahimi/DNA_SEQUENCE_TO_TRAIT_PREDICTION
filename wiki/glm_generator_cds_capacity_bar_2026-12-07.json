@@ -1,0 +1,44 @@
+{
+  "record": "glm-generator-cds-capacity-bar-v1",
+  "date": "2026-12-07",
+  "frozen_before": "ANY CDS number exists. At write time: wiki/glm_cds_corpus_manifest.json does NOT exist (verified absent -- it is this run's constraint expiry test), no frame-aligned CDS corpus has been built, GENERator-v2-prokaryote-1.2b-base has never been trained on coding sequence, and no free-running CDS sample has been scored by anything. This is a pre-registration, not a post-hoc reading.",
+  "question": "Trained IN-DISTRIBUTION on frame-aligned protein-coding sequence, does GENERator-v2-prokaryote-1.2b-base produce free-running samples that beat a SEED-MATCHED order-3 Markov chain -- and is any win attributable to FRAME PHASE rather than to composition?",
+  "why_this_substrate_and_not_promoters": {
+    "source": "wiki/glm_frame_headroom_probe_2026-11-25.json",
+    "cds_frame_gap_nats": 0.050255,
+    "promoter_position_gap_nats": 0.004152,
+    "cds_homogeneous_margin_below_uniform_nats": 0.045839,
+    "derivation": "The frame gap (0.050255) EXCEEDS the entire margin a homogeneous order-3 chain itself extracts on CDS (0.045839), so a frame-aware model has more structure available than the chain captures at all. The promoter position gap is 12.1x smaller. The probe named its own kill condition -- 'if that gap is near zero, the control is dead on its own terms' -- and CDS does not meet it. This threshold is DERIVED from a held-out measurement, not asserted.",
+    "scope_limit": "0.050255 nats bounds what a positionally-aware model COULD add over a homogeneous chain. It is not a prediction that GENERator captures any of it, and it is a per-base cross-entropy gap, NOT the distinguishability statistic this bar grades."
+  },
+  "primary_readout": {
+    "statistic": "distinguishability of free-running generated samples from natural CDS, mode 'both'",
+    "direction": "LOWER IS BETTER (0.5 = indistinguishable from natural; 1.0 = trivially separable)",
+    "comparator": "an order-3 Markov chain REFIT PER SEED on the same train split, scored on the same eval set -- the seed-matched null, not a constant",
+    "pairing": "PER-SEED PAIRED deltas. The incumbent record for the promoter arm is: the generator loses to its own seed-matched 3-mer null at 10 of 10 seeds, mean gap +0.11855, with the null itself ranging 0.5674-0.7024 across seeds.",
+    "n_seeds_minimum": 5
+  },
+  "frame_shuffled_control": {
+    "purpose": "separate FRAME PHASE from COMPOSITION. The control preserves codon composition while destroying reading-frame phase, so a model that only learned base composition scores the same on both while a model that learned frame scores worse on the shuffled control.",
+    "requirement": "MANDATORY. A frame win reported without this control is uninterpretable and must not be published."
+  },
+  "outcomes": {
+    "FRAME_CAPACITY_DEMONSTRATED": "per-seed paired mean gap vs the seed-matched null improves to <= 0.0 (generator at or better than the chain) on a majority of seeds, AND the frame-shuffled control is WORSE than frame-aligned by a margin exceeding the per-seed paired spread. Both halves required.",
+    "PARTIAL_FRAME_SIGNAL": "the gap narrows materially from the promoter arm's +0.11855 but does not reach <= 0.0, AND the frame-shuffled control separates. Reads as: the model learns some frame structure, not enough to beat the chain.",
+    "NO_FRAME_CAPACITY": "the gap does not narrow materially, OR it narrows but the frame-shuffled control does NOT separate -- in which case any apparent gain is composition, not frame, and must be reported as such.",
+    "INDETERMINATE_UNDERPOWERED": "fewer than 5 seeds complete, or the per-seed paired spread exceeds the observed effect, or the run is cut by the Kaggle cap short of a usable checkpoint. An underpowered run is NOT a negative."
+  },
+  "anti_patterns": [
+    "Using a ONE-ARM seed spread as the uncertainty band for a DIFFERENCE. Var(A-B) = Var(A)+Var(B)-2Cov(A,B). This exact error was committed in this family on 2026-12-03 (ledger row 13): a one-arm spread of 0.017936 stood in for a real paired spread of 0.2072, about 11x too generous to the claim.",
+    "Grading against a CONSTANT null. The seed-matched chain ranged 0.5674-0.7024 across ten seeds; 0.6679 was its seed-7 draw, not a constant.",
+    "Reading a TEACHER-FORCED loss drop as capacity. TF loss already fell 7.4361 -> 6.9148 while free-running lost 10/10 seeds. The failure mode is exposure bias, so the readout MUST be sampled output.",
+    "Scoring a promoter-trained checkpoint on CDS. That measures out-of-distribution failure and ADVANTAGES the chain, biasing toward a false negative -- which is why in-distribution retraining is the whole point.",
+    "Reporting a frame win without the frame-shuffled control."
+  ],
+  "does_not_resolve": [
+    "Whether a LARGER corpus or a different r/lr/epoch setting would change the answer. Under R6 a different setting is a NEW ARM to declare, never a re-read of this one.",
+    "Anything about promoter-geometry capacity. A CDS result does not transfer back to the 150bp promoter arm.",
+    "Whether GENERator beats a task-specific designer. No wet-lab oracle is involved."
+  ],
+  "propagation_note": "This bar grades the arm 'frame-aligned-cds-corpus-pretrain-then-finetune'. Clearing or missing it retires THAT arm only. It does not and cannot fire mvp-reached for this family: criterion 2 is `test-exit-0 uv run pytest ...` and `uv run` is absent from the gated runner's _SAFE_PREFIXES, so that criterion is parked permanently. That is an instrumentation defect and a user decision, recorded here so a reader does not mistake a missing mvp-reached for a failed run."
+}

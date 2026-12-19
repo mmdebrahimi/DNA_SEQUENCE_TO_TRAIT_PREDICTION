@@ -1,0 +1,28 @@
+{
+ "record": "cds-chain-link-reconciliation",
+ "link": "C:/Users/Laptop Portable/AppData/Local/Temp/claude/f0f4ede77745879a/95959058-844a-462a-87f2-f7fc265c5b06/scratchpad/l1/cds_cond_results.json",
+ "against": null,
+ "status": "COMPLETE",
+ "steps_done": 6792,
+ "checkpoint_at_step": 6792,
+ "checkpoint_digest": "5ff26561b3a78e09",
+ "shortfall": null,
+ "link_position": "first (nothing to resume from)",
+ "expected_target": 6792,
+ "substrate": {
+  "checked": true,
+  "corpus_sha256_matches": true,
+  "corpus_sha256": "3060d3279a478af8d593856fb1a3539c4c281473731d499837ae9c7c1c43dd5e",
+  "cells_compared": 180,
+  "cells_differing": []
+ },
+ "base_reproduction": {
+  "checked": true,
+  "cells_compared": 30,
+  "cells_differing": [],
+  "source": "Arm A's committed base values"
+ },
+ "RECONCILED": true,
+ "failures": [],
+ "what_this_does_not_prove": "resume EQUIVALENCE to an uninterrupted run. This shows the chain advanced and the weights carried over; equivalence is established locally by verify_chain_on_real_kernel.py and cannot be re-established remotely because training is unseeded."
+}

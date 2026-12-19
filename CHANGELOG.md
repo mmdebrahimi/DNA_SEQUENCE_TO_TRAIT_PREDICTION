@@ -5,6 +5,13 @@ this is a solo research-tool repo so the granularity is per-release-theme, not p
 
 ## [Unreleased]
 
+> **DORMANT SINCE 2026-10-27, DELIBERATELY — read `LESSONS_LEARNED.md` for the gap.** Work after that
+> date (2026-11 / 2026-12: the regulatory/MPRA substrate, the panel-direction hardening, the GLM CDS
+> sizing probe and the local dry-run harness) was recorded in `LESSONS_LEARNED.md`, `wiki/` artifacts and
+> `wiki/decisions-log.md` instead. The six-week gap below is a change of venue, NOT a quiet period, and
+> it is noted here rather than back-filled: entries reconstructed from memory would be exactly the kind
+> of undated restatement this repo keeps correcting. Reviving per-theme entries here is an open call.
+
 ### 2026-10-27 (j) — the first REAL Kaggle run, and the two guards it earned
 
 - **THE RUN HAPPENED, on a misconfigured session, and it is informative rather than wasted.** First

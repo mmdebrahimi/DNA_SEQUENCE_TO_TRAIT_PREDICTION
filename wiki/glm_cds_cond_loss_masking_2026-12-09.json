@@ -1,0 +1,30 @@
+{
+  "record": "glm-cds-cond-loss-masking-decision",
+  "date": "2026-12-09",
+  "question": "Should Arm A's training loss cover the whole context+CDS string, or be masked so only the CDS continuation is trained?",
+  "DECISION": "MASK THE CONTEXT. The loss is computed on the CDS half only.",
+  "this_REVERSES_the_plans_stated_default": "plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md Open Question 1 defaulted to NO masking, 'for parity with the comparator's method'. That argument is BACKWARDS and the reversal is the substance of this decision.",
+  "why_masking_is_what_PRESERVES_parity": {
+    "composition": "The comparator trained on bare 300 bp CDS, so 100% of the tokens it scored were CDS tokens. Unmasked, a 600 bp conditioned pair makes only ~50% of scored tokens CDS and the other ~50% upstream NON-CODING -- a training signal the comparator never had. Masked, the scored set is 100% CDS tokens again and the ONLY thing that changes is that those tokens now have real upstream context in attention.",
+    "gradient_budget_per_step": "At bs=2 the comparator scored ~2x300 bp of tokens per optimizer step. Masked Arm A scores ~2x300 bp -- identical. Unmasked it would score ~2x600 bp, double. 'Matched duration at 6792 steps' is only true in the quantity that matters -- amount of learning on the target task -- under masking.",
+    "task_match": "Scoring is generate_conditional: the model is given a context prompt and ONLY the continuation is scored. Unmasked training also teaches it to emit upstream non-coding sequence, which pulls the generator in the opposite direction from the one the scorer rewards."
+  },
+  "implementation": {
+    "separate_tokenization": "Context and CDS are tokenized SEPARATELY and concatenated, so the mask boundary is EXACT. Tokenizing the joined 600 bp string would let one BPE token straddle the split, putting the boundary inside a token and the mask off by part of a codon -- silent, in the one knob whose silent failure inverts the verdict. It also matches inference, where generate_conditional tokenizes the prompt on its own.",
+    "truncation_refused": "A pair exceeding MAX_SEQ raises rather than training with its target cut off.",
+    "function": "scripts/kaggle/cds_cond_kernel_template.py::encode_conditioned",
+    "tests": "tests/test_glm_cds_cond_masking.py (10)"
+  },
+  "A_SECOND_DEFECT_FOUND_IN_THE_COMPARATOR_WHILE_ANSWERING_THIS": {
+    "what": "The comparator tokenizes with padding='max_length' to MAX_SEQ=512 and then calls peft_model(input_ids=b, labels=b) with NO attention_mask. So it ATTENDS to pad tokens and COMPUTES LOSS on predicting them.",
+    "verified": "read directly in scripts/kaggle/cds_capacity_kernel_template.py (tokenize block + both loss calls)",
+    "why_it_may_matter_a_lot": "Training strings are 300 bp. If 300 bp tokenizes well under 512 tokens, then MOST of the comparator's gradient went into predicting padding rather than CDS. That is a candidate explanation for why the fine-tune scored WORSE than the zero-shot base (-0.28% vs +11.32%).",
+    "status": "HYPOTHESIS, NOT A FINDING -- it depends on the tokenizer's bases-per-token ratio, which nothing in this repo records. The sizing probe now measures it and reports COMPARATOR_PAD_LOSS_FRACTION.",
+    "fix_here_is_structural_not_a_new_knob": "Every conditioned pair is exactly 600 bp, so token counts are near-uniform and padding to LONGEST is structurally ~0. No masking knob of its own is needed."
+  },
+  "HONEST_SCOPE": "Separate tokenization and the padding fix are bug fixes restoring the comparator's own intent, but they do mean Arm A is NOT a pure one-variable contrast against the committed -0.28%. The robust comparator is Arm A's OWN in-run base arm -- same run, same nulls, and UNTRAINED, so none of this touches it. Read the committed figure as secondary and caveated. The plan already pre-committed both comparators.",
+  "alternative_rejected": {
+    "option": "no masking, for method parity",
+    "why_rejected": "its premise is false: the comparator's scored-token composition was 100% CDS, and unmasked training is what departs from that."
+  }
+}

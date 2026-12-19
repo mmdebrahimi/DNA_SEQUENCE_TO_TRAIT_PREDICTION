@@ -1,0 +1,161 @@
+{
+ "record": "glm-cds-cond-arm-b-grade",
+ "duration_contrast": {
+  "minuend": "finetuned",
+  "subtrahend": "finetuned",
+  "natural_set": "cds",
+  "points": {
+   "n": 5,
+   "per_seed": [
+    -0.297687,
+    15.009331,
+    1.412974,
+    -0.900901,
+    7.790627
+   ],
+   "mean": 4.602868662814821,
+   "sd": 6.7627401065519175,
+   "se": 3.0243893184828514,
+   "t": 1.5219167170990389,
+   "p_two_sided": 0.20268405343436507,
+   "ci95": [
+    -3.7928360852935743,
+    12.998573410923216
+   ],
+   "all_same_sign": false,
+   "clears_t": false,
+   "spread_definition": "sd/sqrt(n); max-minus-min is NOT used"
+  },
+  "gap": {
+   "n": 5,
+   "per_seed": [
+    0.0013,
+    -0.0563,
+    -0.0066,
+    0.0046,
+    -0.0384
+   ],
+   "mean": -0.019080000000000007,
+   "sd": 0.02688135041250712,
+   "se": 0.012021705369871587,
+   "t": -1.5871292310837772,
+   "p_two_sided": 0.18767381004913175,
+   "ci95": [
+    -0.05245225410676353,
+    0.014292254106763519
+   ],
+   "all_same_sign": false,
+   "clears_t": false,
+   "spread_definition": "sd/sqrt(n); max-minus-min is NOT used"
+  },
+  "CLEARS_THE_STANDARD": false,
+  "WITHIN_EQUIVALENCE_BOUND": false
+ },
+ "base_minus_cond_at_full": {
+  "minuend": "base",
+  "subtrahend": "finetuned",
+  "natural_set": "cds",
+  "points": {
+   "n": 5,
+   "per_seed": [
+    9.205404,
+    -8.824314,
+    -1.177478,
+    -0.215433,
+    -5.335768
+   ],
+   "mean": -1.2695176266468562,
+   "sd": 6.790671632932643,
+   "se": 3.036880676823378,
+   "t": -0.4180334236822207,
+   "p_two_sided": 0.6973891404365351,
+   "ci95": [
+    -9.699898385508552,
+    7.160863132214841
+   ],
+   "all_same_sign": false,
+   "clears_t": false,
+   "spread_definition": "sd/sqrt(n); max-minus-min is NOT used"
+  },
+  "gap": {
+   "n": 5,
+   "per_seed": [
+    -0.0402,
+    0.0331,
+    0.0055,
+    0.0011,
+    0.0263
+   ],
+   "mean": 0.005159999999999987,
+   "sd": 0.02873008875725933,
+   "se": 0.012848486292166863,
+   "t": 0.401603728459889,
+   "p_two_sided": 0.7085072247051686,
+   "ci95": [
+    -0.03050739794705522,
+    0.04082739794705519
+   ],
+   "all_same_sign": false,
+   "clears_t": false,
+   "spread_definition": "sd/sqrt(n); max-minus-min is NOT used"
+  },
+  "CLEARS_THE_STANDARD": false,
+  "WITHIN_EQUIVALENCE_BOUND": false
+ },
+ "coverage_control": {
+  "minuend": "finetuned_shuffled_slice",
+  "subtrahend": "finetuned",
+  "natural_set": "cds",
+  "points": {
+   "n": 5,
+   "per_seed": [
+    -5.885047,
+    -3.199147,
+    -4.945408,
+    -9.655307,
+    -3.895313
+   ],
+   "mean": -5.516044521024584,
+   "sd": 2.5293314672046336,
+   "se": 1.131151419659768,
+   "t": -4.876486405934689,
+   "p_two_sided": 0.008181309532791722,
+   "ci95": [
+    -8.656120862000101,
+    -2.3759681800490684
+   ],
+   "all_same_sign": true,
+   "clears_t": true,
+   "spread_definition": "sd/sqrt(n); max-minus-min is NOT used"
+  },
+  "gap": {
+   "n": 5,
+   "per_seed": [
+    0.0257,
+    0.012,
+    0.0231,
+    0.0493,
+    0.0192
+   ],
+   "mean": 0.025859999999999973,
+   "sd": 0.014084850016950793,
+   "se": 0.0062989364181582075,
+   "t": 4.105454997998118,
+   "p_two_sided": 0.014786946010786634,
+   "ci95": [
+    0.008374152503192792,
+    0.04334584749680716
+   ],
+   "all_same_sign": true,
+   "clears_t": true,
+   "spread_definition": "sd/sqrt(n); max-minus-min is NOT used"
+  },
+  "CLEARS_THE_STANDARD": true,
+  "WITHIN_EQUIVALENCE_BOUND": false
+ },
+ "duration_label": "DURATION_PLUS_COVERAGE",
+ "why_that_label": "DURATION_PLUS_COVERAGE is the DEFAULT and the control did not land inside the equivalence bound. Failing to detect a coverage effect is not evidence of none, so the contrast moves gradient steps AND corpus coverage together and is reported as such.",
+ "OUTCOME": "INDETERMINATE_UNDERPOWERED",
+ "reading": "the CI spans both nothing and something, so the run cannot distinguish a null duration effect from a real one. This says NOTHING about duration and specifically kills NOTHING. The direction stays open.",
+ "frameshift_cells": "SCORED, NOT GRADED (AMENDMENT_3): the band carries a constant null offset every arm inherits, so a positive band is not by itself evidence of frame sensitivity."
+}

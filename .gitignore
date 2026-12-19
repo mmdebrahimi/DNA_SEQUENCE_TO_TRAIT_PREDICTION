@@ -186,3 +186,18 @@ wiki/glm_diffusion_samples_smoke.txt
 wiki/glm_diffusion_train_smoke.json
 wiki/glm_training_corpus_2026-11-21.txt
 wiki/glm_training_corpus_representative_2026-11-22.txt
+
+# Chain-kernel resume work directories (scratch for scripts/kaggle/verify_resume_equivalence.py
+# and the two-link dry run). Deterministic paths rather than tempfile, because mkdtemp
+# access-violates on this host once PEFT is imported -- measured per-import: torch exit 0,
+# transformers exit 0, accelerate exit 0, peft exit 139. An earlier note here blamed torch.
+/_eqwork/
+/_eqwork_pytest/
+/_eqwork_ref/
+_chainck/
+_eqsever/
+# Unanchored on purpose: dryrun_kernel.py runs a kernel with cwd set to that kernel's own
+# directory, so a relative CDS_CHECKPOINT_OUT lands beside the kernel (scripts/kaggle/) and a
+# root-anchored /_chainck/ silently misses it. These names have no source counterpart, so
+# matching at any depth is safe -- unlike a bare data/, which would also match the package.
+_chainverify/

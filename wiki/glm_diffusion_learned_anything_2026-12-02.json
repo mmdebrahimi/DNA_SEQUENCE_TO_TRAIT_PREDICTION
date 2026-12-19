@@ -1,0 +1,408 @@
+{
+  "record": "glm-diffusion-learned-anything-v2",
+  "date": "2026-12-02",
+  "supersedes": "glm-diffusion-learned-anything-v1 (same date) -- v1 compared the model's BEST-rung CE (1.3002) against an order-3 chain only, which overstated the margin and was not like-for-like; v2 uses the per-token NLL bound E_t[c(t)] and sweeps Markov orders.",
+  "question": "is the trained checkpoint a better density model of held-out windows than the best Markov order, and is the trainer's eval_loss precise enough to read?",
+  "checkpoint": {
+    "path": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\glm_diffusion_ckpt\\latest.pt",
+    "step": 6000,
+    "config": {
+      "length": 150,
+      "d_model": 128,
+      "n_layers": 4,
+      "n_heads": 4,
+      "d_ff": 512,
+      "dropout": 0.1,
+      "seed": 0,
+      "vocab": 5,
+      "mask_id": 4,
+      "n_params_estimate": 806784
+    }
+  },
+  "split": {
+    "fraction": 0.02,
+    "seed": 0,
+    "n_train": 62647,
+    "n_eval": 1278,
+    "leakage": {
+      "eval_identical_to_a_train_window": 0,
+      "eval_sharing_an_aligned_50bp_block": 12,
+      "n_eval": 1278
+    }
+  },
+  "trainer_estimator": {
+    "what": "scripts/glm_train_diffusion.py:205-210 replicated exactly: one batch of <=256 eval windows, ONE random t per window, eval mode, no_grad",
+    "n_seeds": 40,
+    "mean": 2.6138,
+    "sd": 0.1068,
+    "min": 2.3994,
+    "max": 2.8932,
+    "committed_eval_loss": 2.7754,
+    "committed_distance_in_sd": 1.51,
+    "why_it_is_noisy": "the 1/t weights are heavy-tailed and the denominator is sum(mask), so a single draw estimates a ratio whose spread is large; this is a property of the estimator, not a defect in the model"
+  },
+  "why_the_reported_loss_is_not_an_entropy": "loss_fn returns a 1/t-WEIGHTED CE, approximately 2x the per-token NLL bound. Do not compare it to ln(4) -- note 2*ln(4)=2.7726, so a weighted loss near 2.77 is exactly what a model AT the uniform floor would report, which is why the unweighted quantity had to be measured.",
+  "uniform_floor_ln4": 1.3863,
+  "per_token_nll_upper_bound": 1.3134,
+  "best_single_rung_ce_NOT_the_headline": 1.2941,
+  "self_consistency_2x_bound_vs_trainer_mean": [
+    2.6269,
+    2.6138
+  ],
+  "unweighted_ce_by_t": [
+    {
+      "t": 0.0114,
+      "ce_nats": 1.2941,
+      "n_masked": 2220
+    },
+    {
+      "t": 0.0322,
+      "ce_nats": 1.3004,
+      "n_masked": 6256
+    },
+    {
+      "t": 0.053,
+      "ce_nats": 1.3012,
+      "n_masked": 10262
+    },
+    {
+      "t": 0.0738,
+      "ce_nats": 1.3046,
+      "n_masked": 14190
+    },
+    {
+      "t": 0.0947,
+      "ce_nats": 1.3046,
+      "n_masked": 18186
+    },
+    {
+      "t": 0.1155,
+      "ce_nats": 1.3032,
+      "n_masked": 22078
+    },
+    {
+      "t": 0.1363,
+      "ce_nats": 1.3031,
+      "n_masked": 26025
+    },
+    {
+      "t": 0.1571,
+      "ce_nats": 1.3037,
+      "n_masked": 30073
+    },
+    {
+      "t": 0.1779,
+      "ce_nats": 1.3042,
+      "n_masked": 33984
+    },
+    {
+      "t": 0.1987,
+      "ce_nats": 1.3049,
+      "n_masked": 37879
+    },
+    {
+      "t": 0.2195,
+      "ce_nats": 1.3037,
+      "n_masked": 41805
+    },
+    {
+      "t": 0.2403,
+      "ce_nats": 1.3031,
+      "n_masked": 45700
+    },
+    {
+      "t": 0.2612,
+      "ce_nats": 1.3037,
+      "n_masked": 49765
+    },
+    {
+      "t": 0.282,
+      "ce_nats": 1.3039,
+      "n_masked": 53777
+    },
+    {
+      "t": 0.3028,
+      "ce_nats": 1.3041,
+      "n_masked": 57776
+    },
+    {
+      "t": 0.3236,
+      "ce_nats": 1.3047,
+      "n_masked": 61706
+    },
+    {
+      "t": 0.3444,
+      "ce_nats": 1.3048,
+      "n_masked": 65660
+    },
+    {
+      "t": 0.3652,
+      "ce_nats": 1.3049,
+      "n_masked": 69672
+    },
+    {
+      "t": 0.386,
+      "ce_nats": 1.3052,
+      "n_masked": 73615
+    },
+    {
+      "t": 0.4068,
+      "ce_nats": 1.3056,
+      "n_masked": 77648
+    },
+    {
+      "t": 0.4277,
+      "ce_nats": 1.3056,
+      "n_masked": 81560
+    },
+    {
+      "t": 0.4485,
+      "ce_nats": 1.3061,
+      "n_masked": 85387
+    },
+    {
+      "t": 0.4693,
+      "ce_nats": 1.3065,
+      "n_masked": 89452
+    },
+    {
+      "t": 0.4901,
+      "ce_nats": 1.307,
+      "n_masked": 93575
+    },
+    {
+      "t": 0.5109,
+      "ce_nats": 1.3074,
+      "n_masked": 97638
+    },
+    {
+      "t": 0.5317,
+      "ce_nats": 1.3081,
+      "n_masked": 101649
+    },
+    {
+      "t": 0.5525,
+      "ce_nats": 1.3087,
+      "n_masked": 105508
+    },
+    {
+      "t": 0.5733,
+      "ce_nats": 1.3089,
+      "n_masked": 109578
+    },
+    {
+      "t": 0.5942,
+      "ce_nats": 1.3097,
+      "n_masked": 113604
+    },
+    {
+      "t": 0.615,
+      "ce_nats": 1.3105,
+      "n_masked": 117600
+    },
+    {
+      "t": 0.6358,
+      "ce_nats": 1.3111,
+      "n_masked": 121627
+    },
+    {
+      "t": 0.6566,
+      "ce_nats": 1.3121,
+      "n_masked": 125557
+    },
+    {
+      "t": 0.6774,
+      "ce_nats": 1.3129,
+      "n_masked": 129632
+    },
+    {
+      "t": 0.6982,
+      "ce_nats": 1.3137,
+      "n_masked": 133702
+    },
+    {
+      "t": 0.719,
+      "ce_nats": 1.3148,
+      "n_masked": 137661
+    },
+    {
+      "t": 0.7398,
+      "ce_nats": 1.3155,
+      "n_masked": 141661
+    },
+    {
+      "t": 0.7607,
+      "ce_nats": 1.3171,
+      "n_masked": 145549
+    },
+    {
+      "t": 0.7815,
+      "ce_nats": 1.3192,
+      "n_masked": 149571
+    },
+    {
+      "t": 0.8023,
+      "ce_nats": 1.3208,
+      "n_masked": 153608
+    },
+    {
+      "t": 0.8231,
+      "ce_nats": 1.3226,
+      "n_masked": 157705
+    },
+    {
+      "t": 0.8439,
+      "ce_nats": 1.3255,
+      "n_masked": 161784
+    },
+    {
+      "t": 0.8647,
+      "ce_nats": 1.3281,
+      "n_masked": 165753
+    },
+    {
+      "t": 0.8855,
+      "ce_nats": 1.3308,
+      "n_masked": 169740
+    },
+    {
+      "t": 0.9063,
+      "ce_nats": 1.3346,
+      "n_masked": 173651
+    },
+    {
+      "t": 0.9272,
+      "ce_nats": 1.3402,
+      "n_masked": 177706
+    },
+    {
+      "t": 0.948,
+      "ce_nats": 1.348,
+      "n_masked": 181729
+    },
+    {
+      "t": 0.9688,
+      "ce_nats": 1.3592,
+      "n_masked": 185713
+    },
+    {
+      "t": 0.9896,
+      "ce_nats": 1.3724,
+      "n_masked": 189691
+    }
+  ],
+  "markov_order_sweep": [
+    {
+      "order": 1,
+      "per_base_nll_nats": 1.372,
+      "n_positions": 190422,
+      "n_contexts_fitted": 4
+    },
+    {
+      "order": 2,
+      "per_base_nll_nats": 1.3643,
+      "n_positions": 189144,
+      "n_contexts_fitted": 16
+    },
+    {
+      "order": 3,
+      "per_base_nll_nats": 1.3545,
+      "n_positions": 187866,
+      "n_contexts_fitted": 64
+    },
+    {
+      "order": 4,
+      "per_base_nll_nats": 1.3503,
+      "n_positions": 186588,
+      "n_contexts_fitted": 256
+    },
+    {
+      "order": 5,
+      "per_base_nll_nats": 1.3459,
+      "n_positions": 185310,
+      "n_contexts_fitted": 1024
+    },
+    {
+      "order": 6,
+      "per_base_nll_nats": 1.3384,
+      "n_positions": 184032,
+      "n_contexts_fitted": 4096
+    },
+    {
+      "order": 7,
+      "per_base_nll_nats": 1.3367,
+      "n_positions": 182754,
+      "n_contexts_fitted": 16384
+    },
+    {
+      "order": 8,
+      "per_base_nll_nats": 1.3402,
+      "n_positions": 181476,
+      "n_contexts_fitted": 65536
+    }
+  ],
+  "best_markov": {
+    "order": 7,
+    "per_base_nll_nats": 1.3367,
+    "n_positions": 182754,
+    "n_contexts_fitted": 16384
+  },
+  "margin_nats_model_vs_best_markov": 0.0233,
+  "plateau_check": {
+    "late_eval_loss_range": 0.0198,
+    "trainer_estimator_sd": 0.1068,
+    "range_in_sd_units": 0.19,
+    "reading": "the late eval-loss movement is SMALLER than one sd of the estimator that produced it, so this history can support neither 'plateaued' nor 'still improving'"
+  },
+  "verdict": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_HELD_OUT_NLL",
+  "reading": "Per-token NLL bound 1.3134 beats the best chain (order 7, 1.3367) by 0.0233 nats on identical held-out windows. The checkpoint is NOT a broken run: it is the better density model. This says nothing about whether more training helps, and nothing about sample quality -- its samples are separately measured at 1.96-2.35x the 4-mer noise floor.",
+  "honest_limits": [
+    "One checkpoint, one corpus, one architecture -- not a claim about masked diffusion.",
+    "The model's number is an NLL UPPER bound (the diffusion ELBO); the chain's is exact. The bound direction is conservative against the model, so the margin is a floor.",
+    "At a low masking fraction the network sees both flanks while the chain sees only k left bases, so per-rung CE is NOT like-for-like; only the t-averaged bound is, which is why the headline is E_t[c(t)] and not the best rung.",
+    "Held-out NLL says nothing about sample quality, and the samples separately fail: 1.96-2.35x the 4-mer noise floor against the chain's 1.00x.",
+    "Beating a chain on density does NOT mean more training would not help."
+  ],
+  "verdict_scope_REQUIRED_READING": {
+    "the_verdict_above_is_TRUE_ONLY_OF": "a held-out split of the 18-lineage training corpus (GC 0.24-0.72); it is NOT a general density claim",
+    "the_margin_is_a_MIXTURE_EFFECT": "SUPERSEDED WORDING - see the_margin_is_SCOPED below. Kept so the over-claim is auditable.",
+    "do_not_read_the_margin_as": "evidence of learned promoter grammar",
+    "measured_by": "wiki/glm_density_eval_set_reconcile_2026-12-02.json + wiki/glm_density_mixture_claim_checks_2026-12-02.json",
+    "the_primary_instrument_is": "scripts/glm_beyond_kmer.py, shipped 2026-11-22, whose left_only arm matches the information budget between model and chain",
+    "what_this_artifact_still_uniquely_owns": "the trainer-estimator replication: mean 2.6138, sd 0.1068 over 40 seeds, which shows the committed eval_loss of 2.7754 sits 1.51 sd out and is pure estimator noise",
+    "verdict_as_originally_recorded": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_HELD_OUT_NLL",
+    "verdict_restated_with_its_scope": "MODEL_BEATS_THE_BEST_MARKOV_ORDER_ON_A_HELD_OUT_18_LINEAGE_MIXTURE",
+    "the_margin_is_SCOPED": "The same checkpoint scored on three eval sets with eval set the only free variable: +0.0467 nats on this 18-lineage mixture (85/120 windows, p<0.0001 - a REAL win), and NOT better on E. coli against a lineage-matched chain (-0.0097 on 22/55, p=0.177, a TIE; -0.0191 on 48/120, p=0.035). The middle set is in-corpus, so the sign does not track whether the model saw the data. The word 'loses' was an over-claim: the model FAILS TO BEAT a lineage-matched null, it does not lose to one. Mechanism (a pooled chain handicapped by GC heterogeneity) is a LEADING HYPOTHESIS: on identical windows the sign flips by null choice alone in 4 of 4 cells, but each flip is itself a tie and only one of eighteen lineages has its own fitted chain."
+  },
+  "check_3_own_lineage_nulls_2026-12-05": {
+    "artifact": "wiki/glm_density_per_lineage_chains_2026-12-05.json",
+    "what_it_changes_about_this_verdict": "Nothing about what this run MEASURED, and the scoped title here is accurate: on a held-out 18-lineage mixture the model does beat the best Markov order. What Check 3 adds is the comparison that was missing -- the null here is ONE POOLED chain fit across all 18 lineages, and on the identical 120 windows, with identical model predictions at identical positions and only the null swapped for a chain fit on each window's OWN lineage, the advantage disappears.",
+    "numbers": {
+      "vs_pooled_chain_left_only": {
+        "paired_delta_nats": 0.0467,
+        "n_windows_model_better": 85,
+        "note": "reproduced here EXACTLY, delta_diff 0.000000"
+      },
+      "vs_own_lineage_chains_left_only": {
+        "paired_delta_nats": -0.0097,
+        "paired_ci95": [
+          -0.0204,
+          0.0008
+        ],
+        "n_windows_model_better": 47
+      },
+      "vs_own_lineage_chains_bidirectional": {
+        "paired_delta_nats": 0.0001,
+        "paired_ci95": [
+          -0.011,
+          0.0106
+        ],
+        "n_windows_model_better": 55
+      }
+    },
+    "frozen_verdict": "MIXTURE_EFFECT_STANDS",
+    "how_to_read_it": "NO POSITIVE EFFECT SURVIVES an own-lineage null, on either arm. That is NOT the same as 'the model is worse': left_only's interval clears zero by only 0.0008 and bidirectional sits flat at +0.0001, so a measured loss is not established either. The defensible reading is that the in-distribution advantage recorded in this file is attributable to the pooled chain's handicap on a GC-heterogeneous 18-lineage mixture rather than to promoter structure the model learned.",
+    "scope": "One checkpoint (step 6000), one corpus, one eval set. Says nothing about the orthology-free or E. coli-held-out cells, and is not a measurement of the generator-ceiling criterion, whose surface is withheld MG1655.",
+    "augment_only": "This block ADDS context. No existing field in this artifact was modified."
+  }
+}

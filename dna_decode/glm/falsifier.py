@@ -123,9 +123,57 @@ def positional_features(seqs: list[str], *, bins: int = 10, k: int = 1) -> list[
     return rows
 
 
+def codon_features(seqs: list[str], *, phase_composition: bool = True) -> list[list[float]]:
+    """PURE: IN-FRAME codon usage + per-phase base composition -- the only FRAME-SENSITIVE features here.
+
+    Why this had to be added before the CDS arm could mean anything. `kmer_features` is documented as
+    TRANSLATION-INVARIANT and `positional_features` uses contiguous bins (50 bp wide at bins=6 over a
+    300 bp window), so BOTH are blind to codon phase: rotating a sequence by one base preserves its
+    k-mer multiset almost exactly and moves content by one position inside a 50 bp bin. A frame control
+    scored with either would have been a near NO-OP, and the run would have reported "no frame
+    capacity" for a purely instrumental reason.
+
+    Stepping by 3 from index 0 reads the IN-FRAME codons, which is only meaningful because the CDS
+    reference is aligned so index 0 IS codon position 0. A one-base rotation makes this read a
+    DIFFERENT reading frame, so the feature changes drastically -- which is exactly the sensitivity
+    the `cds` vs `cds_frameshift1` comparison needs.
+
+    Returns 64 in-frame codon frequencies, plus 12 per-phase base frequencies when
+    `phase_composition` (4 bases x 3 phases), which catch frame structure weaker than codon bias.
+    """
+    codons = {"".join(p): i for i, p in enumerate(product("ACGT", repeat=3))}
+    rows = []
+    for s in seqs:
+        s = s.upper()
+        v = [0.0] * len(codons)
+        tot = 0
+        for i in range(0, len(s) - 2, 3):
+            j = codons.get(s[i:i + 3])
+            if j is not None:
+                v[j] += 1.0
+                tot += 1
+        if tot:
+            v = [x / tot for x in v]
+        if phase_composition:
+            ph = [0.0] * 12
+            cnt = [0, 0, 0]
+            for i, c in enumerate(s):
+                b = "ACGT".find(c)
+                if b >= 0:
+                    ph[(i % 3) * 4 + b] += 1.0
+                    cnt[i % 3] += 1
+            for phase in range(3):
+                if cnt[phase]:
+                    for b in range(4):
+                        ph[phase * 4 + b] /= cnt[phase]
+            v = v + ph
+        rows.append(v)
+    return rows
+
 def build_features(seqs: list[str], *, mode: str = "kmer", k: int = 4, bins: int = 10
                    ) -> list[list[float]]:
-    """Feature builder. `mode` is 'kmer' (translation-invariant), 'positional', or 'both'."""
+    """Feature builder. 'kmer' (translation-invariant), 'positional', 'both', 'codon'
+    (FRAME-sensitive) or 'kmer_codon'."""
     if mode == "kmer":
         return kmer_features(seqs, k=k)
     if mode == "positional":
@@ -134,7 +182,15 @@ def build_features(seqs: list[str], *, mode: str = "kmer", k: int = 4, bins: int
         a = kmer_features(seqs, k=k)
         b = positional_features(seqs, bins=bins, k=min(k, 2))
         return [x + y for x, y in zip(a, b)]
-    raise ValueError(f"mode must be 'kmer', 'positional' or 'both', got {mode!r}")
+    if mode == "codon":
+        return codon_features(seqs)
+    if mode == "kmer_codon":
+        a = kmer_features(seqs, k=k)
+        c = codon_features(seqs)
+        return [x + y for x, y in zip(a, c)]
+    raise ValueError(
+        f"mode must be 'kmer', 'positional', 'both', 'codon' or 'kmer_codon', got {mode!r}"
+    )
 
 
 def heldout_auroc(a: list[str], b: list[str], *, k: int = 4, seed: int = 0,

@@ -1,0 +1,79 @@
+{
+  "record": "glm-cds-chain-l2-link-completion-v1",
+  "measured_on": "2026-12-14",
+  "slug": "glm-cds-chain-l2",
+  "kaggle_status": "KernelWorkerStatus.COMPLETE",
+  "failure_message": "",
+  "full_result": "wiki/glm_cds_chain_l2_result_2026-12-14.json",
+
+  "WHAT_THIS_IS_NOT": {
+    "produced_no_measurement": true,
+    "arms_array": [],
+    "kernel_own_words": "LINK_SCORE=none; this link exists to advance optimizer steps only",
+    "what_it_is_evidence_for": "the step count and the checkpoint it wrote, nothing else",
+    "what_it_must_NOT_be_read_as": "a scoring failure, and not as any Arm B number"
+  },
+
+  "what_it_did_advance": {
+    "resume_step": 6792,
+    "reached_step": 61198,
+    "cumulative_target_step": 88287,
+    "fraction_of_schedule": 0.6931,
+    "steps_remaining": 27089,
+    "wall_minutes": 364.32,
+    "wall_hours": 6.07,
+    "observed_rate_steps_per_hour": 8963,
+    "projected_hours_for_remainder": 3.02,
+    "checkpoint_written": "/kaggle/working/chain_ck",
+    "checkpoint_at_step": 61198,
+    "trainable_digest": "8989d36d29f50986",
+    "checkpoint_selfverify": {"reload_ok": true, "rng_cpu_roundtrip": true, "rng_cuda_roundtrip": true}
+  },
+
+  "run_integrity_checks_that_passed": {
+    "resume_arm_filtered": "found 2 candidates, 1 matching arm=cond -- the shuffled-control checkpoint was correctly NOT adopted",
+    "codon_phase_guard": "context 300 bp, divisible_by_3 true",
+    "corpus": {"n_sequences": 58858, "mb": 35.31, "sha256_12": "3060d3279a47", "atg_fraction": 0.8081},
+    "model": {"n_params_m": 1162.1, "device": "cuda"},
+    "versions": {"peft": "0.21.2", "transformers": "5.20.2", "torch": "2.11.0+cu130"},
+    "vram_after_arm_gb": 0.018
+  },
+
+  "loss_is_NOT_the_readout": {
+    "loss_first": 2.5859,
+    "loss_last": 4.2219,
+    "kernel_own_caveat": "a TF loss drop is NOT evidence of frame capacity; the readout is sampled output, because the failure mode is exposure bias",
+    "note": "teacher-forced loss moved UP across this link; per the caveat above, movement in EITHER direction is not the readout. Do not quote these as a result."
+  },
+
+  "arms_ledger_state_after": {
+    "criterion": "ceiling: can GENERator-v2-prokaryote-1.2b-base beat an order-3 Markov chain",
+    "verdict": "blocked:untried-arm",
+    "unchanged_by_this_link": true,
+    "measured": ["promoter-lora-150bp-finetune", "frame-aligned-cds-corpus-pretrain-then-finetune", "cds-conditioning-matched-retrain"],
+    "killed": ["cds-adapter-unconditional-rescore"],
+    "still_planned": ["cds-conditioning-matched-full-duration-arm-B", "cds-shuffled-slice-control-matched-duration"]
+  },
+
+  "corrections_to_the_record": [
+    "A state report earlier on 2026-12-14 said the Kaggle GPU route was 'effectively dead right now' and that GPU work 'stays parked until Kaggle moves'. The queue DID move: this kernel went QUEUED -> RUNNING -> COMPLETE at 20:43 after ~16.5 h of 10-minute polls. The claim was wrong when written; a long queue is not a dead queue.",
+    "The same report said the generator 'has never produced a number'. That part STANDS and is reinforced by this artifact -- the completed link produced none, by design."
+  ],
+
+  "next_link": {
+    "slug": "glm-cds-chain-l3",
+    "slug_is_clean": true,
+    "slug_verified_how": "kernels_status refuses it with Kaggle's wrong-slug error while the control slug glm-cds-chain-l1 resolves COMPLETE on the same call and auth -- so the refusal is slug-nonexistence, not an auth fault",
+    "resume_from": "attach glm-cds-chain-l2 as an input source; the chain checkpoint is at its /chain_ck, arm=cond",
+    "steps_to_cover": 27089,
+    "estimated_hours": 3.02,
+    "MANDATORY_BEFORE_PUSH": "uv run python scripts/kaggle/dryrun_kernel.py scripts/kaggle/glm_cds_cond_kernel.py -- the standing rule is NEVER PUSH A CDS KERNEL WITHOUT DRIVING IT LOCALLY FIRST (four submissions were burned at 30-70 min each for one measurement; three of four failures were locally detectable in seconds)",
+    "not_launched_here_because": "the invocation was a read-only state request; committing ~3 h of a finite weekly GPU quota is not implied by a question about current state"
+  },
+
+  "honest_limits": [
+    "A COMPLETE status plus a self-verified checkpoint means the plumbing ran. It is not evidence the arm is right, and this link deliberately scored nothing.",
+    "The projected 3.02 h for the remainder assumes the observed 8,963 steps/hour holds; it is one link's rate, not a measured distribution.",
+    "69.3% of the schedule is a STEP fraction, not a progress fraction toward any result -- the result needs the scoring link that follows."
+  ]
+}

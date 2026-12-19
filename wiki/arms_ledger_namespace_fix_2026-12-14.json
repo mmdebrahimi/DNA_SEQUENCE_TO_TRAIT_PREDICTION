@@ -1,0 +1,51 @@
+{
+  "schema": "arms-ledger-namespace-fix-v1",
+  "date": "2026-12-14",
+  "plan": "plans/Unsquat_The_Reserved_Ceiling_Namespace_Without_Costing_The_Auto_Optimize_Rail_Plan/technical-plan.md",
+  "status": "as-built",
+  "defect": {
+    "summary": "Three scripts resolved 'the ceiling criterion' by assuming the `ceiling:` namespace held exactly one member. A second ceiling criterion was declared on 2026-12-07 (commit 2ffab24d), so the assumption broke and stayed broken for 7 days.",
+    "sites": {
+      "scripts/declare_successor_arms.py": "raised DeclareError; 7 call sites across 2 scripts route through it",
+      "scripts/freeze_positional_arm_bar.py": "raised BarRefused; the function is PUBLIC and imported by 3 sibling freeze scripts",
+      "scripts/positional_arm_memo.py": "FAILED SILENTLY - a len(crits)==1 guard simply skipped, so the memo rendered without its DECISIONS verdict and printed no error",
+      "tests/test_positional_arm_record.py": "FOURTH site, missed by the plan and by the execute-time re-grep, which searched scripts/ and counted test sites as 11 latent `next(...)` bindings without noticing this file holds a full resolver of its own. Anchored 2026-12-14."
+    },
+    "why_the_naive_fix_was_rejected": "The in-repo regression guard instructs renaming the squatting criterion off `ceiling:`. Measured: optimize_driver.py:226 filters on that exact tag and its own comment states 'Tagging a criterion `ceiling:` IS the opt-in' for auto-optimize, so a rename silently drops the GENERator capacity question out of rail R12. ArmsLedger.all_ceiling_verdicts() does NOT filter, so blocking() - and R5/R6 - survive a rename; only R12 is lost. That asymmetry is what made the choice decidable.",
+    "the_fix": "Anchor the resolver on `ceiling: best achievable prediction of bacterial promoter`. NOT invented here: tests/test_arms_ledger_name_and_unit_hygiene.py:63 and tests/test_arms_ledger_stack_arm.py:115 already defined exactly that string. A fallback accepts a lone bare `ceiling:` criterion, because an uncrowded namespace is unambiguous without an anchor and every synthetic fixture uses a generic key. A fallback accepts a lone bare `ceiling:` criterion, because an uncrowded namespace is unambiguous without an anchor and every synthetic fixture uses a generic key -- without it the anchor broke five fixtures."
+  },
+  "measured": {
+    "baseline": {
+      "failed": 79,
+      "passed": 430,
+      "skipped": 4,
+      "files": 20,
+      "exit": 1
+    },
+    "after": {
+      "failed": 0,
+      "passed": 512,
+      "skipped": 8,
+      "files": 20,
+      "exit": 0
+    },
+    "failures_fixed": 75,
+    "regressions_introduced": 0,
+    "residual_all_pre_existing": true,
+    "residual_tests": [],
+    "residual_attribution": "CORRECTED 2026-12-14, same day, and the correction overturns this field's own first version. It read 'all 8 appear verbatim in the baseline failure list, so they are not touched by this change'. True and MISLEADING: 'pre-existing' was measured against a baseline taken SEVEN DAYS into the breakage. All 8 traced to one assert in tests/test_positional_arm_record.py, reached through that file's OWN bare-prefix resolver -- a FOURTH reader the three-script fix did not touch. The 2026-12-02 full-suite baseline has that file at 16 passed / 0 failed and it is unmodified since, so the 8 went red with the other 71 at commit 2ffab24d. They were this defect's blast radius, not unrelated failures, and reporting them as pre-existing understated the fix's scope while implying a residual that did not exist. Anchoring the fourth site closed them: 78 passed / 0 failed. Found by a post-execution documentation agent reading the tracebacks, not by the run that reported them.",
+    "failures_retired_as_skips": 4,
+    "skip_accounting": "SKIPS WENT 4 -> 8 AND ALL FOUR NEW ONES WERE BASELINE FAILURES, so '79 fixed' would overstate by 4. The honest split of the 79 is 75 assertions now PASSING and 4 now legitimately RETIRED as skips: the three parametrized cases of test_each_declared_arm_is_in_the_state_a_planned_arm_must_be_in plus test_the_live_verdict_is_blocked_while_any_declared_arm_is_unrun. They skip because every arm on the promoter criterion is now `measured` (15 measured / 0 planned, confirmed by running scripts/positional_arm_memo.py for real) so the planned-state guard has no subject -- an R6 retirement condition that was UNREACHABLE while the resolver raised before the skip check could evaluate. A fail that becomes a skip is not a fix; it is a guard whose subject went away. Caught on review, not by the run that reported it.",
+    "test_count_reconciles": "baseline 79+430+4 = 513 tests; final 512+8 = 520; the 7 difference is exactly the 7 tests added post-execution in fea837b0."
+  },
+  "baseline_correction": "The plan recorded 88 failed / 372 passed over 19 files. That was stale by one commit: tests/test_mission_prose_claims.py was repaired earlier the same day, and tests/test_freeze_positional_arm_bar.py was ADDED to the set here because it holds the second defect site. The live baseline measured at execute time is 79/430/4 over 20 files, and that is what the comparison uses.",
+  "step_3_not_landed": {
+    "what": "Moving substrate-change-constructed-eukaryotic-or-human-panel-UNRUN onto its own HUMAN lentiMPRA ceiling criterion.",
+    "built_and_measured": true,
+    "cost": "30 additional failures, measured by reverting it and re-running the 8 affected files: 43 failures with the move vs 13 without, on identical code.",
+    "why_deferred": "About thirty guards pin the arm's presence UNDER the bacterial criterion by name (test_the_eukaryotic_arm_is_still_present, test_the_human_arms_metric_is_not_read_as_best, ...). They are not wrong, they are located. Re-pointing them is a distinct change needing its own plan.",
+    "what_changed_for_it": "The namespace collision WAS the blocker and is now gone. Verified while the move was applied: blocking() reported the new criterion at blocked:single-arm and the bacterial ceiling stayed met, exactly as designed."
+  },
+  "frozen_five_unchanged": true,
+  "guard_name_overclaim": "test_the_generator_criterion_does_NOT_squat_the_reserved_ceiling_prefix PASSED while the condition in its own name stayed true, because redefining CRITERION_PREFIX narrowed what it tested. Bare-`ceiling:` co-tenancy is now INTENTIONAL (it is the R12 auto-optimize opt-in), so the guard was renamed to ..._does_NOT_collide_with_the_promoter_resolver and its docstring now states that the invariant is COLLISION-freedom, not namespace exclusivity. Same class as this repo's `--help` over-claims: a surface asserting a rule the code deliberately stopped following."
+}

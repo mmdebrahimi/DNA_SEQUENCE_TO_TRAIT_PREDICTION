@@ -1,0 +1,282 @@
+{
+ "schema": "glm-generator-deconfound-v1",
+ "date": "2026-12-05",
+ "question": "the generator negative was measured on an ACCESSORY-BIASED withheld set, so it was confounded with ordinary out-of-distribution failure. Does it survive on the NON-accessory withheld set?",
+ "no_new_compute": "every figure is re-derived from committed artifacts; no checkpoint was loaded, nothing was re-scored, no GPU was used",
+ "basis": "each arm's signal capture as a FRACTION of the matched order-3 E. coli chain's, both as a margin below uniform ln4=1.3862943611; ratio = 1 + delta/chain_margin",
+ "the_two_eval_sets": {
+  "withheld_orthology_free": "withheld MG1655 windows whose gene has NO draft counterpart -- ACCESSORY-biased, absent from the corpus by construction, so confounded with out-of-distribution failure",
+  "ortholog_bearing": "withheld MG1655 windows whose gene DOES have a draft counterpart -- withheld by SEQUENCE but orthologous to training data. This is the non-accessory complement and it REMOVES that confound"
+ },
+ "finding": {
+  "any_arm_reaching_the_chain": 0,
+  "mean_ratio_accessory_biased_set": 0.6031,
+  "mean_ratio_non_accessory_set": 0.347,
+  "direction": "the negative STRENGTHENS when the confound is removed -- every arm's ratio is LOWER on the non-accessory set than on the accessory-biased one",
+  "decisiveness": {
+   "arms_with_ci_excluding_zero_non_accessory": "6 of 6",
+   "arms_with_ci_excluding_zero_accessory_biased": "4 of 6",
+   "note": "the non-accessory set is also better POWERED: on the accessory-biased set at n=120 two of three arms have a delta CI spanning zero, while every non-accessory measurement excludes it"
+  },
+  "the_chain_also_benefits_from_orthology": "the chain's own margin RISES on the non-accessory set, so the ratio falls partly because the comparator improves. The model's ABSOLUTE margin falls too, so the conclusion does not depend on which basis is read"
+ },
+ "the_spread_is_seed_width": {
+  "cells": [
+   {
+    "eval_set": "ortholog_bearing",
+    "n": 120,
+    "same_config_seed_gap_nats": 0.0062,
+    "largest_between_config_gap_nats": 0.0032,
+    "seed_gap_is_the_larger": true
+   },
+   {
+    "eval_set": "ortholog_bearing",
+    "n": 500,
+    "same_config_seed_gap_nats": 0.0033,
+    "largest_between_config_gap_nats": 0.0017,
+    "seed_gap_is_the_larger": true
+   },
+   {
+    "eval_set": "withheld_orthology_free",
+    "n": 120,
+    "same_config_seed_gap_nats": 0.0015,
+    "largest_between_config_gap_nats": 0.0011,
+    "seed_gap_is_the_larger": true
+   },
+   {
+    "eval_set": "withheld_orthology_free",
+    "n": 500,
+    "same_config_seed_gap_nats": 0.0016,
+    "largest_between_config_gap_nats": 0.0008,
+    "seed_gap_is_the_larger": true
+   }
+  ],
+  "n_cells_supporting": 4,
+  "n_cells": 4,
+  "reading": "where the seed gap is the larger, the three arms are NOT resolvable from one another, so 'the spread is seed-width' is measured, not asserted"
+ },
+ "honest_limits": [
+  "This de-confounds ONE axis -- accessory/out-of-distribution membership. It does NOT resolve the leakage question: the sibling arm's graded branch is LEAK_WAS_REAL_AND_SMALL with a difference-in-differences CI that INCLUDES zero, so the leak is unresolved rather than absent.",
+  "The total signal window is small on both sets -- the chain's own margin below uniform is 0.027-0.040 nats against uniform 1.386, i.e. 2-3%. Every ratio here is a fraction of that small margin.",
+  "Three arms of ONE generator class at ONE scale (6k steps) plus two re-pretrains. This is NOT a scale ladder, so it does not establish that more scale would fail -- only that nothing measured so far reaches the chain.",
+  "`ortholog_bearing` windows are withheld by SEQUENCE but their genes are orthologous to training data, which is a WEAKER withholding than the accessory set. That is the point -- it isolates promoter structure from corpus membership -- but it means the two sets are not interchangeable and neither alone is 'the' withheld set."
+ ],
+ "rows": [
+  {
+   "artifact": "wiki/glm_beyond_kmer_runs_committed_2026-11-24/run_committed_ortholog_bearing_120x30.json",
+   "arm": "diffusion-masked-150bp-6ksteps-cpu (committed ckpt)",
+   "eval_set": "ortholog_bearing",
+   "eval_set_meaning": "withheld MG1655 promoter windows WHOSE GENE HAS a draft counterpart",
+   "n_windows": 120,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0248,
+   "null_ce_nats": 1.346,
+   "chain_margin_below_uniform": 0.040294,
+   "model_margin_below_uniform": 0.015494,
+   "same_basis_ratio": 0.3845,
+   "ci95_on_delta": [
+    -0.0352,
+    -0.0137
+   ],
+   "n_windows_model_better": 38
+  },
+  {
+   "artifact": "wiki/glm_repretrain_scored_2026-11-25/run2_reseed_seed1_ortholog_bearing_120x30.json",
+   "arm": "representative re-pretrain, reseed (seed 1)",
+   "eval_set": "ortholog_bearing",
+   "eval_set_meaning": "withheld MG1655 promoter windows WHOSE GENE HAS a draft counterpart",
+   "n_windows": 120,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0216,
+   "null_ce_nats": 1.346,
+   "chain_margin_below_uniform": 0.040294,
+   "model_margin_below_uniform": 0.018694,
+   "same_basis_ratio": 0.4639,
+   "ci95_on_delta": [
+    -0.0321,
+    -0.0106
+   ],
+   "n_windows_model_better": 42
+  },
+  {
+   "artifact": "wiki/glm_repretrain_scored_2026-11-25/run1_representative_ortholog_bearing_120x30.json",
+   "arm": "representative-re-pretrain-excluding-draft-ecoli",
+   "eval_set": "ortholog_bearing",
+   "eval_set_meaning": "withheld MG1655 promoter windows WHOSE GENE HAS a draft counterpart",
+   "n_windows": 120,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0278,
+   "null_ce_nats": 1.346,
+   "chain_margin_below_uniform": 0.040294,
+   "model_margin_below_uniform": 0.012494,
+   "same_basis_ratio": 0.3101,
+   "ci95_on_delta": [
+    -0.0382,
+    -0.0167
+   ],
+   "n_windows_model_better": 36
+  },
+  {
+   "artifact": "wiki/glm_leak_did_n500_2026-11-28/committed_ortholog_bearing_500x30.json",
+   "arm": "diffusion-masked-150bp-6ksteps-cpu (committed ckpt)",
+   "eval_set": "ortholog_bearing",
+   "eval_set_meaning": "withheld MG1655 promoter windows WHOSE GENE HAS a draft counterpart",
+   "n_windows": 500,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.021,
+   "null_ce_nats": 1.356,
+   "chain_margin_below_uniform": 0.030294,
+   "model_margin_below_uniform": 0.009294,
+   "same_basis_ratio": 0.3068,
+   "ci95_on_delta": [
+    -0.026,
+    -0.0156
+   ],
+   "n_windows_model_better": 173
+  },
+  {
+   "artifact": "wiki/glm_leak_did_n500_2026-11-28/run2_reseed_seed1_ortholog_bearing_500x30.json",
+   "arm": "representative re-pretrain, reseed (seed 1)",
+   "eval_set": "ortholog_bearing",
+   "eval_set_meaning": "withheld MG1655 promoter windows WHOSE GENE HAS a draft counterpart",
+   "n_windows": 500,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0193,
+   "null_ce_nats": 1.356,
+   "chain_margin_below_uniform": 0.030294,
+   "model_margin_below_uniform": 0.010994,
+   "same_basis_ratio": 0.3629,
+   "ci95_on_delta": [
+    -0.0242,
+    -0.0141
+   ],
+   "n_windows_model_better": 179
+  },
+  {
+   "artifact": "wiki/glm_leak_did_n500_2026-11-28/run1_representative_ortholog_bearing_500x30.json",
+   "arm": "representative-re-pretrain-excluding-draft-ecoli",
+   "eval_set": "ortholog_bearing",
+   "eval_set_meaning": "withheld MG1655 promoter windows WHOSE GENE HAS a draft counterpart",
+   "n_windows": 500,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0226,
+   "null_ce_nats": 1.356,
+   "chain_margin_below_uniform": 0.030294,
+   "model_margin_below_uniform": 0.007694,
+   "same_basis_ratio": 0.254,
+   "ci95_on_delta": [
+    -0.0277,
+    -0.0171
+   ],
+   "n_windows_model_better": 175
+  },
+  {
+   "artifact": "wiki/glm_beyond_kmer_runs_committed_2026-11-24/run_committed_withheld_orthology_free_120x30.json",
+   "arm": "diffusion-masked-150bp-6ksteps-cpu (committed ckpt)",
+   "eval_set": "withheld_orthology_free",
+   "eval_set_meaning": "withheld MG1655 promoter windows whose gene has NO draft counterpart",
+   "n_windows": 120,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0094,
+   "null_ce_nats": 1.356,
+   "chain_margin_below_uniform": 0.030294,
+   "model_margin_below_uniform": 0.020894,
+   "same_basis_ratio": 0.6897,
+   "ci95_on_delta": [
+    -0.0198,
+    0.0015
+   ],
+   "n_windows_model_better": 46
+  },
+  {
+   "artifact": "wiki/glm_repretrain_scored_2026-11-25/run2_reseed_seed1_withheld_orthology_free_120x30.json",
+   "arm": "representative re-pretrain, reseed (seed 1)",
+   "eval_set": "withheld_orthology_free",
+   "eval_set_meaning": "withheld MG1655 promoter windows whose gene has NO draft counterpart",
+   "n_windows": 120,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.009,
+   "null_ce_nats": 1.356,
+   "chain_margin_below_uniform": 0.030294,
+   "model_margin_below_uniform": 0.021294,
+   "same_basis_ratio": 0.7029,
+   "ci95_on_delta": [
+    -0.0193,
+    0.0019
+   ],
+   "n_windows_model_better": 49
+  },
+  {
+   "artifact": "wiki/glm_repretrain_scored_2026-11-25/run1_representative_withheld_orthology_free_120x30.json",
+   "arm": "representative-re-pretrain-excluding-draft-ecoli",
+   "eval_set": "withheld_orthology_free",
+   "eval_set_meaning": "withheld MG1655 promoter windows whose gene has NO draft counterpart",
+   "n_windows": 120,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0105,
+   "null_ce_nats": 1.356,
+   "chain_margin_below_uniform": 0.030294,
+   "model_margin_below_uniform": 0.019794,
+   "same_basis_ratio": 0.6534,
+   "ci95_on_delta": [
+    -0.0202,
+    -0.0004
+   ],
+   "n_windows_model_better": 49
+  },
+  {
+   "artifact": "wiki/glm_leak_did_n500_2026-11-28/committed_withheld_orthology_free_500x30.json",
+   "arm": "diffusion-masked-150bp-6ksteps-cpu (committed ckpt)",
+   "eval_set": "withheld_orthology_free",
+   "eval_set_meaning": "withheld MG1655 promoter windows whose gene has NO draft counterpart",
+   "n_windows": 500,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0127,
+   "null_ce_nats": 1.3596,
+   "chain_margin_below_uniform": 0.026694,
+   "model_margin_below_uniform": 0.013994,
+   "same_basis_ratio": 0.5242,
+   "ci95_on_delta": [
+    -0.0181,
+    -0.0074
+   ],
+   "n_windows_model_better": 191
+  },
+  {
+   "artifact": "wiki/glm_leak_did_n500_2026-11-28/run2_reseed_seed1_withheld_orthology_free_500x30.json",
+   "arm": "representative re-pretrain, reseed (seed 1)",
+   "eval_set": "withheld_orthology_free",
+   "eval_set_meaning": "withheld MG1655 promoter windows whose gene has NO draft counterpart",
+   "n_windows": 500,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0119,
+   "null_ce_nats": 1.3596,
+   "chain_margin_below_uniform": 0.026694,
+   "model_margin_below_uniform": 0.014794,
+   "same_basis_ratio": 0.5542,
+   "ci95_on_delta": [
+    -0.0174,
+    -0.0063
+   ],
+   "n_windows_model_better": 198
+  },
+  {
+   "artifact": "wiki/glm_leak_did_n500_2026-11-28/run1_representative_withheld_orthology_free_500x30.json",
+   "arm": "representative-re-pretrain-excluding-draft-ecoli",
+   "eval_set": "withheld_orthology_free",
+   "eval_set_meaning": "withheld MG1655 promoter windows whose gene has NO draft counterpart",
+   "n_windows": 500,
+   "checkpoint_step": 6000,
+   "paired_delta_nats": -0.0135,
+   "null_ce_nats": 1.3596,
+   "chain_margin_below_uniform": 0.026694,
+   "model_margin_below_uniform": 0.013194,
+   "same_basis_ratio": 0.4943,
+   "ci95_on_delta": [
+    -0.0189,
+    -0.0081
+   ],
+   "n_windows_model_better": 194
+  }
+ ]
+}
