@@ -61,7 +61,7 @@
  "RUN_FACTS": {
   "status": "KernelWorkerStatus.COMPLETE",
   "wallclock_min": 201.0,
-  "gpu_hours": 5.72,
+  "gpu_hours": "5.72 CUMULATIVE quota reading, NOT this run's cost. The probe spent 2.36 h earlier the same day, so this run cost about 3.36 h. Corrected 2026-12-19 -- the raw reading was first written as if it were the run's price, which would overstate the base arm's cost by 70 percent.",
   "arm_done_count": 45,
   "expected_cells": 45,
   "score_only_mode": {
@@ -92,7 +92,8 @@
   },
   "3_the_n45_kernel_is_UNTRACKED": {
    "what": "scripts/kaggle/glm_cds_base_n45_kernel.py is not in git, while both siblings (glm_cds_base_probe_kernel.py, cds_cond_kernel_template.py) are tracked.",
-   "consequence": "the kernel that produced this verified gate is not reproducible from the repo; its sha256 is recorded above as an interim measure."
+   "consequence": "the kernel that produced this verified gate is not reproducible from the repo; its sha256 is recorded above as an interim measure.",
+   "status_RESOLVED": "Fixed in commit dc7ece79, which tracked the file. Recorded because the audit found it untracked, and because the sha256 above was captured while it still was."
   }
  },
  "A_FOURTH_NARRATIVE_DEFECT_IN_THE_KERNELS_OWN_OUTPUT": {
@@ -105,7 +106,7 @@
  "WHAT_THIS_RECORD_DOES_NOT_ESTABLISH": [
   "ANY base-vs-l3 comparison. The 45 base cells are not graded, no reporting spec is frozen, and the grader cannot read them yet (see the blocker below).",
   "That base is deterministic. One seed, reproduced across runs of two different shapes. 45 fresh seeds exist but their spread has not been computed.",
-  "That the gap between the published base figure and l3 will land anywhere in particular. Under the pilot's own numbers -- sd 6.79, n=45, half-width about 2.04 -- the pilot mean of -1.27 sits between the equivalence bound and the detection floor, so INDETERMINATE is the likeliest landing. That is an arithmetic expectation, not a result.",
+  "Where the base-vs-l3 gap will land. STRUCK 2026-12-19, SAME DAY: an earlier version of this list said INDETERMINATE was 'the likeliest landing'. That is unsupportable, because the answer INVERTS with whichever spread you borrow. Half-width at n=45 is t_crit * sd / sqrt(45), t_crit 2.0154: at the base-minus-cond pilot sd of 6.79 it is 2.04, so a mean near -1.27 is INDETERMINATE (inside the detection floor, outside the +/-3.00 equivalence bound); at the 4.4793 measured for l3-minus-l1 it is 1.35, and the same mean lands INSIDE the equivalence bound. Two defensible spreads, two opposite verdicts. Quoting one as likely is the same overclaim retracted earlier today about equivalence being 'arguably the likeliest' outcome -- a borrowed interval width says nothing about where the interval will be CENTRED. The thresholds are stated as a function of sd and nothing is predicted.",
   "That the fix generalises past this kernel. See open defect 2."
  ],
  "THE_BLOCKER_BETWEEN_HERE_AND_A_GRADE": {
@@ -119,10 +120,27 @@
   "measured": "tests/test_build_glm_cds_capacity_kernel.py -> 7 failed, 8 passed, 1 skipped.",
   "pre_existing_NOT_caused_by_this_audit": "Established by measurement, not assumed: the same file was reverted to HEAD and re-run, giving an IDENTICAL 7 failed / 8 passed / 1 skipped. The comment stamp added to that builder on 2026-12-19 causes none of them.",
   "the_failing_assertion": "test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe -- '<kernel> is STALE against cds_cond_kernel_template.py + recipe <n> -- re-emit it'. Five emitted kernels: link1, link2, link3, smoke1, smoke2.",
-  "the_cause": "commit 05b80ace -- 'the base probe ran on CPU: dev stayed None and .to(None) is a no-op' -- is the last change to cds_cond_kernel_template.py. The fix for the placement defect is what made every previously-emitted kernel stale against its own template.",
   "so_the_red_is_CORRECT_and_that_is_the_awkward_part": "Those five kernels genuinely do not carry the device fix. The test is reporting a true fact. But re-emitting them would rewrite the kernels of runs that are already COMPLETE, so clearing the red means editing historical artifacts -- which is why it is recorded rather than done.",
   "how_far_the_exposure_actually_reaches": "Narrow. The defect fires only when `dev` is never assigned, which requires a ZERO-ADAPTER run. LINK kernels train adapters, so their per-adapter loop runs and `dev` gets assigned. A stale LINK kernel is not silently a CPU run; it is a kernel missing a guard it cannot currently trip.",
   "why_it_still_matters": "This project's own record states that a permanently-red suite trains readers to discount red. Seven red tests whose message says 're-emit it' invite exactly the wrong reflex -- re-emitting completed runs' kernels to get green.",
-  "status": "OPEN, and the decision is whose-call rather than technical: leave red and documented, re-emit the five and accept rewritten historical kernels, or scope the test to kernels not yet run."
- }
+  "status": "OPEN, and the decision is whose-call rather than technical: leave red and documented, re-emit the five and accept rewritten historical kernels, or scope the test to kernels not yet run.",
+  "all_seven_failing_tests_named": [
+   "test_every_emitted_kernel_is_current_with_its_template_and_payload[cds_cond_kernel_template.py-glm_cds_cond_kernel.py]",
+   "test_the_drift_check_covers_every_kernel_the_builder_can_emit",
+   "test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe[...link1...-1]",
+   "test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe[...link2...-2]",
+   "test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe[...link3...-3]",
+   "test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe[...smoke1...-smoke1]",
+   "test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe[...smoke2...-smoke2]"
+  ],
+  "NOT_ALL_SEVEN_ARE_STALENESS": "Six are staleness. The second, test_the_drift_check_covers_every_kernel_the_builder_can_emit, is a COVERAGE test -- it asserts the drift check sees every kernel the builder can emit, which is a different failure and may well be the untracked n45 kernel not appearing in the builder's recipe list. Lumping it in with the five LINK rows, as the first version of this finding did by comparing only COUNTS, hid that.",
+  "the_cause_CORRECTED": "An earlier version of this finding blamed commit 05b80ace, the CPU fix, on the grounds that it is the template's LAST change. That is wrong and the reasoning was lazy -- last-toucher is not cause. MEASURED: the five LINK kernels were last committed 2026-12-13 (9ef92eb9), while the template has changed three times since -- c46ed6c5 on 12-15, 8fa22840 on 12-16, and 05b80ace on 12-19. So these kernels went stale on 2026-12-15, FOUR DAYS before the CPU fix, and have been red through two subsequent template commits. The CPU fix inherited a red suite; it did not create one.",
+  "what_that_changes": "It makes the finding worse, not better. A suite that went red on 12-15 and stayed red through 12-16 and 12-19 is the documented failure mode -- a permanently-red surface nobody reads -- and it means two commits shipped on top of it without the red being noticed. The remedy question is unchanged; the history is now accurate."
+ },
+ "kernel_sha256_scope": "sha256 of the LOCAL file at scripts/kaggle/glm_cds_base_n45_kernel.py. It is NOT a check against the copy Kaggle executed -- no diff against the remote copy was performed. The 'untracked' finding below was true when the audit started and was RESOLVED by the same commit that carries this record, which added the file to git.",
+ "STILL_NOT_DONE_IN_THIS_AUDIT": [
+  "Whether note() persists the false Arm-B verdict to an output FILE as well as the log stream. Named in the fourth-finding block, still unchecked.",
+  "A sweep of the template and grader for other arm-specific literals. Two more were found opportunistically (the verdict string and the reconcile 'why'); no systematic pass was run.",
+  "The handoff document at C:/Users/Laptop Portable/Documents/dna_decode_cowork_handoff_2026-12-19.md carries 8 hits for the refuted shape-dependence belief and has NOT been corrected. It is outside the repo and a peer is reasoning from it."
+ ]
 }

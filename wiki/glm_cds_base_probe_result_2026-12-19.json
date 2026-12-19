@@ -250,5 +250,14 @@
       "why_refuse_not_coerce": "silently rewriting None to 'auto' fixes this instance and leaves the next caller free to reintroduce it"
     },
     "tests": "tests/test_cds_score_only.py 34 -> 36. Both PROVEN NON-VACUOUS: reverting each fix makes exactly these two fail, restoring makes them pass. The source-level test exists because the guard alone would be dead code if the caller still passed None."
+  },
+  "ANSWERED_2026_12_19_THE_ARM_RAN_AND_ITS_GATE_PINNED_THE_GPU_VALUE": {
+    "what_this_answers": "DECISIONS_NEEDED.1, 'whether to buy the base arm now that it is affordable -- this is the live call'. It is no longer live: the arm was bought and RAN the same day.",
+    "outcome": "glm-cds-base-n45 COMPLETE in 201.0 min, 45 of 45 cells, about 3.36 h of GPU. Its reconcile gate matched the chain-shaped GPU value 0.9571 at delta 0.0.",
+    "the_consequence_this_file_WITHHELD_is_now_discharged": "This artifact withheld the frozen bar's REPRODUCES consequence -- re-pinning base against a score-only reference -- pending a prior-load probe. Correctly so: the cause was not prior load but CPU placement, and re-pinning against 0.975 would have enshrined the artifact. No re-pin happened; 0.9571 stands as canonical, which this file already argued.",
+    "PER_SEED_BASE_LEVELS_ARE_CPU_VALUES": "The four cells under PER_SEED_BASE_LEVELS_codon_mode (seeds 11, 23, 29, 31) were all produced on the CPU path and are NOT the levels of the arm that ran. Seeds 23, 29 and 31 also exist as GPU cells in the n45 run under byte-identical keys. Do not read these as base's levels and do not merge them -- see the DO_NOT_MERGE stamp on wiki/glm_cds_base_probe_a_grid_2026-12-19.json.",
+    "SO_IS_THE_SD_IN_DECISIONS_NEEDED_3": "The '~3.5-4.5 percent-closed points' per-seed base sd in DECISIONS_NEEDED.3 is derived from CPU-produced cells and the published five-seed figure, so it is not a measurement of the instrument that ran. The 45 GPU cells now exist and their spread has deliberately NOT been computed, because no reporting spec for the contrast is frozen.",
+    "what_is_STILL_OPEN": "DECISIONS_NEEDED.2 -- whether DURATION_CLOSES_THE_GAP_TO_BASE is retired -- remains the user's call and is untouched by any of this.",
+    "evidence": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json"
   }
 }
