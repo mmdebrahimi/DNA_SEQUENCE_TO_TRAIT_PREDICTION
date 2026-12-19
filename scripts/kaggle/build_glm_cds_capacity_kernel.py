@@ -208,6 +208,29 @@ LINK_RECIPES = {
         "CDS_SCORE_SETS": "cds",
         "CDS_RECONCILE": "base:11:0.95710:0.99770:0.62260",
     },
+    # THE BASE ARM AT THE FULL n=45, the shape base-at-blockA-seeds should have had. These are the
+    # UNION of block A's 23 and block B's 22 scoring seeds -- verified disjoint, 45 distinct, and
+    # seed 11 deliberately absent because it is the reconcile PIN rather than a scored cell. Pairing
+    # on exactly l3's seeds is the whole design: null and ceiling are bit-identical functions of
+    # corpus / natural_set / seed, so a per-seed base-minus-l3 difference shares its denominator and
+    # measures the model term alone. n=45 rather than 23 because the half-width cushion against the
+    # 3.00 equivalence bound is 1.76x even at the upper 95 percent bound of the best paired sd
+    # estimate (l3-l1, 4.4793 at 44 df), where n=23 falls to 1.23x -- too near the 1.02x already
+    # rejected. The l3 half of every pair is measured already, so the extra 22 seeds cost base only.
+    #
+    # THE PIN IS THE CHAIN VALUE, 0.95710, AND THAT IS THIS RUN'S FIX-VERIFICATION. The 2026-12-19
+    # probe returned 0.97500 because `dev` stayed None and the model never left the CPU; on the
+    # fixed template base runs on the GPU and must reproduce the chain value exactly. The gate runs
+    # BEFORE any fresh seed, so a still-broken fix costs ONE cell and refuses, never a session.
+    "base-n45": {
+        "CDS_SCORE_ONLY": "1",
+        "CDS_SCORE_BASE": "1",
+        # CDS_SCORE_ADAPTERS deliberately NOT baked -- the template default is already "" and the
+        # builder refuses a knob whose bake changes no line.
+        "CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241",
+        "CDS_SCORE_SETS": "cds",
+        "CDS_RECONCILE": "base:11:0.95710:0.99770:0.62260",
+    },
     "scoreonly-b": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
                     "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241",
                     "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
