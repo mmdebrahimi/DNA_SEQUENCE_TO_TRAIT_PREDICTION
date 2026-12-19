@@ -130,3 +130,49 @@ def test_the_equivalence_verdict_names_training_not_duration_on_a_base_pair():
     dout = g.contrast(dgrid, "l3_88287", dgrid, "l1_6792", dseeds)
     assert dout["VERDICT_AMENDED_RULE"] == "DURATION_BUYS_NOTHING_within_the_equivalence_bound", \
         dout["VERDICT_AMENDED_RULE"]
+
+
+def test_a_real_effect_inside_the_bound_is_not_labelled_buys_nothing():
+    """AMENDMENT 12 defines REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND by the two CONFIDENCE INTERVALS
+    alone -- "excludes zero in both units AND lies entirely within +/-3.00 points / +/-0.0135 gap" --
+    and says in the same entry that "filing it under BUYS_NOTHING denies a measured effect".
+
+    The implementation additionally required the robustness companion, so a contrast whose CI
+    excluded zero in BOTH units while signed-rank failed fell through to the bare equivalence branch
+    and was labelled BUYS_NOTHING: the exact outcome the bar names as wrong. Found by independent
+    review 2026-12-19; this is that review's counterexample, which it derived by arithmetic alone.
+
+    33 differences at -0.001 .. -0.033 and 12 at +1.001 .. +1.012. The positives take ranks 34..45,
+    so W+ = 474 against a null centre of n(n+1)/4 = 517.5 and the greater tail fails, while the mean
+    sits at +0.25593 with a CI comfortably clear of zero and far inside the bound.
+    """
+    g = _grader()
+    null, ceiling = 0.9977, 0.4977          # denom 0.5 -> gap diff is exactly -0.005 x point diff
+    denom = null - ceiling
+    diffs = [-0.001 * (k + 1) for k in range(33)] + [1.001 + 0.001 * k for k in range(12)]
+    assert len(diffs) == 45
+
+    grid = {}
+    for k, d in enumerate(diffs):
+        seed = 101 + k
+        grid["base|cds|%d" % seed] = {
+            "codon": {"null": null, "ceiling": ceiling, "model": 0.95}}
+        grid["l3_88287|cds|%d" % seed] = {
+            "codon": {"null": null, "ceiling": ceiling, "model": 0.95 + d * denom / 100.0}}
+    seeds = [101 + k for k in range(45)]
+
+    out = g.contrast(grid, "base", grid, "l3_88287", seeds)
+
+    # The fixture must actually BE the ambiguous configuration, or the test proves nothing.
+    lo, hi = out["points"]["ci95"]
+    assert lo > 0 and hi > 0, ("points CI must exclude zero", out["points"]["ci95"])
+    glo, ghi = out["gap"]["ci95"]
+    assert glo < 0 and ghi < 0, ("gap CI must exclude zero", out["gap"]["ci95"])
+    assert out["WITHIN_EQUIVALENCE_BOUND"] is True
+    assert out["clears_t_in_both_units"] is True
+    assert out["robustness_amended_signed_rank"] is False, "signed-rank must FAIL here"
+
+    for field in ("VERDICT_LITERAL_RULE", "VERDICT_AMENDED_RULE"):
+        v = out[field]
+        assert v == "REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND", (field, v)
+        assert "BUYS_NOTHING" not in v, (field, v)

@@ -265,7 +265,18 @@ def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
         # bound the bar set as the threshold of mattering. That is reachable here -- it needs the sd
         # under about 5 points -- and it is arguably the MOST informative outcome available, so it
         # gets its own label instead of being filed under either neighbour.
-        if clears and equiv:
+        # ROBUSTNESS IS DELIBERATELY NOT A TERM HERE, and that is the bar's wording, not a choice
+        # made at the keyboard. AMENDMENT 12 defines this label as "the 95 percent CI excludes zero
+        # in both units AND lies entirely within +/-3.00 points / +/-0.0135 gap" -- the intervals
+        # alone -- and says in the same breath that "filing it under BUYS_NOTHING denies a measured
+        # effect". This branch used to require `clears`, i.e. the robustness companion as well, so a
+        # contrast whose CI excluded zero in BOTH units while the signed-rank companion failed fell
+        # through to the bare equivalence branch and was labelled BUYS_NOTHING -- the exact outcome
+        # the bar names as wrong. Found by independent review 2026-12-19 and REPRODUCED: 33 small
+        # negative differences and 12 differences near +1.0 give points CI [+0.118, +0.393] and gap
+        # CI [-0.00197, -0.00059], both excluding zero and both far inside the bounds, with W+ = 474
+        # against a null centre of 517.5 so the greater tail fails.
+        if t_both and equiv:
             return "REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND"
         if clears:
             return "CLEARS_THE_STANDARD"
