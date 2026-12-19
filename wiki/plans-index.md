@@ -1280,3 +1280,15 @@ plumbing exercised under a canned result, and a seed-major scoring grid.
 - Step 3 re-applies the human-substrate criterion reverted earlier on 2026-12-14, under the `ceiling:` tag so R12 still sees it. The earlier revert's stated reason (a red surface where a regression could not be told from noise) is discharged by Steps 1-2; the real blocker was that the new criterion was a third squat on the same reserved namespace.
 
 ---
+
+## [plan_file: Settle_Whether_Score_Only_Base_Is_A_Stable_Instrument_Before_Buying_The_Base_Arm_Plan/] 2026-12-19
+**Status:** candidate
+**Summary:** The CDS duration contrast now CLEARS at n=45 but Arm B's OUTCOME is still unassigned, because the base arm that would assign it refused its reconcile gate after measuring that base's percent-closed is kernel-shape dependent by 4.77 points.
+**Key decisions:**
+- Buy a ~0.78 h reproducibility probe BEFORE the ~3.88 h arm: pin base at its own score-only value (0.97500, artifact-grounded from the refused run's returned `arm_base_cds_s11.json`) rather than the chain value that caused the refusal.
+- Reject n=23 on sizing: its half-width against the 3.00 equivalence bound is 2.94, a cushion of 1.02x, against a 5-point pilot sd that this project saw err 3.27x one day earlier. n=45 is the floor at 1.47x.
+- Refresh-gate the full 45-cell buy rather than squeeze it into a 6 percent quota margin; cancel it outright if the probe does not reproduce, since averaging a non-reproducible instrument answers nothing.
+- Assemble a seed-matched grid for any base-vs-l3 look instead of extending the grader, which correctly refuses mismatched seed sets.
+
+---
+

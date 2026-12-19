@@ -1,0 +1,32 @@
+{
+ "record": "glm-cds-base-scoreonly-reference",
+ "date": "2026-12-16",
+ "WHY_THIS_FILE_EXISTS": "the ONLY score-only-shaped measurement of the untrained base arm in existence. Produced as the reconcile cell of glm-cds-base-at-blocka-seeds, the run that REFUSED, and returned as a real artifact (arm_base_cds_s11.json, 14467 bytes) rather than only a log line. It is the PIN SOURCE for the reproducibility probe.",
+ "THE_CELL": {
+  "key": "base|cds|11",
+  "feature_mode": "codon",
+  "model": 0.975,
+  "null": 0.9977,
+  "ceiling": 0.6226,
+  "percent_closed": 6.051719541455626,
+  "derivation": "re-derived through scripts/build_cds_grid_from_arms.py (exit 0) from the returned arm file; no value in this record was hand-typed",
+  "arm_file_sha256_12": "06356624c704"
+ },
+ "THE_VALUE_IT_DISAGREES_WITH": {
+  "chain_shaped_model": 0.9571,
+  "chain_shaped_percent_closed": 10.823780325246622,
+  "committed_grids_carrying_it": {
+   "wiki/glm_cds_chain_link1_grid_2026-12-14.json": 0.9571,
+   "wiki/glm_cds_cond_l3_raw_grid_2026-12-15.json": 0.9571,
+   "wiki/glm_cds_cond_matched_raw_grid_2026-12-13.json": 0.9571
+  },
+  "note": "all 3 grids carrying base|cds|11 are CHAIN-shaped runs that train an arm, and they agree to the digit. The determinism claim was therefore only ever tested WITHIN one kernel structure.",
+  "shape_gap_percent_closed_points": -4.772060783790995
+ },
+ "HOW_THIS_IS_USED_AND_WHY_IT_IS_NOT_CIRCULAR": "pinning a fresh score-only run against THIS value tests whether the score-only shape reproduces itself. That IS the measurement the probe exists to make. It would be circular only if the result were then reported as agreement with the PUBLISHED record, which it is not -- the published record is the chain value above, and the whole point is that the two differ.",
+ "HONEST_LIMITS": [
+  "ONE cell at ONE seed. Nothing here says the 4.77-point shape gap holds at other seeds.",
+  "The direction (score-only scores WORSE, i.e. closes less headroom) is from this single cell.",
+  "The mechanism is an UNFALSIFIED HYPOTHESIS recorded in wiki/glm_cds_base_arm_reconcile_refusal_2026-12-16.json; this file makes no causal claim."
+ ]
+}

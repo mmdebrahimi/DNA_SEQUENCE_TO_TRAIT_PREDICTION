@@ -180,6 +180,23 @@ LINK_RECIPES = {
     "scoreonly-a": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
                     "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127",
                     "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
+    "base-scoreonly-probe": {
+        "CDS_SCORE_ONLY": "1",
+        "CDS_SCORE_BASE": "1",
+        # CDS_SCORE_ADAPTERS deliberately NOT baked: the template default is already "" and the
+        # builder refuses a knob whose bake changes no line. Scoring base ALONE is the point.
+        #
+        # Seeds 23/29/31 are the FIRST THREE of block A's list, chosen so l3 cells already exist
+        # at each -- which is what lets a seed-matched base-vs-l3 grid be assembled afterwards with
+        # no further GPU spend. The grader REFUSES mismatched seed sets, so this matters.
+        "CDS_SEEDS": "23,29,31",
+        "CDS_SCORE_SETS": "cds",
+        # THE SCORE-ONLY PIN, not the chain pin (0.9571) that caused the refusal. Pinning a fresh
+        # score-only run against the score-only reference tests whether that shape reproduces
+        # ITSELF -- the measurement this probe exists to make. Source:
+        # wiki/glm_cds_base_scoreonly_reference_2026-12-16.json
+        "CDS_RECONCILE": "base:11:0.975:0.9977:0.6226",
+    },
     "base-at-blockA-seeds": {
         "CDS_SCORE_ONLY": "1",
         "CDS_SCORE_BASE": "1",

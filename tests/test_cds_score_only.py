@@ -413,3 +413,80 @@ def test_the_adapter_verified_note_is_reachable_from_the_stub_path():
     last = m.STATE["steps"][-1]
     assert last["step"] == "score_only_adapter_verified"
     assert last["at_step"] == 6792 and last["SYNTHETIC_STUB_VALUES"] is True
+
+
+# --- the base arm's own pin (added 2026-12-19) ---------------------------------------------------
+#
+# WHY THESE EXIST. `glm-cds-base-at-blocka-seeds` REFUSED at its reconcile gate because it was
+# pinned at the CHAIN-shaped base value (0.9571) while running in SCORE-ONLY shape, where base
+# scores 0.97500. That is a 4.77-point gap in percent-closed -- the size of the whole duration
+# effect -- so the pin is not a formality. These guards stop it drifting back.
+
+
+def test_parse_reconcile_accepts_a_base_labelled_pin():
+    """The base arm is pinned like any other arm. `parse_reconcile` must not special-case labels:
+    the score-only probe's entire design depends on being able to pin `base`."""
+    m = _template()
+    got = m.parse_reconcile("base:11:0.975:0.9977:0.6226")
+    assert len(got) == 1
+    e = got[0]
+    assert e["label"] == "base"
+    assert isinstance(e["seed"], int) and e["seed"] == 11
+    assert isinstance(e["model"], float) and abs(e["model"] - 0.97500) < 1e-9
+    assert isinstance(e["null"], float) and abs(e["null"] - 0.99770) < 1e-9
+    assert isinstance(e["ceiling"], float) and abs(e["ceiling"] - 0.62260) < 1e-9
+
+
+def test_the_base_probe_recipe_pins_the_score_only_value_and_not_the_chain_value():
+    """The defect this guards is EXACTLY the one that burned a Kaggle session: pinning base at the
+    value three committed CHAIN-shaped grids agree on, while running in score-only shape.
+
+    The expected number is read from the committed reference artifact, never typed here -- a pin
+    asserted against a literal in its own test file verifies nothing.
+    """
+    import json
+
+    ref = json.loads(
+        (_ROOT / "wiki" / "glm_cds_base_scoreonly_reference_2026-12-16.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    expected_model = ref["THE_CELL"]["model"]
+    chain_model = ref["THE_VALUE_IT_DISAGREES_WITH"]["chain_shaped_model"]
+    assert abs(expected_model - chain_model) > 1e-3, (
+        "the reference no longer records two DIFFERENT values, so this test has nothing to "
+        "discriminate and the pin it protects has lost its purpose"
+    )
+
+    builder = (_ROOT / "scripts" / "kaggle" / "build_glm_cds_capacity_kernel.py").read_text(
+        encoding="utf-8"
+    )
+    import re
+
+    block = re.search(
+        r'"base-scoreonly-probe":\s*\{(.*?)\n    \},', builder, re.S
+    )
+    assert block, "the base-scoreonly-probe recipe is gone; update or delete this guard"
+    pin = re.search(r'"CDS_RECONCILE":\s*"([^"]+)"', block.group(1))
+    assert pin, "the probe recipe no longer bakes a reconcile pin"
+    parts = pin.group(1).split(":")
+    assert parts[0] == "base" and int(parts[1]) == 11
+    assert abs(float(parts[2]) - expected_model) < 1e-9, (
+        "the probe's pin is %s but the committed score-only reference is %s" % (parts[2], expected_model)
+    )
+    assert abs(float(parts[2]) - chain_model) > 1e-3, (
+        "the probe's pin has drifted back to the CHAIN value, which is what caused the refusal"
+    )
+
+
+def test_an_empty_adapter_spec_is_refused_by_default_and_allowed_only_for_a_base_only_run():
+    """`allow_empty` exists so a base-only score-only run has one arm and no adapters. The DEFAULT
+    must keep refusing, because in the ordinary shape (base dropped) no adapters means no arms at
+    all -- a run that would load the model, score nothing, and report COMPLETE."""
+    m = _template()
+    assert m.parse_score_adapters("", allow_empty=True) == []
+    with pytest.raises(SystemExit) as e:
+        m.parse_score_adapters("")
+    assert "CDS_SCORE_BASE" in str(e.value), (
+        "the refusal should name the flag that legitimately permits an empty spec"
+    )
