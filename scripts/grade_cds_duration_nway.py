@@ -207,6 +207,25 @@ def _direction(arm_a: str, arm_b: str, mean: float) -> str:
            "percent-closed is better)" % (better, worse, arm_a, arm_b)
 
 
+def _equiv_label(arm_a: str, arm_b: str) -> str:
+    """The equivalence VERDICT string, for THIS pair.
+
+    THIRD instance of one defect class, found by an independent review on 2026-12-19. `DIRECTION`
+    and the scope sentence were both derived from the arms earlier that day; the equivalence verdict
+    itself stayed hardcoded to "DURATION", so a base pair landing inside the bound would have
+    returned DURATION_BUYS_NOTHING for a contrast that has no duration axis. That is not a remote
+    branch -- equivalence is arguably the MOST LIKELY outcome for base-vs-l3, because the open
+    question is precisely whether the trained arm is distinguishable from the untrained one. A
+    verdict naming the wrong mechanism is worse here than elsewhere: the verdict string is the field
+    a reader quotes.
+
+    A non-base pair keeps the exact prior string, so every duration grade is byte-identical.
+    """
+    if "base" in {arm_a, arm_b}:
+        return "TRAINING_BUYS_NOTHING_within_the_equivalence_bound"
+    return "DURATION_BUYS_NOTHING_within_the_equivalence_bound"
+
+
 def _scope(arm_a: str, arm_b: str) -> str:
     """What CLEARS does and does not license, for THIS pair."""
     arms = {arm_a, arm_b}
@@ -253,7 +272,7 @@ def contrast(grid_a: dict, arm_a: str, grid_b: dict, arm_b: str,
         # INDETERMINATE TAKES PRECEDENCE over equivalence only when the CI is too wide to be inside
         # the bound; a CI genuinely inside it IS the positive evidence of smallness the bar demands.
         if equiv:
-            return "DURATION_BUYS_NOTHING_within_the_equivalence_bound"
+            return _equiv_label(arm_a, arm_b)
         return "INDETERMINATE_UNDERPOWERED"
 
     return {

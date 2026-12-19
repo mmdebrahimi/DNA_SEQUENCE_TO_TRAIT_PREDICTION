@@ -78,3 +78,55 @@ def test_the_direction_and_scope_prose_is_derived_from_the_arm_labels_not_hardco
         assert "longer training" not in m._direction("base", "l3_88287", mean), (
             "the hardcoded duration wording must not reappear on a pair with no duration axis"
         )
+
+
+def _equiv_grid(arm_a: str, arm_b: str, diffs, null=0.9977, ceiling=0.6226):
+    """A grid whose arm_a-minus-arm_b percent-closed differences are exactly `diffs`.
+
+    Shared null/ceiling per seed is the real geometry (both are bit-identical functions of corpus,
+    natural_set and seed), so the difference is a pure model term scaled by the shared denominator.
+    """
+    denom = null - ceiling
+    base_model = 0.95
+    grid = {}
+    for k, d in enumerate(diffs):
+        seed = 101 + k
+        other = base_model + d * denom / 100.0
+        for arm, model in ((arm_a, base_model), (arm_b, other)):
+            grid["%s|cds|%d" % (arm, seed)] = {
+                "codon": {"null": null, "ceiling": ceiling, "model": model}}
+    return grid, [101 + k for k in range(len(diffs))]
+
+
+def test_the_equivalence_verdict_names_training_not_duration_on_a_base_pair():
+    """THIRD instance of the hardcoded-duration-narrative defect, found by review 2026-12-19.
+
+    DIRECTION and the scope sentence were derived from the arms earlier the same day; the
+    equivalence VERDICT stayed hardcoded to "DURATION", so a base pair landing inside the bound
+    returned DURATION_BUYS_NOTHING for a contrast with no duration axis. Not a remote branch --
+    equivalence is arguably the LIKELIEST outcome for base-vs-l3, because the open question IS
+    whether the trained arm is distinguishable from the untrained one.
+
+    This asserts the VERDICT FIELD from `contrast()`, not the helper, so reverting the call site
+    fails it. An earlier version of this test called `_equiv_label` directly and passed with the
+    call site reverted -- vacuous, and caught by running exactly that revert.
+    """
+    g = _grader()
+    # Straddle zero so the t-test does NOT clear; stay far inside +/-3.00 so equivalence DOES hold.
+    diffs = [0.5, -0.4, 0.3, -0.6, 0.2, -0.1, 0.4, -0.3]
+
+    grid, seeds = _equiv_grid("base", "l3_88287", diffs)
+    out = g.contrast(grid, "base", grid, "l3_88287", seeds)
+    assert out["WITHIN_EQUIVALENCE_BOUND"] is True, out["points"]["ci95"]
+    assert out["clears_t_in_both_units"] is False, "test fixture must not clear the t-test"
+    for field in ("VERDICT_LITERAL_RULE", "VERDICT_AMENDED_RULE"):
+        v = out[field]
+        assert "BUYS_NOTHING" in v, (field, v)
+        assert "TRAINING" in v and "DURATION" not in v, (field, v)
+
+    # The duration pair must KEEP the published string -- a fix that moved it would silently
+    # rewrite an already-published verdict.
+    dgrid, dseeds = _equiv_grid("l3_88287", "l1_6792", diffs)
+    dout = g.contrast(dgrid, "l3_88287", dgrid, "l1_6792", dseeds)
+    assert dout["VERDICT_AMENDED_RULE"] == "DURATION_BUYS_NOTHING_within_the_equivalence_bound", \
+        dout["VERDICT_AMENDED_RULE"]
