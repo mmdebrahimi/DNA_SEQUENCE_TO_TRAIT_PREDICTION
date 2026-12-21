@@ -1,0 +1,28 @@
+{
+  "record": "glm-cds-cond-arm-b-bar-amendment-13",
+  "date": "2026-12-21",
+  "status": "DRAFT_UNRATIFIED",
+  "supersedes_nothing": "This AMENDS no threshold, no bound, no verdict string and no grader code. It discharges a condition the bar itself recorded as unearned. Nothing in amr_rules.py or any frozen file is touched.",
+  "THE_CORRECTION_I_OWE_THE_USER": {
+    "what_I_told_them": "That DURATION_CLOSES_THE_GAP_TO_BASE 'should probably be restated rather than retired' because 'the gap to base isn't closed, it's at parity because l1 started below base'.",
+    "why_that_was_wrong": "I had not opened the criterion. I inferred its meaning from its NAME. Read literally it says: 'cond-at-full minus cond-at-6792 CLEARS the standard, AND cond-at-full is no longer below the in-run base arm by a contrast that clears the standard.' Its own reading says 'the fine-tune's deficit to the untrained model was a duration artifact. Training to completion removes it.' That is NOT a claim that training exceeds base -- it is exactly the climb-from-below-to-parity shape today's grade measured. The criterion does not need restating; it needs DISCHARGING.",
+    "the_lesson": "A component's NAME is a hypothesis about its behaviour. 'CLOSES_THE_GAP' sounds like 'reaches or beats base'; the definition two lines away says 'is no longer below base by a clearing contrast'. Those differ exactly at parity, which is where the result landed. I have hit this failure mode three times this week -- read the definition before building on the name."
+  },
+  "WHAT_THE_GRADE_ACTUALLY_DOES_TO_THE_CRITERION": {
+    "condition_1": "cond-at-full minus cond-at-6792 CLEARS the standard. TRUE under the ratified amended rule: +4.5072, CI95 [+3.1615,+5.8530]. (The literal rule reads INDETERMINATE_UNDERPOWERED; the two disagree and amendment 12 ratified the amended rule.)",
+    "condition_2": "cond-at-full is no longer below base by a clearing contrast. TRUE -- AND NOW EARNED.",
+    "THE_LOAD_BEARING_CHANGE": "Amendment 12 recorded condition 2, verbatim, as satisfied by 'an UNDERPOWERED NULL, not by evidence: base minus cond-at-full is -1.2695 at p 0.697, n=5. Failing to detect is not evidence of none', and filed it as criteria-met-second-condition-unearned. TODAY CONVERTS THAT. At n=34 pre-registered the contrast is +0.1450 with CI95 [-1.8212,+2.1112] and gap CI95 [-0.009235,+0.008747] -- BOTH units inside the bar's own equivalence bound. That is positive evidence of smallness, which is precisely the thing a failure-to-detect is not. The condition is now met on the ground it previously lacked.",
+    "OUTCOME": "DURATION_CLOSES_THE_GAP_TO_BASE, both conditions earned.",
+    "mechanism_corroborates_the_reading": "The criterion's reading asserts the deficit 'was a duration artifact'. Measured: l1 minus base -3.3880, CI95 [-4.9383,-1.8378] (excludes zero), and l3 at parity. The deficit was real, and training to completion removed it. The bar's pre-registered reading describes what happened."
+  },
+  "WHAT_IT_DOES_NOT_LICENSE": {
+    "not_exceeds_base": "The criterion's own consequence says it: 'the next question is whether it exceeds base, which is a new arm and not this one.' Parity is not exceeding. The bar named this successor on 2026-12-13, before any of these numbers existed.",
+    "not_duration_helps_in_general": "l3 and l1 are two checkpoints of ONE trajectory (link 3 resumed link 1's adapter, digest 8989d36d29f50986, from_step 61198), so retrain variance never entered the CI. One trajectory is n=1 at the TRAINING level.",
+    "the_l1_wording": "Propagate 'l1 is below base at n=45', NOT 'training DAMAGED the model'. The damage reading is post-hoc, one trajectory, and its literal rule reads indeterminate."
+  },
+  "THE_TWO_SUCCESSOR_ARMS_AND_WHICH_ONE_THIS_DISCHARGE_POINTS_AT": {
+    "A_retrain_variance_floor_seeded_replicates": "DECLARED and PLANNED. Asks whether the result belongs to the RECIPE or to this one trajectory. It is the only arm now blocking the ceiling criterion.",
+    "B_continue_the_saved_l3_adapter_past_88287": "UNDECLARED. Asks the bar's own named next question, whether the climb EXCEEDS base. Stays within one trajectory and is powered by scoring seeds.",
+    "why_A_first": "Both are real, but A bounds EVERY number this family has published, including this discharge, while B extends one trajectory whose generalisability A is what establishes. B's answer is uninterpretable at n=1 trajectories for the same reason this one is. A is declared under R6 and already blocks the criterion; B is being declared here so it cannot evaporate."
+  }
+}
