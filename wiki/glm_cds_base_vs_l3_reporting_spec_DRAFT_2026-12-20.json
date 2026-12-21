@@ -12,25 +12,38 @@
     ],
     "why_it_is_a_draft_and_not_frozen": "Freezing an acceptance bar is the decision that determines what counts as a result. The user has asked for exactly one thing to be explicit in it (see THE_DISCLOSURE), and ratifying a bar is theirs. Soraya drafts; the user ratifies."
   },
-
   "THE_DISCLOSURE": {
     "user_instruction_verbatim": "That must remain explicit.",
     "what_must_remain_explicit": "That base values were read BEFORE this specification was written, so this spec cannot claim to predate exposure to the data it governs.",
-    "A_CORRECTION_TO_THE_COUNT_SORAYA_HAS_BEEN_REPORTING": {
-      "what_was_being_said": "Six of forty-five base values were seen before the spec was finalized.",
-      "what_the_artifacts_actually_show": "THREE of the forty-five fresh seeds are exposed in committed grids: 23, 29 and 31.",
-      "how_this_was_derived": "Enumerated every 'base|cds|<seed>' key across all committed wiki/*.json grids. Distinct base seeds present: 7, 11, 13, 17, 19, 23, 29, 31. Of those, 7/11/13/17/19 are the PUBLISHED five, which the grader excludes from the primary by rule regardless. The fresh-set exposure is therefore 23, 29, 31 and nothing else.",
-      "the_likely_origin_of_six": "A count of base READINGS rather than of fresh-seed exposures: probe-a holds four cells (seeds 11, 23, 29, 31), the superseded CPU reference pinned a value at seed 11, and the n45 reconcile gate read seed 11 again on GPU. That is six readings over four distinct seeds, only three of which are in the fresh set.",
-      "why_the_distinction_is_the_whole_point": "What can bias a primary computed on the fresh 45 is WHICH FRESH SEEDS were seen, not how many times any seed was read. Six readings over three fresh seeds is a three-seed exposure.",
-      "why_this_is_reported_rather_than_quietly_fixed": "The user required the disclosure be explicit. Writing 'six' into a frozen bar when the artifacts show three would be a fabricated disclosure, which is worse than none. The corrected figure is also the stronger one for the work: fewer fresh seeds were exposed than was being claimed."
+    "A_CORRECTION_TO_THIS_FILE_S_OWN_FIRST_VERSION": {
+      "what_the_first_version_claimed": "That 'six of forty-five' was wrong and the true figure is THREE fresh seeds, all CPU, and that the cells which would be graded at those seeds are different GPU cells so the exposure does not reach the graded values.",
+      "why_that_was_not_established": "The scan behind it counted 'base|cds|<seed>' keys in committed wiki/*.json grids. The n=45 base grid is NOT in wiki/ -- the run wrote arm files. So the scan measured COMMITTED-GRID exposure and could not see anything read from the n=45 run itself. It answered the question it was given, not the question that matters, which is what was READ.",
+      "the_authoritative_account_is_in_the_gate_record_and_had_not_been_opened": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json carries the key CPU_VS_GPU_DIVERGENCE_SEEDS_CORRECTED, which is itself a correction of an earlier key in the same file that had conflated sharing a seed with having measured a discrepancy at it. Verbatim structure: seed 11 is ONE rigorously measured discrepancy (CPU 0.97500 vs GPU 0.9571, both reconciled, delta 0.0 against their own references); seed 23 was OBSERVED to differ in passing (CPU 0.9445 vs a GPU value read incidentally from an arm_done line); seeds 29 and 31 have CPU values in the probe grid and GPU counterparts exist in the n45 run, but NO COMPARISON WAS PERFORMED at either. One measured, one observed, two unexamined.",
+      "THE_PART_THAT_REFUTES_THIS_FILE_S_FIRST_VERSION": "A GPU value at seed 23 WAS read. Seed 23 is in the fresh 45. So the claim that the exposure reaches only CPU readings, and never the cells that would be graded, is FALSE at seed 23. That paragraph has been removed rather than softened.",
+      "where_six_comes_from_and_what_is_still_unresolved": "The string 'six of forty-five' appears in NO artifact, NO ledger row and NO mailbox file in this repository -- searched. It entered through session reporting. A coherent reconstruction is six base READINGS: four CPU cells in the probe grid (seeds 11, 23, 29, 31) plus two GPU readings (seed 11's reconcile and seed 23's incidental arm_done value). That matches six exactly, but it is a RECONSTRUCTION and is labelled as one. What is NOT in doubt is the gate record's own breakdown, which is the figure this spec uses.",
+      "why_this_is_reported_as_a_discrepancy_rather_than_a_correction": "Two accountings disagree and only one of them is anchored in an artifact. Presenting the artifact-anchored one as a CORRECTION of the other would repeat the error that produced the first version: treating the answer to a narrower question as the answer to the question asked."
     },
-    "exposed_fresh_seeds": [23, 29, 31],
-    "exposure_artifact": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json",
-    "exposure_device": "CPU. Every cell in that grid is a CPU artifact; the file carries the key EVERY_CELL_IN_THIS_GRID_IS_A_CPU_ARTIFACT_DO_NOT_MERGE to say so.",
-    "exposure_is_not_the_graded_values": "The three CPU cells at seeds 23/29/31 are NOT the cells that would be graded. The n=45 run produced its own GPU cells at those seeds. So what was seen is a CPU-produced reading of the same seed, not the value that would enter the contrast. This WEAKENS the exposure but does not void it: a CPU reading at a seed still informs an expectation about that seed.",
-    "separately_the_published_five": "Base cells at seeds 7/11/13/17/19 have been visible since 2026-12-13. They are excluded from the primary by the grader's published-seed rule, independently of this spec."
+    "fresh_set_seeds_with_ANY_base_exposure": [
+      23,
+      29,
+      31
+    ],
+    "of_those_seeds_whose_GPU_value_was_read": [
+      23
+    ],
+    "published_seed_exposure_excluded_by_rule_regardless": [
+      7,
+      11,
+      13,
+      17,
+      19
+    ],
+    "exposure_artifacts": [
+      "wiki/glm_cds_base_probe_a_grid_2026-12-19.json -- CPU cells at seeds 11, 23, 29, 31; carries the key EVERY_CELL_IN_THIS_GRID_IS_A_CPU_ARTIFACT_DO_NOT_MERGE.",
+      "wiki/glm_cds_base_n45_gate_record_2026-12-19.json -- GPU seed 11 reconcile (0.9571) and the incidental GPU reading at seed 23."
+    ],
+    "the_merge_hazard_does_not_depend_on_any_of_this": "Seeds 23, 29 and 31 appear in BOTH grids under byte-identical keys whether or not their values were ever compared. That is why a merge must refuse the marked grid, and it is why the grader now takes a second grid instead of merging."
   },
-
   "THE_BAR": {
     "units_are_BOTH_and_this_is_inherited_not_chosen": {
       "EQUIV_POINTS": 3.0,
@@ -40,9 +53,9 @@
     },
     "ALPHA": 0.05,
     "test": "Paired, per seed, both units. Signed-rank passed method='exact'.",
-    "verdict_vocabulary": "Inherited verbatim from the existing grader: CLEARS_THE_STANDARD / REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND / INDETERMINATE_UNDERPOWERED, under both the literal and amended robustness rules. No new verdict string is introduced."
+    "verdict_vocabulary": "Inherited verbatim from the existing grader: CLEARS_THE_STANDARD / REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND / INDETERMINATE_UNDERPOWERED, under both the literal and amended robustness rules. No new verdict string is introduced.",
+    "one_sided_alternative_is_DATA_CHOSEN_and_this_is_existing_behaviour": "Read from the code rather than assumed: signed_rank_p sets alt = 'greater' if the observed mean is >= 0 else 'less' (line 139). So the alternative follows the sign of the data. TWO CONSEQUENCES. First, the orientation of the contrast is NOT outcome-determinative -- grading base minus l3 or l3 minus base cannot by itself decide whether CLEARS is reachable, because the test adapts either way. Second, and the user should know it: an alternative chosen from the observed sign makes a nominally one-sided test behave closer to two-sided at the same alpha. That is EXISTING frozen behaviour inherited from the amended standard, not something this spec introduces, and it is recorded here rather than changed, because changing it would be a bar edit."
   },
-
   "THE_ONE_OPEN_CHOICE_FOR_THE_USER": {
     "question": "Should the primary be computed on the 42 UNSEEN fresh seeds, or on all 45?",
     "why_it_is_the_user_s_and_not_Soraya_s": "It is an acceptance-bar definition, and it is being decided AFTER three fresh seeds were seen. Whichever is chosen, the choice itself is post-exposure.",
@@ -68,30 +81,28 @@
         "sd_6.7900_base_minus_cond_pilot": 2.1159,
         "sd_4.4793_l3_minus_l1_measured": 1.3958,
         "sd_4.1645_matched_base_minus_l1_pilot_n5": 1.2977
-      }
+      },
+      "what_it_would_actually_require": "CORRECTED: the first version of this file said option B needs no new code. Not true as built. PUBLISHED_SEEDS is a module constant at line 59 and is what drives the existing seen/unseen partition, and --drop-seed removes seeds from the pairing WITHOUT reporting them as a separate non-evidential block the way the published five are reported. So option B needs one of: a second constant naming the exposed fresh seeds and routed through the same reporting path, or a --reserve-seed flag that excludes from the primary while still emitting those cells in their own block. Small, but it is code, and claiming otherwise understated the cost of the option this file recommends."
     },
     "the_cost_of_option_B_is_small_and_measured": "Dropping three of forty-five seeds widens the half-width by 0.0760 points at the pilot spread and 0.0501 at the measured one. Whether that is worth a primary computed only on unseen cells is a judgement about the bar, not about the arithmetic.",
     "Soraya_s_draft_recommendation": "Option B, on one ground: the exposure is already a disclosure the user insisted be explicit, and option B is the only version where the primary needs no such disclosure at all. The grader needs no new code for it -- it already partitions seen from unseen seeds for the published five, and three more names enter the same mechanism. If the user prefers A, the disclosure above is what carries it, and A is defensible because the seen cells are CPU readings of different values."
   },
-
   "WHAT_IS_NEW_HERE_AND_THEREFORE_CHOSEN_POST_EXPOSURE": [
     "The seen/unseen partition of the fresh 45 into 42 + 3. The split exists only because the exposure happened, so it cannot be claimed to predate it.",
     "Nothing else. Both equivalence bounds, alpha, the test, the exact-method pin, the published-seed exclusion and the verdict strings are all inherited unchanged from the existing frozen bar and grader."
   ],
-
   "NO_PREDICTION_IS_MADE": {
     "statement": "This document states thresholds as a function of the sd that will be observed and predicts nothing about where the interval will be centred.",
     "why_it_says_so_explicitly": "An earlier version of the n45 gate record called INDETERMINATE 'the likeliest landing' and was struck the same day: the verdict inverts with whichever spread is borrowed, and a borrowed interval WIDTH says nothing about the interval's CENTRE. The three candidate spreads above are listed precisely so that no one of them can be presented as the expected one."
   },
-
   "HOW_TO_RUN_IT_ONCE_RATIFIED": {
     "note": "Recorded for completeness. Nothing below has been run against real base cells.",
     "invocation": "uv run python scripts/grade_cds_duration_nway.py --fresh <base grid> --fresh-subtrahend wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json --minuend base --subtrahend l3_88287 --drop-seed 11 --drop-reason \"published reconcile pin, absent from the base run\" --out wiki/glm_cds_base_vs_l3_grade_<date>.json",
     "why_two_grids_and_not_a_merge": "The base arm and l3 were produced by different runs and live in different files. contrast() has always read each arm from its own grid; only main() passed one grid twice, which is what --fresh-subtrahend fixes. Keeping the arms in separate files means their '<arm>|<set>|<seed>' keys are never combined, so a same-named cell cannot be overwritten invisibly. That is why this is a second-grid argument rather than a merge.",
     "do_NOT_pass_the_pooled_arguments": "--pooled-l1/--pooled-l3 render the duration contrast via the 'finetuned' arm of each file and cannot express base-vs-l3. As of 2026-12-20 the grader REFUSES that combination; before that fix it exited 0 and reported a figure computed from neither requested arm.",
-    "do_NOT_merge_in_the_probe_a_grid": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json holds CPU base cells at seeds 11, 23, 29 and 31. Three of those are in the fresh 45 under byte-identical keys, so admitting that file substitutes CPU values for GPU ones invisibly."
+    "do_NOT_merge_in_the_probe_a_grid": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json holds CPU base cells at seeds 11, 23, 29 and 31. Three of those are in the fresh 45 under byte-identical keys, so admitting that file substitutes CPU values for GPU ones invisibly.",
+    "outcome_neutrality_of_the_2026_12_20_grader_change": "Measured, and stated precisely rather than as 'byte-identical'. STDOUT for the published l3-vs-l1 invocation is byte-identical before and after. The --out JSON is ADDITIVE-ONLY: it gains exactly three keys (fresh_grid_subtrahend, dropped_seeds, drop_reason), no shared key differs, the per-seed points list is identical in order and value, and n_seeds is 45 both sides. Compared against b29943a7, not against prose."
   },
-
   "WHAT_THIS_SPEC_DOES_NOT_SETTLE": [
     "Whether DURATION_CLOSES_THE_GAP_TO_BASE should be retired. Open since 2026-12-16 and still the user's call.",
     "Whether the seven red tests are left red, re-emitted, or scoped.",
