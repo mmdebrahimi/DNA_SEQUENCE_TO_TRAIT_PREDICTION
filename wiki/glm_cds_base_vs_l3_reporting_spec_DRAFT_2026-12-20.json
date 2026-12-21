@@ -36,7 +36,55 @@
     "THE_CONSEQUENCE_THAT_CHANGES_THE_USERS_DECISION": "Option B -- primary on the 42 unseen fresh seeds -- is NOT IMPLEMENTABLE. It requires naming the 42, which requires knowing the 6, and the record does not. The only way to identify them is to re-read the arm_done lines in the run log, which is the exact act that caused the exposure and risks widening it past six. So the option this file previously RECOMMENDED cannot be executed as written.",
     "REVISED_RECOMMENDATION_all_45_with_disclosure": "Primary on all 45 fresh seeds, carrying this disclosure. Reasons, in order. (1) Option B is unidentifiable, above. (2) Partial pre-registration cannot be recovered by excluding an unknown set; excluding 42 nameable-but-arbitrary seeds would LOOK like the disciplined choice while resting on a set chosen after exposure -- strictly worse than disclosing. (3) 6 of 45 is 13.3% of the cells and the direction of any bias is unknown, since the values were read without being compared to anything. (4) All 45 is the full-power estimate (half-width 1.3457 at the measured sd 4.4793), so the honest option is also the better-powered one. THIS REVERSES THIS FILE'S OWN EARLIER RECOMMENDATION.",
     "what_this_costs_and_it_is_real": "The spec cannot claim to predate exposure to the cells it governs. It is a DISCLOSED-EXPOSURE reporting rule, not a pre-registration, and must not be described as one.",
-    "the_merge_hazard_is_untouched_by_any_of_this": "Seeds 23, 29 and 31 appear in BOTH grids under byte-identical keys whether or not their values were read or compared. That is why the grader now takes a second grid instead of merging."
+    "the_merge_hazard_is_untouched_by_any_of_this": "Seeds 23, 29 and 31 appear in BOTH grids under byte-identical keys whether or not their values were read or compared. That is why the grader now takes a second grid instead of merging.",
+    "FOURTH_AND_MEASURED_ACCOUNT_2026-12-21": {
+      "why_a_fourth": "The first three were all ARGUED from records. This one is MEASURED from the session transcript, which is where the exposure physically happened. It supersedes the count in every earlier version including the one committed hours ago.",
+      "method": "Scanned the session .jsonl for arm_done segments naming the base arm and extracted ONLY the seed integers and counts -- never line text, never a value. 124 transcript lines mention arm_done; 57 segments name base.",
+      "what_arm_done_carries_and_why_it_is_real_exposure": "kernel line 1937: note('arm_done', arm=..., natural_set=..., seed=..., model=got['model'][PRIMARY_MODE], null=got['null'][PRIMARY_MODE]). It carries model AND null AT THE GRADED MODE (codon). So each such line is an exposure of the graded value, not merely of a seed id. All 16 base seeds found carry a numeric model value.",
+      "MEASURED_RESULT": {
+        "distinct_base_seeds_with_an_arm_done_line": 16,
+        "published_among_them": [
+          7,
+          11,
+          13,
+          17,
+          19
+        ],
+        "note_on_published": "Excluded from the primary by standing rule regardless, so they cost nothing.",
+        "FRESH_SET_SEEDS_EXPOSED_n": 11,
+        "FRESH_SET_SEEDS_EXPOSED": [
+          23,
+          29,
+          31,
+          199,
+          211,
+          223,
+          227,
+          229,
+          233,
+          239,
+          241
+        ],
+        "certainly_n45_GPU_not_in_probe_a": [
+          199,
+          211,
+          223,
+          227,
+          229,
+          233,
+          239,
+          241
+        ],
+        "ambiguous_in_both_probe_a_and_n45": [
+          23,
+          29,
+          31
+        ],
+        "unexposed_fresh_seeds_n": 34
+      },
+      "WHY_ROW_58_SAID_SIX_AND_WAS_NOT_WRONG_WHEN_WRITTEN": "Row 58 recorded 6 as a point-in-time count and was accurate then. Exposure CONTINUED afterwards -- the tail seeds 199 to 241 look like a later status grep of the run's end -- and nothing updated the disclosure. THE LESSON IS THE SHAPE, NOT THE NUMBER: a disclosure written as a snapshot inside an ongoing session decays silently, because the act it describes can recur. The count must be re-measured at freeze time, which is what this section does.",
+      "THIS_REOPENS_OPTION_B_RATHER_THAN_CLOSING_IT": "The previous version said option B was unimplementable because the exposed seeds were unidentifiable. They ARE identifiable -- from the transcript, not from the records I searched. So option B is buildable TODAY with the existing --drop-seed / --drop-reason mechanism, which was rehearsed on twin grids carrying the real keys and yields PRIMARY (n=34 fresh seeds). Both of this file's earlier conclusions about option B -- 'recommended' then 'unimplementable' -- were reached without measuring the thing they turned on."
+    }
   },
   "THE_BAR": {
     "units_are_BOTH_and_this_is_inherited_not_chosen": {
@@ -51,41 +99,27 @@
     "one_sided_alternative_is_DATA_CHOSEN_and_this_is_existing_behaviour": "Read from the code rather than assumed: signed_rank_p sets alt = 'greater' if the observed mean is >= 0 else 'less' (line 139). So the alternative follows the sign of the data. TWO CONSEQUENCES. First, the orientation of the contrast is NOT outcome-determinative -- grading base minus l3 or l3 minus base cannot by itself decide whether CLEARS is reachable, because the test adapts either way. Second, and the user should know it: an alternative chosen from the observed sign makes a nominally one-sided test behave closer to two-sided at the same alpha. That is EXISTING frozen behaviour inherited from the amended standard, not something this spec introduces, and it is recorded here rather than changed, because changing it would be a bar edit."
   },
   "THE_ONE_OPEN_CHOICE_FOR_THE_USER": {
-    "question": "Should the primary be computed on the 42 UNSEEN fresh seeds, or on all 45?",
-    "why_it_is_the_user_s_and_not_Soraya_s": "It is an acceptance-bar definition, and it is being decided AFTER three fresh seeds were seen. Whichever is chosen, the choice itself is post-exposure.",
+    "status": "LIVE AND WELL-POSED FOR THE FIRST TIME. Earlier versions posed it against a wrong exposure set.",
     "option_A_all_45": {
-      "what": "Primary on all 45 fresh seeds, with the three-seed exposure disclosed.",
-      "for": "Uses the full run. The exposure is three CPU readings of seeds whose graded values are different GPU cells, so the contamination route is indirect.",
-      "against": "The bar is set by someone who has seen three of the cells it will be applied to.",
-      "n": 45,
-      "t_crit": 2.0154,
-      "half_width_at_candidate_spreads": {
-        "sd_6.7900_base_minus_cond_pilot": 2.0399,
-        "sd_4.4793_l3_minus_l1_measured": 1.3457,
-        "sd_4.1645_matched_base_minus_l1_pilot_n5": 1.2512
-      }
+      "primary_n": 45,
+      "half_width_points": 1.3457,
+      "t_crit_df44": 2.0154,
+      "pre_registration": "NONE for 11 of the 45 cells; carries the disclosure instead.",
+      "command_shape": "no --drop-seed"
     },
-    "option_B_42_unseen": {
-      "what": "Primary on the 42 fresh seeds excluding 23, 29 and 31; the three seen seeds reported separately as a non-evidential block, exactly as the published five already are.",
-      "for": "The primary is then computed only on cells nobody had seen when the bar was written. It reuses a mechanism the grader already has rather than inventing one.",
-      "against": "Discards three real GPU cells, and widens the interval slightly.",
-      "n": 42,
-      "t_crit": 2.0195,
-      "half_width_at_candidate_spreads": {
-        "sd_6.7900_base_minus_cond_pilot": 2.1159,
-        "sd_4.4793_l3_minus_l1_measured": 1.3958,
-        "sd_4.1645_matched_base_minus_l1_pilot_n5": 1.2977
-      },
-      "what_it_would_actually_require": "CORRECTED: the first version of this file said option B needs no new code. Not true as built. PUBLISHED_SEEDS is a module constant at line 59 and is what drives the existing seen/unseen partition, and --drop-seed removes seeds from the pairing WITHOUT reporting them as a separate non-evidential block the way the published five are reported. So option B needs one of: a second constant naming the exposed fresh seeds and routed through the same reporting path, or a --reserve-seed flag that excludes from the primary while still emitting those cells in their own block. Small, but it is code, and claiming otherwise understated the cost of the option this file recommends."
+    "option_B_34_unexposed": {
+      "primary_n": 34,
+      "half_width_points": 1.5629,
+      "t_crit_df33": 2.0345,
+      "pre_registration": "GENUINE: not one of these 34 cells has been read.",
+      "cost_vs_A": "half-width widens by 0.2172 points, from 1.3457 to 1.5629 -- both far inside the +/-3.00 equivalence bound, so neither option is disqualified on power.",
+      "command_shape": "--drop-seed for each of [23, 29, 31, 199, 211, 223, 227, 229, 233, 239, 241], with --drop-reason",
+      "mechanism_exists": "scripts/grade_cds_duration_nway.py --drop-seed/--drop-reason; rehearsed on twins at n=34, exit 0, and the guard refuses a drop with no reason."
     },
-    "the_cost_of_option_B_is_small_and_measured": "Dropping three of forty-five seeds widens the half-width by 0.0760 points at the pilot spread and 0.0501 at the measured one. Whether that is worth a primary computed only on unseen cells is a judgement about the bar, not about the arithmetic.",
-    "Soraya_s_draft_recommendation": "Option B, on one ground: the exposure is already a disclosure the user insisted be explicit, and option B is the only version where the primary needs no such disclosure at all. The grader needs no new code for it -- it already partitions seen from unseen seeds for the published five, and three more names enter the same mechanism. If the user prefers A, the disclosure above is what carries it, and A is defensible because the seen cells are CPU readings of different values.",
-    "STATUS_2026-12-21": "LARGELY CLOSED BY MEASUREMENT, not by preference. Option B is unidentifiable (see THE_DISCLOSURE), so the live choice is: accept all-45-with-disclosure, or direct that the run log be re-read to identify the six seeds -- which risks widening the exposure and is the user's call, not mine."
+    "MY_RECOMMENDATION_under_delegation": "Option B as the PRIMARY and option A as a DECLARED SECONDARY, both emitted from one run. That is the only arrangement where the headline rests on cells nobody has read while the full-power estimate is still reported, and it costs 0.2172 points of half-width. Declaring A as secondary BEFORE seeing either is what keeps it honest; computing A first and B afterwards would not be.",
+    "WHAT_REMAINS_GENUINELY_THE_USERS": "Ratifying that arrangement, since it is an acceptance-bar choice. Proceeding under delegation on the recommendation above; redirect costs nothing because both numbers are reported."
   },
-  "WHAT_IS_NEW_HERE_AND_THEREFORE_CHOSEN_POST_EXPOSURE": [
-    "The seen/unseen partition of the fresh 45 into 42 + 3. The split exists only because the exposure happened, so it cannot be claimed to predate it.",
-    "Nothing else. Both equivalence bounds, alpha, the test, the exact-method pin, the published-seed exclusion and the verdict strings are all inherited unchanged from the existing frozen bar and grader."
-  ],
+  "WHAT_IS_NEW_HERE_AND_THEREFORE_CHOSEN_POST_EXPOSURE": "Everything except the 34/11 split is inherited UNCHANGED from the frozen bar: EQUIV_POINTS 3.00, EQUIV_GAP 0.0135, ALPHA 0.05, PRIMARY_MODE 'codon', the published-seed exclusion, both verdict rules and every verdict string. The split is the one new element and it is chosen post-exposure; it is derived from a measurement of which cells were read, not selected to favour an outcome, and the alternative is reported beside it.",
   "NO_PREDICTION_IS_MADE": {
     "statement": "This document states thresholds as a function of the sd that will be observed and predicts nothing about where the interval will be centred.",
     "why_it_says_so_explicitly": "An earlier version of the n45 gate record called INDETERMINATE 'the likeliest landing' and was struck the same day: the verdict inverts with whichever spread is borrowed, and a borrowed interval WIDTH says nothing about the interval's CENTRE. The three candidate spreads above are listed precisely so that no one of them can be presented as the expected one."

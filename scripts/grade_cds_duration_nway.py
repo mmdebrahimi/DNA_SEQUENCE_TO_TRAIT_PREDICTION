@@ -517,6 +517,13 @@ def main(argv=None) -> int:
              p["points"]["ci95"][0], p["points"]["ci95"][1], p["points"]["ci95_half_width"]))
     print("  literal rule : %s" % p["VERDICT_LITERAL_RULE"])
     print("  amended rule : %s" % p["VERDICT_AMENDED_RULE"])
+    # THE VERDICT IS SIGN-BLIND and `DIRECTION` has carried the answer in the --out JSON since
+    # 2026-12-19 -- but stdout showed only the labels, and stdout is what a terminal reader sees.
+    # DEMONSTRATED 2026-12-21 on synthetic twins carrying the real seed keys: a points mean of
+    # -26.1185, CI95 [-26.6073, -25.6298] with the SUBTRAHEND decisively better, prints
+    # CLEARS_THE_STANDARD under both rules. Reuses the existing _direction() via the field it
+    # already populates; no field, threshold or verdict string moves, and nothing new is computed.
+    print("  DIRECTION    : %s" % p["DIRECTION"])
     return 0
 
 

@@ -288,3 +288,32 @@ def test_dropping_a_seed_without_a_reason_is_refused(tmp_path):
     with pytest.raises(SystemExit):
         g.main(["--fresh", base, "--fresh-subtrahend", l3,
                 "--minuend", "base", "--subtrahend", "l3_88287", "--drop-seed", "11"])
+
+def test_stdout_names_the_DIRECTION_so_a_sign_blind_verdict_cannot_be_misread(tmp_path):
+    """A clearing verdict says nothing about WHICH ARM won, and stdout used to show only labels.
+
+    The field has been in the --out JSON since 2026-12-19; this pins that a TERMINAL reader sees it
+    too. Non-vacuous by construction: the same assertion is made for BOTH signs, so a hardcoded
+    sentence favouring either arm fails one of the two halves.
+    """
+    import subprocess, sys, json as _j
+    def grid(seeds, arm, model):
+        return {"grid": {"%s|cds|%d" % (arm, s): {m: {"null": 0.90, "ceiling": 0.60,
+                "ceiling_values": [0.60] * 5, "uniform": 0.99, "model": model}
+                for m in ("kmer", "both", "codon")} for s in seeds}}
+    seeds = [11] + [s for s in range(23, 220) if all(s % d for d in range(2, s)) ][:45]
+    for base_model, l3_model, winner, loser in ((0.70, 0.78, "base", "l3_88287"),
+                                                (0.78, 0.70, "l3_88287", "base")):
+        a = tmp_path / ("a_%s.json" % winner)
+        b = tmp_path / ("b_%s.json" % winner)
+        a.write_text(_j.dumps(grid(seeds, "l3_88287", l3_model)), encoding="utf-8")
+        b.write_text(_j.dumps(grid(seeds, "base", base_model)), encoding="utf-8")
+        r = subprocess.run([sys.executable, "scripts/grade_cds_duration_nway.py",
+                           "--fresh", str(a), "--fresh-subtrahend", str(b),
+                           "--minuend", "l3_88287", "--subtrahend", "base"],
+                          capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        assert "DIRECTION" in r.stdout, "stdout must name the direction: %r" % r.stdout
+        line = [x for x in r.stdout.splitlines() if "DIRECTION" in x][0]
+        assert ("%s is BETTER" % winner) in line, line
+        assert ("%s is BETTER" % loser) not in line, line
