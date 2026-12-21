@@ -1,0 +1,101 @@
+{
+  "record": "glm-cds-base-vs-l3-reporting-spec",
+  "status": "DRAFT_UNRATIFIED",
+  "date": "2026-12-20",
+  "WHAT_THIS_IS_AND_IS_NOT": {
+    "is": "A drafted reporting specification for the base-vs-l3_88287 contrast, written so the user can ratify or redirect it in one read. It is Soraya's draft of a technical document; the ACCEPTANCE BAR it proposes is a user authority call.",
+    "is_not": [
+      "Frozen. No sha256 is stamped, no lock manifest references it, and no script reads it.",
+      "Wired. scripts/grade_cds_duration_nway.py does not consult this file. Grading still requires an explicit invocation.",
+      "A grade. No base cell value is read or quoted anywhere in this document. The 45 base cells remain ungraded.",
+      "A prediction. Every threshold below is stated as a function of the sd that will be observed. Nothing here says where the interval will land."
+    ],
+    "why_it_is_a_draft_and_not_frozen": "Freezing an acceptance bar is the decision that determines what counts as a result. The user has asked for exactly one thing to be explicit in it (see THE_DISCLOSURE), and ratifying a bar is theirs. Soraya drafts; the user ratifies."
+  },
+
+  "THE_DISCLOSURE": {
+    "user_instruction_verbatim": "That must remain explicit.",
+    "what_must_remain_explicit": "That base values were read BEFORE this specification was written, so this spec cannot claim to predate exposure to the data it governs.",
+    "A_CORRECTION_TO_THE_COUNT_SORAYA_HAS_BEEN_REPORTING": {
+      "what_was_being_said": "Six of forty-five base values were seen before the spec was finalized.",
+      "what_the_artifacts_actually_show": "THREE of the forty-five fresh seeds are exposed in committed grids: 23, 29 and 31.",
+      "how_this_was_derived": "Enumerated every 'base|cds|<seed>' key across all committed wiki/*.json grids. Distinct base seeds present: 7, 11, 13, 17, 19, 23, 29, 31. Of those, 7/11/13/17/19 are the PUBLISHED five, which the grader excludes from the primary by rule regardless. The fresh-set exposure is therefore 23, 29, 31 and nothing else.",
+      "the_likely_origin_of_six": "A count of base READINGS rather than of fresh-seed exposures: probe-a holds four cells (seeds 11, 23, 29, 31), the superseded CPU reference pinned a value at seed 11, and the n45 reconcile gate read seed 11 again on GPU. That is six readings over four distinct seeds, only three of which are in the fresh set.",
+      "why_the_distinction_is_the_whole_point": "What can bias a primary computed on the fresh 45 is WHICH FRESH SEEDS were seen, not how many times any seed was read. Six readings over three fresh seeds is a three-seed exposure.",
+      "why_this_is_reported_rather_than_quietly_fixed": "The user required the disclosure be explicit. Writing 'six' into a frozen bar when the artifacts show three would be a fabricated disclosure, which is worse than none. The corrected figure is also the stronger one for the work: fewer fresh seeds were exposed than was being claimed."
+    },
+    "exposed_fresh_seeds": [23, 29, 31],
+    "exposure_artifact": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json",
+    "exposure_device": "CPU. Every cell in that grid is a CPU artifact; the file carries the key EVERY_CELL_IN_THIS_GRID_IS_A_CPU_ARTIFACT_DO_NOT_MERGE to say so.",
+    "exposure_is_not_the_graded_values": "The three CPU cells at seeds 23/29/31 are NOT the cells that would be graded. The n=45 run produced its own GPU cells at those seeds. So what was seen is a CPU-produced reading of the same seed, not the value that would enter the contrast. This WEAKENS the exposure but does not void it: a CPU reading at a seed still informs an expectation about that seed.",
+    "separately_the_published_five": "Base cells at seeds 7/11/13/17/19 have been visible since 2026-12-13. They are excluded from the primary by the grader's published-seed rule, independently of this spec."
+  },
+
+  "THE_BAR": {
+    "units_are_BOTH_and_this_is_inherited_not_chosen": {
+      "EQUIV_POINTS": 3.0,
+      "EQUIV_GAP": 0.0135,
+      "source": "scripts/grade_cds_duration_nway.py lines 56-57, which carry the frozen bar at wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json. NOT re-chosen here.",
+      "the_conjunction": "Equivalence requires the CI to lie entirely within +/-3.00 points AND entirely within +/-0.0135 gap. A points-only interval can satisfy its bound while the gap interval does not; treating either alone as settling the verdict is the error already retracted once in the n45 gate record."
+    },
+    "ALPHA": 0.05,
+    "test": "Paired, per seed, both units. Signed-rank passed method='exact'.",
+    "verdict_vocabulary": "Inherited verbatim from the existing grader: CLEARS_THE_STANDARD / REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND / INDETERMINATE_UNDERPOWERED, under both the literal and amended robustness rules. No new verdict string is introduced."
+  },
+
+  "THE_ONE_OPEN_CHOICE_FOR_THE_USER": {
+    "question": "Should the primary be computed on the 42 UNSEEN fresh seeds, or on all 45?",
+    "why_it_is_the_user_s_and_not_Soraya_s": "It is an acceptance-bar definition, and it is being decided AFTER three fresh seeds were seen. Whichever is chosen, the choice itself is post-exposure.",
+    "option_A_all_45": {
+      "what": "Primary on all 45 fresh seeds, with the three-seed exposure disclosed.",
+      "for": "Uses the full run. The exposure is three CPU readings of seeds whose graded values are different GPU cells, so the contamination route is indirect.",
+      "against": "The bar is set by someone who has seen three of the cells it will be applied to.",
+      "n": 45,
+      "t_crit": 2.0154,
+      "half_width_at_candidate_spreads": {
+        "sd_6.7900_base_minus_cond_pilot": 2.0399,
+        "sd_4.4793_l3_minus_l1_measured": 1.3457,
+        "sd_4.1645_matched_base_minus_l1_pilot_n5": 1.2512
+      }
+    },
+    "option_B_42_unseen": {
+      "what": "Primary on the 42 fresh seeds excluding 23, 29 and 31; the three seen seeds reported separately as a non-evidential block, exactly as the published five already are.",
+      "for": "The primary is then computed only on cells nobody had seen when the bar was written. It reuses a mechanism the grader already has rather than inventing one.",
+      "against": "Discards three real GPU cells, and widens the interval slightly.",
+      "n": 42,
+      "t_crit": 2.0195,
+      "half_width_at_candidate_spreads": {
+        "sd_6.7900_base_minus_cond_pilot": 2.1159,
+        "sd_4.4793_l3_minus_l1_measured": 1.3958,
+        "sd_4.1645_matched_base_minus_l1_pilot_n5": 1.2977
+      }
+    },
+    "the_cost_of_option_B_is_small_and_measured": "Dropping three of forty-five seeds widens the half-width by 0.0760 points at the pilot spread and 0.0501 at the measured one. Whether that is worth a primary computed only on unseen cells is a judgement about the bar, not about the arithmetic.",
+    "Soraya_s_draft_recommendation": "Option B, on one ground: the exposure is already a disclosure the user insisted be explicit, and option B is the only version where the primary needs no such disclosure at all. The grader needs no new code for it -- it already partitions seen from unseen seeds for the published five, and three more names enter the same mechanism. If the user prefers A, the disclosure above is what carries it, and A is defensible because the seen cells are CPU readings of different values."
+  },
+
+  "WHAT_IS_NEW_HERE_AND_THEREFORE_CHOSEN_POST_EXPOSURE": [
+    "The seen/unseen partition of the fresh 45 into 42 + 3. The split exists only because the exposure happened, so it cannot be claimed to predate it.",
+    "Nothing else. Both equivalence bounds, alpha, the test, the exact-method pin, the published-seed exclusion and the verdict strings are all inherited unchanged from the existing frozen bar and grader."
+  ],
+
+  "NO_PREDICTION_IS_MADE": {
+    "statement": "This document states thresholds as a function of the sd that will be observed and predicts nothing about where the interval will be centred.",
+    "why_it_says_so_explicitly": "An earlier version of the n45 gate record called INDETERMINATE 'the likeliest landing' and was struck the same day: the verdict inverts with whichever spread is borrowed, and a borrowed interval WIDTH says nothing about the interval's CENTRE. The three candidate spreads above are listed precisely so that no one of them can be presented as the expected one."
+  },
+
+  "HOW_TO_RUN_IT_ONCE_RATIFIED": {
+    "note": "Recorded for completeness. Nothing below has been run against real base cells.",
+    "invocation": "uv run python scripts/grade_cds_duration_nway.py --fresh <base grid> --fresh-subtrahend wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json --minuend base --subtrahend l3_88287 --drop-seed 11 --drop-reason \"published reconcile pin, absent from the base run\" --out wiki/glm_cds_base_vs_l3_grade_<date>.json",
+    "why_two_grids_and_not_a_merge": "The base arm and l3 were produced by different runs and live in different files. contrast() has always read each arm from its own grid; only main() passed one grid twice, which is what --fresh-subtrahend fixes. Keeping the arms in separate files means their '<arm>|<set>|<seed>' keys are never combined, so a same-named cell cannot be overwritten invisibly. That is why this is a second-grid argument rather than a merge.",
+    "do_NOT_pass_the_pooled_arguments": "--pooled-l1/--pooled-l3 render the duration contrast via the 'finetuned' arm of each file and cannot express base-vs-l3. As of 2026-12-20 the grader REFUSES that combination; before that fix it exited 0 and reported a figure computed from neither requested arm.",
+    "do_NOT_merge_in_the_probe_a_grid": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json holds CPU base cells at seeds 11, 23, 29 and 31. Three of those are in the fresh 45 under byte-identical keys, so admitting that file substitutes CPU values for GPU ones invisibly."
+  },
+
+  "WHAT_THIS_SPEC_DOES_NOT_SETTLE": [
+    "Whether DURATION_CLOSES_THE_GAP_TO_BASE should be retired. Open since 2026-12-16 and still the user's call.",
+    "Whether the seven red tests are left red, re-emitted, or scoped.",
+    "Whether 75811625 should have been scoped to n != 5. Outcome-neutral for everything archived.",
+    "The variance-floor arm (retrain-variance-floor-seeded-replicates), which remains declared and unrun. A base-vs-l3 grade does not answer what the noise floor is, and clearing a floor never retires a sibling arm."
+  ]
+}
