@@ -239,6 +239,30 @@ LINK_RECIPES = {
         "CDS_SCORE_SETS": "cds",
         "CDS_RECONCILE": "base:11:0.95710:0.99770:0.62260",
     },
+    # ---- THE RETRAIN-VARIANCE REPLICATE (design wiki/glm_cds_retrain_variance_design_2026-12-21)
+    # ONE independent trajectory to 6792 steps, cond ONLY. A PYTHON LITERAL, never --link-param: on
+    # 2026-12-14 baking CDS_CHECKPOINT_OUT from Git Bash rewrote it to 'C:/Program Files/Git/...' by
+    # MSYS path conversion and EVERY builder guard passed, because they check a bake's SHAPE and
+    # never a value's MEANING. See wiki/glm_cds_link_bake_pathconv_defect_2026-12-14.json.
+    #
+    # TRAINING IS UNSEEDED AND THAT IS DELIBERATE. The template refuses torch.manual_seed because it
+    # would seed the LoRA init and "convert this unseeded arm into a seeded one", making the draw
+    # non-comparable to Arm A's. Independence is MEASURED, not assumed: torch.initial_seed() differs
+    # across fresh processes, so each run is a genuine draw. The same bytes push under N fresh slugs.
+    #
+    # cond ONLY (no cond_shuffled): the coverage control is a different question and doubles training.
+    # BASE IS NOT RE-SCORED: it is bit-reproducible across sessions and already measured at these very
+    # seeds in wiki/glm_cds_base_n45_grid_2026-12-21.json, so each replicate pairs against that grid.
+    # SEEDS: the 10 smallest UNEXPOSED seeds of the base grid's 34, chosen deterministically before
+    # any replicate ran, so the pairing set carries no post-exposure choice.
+    "retrain-replicate": {
+        "CDS_LINK_TARGET_STEPS": "6792",
+        "CDS_CHECKPOINT_OUT": "/kaggle/working/chain_ck",
+        "CDS_LINK_ARMS": "cond",
+        "CDS_SEEDS": "37,41,43,47,53,59,61,67,71,73",
+        "CDS_SCORE_SETS": "cds",
+        "CDS_TRAIN_BUDGET_MIN": "150",
+    },
     "scoreonly-b": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
                     "CDS_SCORE_ADAPTERS": "l1_6792:6792:5ff26561b3a78e09,l3_88287:88287:0b8abe1b68981ad2", "CDS_SEEDS": "131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241",
                     "CDS_SCORE_SETS": "cds", "CDS_RECONCILE": "l1_6792:11:0.98030:0.99770:0.62260,l3_88287:11:0.92400:0.99770:0.62260"},
