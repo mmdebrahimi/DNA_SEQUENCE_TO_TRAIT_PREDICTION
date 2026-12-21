@@ -176,3 +176,115 @@ def test_a_real_effect_inside_the_bound_is_not_labelled_buys_nothing():
         v = out[field]
         assert v == "REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND", (field, v)
         assert "BUYS_NOTHING" not in v, (field, v)
+
+
+# --------------------------------------------------------------------------------------
+# 2026-12-20: three more defects, found while making a base-vs-l3 grade actually reachable.
+# Every fixture below is SYNTHETIC. No real n=45 base cell value is read or asserted on --
+# those cells are ungraded and no reporting spec is frozen, so a test that embedded one
+# would be reading the result before the bar that governs it exists.
+# --------------------------------------------------------------------------------------
+
+def _cell(model, null=0.9977, ceiling=0.6226):
+    one = {"null": null, "ceiling": ceiling,
+           "ceiling_values": [0.44, 0.42, 0.53, 0.52, 0.49],
+           "uniform": 0.999, "model": model}
+    return {"kmer": dict(one), "both": dict(one), "codon": dict(one)}
+
+
+def _write_grid(path, arm, seeds, model):
+    import json
+    path.write_text(json.dumps(
+        {"record": "synthetic", "grid": {f"{arm}|cds|{s}": _cell(model) for s in seeds}}),
+        encoding="utf-8")
+    return str(path)
+
+
+_FRESH_45 = [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103,
+             107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191,
+             193, 197, 199, 211, 223, 227, 229, 233, 239, 241]
+
+
+def test_pooled_block_refuses_a_contrast_it_cannot_express(tmp_path, capsys):
+    """The pooled block hardcodes the 'finetuned' arm of each pooled file and subtracts
+    pooled_l1 from pooled_l3. It never consults --minuend/--subtrahend, so for any other
+    requested contrast it folded a figure computed from two UNRELATED arms into
+    SECONDARY_pooled under the requested contrast's heading.
+
+    Measured 2026-12-20 against the pre-fix script at git HEAD: a `base minus l3_88287`
+    invocation over a synthetic fresh grid, with two real committed grids supplied as the
+    pooled pair, exited 0 and reported SECONDARY_pooled n_seeds=10 points.mean=14.8014344 --
+    a number derived from neither requested arm.
+    """
+    g = _grader()
+    fresh = tmp_path / "fresh.json"
+    import json
+    json_grid = {f"base|cds|{s}": _cell(0.95) for s in _FRESH_45}
+    json_grid.update({f"l3_88287|cds|{s}": _cell(0.96) for s in _FRESH_45})
+    fresh.write_text(json.dumps({"record": "synthetic", "grid": json_grid}), encoding="utf-8")
+    pooled = _write_grid(tmp_path / "pooled.json", "finetuned", [7, 11, 13, 17, 19], 0.9)
+
+    with pytest.raises(SystemExit) as e:
+        g.main(["--fresh", str(fresh), "--minuend", "base", "--subtrahend", "l3_88287",
+                "--pooled-l1", pooled, "--pooled-l3", pooled])
+    msg = str(e.value)
+    assert "REFUSE" in msg and "cannot express the requested contrast" in msg
+
+
+def test_pooled_block_still_runs_for_the_contrast_it_does_express(tmp_path):
+    """Outcome-neutrality: the refusal must not fire on the default duration contrast."""
+    g = _grader()
+    import json
+    fresh = tmp_path / "fresh.json"
+    grid = {f"l3_88287|cds|{s}": _cell(0.96) for s in _FRESH_45}
+    grid.update({f"l1_6792|cds|{s}": _cell(0.95) for s in _FRESH_45})
+    grid.update({f"l3_88287|cds|{s}": _cell(0.96) for s in (7, 11, 13, 17, 19)})
+    grid.update({f"l1_6792|cds|{s}": _cell(0.95) for s in (7, 11, 13, 17, 19)})
+    fresh.write_text(json.dumps({"record": "synthetic", "grid": grid}), encoding="utf-8")
+    pooled = _write_grid(tmp_path / "pooled.json", "finetuned", [7, 11, 13, 17, 19], 0.9)
+    assert g.main(["--fresh", str(fresh), "--pooled-l1", pooled, "--pooled-l3", pooled]) == 0
+
+
+def test_subtrahend_may_come_from_its_own_grid(tmp_path):
+    """contrast() always took two grids; only main() passed one twice. The two arms of a real
+    contrast were produced by different runs and live in different files -- and keeping them
+    in SEPARATE files means their keys are never combined, so a same-named cell cannot be
+    overwritten invisibly. That is why this is a second-grid argument and not a merge."""
+    g = _grader()
+    base = _write_grid(tmp_path / "b.json", "base", _FRESH_45, 0.957)
+    l3 = _write_grid(tmp_path / "l3.json", "l3_88287", _FRESH_45, 0.962)
+    assert g.main(["--fresh", base, "--fresh-subtrahend", l3,
+                   "--minuend", "base", "--subtrahend", "l3_88287"]) == 0
+
+
+def test_seed_coverage_refusal_NAMES_the_missing_seeds(tmp_path):
+    """A count is not a diagnosis. l3 covers the published reconcile seed and a base run does
+    not, so the refusal must say WHICH seed differs rather than '45 vs 46'."""
+    g = _grader()
+    base = _write_grid(tmp_path / "b.json", "base", _FRESH_45, 0.957)
+    l3 = _write_grid(tmp_path / "l3.json", "l3_88287", _FRESH_45 + [11], 0.962)
+    with pytest.raises(SystemExit) as e:
+        g.main(["--fresh", base, "--fresh-subtrahend", l3,
+                "--minuend", "base", "--subtrahend", "l3_88287"])
+    msg = str(e.value)
+    assert "Only in l3_88287: [11]" in msg, msg
+
+
+def test_declared_seed_drop_makes_the_contrast_pairable(tmp_path):
+    g = _grader()
+    base = _write_grid(tmp_path / "b.json", "base", _FRESH_45, 0.957)
+    l3 = _write_grid(tmp_path / "l3.json", "l3_88287", _FRESH_45 + [11], 0.962)
+    assert g.main(["--fresh", base, "--fresh-subtrahend", l3,
+                   "--minuend", "base", "--subtrahend", "l3_88287",
+                   "--drop-seed", "11",
+                   "--drop-reason", "published reconcile pin, absent from the base run"]) == 0
+
+
+def test_dropping_a_seed_without_a_reason_is_refused(tmp_path):
+    """A dropped seed with no recorded reason is indistinguishable from a lost one."""
+    g = _grader()
+    base = _write_grid(tmp_path / "b.json", "base", _FRESH_45, 0.957)
+    l3 = _write_grid(tmp_path / "l3.json", "l3_88287", _FRESH_45 + [11], 0.962)
+    with pytest.raises(SystemExit):
+        g.main(["--fresh", base, "--fresh-subtrahend", l3,
+                "--minuend", "base", "--subtrahend", "l3_88287", "--drop-seed", "11"])

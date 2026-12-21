@@ -51,6 +51,8 @@ L1_GRID = ROOT / "wiki" / "glm_cds_chain_link1_grid_2026-12-14.json"
 L3_GRID = ROOT / "wiki" / "glm_cds_cond_l3_raw_grid_2026-12-15.json"
 PRIMARY_MODE = "codon"
 #: UNCHANGED by amendment 12. It touches how robustness is tested, never what counts as small.
+DEFAULT_MINUEND = "l3_88287"
+DEFAULT_SUBTRAHEND = "l1_6792"
 EQUIV_POINTS = 3.00
 EQUIV_GAP = 0.0135
 ALPHA = 0.05
@@ -390,8 +392,22 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--self-check", action="store_true")
     ap.add_argument("--fresh", help="raw grid from the score-only run (the PRIMARY grade)")
-    ap.add_argument("--minuend", default="l3_88287")
-    ap.add_argument("--subtrahend", default="l1_6792")
+    ap.add_argument("--fresh-subtrahend", default=None, metavar="FILE",
+                    help="OPTIONAL second grid holding the subtrahend arm. The two arms of a "
+                         "contrast were often produced by different runs and live in different "
+                         "files; contrast() already reads each arm from its own grid, so give "
+                         "the second file here rather than merging them. Merging would combine "
+                         "'<arm>|<set>|<seed>' keys from both files and a same-named cell could "
+                         "then be overwritten invisibly; keeping the arms in separate files "
+                         "makes that impossible rather than merely detectable.")
+    ap.add_argument("--drop-seed", action="append", type=int, default=[], metavar="N",
+                    help="drop this seed from BOTH arms before pairing (declared, logged). The "
+                         "arms may legitimately differ by the published reconcile seed; an "
+                         "automatic intersection would equally hide a cell that genuinely failed.")
+    ap.add_argument("--drop-reason", default=None,
+                    help="why the dropped seeds are dropped; required with --drop-seed")
+    ap.add_argument("--minuend", default=DEFAULT_MINUEND)
+    ap.add_argument("--subtrahend", default=DEFAULT_SUBTRAHEND)
     ap.add_argument("--pooled-l1", default=None, help="committed l1 grid, for the SECONDARY pooled grade")
     ap.add_argument("--pooled-l3", default=None, help="committed l3 grid, for the SECONDARY pooled grade")
     ap.add_argument("--out", default=None)
@@ -400,12 +416,23 @@ def main(argv=None) -> int:
         return self_check()
     if not a.fresh:
         ap.error("--fresh is required unless --self-check")
+    if a.drop_seed and not a.drop_reason:
+        ap.error("--drop-seed requires --drop-reason: a dropped seed with no recorded reason is "
+                 "indistinguishable from a lost one")
     g = load_grid(a.fresh)
-    seeds = seeds_in(g, a.minuend)
-    other = seeds_in(g, a.subtrahend)
+    g_sub = load_grid(a.fresh_subtrahend) if a.fresh_subtrahend else g
+    dropped = set(a.drop_seed)
+    seeds = sorted(set(seeds_in(g, a.minuend)) - dropped)
+    other = sorted(set(seeds_in(g_sub, a.subtrahend)) - dropped)
     if seeds != other:
-        raise SystemExit("REFUSE: the two arms do not cover the same seeds (%d vs %d). A contrast "
-                         "over mismatched seeds is not paired." % (len(seeds), len(other)))
+        only_a = sorted(set(seeds) - set(other))
+        only_b = sorted(set(other) - set(seeds))
+        raise SystemExit(
+            "REFUSE: the two arms do not cover the same seeds (%d vs %d). A contrast over "
+            "mismatched seeds is not paired. Only in %s: %s. Only in %s: %s. Declare an "
+            "intended difference with --drop-seed, or find the missing cells."
+            % (len(seeds), len(other), a.minuend, only_a or "none",
+               a.subtrahend, only_b or "none"))
     overlap = sorted(set(seeds) & set(PUBLISHED_SEEDS))
     fresh_seeds = [s for s in seeds if s not in PUBLISHED_SEEDS]
     if not fresh_seeds:
@@ -416,7 +443,10 @@ def main(argv=None) -> int:
         "record": "glm-cds-duration-nway-grade",
         "graded_under": "wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json",
         "fresh_grid": a.fresh,
-        "PRIMARY_fresh_seeds_only": contrast(g, a.minuend, g, a.subtrahend, fresh_seeds),
+        "fresh_grid_subtrahend": a.fresh_subtrahend or a.fresh,
+        "dropped_seeds": sorted(dropped),
+        "drop_reason": a.drop_reason,
+        "PRIMARY_fresh_seeds_only": contrast(g, a.minuend, g_sub, a.subtrahend, fresh_seeds),
         "reconcile_seeds_present_in_this_grid": overlap,
         "why_the_primary_excludes_the_published_seeds":
             "the amended rule and n were both chosen after seeing seeds 7/11/13/17/19. Any cell at"
@@ -434,7 +464,7 @@ def main(argv=None) -> int:
         per_seed = []
         for s in overlap:
             ca = cell(g, a.minuend, "cds", s)
-            cb = cell(g, a.subtrahend, "cds", s)
+            cb = cell(g_sub, a.subtrahend, "cds", s)
             per_seed.append({"seed": s,
                              "points": round(percent_closed(ca) - percent_closed(cb), 6),
                              "gap": round(raw_gap(ca) - raw_gap(cb), 6)})
@@ -445,6 +475,20 @@ def main(argv=None) -> int:
                                  "them would re-use the data that chose the rule and the n.",
         }
     if a.pooled_l1 and a.pooled_l3:
+        # The pooled block below reads the arm label "finetuned" from each pooled file and
+        # subtracts pooled_l1's cell from pooled_l3's. That renders the DURATION contrast and
+        # nothing else. It does not consult --minuend/--subtrahend, so for any other requested
+        # contrast it would fold a figure from two unrelated arms into SECONDARY_pooled under
+        # the requested contrast's heading. Refuse instead of reporting a different quantity.
+        if a.minuend != DEFAULT_MINUEND or a.subtrahend != DEFAULT_SUBTRAHEND:
+            raise SystemExit(
+                "REFUSE: --pooled-l1/--pooled-l3 render the duration contrast "
+                "(%s minus %s) via the 'finetuned' arm of each file, and cannot express the "
+                "requested contrast (%s minus %s). Reporting it would put a figure computed "
+                "from neither requested arm under the requested contrast's heading. Omit the "
+                "pooled arguments to grade %s minus %s on fresh seeds alone."
+                % (DEFAULT_MINUEND, DEFAULT_SUBTRAHEND, a.minuend, a.subtrahend,
+                   a.minuend, a.subtrahend))
         pl1, pl3 = load_grid(a.pooled_l1), load_grid(a.pooled_l3)
         pooled_pts, pooled_gap = [], []
         for s in PUBLISHED_SEEDS:
