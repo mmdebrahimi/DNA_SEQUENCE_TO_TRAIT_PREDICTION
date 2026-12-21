@@ -8,7 +8,7 @@
   "note": "the ceiling is control_self_natural_vs_natural_max, which the kernel's summary DROPS and which percent-closed divides by",
   "PROVENANCE": {
     "device": "GPU (Tesla T4). This is NOT the CPU probe artifact.",
-    "not_to_be_confused_with": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json, which is CPU-produced and carries EVERY_CELL_IN_THIS_GRID_IS_A_CPU_ARTIFACT_DO_NOT_MERGE. Seeds 23, 29 and 31 appear in BOTH under byte-identical keys. Never merge them; the grader takes a second grid instead.",
+    "not_to_be_confused_with": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json, which is CPU-produced and carries a CPU-artifact refusal marker (the literal string is deliberately NOT repeated here: merge_score_grids.py detects it by SUBSTRING, so quoting it would falsely mark this GPU grid). Seeds 23, 29 and 31 appear in BOTH under byte-identical keys. Never merge them; the grader takes a second grid instead.",
     "kaggle_slug": "glm-cds-base-n45 (COMPLETE; burned, never re-push)",
     "pulled": "2026-12-21, read-only kernels_output by regex arm_base_cds_s[0-9]+\\.json",
     "assembled_by": "scripts/build_cds_grid_from_arms.py (its three refusals all passed)",
