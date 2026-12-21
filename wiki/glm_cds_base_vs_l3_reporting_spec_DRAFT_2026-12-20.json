@@ -137,5 +137,11 @@
     "Whether the seven red tests are left red, re-emitted, or scoped.",
     "Whether 75811625 should have been scoped to n != 5. Outcome-neutral for everything archived.",
     "The variance-floor arm (retrain-variance-floor-seeded-replicates), which remains declared and unrun. A base-vs-l3 grade does not answer what the noise floor is, and clearing a floor never retires a sibling arm."
-  ]
+  ],
+  "HONEST_LIMITS_OF_WHATEVER_THIS_GRADE_RETURNS": {
+    "THE_TRAINING_LEVEL_IS_n_EQUALS_1_AND_NO_SEED_COUNT_FIXES_IT": "l3_88287 is ONE training trajectory. Every seed in this grid is a SCORING seed on that one trajectory, so the interval -- at n=45 or n=34 -- describes how this contrast behaves across scoring noise, NOT across retraining. A clearing verdict therefore supports 'THIS trained checkpoint beats the untrained base', and does NOT support 'training a model this way beats not training it'. The second claim needs independent training replicates, which is a different arm.",
+    "the_retrain_floor_is_UNRESOLVED_and_the_usual_number_for_it_is_overstated": "wiki/glm_cds_duration_power_rootcause_2026-12-15.json, verbatim: '3.5472 at t=2.209 against the bar's own 2.776 threshold does not clear. Calling it an established retrain spread (as the retrospective did) overstates it.' So the floor is ONE UNRESOLVED DRAW, not a measured spread. Do not quote 3.55 as the retrain variance; quote it as a single non-clearing difference.",
+    "why_the_remedy_is_NOT_to_buy_retrain_replicates_here": "The same artifact's own proposal is verbatim: 'RE-SCORE the two ALREADY-SAVED adapters on more scoring seeds. Do NOT buy retrain replicates for the duration question.' That re-score IS the arm recorded measured at +4.5072, so the cheap route was taken and it worked. retrain-variance-floor-seeded-replicates stays PLANNED and LARGE-tier, and its own declaration says running it is a USER QUOTA DECISION rather than a technical call -- several full training runs, against Arm B's measured 14.53 h for one. It is NOT a prerequisite for this grade; it bounds how far the grade GENERALISES, which is why the limit is disclosed here instead of being bought.",
+    "what_this_limit_does_NOT_do": "It does not weaken the contrast as a measurement of these two checkpoints, and it is not a reason to withhold the grade. It is a scope statement about the sentence the result licenses."
+  }
 }
