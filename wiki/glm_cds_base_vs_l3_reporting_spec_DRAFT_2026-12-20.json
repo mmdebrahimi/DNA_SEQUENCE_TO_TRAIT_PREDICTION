@@ -1,6 +1,41 @@
 {
+  "status": "RATIFIED",
+  "RATIFICATION": {
+    "date": "2026-12-21",
+    "user_words_verbatim": "I accept it",
+    "what_was_ratified": "The arrangement recommended in this file and restated to the user as: n=34 unexposed seeds as the PRIMARY, n=45 as a DECLARED SECONDARY, both emitted from ONE run, both declared before either number is seen.",
+    "FROZEN_BEFORE_ANY_NUMBER_WAS_SEEN": "This block is committed in its own commit, before the grader was run on the real grids. That ordering is the whole content of the pre-registration claim; if it were written afterwards it would be worthless.",
+    "direction_of_the_contrast": "l3_88287 MINUS base. Positive favours l3 (the trained checkpoint).",
+    "graded_mode": "codon (PRIMARY_MODE; the same mode the n=45 gate reconciled)",
+    "minuend_grid": "wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json",
+    "subtrahend_grid": "wiki/glm_cds_base_n45_grid_2026-12-21.json",
+    "primary_seeds_n": 34,
+    "primary_definition": "the 45 fresh seeds MINUS the 11 with any prior base exposure",
+    "excluded_from_primary_because_exposed": [
+      23,
+      29,
+      31,
+      199,
+      211,
+      223,
+      227,
+      229,
+      233,
+      239,
+      241
+    ],
+    "secondary_seeds_n": 45,
+    "secondary_status": "DECLARED SECONDARY, not a fallback. Reported whatever the primary says.",
+    "bounds_inherited_unchanged": {
+      "EQUIV_POINTS": 3.0,
+      "EQUIV_GAP": 0.0135,
+      "ALPHA": 0.05
+    },
+    "THE_EXACT_COMMAND": "uv run python scripts/grade_cds_duration_nway.py --fresh wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json --fresh-subtrahend wiki/glm_cds_base_n45_grid_2026-12-21.json --minuend l3_88287 --subtrahend base --drop-seed 23 --drop-seed 29 --drop-seed 31 --drop-seed 199 --drop-seed 211 --drop-seed 223 --drop-seed 227 --drop-seed 229 --drop-seed 233 --drop-seed 239 --drop-seed 241 --drop-reason \"exposed: a base arm_done line for this seed appeared in the session transcript\"",
+    "what_is_NOT_pre_registered": "The 34/11 split itself was chosen AFTER the exposure happened, from a measurement of which cells were read. The primary's CELLS are unread; the RULE that selected them is post-exposure. Both are true and both are stated.",
+    "NOT_A_PRE_REGISTRATION_OF_THE_SECONDARY": "The n=45 figure includes 11 cells already read. It is disclosed, never described as pre-registered."
+  },
   "record": "glm-cds-base-vs-l3-reporting-spec",
-  "status": "DRAFT_UNRATIFIED",
   "date": "2026-12-20",
   "WHAT_THIS_IS_AND_IS_NOT": {
     "is": "A drafted reporting specification for the base-vs-l3_88287 contrast, written so the user can ratify or redirect it in one read. It is Soraya's draft of a technical document; the ACCEPTANCE BAR it proposes is a user authority call.",
