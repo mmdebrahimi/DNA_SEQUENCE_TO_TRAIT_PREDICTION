@@ -50,6 +50,49 @@ _SPEC.loader.exec_module(_G)
 CURVE_ARMS = {"l1_6792": 6792, "l2_61198": 61198, "l3_88287": 88287}
 
 
+def refuse_unless_instrument_verified(summary: dict, path: str) -> dict:
+    """The grid says WHAT was scored; only the summary says the instrument was VERIFIED.
+
+    The kernel's reconcile gate re-scores committed seed cells through the RELOADED adapter and
+    demands they reproduce the committed record -- because, in its own words, a miss means "the
+    reload is NOT the same instrument as the committed record". That verdict lives in the SUMMARY
+    (`cds_cond_results.json`), never in the per-arm files the grid is built from, so a pipeline that
+    reads only the grid grades an UNVERIFIED instrument and cannot tell.
+
+    THREE STATES, and the third is the one a boolean read would get wrong:
+      True  -> reproduced; grading is licensed.
+      False -> failed. In practice the gate RAISES SystemExit instead of returning, precisely so the
+               refusal survives to the artifact rather than being overwritten by step7 stamping
+               COMPLETE -- so seeing False here means something bypassed that path.
+      None  -> VACUOUS: cells were declared and NONE was compared, so the gate verified nothing.
+               `all_reproduced` is set to None and a `VACUOUS` key is written beside it. A truthiness
+               test reads this as "not True" or, worse, `is not False` reads it as fine. Neither is
+               right: it is an ABSENCE of evidence and must refuse.
+    """
+    rec = summary.get("reconcile")
+    status = summary.get("status")
+    if rec is None:
+        raise SystemExit(
+            "REFUSE: %s carries no `reconcile` block, so nothing attests that the reloaded adapter "
+            "reproduces the committed record. status=%r. Grading would report numbers from an "
+            "unverified instrument." % (path, status))
+    ok = rec.get("all_reproduced")
+    if ok is None:
+        raise SystemExit(
+            "REFUSE: %s reconcile is VACUOUS -- all_reproduced is null, meaning cells were declared "
+            "and NONE was compared, so the gate verified nothing.\n        %s\n"
+            "        A check that passed while examining nothing is not a pass."
+            % (path, rec.get("VACUOUS") or "(no VACUOUS note recorded)"))
+    if ok is not True:
+        raise SystemExit(
+            "REFUSE: %s reconcile did NOT reproduce (all_reproduced=%r). The reloaded adapter is a "
+            "different instrument from the committed record, so fresh seeds cannot be pooled with "
+            "the published ones. Widening the tolerance is not the fix." % (path, ok))
+    return {"status": status, "all_reproduced": True,
+            "n_cells_compared": len(rec.get("cells") or []),
+            "tolerance": rec.get("tolerance")}
+
+
 def refuse_if_not_a_grid(obj: dict, path: str) -> None:
     """A kernel SUMMARY handed here is the natural mistake; say what to run, not just what is absent.
 
@@ -97,12 +140,20 @@ def levels(grid: dict, arms: dict[str, int], natural_set: str = "cds") -> dict:
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
-        print("usage: extract_curve_levels.py <raw-grid.json> [--natural-set cds]")
+        print("usage: extract_curve_levels.py <raw-grid.json> [--natural-set cds] [--summary cds_cond_results.json]")
         return 2
     ns = "cds"
     for a in argv[1:]:
         if a.startswith("--natural-set="):
             ns = a.split("=", 1)[1]
+    summary_path = None
+    for a in argv[1:]:
+        if a.startswith("--summary="):
+            summary_path = a.split("=", 1)[1]
+    recon = None
+    if summary_path:
+        recon = refuse_unless_instrument_verified(
+            json.loads(Path(summary_path).read_text(encoding="utf-8")), summary_path)
     grid = _G.load_grid(argv[0])
     refuse_if_not_a_grid(grid, argv[0])
     lv = levels(grid, CURVE_ARMS, ns)
@@ -110,6 +161,7 @@ def main(argv=None) -> int:
     flags = " ".join("--l%d=%s" % (i + 1, lv[a]["mean_percent_closed"])
                      for i, a in enumerate(sorted(lv, key=lambda k: lv[k]["steps"])))
     print(json.dumps({"record": "cds-duration-curve-levels", "natural_set": ns,
+                      "instrument_verified": recon,
                       "levels": lv, "n_seeds": sorted(n),
                       "next_command": ("uv run python scripts/kaggle/duration_curve_verdict.py "
                                        "%s --n-seeds=%d" % (flags, sorted(n)[0]))}, indent=1))

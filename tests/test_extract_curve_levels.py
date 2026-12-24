@@ -101,3 +101,42 @@ def test_a_real_built_grid_is_NOT_refused(tmp_path):
         {"l1_6792": [23], "l2_61198": [23], "l3_88287": [23]},
         {"l1_6792": 9.4, "l2_61198": 8.9, "l3_88287": 8.6})}), encoding="utf-8")
     ecl.refuse_if_not_a_grid(ecl._G.load_grid(str(p)), str(p))   # must not raise
+
+
+def test_a_VACUOUS_reconcile_is_refused_not_read_as_a_pass():
+    """all_reproduced=None means cells were declared and NONE compared -- absence of evidence.
+
+    A truthiness test reads null as "not True"; an `is not False` test reads it as fine. Both are
+    wrong, and the second is how an unverified instrument gets graded.
+    """
+    with pytest.raises(SystemExit) as exc:
+        ecl.refuse_unless_instrument_verified(
+            {"status": "COMPLETE",
+             "reconcile": {"all_reproduced": None, "cells": [],
+                           "VACUOUS": "3 cell(s) were declared and NONE was compared"}}, "s.json")
+    msg = str(exc.value)
+    assert "VACUOUS" in msg
+    assert "NONE was compared" in msg
+
+
+def test_a_missing_reconcile_block_is_refused():
+    with pytest.raises(SystemExit) as exc:
+        ecl.refuse_unless_instrument_verified({"status": "COMPLETE"}, "s.json")
+    assert "no `reconcile` block" in str(exc.value)
+
+
+def test_a_failed_reconcile_is_refused_and_names_the_non_fix():
+    with pytest.raises(SystemExit) as exc:
+        ecl.refuse_unless_instrument_verified(
+            {"status": "COMPLETE", "reconcile": {"all_reproduced": False, "cells": [{}]}}, "s.json")
+    assert "Widening the tolerance is not the fix" in str(exc.value)
+
+
+def test_a_reproduced_reconcile_PASSES_and_reports_how_many_cells_it_compared():
+    """Non-vacuity: the guard must let a genuine pass through, with its denominator."""
+    out = ecl.refuse_unless_instrument_verified(
+        {"status": "COMPLETE",
+         "reconcile": {"all_reproduced": True, "tolerance": 1e-9,
+                       "cells": [{"ok": True}, {"ok": True}, {"ok": True}]}}, "s.json")
+    assert out["all_reproduced"] is True
+    assert out["n_cells_compared"] == 3        # a pass over zero cells would be the vacuous case
