@@ -178,6 +178,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--replicate", action="append", default=[],
                     help="a pulled replicate dir (arm_*.json + cds_cond_results.json). Repeatable.")
+    ap.add_argument("--emit", help="write a machine-readable sd sidecar here, so Stage C reads the "
+                                   "FULL-PRECISION sd instead of a human retyping a 4-dp print")
     ap.add_argument("--skip-preconditions", action="store_true",
                     help="compute the sd without the per-replicate precondition gate. Records "
                          "skipped_preconditions=true in the output; do NOT use for a reported sd.")
@@ -235,6 +237,22 @@ def main() -> int:
     print("  pin seed %d EXCLUDED from the primary mean" % PIN_SEED)
     if a.skip_preconditions:
         print("  skipped_preconditions=TRUE -- this sd is NOT reportable")
+    if a.emit:
+        # Carries the sd, n and df ONLY. NOT the per-replicate means: those are the values the blind
+        # window protects, and a sidecar is exactly the place a leak would go unnoticed.
+        pathlib.Path(a.emit).write_text(json.dumps({
+            "record": "stage-b between-replicate sd, full precision, for Stage C to read directly",
+            "sd": out["sd"],
+            "n_replicates": out["n_replicates"],
+            "df": out["df"],
+            "seeds_per_replicate": len(PRIMARY_SEEDS),
+            "pin_seed_excluded": PIN_SEED,
+            "skipped_preconditions": bool(a.skip_preconditions),
+            "replicates": [str(d.resolve()) for d in dirs],
+            "trainable_digests": [dig for _, dig in seen],
+            "why": "a 4-dp print retyped by hand is how 4.41539644 became 4.4151 on 2026-12-24",
+        }, indent=2) + "\n", encoding="utf-8")
+        print("  sd sidecar -> %s" % a.emit)
     print()
     print("No verdict here BY DESIGN. Stage C sizes N from this sd against its own upper bound; the "
           "per-replicate means are deliberately not printed, because they are the values the blind "

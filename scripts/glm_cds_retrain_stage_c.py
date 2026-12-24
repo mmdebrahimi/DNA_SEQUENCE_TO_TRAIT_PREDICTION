@@ -161,13 +161,33 @@ def main() -> int:
     ap.add_argument("--from-replicates", type=int, default=3, help="n the sd was computed from")
     ap.add_argument("--two-sided", action="store_true",
                     help="use the stricter two-sided 95%% upper bound (6.2847x at df=2)")
+    ap.add_argument("--from-stage-b", help="read the sd AND n from Stage B's --emit sidecar, so "
+                                           "neither number is retyped")
     ap.add_argument("--self-check", action="store_true")
     a = ap.parse_args()
     if a.self_check:
         return self_check()
-    if a.sd is None:
-        raise SystemExit("REFUSE: pass --sd (from Stage B) or --self-check")
-    return render(size(a.sd, a.from_replicates, a.two_sided))
+    sd, n = a.sd, a.from_replicates
+    if a.from_stage_b:
+        import json as _json
+        d = _json.loads(pathlib.Path(a.from_stage_b).read_text(encoding="utf-8"))
+        for k in ("sd", "n_replicates", "skipped_preconditions"):
+            if k not in d:
+                raise SystemExit("REFUSE: %s has no %r -- that is not a Stage B sd sidecar, and "
+                                 "sizing off an unknown file would invent a noise floor."
+                                 % (a.from_stage_b, k))
+        if d["skipped_preconditions"]:
+            raise SystemExit("REFUSE: that sidecar was produced with --skip-preconditions, so its sd "
+                             "is NOT reportable. Stage B says so in its own output; sizing off it "
+                             "would launder an unreportable number into a budget.")
+        if a.sd is not None and abs(a.sd - float(d["sd"])) > 1e-9:
+            raise SystemExit("REFUSE: --sd %r disagrees with the sidecar's %r. One of them is stale; "
+                             "guessing which would be the transcription error this flag exists to "
+                             "remove." % (a.sd, d["sd"]))
+        sd, n = float(d["sd"]), int(d["n_replicates"])
+    if sd is None:
+        raise SystemExit("REFUSE: pass --sd, or --from-stage-b <sidecar>, or --self-check")
+    return render(size(sd, n, a.two_sided))
 
 
 if __name__ == "__main__":

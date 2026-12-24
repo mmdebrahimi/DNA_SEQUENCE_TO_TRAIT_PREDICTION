@@ -165,3 +165,90 @@ def test_three_DISTINCT_digests_clear_the_uniqueness_guard(tmp_path, capsys, mon
     assert "share a trainable_digest" not in out, "distinct digests must NOT trip the guard"
     assert "3 of 3 readable" in out
     assert "arm_" in str(e.value), "expected the grid-load refusal, got %r" % str(e.value)
+
+
+def _arm_file(d: Path, seed: int, model: float, null: float = 0.9, ceiling: float = 0.5) -> None:
+    """percent_closed = (null-model)/(null-ceiling)*100, so model alone sets the cell's value."""
+    rows = []
+    for cand, auroc in (("markov-k3", null), ("uniform", 0.7), ("model-ckpt-synthetic", model)):
+        rows.append({"feature_mode": "codon", "candidate": cand,
+                     "distinguishability_auroc_LOWER_IS_BETTER": auroc,
+                     "control_self_natural_vs_natural_max": ceiling,
+                     "control_self_values": [ceiling, ceiling - 0.1],
+                     "control_uniform_vs_natural": 0.7})
+    (d / ("arm_finetuned_cds_s%d.json" % seed)).write_text(
+        json.dumps({"natural_set_arg": "cds", "seeds": {"master": seed}, "results": rows}),
+        encoding="utf-8")
+
+
+def _full_replicate(parent: Path, name: str, digest: str, model: float) -> Path:
+    d = _replicate(parent, name, digest)
+    for s in SEEDS:
+        _arm_file(d, s, model)
+    return d
+
+
+def test_the_sd_sidecar_carries_full_precision_and_NO_per_replicate_means(tmp_path, capsys,
+                                                                          monkeypatch):
+    """The Stage B -> Stage C handoff was two numbers retyped by hand, one of them a 4-dp print.
+    That is exactly how 4.41539644 became 4.4151 earlier the same day."""
+    m = _mod()
+    # models 0.88 / 0.86 / 0.84 -> percent_closed 5.0 / 10.0 / 15.0 -> sd EXACTLY 5.0
+    dirs = [_full_replicate(tmp_path / ("p%d" % i), "a%d" % i, "digest%014d" % i, mdl)
+            for i, mdl in enumerate((0.88, 0.86, 0.84))]
+    out_json = tmp_path / "sd.json"
+    argv = ["x"] + sum([["--replicate", str(d)] for d in dirs], []) + ["--emit", str(out_json)]
+    monkeypatch.setattr("sys.argv", argv)
+    assert m.main() == 0
+    side = json.loads(out_json.read_text(encoding="utf-8"))
+    assert side["sd"] == pytest.approx(5.0), side["sd"]
+    assert side["n_replicates"] == 3 and side["df"] == 2
+    assert side["skipped_preconditions"] is False
+    assert len(side["trainable_digests"]) == 3
+    # EXACT key set, not a banned-substring scan: a new field must be a deliberate edit here,
+    # because the sidecar is precisely where a per-replicate mean would leak unnoticed.
+    assert set(side) == {"record", "sd", "n_replicates", "df", "seeds_per_replicate",
+                         "pin_seed_excluded", "skipped_preconditions", "replicates",
+                         "trainable_digests", "why"}, sorted(side)
+
+
+def test_stage_c_reads_the_sidecar_and_needs_no_retyped_number(tmp_path, monkeypatch, capsys):
+    sc = importlib.util.spec_from_file_location(
+        "sc", ROOT / "scripts" / "glm_cds_retrain_stage_c.py")
+    c = importlib.util.module_from_spec(sc)
+    sc.loader.exec_module(c)
+    side = tmp_path / "sd.json"
+    side.write_text(json.dumps({"sd": 2.5082, "n_replicates": 3, "df": 2,
+                                "skipped_preconditions": False}), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["x", "--from-stage-b", str(side)])
+    c.main()
+    out = capsys.readouterr().out
+    assert "2.5082" in out or "2.508" in out, out
+
+
+def test_stage_c_REFUSES_a_sidecar_whose_sd_was_not_reportable(tmp_path, monkeypatch):
+    sc = importlib.util.spec_from_file_location(
+        "sc", ROOT / "scripts" / "glm_cds_retrain_stage_c.py")
+    c = importlib.util.module_from_spec(sc)
+    sc.loader.exec_module(c)
+    side = tmp_path / "sd.json"
+    side.write_text(json.dumps({"sd": 2.5, "n_replicates": 3,
+                                "skipped_preconditions": True}), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["x", "--from-stage-b", str(side)])
+    with pytest.raises(SystemExit) as e:
+        c.main()
+    assert "NOT reportable" in str(e.value)
+
+
+def test_stage_c_REFUSES_when_a_retyped_sd_disagrees_with_the_sidecar(tmp_path, monkeypatch):
+    sc = importlib.util.spec_from_file_location(
+        "sc", ROOT / "scripts" / "glm_cds_retrain_stage_c.py")
+    c = importlib.util.module_from_spec(sc)
+    sc.loader.exec_module(c)
+    side = tmp_path / "sd.json"
+    side.write_text(json.dumps({"sd": 2.5082, "n_replicates": 3,
+                                "skipped_preconditions": False}), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["x", "--from-stage-b", str(side), "--sd", "2.5081"])
+    with pytest.raises(SystemExit) as e:
+        c.main()
+    assert "disagrees" in str(e.value)
