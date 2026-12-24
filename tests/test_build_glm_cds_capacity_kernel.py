@@ -227,6 +227,28 @@ def test_an_open_series_kernel_is_pinned_and_still_current(kernel):
         "carries the old source, so re-emitting makes a2 a different arm." % kernel)
 
 
+@pytest.mark.parametrize("kernel", sorted(OPEN_SERIES_KERNELS))
+def test_the_open_series_raw_pin_is_backed_by_an_eol_declaration(kernel):
+    """The raw-byte pin is only checkout-independent BECAUSE .gitattributes fixes the EOL.
+
+    core.autocrlf=true on this host: the blob is stored LF and the working copy is CRLF, so without
+    an eol declaration the raw digest describes THIS checkout rather than the repository. That is not
+    merely a test-pin problem -- the push script copies the working-copy bytes, so on a LF checkout
+    a2 would be assembled from different bytes than the a1 already running, and nothing downstream
+    would notice. Fourth instance of the class .gitattributes documents three times.
+    """
+    attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+    want = "scripts/kaggle/%s" % kernel
+    line = [l for l in attrs.splitlines() if l.strip().startswith(want)]
+    assert line, (
+        "%s carries a RAW-byte pin but .gitattributes does not declare its EOL, so the pin is a "
+        "property of the checkout, not of the repo. Add: %s text eol=crlf" % (kernel, want))
+    assert "eol=crlf" in line[0], (
+        "%s is declared %r. It must be eol=crlf: the pin is to bytes ALREADY PUSHED as a1, so "
+        "normalising to LF makes every later replicate differ from the run in flight."
+        % (kernel, line[0]))
+
+
 def test_the_pin_actually_fires_on_a_changed_byte(tmp_path):
     """Non-vacuity: a pin that cannot go red is decoration."""
     name = sorted(PUSHED_KERNELS)[0]
