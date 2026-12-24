@@ -240,6 +240,35 @@ def main(argv=None) -> int:
     ap.add_argument("--json-out", default=None)
     a = ap.parse_args(argv)
 
+    # WARN -- DO NOT REFUSE -- ON AN ABSENT HF CACHE. HF_CACHE_DEFAULT is "D:/hf_cache" and the
+    # child env sets HF_HUB_OFFLINE=1, so on a host where that drive is NOT attached the tokenizer
+    # load fails ~20 s in with a HuggingFace *connection* traceback and EXIT_HARNESS. That reads as a
+    # broken kernel or a dead network, and it makes the standing "never push a CDS kernel without
+    # driving it locally first" rule look un-runnable at its defaults -- the worst failure mode for a
+    # mandatory check, because the cheapest way past one that always fails is to stop running it.
+    #
+    # THIS WARNS RATHER THAN REFUSES, and that correction was forced by measurement, not taste: the
+    # first version returned EXIT_HARNESS here and broke 11 tests in tests/test_dryrun_kernel.py,
+    # every one of which drives main() with a SYNTHETIC kernel that never loads a tokenizer at all.
+    # Refusing assumed every kernel needs HF; the tests proved that false. The diagnosis was the whole
+    # value -- printing it above the eventual traceback delivers it without breaking a caller that
+    # does not need the cache.
+    #
+    # The DEFAULT stays "D:/hf_cache": it encodes the standing keep-it-off-C: rule and is correct
+    # wherever that disk IS attached. Only the diagnosis is added.
+    _hf = Path(a.hf_home)
+    if not _hf.is_dir():
+        _fb = Path(os.path.expanduser("~/.cache/huggingface"))
+        _hint = (f" The usual location on this host EXISTS -- retry with --hf-home \"{_fb}\"."
+                 if _fb.is_dir() else
+                 " No cache at ~/.cache/huggingface either, so the tokenizer may simply not be"
+                 " cached on this host yet.")
+        print(f"HARNESS WARNING: --hf-home points at {_hf}, which does NOT exist. The child runs"
+              f" with HF_HUB_OFFLINE=1, so ANY tokenizer load will fail with a HuggingFace"
+              f" CONNECTION error that looks like a kernel defect rather than a missing cache."
+              f"{_hint} Continuing -- a kernel that needs no tokenizer is unaffected.",
+              file=sys.stderr)
+
     kernel = Path(a.kernel).resolve()
     if not kernel.is_file():
         print(f"HARNESS: kernel not found: {kernel}", file=sys.stderr)
