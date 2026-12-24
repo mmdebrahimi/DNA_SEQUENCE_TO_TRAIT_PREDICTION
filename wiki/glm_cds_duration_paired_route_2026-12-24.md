@@ -80,3 +80,42 @@ EXACTLY ONE, and requires the adapter beside it**. Two consequences:
 - It does not retire the unpaired route; it prices it at 4.1x and says why.
 - The cost inputs are measured, not assumed: deep rate 0.4171 s/step from l3's own 188.30 min / 27089
   step window; the resumed increment is 88287 - 6792 = 81,495 steps.
+
+---
+
+## CORRECTION (same day, 07:10) — "5 resumes" is wrong on the SUBMISSION count
+
+The table above says **5 resumes x 9.44 h**, which reads as five Kaggle runs. **It is not five runs.**
+Found by reading the kernel's budget constant rather than assuming a resume is one session — the same
+check that should have been made before writing the table.
+
+**The GPU-hours are unchanged and the 4.1x still holds** (47.2 h vs 194.3 h). What was wrong is the
+operational shape:
+
+- `CDS_TRAIN_BUDGET_MIN` defaults to **240 min**, enforced as a training CUT
+  (`train_cut_min = TRAIN_BUDGET_MIN ...`, line 1416) — a run stops at the budget and checkpoints.
+- At the measured deep rate 0.4171 s/step a 240-min cut covers **34,527 steps**, and the climb from
+  6792 to 88287 is **81,495 steps**.
+- So a chain needs **3 links at the default budget**, not one.
+
+**The historical chain is the evidence it can be done in fewer, and it disagrees with the arithmetic:**
+`l1 6792 -> l2 61198 -> l3 88287` is **two** links (+54,406 then +27,089), and +54,406 exceeds what a
+240-min cut allows at 0.4171 s/step. So l2 either ran a faster rate or a raised budget. **Plan on 3;
+2 is demonstrated.** Do not quote one without the other.
+
+| | memo said | actual |
+|---|---|---|
+| GPU-hours (5 chains) | 47.2 h | **47.2 h — unchanged** |
+| Kaggle submissions | 5 | **15** (3 links x 5 chains), or 10 if a link can carry l2's span |
+| unburned slugs needed | 5 | **15** |
+| queue waits + failure surface | 5 | **15** |
+
+**Why this matters beyond bookkeeping:** every submission needs its own never-reused slug, its own
+queue wait (measured today at ~26-60 min before a run even starts), and carries its own chance of
+failing mid-chain — and a failed middle link strands the two links already paid for on that chain
+unless its checkpoint survives. A 5-submission plan and a 15-submission plan are different
+undertakings to supervise, and the earlier table would have had a reader prepare for the first.
+
+**What is NOT affected:** the threshold table (0.1954 / 0.4612 / **0.7275** / 0.9773), the finding
+that a4/a5 are what make the route viable, the measured 0.6911 level sd, or the seeded-trainer
+closure. Those rest on the statistics and the kernel's seeding comment, not on the submission count.
