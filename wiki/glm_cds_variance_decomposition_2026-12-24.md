@@ -1,3 +1,8 @@
+> **STATUS: PARTLY RETRACTED WITHIN THE HOUR. Read `## CORRECTION` at the foot FIRST.** The headline
+> "scoring-seed, not retrain" is **WRONG**, the "one seed they share" premise is **FALSE** (arm_A and
+> link1 share all five), and the floor is **NOT CONTRADICTED** rather than closed. The download-and-
+> arithmetic route and the reproduction check stand; four conclusions drawn from them do not.
+
 # The noise is SCORING-seed, not retrain: the 3.55 "identical-configuration spread" is a 1.7-sigma scoring event
 
 **Resolved by download and arithmetic. No GPU, no training, no quota.** Settles the contested floor
@@ -79,3 +84,79 @@ because it changes what the contrast's denominator means.
   the per-seed table; it is not independently tested here.
 - All of this is the `finetuned` arm on the `cds` natural set at the codon feature mode, at 6,792
   steps. Nothing here measures behaviour at 88,287 steps.
+
+---
+
+# CORRECTION — four conclusions above do not hold
+
+## 1. "The one seed they share" is FALSE, and it was the one favourable seed
+
+**arm_A and link1 were BOTH scored on all five seeds {7, 11, 13, 17, 19}.** Seed 11 is the seed shared
+with the *replicates*, not the only seed shared between those two runs. So **3.5493 was ALREADY a
+same-seed paired gap**, and any shared seed effect already cancels inside it. The five paired
+differences:
+
+| seed | 7 | 11 | 13 | 17 | 19 |
+|---|---|---|---|---|---|
+| arm_A | 5.335 | 4.825 | 6.444 | 4.916 | 0.690 |
+| link1 | 9.205 | 4.639 | 7.557 | 14.081 | 4.463 |
+| **diff** | +3.870 | **-0.187** | +1.113 | **+9.166** | +3.774 |
+
+Mean **+3.5472**, sd **3.5912**, se **1.6061**, **t = 2.21 on df=4 (p ~ 0.09)**. **Seed 11 is the ONE
+seed of five where they agree.** Building the argument on it was cherry-picking, accidental but real.
+
+## 2. The 1.70-sigma figure used the wrong numerator
+
+It divided by the raw within-adapter sd (3.2975), which assumes independence that conclusion 2 of the
+original memo explicitly denies. On identical seeds the shared seed effect cancels, so the correct
+numerator is the **interaction** term. Two-way split of the 5x10 table:
+
+| component | sd |
+|---|---|
+| **adapter (training)** | **0.0000** |
+| shared seed effect | 1.6064 |
+| interaction / residual | 3.0075 |
+
+Three routes, none of them "ordinary": **1.86 sigma** (interaction), **t = 2.21, p ~ 0.09** (paired),
+**1.67 sigma** against Stage C's own `sd_upper` 1.5014. **None excludes the code difference I withdrew.**
+And 1.0427 sits INSIDE `sd_upper` 1.5014, so the "below prediction" deficit is **not distinguishable
+from sampling at df=4** — it cannot carry the shared-seed story on its own.
+
+## 3. "Scoring-seed, not retrain" MISLABELS the cause — withdrawn
+
+`arm_base_cds_s11.json` is **md5-identical across all five replicates** (`0efef3991fa8172f`), so a fixed
+model at a fixed seed scores **deterministically**. Therefore a gap between two runs **on the same
+seeds is ADAPTER-induced, i.e. TRAINING-induced.** The arm-B record's `cause: training is UNSEEDED`
+**STANDS**, and my "misattributes the cause" is withdrawn.
+
+**What IS new is the SHAPE, not the cause:** the training difference is a **seed-specific interaction
+that averages down** (+9.166 on seed 17, -0.187 on seed 11), not a uniform level shift. That is why a
+fixed 10-seed mean is tight (0.6329) while single seeds swing by 10+. Useful, and much narrower than
+what the memo claimed.
+
+## 4. "Cheap and unblocked: more seeds on a saved adapter" is an ABSENCE CLAIM — it has been RUN
+
+`scoring-seed-power-repair-rescore-saved-adapters` is **already MEASURED at 4.5072**: it re-scored the
+saved l1 (6,792) and l3 (88,287) adapters across **46 seeds** (`glm_cds_scoreonly_blockA_grid` 24 +
+block B 22), giving n=45 fresh-seed points mean **+4.5072**, sd 4.4793, CI95 **[+3.1615, +5.8530]**,
+half-width **1.3457** — literal rule `INDETERMINATE_UNDERPOWERED`, amended rule `CLEARS_THE_STANDARD`,
+**the two still disagree outcome-determinatively.** So:
+
+- "one chain, wider seeds" **has already been run**;
+- the saved l3 adapter means that design needs **no new deep chain at all**;
+- and **the replicate arm was declared precisely because that design is n=1 at the TRAINING level.**
+
+So proposing it is **reversing a recorded decision, not opening a new option** — and it must be put to
+the user that way.
+
+## 5. One cell pair worth noting
+
+`-0.7899` appears **exactly twice** in the 50 replicate cells (a3 and a4, both seed 73) — identical to
+4 dp from different adapters. Only 2 of 50 and the global minimum is `-0.8393`, so it is not a
+widespread floor, but it is a coincidence a variance estimate should not rest on.
+
+## What actually survives
+
+**The adapter-level variance component is 0.0000 and is not resolvable from zero at n=5.** Stage C's
+sizing against `sd_upper` is untouched (3.5472 is ~1.67 sigma under that bound). The floor is
+**NOT CONTRADICTED** — not closed, not resolved.

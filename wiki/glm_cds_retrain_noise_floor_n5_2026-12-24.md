@@ -111,8 +111,9 @@ record's own "identical configuration" wording, which is a claim about a NAME.**
 alternative named below was the RIGHT one and the code-difference account above is WITHDRAWN. Measured:
 within-adapter per-seed sd is **3.2975**, so a 5-seed mean carries ~1.47 and a difference of two such
 means 2.09 -- making 3.5493 a **1.70-sigma scoring event**, which needs no code difference to explain.
-The two runs differ by **0.1866** on the one seed they share. The floor is NOT ~2.5, the requirement does
-NOT invert, and the contested-floor question is CLOSED. What the decomposition opens instead is whether
+The two runs differ by **0.1866** on the one seed they share. The floor is NOT ~2.5 and the requirement does NOT invert, but the question is
+**NOT CLOSED** -- see that memo's own `## CORRECTION`: the gap is 1.67-1.86 sigma (t=2.21, p~0.09), which
+is marginal rather than ordinary, and the code-difference account is **not excluded** after all. What the decomposition opens instead is whether
 FIVE deep chains are the right buy at all, since trajectory variance is the smaller term.
 
 Original text, kept because the alternative it named is the one that won: *The two figures may also
