@@ -119,3 +119,42 @@ undertakings to supervise, and the earlier table would have had a reader prepare
 **What is NOT affected:** the threshold table (0.1954 / 0.4612 / **0.7275** / 0.9773), the finding
 that a4/a5 are what make the route viable, the measured 0.6911 level sd, or the seeded-trainer
 closure. Those rest on the statistics and the kernel's seeding comment, not on the submission count.
+
+---
+
+## The arms ledger already reasoned this out, three days earlier (read 2026-12-24 08:10)
+
+Checked while a4/a5 ran, to see whether any other arm was cheap enough to advance. Two arms are
+`planned` and **both are GPU-gated**, so the plateau is real — but their own records settle three
+things this memo had left implicit.
+
+**1. a1-a5 ARE the declared arm's own "cheap partial version", not a new thing.**
+`retrain-variance-floor-seeded-replicates` (declared 2026-12-15, `cost_tier large`) describes itself as
+*"N independent TRAINING runs at matched duration (not N scoring seeds on one training run)"* and names
+the cut we took verbatim: *"The cheap partial version -- re-running only the 6792-step link on fresh
+seeds -- is the obvious first cut."* So when the n=5 sd lands, **this arm must be recorded MEASURED with
+that sd as its evidence** — R6's whole point is that an arm dies only on its own executed evidence, and
+leaving a measured arm `planned` would keep blocking the ceiling criterion for no reason.
+
+**2. The record's "a within-trajectory interval does not generalise" objection is ANSWERED by five
+chains, not violated by them.** Its scope correction reads: *"one trajectory is n=1 at the TRAINING
+level, so even a tight within-trajectory interval describes THIS run's schedule and cannot support a
+claim that duration helps IN GENERAL. That generalisation is what replicates buy. Link 3 resumed link
+1's adapter through link 2, so 6792 and 88287 are two checkpoints of ONE trajectory and retrain variance
+never entered that CI."* That is a criticism of the **single** l1->l3 chain. The paired route resumes
+**five** chains, so it yields five paired differences across five independent trajectories — which is
+exactly the thing the record says replicates buy. A reader could otherwise take "within-trajectory
+interval" as condemning the paired design; it condemns the n=1 version of it.
+
+**3. The other planned arm is a DIFFERENT QUESTION and this memo does NOT substitute for it.**
+`continue-l3-adapter-past-88287-steps` (declared 2026-12-21) asks *"whether the climb ever CROSSES base
+rather than landing at parity"* — training DEEPER than 88287, on ONE chain. The paired route trains TO
+88287 on FIVE chains. Different questions, and R6 means proposing one never retires the other
+(`KILL CONDITION: none. It dies only on its own executed evidence, never because a sibling resolved.`)
+
+**The buy ORDER was already derived, and it agrees with this memo.** That arm's own record says why it is
+not bought first: *"it stays inside ONE trajectory, so its answer is uninterpretable at n=1 trajectories
+for exactly the reason retrain-variance-floor-seeded-replicates exists -- buying it first would produce
+another number that the replicate arm would then have to qualify."* So replicates first, continuation
+after — reasoned out on 2026-12-21, independently of today's cost arithmetic, and reaching the same
+ordering. That is corroboration, not confirmation by the same route.
