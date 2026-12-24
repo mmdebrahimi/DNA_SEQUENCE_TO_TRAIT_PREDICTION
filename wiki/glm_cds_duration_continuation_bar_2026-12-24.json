@@ -99,5 +99,19 @@
     "fallbacks_struck": "The two fallbacks this bar named are NOT needed: resume-from-l2-at-61198 (~3 h re-training, l3 demoted to a sibling) and adapter-only-with-fresh-AdamW (a disclosed discontinuity). The continuation resumes l3 directly.",
     "trap_recorded": "kernels_list_files reported chain_state.pt at 871 bytes against a real 42,780,797 -- under-reporting by ~49,000x, with l2 and l3 giving BYTE-IDENTICAL sizes for runs ending at different steps. Trusting the listing would have condemned a good checkpoint. Verified by FETCHING. See Action-Log row 101.",
     "augment_only": "This key was ADDED. The outcome table, the thresholds, the power arithmetic and the Stage-0 design are byte-unchanged; nothing in this bar was loosened."
+  },
+  "CONTINUATION_MECHANICS_RESOLVED_2026_12_24": {
+    "status": "the expensive arm is a SOURCE EDIT plus its own dry-run, NOT a parameter change",
+    "read_from": "scripts/kaggle/glm_cds_retrain_replicate_kernel.py live call site, not from memory",
+    "the_binding_ceiling": "TWO ceilings exist and the stricter one binds. Line 1462 lets CDS_LINK_TARGET_STEPS OVERRIDE total_steps past the epoch product, which reads like the knob to use. But line 1489 then calls link_visit_plan(resume_step, total_steps, n_batches, EPOCHS, probe_steps) ON THE LIVE TRAINING PATH, and that function REFUSES any target_step > n_batches * epochs. With n_batches 29429 and the hardcoded EPOCHS = 3 (line 299, a literal, NOT an env var) the ceiling is exactly 88287 -- which is precisely where l3 already sits. So a continuation past l3 is refused BY CONSTRUCTION until EPOCHS is raised in the kernel SOURCE.",
+    "why_env_vars_cannot_do_it": "The Kaggle push API carries NO env field, so every value must be baked into the EMITTED kernel. And scripts/kaggle/make_retrain_push_dir.py exposes only --slug / --out / --allow-new-series / --sibling: it has NO knob for EPOCHS or for the link target. Both literals must be edited.",
+    "therefore_before_any_continuation_push": [
+      "edit EPOCHS (line 299) in an emitted kernel variant so n_batches*EPOCHS covers the chosen target",
+      "bake the chosen cumulative target in place of the CDS_LINK_TARGET_STEPS default (line 104)",
+      "bake CDS_RESUME_FROM so it resolves l3's verified chain_state.pt (step 88287, digest 0b8abe1b68981ad2)",
+      "run scripts/kaggle/dryrun_kernel.py on the EMITTED file with --hf-home pointing at the real local cache",
+      "attach --dataset glm-cds-corpus-genomes -- the retrain kernel declares that hint too, so the push guard added 2026-12-24 now REFUSES the command without it (exit 3, before any network call)"
+    ],
+    "measured_cost_of_learning_this_late": "Stage 0 burned glm-cds-duration-curve-l2 by omitting exactly that dataset. The same omission on the 21-44 GPU-hour arm would have cost a queue slot and a slug for a reason knowable on this host in seconds. The guard now refuses it at the push chokepoint, proven by replaying the failing command."
   }
 }
