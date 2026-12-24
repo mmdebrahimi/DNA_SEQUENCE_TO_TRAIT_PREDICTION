@@ -95,3 +95,73 @@ def test_the_reported_output_does_NOT_carry_the_per_replicate_means(tmp_path, ca
             "a per-replicate mean (%s) reached the output. Those are the values Stage A/B is "
             "specified to keep from the operator; printing them while calling the run value-blind "
             "is the failure this test exists for." % mean)
+
+
+def _state(digest: str | None) -> dict:
+    """Minimal state that CLEARS every precondition, so a test isolates one variable."""
+    steps = [{"step": "trained", "arm": "cond", "steps_done": 6792},
+             {"step": "reconcile_passed", "arm": "cond"}]
+    if digest is not None:
+        steps.append({"step": "chain_checkpoint_written", "at_step": 6792, "arm": "cond",
+                      "trainable_digest": digest, "contract": "cds-chain-resume-v1"})
+    return {"status": "COMPLETE", "steps": steps}
+
+
+def _replicate(parent: Path, name: str, digest: str | None) -> Path:
+    d = parent / name
+    d.mkdir(parents=True)
+    (d / "cds_cond_results.json").write_text(json.dumps(_state(digest)), encoding="utf-8")
+    return d
+
+
+def _run(m, dirs, monkeypatch) -> int:
+    """main() parses sys.argv rather than taking a list, so drive it the way the CLI does."""
+    argv = ["glm_cds_retrain_stage_b.py"]
+    for d in dirs:
+        argv += ["--replicate", str(d)]
+    monkeypatch.setattr("sys.argv", argv)
+    return m.main()
+
+
+def test_shared_digest_is_caught_even_when_the_dirs_share_a_BASENAME(tmp_path, capsys, monkeypatch):
+    """Measured hole, 2026-12-24: keying by d.name collapsed same-basename paths into ONE dict
+    entry, so three identical digests produced NO dupe and the guard stayed silent -- only the
+    zero-sd refusal caught it. Keying by resolved path is what makes this fire."""
+    m = _mod()
+    dirs = [_replicate(tmp_path / ("p%d" % i), "a1", "deadbeefdeadbeef") for i in range(3)]
+    rc = _run(m, dirs, monkeypatch)
+    out = capsys.readouterr().out
+    assert rc == 1, "three identical digests must REFUSE"
+    assert "share a trainable_digest" in out, (
+        "the DIGEST guard itself must fire -- falling through to the zero-sd refusal means a "
+        "non-independence that did NOT happen to zero the sd would pass")
+    assert "3 of 3 readable" in out
+
+
+def test_a_MISSING_digest_is_a_failure_not_a_silent_exemption(tmp_path, capsys, monkeypatch):
+    """`if dig:` skipped a digest-less replicate entirely, so the uniqueness check could pass over
+    an empty set -- a universal quantifier over nothing is a pass."""
+    m = _mod()
+    a = _replicate(tmp_path / "pa", "a1", None)
+    b = _replicate(tmp_path / "pb", "a2", None)
+    c = _replicate(tmp_path / "pc", "a3", None)
+    rc = _run(m, [a, b, c], monkeypatch)
+    out = capsys.readouterr().out
+    assert rc == 1, "no digest anywhere means independence is unshowable -- must REFUSE"
+    assert "no trainable_digest" in out
+    assert "0 of 3 readable" in out, "the count makes a vacuous comparison visible"
+
+
+def test_three_DISTINCT_digests_clear_the_uniqueness_guard(tmp_path, capsys, monkeypatch):
+    """Non-vacuity in the other direction: the guard must not refuse a legitimate run."""
+    m = _mod()
+    dirs = [_replicate(tmp_path / ("p%d" % i), "a%d" % i, "digest%014d" % i) for i in range(3)]
+    # It then REFUSES at the grid load, because this fixture carries no arm_*.json. That refusal
+    # is the proof: reaching the grid stage means it got PAST the uniqueness guard rather than
+    # being stopped by it.
+    with pytest.raises(SystemExit) as e:
+        _run(m, dirs, monkeypatch)
+    out = capsys.readouterr().out
+    assert "share a trainable_digest" not in out, "distinct digests must NOT trip the guard"
+    assert "3 of 3 readable" in out
+    assert "arm_" in str(e.value), "expected the grid-load refusal, got %r" % str(e.value)

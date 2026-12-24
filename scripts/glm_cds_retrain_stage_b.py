@@ -189,7 +189,7 @@ def main() -> int:
         raise SystemExit("REFUSE: pass --replicate at least %d times, or --self-check" % MIN_REPLICATES)
 
     dirs = [pathlib.Path(r) for r in a.replicate]
-    fails, digests = [], {}
+    fails, seen = [], []
     if not a.skip_preconditions:
         for d in dirs:
             st = d / "cds_cond_results.json"
@@ -200,8 +200,20 @@ def main() -> int:
             f, dig = check_preconditions(st)
             fails += f
             if dig:
-                digests[d.name] = dig
-        dupes = [v for v in set(digests.values()) if list(digests.values()).count(v) > 1]
+                # key by the RESOLVED PATH, never the basename: two --replicate paths sharing a
+                # basename collapsed into one dict entry, which made this guard UNDERCOUNT and miss
+                # three identical digests entirely (measured on real a1 files, 2026-12-24).
+                seen.append((str(d.resolve()), dig))
+            else:
+                fails.append("%s: no trainable_digest in its chain_checkpoint_written notes, so it "
+                             "CANNOT be shown to be an independent draw. A missing digest is a "
+                             "FAILURE, not an exemption -- skipping it silently would let the "
+                             "uniqueness check pass over an empty set." % d.name)
+        vals = [dig for _, dig in seen]
+        print("Stage A -- trainable_digest per replicate (%d of %d readable):" % (len(vals), len(dirs)))
+        for path, dig in seen:
+            print("  %s  %s" % (dig, path))
+        dupes = sorted({v for v in vals if vals.count(v) > 1})
         if dupes:
             fails.append("two replicates share a trainable_digest %r -- torch seeds from OS entropy "
                          "per process, so IDENTICAL adapters mean the replicates are not independent "
