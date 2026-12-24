@@ -101,7 +101,7 @@ RESUME_FROM = os.environ.get("CDS_RESUME_FROM", "AUTO")
 #: CUMULATIVE optimizer-step target for THIS link, counted across the whole chain rather than per
 #: link. That is deliberate: a link cut short by the wall clock then shows up as a SHORTFALL against
 #: its own target instead of reporting a truncated run as if it were complete. 0 = use STEP_CAP.
-LINK_TARGET_STEPS = int(os.environ.get("CDS_LINK_TARGET_STEPS", "142693")) or None
+LINK_TARGET_STEPS = int(os.environ.get("CDS_LINK_TARGET_STEPS", "141597")) or None
 #: Where THIS link writes its checkpoint for the next one. "" = write none = Arm A.
 CHECKPOINT_OUT = os.environ.get("CDS_CHECKPOINT_OUT", "/kaggle/working/chain_ck")
 #: Minutes of wall clock this link may spend TRAINING. The hard-coded `TIME_BUDGET_MIN * 0.45`
