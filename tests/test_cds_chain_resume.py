@@ -635,8 +635,16 @@ def test_the_link_1_recipe_is_the_bars_link_1():
     #
     # The pin is KEPT because its real job survives: the recipe set is explicit, so a recipe cannot
     # be added silently. What it must no longer assert is the 2026-12-13 membership.
+    # SECOND DRIFT, same shape, found 2026-12-24 while running this file after an unrelated edit to
+    # size_cds_chain_links.py. Four more recipes landed with their own arms and nobody updated the
+    # pin: base-at-blockA-seeds (8fa22840), base-scoreonly-probe (d429db17), base-n45 (2a176f20) and
+    # retrain-replicate (d22eaefb). Each is a deliberate, separately-recorded arm, so the additions
+    # are legitimate and it is the MEMBERSHIP that was stale -- exactly as the note above predicted
+    # would keep happening. Updated rather than left red: a permanently-red suite trains readers to
+    # discount red, which is the standing lesson this repo records about its own test surface.
     assert set(_builder().LINK_RECIPES) == {
-        "smoke1", "smoke2", "1", "2", "3", "scoreonly-a", "scoreonly-b"}
+        "smoke1", "smoke2", "1", "2", "3", "scoreonly-a", "scoreonly-b",
+        "base-at-blockA-seeds", "base-scoreonly-probe", "base-n45", "retrain-replicate"}
 
 
 def test_the_emitted_link_kernel_differs_from_the_default_in_exactly_the_baked_lines():
