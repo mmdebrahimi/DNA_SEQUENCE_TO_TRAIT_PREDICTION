@@ -153,7 +153,7 @@ SCORE_ADAPTERS = os.environ.get("CDS_SCORE_ADAPTERS", "")
 #: beats no training at all.
 SCORE_BASE = os.environ.get("CDS_SCORE_BASE", "0") == "1"
 #: THE SCORING SEED LIST. Default is Arm A's five, so the default path is byte-unchanged.
-SEED_LIST = os.environ.get("CDS_SEEDS", "37,41,43,47,53,59,61,67,71,73")
+SEED_LIST = os.environ.get("CDS_SEEDS", "11,37,41,43,47,53,59,61,67,71,73")
 #: WHICH NATURAL SETS THE GRID COVERS. Default is Arm A's pair, so the default path is unchanged.
 #: A score-only repair of the duration contrast bakes "cds" alone: AMENDMENT_3 scores the frameshift
 #: band and does NOT grade it, so carrying it would double the cell count and change no verdict.
@@ -162,7 +162,7 @@ SET_LIST = os.environ.get("CDS_SCORE_SETS", "cds")
 #: separated. These cells are scored FIRST and the run REFUSES unless they reproduce. This is the
 #: only cover for the real adapter reload: the local stub dry-run is STRUCTURALLY blind to it,
 #: because a stub has no trained adapter to load. "" = no gate (Arm A's path).
-RECONCILE = os.environ.get("CDS_RECONCILE", "")
+RECONCILE = os.environ.get("CDS_RECONCILE", "base:11:0.95710:0.99770:0.62260")
 #: AMENDMENT_8D: the coverage control's permutation seed. Fixed so the control is reproducible, and
 #: consumed ONLY by a private random.Random -- never by torch.manual_seed, which would seed the
 #: LoRA init as a side effect and silently convert this unseeded arm into a seeded one.
