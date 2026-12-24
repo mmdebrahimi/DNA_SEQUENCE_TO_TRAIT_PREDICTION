@@ -252,3 +252,17 @@ def test_stage_c_REFUSES_when_a_retyped_sd_disagrees_with_the_sidecar(tmp_path, 
     with pytest.raises(SystemExit) as e:
         c.main()
     assert "disagrees" in str(e.value)
+
+
+def test_stage_c_REFUSES_a_missing_sidecar_by_naming_stage_bs_refusal(tmp_path, monkeypatch):
+    """An absent sidecar is not a generic missing file: Stage B writes none on a FAILED run, so the
+    message must point at Stage B's output rather than tracebacking like a broken tool."""
+    sc = importlib.util.spec_from_file_location(
+        "sc", ROOT / "scripts" / "glm_cds_retrain_stage_c.py")
+    c = importlib.util.module_from_spec(sc)
+    sc.loader.exec_module(c)
+    monkeypatch.setattr("sys.argv", ["x", "--from-stage-b", str(tmp_path / "absent.json")])
+    with pytest.raises(SystemExit) as e:
+        c.main()
+    msg = str(e.value)
+    assert "REFUSE" in msg and "Stage B REFUSED" in msg, msg

@@ -170,7 +170,16 @@ def main() -> int:
     sd, n = a.sd, a.from_replicates
     if a.from_stage_b:
         import json as _json
-        d = _json.loads(pathlib.Path(a.from_stage_b).read_text(encoding="utf-8"))
+        sp = pathlib.Path(a.from_stage_b)
+        if not sp.is_file():
+            # The LIKELY cause, not a missing file in general: Stage B deliberately writes NO
+            # sidecar when a replicate fails its preconditions, so an absent sidecar usually means
+            # Stage B refused -- read ITS output, do not debug this script.
+            raise SystemExit("REFUSE: no sidecar at %s. Stage B writes one only on a run that "
+                             "PASSED preconditions and computed an sd, so an absent sidecar most "
+                             "likely means Stage B REFUSED. Re-read Stage B's output: it names the "
+                             "replicate and the precondition that failed." % a.from_stage_b)
+        d = _json.loads(sp.read_text(encoding="utf-8"))
         for k in ("sd", "n_replicates", "skipped_preconditions"):
             if k not in d:
                 raise SystemExit("REFUSE: %s has no %r -- that is not a Stage B sd sidecar, and "
