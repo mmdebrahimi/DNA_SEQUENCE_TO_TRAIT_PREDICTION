@@ -42,6 +42,7 @@ empty; `status` is the only live signal.
 """
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -55,6 +56,41 @@ def _api():
     api = KaggleApi()
     api.authenticate()
     return api
+
+
+_DATASET_HINT_RE = re.compile(
+    r'^DATASET_HINT\s*=\s*(?:os\.environ\.get\(\s*[^,]+,\s*)?["\']([^"\']+)["\']',
+    re.M,
+)
+
+
+def required_dataset(code_py: str) -> str | None:
+    """The dataset slug a kernel DECLARES it needs, or None.
+
+    WHY THIS EXISTS (measured 2026-12-24, cost one burned slug). glm-cds-duration-curve-l2 was
+    pushed with its three kernel_sources verified COMPLETE and no dataset, and refused in 0.01 min:
+    the scoring kernel needs the genome corpus (.fna + .gff3) that its own line
+    `DATASET_HINT = "glm-cds-corpus-genomes"` names. The three sources that WERE passed were each
+    checked to exist; what was never checked is whether the LIST was complete. Verifying the members
+    of a set is not verifying the set.
+
+    THE LOCAL DRY-RUN IS STRUCTURALLY BLIND TO THIS and always will be: dryrun_kernel.py points the
+    kernel at a LOCAL corpus path, so the /kaggle/input mount it would have to inspect does not
+    exist on this host. A green dry-run therefore says nothing about whether the push command names
+    every input -- which is exactly why the check belongs HERE, at the push chokepoint, rather than
+    in the dry-run or in a checklist someone has to remember.
+
+    FAIL-CLOSED ONLY ON THE MEASURED CASE. A declared hint with NO --dataset is the defect that
+    actually happened, so it REFUSES. A --dataset that merely DIFFERS from the hint only WARNS: a
+    deliberate substitution is plausible (a rebuilt or re-scoped corpus), and refusing it would be
+    guessing about a case nothing here has measured.
+    """
+    try:
+        text = Path(code_py).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None  # the push itself will fail on an unreadable file; do not mask that error
+    m = _DATASET_HINT_RE.search(text)
+    return m.group(1) if m else None
 
 
 def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None = None,
@@ -83,6 +119,21 @@ def push(code_py: str, slug: str, gpu: bool, internet: bool, dataset: str | None
     locates chain_state.pt by NAME under the input root and refuses on zero, many, or a missing
     adapter/ beside it. The path above was DISCOVERED by that search, not predicted by it.
     """
+    hint = required_dataset(code_py)
+    if hint and not dataset:
+        print(
+            "REFUSE: %s declares DATASET_HINT = %r but this push names no --dataset.\n"
+            "        An unnamed dataset mounts as NOTHING, with no error anywhere, so the kernel\n"
+            "        refuses on arrival and the slug is burned for a reason knowable right here.\n"
+            "        Add: --dataset %s" % (Path(code_py).name, hint, hint)
+        )
+        return 3
+    if hint and dataset and dataset.split("/")[-1] != hint:
+        print(
+            "WARNING: %s declares DATASET_HINT = %r but --dataset names %r. Proceeding -- a\n"
+            "         deliberate substitution is plausible and nothing here has measured otherwise."
+            % (Path(code_py).name, hint, dataset)
+        )
     api = _api()
     user = api.get_config_value("username") or "emanueleebrahimi"
     kid = f"{user}/{slug}"
