@@ -1,0 +1,355 @@
+{
+  "record": "glm-generator-falsifier-v1",
+  "date": "2026-12-24",
+  "reference": "GCF_000005845.2 (E. coli K-12 MG1655), locally cached (NOT tracked in git)",
+  "window_length_bp": 300,
+  "kmer_k": 4,
+  "positional_bins": 6,
+  "markov_order": 3,
+  "n_generated_per_candidate": 120,
+  "natural_set_arg": "cds",
+  "feature_modes": "kmer,both,codon",
+  "conditional": true,
+  "context_bp": 300,
+  "seeds": {
+    "master": 109,
+    "drives": [
+      "corpus shuffle + limit truncation",
+      "generator RNG",
+      "Markov null RNG",
+      "uniform null RNG",
+      "discriminator fit/eval split"
+    ],
+    "coupled": true,
+    "note": "the across-seed spread is the SAMPLING NOISE of a held-out AUROC at this test-set size and class balance (Mann-Whitney benchmark 0.0409; grid 0.0410; all-coupled arm 0.0435/0.0448 at 240 replicates), so no seed role carries it and the only lever on the error bar is test-set size. Pairing shows a resolvable benefit in 2 of 4 model-vs-null pairs in mode both (median ratio 0.684) against 1 of 6 checkpoint pairs (0.928) -- suggestive, NOT a established rule, and not to be quoted as a general benefit of pairing.",
+    "withdrawn_claim": "an earlier artifact attributed the coupling's effect to the null being fitted on the fit half of the corpus draw it is scored against; the arm that tests that directly returns an interval containing 1. See the v1 supersession stamps."
+  },
+  "natural_sets": {
+    "cds": {
+      "n_cds_total": 4340,
+      "n_windows": 3777,
+      "n_skipped_edge": 0,
+      "n_skipped_ambiguous": 0,
+      "n_overlapping_cds": 0,
+      "n_skipped_joined": 42,
+      "n_skipped_frame": 521,
+      "strand_counts": {
+        "+": 1825,
+        "-": 1952
+      }
+    }
+  },
+  "fit_eval_split": {
+    "n_fit": 600,
+    "n_eval": 600,
+    "note": "Markov null fitted on FIT only; all discrimination on EVAL only, so no generator is scored against sequences it was trained on -- up to duplicate upstream windows, which are real: the E. coli promoter corpus holds 7 sequences repeated across 24 of 4340 windows (operons, duplicated genes, repeated elements), so at the committed geometry 0 to 3 of 600 eval windows also appear in the fit half. Measured, not assumed; too small to move a score and stated because the unqualified claim is not exactly true"
+  },
+  "device": {
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "device_name": "Tesla T4",
+    "compute_capability": "7.5",
+    "vram_gib": 14.56,
+    "recommended_dtype": "float16",
+    "fp16_fast": true,
+    "notes": []
+  },
+  "knob_contract": {
+    "requested_non_default": false,
+    "knob_wired": false,
+    "knob_verified_end_to_end": false
+  },
+  "sampling": {
+    "temperature": 1.0,
+    "top_k": 0,
+    "is_recorded_default": true,
+    "note": "stamped so a sweep row is attributable; an unstamped artifact cannot be distinguished from the default-sampling run already on record"
+  },
+  "results": [
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "markov-k3",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "kmer",
+      "positional_bins": null,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.5093,
+      "markov_null_distinguishability": null,
+      "control_self_natural_vs_natural_max": 0.5112,
+      "control_self_values": [
+        0.4693,
+        0.5037,
+        0.4516,
+        0.5112,
+        0.5006
+      ],
+      "control_uniform_vs_natural": 0.9998,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.5151,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "NO_BETTER_THAN_MARKOV_NULL",
+      "reason": "no Markov null supplied for comparison; candidate distinguishability 0.5093 against a derived noise ceiling of 0.5112",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "uniform",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "kmer",
+      "positional_bins": null,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.9998,
+      "markov_null_distinguishability": 0.5093,
+      "control_self_natural_vs_natural_max": 0.5112,
+      "control_self_values": [
+        0.4693,
+        0.5037,
+        0.4516,
+        0.5112,
+        0.5006
+      ],
+      "control_uniform_vs_natural": 0.9998,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.4989,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "WORSE_THAN_MARKOV_NULL",
+      "reason": "candidate 0.9998 vs Markov null 0.5093; tolerance 0.0112 derived from the self-control ceiling 0.5112. LOWER distinguishability is better.",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "hf:glm_cds_merged_score_l3_88287",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "kmer",
+      "positional_bins": null,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.95,
+      "markov_null_distinguishability": 0.5093,
+      "control_self_natural_vs_natural_max": 0.5112,
+      "control_self_values": [
+        0.4693,
+        0.5037,
+        0.4516,
+        0.5112,
+        0.5006
+      ],
+      "control_uniform_vs_natural": 0.9998,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.4823,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "WORSE_THAN_MARKOV_NULL",
+      "reason": "candidate 0.95 vs Markov null 0.5093; tolerance 0.0112 derived from the self-control ceiling 0.5112. LOWER distinguishability is better.",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "markov-k3",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "both",
+      "positional_bins": 6,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.6017,
+      "markov_null_distinguishability": null,
+      "control_self_natural_vs_natural_max": 0.5219,
+      "control_self_values": [
+        0.4875,
+        0.5219,
+        0.4643,
+        0.5036,
+        0.489
+      ],
+      "control_uniform_vs_natural": 0.9995,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.5151,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "NO_BETTER_THAN_MARKOV_NULL",
+      "reason": "no Markov null supplied for comparison; candidate distinguishability 0.6017 against a derived noise ceiling of 0.5219",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "uniform",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "both",
+      "positional_bins": 6,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.9995,
+      "markov_null_distinguishability": 0.6017,
+      "control_self_natural_vs_natural_max": 0.5219,
+      "control_self_values": [
+        0.4875,
+        0.5219,
+        0.4643,
+        0.5036,
+        0.489
+      ],
+      "control_uniform_vs_natural": 0.9995,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.4989,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "WORSE_THAN_MARKOV_NULL",
+      "reason": "candidate 0.9995 vs Markov null 0.6017; tolerance 0.0219 derived from the self-control ceiling 0.5219. LOWER distinguishability is better.",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "hf:glm_cds_merged_score_l3_88287",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "both",
+      "positional_bins": 6,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.9447,
+      "markov_null_distinguishability": 0.6017,
+      "control_self_natural_vs_natural_max": 0.5219,
+      "control_self_values": [
+        0.4875,
+        0.5219,
+        0.4643,
+        0.5036,
+        0.489
+      ],
+      "control_uniform_vs_natural": 0.9995,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.4823,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "WORSE_THAN_MARKOV_NULL",
+      "reason": "candidate 0.9447 vs Markov null 0.6017; tolerance 0.0219 derived from the self-control ceiling 0.5219. LOWER distinguishability is better.",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "markov-k3",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "codon",
+      "positional_bins": null,
+      "distinguishability_auroc_LOWER_IS_BETTER": 1.0,
+      "markov_null_distinguishability": null,
+      "control_self_natural_vs_natural_max": 0.5279,
+      "control_self_values": [
+        0.4649,
+        0.5279,
+        0.4904,
+        0.4811,
+        0.5205
+      ],
+      "control_uniform_vs_natural": 1.0,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.5151,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "NO_BETTER_THAN_MARKOV_NULL",
+      "reason": "no Markov null supplied for comparison; candidate distinguishability 1.0 against a derived noise ceiling of 0.5279",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "uniform",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "codon",
+      "positional_bins": null,
+      "distinguishability_auroc_LOWER_IS_BETTER": 1.0,
+      "markov_null_distinguishability": 1.0,
+      "control_self_natural_vs_natural_max": 0.5279,
+      "control_self_values": [
+        0.4649,
+        0.5279,
+        0.4904,
+        0.4811,
+        0.5205
+      ],
+      "control_uniform_vs_natural": 1.0,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.4989,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "NO_BETTER_THAN_MARKOV_NULL",
+      "reason": "candidate 1.0 vs Markov null 1.0; tolerance 0.0279 derived from the self-control ceiling 0.5279. LOWER distinguishability is better.",
+      "natural_set": "cds"
+    },
+    {
+      "record": "glm-falsifier-v1",
+      "candidate": "hf:glm_cds_merged_score_l3_88287",
+      "n_natural": 600,
+      "n_candidate": 120,
+      "kmer_k": 4,
+      "feature_mode": "codon",
+      "positional_bins": null,
+      "distinguishability_auroc_LOWER_IS_BETTER": 0.9617,
+      "markov_null_distinguishability": 1.0,
+      "control_self_natural_vs_natural_max": 0.5279,
+      "control_self_values": [
+        0.4649,
+        0.5279,
+        0.4904,
+        0.4811,
+        0.5205
+      ],
+      "control_uniform_vs_natural": 1.0,
+      "gc_natural": 0.511,
+      "gc_candidate": 0.4823,
+      "checks": {
+        "n": 120,
+        "alphabet_valid_rate": 1.0,
+        "exact_length_rate": 1.0,
+        "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+      },
+      "verdict": "BEATS_MARKOV_NULL",
+      "reason": "candidate 0.9617 vs Markov null 1.0; tolerance 0.0279 derived from the self-control ceiling 0.5279. LOWER distinguishability is better.",
+      "natural_set": "cds"
+    }
+  ],
+  "honest_limits": [
+    "An upstream window is a PROXY for a promoter, not a mapped transcription start site.",
+    "One organism (E. coli K-12). Says nothing about transfer to another host.",
+    "A k-mer discriminator measures LOCAL composition; the published audits that separate generated from natural sequence name LONG-RANGE organisation as the failure, which k-mer features cannot see. So a low distinguishability here is necessary, NOT sufficient.",
+    "dna_decode/constraints is CDS-shaped and INAPPLICABLE to non-coding sequence; it is not run and no vacuous pass-rate is reported."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+ "record": "cds-duration-curve-stage0-result",
+ "date": "2026-12-24",
+ "kernel": "glm-cds-duration-curve-l2b",
+ "what_this_is": "the MIDPOINT of the duration curve, scored on the same 23 seeds as its two endpoints, to decide whether the curve SATURATES before the authorized budget.",
+ "LEVELS_codon_percent_closed_n23": {
+  "l1_6792": 6.18132,
+  "l2_61198": 5.701422,
+  "l3_88287": 11.295784,
+  "n_seeds": 23,
+  "seeds": "the kernel's declared SEED_LIST (min 23); seed 11 EXCLUDED -- it is the reconcile cell, present only for l1/l3, and averaging it into one arm's level while another lacks it is not comparable"
+ },
+ "THE_PIPELINE_VALIDATES_ITSELF": "l3 came out at 11.295784 and the committed record's own n=23 figure for l3 is 11.2958. An independently rebuilt pipeline (build_cds_grid_from_arms -> the grader's own percent_closed) reproduces the published number to four decimals. The reconcile gate separately compared l1 and l3 at seed 11 with delta 0.0 on model, null AND ceiling.",
+ "TRAJECTORY_IDENTITY_VERIFIED_NOT_ASSUMED": {
+  "why_it_matters": "the whole curve assumes three checkpoints of ONE trajectory; three unrelated runs would make the shape meaningless.",
+  "evidence": "each adapter's loaded digest EQUALS its pinned digest, and the source paths are glm-cds-chain-l1 / -l2 / -l3 chain_ck -- the three sequential links of one chain. trained_this_run=false on all three.",
+  "digests": {
+   "l1_6792": "5ff26561b3a78e09",
+   "l2_61198": "8989d36d29f50986",
+   "l3_88287": "0b8abe1b68981ad2"
+  }
+ },
+ "VERDICT": "CURVE_SUPPORTS_CONTINUATION",
+ "shape": {
+  "curvature": "convex_accelerating",
+  "chord_residual_points": -4.8636,
+  "lower_leg_per_e_fold": -0.2183,
+  "upper_leg_per_e_fold": 15.2652,
+  "rederived_secant_per_e_fold": 1.9941,
+  "published_secant_n45": 1.7572,
+  "steps_for_one_resolvable_increment": 100448,
+  "authorized_max_steps": 486800
+ },
+ "READ_THE_LOWER_LEG_AS_FLAT_NOT_DECLINING": "6,792 -> 61,198 steps is a 9x increase (2.2 e-folds) and percent_closed moved -0.48 points. The resolution floor is ~1.97 points, so -0.48 is NOT distinguishable from zero: the honest reading is FLAT, never 'training made it worse'. The upper leg's +5.59 points DOES exceed the floor, so that jump is the one real movement in the curve.",
+ "THE_RATE_RESTS_ON_THE_NARROWEST_SPAN": "the forward rate uses the UPPER leg, per the frozen bar, because the remaining budget is spent in that region. But that leg spans only 0.366 e-folds against the lower leg's 2.198, so the steepest rate is estimated from the SHORTEST interval -- the statistically weakest basis, even though it is the prescribed one. Treat 15.2652 as the bar's rule applied faithfully, not as a well-constrained slope.",
+ "WHAT_THIS_IS_NOT": "NOT a result about the untrained base. base_comparison is REFUSED_BY_DESIGN: crossing base needs a CI95 the curve does not carry, and the bar's own l3_minus_base (+0.1450, n=34 unexposed pre-registered seeds) is a different quantity from a curve subtraction (-0.9862) at a deceptively similar magnitude.",
+ "A_STALE_STRING_IN_THE_KERNEL_ITSELF": "score_only.what_this_run_is_evidence_for says 'the SAME TWO adapters' and what_it_must_NOT_be_read_as forbids 'a third duration point' -- while `declared` lists THREE pinned adapters and all three verified. The prose was written for the 2-adapter configuration and carried forward unchanged when l2 was added. The live record (declared + the per-arm score_only_adapter_verified notes) is what settles it; the prose is stale. This was checked rather than dismissed, because a warning is not void merely because it is inconvenient.",
+ "quota_at_completion": {
+  "used_h": 22.81,
+  "remaining_h": 7.19,
+  "total_h": 30.0,
+  "refresh_at": "2026-12-26T00:00:00+00:00",
+  "one_link_h": 6.18,
+  "links_affordable_now": 1
+ }
+}

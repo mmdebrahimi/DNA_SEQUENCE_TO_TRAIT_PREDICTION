@@ -113,10 +113,26 @@ def refuse_if_not_a_grid(obj: dict, path: str) -> None:
         % (path, "a kernel summary (STATE dump)" if looks_like_summary else "not grid-shaped"))
 
 
-def levels(grid: dict, arms: dict[str, int], natural_set: str = "cds") -> dict:
+def levels(grid: dict, arms: dict[str, int], natural_set: str = "cds",
+           restrict_to: "set[int] | None" = None) -> dict:
     seeds = {}
     for arm in arms:
         seeds[arm] = _G.seeds_in(grid, arm, natural_set)   # reads seeds FROM the grid, not a constant
+    if restrict_to is not None:
+        # EXPLICIT restriction, never a silent intersection. The grid legitimately holds cells that
+        # are NOT curve points -- the reconcile gate scores its own seed (11) for the arms its spec
+        # pins, so l1/l3 carry 24 seeds and l2 carries 23. Averaging a reconcile cell into one arm's
+        # level while the others lack it is precisely the incomparability the set check catches.
+        # Intersecting silently would ALSO swallow a genuinely missing cell, so the caller must NAME
+        # the curve's seeds and every named seed must be present in EVERY arm.
+        for arm in sorted(arms):
+            missing = sorted(restrict_to - set(seeds[arm]))
+            if missing:
+                raise SystemExit(
+                    "REFUSE: arm %r is missing requested seed(s) %s. A restriction may DROP cells "
+                    "that are not curve points; it may never INVENT coverage that was not scored."
+                    % (arm, missing))
+            seeds[arm] = [s for s in seeds[arm] if s in restrict_to]
     first = arms and sorted(arms)[0]
     ref = set(seeds[first])
     for arm in sorted(arms):
@@ -140,12 +156,15 @@ def levels(grid: dict, arms: dict[str, int], natural_set: str = "cds") -> dict:
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
-        print("usage: extract_curve_levels.py <raw-grid.json> [--natural-set cds] [--summary cds_cond_results.json]")
+        print("usage: extract_curve_levels.py <raw-grid.json> [--natural-set cds] [--summary cds_cond_results.json] [--seeds 23,29,...]")
         return 2
     ns = "cds"
+    restrict = None
     for a in argv[1:]:
         if a.startswith("--natural-set="):
             ns = a.split("=", 1)[1]
+        elif a.startswith("--seeds="):
+            restrict = {int(x) for x in a.split("=", 1)[1].split(",") if x.strip()}
     summary_path = None
     for a in argv[1:]:
         if a.startswith("--summary="):
@@ -156,12 +175,13 @@ def main(argv=None) -> int:
             json.loads(Path(summary_path).read_text(encoding="utf-8")), summary_path)
     grid = _G.load_grid(argv[0])
     refuse_if_not_a_grid(grid, argv[0])
-    lv = levels(grid, CURVE_ARMS, ns)
+    lv = levels(grid, CURVE_ARMS, ns, restrict_to=restrict)
     n = {v["n_seeds"] for v in lv.values()}
     flags = " ".join("--l%d=%s" % (i + 1, lv[a]["mean_percent_closed"])
                      for i, a in enumerate(sorted(lv, key=lambda k: lv[k]["steps"])))
     print(json.dumps({"record": "cds-duration-curve-levels", "natural_set": ns,
                       "instrument_verified": recon,
+                      "seeds_restricted_to": (sorted(restrict) if restrict else None),
                       "levels": lv, "n_seeds": sorted(n),
                       "next_command": ("uv run python scripts/kaggle/duration_curve_verdict.py "
                                        "%s --n-seeds=%d" % (flags, sorted(n)[0]))}, indent=1))

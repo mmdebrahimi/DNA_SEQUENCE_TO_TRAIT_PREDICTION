@@ -140,3 +140,21 @@ def test_a_reproduced_reconcile_PASSES_and_reports_how_many_cells_it_compared():
                        "cells": [{"ok": True}, {"ok": True}, {"ok": True}]}}, "s.json")
     assert out["all_reproduced"] is True
     assert out["n_cells_compared"] == 3        # a pass over zero cells would be the vacuous case
+
+
+def test_an_explicit_seed_restriction_DROPS_non_curve_cells_but_never_invents_coverage():
+    """The grid legitimately holds reconcile cells that are not curve points.
+
+    Restricting must drop them; it must NOT paper over a genuinely missing curve cell, which a
+    silent intersection would do.
+    """
+    g = _grid({"l1_6792": [11, 23, 29], "l2_61198": [23, 29], "l3_88287": [11, 23, 29]},
+              {"l1_6792": 9.4, "l2_61198": 8.9, "l3_88287": 8.6})
+    with pytest.raises(SystemExit):                       # unrestricted: sets differ -> refuse
+        ecl.levels(g, ecl.CURVE_ARMS)
+    out = ecl.levels(g, ecl.CURVE_ARMS, restrict_to={23, 29})   # restricted: comparable
+    assert {v["n_seeds"] for v in out.values()} == {2}
+    with pytest.raises(SystemExit) as exc:                # asking for a seed no arm scored -> refuse
+        ecl.levels(g, ecl.CURVE_ARMS, restrict_to={23, 29, 9999})
+    assert "missing requested seed" in str(exc.value)
+    assert "never INVENT coverage" in str(exc.value)
