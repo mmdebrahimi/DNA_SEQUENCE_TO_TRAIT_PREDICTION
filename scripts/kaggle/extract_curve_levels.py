@@ -9,6 +9,23 @@ copy of `(null - model) / (null - ceiling) * 100` is how a sign or a denominator
 and the whole point is that these levels be computed by the SAME code that produced the published
 5.8291 and 10.3364.
 
+THE INPUT IS A BUILT GRID, NOT THE KERNEL SUMMARY -- AND THAT IS NOT A STYLE CHOICE. The scoring
+kernel writes `cds_cond_results.json` by dumping its whole STATE, whose `arms` is a LIST, and it
+carries model and null but DROPS `control_self_natural_vs_natural_max` -- which IS the denominator of
+percent_closed. So the summary cannot be graded AT ALL, no matter how it is parsed. The gradeable
+inputs are the RAW per-arm files the kernel also writes (`arm_<label>_<set>_s<seed>.json`, line 1675
+of the score-only kernel), and `scripts/build_cds_grid_from_arms.py` is their OWNER -- it is the
+thing that reconstructs the ceiling and keys cells as `<label>|<set>|<seed>`. The pipeline is:
+
+  uv run python scripts/kaggle_push_poll.py pull <slug> <dir> --pattern 'arm_.*\.json'
+  uv run python scripts/build_cds_grid_from_arms.py --dir <dir> --out grid.json
+  uv run python scripts/kaggle/extract_curve_levels.py grid.json
+  uv run python scripts/kaggle/duration_curve_verdict.py --l1=.. --l2=.. --l3=.. --n-seeds=..
+
+`refuse_if_not_a_grid` below exists because the natural mistake -- handing this the summary -- used
+to surface as "grid holds no cell for arm 'l1_6792'", which is TRUE and tells the reader nothing
+about what to run instead. It now names the converter.
+
 THE SEED SET, NOT THE SEED COUNT. The curve's levels are only comparable to each other if every arm
 was scored on the SAME seeds, because `percent_closed` is per-seed against THAT seed's own chain and
 ceiling. Equal counts are not enough -- two arms can each hold 23 seeds and not the same 23 -- so
@@ -31,6 +48,26 @@ _G = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_G)
 
 CURVE_ARMS = {"l1_6792": 6792, "l2_61198": 61198, "l3_88287": 88287}
+
+
+def refuse_if_not_a_grid(obj: dict, path: str) -> None:
+    """A kernel SUMMARY handed here is the natural mistake; say what to run, not just what is absent.
+
+    The summary has `arms` as a list and no `<label>|<set>|<seed>` keys. It is not merely the wrong
+    shape -- it lacks the ceiling entirely, so no parser can rescue it.
+    """
+    if any("|" in k for k in obj):
+        return
+    looks_like_summary = isinstance(obj.get("arms"), list) or "scoring_cell_minutes" in obj
+    raise SystemExit(
+        "REFUSE: %s is %s, not a built grid -- it has no '<label>|<set>|<seed>' cells.\n"
+        "        The kernel summary carries model and null but DROPS "
+        "control_self_natural_vs_natural_max,\n"
+        "        which IS percent_closed's denominator, so it cannot be graded at all.\n"
+        "        Pull the RAW per-arm files and build the grid first:\n"
+        "          kaggle_push_poll.py pull <slug> <dir> --pattern 'arm_.*\\.json'\n"
+        "          build_cds_grid_from_arms.py --dir <dir> --out grid.json"
+        % (path, "a kernel summary (STATE dump)" if looks_like_summary else "not grid-shaped"))
 
 
 def levels(grid: dict, arms: dict[str, int], natural_set: str = "cds") -> dict:
@@ -67,6 +104,7 @@ def main(argv=None) -> int:
         if a.startswith("--natural-set="):
             ns = a.split("=", 1)[1]
     grid = _G.load_grid(argv[0])
+    refuse_if_not_a_grid(grid, argv[0])
     lv = levels(grid, CURVE_ARMS, ns)
     n = {v["n_seeds"] for v in lv.values()}
     flags = " ".join("--l%d=%s" % (i + 1, lv[a]["mean_percent_closed"])

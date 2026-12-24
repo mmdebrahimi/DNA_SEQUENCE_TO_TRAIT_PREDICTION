@@ -71,3 +71,33 @@ def test_the_emitted_next_command_is_runnable_and_carries_the_seed_count(tmp_pat
     cmd = json.loads(buf.getvalue())["next_command"]
     for token in ("duration_curve_verdict.py", "--l1=", "--l2=", "--l3=", "--n-seeds=1"):
         assert token in cmd, token
+
+
+def test_the_kernel_SUMMARY_is_refused_by_naming_the_converter_to_run(tmp_path):
+    """Handing this the summary is the natural mistake; the refusal must say what to run.
+
+    `cds_cond_results.json` is a whole-STATE dump whose `arms` is a LIST, and it DROPS
+    control_self_natural_vs_natural_max -- percent_closed's denominator -- so it cannot be graded by
+    any parser. The old message ("grid holds no cell for arm 'l1_6792'") was true and useless.
+    """
+    p = tmp_path / "cds_cond_results.json"
+    p.write_text(json.dumps({
+        "arms": [{"arm": "l1_6792", "natural_set": "cds", "seed": 23,
+                  "result": {"model": {"codon": 9.4}, "null": {"codon": 10.0}}}],
+        "scoring_cell_minutes": {"median": 4.33},
+    }), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        ecl.main([str(p)])
+    msg = str(exc.value)
+    assert "kernel summary" in msg
+    assert "build_cds_grid_from_arms.py" in msg          # names the OWNER to run
+    assert "control_self_natural_vs_natural_max" in msg  # says WHY it cannot be rescued
+
+
+def test_a_real_built_grid_is_NOT_refused(tmp_path):
+    """Non-vacuity: the guard must pass a genuine grid, or it would block the real pipeline."""
+    p = tmp_path / "grid.json"
+    p.write_text(json.dumps({"grid": _grid(
+        {"l1_6792": [23], "l2_61198": [23], "l3_88287": [23]},
+        {"l1_6792": 9.4, "l2_61198": 8.9, "l3_88287": 8.6})}), encoding="utf-8")
+    ecl.refuse_if_not_a_grid(ecl._G.load_grid(str(p)), str(p))   # must not raise
