@@ -108,7 +108,7 @@ CHECKPOINT_OUT = os.environ.get("CDS_CHECKPOINT_OUT", "/kaggle/working/chain_ck"
 #: this replaces fired at 193.5 min REGARDLESS of the step cap, so links 2 and 3 of the planned
 #: chain (288 and 288 training minutes) would both have been silently truncated and would have
 #: reported their short step counts as finished work. Default reproduces 193.5 exactly.
-TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "333")) or None
+TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "395")) or None
 #: Bumped whenever the checkpoint's contents change meaning. A link refuses a checkpoint written
 #: under a different contract rather than silently resuming from a shape it cannot interpret.
 CHAIN_CONTRACT = "cds-chain-resume-v1"
@@ -120,7 +120,7 @@ LINK_ARMS = os.environ.get("CDS_LINK_ARMS", "cond")
 #: "none" skips the scoring grid entirely, for a training-only middle link. "" = score as Arm A
 #: does. A link that trains for five hours and then scores nothing must say so in its own artifact
 #: rather than looking like a scoring failure.
-LINK_SCORE = os.environ.get("CDS_LINK_SCORE", "")
+LINK_SCORE = os.environ.get("CDS_LINK_SCORE", "none")
 #: AMENDMENT_8D: the coverage control's permutation seed. Fixed so the control is reproducible, and
 #: consumed ONLY by a private random.Random -- never by torch.manual_seed, which would seed the
 #: LoRA init as a side effect and silently convert this unseeded arm into a seeded one.
