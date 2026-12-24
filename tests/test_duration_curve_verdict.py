@@ -84,3 +84,38 @@ def test_link4_alone_cannot_clear_the_resolution_floor():
         * math.log(141597 / L3)
     assert gain < dcv.RESOLUTION_FLOOR_POINTS
     assert gain == pytest.approx(0.830, abs=0.01)
+
+
+def test_a_lone_l2_is_refused_because_it_would_mix_seed_sets():
+    """The published endpoints are n=45; Stage 0 scores n=23. The LEVEL moves with the count."""
+    with pytest.raises(dcv.CurveRefusal) as exc:
+        dcv.load_points(["--l2=9.69"], _bar())
+    msg = str(exc.value)
+    for token in ("45", "23", "11.2958", "10.3364", "--l1=", "--n-seeds="):
+        assert token in msg, token
+
+
+def test_a_triple_without_a_seed_count_is_refused():
+    """A level is comparable only at a stated seed count; the count is part of the measurement."""
+    with pytest.raises(dcv.CurveRefusal):
+        dcv.load_points(["--l1=6.5", "--l2=10.4", "--l3=11.3"], _bar())
+
+
+def test_the_hyphenated_seed_flag_is_actually_parsed():
+    """NON-VACUITY FOR A REAL BUG: `"--n-seeds=".strip("-=")` gives "n-seeds", not "n_seeds".
+
+    Before normalising the hyphen the triple path was unreachable -- every correct invocation hit
+    the "--n-seeds is required" refusal. It failed safe, which is why nothing else caught it.
+    """
+    pts, n, src = dcv.load_points(
+        ["--l1=6.5", "--l2=10.4", "--l3=11.2958", "--n-seeds=23"], _bar())
+    assert n == 23
+    assert set(pts) == {6792, 61198, 88287}
+    assert "n_seeds=23" in src
+
+
+def test_no_arguments_still_returns_the_published_pair_at_its_own_seed_count():
+    pts, n, src = dcv.load_points([], _bar())
+    assert n == dcv.PUBLISHED_N_SEEDS == 45
+    assert set(pts) == {6792, 88287}
+    assert "published" in src

@@ -145,16 +145,66 @@ def refuse_base_comparison_from_curve() -> str:
             "paired comparison at the FINAL checkpoint, never from this fit.")
 
 
+PUBLISHED_N_SEEDS = 45       # the l1/l3 levels in the bar
+STAGE0_N_SEEDS = 23          # glm_cds_scoreonly_curve_kernel.py CDS_SEEDS default
+
+
+def refuse_mixed_seed_sets(given_n: int) -> str:
+    return ("REFUSE: a curve may not mix seed sets. The bar's l1 and l3 levels are means over %d "
+            "SCORING seeds (PROVENANCE: glm-cds-scoreonly-a2 23 + glm-cds-scoreonly-b 22), while "
+            "the Stage 0 kernel's CDS_SEEDS default is %d seeds. THE LEVEL ITSELF MOVES WITH THE "
+            "SEED COUNT, which is measured, not feared: the same record's MOVED_SINCE_n23 reports "
+            "l3 at 11.2958 on n=23 against 10.3364 on n=45, a 0.96-point shift -- larger than half "
+            "the equivalence bound. So dropping an n=%d midpoint between two n=%d endpoints "
+            "measures curvature that the seed count put there.\n"
+            "        THE FIX IS ALREADY IN THE DESIGN: Stage 0 re-scores ALL THREE adapters "
+            "(l1_6792, l2_61198, l3_88287) in ONE run on ONE seed set, so its own three levels are "
+            "internally consistent. Pass all three from that artifact:\n"
+            "        --l1=<v> --l2=<v> --l3=<v> --n-seeds=%d"
+            % (PUBLISHED_N_SEEDS, STAGE0_N_SEEDS, given_n, PUBLISHED_N_SEEDS, given_n))
+
+
+def load_points(argv: list[str], bar: dict) -> tuple[dict[int, float], int, str]:
+    """Either the bar's published 2-point pair, or a self-consistent triple from ONE run."""
+    flags = {}
+    for a in argv:
+        for k in ("--l1=", "--l2=", "--l3=", "--n-seeds="):
+            if a.startswith(k):
+                # NORMALISE THE HYPHEN. `"--n-seeds=".strip("-=")` yields "n-seeds", and the
+                # lookup below asks for "n_seeds" -- so --n-seeds was silently never seen and the
+                # triple path was unreachable. It failed SAFE (refusing rather than fitting on an
+                # unknown seed count) but made the only correct invocation impossible. Found by
+                # running it, and it is the same hyphen-vs-underscore mismatch this repo has been
+                # bitten by before.
+                flags[k.strip("-=").replace("-", "_")] = float(a.split("=", 1)[1])
+    given = {k for k in ("l1", "l2", "l3") if k in flags}
+    if not given:
+        known = bar["WHAT_IS_ALREADY_KNOWN"]
+        return ({6792: float(known["l1_6792_steps"]),
+                 88287: float(known["l3_88287_steps"])}, PUBLISHED_N_SEEDS, "bar (published)")
+    if given != {"l1", "l2", "l3"}:
+        n = int(flags.get("n_seeds", STAGE0_N_SEEDS))
+        raise CurveRefusal(refuse_mixed_seed_sets(n))
+    if "n_seeds" not in flags:
+        raise CurveRefusal("REFUSE: --n-seeds is required with a supplied triple. A level is only "
+                           "comparable to another level at the same seed count, so the count is "
+                           "part of the measurement and is not inferable from the values.")
+    n = int(flags["n_seeds"])
+    return ({6792: flags["l1"], 61198: flags["l2"], 88287: flags["l3"]}, n,
+            "supplied triple, one run, n_seeds=%d" % n)
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     root = Path(".").resolve()
     bar = load_bar(root)
-    known = bar["WHAT_IS_ALREADY_KNOWN"]
-    points = {6792: float(known["l1_6792_steps"]), 88287: float(known["l3_88287_steps"])}
-    for a in argv:
-        if a.startswith("--l2="):
-            points[61198] = float(a.split("=", 1)[1])
+    try:
+        points, n_seeds, source = load_points(argv, bar)
+    except CurveRefusal as exc:
+        print(str(exc))
+        return 4
     rep = {"record": "cds-duration-curve-verdict", "points": points,
+           "n_seeds": n_seeds, "points_source": source,
            "saturation": saturation_verdict(points, bar),
            "base_comparison": refuse_base_comparison_from_curve()}
     print(json.dumps(rep, indent=1))
