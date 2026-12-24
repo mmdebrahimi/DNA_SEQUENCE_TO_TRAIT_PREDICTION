@@ -107,9 +107,16 @@ code differences, while the five replicates ran ONE kernel under an enforced cod
 makes 0.6329 the narrower and correct quantity for *this* question — **and it bounds the arm-B
 record's own "identical configuration" wording, which is a claim about a NAME.**
 
-**This is a reconciliation, not a proof.** The two figures may also differ by seed count (the chain
-scored 5 seeds; these replicates average 10). **If the floor is really ~2.5, the requirement does NOT
-fall to 5/7 and this memo's headline inverts.** Resolve before buying.
+**SUPERSEDED THE SAME DAY -- see `wiki/glm_cds_variance_decomposition_2026-12-24.md`.** The seed-count
+alternative named below was the RIGHT one and the code-difference account above is WITHDRAWN. Measured:
+within-adapter per-seed sd is **3.2975**, so a 5-seed mean carries ~1.47 and a difference of two such
+means 2.09 -- making 3.5493 a **1.70-sigma scoring event**, which needs no code difference to explain.
+The two runs differ by **0.1866** on the one seed they share. The floor is NOT ~2.5, the requirement does
+NOT invert, and the contested-floor question is CLOSED. What the decomposition opens instead is whether
+FIVE deep chains are the right buy at all, since trajectory variance is the smaller term.
+
+Original text, kept because the alternative it named is the one that won: *The two figures may also
+differ by seed count (the chain scored 5 seeds; these replicates average 10).*
 
 ## 5. `base_rel` DOES rest on an assumption after all
 
