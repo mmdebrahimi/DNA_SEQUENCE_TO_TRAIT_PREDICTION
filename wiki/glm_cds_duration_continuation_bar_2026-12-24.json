@@ -56,7 +56,7 @@
   "split_hosts_by_TRAJECTORY_not_by_link": "Never hop one trajectory's optimizer and RNG state between hosts/torch versions mid-chain. A second host runs a SECOND trajectory, not the next link of the first."
  },
  "HOSTS": {
-  "kaggle": "Proven path, T4 16 GB, every replicate landed here, base md5 produced here. FREE 30.0 h WEEKLY quota is the binding constraint: ~4 links/week. REMAINING HOURS THIS WEEK ARE NOT READABLE FROM THE CLI -- user must read the quota page.",
+  "kaggle": "Proven path, T4 16 GB, every replicate landed here, base md5 produced here. FREE 30.0 h WEEKLY quota is the binding constraint: ~4 links/week. CORRECTED 2026-12-24: remaining hours ARE readable from the CLI -- `kaggle quota` is a top-level subcommand and returns used/remaining/total/refreshAt for GPU and TPU. See KAGGLE_QUOTA_MEASURED_2026_12_24 for the reading and the sizing it supports.",
   "server1": "GTX 1070 8 GB, measured 2026-12-24 12:11 at 563 MiB/8192 MiB used and 0% util, so ~7.6 GB free vs ~4.8 GB fp32 weights -- NOT memory-excluded. No quota at all. BLOCKERS: peft not installed, model not cached (~4.8 GB), GPU load needs the dna-decoder-server-56 session's OK (that session is NOT in this session's ListAgents, so this session CANNOT clear that gate), and an unexpected power-loss restart on 2026-12-19. Throughput UNMEASURED; Pascal fp32 with no tensor cores, which this fp32 kernel does not use either. BEFORE trusting any server1 number: verify steps/hour against 8963 and verify the PARAMETER DEVICE rather than the device-name string, which is the exact 2026-12-19 probe defect.",
   "server1_checkpoint_cadence_OPEN": "'The resume path transfers unchanged' is only true for a power cut if checkpoints are written PERIODICALLY WITHIN a link. The single save_chain_checkpoint call site fires at link END. On an interruption-prone box that means a power cut loses the whole link. Confirm or add intra-link checkpointing before running a multi-hour link there.",
   "colab": "NOT recommended yet. Adds a third lane whose reliability and usage limits are opaque, and every new host costs a fresh placement verification. Revisit only if server1's probe fails. Free tier only -- a paid tier is a money gate and would have to be asked."
@@ -131,5 +131,26 @@
   "THE_PEERS_FACTS_ARE_GOOD_AND_ITS_INFERENCE_IS_NOT": "The peer wrote 'at this rate a 6 h link is likely to be interrupted'. Computed: at 3/8 per day a single 6 h link carries an 8.9% chance of interruption -- NOT 'likely'. The real exposure is CUMULATIVE: 31.3% across the four 6 h links that reach +2 points, and 52.8% across the eight that reach +3. Quote the cumulative figure, never the per-link one, when costing the whole run.",
   "HOW_WEAK_THIS_RATE_IS": "n=3. The exact 95% CI on a Poisson count of 3 puts lambda in [0.077, 1.096]/day, i.e. a single link's interruption risk anywhere in 1.9%-24.0%. And 2 of the 3 events fall on ONE day (2026-12-16), which is clustering and undercuts the independence the Poisson arithmetic assumes. Treat 8.9% / 31.3% as order-of-magnitude, not as a measured probability.",
   "WHAT_IT_DOES_AND_DOES_NOT_CHANGE": "It changes NOTHING about the live decision, because split_hosts_by_TRAJECTORY_not_by_link already excludes server1 from continuing the Kaggle chain -- link4 resumes that chain's optimizer and RNG state. These facts bear ONLY on a hypothetical INDEPENDENT second trajectory. For that lane the blocking defect is CODE-CLOSABLE, not hardware: server1_checkpoint_cadence_OPEN is now CONFIRMED by reading the kernel -- exactly two save_chain_checkpoint call sites, a preflight self-test on a throwaway model and one AFTER the training loop ends, so there is no intra-link save and a cut loses a whole link rather than part of one. Adding a periodic in-loop checkpoint would convert a 31% chance of losing ~6 h into losing minutes."
+ },
+ "KAGGLE_QUOTA_MEASURED_2026_12_24": {
+  "THE_CLAIM_THIS_REPLACES_WAS_FALSE": "This bar's own HOSTS entry said 'REMAINING HOURS THIS WEEK ARE NOT READABLE FROM THE CLI -- user must read the quota page', and that was asserted, never tested. `kaggle quota` is a TOP-LEVEL subcommand, listed in `kaggle --help`'s own command list. It was one command away, and it was carried as a question only the user could answer -- the SECOND such item retired by measurement today, after server1.",
+  "THE_LESSON_IS_ALREADY_IN_THIS_REPO": "CLAUDE.md's ECOFF entry states it: 'six routes failed is evidence about six routes, not a property of the source -- a human-only render is a HYPOTHESIS about a fetch route, to be retested per source, never inherited.' An absence claim about a TOOL SURFACE decays the same way, and is cheaper to retest than one about a data source.",
+  "reading_at_2026_12_24": {
+   "resource": "GPU",
+   "used_h": 21.88,
+   "remaining_h": 8.12,
+   "total_h": 30.0,
+   "refresh_at": "2026-12-26T00:00:00+00:00",
+   "tpu_remaining_h": 20.0
+  },
+  "IT_IS_A_LIVE_GAUGE_NOT_A_CONSTANT": "`used` moved 21.87 -> 21.88 h between two calls seconds apart, because Stage 0 is RUNNING and consuming it. Quote this reading WITH its timestamp and re-run `kaggle quota` before sizing any push; it is not a standing fact.",
+  "SIZING_AGAINST_THE_REAL_NUMBER": {
+   "one_link_h": 6.18,
+   "this_week_supports": "exactly ONE link (6.18 h) inside 8.12 h remaining, margin 1.95 h",
+   "plus_2_points": "4 links = 24.7 h -> 1 link now + 3 after the 2026-12-26 refresh; completes ~2 days out",
+   "plus_3_points": "8 links = 49.4 h -> 1 now + 4 next week + 3 the week after; completes ~9 days out",
+   "weekly_rate": "30.00 / 6.18 = 4.85 links per week, which is where the bar's '~4 links/week' came from"
+  },
+  "WHAT_IT_DOES_NOT_SETTLE": "It sizes the BUY; it does not authorize it. Whether to spend ~25 h of quota on +2 points is still a user decision, and the curve verdict from Stage 0 comes first -- a SATURATED_EARLY_STOP cancels the buy regardless of how much quota is free."
  }
 }
