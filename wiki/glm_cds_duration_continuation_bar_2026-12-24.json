@@ -4,7 +4,6 @@
   "frozen_BEFORE_any_new_checkpoint_is_scored": true,
   "arm": "continue-l3-adapter-past-88287-steps",
   "authorization": "User, 2026-12-24, verbatim: 'If we need to do a long run, let's do the long run. Let's not beat around the bush. We've been doing 30-minute runs for a month now. Let's do the long run. Just divide it up into chunks so we don't lose much. And then divide up the Kaggle time.' Execute-mode; the buy is AUTHORIZED. Host choice and quota figure remain open.",
-
   "WHAT_IS_ALREADY_KNOWN": {
     "base_untrained_percent_closed": 11.3226,
     "l1_6792_steps": 5.829124650457179,
@@ -14,12 +13,10 @@
     "THE_HEADLINE_READ_CORRECTLY": "The +4.5072 duration gain is RECOVERY, not progress. Fine-tuning first makes the model WORSE than doing nothing (-3.39, CI excludes zero); 13x more steps climbs back to PARITY with the untrained model. The record's own section name is THE_GAIN_IS_RECOVERY. Nothing yet shows fine-tuning beating base.",
     "schedule_is_exhausted": "88287 = 29429 batches x EPOCHS 3 over a 58858-example corpus = exactly 3.0 epochs. link_visit_plan REFUSES a target past it, so continuing REQUIRES raising EPOCHS."
   },
-
   "TWO_BLOCKERS_CHECKED_AND_BOTH_CLEARED": {
     "lr_schedule": "CLEAR. LR = 1e-4 passed straight to AdamW; grep for lr_scheduler/get_linear_schedule/get_cosine_schedule/LambdaLR/StepLR/OneCycle/sched.step() returns 0 hits. CONSTANT LR, so l3 did NOT end at LR~0 and a continuation is a genuine continuation, NOT a warm restart. Had it decayed, the 'still climbing' reading would have been unsupported and this would be a different arm needing its own bar.",
     "resumable_checkpoint": "CLEAR IN CODE. save_chain_checkpoint writes {step, arm, optimizer state_dict, rng_cpu, rng_cuda, corpus_digest, trainable_digest} to chain_state.pt, guarded ONLY by `if ck_out:` -- NOT by early exit -- so a link that COMPLETES its schedule still writes it. CHECKPOINT_OUT defaults to /kaggle/working/chain_ck. NOT YET VERIFIED ON DISK for l3: the l3 result records only lora_adapter, which is that field's scope and not evidence of absence. Listing l3's outputs is a precondition of the first training push."
   },
-
   "THE_POWER_FINDING_THAT_SIZES_THE_RUN": {
     "instrument_floor": "l3-minus-base CI half-width ~1.97 points at n=34, so a CROSS is only resolvable after roughly +2 points of further gain.",
     "secant_points_per_e_fold": 1.7572,
@@ -33,7 +30,6 @@
     "THE_DECISIVE_CONSEQUENCE": "A naive 3->6 epoch extension gains only 1.7572*ln(2) = 1.22 points, which is BELOW the ~1.97 resolution floor. The obvious long run CANNOT RETURN A VERDICT even if every part of it works. Sizing from the quota instead of from the instrument floor would have repeated this month's failure at larger scale.",
     "THE_WEAKNESS_IN_THIS_ESTIMATE": "1.7572 is a TWO-POINT secant (l1, l3). Log-linearity is ASSUMED, not measured. If the curve is already saturating the true endpoint is unreachable at any budget; if it is accelerating the run is cheaper than costed. This assumption is what Stage 0 exists to test."
   },
-
   "STAGE_0_PROBE_BEFORE_BUY": {
     "what": "Score the EXISTING l2 adapter at 61,198 steps via the already-shipped score-only path (CDS_SCORE_ONLY=1, CDS_SCORE_ADAPTERS), yielding a THIRD point on the duration curve.",
     "why_it_is_free_value": "The checkpoint already exists in the glm-cds-chain-l2 kernel output and has NEVER been scored as a curve point -- the duration record carries only l1_6792 and l3_88287. No training, no new trajectory, no new assumptions.",
@@ -41,7 +37,6 @@
     "what_it_decides": "Whether the 1.7572 points-per-e-fold secant is a line or a chord across a bend. With l1=6792, l2=61198, l3=88287 scored, the 3-point fit either supports the extrapolation (buy the run with a known endpoint), shows SATURATION (cancel the run and save 21-44 GPU-h, reporting an asymptote at parity), or shows acceleration (the run is cheaper than costed).",
     "expected_value": "Costs ~1 h to protect a 21-44 h commitment. Strictly dominates launching on a two-point extrapolation."
   },
-
   "PRE_COMMITTED_OUTCOME_TABLE": {
     "note": "Frozen BEFORE any new checkpoint is scored, reusing the shipped EQUIV_POINTS 3.00 and ALPHA 0.05 rather than inventing new thresholds. Scoring each link and stopping when it happens to look like a cross would be OPTIONAL STOPPING and is forbidden here.",
     "CROSSES_BASE": "final minus base >= +3.0 points AND CI95 excludes 0 -- fine-tuning genuinely beats the untrained model.",
@@ -50,7 +45,6 @@
     "SATURATED_EARLY_STOP": "the 3-point (or later k-point) fit shows slope below the rate needed to reach +3.0 inside the authorized budget -- STOP, report the asymptote, do not spend the remainder.",
     "stopping_is_by_this_table_only": "The only permitted early stop is SATURATED_EARLY_STOP, which is a fit-based criterion fixed here in advance, not a look at whether the latest link crossed."
   },
-
   "CHUNKING_DESIGN": {
     "principle": "On Kaggle a dying kernel leaves NO partial output, so chunk size IS loss size.",
     "measured_training_rate_steps_per_hour": 8963,
@@ -61,18 +55,49 @@
     "score_on_one_host_only": "Scoring runs on the Kaggle T4 where the base md5 0efef3991fa8172f was produced. A score produced on any other host is not comparable until it re-passes the seed-11 reconcile gate.",
     "split_hosts_by_TRAJECTORY_not_by_link": "Never hop one trajectory's optimizer and RNG state between hosts/torch versions mid-chain. A second host runs a SECOND trajectory, not the next link of the first."
   },
-
   "HOSTS": {
     "kaggle": "Proven path, T4 16 GB, every replicate landed here, base md5 produced here. FREE 30.0 h WEEKLY quota is the binding constraint: ~4 links/week. REMAINING HOURS THIS WEEK ARE NOT READABLE FROM THE CLI -- user must read the quota page.",
     "server1": "GTX 1070 8 GB, measured 2026-12-24 12:11 at 563 MiB/8192 MiB used and 0% util, so ~7.6 GB free vs ~4.8 GB fp32 weights -- NOT memory-excluded. No quota at all. BLOCKERS: peft not installed, model not cached (~4.8 GB), GPU load needs the dna-decoder-server-56 session's OK (that session is NOT in this session's ListAgents, so this session CANNOT clear that gate), and an unexpected power-loss restart on 2026-12-19. Throughput UNMEASURED; Pascal fp32 with no tensor cores, which this fp32 kernel does not use either. BEFORE trusting any server1 number: verify steps/hour against 8963 and verify the PARAMETER DEVICE rather than the device-name string, which is the exact 2026-12-19 probe defect.",
     "server1_checkpoint_cadence_OPEN": "'The resume path transfers unchanged' is only true for a power cut if checkpoints are written PERIODICALLY WITHIN a link. The single save_chain_checkpoint call site fires at link END. On an interruption-prone box that means a power cut loses the whole link. Confirm or add intra-link checkpointing before running a multi-hour link there.",
     "colab": "NOT recommended yet. Adds a third lane whose reliability and usage limits are opaque, and every new host costs a fresh placement verification. Revisit only if server1's probe fails. Free tier only -- a paid tier is a money gate and would have to be asked."
   },
-
   "WHAT_IS_NOT_AUTHORIZED_BY_THIS_BAR": [
     "Any push before scripts/kaggle/dryrun_kernel.py drives the EMITTED kernel locally and exits 0 or 3.",
     "Re-pushing any burned slug.",
     "Loading a model on server1's GPU without the dna-decoder-server-56 session's clearance.",
     "Any paid GPU."
-  ]
+  ],
+  "PRECONDITION_DISCHARGED_2026_12_24": {
+    "what_was_open": "This bar's resumable_checkpoint entry said 'NOT YET VERIFIED ON DISK ... Listing l3's outputs is a precondition of the first training push.' That precondition is now DISCHARGED by measurement.",
+    "l3_chain_state_pt": {
+      "bytes": 42780797,
+      "contract": "cds-chain-resume-v1",
+      "step": 88287,
+      "arm": "cond",
+      "context_bp": 300,
+      "n_seqs": 58858,
+      "optimizer_state_entries": 208,
+      "optimizer_state_non_empty": true,
+      "param_group_0_lr": 0.0001,
+      "rng_cpu": true,
+      "rng_cuda": true,
+      "trainable_digest_prefix": "0b8abe1b68981ad2"
+    },
+    "l2_chain_state_pt": {
+      "bytes": 42780797,
+      "contract": "cds-chain-resume-v1",
+      "step": 61198,
+      "arm": "cond",
+      "optimizer_state_entries": 208,
+      "trainable_digest_prefix": "8989d36d29f50986"
+    },
+    "three_cross_checks_not_my_own_arithmetic": [
+      "l3's trainable_digest prefix 0b8abe1b68981ad2 EQUALS the digest glm_cds_scoreonly_a_kernel.py already declares for l3_88287 -- checkpoint and scoring gate agree.",
+      "l2's prefix 8989d36d29f50986 EQUALS the figure in the l2 ledger record, so the Stage-0 adapter string l2_61198:61198:8989d36d29f50986 satisfies the gate instead of burning a slug on a refusal.",
+      "n_seqs 58858 and lr 0.0001 come FROM THE CHECKPOINT, independently confirming the 3.0-epoch arithmetic and the constant-LR finding that were derived from the kernel source."
+    ],
+    "fallbacks_struck": "The two fallbacks this bar named are NOT needed: resume-from-l2-at-61198 (~3 h re-training, l3 demoted to a sibling) and adapter-only-with-fresh-AdamW (a disclosed discontinuity). The continuation resumes l3 directly.",
+    "trap_recorded": "kernels_list_files reported chain_state.pt at 871 bytes against a real 42,780,797 -- under-reporting by ~49,000x, with l2 and l3 giving BYTE-IDENTICAL sizes for runs ending at different steps. Trusting the listing would have condemned a good checkpoint. Verified by FETCHING. See Action-Log row 101.",
+    "augment_only": "This key was ADDED. The outcome table, the thresholds, the power arithmetic and the Stage-0 design are byte-unchanged; nothing in this bar was loosened."
+  }
 }
