@@ -24,6 +24,7 @@ pre-change builder out of git, and it is robust to source edits by construction.
 from __future__ import annotations
 
 import base64
+import hashlib
 import importlib.util
 import io
 import re
@@ -106,102 +107,160 @@ def test_parameterization_did_not_change_what_the_builder_emits(tmp_path):
 # Every template/kernel pair the builder emits. Naming only ONE was the shape of the v3 defect
 # itself: the fix went to one file and the test named the file that had just been edited, so the
 # sibling shipped broken. Derived from the pairs rather than hand-listed per test.
-TEMPLATE_KERNEL_PAIRS = [
-    ("cds_capacity_kernel_template.py", "glm_cds_capacity_kernel.py"),
-    ("cds_cond_kernel_template.py", "glm_cds_cond_kernel.py"),
-    ("cds_sizing_probe_template.py", "glm_cds_sizing_probe_kernel.py"),
-]
+PUSHED_KERNELS = {
+    # EVERY emitted kernel here has been PUSHED to a Kaggle slug, and a Kaggle slug is single-use in
+    # this project (NEXT.md records the burned list). So the committed file's remaining value is that
+    # it IS the artifact that ran -- the record of what produced the numbers in wiki/. Re-emitting it
+    # from today's template would silently falsify that record.
+    #
+    # THAT IS WHY THIS IS A DIGEST PIN AND NOT A FRESHNESS CHECK, and the distinction is the whole
+    # point: the previous shape asserted "every committed kernel equals a fresh build from today's
+    # template", which is FALSE BY CONSTRUCTION for an artifact pushed before the template last moved.
+    # Measured 2026-12-24: 7 of this file's tests were failing for exactly that reason, and every one
+    # of the 4 kernels the check did not even cover rebuilt to IDENTICAL KERNEL TEXT from its own recipe
+    # against the template of its commit day -- so nothing was corrupt, the invariant was wrong. That
+    # probe compared kernel text ONLY; the payload members were not compared, so it bounds the baked
+    # knobs and the template body, NOT the 13 payloaded sources. Stated narrowly on purpose: the
+    # stronger reading ('reproduced exactly') would claim a check that was never run. A permanently
+    # red suite trains readers to discount red, so the invariant is corrected rather than the files.
+    #
+    # NOT the golden-sha256 test this module's docstring rejects. That warning is about comparing a
+    # FRESH BUILD's digest to the committed one, which is unstable because gzip and tar member headers
+    # carry timestamps. This pins a committed file against a constant: it cannot drift on a rebuild,
+    # only on an edit, which is the event it exists to catch. Digest is over newline-NORMALISED text
+    # (read_text already collapses CRLF), so it survives a checkout with different line endings --
+    # a raw-byte pin is what made data/raw/tb_lineage_barcode/barcode.bed fail as "barcode drift".
+    #
+    # recipe is the one the kernel was ACTUALLY built from, derived by rebuilding every (template,
+    # recipe) pair and comparing bytes -- NOT from the filename. Two of these do not match their own
+    # name: glm_cds_scoreonly_base_kernel.py came from `base-at-blockA-seeds`, and it is
+    # glm_cds_base_probe_kernel.py that came from `base-scoreonly-probe`. Pairing by name would have
+    # pinned both against the wrong recipe.
+    "glm_cds_capacity_kernel.py":        (None,                   "0a12e2999966cb761525abaa3e7536deaa359c8bf76a38784e364622eaeb6e25"),
+    "glm_cds_cond_kernel.py":            (None,                   "d6cb263de5f24de8166a7a2b76e7a8c60c09ca6ac8a00ba14659e8c09dfb7253"),
+    "glm_cds_sizing_probe_kernel.py":    (None,                   "60b45721958a9b6d52a847f4d465078085461645cef7424ab54317f376e214de"),
+    "glm_cds_cond_link1_kernel.py":      ("1",                    "8c0f3f09160f97f2b705ef0acc150cf13da1a5d91bbad8dac256b26ef205474a"),
+    "glm_cds_cond_link2_kernel.py":      ("2",                    "f83aa4abc4db89cb5356fdab4f4672a33d43e96318a5872380839bb9abcf9163"),
+    "glm_cds_cond_link3_kernel.py":      ("3",                    "c81415eb313021f1d9e181b1c778fa1cb5b8f834cbcb317b508e39ca7fc42650"),
+    "glm_cds_cond_smoke1_kernel.py":     ("smoke1",               "ce2d49c6bcea7ad6148666990ab4a340f24722b19eb4efc87b9027a31fa12506"),
+    "glm_cds_cond_smoke2_kernel.py":     ("smoke2",               "33d6ab54dfa139f0de63abed163903c9cc411b56d81f855bc1606f8d13dcf12d"),
+    "glm_cds_scoreonly_a_kernel.py":     ("scoreonly-a",          "ad347a1c8e403a2e0d3caf5593e11e58be03462541a51e4cf97edb5eea535539"),
+    "glm_cds_scoreonly_b_kernel.py":     ("scoreonly-b",          "2a0d097b91bd8a8cd8f6f8413597ef0f39460e79bc59a5f38946c007caed9fa3"),
+    "glm_cds_base_probe_kernel.py":      ("base-scoreonly-probe", "0e05c89131e057afd7da41f1fed72426e2f71bc9b2650f343926d95443472bb2"),
+    "glm_cds_scoreonly_base_kernel.py":  ("base-at-blockA-seeds", "7844d611c29dba1d7e880247cc333dca39bae74b7061da254726d310777c6709"),
+    "glm_cds_base_n45_kernel.py":        ("base-n45",             "e9b2d763627b24544c664cdaf302d1ed3a409686a0fe6f6f415f98cc4d4ae979"),
+}
 
-# The BAKED link kernels. Same template, different baked knobs, so they cannot be checked against a
-# plain rebuild -- a link kernel SHOULD differ from the default one. Each is checked against a
-# rebuild WITH ITS OWN RECIPE instead, which keeps the staleness guarantee for the artifacts that
-# actually get pushed. Leaving them out of the coverage set was not an option: the pushed artifact
-# is exactly where staleness costs a slug.
-LINK_KERNEL_TRIPLES = [
-    ("cds_cond_kernel_template.py", "glm_cds_cond_link1_kernel.py", "1"),
-    ("cds_cond_kernel_template.py", "glm_cds_cond_link2_kernel.py", "2"),
-    ("cds_cond_kernel_template.py", "glm_cds_cond_link3_kernel.py", "3"),
-    ("cds_cond_kernel_template.py", "glm_cds_cond_smoke1_kernel.py", "smoke1"),
-    ("cds_cond_kernel_template.py", "glm_cds_cond_smoke2_kernel.py", "smoke2"),
-]
+# The kernel whose push series is still OPEN. a1 is pushed and a2 is reserved, and Stage A's whole
+# precondition is that every replicate runs the SAME code -- so this one carries BOTH obligations:
+# pinned bytes AND currency against the template. The second is not a freshness convenience here; it
+# is a tripwire for the dangerous event, a template edit landing mid-series. Its remedy is the
+# OPPOSITE of the usual one, which is why it gets its own test and its own message.
+OPEN_SERIES_KERNELS = {
+    "glm_cds_retrain_replicate_kernel.py": (
+        "cds_cond_kernel_template.py", "retrain-replicate",
+        "5c5f275c5e337a90ea23deb2f6ea4fbb939c88b38c62c034447b2dcfefc4a627",
+        # The RAW-byte digest of the pushed file, which is what make_retrain_push_dir.py prints and
+        # what a2's push dir must reproduce. Kept beside the normalised pin, never in place of it.
+        "042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36",
+    ),
+}
 
 
-@pytest.mark.parametrize("template,kernel", TEMPLATE_KERNEL_PAIRS)
-def test_every_emitted_kernel_is_current_with_its_template_and_payload(template, kernel):
-    """A stale kernel is what gets PUSHED, so staleness is checked for all three, not one.
+def _normalised_digest(path):
+    """sha256 over newline-normalised text. read_text collapses CRLF, so this is EOL-independent."""
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
 
-    THIS DELIBERATELY RE-INTRODUCES THE FRAMING THE MODULE DOCSTRING REJECTS, and the distinction is
-    worth stating rather than glossing. That docstring's objection -- a fresh-build-vs-committed
-    comparison "conflates a builder regression with ordinary source drift and would have to be
-    re-baselined after every edit" -- is correct about BUILDER EQUIVALENCE, which is why
-    test_a_fresh_build_equals_the_pre_change_builder loads the old builder out of git instead and is
-    robust to source edits by construction.
 
-    But STALENESS is a different question, and for an artifact that gets pushed to a paid remote it
-    is the more expensive one. Here the "re-baselining burden" is not busywork: re-emitting the
-    kernel is the step you MUST perform before pushing anyway, so a test that forces it is making a
-    required action unskippable rather than inventing an obligation. During the 2026-12-12 dry-run
-    plan the staleness fired twice in one session -- once after editing the templates and once after
-    adding the dry-run step cap -- and on both occasions the stale kernel was the thing that would
-    have gone to Kaggle.
-    """
-    mod = _load()
-    tpl = ROOT / "scripts" / "kaggle" / template
+@pytest.mark.parametrize("kernel", sorted(PUSHED_KERNELS))
+def test_a_pushed_kernel_is_byte_pinned_as_the_record_of_what_ran(kernel):
     out = ROOT / "scripts" / "kaggle" / kernel
-    assert tpl.is_file() and out.is_file(), (template, kernel)
-    fresh, _ = mod.build_body(tpl)
-    committed = out.read_text(encoding="utf-8")
-    fresh_text, fresh_p = _split_payload(fresh)
-    comm_text, comm_p = _split_payload(committed)
-    assert fresh_text == comm_text, (
-        "%s is STALE against %s -- re-emit it:\n"
-        "  uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \\\n"
-        "      --template scripts/kaggle/%s --out %s" % (kernel, template, template, kernel))
-    fm, cm = _members(fresh_p), _members(comm_p)
-    assert set(fm) == set(cm), "payload file SET drifted in %s" % (kernel,)
-    drifted = sorted(k for k in fm if fm[k] != cm[k])
-    assert drifted == [], (
-        "payload drift in %s: %r -- a payloaded source changed and the kernel was not re-emitted"
-        % (kernel, drifted))
+    assert out.is_file(), (
+        "%s is MISSING. It is the committed record of a run on a burned Kaggle slug; the slug cannot "
+        "be re-pushed, so the file cannot be regenerated as the thing that ran." % kernel)
+    recipe, pinned = PUSHED_KERNELS[kernel]
+    got = _normalised_digest(out)
+    assert got == pinned, (
+        "%s DRIFTED from its pinned digest (%s != %s). This kernel was already pushed to a burned "
+        "slug, so it is a historical record, NOT a template-tracking artifact. Do NOT re-emit it to "
+        "make this pass -- that falsifies the record of what produced its wiki/ numbers. Revert the "
+        "edit. If the file genuinely must change, that is a deliberate decision: say why in the "
+        "commit and update the pin in the same commit." % (kernel, got, pinned))
 
 
-def test_the_drift_check_covers_every_kernel_the_builder_can_emit():
-    """Non-vacuity, and the guard against the hand-listed-set failure the pairs above describe."""
-    kaggle = ROOT / "scripts" / "kaggle"
-    on_disk = {p.name for p in kaggle.glob("glm_cds_*_kernel.py")}
-    covered = {k for _, k in TEMPLATE_KERNEL_PAIRS} | {k for _, k, _ in LINK_KERNEL_TRIPLES}
-    assert on_disk == covered, (
-        "emitted kernels on disk %r do not match the pairs this test covers %r -- a new kernel was "
-        "added without extending the staleness check" % (sorted(on_disk), sorted(covered)))
-    assert len(TEMPLATE_KERNEL_PAIRS) == 3
-    assert len(LINK_KERNEL_TRIPLES) == 5          # 1, 2, 3 + the two transport smokes
-    # every link recipe the builder offers must have an emitted kernel under test, or a recipe
-    # could be added and pushed with nothing checking it
-    assert {r for _, _, r in LINK_KERNEL_TRIPLES} == set(_load().LINK_RECIPES)
-
-
-@pytest.mark.parametrize("template,kernel,recipe", LINK_KERNEL_TRIPLES)
-def test_every_emitted_LINK_kernel_is_current_with_its_template_and_its_recipe(
-        template, kernel, recipe):
-    """A stale LINK kernel is the one that gets pushed to a paid remote with the wrong target."""
+@pytest.mark.parametrize("kernel", sorted(OPEN_SERIES_KERNELS))
+def test_an_open_series_kernel_is_pinned_and_still_current(kernel):
+    """BOTH obligations, because this kernel's replicates must be identical to each other."""
     mod = _load()
-    tpl = ROOT / "scripts" / "kaggle" / template
+    template, recipe, pinned, raw_pinned = OPEN_SERIES_KERNELS[kernel]
     out = ROOT / "scripts" / "kaggle" / kernel
-    assert tpl.is_file() and out.is_file(), (template, kernel)
+    tpl = ROOT / "scripts" / "kaggle" / template
+    assert out.is_file() and tpl.is_file(), (kernel, template)
+
+    got = _normalised_digest(out)
+    assert got == pinned, (
+        "%s DRIFTED (%s != %s) while its push series is OPEN. a1 is already running on Kaggle and a2 "
+        "must run the SAME code -- an edit here silently breaks Stage A's identity precondition, and "
+        "Stage A cannot detect it (it compares trained-adapter digests, which differ by design). "
+        "Revert the edit, or close the series and move this entry to PUSHED_KERNELS."
+        % (kernel, got, pinned))
+    raw = hashlib.sha256(out.read_bytes()).hexdigest()
+    assert raw == raw_pinned, (
+        "%s raw-byte digest is %s, not the pushed %s. make_retrain_push_dir.py prints this value and "
+        "a2's push dir must reproduce it; a mismatch means a2 would not be the same artifact as a1."
+        % (kernel, raw, raw_pinned))
+
     fresh, _ = mod.build_body(tpl)
     fresh, baked = mod.bake_link(fresh, mod.LINK_RECIPES[recipe])
-    assert baked, "recipe %r baked nothing, so this check compares two unbaked kernels" % recipe
+    assert baked, "recipe %r baked nothing, so this would compare two unbaked kernels" % recipe
     fresh_text, fresh_p = _split_payload(fresh)
     comm_text, comm_p = _split_payload(out.read_text(encoding="utf-8"))
     assert fresh_text == comm_text, (
-        "%s is STALE against %s + recipe %r -- re-emit it:\n"
-        "  uv run python scripts/kaggle/build_glm_cds_capacity_kernel.py \\\n"
-        "      --template scripts/kaggle/%s --out %s --link %s"
-        % (kernel, template, recipe, template, kernel, recipe))
+        "the TEMPLATE moved while %s's push series is OPEN. Do NOT re-emit the kernel: a2 must match "
+        "the a1 that is already running, so re-emitting is the failure this guards, not the fix. "
+        "Either revert the template change until the series closes, or close the series first and "
+        "accept that later replicates are a different arm." % kernel)
     fm, cm = _members(fresh_p), _members(comm_p)
-    assert set(fm) == set(cm), "payload file SET drifted in %s" % (kernel,)
-    assert sorted(k for k in fm if fm[k] != cm[k]) == [], "payload drift in %s" % (kernel,)
+    assert set(fm) == set(cm), "payload file SET moved under an OPEN series in %s" % kernel
+    assert sorted(k for k in fm if fm[k] != cm[k]) == [], (
+        "a PAYLOADED SOURCE changed while %s's series is OPEN. Same remedy as above -- the pushed a1 "
+        "carries the old source, so re-emitting makes a2 a different arm." % kernel)
 
+
+def test_the_pin_actually_fires_on_a_changed_byte(tmp_path):
+    """Non-vacuity: a pin that cannot go red is decoration."""
+    name = sorted(PUSHED_KERNELS)[0]
+    src = ROOT / "scripts" / "kaggle" / name
+    assert _normalised_digest(src) == PUSHED_KERNELS[name][1]
+    copy = tmp_path / name
+    copy.write_text(src.read_text(encoding="utf-8") + "# one appended byte\n", encoding="utf-8")
+    assert _normalised_digest(copy) != PUSHED_KERNELS[name][1]
+
+
+def test_every_emitted_kernel_and_every_recipe_is_covered_exactly_once():
+    """The gap this replaced: the covered set was HAND-LISTED beside the data that defines it.
+
+    Measured 2026-12-24: 6 of 14 emitted kernels were in NO class, including the one then being
+    pushed to Kaggle. Both checks below derive their expectation from disk / from the builder, so a
+    new kernel or a new recipe fails here instead of shipping unguarded.
+    """
+    kaggle = ROOT / "scripts" / "kaggle"
+    on_disk = {p.name for p in kaggle.glob("glm_cds_*_kernel.py")}
+    pushed, openish = set(PUSHED_KERNELS), set(OPEN_SERIES_KERNELS)
+    assert not (pushed & openish), (
+        "a kernel is in BOTH classes, whose remedies contradict each other: %r" % sorted(pushed & openish))
+    assert on_disk == pushed | openish, (
+        "emitted kernels on disk %r are not exactly the classified set %r -- a kernel was added or "
+        "removed without classifying it" % (sorted(on_disk), sorted(pushed | openish)))
+
+    claimed = [r for r, _ in PUSHED_KERNELS.values() if r is not None]
+    claimed += [v[1] for v in OPEN_SERIES_KERNELS.values()]
+    assert len(claimed) == len(set(claimed)), (
+        "two kernels claim the same recipe, so one of them is pinned against a recipe it was not "
+        "built from: %r" % sorted(claimed))
+    assert set(claimed) == set(_load().LINK_RECIPES), (
+        "recipes with an emitted kernel %r != the recipes the builder offers %r -- a recipe could be "
+        "added and pushed with nothing checking it" % (sorted(claimed), sorted(_load().LINK_RECIPES)))
 
 
 def test_payload_equivalence_test_is_not_vacuous():

@@ -28,6 +28,17 @@ import shutil
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE_KERNEL = ROOT / "scripts" / "kaggle" / "glm_cds_retrain_replicate_kernel.py"
 
+#: The raw-byte sha256 of the kernel AS PUSHED FOR a1 (2026-12-23, slug glm-cds-retrain-a1). Every
+#: later replicate in this series must be assembled from BYTE-IDENTICAL code, because Stage A's whole
+#: premise is that the replicates differ only in their training randomness. Stage A CANNOT detect a
+#: violation: it compares trained-adapter digests, which differ between replicates BY DESIGN, so two
+#: different kernels produce exactly the result two identical kernels produce. That makes this the
+#: only place the identity can be enforced, and it refuses rather than warns -- an earlier version
+#: merely PRINTED the digest, which relies on a future session remembering to compare it by eye.
+#: Pinned in tests/test_build_glm_cds_capacity_kernel.py::OPEN_SERIES_KERNELS too, so an edit to the
+#: kernel fails the suite as well as this script.
+A1_PUSHED_CODE_SHA256 = "042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36"
+
 #: Copied from glm-cds-chain-l1 and re-verified against glm-cds-base-n45; both ran to COMPLETE on a
 #: T4. id / title / code_file are filled per slug. id_no is deliberately ABSENT -- it is assigned by
 #: the server and carrying another kernel's would be meaningless at best.
@@ -84,6 +95,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", required=True)
     ap.add_argument("--out", required=True, help="directory to assemble (created if absent)")
+    ap.add_argument("--allow-new-series", action="store_true",
+                    help="assemble even though the code no longer matches the a1 push. Only for a "
+                         "DELIBERATE fresh series -- replicates across the boundary are not comparable.")
     ap.add_argument("--sibling", default=None,
                     help="the other replicate slug; if given, assert the metadata differs ONLY in "
                          "id/title/code_file")
@@ -111,6 +125,16 @@ def main():
         fh.write("\n")
 
     digest = hashlib.sha256(code_dest.read_bytes()).hexdigest()
+    if digest != A1_PUSHED_CODE_SHA256 and not args.allow_new_series:
+        raise SystemExit(
+            "REFUSE: assembled code sha256 is\n  %s\nbut a1 was pushed with\n  %s\n"
+            "The source kernel has changed since a1 went out, so this dir would run DIFFERENT code "
+            "than the replicate it is supposed to be identical to -- and Stage A could not tell, "
+            "because it compares trained-adapter digests, which differ between replicates by design. "
+            "Do NOT re-emit to 'fix' this: re-emitting is the change. Revert the kernel (and whatever "
+            "template or payloaded source moved under it), or pass --allow-new-series if you have "
+            "DECIDED to start a fresh series, in which case a1 is not comparable to it."
+            % (digest, A1_PUSHED_CODE_SHA256))
     print("assembled %s" % out)
     print("  code       : %s" % code_dest.name)
     print("  code sha256: %s" % digest)
