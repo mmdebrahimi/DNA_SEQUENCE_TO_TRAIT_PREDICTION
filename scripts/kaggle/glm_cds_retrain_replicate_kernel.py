@@ -108,7 +108,7 @@ CHECKPOINT_OUT = os.environ.get("CDS_CHECKPOINT_OUT", "/kaggle/working/chain_ck"
 #: this replaces fired at 193.5 min REGARDLESS of the step cap, so links 2 and 3 of the planned
 #: chain (288 and 288 training minutes) would both have been silently truncated and would have
 #: reported their short step counts as finished work. Default reproduces 193.5 exactly.
-TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "150")) or None
+TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "240")) or None
 #: Bumped whenever the checkpoint's contents change meaning. A link refuses a checkpoint written
 #: under a different contract rather than silently resuming from a shape it cannot interpret.
 CHAIN_CONTRACT = "cds-chain-resume-v1"

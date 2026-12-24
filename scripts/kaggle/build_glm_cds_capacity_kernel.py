@@ -261,7 +261,7 @@ LINK_RECIPES = {
         "CDS_LINK_ARMS": "cond",
         "CDS_SEEDS": "11,37,41,43,47,53,59,61,67,71,73",
         "CDS_SCORE_SETS": "cds",
-        "CDS_TRAIN_BUDGET_MIN": "150",
+        "CDS_TRAIN_BUDGET_MIN": "240",
         "CDS_RECONCILE": "base:11:0.95710:0.99770:0.62260",
     },
     "scoreonly-b": {"CDS_SCORE_ONLY": "1", "CDS_RESUME_FROM": "AUTO",
