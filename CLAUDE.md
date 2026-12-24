@@ -140,11 +140,27 @@ free. This is a standing user rule and it is not tidiness — it changes what wo
 |---|---|
 | the repo's `data/` tree | **`D:/dna_decode_data`** via a **junction** at `data/` — **absent here** |
 | project caches (genomes, SRA, embeddings, ProteinGym…) | `D:/dna_decode_cache/` |
-| HuggingFace models | `D:/hf_cache` (`HF_HOME`, set persistently) |
-| uv package cache | `D:/uv_cache` (`UV_CACHE_DIR`, set persistently) |
+| HuggingFace models | `D:/hf_cache` — pass `HF_HOME=D:/hf_cache` PER COMMAND; the variable is **NOT set persistently** (corrected 2026-12-24, see below) |
+| uv package cache | `D:/uv_cache` — `UV_CACHE_DIR`, likewise **NOT set persistently** |
 | installed toolchains | `D:/tools/` — `micromamba.exe` + `r_env` (R 4.6.1) |
 
 Junction created 2026-09-01; recreate with `MSYS_NO_PATHCONV=1 cmd /c "mklink /J data D:\dna_decode_data"`.
+
+**CORRECTED 2026-12-24 01:40 — two claims in the table above were FALSE, and one of them is a
+C:-filling hazard.** Measured at BOTH the user and machine scope: **`HF_HOME` and `UV_CACHE_DIR` are
+UNSET**. The table's "set persistently" was wrong in the dangerous direction — a session that trusts it
+downloads a model expecting the external disk and lands on **C:, which has 10.5 GB free** (measured the
+same minute; ~98% of 476 GB, and sustained C: pressure is this box's documented BSOD trigger). So the
+commands further down this file that write `HF_HOME=D:/hf_cache ...` inline are doing the REAL work of
+the setting, not redundantly repeating it — do NOT "simplify" them away.
+
+**And no external data drive is attached as of that measurement.** The only volumes are `C:` and `S:`,
+and **`S:` is a `subst` of `C:\Users\Laptop Portable\sync`** — a folder, not a disk, which is why its
+free/used figures match C: EXACTLY and why it can read as a second drive in any listing that does not
+check. The project's own guard gets this right rather than silently substituting:
+`external_root.describe('D:/dna_decode_cache', required=('refseq',))` prints `[ABSENT]` and
+`discovered candidates : none on any resolving drive`. Read the 2026-12-06 block below as a record of
+what was attached THEN; it is not current state.
 
 **STATE HERE — THE DRIVE LETTER IS NOT RELIABLE, and the junction is GONE. RE-MEASURED 2026-12-06:
 `D:` IS MOUNTED (834 GB free of 1 TB) and `D:/dna_decode_cache` EXISTS, holding `amr_portal`, `mpra`,
