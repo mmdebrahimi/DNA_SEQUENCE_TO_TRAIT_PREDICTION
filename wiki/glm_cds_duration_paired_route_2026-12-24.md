@@ -158,3 +158,35 @@ for exactly the reason retrain-variance-floor-seeded-replicates exists -- buying
 another number that the replicate arm would then have to qualify."* So replicates first, continuation
 after — reasoned out on 2026-12-21, independently of today's cost arithmetic, and reaching the same
 ordering. That is corroboration, not confirmation by the same route.
+
+---
+
+## Quota arithmetic: the route cannot fit in one quota week (measured 2026-12-24 08:40)
+
+Computed from each landed run's own `wall_minutes`: **a1 139.84 / a2 149.19 / a3 148.05 = 7.28 h**, and
+a4+a5 at the landed mean (145.69 min) add **~4.86 h**, so the five replicates cost **~12.14 h of the
+30.0 h weekly quota**, leaving **~17.86 h** this week.
+
+**The consequence the memo did not state: 47.2 GPU-h EXCEEDS a full 30.0 h quota week on its own.** So the
+paired route spans **at least two quota weeks by arithmetic**, however it is scheduled — and combined with
+the 15-submission correction above, it is a multi-week supervised campaign, not a weekend job. "1.6
+quota-weeks" was arithmetically right and operationally under-read.
+
+**LIMITS:** Kaggle does not expose the quota balance to the CLI, so this is spend **computed from the runs'
+own walls**, not the figure the service holds. a4/a5 are **estimated** at the landed mean, not measured.
+Queue time is excluded, correctly — it is not GPU time, but it IS calendar time and today it ran 26-60 min
+per submission.
+
+### A vacuous computation this produced first, recorded because it reads like a result
+
+The first version of this calculation walked the JSON guessing key names (`train_wall_min` / `wall_min` /
+`elapsed_min`) with a **fallback default of 150 min**. Every guess missed — the real key is top-level
+`wall_minutes` — so it summed **0.00 min** across all three runs and then printed a confident
+**"~5.0 h spent, ~25.0 h remaining"** built entirely from the default. **Nothing in the output said the
+inputs were absent.** The fix is a REFUSAL (`raise SystemExit('REFUSE: no wall_minutes in <path>')`) rather
+than a default, because a default converts a missing input into a plausible answer.
+
+**And the near-miss is worse than the miss:** the key scan also matched **`min_cds_len: 300`** on the
+substring `min`. Under a different dict ordering that would have been adopted as a duration and reported as
+**300 minutes** — the "same name, different quantity" trap already on this project's record (the `0.164`
+`frac_gt_1` case, where a corpus-activity FRACTION was quoted as a seconds-per-step RATE).
