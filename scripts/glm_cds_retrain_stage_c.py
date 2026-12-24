@@ -146,8 +146,18 @@ def render(r: dict) -> int:
     print("      between-replicate LEVEL sd IS the matching variance component.")
     print("    one chain resumed to both depths -> the one-sample SHAPE is right, but its")
     print("      component is the within-chain CHANGE sd, which Stage B has NOT measured.")
+    # MEASURED, not argued: arm_base_cds_s11.json is byte-identical across a1/a2/a3 (md5
+    # 0efef3991fa8172f) while all three arm_finetuned files differ. A score-only base carries
+    # NO training-trajectory variance, so a contrast against it has the floor on ONE arm only.
+    print("    trained vs a SCORE-ONLY arm (e.g. base) -> the floor is on ONE arm only, so the")
+    print("      one-arm figure is correct and the LEVEL sd is its component. Do NOT apply the")
+    print("      two-arm figure blanket; it holds only where BOTH arms are trained.")
+    # This line used to read "a duration or base contrast carries the floor on BOTH arms",
+    # which the three design cases above now CONTRADICT: the base arm is score-only and was
+    # measured to carry none. A closing sentence that disagrees with the lines above it is
+    # worse than no sentence -- a reader trusts whichever they read last.
     print("This sizes the DESIGN. It is not a result, and running N replicates does not by itself")
-    print("resolve any contrast -- a duration or base contrast carries the floor on BOTH arms.")
+    print("resolve any contrast -- read the three cases above and pick the one your design is.")
     return 0
 
 
