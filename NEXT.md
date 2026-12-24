@@ -141,6 +141,21 @@ Immediate redirect:
 `wiki/finetune_arm_kaggle_logs/`): `pa-finetune-arm-v1` / `v2` / `v3`, `pa-finetune-ckpt-probe` /
 `probe2` / `probe3`, `pa-finetune-chain-s1` / `s2` / `s3`. The next link needs a FRESH slug.
 
+**RESERVED 2026-12-23, BEFORE THEY EXIST — `glm-cds-retrain-a1` and `glm-cds-retrain-a2`.** These
+are the retrain-variance Stage A replicates. They are written down here BEFORE the push, not after,
+because this session runs on a 30-minute cron and a later tick that found them unrecorded could
+re-push and permanently burn them. Treat both as burned from this line onward whether or not a push
+has happened yet. Push dirs are rebuilt by `scripts/kaggle/make_retrain_push_dir.py`; both carry code
+sha256 `042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36`. The frozen rules are
+`wiki/glm_cds_retrain_stage_spec_2026-12-23.json` — read it before reading any result, since it fixes
+the preconditions (both runs must report `link_shortfalls == []` and `steps_done == 6792`) and
+corrects the Stage A reading (identical digests are ANOMALOUS, not evidence of low variance).
+
+**Also burned and previously unrecorded in my own working list, found by listing the account
+2026-12-23:** `glm-cds-sizing-probe-v4`, `glm-cds-chain-smoke-a`, `glm-cds-chain-smoke-b`,
+`glm-queue-probe-bare-a`. The list I had been carrying was incomplete; verify against
+`kaggle kernels list --mine -s glm-cds` rather than against memory.
+
 **This supersedes the 2026-11-14 section that said to push to `pa-finetune-arm-v1`, which was
 DANGEROUS.** That slug holds `attempt1_pa-finetune-arm-v1_2026-11-14.log.json`, so following the
 instruction would have overwritten retrieved output — and `plan_run` would have refused the launch
