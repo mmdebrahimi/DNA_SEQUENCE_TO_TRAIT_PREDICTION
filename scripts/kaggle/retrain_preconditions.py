@@ -45,7 +45,23 @@ import re
 import sys
 
 #: Measured on the paired link1 -> link3 chain (55.34 min / 20,297 steps) on a pinned T4.
-T4_SEC_PER_STEP = 0.164
+#: WITHDRAWN 2026-12-24: this was `T4_SEC_PER_STEP = 0.164` and I could not source it. No chain
+#: measurement in this repo records 0.164 s/step; EVERY recorded sec_per_step is >= 0.222
+#: (0.222 / 0.3618 / 0.424 / 0.639 / 0.665 / 0.6755 / 1.2989 / 1.6834 / 1.709). The ONLY 0.164 in
+#: the repo is `frac_gt_1` in wiki/corpus_activity_scale_2026-11-23.json -- a FRACTION of corpus
+#: activity above one standard deviation, not a rate -- and that very file names this trap: "Same
+#: name, different quantity ... the shape this repo has already recorded for a sensitivity matching
+#: a specificity of equal value." Against the bogus 0.164 a healthy a1 read as 3.17x SLOW.
+#:
+#: The replacement is CONFIG-MATCHED, which is the whole point -- the rate is dominated by
+#: batch/padding/seq_len, so one global "expected rate" is the wrong SHAPE and is exactly what let an
+#: unsourced number sit here unchallenged. a1 ran bs=2 / padding=longest / seq_len=101, which is
+#: precisely the sizing-probe grid cell at 0.3618 s/step, corroborated by that artifact's own
+#: est_min_6792_steps = 41.0 (6792 * 0.3618 = 2457 s = 41.0 min).
+SIZED_SEC_PER_STEP = 0.3618          # wiki/glm_cds_sizing_probe_2026-12-10.json, bs=2/longest/101
+#: The full span of every rate this repo has actually recorded, across all configs. A reading inside
+#: this band is NOT evidence about the card; only a reading outside it is worth a second look.
+RECORDED_RATE_RANGE = (0.222, 1.709)
 #: The retrain recipe's own target. A replicate that stops short is not a replicate of this arm.
 TARGET_STEPS = 6792
 
@@ -217,9 +233,15 @@ def report(rows: list[dict], top: dict, slug: str | None) -> int:
 
     sps = one("rate_measured", "sec_per_step")
     if sps is not None:
-        ratio = float(sps) / T4_SEC_PER_STEP
-        print("  %-22s %s s/step  = %.2fx the measured T4 chain rate %.3f"
-              % ("sec_per_step", sps, ratio, T4_SEC_PER_STEP))
+        v = float(sps)
+        lo, hi = RECORDED_RATE_RANGE
+        inside = lo <= v <= hi
+        print("  %-22s %s s/step  = %.2fx the CONFIG-MATCHED sized rate %.4f"
+              % ("sec_per_step", sps, v / SIZED_SEC_PER_STEP, SIZED_SEC_PER_STEP))
+        print("  %-22s %s recorded band [%.3f, %.3f] -- %s"
+              % ("", "INSIDE" if inside else "OUTSIDE", lo, hi,
+                 "not evidence about the card" if inside
+                 else "no recorded config produced this; worth a second look"))
         print("  %-22s %s" % ("", "INDIRECT card evidence only -- this template records no card name."))
     else:
         print("  %-22s absent" % "sec_per_step")
