@@ -123,7 +123,29 @@ def render(r: dict) -> int:
         print("than an underpowered number. The binding term is the %d-df uncertainty on the sd" % r["df"])
         print("(x%.4f), not the noise floor itself." % r["multiplier"])
         return 1
-    print("REACHABLE at N = %d replicates (<= the cap of %d)." % (r["N_required"], r["cap"]))
+    # NAME THE ARM COUNT IN THE HEADLINE. half_width() is t(N-1)/sqrt(N)*sd_upper -- the
+    # half-width of ONE arm's mean. The closing sentence below has always said a contrast
+    # carries BOTH arms, but an unqualified "REACHABLE at N" was read (by its own author, one
+    # tick after writing it) as sizing the CONTRAST. A prose disclaimer under a bare verdict
+    # does not travel; the verdict has to carry its own scope.
+    print("REACHABLE at N = %d replicates for ONE ARM'S MEAN (<= the cap of %d)."
+          % (r["N_required"], r["cap"]))
+    two = None
+    for row in r["table"]:
+        if row["half_width"] * math.sqrt(2.0) <= r["required_half_width"]:
+            two = row["N"]
+            break
+    print("  An UNPAIRED two-arm CONTRAST has se = sd*sqrt(2/N), i.e. half-width x%.4f:"
+          % math.sqrt(2.0))
+    if two is None:
+        print("    TWO-ARM contrast UNREACHABLE at N <= %d." % r["cap"])
+    else:
+        print("    TWO-ARM contrast reachable at N = %d (<= the cap of %d)." % (two, r["cap"]))
+    print("  Which figure applies is a property of the DESIGN, not of this script:")
+    print("    independent chains per depth -> the TWO-ARM figure, and Stage B's")
+    print("      between-replicate LEVEL sd IS the matching variance component.")
+    print("    one chain resumed to both depths -> the one-sample SHAPE is right, but its")
+    print("      component is the within-chain CHANGE sd, which Stage B has NOT measured.")
     print("This sizes the DESIGN. It is not a result, and running N replicates does not by itself")
     print("resolve any contrast -- a duration or base contrast carries the floor on BOTH arms.")
     return 0

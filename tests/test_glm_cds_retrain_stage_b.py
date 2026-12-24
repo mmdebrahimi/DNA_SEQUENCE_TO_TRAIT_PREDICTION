@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -266,3 +267,32 @@ def test_stage_c_REFUSES_a_missing_sidecar_by_naming_stage_bs_refusal(tmp_path, 
         c.main()
     msg = str(e.value)
     assert "REFUSE" in msg and "Stage B REFUSED" in msg, msg
+
+
+def test_stage_c_headline_NAMES_the_arm_count_and_prints_the_two_arm_contrast(capsys):
+    """half_width() is t(N-1)/sqrt(N)*sd_upper -- the half-width of ONE arm's mean.
+
+    A bare "REACHABLE at N" was read as sizing the CONTRAST by its own author one tick after
+    writing it, even though the closing sentence already said a contrast carries BOTH arms.
+    A prose disclaimer under an unqualified verdict does not travel. The verdict must carry
+    its own scope, and the two-arm figure must be shown beside it -- at the real measured sd
+    they differ by 8 replicates (11 vs 19), which is the difference between 4.4 and 7.8 weeks
+    of a 30 h weekly quota.
+    """
+    sc = importlib.util.spec_from_file_location(
+        "sc", ROOT / "scripts" / "glm_cds_retrain_stage_c.py")
+    m = importlib.util.module_from_spec(sc)
+    sc.loader.exec_module(m)
+    # the REAL measured sd from wiki/glm_cds_retrain_sd_2026-12-24.json, full precision
+    r = m.size(0.6911001075655343, 3)
+    assert m.render(r) == 0
+    out = capsys.readouterr().out
+
+    assert "ONE ARM'S MEAN" in out, "the headline must name what it sizes"
+    assert "TWO-ARM contrast" in out, "the contrast figure must be shown beside the arm figure"
+    # the two-arm N must be STRICTLY larger -- sqrt(2) > 1, so a run where they matched would
+    # mean the sqrt(2) was not applied at all.
+    two = int(re.search(r"TWO-ARM contrast reachable at N = (\d+)", out).group(1))
+    assert two > r["N_required"], (two, r["N_required"])
+    # and the component mismatch must be named, not left to the reader
+    assert "CHANGE sd" in out and "NOT measured" in out
