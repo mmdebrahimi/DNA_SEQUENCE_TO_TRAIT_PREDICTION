@@ -21,8 +21,22 @@ against the weekly quota and against that lower bound, and put a self-budget in 
 
 REACH FOR `logs` BEFORE `pull`. A kernel's output is whatever it left in /kaggle/working, so one that
 caches a model there files GIGABYTES of redownloadable weights as "output" -- see pull.__doc__ for the
-measured case. `files` shows the sizes before you pay for them, `logs` usually carries the whole answer
-(every note() line is printed), and `--pattern` fetches only the artifacts. Kaggle exposes NEITHER logs
+measured case. `logs` carries the whole answer (every note() line is printed).
+
+TWO CLAIMS THAT USED TO STAND HERE ARE FALSE, BOTH MEASURED 2026-12-24 ON A FINISHED KERNEL
+(glm-cds-chain-l3). (1) `files` DOES NOT show you the sizes before you pay for them: it reported
+929 bytes for an adapter_model.safetensors that is 21,326,968 bytes on disk -- wrong by a factor of
+~23,000 -- and a TOTAL of 0.07 MB across 78 files, while pulling a SUBSET of them brought down
+43.0 MB. Use `files` to see WHAT is there; it cannot tell you HOW BIG. (2) `--pattern` DOES NOT
+fetch only the artifacts: a pull with `--pattern 'adapter_model\.safetensors'` also delivered
+glm-cds-chain-l3.log (335,550 bytes), which nothing asked for. That matters well beyond disk --
+see the escaped-JSON note below, because the log is where the scored values live.
+
+THE LOG'S VALUES ARE ESCAPED, SO THE OBVIOUS GREP FOR THEM IS VACUOUS. Kaggle wraps each line as
+JSON, so an inner note() payload lands as `arm_done {\"arm\": ..., \"model\": 0.1234,
+\"null\": 0.5678}` -- with BACKSLASH-quote. On a log holding 20 scored cells, `grep -c '"model"'`
+and `grep -c 'model='` BOTH return 0. A session checking "does this log leak values" the natural way
+gets a clean answer from a log full of them. Count `arm_done` instead, or grep the escaped form. Kaggle exposes NEITHER logs
 nor the file list while a kernel is still RUNNING, so both report that and exit 1 rather than looking
 empty; `status` is the only live signal.
 """

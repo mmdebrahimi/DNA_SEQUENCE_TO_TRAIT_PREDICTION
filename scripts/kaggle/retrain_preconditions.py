@@ -138,6 +138,30 @@ def redact(rows: list[dict]) -> tuple[list[dict], dict]:
     return kept, census
 
 
+#: The log's value keys are ESCAPED inside Kaggle's JSON stream wrapper -- the bytes are
+#: backslash-quote-model-backslash-quote, NOT "model". Measured 2026-12-24 on glm-cds-chain-l3:
+#: a log carrying 20 scored cells returns 0 for grep '"model"' AND 0 for grep 'model='. The
+#: natural blindness self-check is therefore VACUOUS, which is worse than no check at all.
+ESCAPED_VALUE_KEYS = ('\\"model\\"', '\\"null\\"', '\\"ceiling\\"')
+NAIVE_VALUE_KEYS = ('"model"', '"null"', 'model=', 'null=')
+
+def scan_log_for_values(log_path: pathlib.Path) -> dict:
+    """COUNT the value-bearing lines in a pulled log. Never prints or returns a value.
+
+    Exists because a `pull` delivers the log whether or not any pattern asked for it (measured
+    2026-12-24), so a replicate cannot be landed without a value-bearing file touching the disk.
+    The point is to say HOW MANY scored lines are in there and that it must not be opened -- not
+    to sanitise it, which would destroy the run record.
+    """
+    raw = log_path.read_text(encoding="utf-8", errors="replace")
+    return {
+        "lines": raw.count("\n") + 1,
+        "arm_done": raw.count("arm_done"),
+        "escaped_hits": {k: raw.count(k) for k in ESCAPED_VALUE_KEYS},
+        "naive_hits": {k: raw.count(k) for k in NAIVE_VALUE_KEYS},
+    }
+
+
 def assert_no_value_leaked(kept: list[dict]) -> None:
     """The guard on the guard. If a whitelisted key ever carries a value-shaped name, refuse."""
     for r in kept:
