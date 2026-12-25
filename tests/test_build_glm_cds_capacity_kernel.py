@@ -185,6 +185,51 @@ PUSHED_KERNELS = {
 # dry-run and the push silently invalidates that evidence -- which is the whole reason the dry-run
 # exists. A staged kernel is STILL LIVE: it must carry every guard a live kernel carries, so it is
 # deliberately NOT exempted from the duplicate-digest-guard check in tests/test_cds_score_only.py.
+#: WHAT WAS ACTUALLY PUSHED, pulled from Kaggle 2026-12-25 with `kaggle kernels pull` (no GPU
+#: quota). Recorded because a REPO PIN IS NOT EVIDENCE OF WHAT WAS PUSHED -- the audit that produced
+#: this found curve restored to the wrong commit, and these three pins matching no push at all.
+#:
+#: THE TABLE ABOVE CARRIES TWO DIFFERENT CONTRACTS UNDER ONE COMMENT, and that is the real finding.
+#: For most entries the pin IS "the committed record of what ran". For the three below it is not, and
+#: CANNOT be made so:
+#:   - capacity is ALSO the committed reference the BUILDER's payload is compared against (see this
+#:     file's own docstring: a golden-digest test was deliberately excluded because two builds a
+#:     second apart differ on gzip/tar header timestamps). Restoring it to its pushed bytes would
+#:     break that live comparison. One file cannot be both a 2026-12-08 run record and today's
+#:     builder reference.
+#:   - cond_kernel was pushed under FIVE slugs as FOUR distinct byte-versions. No single digest can
+#:     record all five pushes; this is structural, not drift.
+#:   - smoke1's post-push commit (9 minutes later) added the `arm_name` disambiguation to
+#:     `resolve_resume_root`. That fix propagated to the template and all six live link kernels, so
+#:     restoring smoke1 would not LOSE it -- but it would leave this one file alone in the family
+#:     without it, and `verify_auto_resume_mount.py` reads it. Declared rather than reverted.
+PUSHED_DIGESTS_MEASURED_2026_12_25 = {
+    "glm_cds_capacity_kernel.py": {"glm-cds-capacity-v1": "de4069fe9580"},
+    "glm_cds_cond_smoke1_kernel.py": {"glm-cds-chain-smoke-a": "806f6b452013"},
+    "glm_cds_cond_kernel.py": {
+        "glm-cds-cond-v1": "20d72beb05f2",
+        "glm-cds-sizing-probe-v1": "572b9cd97744",
+        "glm-cds-sizing-probe-v2": "862637397a57",
+        "glm-cds-sizing-probe-v3": "862637397a57",   # same bytes as v2 -- pushed twice unchanged
+        "glm-cds-sizing-probe-v4": "37961a4958cd",
+    },
+}
+
+#: Pins that are KNOWINGLY not the pushed bytes, each with the reason it cannot be. A pin absent
+#: from both this dict and a matching pushed digest is UNEXPLAINED drift and fails the test below.
+PIN_IS_NOT_AS_RUN = {
+    "glm_cds_capacity_kernel.py":
+        "also the builder's payload-equivalence reference, which has legitimately evolved since the "
+        "2026-12-08 push; restoring the pushed bytes would break that comparison",
+    "glm_cds_cond_kernel.py":
+        "pushed under 5 slugs as 4 distinct byte-versions -- no single digest can be the record of "
+        "all five, so this is structural and not drift",
+    "glm_cds_cond_smoke1_kernel.py":
+        "a post-push commit propagated the arm_name fix here and to every sibling; reverting this "
+        "one file alone would leave it the only link kernel without it",
+}
+
+
 STAGED_KERNELS = {
     "glm_cds_scoreonly_chunk1_kernel.py": {
         # RE-PINNED 2026-12-25 after porting the reconcile-gate refusal + the device refusal from
@@ -776,3 +821,46 @@ def test_missing_payload_source_is_refused():
     with pytest.raises(SystemExit) as e:
         mod.build_body(files=["dna_decode/does_not_exist.py"])
     assert "missing source" in str(e.value)
+
+
+def test_every_pin_either_matches_a_real_push_or_says_why_it_cannot():
+    """A pin that is neither the pushed bytes nor DECLARED otherwise is unexplained drift.
+
+    The table's comment calls a pin "the committed record of what ran". Measured 2026-12-25 against
+    source pulled from Kaggle, that was FALSE for four of fifteen kernels -- one of them an error
+    made the same night (curve, restored to the wrong commit and since fixed against the artifact).
+    The other three cannot be fixed by restoring, for three DIFFERENT reasons, so each states its
+    own. This test is what stops a fourth joining them silently.
+
+    It compares against RECORDED measurements, not the network: re-measuring needs
+    `run_ledger.py --verify-slugs`-style access, and a test that needs the internet is a test that
+    gets skipped. The recorded digests are truncated to 12 chars, which is how they were read.
+    """
+    for kernel, (_recipe, pinned) in PUSHED_KERNELS.items():
+        measured = PUSHED_DIGESTS_MEASURED_2026_12_25.get(kernel)
+        if measured is None:
+            continue                      # not covered by the 2026-12-25 pull; nothing to check
+        if any(pinned.startswith(d) for d in measured.values()):
+            assert kernel not in PIN_IS_NOT_AS_RUN, (
+                "%s is declared as not-as-run, but its pin DOES match a pushed digest -- delete the "
+                "declaration rather than carrying a false caveat" % kernel)
+            continue
+        assert kernel in PIN_IS_NOT_AS_RUN, (
+            "%s's pin (%s) matches none of its pushed digests %s, and nothing says why. Either "
+            "restore the file to the pushed bytes and re-pin, or declare the reason in "
+            "PIN_IS_NOT_AS_RUN -- do NOT leave the table asserting it is the record of what ran."
+            % (kernel, pinned[:12], sorted(set(measured.values()))))
+        assert len(PIN_IS_NOT_AS_RUN[kernel]) > 40, (
+            "%s's declaration is too short to be a reason" % kernel)
+
+
+def test_the_not_as_run_declarations_are_not_vacuous():
+    """Non-vacuity: every declared kernel must actually be in the pin table and actually diverge."""
+    assert PIN_IS_NOT_AS_RUN, "an empty declaration dict would make the test above unconditional"
+    for kernel in PIN_IS_NOT_AS_RUN:
+        assert kernel in PUSHED_KERNELS, kernel
+        measured = PUSHED_DIGESTS_MEASURED_2026_12_25.get(kernel)
+        assert measured, "%s claims a reason but no pushed digest was recorded for it" % kernel
+        pinned = PUSHED_KERNELS[kernel][1]
+        assert not any(pinned.startswith(d) for d in measured.values()), (
+            "%s carries a not-as-run reason while its pin matches a push" % kernel)
