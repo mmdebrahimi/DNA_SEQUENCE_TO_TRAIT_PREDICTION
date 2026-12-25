@@ -291,5 +291,26 @@
     "drift_guard": "test_every_kernel_carrying_the_parser_also_carries_the_digest_guard asserts presence in ALL kernels AND asserts it examined >=8 of them, so a run that examined nothing cannot read as a pass. Proven non-vacuous: neutering the guard in one kernel fails it (exit 1), and that file was restored byte-for-byte (sha256 c38832f01d3a0720).",
     "signature_drift_noted_not_fixed": "6 of the 8 kernels declare parse_score_adapters(spec, allow_empty=False) and 2 declare parse_score_adapters(spec). Each call site matches its own kernel, so every kernel is internally consistent. NOT unified: changing the signature of the kernel about to be pushed, for tidiness, is the wrong trade.",
     "generalizable": "When several fields identify a row, guard duplicates on the one whose duplication is INVISIBLE downstream, not just the ones that are easy to reason about. And a negative fixture must reach the check it claims to test -- read which refusal fired, not merely that one did."
+  },
+  "CHUNK1_PUSH_RECIPE_DRIVEN_LOCALLY_AND_CORRECTED_2026_12_24": {
+    "status": "VALIDATED on this host by two dry-runs; only the l4 step + digest remain unknown",
+    "the_correction": "The recipe recorded one tick earlier said 'RECONCILE at the kernel default'. That is WRONG and the dry-run refused it: the committed default is TWO cells (l1_6792:11:... AND l3_88287:11:...) and a chunk-1 run scoring only l3+l4 does not score l1, so the gate fires 'reconcile names arm l1_6792, which this run does not score ... A gate that silently skips its own cell verifies nothing.' RECONCILE must be NARROWED to the l3 cell alone.",
+    "why_env_vars_will_not_work": "The Kaggle kernel-push API has NO env field, so every os.environ.get(KEY, default) in the kernel can only ever return its DEFAULT remotely. The two values must be edited into the kernel SOURCE before pushing; passing them in the shell only affects a local dry-run.",
+    "edits_required_before_push": [
+      "scripts/kaggle/glm_cds_scoreonly_curve_kernel.py:146 SCORE_ADAPTERS default -> 'l3_88287:88287:0b8abe1b68981ad2,l4_<ACTUAL_STEP>:<ACTUAL_STEP>:<ACTUAL_DIGEST>'",
+      "scripts/kaggle/glm_cds_scoreonly_curve_kernel.py:157 RECONCILE default -> 'l3_88287:11:0.92400:0.99770:0.62260'  (DROP the l1_6792 cell)"
+    ],
+    "defaults_verified_correct_and_needing_NO_edit": {
+      "SCORE_ONLY": "1 (line 138)",
+      "SEED_LIST": "the 23 grid seeds 23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127 (line 148)",
+      "SET_LIST": "cds (line 152)"
+    },
+    "cell_count_derived_from_source_not_assumed": "2 arms x 23 seeds x 1 set = 46 + 1 reconcile cell = 47 cells; at the measured 4.14 min/cell that is 3.24 h, against 4.28 h of weekly quota (refresh 2026-12-26).",
+    "dryrun_is_RUNNABLE_on_this_host": "D: is not attached, but the GENERator tokenizer IS cached on C: at C:/Users/Laptop Portable/.cache/huggingface/hub/models--GenerTeam--GENERator-v2-prokaryote-1.2b-base -- vocab.txt 48,399 B + tokenizer.py + tokenizer_config.json + special_tokens_map.json, 95 KB total, no weights, which is exactly what the stub-model dry-run needs. Invoke with --hf-home \"C:/Users/Laptop Portable/.cache/huggingface\". Verified by directory CONTENTS, not by the directory existing.",
+    "two_runs": {
+      "run_1_default_reconcile": "exit 3, REFUSED at the reconcile gate naming l1_6792, 66.4 s",
+      "run_2_narrowed_reconcile": "exit 0, COMPLETE in 18.4 s, all 46 cells + verdict emitted and every one stamped '[SYNTHETIC -- dry-run plumbing only]' / VERDICT IS SYNTHETIC. Green means the PLUMBING ran, never that the arm is right."
+    },
+    "env_inheritance_fact": "dryrun_kernel.build_env starts from dict(os.environ) and then overrides, so CDS_SCORE_ADAPTERS and CDS_RECONCILE set in the shell DO reach the child. That is what made driving the scoring configuration locally possible at all."
   }
 }
