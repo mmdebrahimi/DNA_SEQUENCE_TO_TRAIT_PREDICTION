@@ -12,6 +12,8 @@ import importlib.util
 import json
 import pathlib
 
+import pytest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
     "_run_ledger", ROOT / "scripts" / "kaggle" / "run_ledger.py")
@@ -149,3 +151,35 @@ def test_the_unrecorded_slug_list_carries_names_only():
     recorded = {r["slug"] for r in led["runs"]}
     assert not (set(block["slugs"]) & recorded), (
         "a slug appears both as a recorded CDS run and as an unrecorded one")
+
+
+def test_the_push_procedure_can_correct_a_status_it_recorded_early(tmp_path):
+    """add_run REFUSES a duplicate slug, so without this the push procedure strands a row.
+
+    The procedure records the slug INSIDE the push commit as RUNNING -- a three-hour gap where it
+    lives only in a conversation is how two rows came to be keyed by a record name -- and corrects
+    the status after grading. MEASURED on a scratch ledger before the fix: the second add_run
+    refused and the row stayed RUNNING permanently.
+    """
+    led = tmp_path / "l.json"
+    led.write_text(json.dumps({"schema": _rl.SCHEMA, "runs": []}), encoding="utf-8")
+    _rl.add_run("glm-cds-x", "2026-12-25", "recorded at push time", "RUNNING",
+                kernel="k.py", produces="grid", path=str(led))
+    with pytest.raises(SystemExit) as exc:
+        _rl.add_run("glm-cds-x", "2026-12-25", "again", "COMPLETE", path=str(led))
+    assert "used ONCE" in str(exc.value), "add_run must keep refusing a duplicate slug"
+
+    _rl.update_run_status("glm-cds-x", "COMPLETE", did="graded", path=str(led))
+    rows = json.loads(led.read_text(encoding="utf-8"))["runs"]
+    assert len(rows) == 1, "the update must not add a row: %s" % rows
+    assert rows[0]["status"] == "COMPLETE" and rows[0]["did"] == "graded"
+
+
+def test_updating_an_absent_slug_refuses_rather_than_creating_one(tmp_path):
+    """Non-vacuity + the fail-safe: a typo must not quietly add a run that never happened."""
+    led = tmp_path / "l.json"
+    led.write_text(json.dumps({"schema": _rl.SCHEMA, "runs": []}), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        _rl.update_run_status("glm-cds-typo", "COMPLETE", path=str(led))
+    assert "not in the ledger" in str(exc.value)
+    assert json.loads(led.read_text(encoding="utf-8"))["runs"] == []

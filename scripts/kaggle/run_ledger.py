@@ -159,6 +159,31 @@ def add_run(slug, date, did, status, kernel="", produces="", path=LEDGER):
     return obj
 
 
+def update_run_status(slug, status, did=None, path=LEDGER):
+    """Correct an EXISTING row's status. The mirror of add_run, and required by it.
+
+    WHY THIS EXISTS. `add_run` REFUSES a slug already in the ledger -- correctly, since a slug is
+    used once and Kaggle rejects a re-push. But the push procedure records the slug INSIDE the push
+    commit with status RUNNING (a 3-hour gap where the slug lives only in a conversation is how two
+    rows came to be keyed by a record name instead of a slug), and then has to correct the status
+    after grading. With only `add_run`, that second call exits and the row says RUNNING forever.
+    Measured on a scratch copy before this was written: call 1 ok, call 2 REFUSED, status stuck.
+
+    It REFUSES an absent slug rather than creating one -- that is `add_run`'s job, and a typo here
+    must not quietly add a 27th run.
+    """
+    obj = load_ledger(path)
+    row = next((r for r in obj["runs"] if r["slug"] == slug), None)
+    if row is None:
+        raise SystemExit("REFUSE: slug %r is not in the ledger, so there is no status to update. "
+                         "Use --add for a new run; this op never creates one." % slug)
+    row["status"] = status
+    if did:
+        row["did"] = did
+    save_ledger(obj, path)
+    return obj
+
+
 # ---- the verdict -----------------------------------------------------------------------------
 
 def check(kernel_path, slug=None, wiki=WIKI, ledger_path=LEDGER):
@@ -335,6 +360,8 @@ def main(argv=None):
     ap.add_argument("--add", nargs=4, metavar=("SLUG", "DATE", "DID", "STATUS"))
     ap.add_argument("--kernel", default="")
     ap.add_argument("--produces", default="")
+    ap.add_argument("--update-status", nargs=2, metavar=("SLUG", "STATUS"),
+                    help="correct an existing row's status (never creates a row)")
     ap.add_argument("--verify-slugs", metavar="OWNER",
                     help="NETWORK: resolve every recorded slug against Kaggle")
     a = ap.parse_args(argv)
@@ -342,6 +369,10 @@ def main(argv=None):
     if a.add:
         add_run(a.add[0], a.add[1], a.add[2], a.add[3], kernel=a.kernel, produces=a.produces)
         print("added %s" % a.add[0])
+        return 0
+    if a.update_status:
+        update_run_status(a.update_status[0], a.update_status[1], did=a.add[2] if a.add else None)
+        print("updated %s -> %s" % tuple(a.update_status))
         return 0
     if a.list:
         led = load_ledger()
