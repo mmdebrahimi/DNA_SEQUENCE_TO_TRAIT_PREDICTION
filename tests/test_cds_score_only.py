@@ -638,6 +638,15 @@ def test_a_cell_dropped_outside_the_stub_REFUSES_instead_of_passing_vacuously(tm
         m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
     assert "compared NONE outside the" in str(exc.value)
     assert "do not relax this" in str(exc.value)
+    # THE REFUSED ARTIFACT MUST NOT WEAR THE PASS COSTUME. STATE["reconcile"] is built with
+    # `all_reproduced = not bad`, which is True when no cell FAILED -- and with nothing compared
+    # nothing can fail, so an early raise shipped True beside an empty cells list. The committed
+    # gate records key off this note's ABSENCE, so the refusal must emit it too.
+    rec = m.STATE["reconcile"]
+    assert rec["all_reproduced"] is None, "a refusal may not record all_reproduced=True"
+    assert rec["cells"] == [] and "VACUOUS" in rec
+    vac = [r for r in m.STATE["steps"] if r["step"] == "reconcile_VACUOUS"]
+    assert len(vac) == 1 and vac[0]["under_stub"] is False
     # PIN THE SHAPE: exactly two reads of the flag -- the skip and the post-loop check. If an edit
     # adds or removes a read, the simulation stops landing where it is aimed and this fails loudly
     # rather than passing for a different reason.
