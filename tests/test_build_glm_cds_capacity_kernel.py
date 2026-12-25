@@ -24,6 +24,7 @@ pre-change builder out of git, and it is robust to source edits by construction.
 from __future__ import annotations
 
 import base64
+import ast
 import hashlib
 import importlib.util
 import io
@@ -185,11 +186,45 @@ PUSHED_KERNELS = {
 # exists. A staged kernel is STILL LIVE: it must carry every guard a live kernel carries, so it is
 # deliberately NOT exempted from the duplicate-digest-guard check in tests/test_cds_score_only.py.
 STAGED_KERNELS = {
-    "glm_cds_scoreonly_chunk1_kernel.py": (
+    "glm_cds_scoreonly_chunk1_kernel.py": {
         # RE-PINNED 2026-12-25 after porting the reconcile-gate refusal + the device refusal from
         # the template, and re-running the dry-run against the ported bytes. The previous pin
         # described a kernel that would NOT have refused a vacuous reconcile on a real run.
-        None, "f2d4d103de0a7ae360ddd65522d957e61e2e75109cb516d567b2c537ab57868c"),
+        "recipe": None,
+        "pinned": "f2d4d103de0a7ae360ddd65522d957e61e2e75109cb516d567b2c537ab57868c",
+        #: An as-run kernel in PUSHED_KERNELS whose run is COMPLETE. Every divergence below is
+        #: anchored to code that actually produced a published number, not to a reading of it.
+        "anchor": "glm_cds_scoreonly_a_kernel.py",
+        #: DECLARED divergences from the template. The digest is of the TEMPLATE's version at
+        #: declaration time, because the kernel side is already covered by `pinned` and what
+        #: nobody was watching is the TEMPLATE moving UNDER a divergence called benign -- which
+        #: is exactly how this kernel went stale. Declaring by NAME ALONE was rejected: a name
+        #: list would exempt `main` and `step6_score`, which carry the device fix and the gate
+        #: call, so a later template fix inside either would be invisible.
+        "divergences": {
+            "main": (
+                "5b849d3c77422e6d2c4aced76b21cfbc9e728ee4bb3a31f6fc2df709c4085d04",
+                "equals glm_cds_scoreonly_curve_kernel.py's main EXACTLY (an as-run, COMPLETE "
+                "kernel). The difference from the template is the SCORE_BASE arm-composition "
+                "branch, which this kernel does not use -- it keeps no base arm."),
+            "step6_score": (
+                "fc0a172cd81e8a374c77b11d97d8016d14b099d599a8b3fa701edf621f5b0299",
+                "equals BOTH scoreonly_a's and curve's step6_score, and both of those runs "
+                "COMPLETED and passed THIS kernel's own l3 seed-11 reconcile cell. The template "
+                "difference is the +1-arm cell count when base is kept."),
+            "parse_score_adapters": (
+                "642782ee3571111bcf4c8a983854edfb3e92a20de2e7dba676b25d71c7140d84",
+                "equals scoreonly_a's PLUS the duplicate-digest guard -- a REFUSAL, which can "
+                "only reject and never change a computed value. Versus the template it lacks "
+                "only `allow_empty`, which is inert when SCORE_BASE is unset, and this kernel "
+                "never sets it. Read in full 2026-12-25; it was the one HYBRID of the three."),
+            "SCORE_BASE": (
+                "7ecbee64688dea6f00966633c4d2b24d07daafef8b77099b00d4ea7d637461a8",
+                "module-level: the template reads CDS_SCORE_BASE and this kernel does not carry "
+                "the knob at all. Porting a FEATURE into a kernel hours from a push is the "
+                "riskier move; the arm it would add is one this run does not score."),
+        },
+    },
 }
 
 # Raw-BYTE pins, keyed independently of whether a series is open or closed. The normalised pin is
@@ -218,6 +253,121 @@ OPEN_SERIES_CLOSED = (
     "retrain-replicate closed 2026-12-25: all five replicates COMPLETE on Kaggle, every one run "
     "10-15h BEFORE the first template edit, so the series never had an identity defect to catch. "
     "Re-open by adding an entry here the moment a new multi-replicate series is pushed.")
+
+
+def _fn_digests(src):
+    """top-level function name -> sha256 of its CODE-NORMALISED source. PURE, over a string.
+
+    Deliberately a pure function of two source strings rather than a parametrized fixture: the
+    STAGED table empties the moment chunk-1 is pushed, and a parametrize over an empty dict
+    collects zero cases and reports GREEN -- the exact shape that let this drift ship.
+    `ast.unparse` normalises comments and formatting away, so a re-flowed comment is not drift
+    while a changed refusal is.
+    """
+    return {n.name: hashlib.sha256(ast.unparse(n).encode("utf-8")).hexdigest()
+            for n in ast.parse(src.replace("\r\n", "\n")).body
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
+def _module_digests(src):
+    """top-level ASSIGNED NAME -> sha256 of its statement, with the two BAKED shapes masked.
+
+    Functions are only half the file: the duplicate-seed refusal, the empty-SCORE_SETS refusal and
+    every derived constant live at module level, so a function-only comparison is blind exactly
+    where a baked kernel differs most. Masking is BY AST SHAPE, never by a list of names:
+      * `X = os.environ.get("CDS_...", <default>)` -- the default is what a baked kernel exists to
+        change, so the default is masked and the STATEMENT is still compared.
+      * `PAYLOAD = <str>` -- the template holds a placeholder and a kernel holds the real blob.
+    Anything else that differs is real and must be DECLARED.
+    """
+    out = {}
+    for n in ast.parse(src.replace("\r\n", "\n")).body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant):
+            continue
+        if not (isinstance(n, ast.Assign) and len(n.targets) == 1
+                and isinstance(n.targets[0], ast.Name)):
+            continue
+        name = n.targets[0].id
+        m = ast.parse(ast.unparse(n))
+        for sub in ast.walk(m):
+            if (isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute)
+                    and sub.func.attr == "get" and len(sub.args) == 2
+                    and isinstance(sub.args[0], ast.Constant)
+                    and str(sub.args[0].value).startswith("CDS_")):
+                sub.args[1] = ast.Constant(value="<BAKED>")
+        if name == "PAYLOAD":
+            for sub in ast.walk(m):
+                if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                    sub.value = "<PAYLOAD>"
+        out[name] = hashlib.sha256(
+            ast.dump(ast.fix_missing_locations(m)).encode("utf-8")).hexdigest()
+    return out
+
+
+def _raw_segment_digests(src):
+    """top-level NAME -> sha256 of its RAW SOURCE TEXT, newline-normalised. PURE and
+    INTERPRETER-STABLE, which is the whole reason it exists alongside the AST digests.
+
+    MEASURED 2026-12-25, and this nearly shipped: `ast.dump` output is NOT stable across Python
+    versions -- the same template hashed 0102a683 under 3.14.7 and 2f0b5c4f under 3.11.17, and
+    pytest here runs 3.11 while a bare `python` is 3.14. A STORED constant derived from `ast.dump`
+    therefore breaks on any interpreter upgrade, and breaks as "the template CHANGED" when it did
+    not -- a false accusation in the direction that wastes a reader's time. Same class as this
+    repo's checkout-dependent hash-pin lesson, with the interpreter in place of the checkout.
+
+    So the two digests have two different jobs. The AST digests decide WHETHER the staged kernel
+    and the template differ -- both computed in ONE process, so consistency is guaranteed and
+    comment/formatting noise is normalised away. This raw digest is what gets WRITTEN DOWN, where
+    stability beats normalisation. The cost is accepted and stated: re-flowing a comment inside a
+    declared function marks that declaration stale, which only asks a reader to re-read a reason
+    that appeals to the code beneath it, and to re-pin. That is cheap and arguably correct.
+    """
+    text = src.replace("\r\n", "\n")
+    lines = text.split("\n")
+    out = {}
+    for n in ast.parse(text).body:
+        name = None
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            name = n.name
+        elif (isinstance(n, ast.Assign) and len(n.targets) == 1
+                and isinstance(n.targets[0], ast.Name)):
+            name = n.targets[0].id
+        if name is None or n.end_lineno is None:
+            continue
+        seg = "\n".join(lines[n.lineno - 1:n.end_lineno])
+        out[name] = hashlib.sha256(seg.encode("utf-8")).hexdigest()
+    return out
+
+
+def compare_staged_to_template(staged_src, template_src, declared):
+    """PURE. -> (undeclared, stale, examined).
+
+    `declared` maps a diverging name to (template_digest_at_declaration_time, reason).
+    The digest is of the TEMPLATE's version, not the kernel's -- the kernel side is already
+    covered by its file pin, and what nobody was watching is the TEMPLATE moving UNDER a
+    divergence that was declared benign. That is precisely how chunk-1 went stale: the two
+    reconcile-gate fixes landed in the template and nothing compared.
+
+    `undeclared` = diverges and is not declared. `stale` = declared, but the template's version
+    has since changed, so the reason was written about different code and must be re-read.
+    """
+    sf, tf = _fn_digests(staged_src), _fn_digests(template_src)
+    sm, tm = _module_digests(staged_src), _module_digests(template_src)
+    t_raw = _raw_segment_digests(template_src)
+    undeclared, stale = [], []
+    for s_side, t_side in ((sf, tf), (sm, tm)):
+        for name in sorted(set(s_side) | set(t_side)):
+            if s_side.get(name) == t_side.get(name):
+                continue
+            if name not in declared:
+                undeclared.append(name)
+            elif declared[name][0] != t_raw.get(name):
+                # the DECLARATION is checked against the interpreter-STABLE raw digest; see
+                # _raw_segment_digests for why a stored ast.dump digest cannot do this job
+                stale.append(name)
+    return undeclared, stale, len(tf) + len(tm)
 
 
 def _normalised_digest(path):
@@ -319,13 +469,101 @@ def test_a_staged_kernel_is_pinned_so_it_cannot_drift_between_dryrun_and_push(ke
     """
     out = ROOT / "scripts" / "kaggle" / kernel
     assert out.is_file(), "%s is staged for a push but MISSING" % kernel
-    _, pinned = STAGED_KERNELS[kernel]
+    pinned = STAGED_KERNELS[kernel]["pinned"]
     got = _normalised_digest(out)
     assert got == pinned, (
         "%s DRIFTED (%s != %s) while STAGED for a push. Its dry-run evidence was produced against "
         "the pinned bytes, so that evidence no longer describes what would be pushed. Re-run "
         "scripts/kaggle/dryrun_kernel.py against it and update the pin in the same commit."
         % (kernel, got, pinned))
+
+
+@pytest.mark.parametrize("kernel", sorted(STAGED_KERNELS))
+def test_a_staged_kernel_declares_every_divergence_from_the_template(kernel):
+    """THE GAP THIS CLOSES, measured rather than imagined.
+
+    chunk-1 was pushed-ready while MISSING both reconcile-gate fixes, and nothing could see it:
+    STAGED was pin-only, so it protected whatever bytes were there, and the one template-currency
+    check lived in OPEN_SERIES, which had just been emptied. The dry-run cannot tell either --
+    under the stub the vacuous branch is the expected path in BOTH the old and the fixed code.
+
+    COUNTERFACTUAL, verified at b8ced2fe^: the pre-port kernel diverged in FIVE functions including
+    `_reconcile_gate` and `run_arm`, so this check would have named the staleness as UNDECLARED at
+    push time. Post-port it is 3 functions + 1 module name of 88 units, so the cost is four
+    declarations, not eighty-four.
+
+    THE REMEDY ON RED IS PORT, NOT REVERT. A staged kernel has no burned slug, so there is no
+    record to falsify -- the right move is to bring it current, re-run the dry-run, and re-pin.
+    """
+    entry = STAGED_KERNELS[kernel]
+    staged = (ROOT / "scripts" / "kaggle" / kernel)
+    tpl = ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
+    assert staged.is_file() and tpl.is_file(), (kernel,)
+
+    # The anchor must be a REAL as-run record, not a name. A divergence justified by "it matches
+    # an as-run kernel" is worth nothing if that kernel is not itself pinned as having run.
+    anchor_name = entry["anchor"]
+    assert anchor_name in PUSHED_KERNELS, (
+        "%s anchors its divergences to %r, which is not in PUSHED_KERNELS -- so the thing the "
+        "reasons appeal to is not pinned as code that ran" % (kernel, anchor_name))
+    assert (ROOT / "scripts" / "kaggle" / anchor_name).is_file(), anchor_name
+
+    undeclared, stale, examined = compare_staged_to_template(
+        staged.read_text(encoding="utf-8"), tpl.read_text(encoding="utf-8"), entry["divergences"])
+
+    assert examined >= 50, (
+        "only %d units were compared, so this check is near-vacuous -- the parse probably failed "
+        "rather than the files agreeing" % examined)
+    assert not undeclared, (
+        "%s DIVERGES from the template in %r with no declaration. This is the shape that shipped a "
+        "stale kernel: a staged kernel is NOT a record, so the remedy is to PORT the template's "
+        "version, re-run scripts/kaggle/dryrun_kernel.py, and re-pin in the same commit -- NOT to "
+        "revert the template. If the divergence is deliberate, declare it in STAGED_KERNELS with "
+        "the template's current digest for that name and a reason naming the as-run kernel it "
+        "matches." % (kernel, undeclared))
+    assert not stale, (
+        "%s declares %r as a benign divergence, but the TEMPLATE's version of it has CHANGED since "
+        "the declaration was written -- so the stated reason was written about different code. "
+        "Re-read the divergence, then update the digest. This is the exact event that went "
+        "unnoticed before: a template fix landing under a divergence already called benign."
+        % (kernel, stale))
+
+
+def test_the_divergence_comparison_actually_fires_on_both_halves():
+    """Non-vacuity, and on BOTH halves: a function body AND a module-level refusal.
+
+    The module half is not decoration -- `_fn_digests` alone is blind to the duplicate-seed and
+    empty-SCORE_SETS refusals, which live at module level and are exactly the kind of guard a
+    baked kernel can lose silently.
+    """
+    tpl = (ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py").read_text(encoding="utf-8")
+
+    # identical input must be clean, or every later assertion is meaningless
+    assert compare_staged_to_template(tpl, tpl, {})[:2] == ([], []), "a file diverges from itself"
+
+    # (a) a changed FUNCTION is caught
+    mutated_fn = tpl.replace("Pass 'auto', 'cuda' or 'cpu'.", "Pass a device.", 1)
+    assert mutated_fn != tpl, "the fixture did not mutate anything"
+    und, _, _ = compare_staged_to_template(mutated_fn, tpl, {})
+    assert "run_arm" in und, und
+
+    # (b) a dropped MODULE-LEVEL refusal is caught -- masking must not swallow it
+    mutated_mod = tpl.replace('BINS = 6', 'BINS = 7', 1)
+    assert mutated_mod != tpl
+    und2, _, _ = compare_staged_to_template(mutated_mod, tpl, {})
+    assert "BINS" in und2, und2
+
+    # (c) a BAKED default is NOT flagged -- that is the whole point of the masking
+    baked = tpl.replace('os.environ.get("CDS_SEEDS", "7,11,13,17,19")',
+                        'os.environ.get("CDS_SEEDS", "23,29,31")', 1)
+    assert baked != tpl
+    und3, _, _ = compare_staged_to_template(baked, tpl, {})
+    assert "SEED_LIST" not in und3, (
+        "a baked CDS_ default was reported as drift; every staged kernel would be red on arrival")
+
+    # (d) a STALE declaration is caught: declared, but the template digest no longer matches
+    _, stale, _ = compare_staged_to_template(mutated_fn, tpl, {"run_arm": ("deadbeef", "declared")})
+    assert stale == ["run_arm"], stale
 
 
 def test_an_empty_open_series_table_is_declared_not_accidental():
