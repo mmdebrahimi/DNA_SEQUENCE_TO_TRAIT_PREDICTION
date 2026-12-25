@@ -42,5 +42,29 @@
   "refresh_at": "2026-12-26T00:00:00+00:00",
   "one_link_h": 6.18,
   "links_affordable_now": 1
+ },
+ "SIZING_SUPERSEDED_THE_OLD_PER_LINK_NUMBER_IS_STALE": {
+  "retired": "'0.830 points per link, four links for +2, eight for +3, score once at the end' -- derived from the RETIRED full-secant rate 1.7572/e-fold measured at n=45.",
+  "live": {
+   "full_secant_n23": 1.9941,
+   "upper_leg_n23": 15.2652,
+   "link4_gain_under_full_secant": 0.94,
+   "link4_gain_under_upper_leg": 7.21,
+   "resolution_floor_points": 1.97
+  },
+  "why_it_matters": "the two readings differ by ~8x and straddle the resolution floor: under the secant ONE link is unresolvable, under the upper leg it is ~3.7 increments. Any plan quoting a link count is quoting one of these rates -- name which.",
+  "the_cheap_discriminator_is_a_SCORE_not_more_TRAINING": "23 curve seeds on the next checkpoint costs ~1.6 h (l2b measured 4.1 min/cell) against 24-49 h of blind links. Scoring settles WHICH rate is real before the budget is committed."
+ },
+ "CHUNKING_NEEDS_NO_NEW_CODE_MEASURED_2026_12_24": {
+  "finding": "the existing budget stop IS a chunk boundary. `mins() > train_cut_min` sets stop=True and breaks; the shortfall is then recorded as a note PLUS a STATE['link_shortfalls'] entry that does NOT raise; execution falls through to `if ck_out: save_chain_checkpoint(...)`. So a budget-stopped link SAVES.",
+  "so_chunking_is": "a smaller CDS_TRAIN_BUDGET_MIN and more links. No save/resume code changes.",
+  "by_design": "kernel line 102: 'a link cut short by the wall clock then shows up as a SHORTFALL against its target' -- deliberate, not accidental.",
+  "UNEXERCISED_PATH_NAMED": "link2 reached its target EXACTLY (adapter l2_61198 verified at_step 61198), so no link has ever stopped on BUDGET and been resumed from on real hardware. The path is read and reasoned, NOT witnessed."
+ },
+ "A_CORRECTION_I_MADE_AND_RETRACTED_THE_SAME_HOUR": {
+  "what_I_claimed": "that load_chain_checkpoint verifies contract/corpus/arm/context but NEVER checks the saved trainable_digest against the adapter it loads -- so a torn checkpoint would resume with silently-wrong state.",
+  "why_it_was_wrong": "the grep behind it was piped through `head -22` and stopped at line 1146. An UNBOUNDED re-read found run_arm lines 1225-1230 doing exactly that check: `_got = _trainable_digest(peft_model)` compared against `_resume.get('trainable_digest')`, raising SystemExit on mismatch.",
+  "so": "a torn checkpoint IS caught -- new weights beside an old step record fail the digest comparison AT LOAD. The guard I was about to build already exists.",
+  "the_lesson_is_the_recurring_one": "an absence claim taken from a BOUNDED read is a claim about the bound, not the file. Caught one step before it became redundant code and a false ledger row."
  }
 }
