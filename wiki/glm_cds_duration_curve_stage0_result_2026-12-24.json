@@ -312,5 +312,37 @@
       "run_2_narrowed_reconcile": "exit 0, COMPLETE in 18.4 s, all 46 cells + verdict emitted and every one stamped '[SYNTHETIC -- dry-run plumbing only]' / VERDICT IS SYNTHETIC. Green means the PLUMBING ran, never that the arm is right."
     },
     "env_inheritance_fact": "dryrun_kernel.build_env starts from dict(os.environ) and then overrides, so CDS_SCORE_ADAPTERS and CDS_RECONCILE set in the shell DO reach the child. That is what made driving the scoring configuration locally possible at all."
+  },
+  "L4_CHUNK_A_COMPLETE_a_cut_short_link_DOES_write_a_usable_checkpoint_2026_12_24": {
+    "verdict": "COMPLETE in 240.4 min; the deliberate question is ANSWERED YES",
+    "the_question_it_existed_to_ask": "A link whose training is cut off by the session budget rather than by reaching its target step -- does it still write a checkpoint the chain can resume from and a scorer can load? Nothing in the record answered that, and the whole chunking strategy depends on it.",
+    "result": {
+      "reached_step": 118786,
+      "target_step": 141597,
+      "short_by": 22811,
+      "train_cut_min": 240.0,
+      "spent_min": 240.0,
+      "trainable_digest": "a26b9e79edb891b2",
+      "selfverify": "reload_ok true, rng_cpu_roundtrip true, rng_cuda_roundtrip true",
+      "merged_saved_at_step": 118786,
+      "scoring": "SKIPPED by design (LINK_SCORE=none) -- this was a training link"
+    },
+    "the_digest_collision_did_NOT_occur_and_that_was_CHECKED_not_assumed": "a26b9e79edb891b2 != 0b8abe1b68981ad2 (l3's), so the link genuinely advanced. The duplicate-digest guard added earlier the same day was built for exactly the case where a cut-short link saves the weights it resumed from; that case did not fire here, which is a measurement, not a reason to remove the guard.",
+    "QUOTA_BLOCKS_CHUNK_1_TONIGHT_and_the_earlier_reading_was_mid_run": "Re-read after COMPLETE: 26.82 h used / 3.18 h remaining of 30.00 h, refresh 2026-12-26T00:00:00Z (19.3 h away, ~19:00 local on 2026-12-25). The earlier 4.28 h figure was taken WHILE this 4.0 h job was still consuming quota, so it described a moment, not a budget. Chunk 1 at the pre-registered 23 seeds is 47 cells = 3.24 h and DOES NOT FIT.",
+    "why_NOT_shrinking_the_design_to_fit": "22 seeds would fit at 3.10 h -- five minutes of margin -- and 20 seeds at 2.83 h. Both were REJECTED: choosing n to fit the hours left is sizing the experiment to the budget instead of to the question, and a 5-minute margin on a 4.14 min/cell average is not a margin. The user's instruction was to DIVIDE UP the Kaggle time; the weekly refresh IS the chunk boundary. Chunk 1 runs at the full 23 seeds against a fresh 30 h window, where 3.24 h is 11 percent.",
+    "mount_mechanism_READ_not_assumed": "The scoring run must mount BOTH adapters as kernel_sources (emanueleebrahimi/glm-cds-chain-l3 and emanueleebrahimi/glm-cds-chain-l4-chunk-a). That works BY CONSTRUCTION: resolve_resume_root finds chain_state.pt by NAME, filters by the checkpoint's own recorded arm (both are 'cond', so that leaves two) and then by its recorded STEP -- which is why expected_step is in the spec format at all. The step filter sits OUTSIDE the len(hits)>1 block deliberately: nested inside it, a MISSING l3 attachment would have silently returned l1's adapter and produced a duration contrast of exactly zero with complete confidence.",
+    "chunk_1_config_now_fully_determined": {
+      "SCORE_ADAPTERS": "l3_88287:88287:0b8abe1b68981ad2,l4_118786:118786:a26b9e79edb891b2",
+      "RECONCILE": "l3_88287:11:0.92400:0.99770:0.62260",
+      "kernel_sources": [
+        "emanueleebrahimi/glm-cds-chain-l3",
+        "emanueleebrahimi/glm-cds-chain-l4-chunk-a"
+      ],
+      "dataset_sources": [
+        "emanueleebrahimi/glm-cds-corpus-genomes"
+      ],
+      "machine_shape": "NvidiaTeslaT4 (enable_gpu alone provisions a P100 this kernel cannot run)",
+      "note": "both values go into the kernel SOURCE (lines 146 and 157) -- the push API has no env field"
+    }
   }
 }
