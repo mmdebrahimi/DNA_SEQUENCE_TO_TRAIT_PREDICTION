@@ -186,5 +186,42 @@
    "this_is_an_EXTRAPOLATION": "projecting to ~118,000 runs the upper-leg rate ~0.29 e-folds past its measured 0.37 -- comparable in size to the measurement itself. Nothing here shows the acceleration CONTINUES; the curve could plateau immediately after l3. That is exactly what the 4th point tests."
   },
   "half_width_near_the_floor_is_NOT_a_re_derivation": "the three half-widths land at 1.93-1.98 against a stated 1.97 resolution floor, but that floor came from a DIFFERENT contrast at n=34. The agreement is coincidental in origin; do not report the floor as independently re-derived here."
+ },
+ "WHY_THE_RESOLUTION_FLOOR_CANNOT_BE_FIXED_BY_A_BETTER_ESTIMATOR_2026_12_24": {
+  "the_tempting_idea_that_FAILED": "percent_closed divides by (null - ceiling) and the ceiling is the MAX of five natural-vs-natural draws per cell, so a noisy denominator looked like it was inflating the ratio's variance -- i.e. costing resolution. Pooling the ceiling per arm looked like a free tightening.",
+  "MEASURED_RESULT_IT_MAKES_IT_SLIGHTLY_WORSE": {
+   "paired_l2_to_l3_half_width": {
+    "per_seed_ceiling_as_shipped": 1.9745,
+    "pooled_ceiling": 1.9866
+   },
+   "level_sd_change": "+1.0% to +2.0% across the three arms",
+   "so": "the intuition is WRONG here and measurably so. Do not 'fix' this."
+  },
+  "THE_STRUCTURAL_REASON_measured_not_argued": "23 of 23 seeds carry BYTE-IDENTICAL null AND ceiling across all three arms. Neither quantity involves the trained model (the ceiling is natural-vs-natural, the null is the Markov baseline), so for a given seed they are constants EVERY arm shares. The paired contrast therefore reduces to (model_lo - model_hi) / (null - ceiling): the denominator is a SHARED PER-SEED SCALE, not an independent noise source. Pooling replaces that per-seed scale with a constant and DE-NORMALISES each seed's difference, which is exactly why it added variance.",
+  "WHERE_THE_VARIANCE_ACTUALLY_LIVES": {
+   "numerator_cv": {
+    "l1_6792": 0.6732,
+    "l2_61198": 0.5029,
+    "l3_88287": 0.3795
+   },
+   "denominator_cv": 0.0571,
+   "cv_ratio_numerator_over_denominator": {
+    "l1": 11.8,
+    "l2": 8.8,
+    "l3": 6.6
+   },
+   "reading": "the spread is the model's own loss across seeds -- real scoring variance, not a metric-construction artifact."
+  },
+  "SO_THE_ONLY_LEVER_IS_SEEDS_AT_1_OVER_SQRT_N": {
+   "from_hw_1.9745_at_n_23": {
+    "hw_1.50": "n=40, ~2.7 h/arm",
+    "hw_1.00": "n=90, ~6.1 h/arm",
+    "hw_0.75": "n=159, ~10.9 h/arm",
+    "hw_0.50": "n=359, ~24.5 h/arm"
+   },
+   "at_4.1_min_per_cell": "measured from the l2b run (69 cells in 293.82 min)",
+   "THE_CONSEQUENCE_FOR_SIZING": "halving the half-width to ~1.00 costs ~6.1 h per arm -- A WHOLE WEEKLY QUOTA FOR ONE ARM. So ~1.97 at n=23 is the PRACTICAL floor, and the campaign must be sized to deliver gains LARGER than ~2 points rather than to resolve smaller ones. The upper leg's +5.59 over 0.37 e-folds clears that; a 0.83-point-per-link plan never would have."
+  },
+  "value_of_this_being_a_NEGATIVE": "it closes a line of work that would have cost effort and made the metric marginally worse, and it establishes that the floor is a property of SCORING VARIANCE rather than of the metric -- so no future session should re-propose an estimator change to buy resolution."
  }
 }
