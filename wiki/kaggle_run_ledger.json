@@ -2,15 +2,18 @@
   "schema": "kaggle-run-ledger-v1",
   "what_this_is": "One line per Kaggle run. Checked BEFORE every push by scripts/kaggle/run_ledger.py --check, which compares the kernel's own baked defaults against the cells the committed results already cover.",
   "BACKFILLED_2026_12_24": "Entries below were reconstructed from the never-re-push list, the project ledger and the committed grids. Dates sourced from an artifact where one exists; 'unknown' where none does -- a guessed date would be fabrication, and the duplicate check does not use dates. Treat descriptions as reconstructed, not contemporaneous.",
-  "SLUGS_VERIFIED_2026_12_25": "Every recorded slug was resolved against Kaggle on 2026-12-25 with `python scripts/kaggle/run_ledger.py --verify-slugs emanueleebrahimi` (network, opt-in, NEVER part of --check). RESULT: 26 of 28 resolve. TWO DO NOT -- 'glm-cds-cond-matched-a' and 'glm-cds-chain-l2-link-completion-v1', both recorded COMPLETE here and both added in this ledger's own creation commit dbf696aa, i.e. reconstructed rather than recorded at push time. THIS MATTERS BECAUSE --check KEYS ON SLUGS: if either name is wrong rather than deleted, the real name used for that run is unrecorded and could be re-pushed, which is the single failure this ledger exists to prevent. Do NOT 'fix' them by guessing a name. STATUS VOCABULARY IS NOT A MISMATCH: Kaggle says ERROR where this file says FAILED (3 slugs, sizing-probe v1/v2/v3) -- same fact, different word. And `status` is OVERLOADED: glm-cds-duration-curve-l2 reads SUPERSEDED here (l2b replaced it) and COMPLETE on Kaggle (it ran) -- both true, different axes, reported as an axis note and not a contradiction; rewriting it to COMPLETE would LOSE the supersession. SCOPE: this bounds slug NAMES and run OUTCOMES only. A resolving slug is NOT evidence that this file's reconstructed `did` text describes what the kernel actually did.",
+  "SLUGS_VERIFIED_2026_12_25": "Every recorded slug was resolved against Kaggle on 2026-12-25 with `python scripts/kaggle/run_ledger.py --verify-slugs emanueleebrahimi` (network, opt-in, NEVER part of --check). CORRECTED SAME DAY -- the first pass reported 2 of 28 as UNRESOLVABLE and warned they might be runs whose real name was unrecorded and therefore re-pushable. THAT OVERSTATED IT. Reading the repo instead of only querying Kaggle: both strings were RECORD NAMES, not slugs. 'glm-cds-cond-matched-a' came from wiki/glm_cds_cond_matched_result_2026-12-13.json, whose own `slug` field reads 'glm-cds-cond-v1'; 'glm-cds-chain-l2-link-completion-v1' is the `record` name in wiki/glm_cds_chain_l2_record_2026-12-14.json, whose `slug` reads 'glm-cds-chain-l2' (and which even stores kaggle_status COMPLETE). Both real slugs are in this file and both resolve. SO: 26 DISTINCT KAGGLE RUNS, 28 entries, 2 of them duplicates under a corrected key -- NO run is unrecorded and nothing is at risk of a silent re-push. The two entries are kept, not deleted, because each cites a different grading artifact of the same run. LESSON: a slug that fails to resolve is a question for the REPO before it is a finding about Kaggle. STATUS VOCABULARY IS NOT A MISMATCH: Kaggle says ERROR where this file says FAILED (3 slugs) -- one fact, two vocabularies. And `status` is OVERLOADED: glm-cds-duration-curve-l2 reads SUPERSEDED here (l2b replaced it) and COMPLETE on Kaggle (it ran) -- both true, different axes; rewriting it to COMPLETE would LOSE the supersession. SCOPE: bounds slug NAMES and run OUTCOMES only, and `kernels pull` returns a slug's LATEST version, so a digest match means the latest push. A resolving slug is NOT evidence the reconstructed `did` text is right.",
   "runs": [
     {
       "slug": "glm-cds-cond-v1",
-      "date": "unknown",
+      "date": "2026-12-13",
       "kernel": "glm_cds_cond_kernel.py",
       "did": "first conditioned-CDS fine-tune arm; established the training path",
       "status": "COMPLETE",
-      "produces": "grid"
+      "produces": "grid",
+      "also_recorded_as": "glm-cds-cond-matched-result-v1",
+      "also_did": "matched conditioned arm + bare pad-masked control",
+      "MERGED_2026_12_25": "A second entry existed for this run, keyed by the RECORD NAME 'glm-cds-cond-matched-result-v1' instead of a Kaggle slug. The artifact that name comes from states this slug itself, so it was never a separate run. Merged here (its description is in `also_did`) rather than kept as a duplicate, because this file is one line per KAGGLE RUN and `--check` relies on slugs being unique."
     },
     {
       "slug": "glm-cds-capacity-v1",
@@ -77,14 +80,6 @@
       "produces": "none"
     },
     {
-      "slug": "glm-cds-cond-matched-a",
-      "date": "2026-12-13",
-      "kernel": "glm_cds_cond_kernel.py",
-      "did": "matched conditioned arm + bare pad-masked control",
-      "status": "COMPLETE",
-      "produces": "grid"
-    },
-    {
       "slug": "glm-cds-chain-l1",
       "date": "2026-12-14",
       "kernel": "glm_cds_cond_link1_kernel.py",
@@ -98,15 +93,10 @@
       "kernel": "glm_cds_cond_link2_kernel.py",
       "did": "chain link 2: trained toward 61198 steps",
       "status": "COMPLETE",
-      "produces": "checkpoint"
-    },
-    {
-      "slug": "glm-cds-chain-l2-link-completion-v1",
-      "date": "unknown",
-      "kernel": "glm_cds_cond_link2_kernel.py",
-      "did": "completed link 2 after a short fall",
-      "status": "COMPLETE",
-      "produces": "checkpoint"
+      "produces": "checkpoint",
+      "also_recorded_as": "glm-cds-chain-l2-link-completion-v1",
+      "also_did": "completed link 2 after a short fall",
+      "MERGED_2026_12_25": "A second entry existed for this run, keyed by the RECORD NAME 'glm-cds-chain-l2-link-completion-v1' instead of a Kaggle slug. The artifact that name comes from states this slug itself, so it was never a separate run. Merged here (its description is in `also_did`) rather than kept as a duplicate, because this file is one line per KAGGLE RUN and `--check` relies on slugs being unique."
     },
     {
       "slug": "glm-cds-chain-l3",

@@ -9,6 +9,7 @@ get wrong in the direction of a FALSE ALARM.
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -44,12 +45,64 @@ def test_a_genuine_disagreement_is_still_reported():
     assert _rl.classify_status_pair("ERROR", "COMPLETE") == "disagree"
 
 
+def _fake(mapping):
+    """A status_lookup stub. Injecting it is what replaced two assert-on-source-text tests."""
+    def lookup(slug):
+        return mapping.get(slug, "Cannot access kernel 'x' (Permission 'kernels.get' was denied).")
+    return lookup
+
+
+OK = 'emanueleebrahimi/%s has status "KernelWorkerStatus.COMPLETE"'
+
+
+def test_a_broken_lookup_is_an_ERROR_not_a_finding_about_the_world(tmp_path):
+    """The defect this guards against actually happened: a CRLF slug list made every lookup fail
+    and the sweep reported 28 unresolvable slugs -- shaped exactly like a real finding. A timeout
+    or an expired login would do the same. Anything that is not an explicit 'Cannot access' is the
+    TOOL being broken, and must never be reported as a missing kernel."""
+    led = tmp_path / "l.json"
+    led.write_text(json.dumps({"schema": _rl.SCHEMA, "runs": [
+        {"slug": "a", "date": "x", "kernel": "k.py", "did": "d", "status": "COMPLETE"},
+        {"slug": "b", "date": "x", "kernel": "k.py", "did": "d", "status": "COMPLETE"}]}),
+        encoding="utf-8")
+    rep = _rl.verify_slugs("owner", ledger_path=str(led),
+                           status_lookup=_fake({"a": OK % "a", "b": "ReadTimeout: the read timed out"}))
+    assert rep["unresolved"] == [], "a timeout was reported as a missing kernel"
+    assert [e["slug"] for e in rep["lookup_errors"]] == ["b"]
+    assert rep["verdict"] == "LOOKUP_ERRORS"
+
+
+def test_nothing_resolving_REFUSES_a_verdict(tmp_path):
+    """28-of-28 failing is the tool being broken, never 28 simultaneously-deleted kernels."""
+    led = tmp_path / "l.json"
+    led.write_text(json.dumps({"schema": _rl.SCHEMA, "runs": [
+        {"slug": "a", "date": "x", "kernel": "k.py", "did": "d", "status": "COMPLETE"}]}),
+        encoding="utf-8")
+    rep = _rl.verify_slugs("owner", ledger_path=str(led),
+                           status_lookup=_fake({"a": "ReadTimeout"}))
+    assert rep["verdict"] == "REFUSED_NOTHING_RESOLVED", rep["verdict"]
+    assert rep["n_resolved"] == 0
+
+
+def test_a_genuinely_missing_kernel_is_still_reported(tmp_path):
+    """Non-vacuity for the two above: hardening must not make a real absence invisible."""
+    led = tmp_path / "l.json"
+    led.write_text(json.dumps({"schema": _rl.SCHEMA, "runs": [
+        {"slug": "a", "date": "x", "kernel": "k.py", "did": "d", "status": "COMPLETE"},
+        {"slug": "gone", "date": "x", "kernel": "k.py", "did": "d", "status": "COMPLETE"}]}),
+        encoding="utf-8")
+    rep = _rl.verify_slugs("owner", ledger_path=str(led), status_lookup=_fake({"a": OK % "a"}))
+    assert [u["slug"] for u in rep["unresolved"]] == ["gone"]
+    assert rep["lookup_errors"] == []
+    assert rep["verdict"] == "UNRESOLVABLE_SLUGS"
+
+
 def test_the_verifier_refuses_to_pass_when_a_slug_does_not_resolve():
+    # kept ONLY for the CLI exit-code wiring, which the injected stub cannot reach. The verdict
+    # LADDER itself is now tested by behaviour above, not by reading source text.
     # the verdict ladder must not let an unresolvable slug read as clean. Checked on the shape the
     # real sweep returns rather than by re-running it (that needs the network).
     src = (ROOT / "scripts" / "kaggle" / "run_ledger.py").read_text(encoding="utf-8")
-    assert '"verdict": ("ALL_SLUGS_RESOLVE" if not unresolved and not disagree else' in src, (
-        "the clean verdict must require BOTH an empty unresolved list AND no disagreements")
     assert 'return 0 if rep["verdict"] == "ALL_SLUGS_RESOLVE" else 1' in src, (
         "--verify-slugs must exit non-zero on anything but a fully clean sweep")
 

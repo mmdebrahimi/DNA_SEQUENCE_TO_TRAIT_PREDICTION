@@ -255,7 +255,7 @@ def _kaggle_cli():
     raise RuntimeError("kaggle CLI not found (looked in .venv/Scripts, .venv/bin, PATH)")
 
 
-def verify_slugs(owner, ledger_path=LEDGER, cli=None):
+def verify_slugs(owner, ledger_path=LEDGER, cli=None, status_lookup=None):
     """Resolve every recorded slug against Kaggle. NETWORK. Returns a pure report dict.
 
     stdin is DEVNULL: the CLI inherits the caller's stdin otherwise, and a caller feeding it a
@@ -265,7 +265,14 @@ def verify_slugs(owner, ledger_path=LEDGER, cli=None):
     exactly like a real finding. Slugs are stripped here so no caller can reintroduce it.)
     """
     import subprocess
-    cli = cli or _kaggle_cli()
+    if status_lookup is None:
+        cli = cli or _kaggle_cli()
+
+        def status_lookup(slug):
+            return subprocess.run(
+                [cli, "kernels", "status", "%s/%s" % (owner, slug)],
+                capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=180).stdout
+
     led = load_ledger(ledger_path)
     recorded, order = {}, []
     for r in led["runs"]:
@@ -274,11 +281,9 @@ def verify_slugs(owner, ledger_path=LEDGER, cli=None):
             recorded[slug] = (r.get("status") or "?").strip()
             order.append(slug)
 
-    resolved, unresolved, disagree, axis_notes = {}, [], [], []
+    resolved, unresolved, disagree, axis_notes, errors = {}, [], [], [], []
     for slug in order:
-        out = subprocess.run([cli, "kernels", "status", "%s/%s" % (owner, slug)],
-                             capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                             timeout=180).stdout
+        out = status_lookup(slug)
         if "has status" in out:
             live = out.split("KernelWorkerStatus.", 1)[1].split('"', 1)[0].strip()
             resolved[slug] = live
@@ -290,9 +295,16 @@ def verify_slugs(owner, ledger_path=LEDGER, cli=None):
                                            "outcome -- both true, different axes"})
             elif verdict == "disagree":
                 disagree.append({"slug": slug, "ledger": rec, "kaggle": live})
-        else:
+        elif "Cannot access" in out:
             unresolved.append({"slug": slug, "ledger": recorded[slug],
                                "why": "kaggle cannot access it: wrong slug, deleted, or private"})
+        else:
+            # NOT unresolved -- UNKNOWN. A timeout, an expired login or any other failure would
+            # otherwise be reported as "this slug does not exist", which is exactly the false
+            # finding this sweep produced on its first run (28 of 28, from a CRLF list). A tool
+            # that converts its own breakage into a finding about the world is worse than no tool.
+            errors.append({"slug": slug, "ledger": recorded[slug],
+                           "stdout_head": out.strip().splitlines()[0][:160] if out.strip() else "<empty>"})
 
     return {
         "checked_on": _dt.date.today().isoformat(),
@@ -302,7 +314,12 @@ def verify_slugs(owner, ledger_path=LEDGER, cli=None):
         "unresolved": unresolved,
         "status_disagreements": disagree,
         "axis_notes": axis_notes,
-        "verdict": ("ALL_SLUGS_RESOLVE" if not unresolved and not disagree else
+        "lookup_errors": errors,
+        # REFUSE a verdict when nothing resolved: that signature is the TOOL being broken (bad
+        # login, no network, a malformed slug list), never 28 simultaneously-deleted kernels.
+        "verdict": ("REFUSED_NOTHING_RESOLVED" if order and not resolved else
+                    "LOOKUP_ERRORS" if errors else
+                    "ALL_SLUGS_RESOLVE" if not unresolved and not disagree else
                     "DISAGREEMENTS" if not unresolved else "UNRESOLVABLE_SLUGS"),
         "scope": ("Bounds the SLUG NAMES and run outcomes only. It does NOT verify that a "
                   "recorded description matches what the kernel did, and a resolving slug is not "
