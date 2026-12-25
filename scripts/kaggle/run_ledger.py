@@ -28,6 +28,7 @@ a grid that was never committed is invisible to it, and it says so rather than i
 """
 import argparse
 import ast
+import datetime as _dt
 import glob
 import io
 import json
@@ -206,6 +207,109 @@ EXIT = {"REFUSE_SLUG_ALREADY_USED": 3, "REFUSE_ALREADY_MEASURED": 3,
         "WARN_PARTIAL_OVERLAP": 1, "INDETERMINATE_NO_CELLS": 2, "OK_NO_OVERLAP_FOUND": 0}
 
 
+# --- slug verification (NETWORK, opt-in only -- never part of --check) -----------------
+#
+# WHY THIS EXISTS. The ledger's own BACKFILLED note says entries were RECONSTRUCTED, not
+# recorded at push time. What it could not say is whether each recorded SLUG actually names a
+# kernel on Kaggle -- and `--check` keys on slugs, so a slug that names nothing is a run whose
+# REAL name is unrecorded and therefore re-pushable, which is the one failure this ledger exists
+# to prevent. Measured 2026-12-25: 26 of 28 resolve, 2 do not.
+#
+# STATUS VOCABULARY IS NOT A MISMATCH. Kaggle says ERROR where this ledger says FAILED -- same
+# fact, different word. And the ledger's `status` is OVERLOADED: SUPERSEDED is a PROJECT standing
+# ("l2b replaced it"), while Kaggle's COMPLETE is a RUN outcome. Both are true at once, on
+# different axes, so that pair is reported as an axis note and NOT as a contradiction.
+_STATUS_SYNONYMS = {"FAILED": "ERROR", "ERROR": "ERROR", "COMPLETE": "COMPLETE"}
+#: ledger values that describe PROJECT standing, not a Kaggle run outcome
+_PROJECT_AXIS_STATUSES = {"SUPERSEDED", "RETIRED", "ABANDONED"}
+
+
+def classify_status_pair(ledger_status, kaggle_status):
+    """PURE. -> 'agree' | 'axis' | 'disagree'. Offline-testable; verify_slugs is the only caller.
+
+    Extracted so the judgement can be tested without the network -- the two findings it encodes
+    are both easy to get wrong, and both were measured on the real ledger:
+      - FAILED and ERROR are the SAME fact in two vocabularies (3 slugs);
+      - SUPERSEDED is PROJECT standing while COMPLETE is a RUN outcome, so they are not a
+        contradiction and must not be reported as one (1 slug).
+    """
+    rec = (ledger_status or "").strip().upper()
+    live = (kaggle_status or "").strip().upper()
+    if rec in _PROJECT_AXIS_STATUSES:
+        return "axis"
+    if _STATUS_SYNONYMS.get(rec, rec) == _STATUS_SYNONYMS.get(live, live):
+        return "agree"
+    return "disagree"
+
+
+def _kaggle_cli():
+    """Resolve the kaggle CLI. It is NOT on PATH here -- it lives in the venv."""
+    import shutil
+    for cand in (os.path.join(ROOT, ".venv", "Scripts", "kaggle.exe"),
+                 os.path.join(ROOT, ".venv", "bin", "kaggle")):
+        if os.path.isfile(cand):
+            return cand
+    found = shutil.which("kaggle")
+    if found:
+        return found
+    raise RuntimeError("kaggle CLI not found (looked in .venv/Scripts, .venv/bin, PATH)")
+
+
+def verify_slugs(owner, ledger_path=LEDGER, cli=None):
+    """Resolve every recorded slug against Kaggle. NETWORK. Returns a pure report dict.
+
+    stdin is DEVNULL: the CLI inherits the caller's stdin otherwise, and a caller feeding it a
+    slug list has its own input consumed. (The defect that actually bit was adjacent and worth
+    naming: a slug list written by Python's print() on Windows carries CRLF, so every slug got a
+    trailing \r and EVERY lookup failed -- 28 identical false "unresolved" verdicts that read
+    exactly like a real finding. Slugs are stripped here so no caller can reintroduce it.)
+    """
+    import subprocess
+    cli = cli or _kaggle_cli()
+    led = load_ledger(ledger_path)
+    recorded, order = {}, []
+    for r in led["runs"]:
+        slug = (r.get("slug") or "").strip()
+        if slug and slug not in recorded:
+            recorded[slug] = (r.get("status") or "?").strip()
+            order.append(slug)
+
+    resolved, unresolved, disagree, axis_notes = {}, [], [], []
+    for slug in order:
+        out = subprocess.run([cli, "kernels", "status", "%s/%s" % (owner, slug)],
+                             capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                             timeout=180).stdout
+        if "has status" in out:
+            live = out.split("KernelWorkerStatus.", 1)[1].split('"', 1)[0].strip()
+            resolved[slug] = live
+            rec = recorded[slug]
+            verdict = classify_status_pair(rec, live)
+            if verdict == "axis":
+                axis_notes.append({"slug": slug, "ledger": rec, "kaggle": live,
+                                   "note": "ledger records PROJECT standing, Kaggle records RUN "
+                                           "outcome -- both true, different axes"})
+            elif verdict == "disagree":
+                disagree.append({"slug": slug, "ledger": rec, "kaggle": live})
+        else:
+            unresolved.append({"slug": slug, "ledger": recorded[slug],
+                               "why": "kaggle cannot access it: wrong slug, deleted, or private"})
+
+    return {
+        "checked_on": _dt.date.today().isoformat(),
+        "owner": owner,
+        "n_recorded": len(order),
+        "n_resolved": len(resolved),
+        "unresolved": unresolved,
+        "status_disagreements": disagree,
+        "axis_notes": axis_notes,
+        "verdict": ("ALL_SLUGS_RESOLVE" if not unresolved and not disagree else
+                    "DISAGREEMENTS" if not unresolved else "UNRESOLVABLE_SLUGS"),
+        "scope": ("Bounds the SLUG NAMES and run outcomes only. It does NOT verify that a "
+                  "recorded description matches what the kernel did, and a resolving slug is not "
+                  "evidence the ledger's reconstructed `did` text is right."),
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", metavar="KERNEL.py")
@@ -214,6 +318,8 @@ def main(argv=None):
     ap.add_argument("--add", nargs=4, metavar=("SLUG", "DATE", "DID", "STATUS"))
     ap.add_argument("--kernel", default="")
     ap.add_argument("--produces", default="")
+    ap.add_argument("--verify-slugs", metavar="OWNER",
+                    help="NETWORK: resolve every recorded slug against Kaggle")
     a = ap.parse_args(argv)
 
     if a.add:
@@ -227,6 +333,10 @@ def main(argv=None):
             print("%-40s %-10s %-9s %s" % (r["slug"], r["date"], r["status"], r["did"]))
         print("\n%d run(s) recorded." % len(led["runs"]))
         return 0
+    if a.verify_slugs:
+        rep = verify_slugs(a.verify_slugs)
+        print(json.dumps(rep, indent=2))
+        return 0 if rep["verdict"] == "ALL_SLUGS_RESOLVE" else 1
     if a.check:
         rep = check(a.check, slug=a.slug)
         print(json.dumps(rep, indent=2))
