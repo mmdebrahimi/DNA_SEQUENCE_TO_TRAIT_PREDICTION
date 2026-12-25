@@ -355,6 +355,42 @@ def _raw_segment_digests(src):
     return out
 
 
+#: THE REGION THE OTHER TWO DIGESTERS CANNOT SEE. `_fn_digests` takes FunctionDefs and
+#: `_module_digests` takes single-name Assigns; between them they cover 88 of the template's 107
+#: top-level statements, leaving 19 INVISIBLE -- and three of those are `if` blocks carrying
+#: REFUSALS, among them `if not SEEDS or len(set(SEEDS)) != len(SEEDS):` and `if not SCORE_SETS:`.
+#: MEASURED: deleting either of those refusal blocks WHOLE from the template left the comparison
+#: reporting CLEAN. This file's own docstring and ledger row had claimed the module half caught
+#: exactly those two, so the claim was wrong at the place it was asserted; the gap is closed here
+#: rather than the claim restated.
+#:
+#: Compared as ONE region, not 19 keyed units, deliberately: these statements have no names, so a
+#: positional key shifts the moment anything is inserted above it, and a guard that cries wolf on
+#: an insertion teaches a reader to ignore it. One region means one escape
+#: (`_OTHER_TOP_LEVEL_KEY`), whose reason has to say what differs, and a template change anywhere
+#: in the region correctly invalidates that declaration.
+_OTHER_TOP_LEVEL_KEY = "__other_top_level__"
+
+
+def _other_top_level_digest(src):
+    """Digest, in order, the top-level statements the other two digesters do not reach.
+
+    RAW source text, newline-normalised -- never `ast.dump`, whose rendering is interpreter-
+    dependent (the same template hashed 0102a683 under 3.14.7 and 2f0b5c4f under 3.11.17, and
+    pytest here runs 3.11 while a bare `python` is 3.14).
+    """
+    text = src.replace("\r\n", "\n")
+    parts = []
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.FunctionDef):
+            continue
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)):
+            continue
+        parts.append(ast.get_source_segment(text, node) or "")
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
+
+
 def compare_staged_to_template(staged_src, template_src, declared):
     """PURE. -> (undeclared, stale, examined).
 
@@ -381,7 +417,17 @@ def compare_staged_to_template(staged_src, template_src, declared):
                 # the DECLARATION is checked against the interpreter-STABLE raw digest; see
                 # _raw_segment_digests for why a stored ast.dump digest cannot do this job
                 stale.append(name)
-    return undeclared, stale, len(tf) + len(tm)
+    # the THIRD region -- the 19 statements neither digester above can see
+    if _other_top_level_digest(staged_src) != _other_top_level_digest(template_src):
+        t_other = _other_top_level_digest(template_src)
+        if _OTHER_TOP_LEVEL_KEY not in declared:
+            undeclared.append(_OTHER_TOP_LEVEL_KEY)
+        elif declared[_OTHER_TOP_LEVEL_KEY][0] != t_other:
+            stale.append(_OTHER_TOP_LEVEL_KEY)
+    elif _OTHER_TOP_LEVEL_KEY in declared:
+        stale.append(_OTHER_TOP_LEVEL_KEY)
+
+    return undeclared, stale, len(tf) + len(tm) + 1
 
 
 def _normalised_digest(path):
@@ -564,9 +610,11 @@ def test_a_staged_kernel_declares_every_divergence_from_the_template(kernel):
 def test_the_divergence_comparison_actually_fires_on_both_halves():
     """Non-vacuity, and on BOTH halves: a function body AND a module-level refusal.
 
-    The module half is not decoration -- `_fn_digests` alone is blind to the duplicate-seed and
-    empty-SCORE_SETS refusals, which live at module level and are exactly the kind of guard a
-    baked kernel can lose silently.
+    CORRECTED: an earlier version of this docstring said the module half catches the duplicate-
+    seed and empty-SCORE_SETS refusals. It does NOT -- those are top-level `if` blocks, and
+    `_module_digests` takes only single-name Assigns, so deleting one whole measured CLEAN. They
+    are caught by the THIRD region (`_other_top_level_digest`), and (c) below deletes a real
+    refusal block to prove it. The module half earns its place on derived CONSTANTS instead.
     """
     tpl = (ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py").read_text(encoding="utf-8")
 
@@ -579,7 +627,9 @@ def test_the_divergence_comparison_actually_fires_on_both_halves():
     und, _, _ = compare_staged_to_template(mutated_fn, tpl, {})
     assert "run_arm" in und, und
 
-    # (b) a dropped MODULE-LEVEL refusal is caught -- masking must not swallow it
+    # (b) a changed MODULE-LEVEL CONSTANT is caught -- masking must not swallow it.
+    # Labelled precisely: an earlier comment here called this "a dropped refusal", which it is
+    # not -- BINS is a derived constant. The refusals are `if` blocks and are case (e).
     mutated_mod = tpl.replace('BINS = 6', 'BINS = 7', 1)
     assert mutated_mod != tpl
     und2, _, _ = compare_staged_to_template(mutated_mod, tpl, {})
@@ -596,6 +646,24 @@ def test_the_divergence_comparison_actually_fires_on_both_halves():
     # (d) a STALE declaration is caught: declared, but the template digest no longer matches
     _, stale, _ = compare_staged_to_template(mutated_fn, tpl, {"run_arm": ("deadbeef", "declared")})
     assert stale == ["run_arm"], stale
+
+    # (e) a DELETED TOP-LEVEL REFUSAL BLOCK is caught. This is the case the guard used to MISS:
+    # `if not SCORE_SETS:` is neither a FunctionDef nor an Assign, so the first two digesters
+    # never saw it and deleting it whole measured CLEAN. Deleted here as a real AST node, not by
+    # a string edit, so the test exercises exactly the shape that escaped.
+    text = tpl.replace("\r\n", "\n")
+    lines = text.split("\n")
+    target = next((n for n in ast.parse(text).body
+                   if isinstance(n, ast.If) and "not SCORE_SETS" in (
+                       ast.get_source_segment(text, n) or "")), None)
+    assert target is not None, (
+        "the `if not SCORE_SETS:` refusal is gone from the template -- either it was removed (a "
+        "real regression) or renamed, and this non-vacuity case needs re-pointing")
+    without_refusal = "\n".join(lines[:target.lineno - 1] + lines[target.end_lineno:])
+    assert without_refusal != text, "the fixture did not delete anything"
+    und5, _, _ = compare_staged_to_template(without_refusal, tpl, {})
+    assert _OTHER_TOP_LEVEL_KEY in und5, (
+        "a whole refusal block was deleted and the comparison did not notice: %s" % (und5,))
 
 
 def test_an_empty_open_series_table_is_declared_not_accidental():
