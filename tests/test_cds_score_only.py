@@ -335,6 +335,20 @@ def _write_arm_file(out_dir, label, seed, model, null, ceiling):
     ({"model": 1e-5}, False),                    # even a small drift fails: scoring is EXACT
     ({"null": 1e-3}, False),                     # the corpus or the natural set moved
     ({"ceiling": 1e-3}, False),                  # percent-closed's DENOMINATOR moved
+    # THE TWO BOUNDARY CASES, added 2026-12-25 from a MEASUREMENT of the committed artifacts.
+    # Every case above expects a FAILURE, so with `tol = 0` all five would still pass and the
+    # tolerance would be untested in the only direction it exists for. The gate's docstring says
+    # the tolerance absorbs "float serialisation, not disagreement" -- that first half had no test.
+    ({"model": 1e-7}, True),                     # BELOW tolerance -> PASSES. Pins that `tol` is
+                                                 # load-bearing and not effectively zero.
+    ({"model": 1e-4}, False),                    # the SMALLEST delta that can physically occur:
+                                                 # all 280 model/null/ceiling values in the
+                                                 # committed l3 artifacts are exact multiples of
+                                                 # 1e-4 (at 1e-3 only 23/280 are, so the grid is
+                                                 # real). So a genuine miss is >=100x the
+                                                 # tolerance and the gate is effectively BINARY.
+                                                 # The 1e-5 case above pins exactness but tests a
+                                                 # state the data cannot reach.
 ])
 def test_the_reconcile_gate_fires_on_every_number_it_pins(tmp_path, perturb, expect_pass):
     """Shown to fire, on each of the three pinned numbers separately. `null` and `ceiling` are
