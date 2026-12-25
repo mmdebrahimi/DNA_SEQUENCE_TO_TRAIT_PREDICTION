@@ -1064,6 +1064,19 @@ def parse_score_adapters(spec):
         raise SystemExit("REFUSE: two score-adapters name the SAME expected_step in %r. The step is "
                          "what distinguishes same-arm checkpoints, so duplicates make the selection "
                          "ambiguous and it must refuse rather than pick." % spec)
+    digests = [d["digest"] for d in out]
+    if len(set(digests)) != len(digests):
+        # Labels and steps were already guarded; the DIGEST was not, and it is the one that
+        # cannot be caught downstream: identical digests mean the SAME weights under two
+        # labels -- a chain link that advanced zero steps, or one checkpoint mounted twice --
+        # and the per-arm digest PIN verifies both, because both pins carry that same value.
+        # The result would be a dead-flat leg of the duration curve published as a
+        # measurement. Found 2026-12-24 by running the parsers on the planned chunk-1 config.
+        raise SystemExit(
+            "REFUSE: two score-adapters share a trainable_digest in %r. Identical digests "
+            "mean the SAME weights under two labels, so one of the duration points would be "
+            "a copy of another and the curve would carry a flat leg that is an artifact, not "
+            "a result. The per-arm digest pin cannot catch this: both pins verify." % spec)
     return out
 
 

@@ -83,6 +83,7 @@ def test_parse_score_adapters_accepts_the_shipped_recipe():
     ":6792:5ff26561b3a78e09",             # empty label
     "l1:6792:5ff26561b3a78e09,l1:88287:0b8abe1b68981ad2",   # duplicate LABEL
     "l1:6792:5ff26561b3a78e09,l2:6792:0b8abe1b68981ad2",    # duplicate STEP
+    "l1:6792:5ff26561b3a78e09,l2:88287:5ff26561b3a78e09",  # duplicate DIGEST (added 2026-12-24)
 ])
 def test_parse_score_adapters_refuses_rather_than_dropping(spec):
     """Every one of these REFUSES. A silently dropped adapter would score fewer arms than the run's
@@ -535,3 +536,55 @@ def test_the_score_only_base_path_starts_dev_at_auto_and_never_none():
         "the score-only path must hand run_arm a real device string so HFGenerator selects cuda and "
         "keeps its VRAM guard"
     )
+
+
+# ---- the duplicate-DIGEST guard (added 2026-12-24) ---------------------------------------------
+
+def test_two_arms_sharing_a_trainable_digest_are_refused_not_scored():
+    """Labels and steps were guarded from the start; the DIGEST was not, and it is the only one of
+    the three whose duplication nothing downstream can catch.
+
+    Identical digests mean the SAME trainable weights under two labels -- a chain link that
+    advanced zero steps and saved the weights it resumed from, or one checkpoint mounted twice.
+    The per-arm digest PIN cannot see it, because both pins carry that same value and both verify.
+    What would ship is a dead-flat leg of the duration curve, indistinguishable from a measured
+    one. Found by running the parsers on the planned l3+l4 configuration before pushing it."""
+    m = _template()
+    with pytest.raises(SystemExit) as e:
+        m.parse_score_adapters(
+            "l3_88287:88287:3f1c9a0b7e2d4a81,l4_118760:118760:3f1c9a0b7e2d4a81")
+    assert "trainable_digest" in str(e.value)
+
+
+def test_distinct_digests_are_accepted_so_the_digest_guard_is_not_vacuous():
+    """The companion to the test above: without this, a guard that refused EVERY two-arm spec
+    would pass the refusal test and silently make every duration run unconfigurable."""
+    m = _template()
+    got = m.parse_score_adapters(
+        "l3_88287:88287:3f1c9a0b7e2d4a81,l4_118760:118760:aa11bb22cc33dd44")
+    assert [d["label"] for d in got] == ["l3_88287", "l4_118760"]
+    assert [d["expected_step"] for d in got] == [88287, 118760]
+
+
+def test_every_kernel_carrying_the_parser_also_carries_the_digest_guard():
+    """The parser is duplicated across the emitted kernels, so a guard added to one of them is a
+    guard eight files can drift away from. This asserts presence in ALL of them and reports the
+    count, so a run that examined nothing cannot read as a pass."""
+    import ast
+
+    checked = []
+    for path in sorted((_ROOT / "scripts" / "kaggle").glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if "def parse_score_adapters" not in text:
+            continue
+        fn = None
+        for node in ast.parse(text).body:
+            if isinstance(node, ast.FunctionDef) and node.name == "parse_score_adapters":
+                fn = node
+        assert fn is not None, path.name
+        body = ast.get_source_segment(text, fn) or ""
+        assert 'd["digest"] for d in out' in body, (
+            "%s carries parse_score_adapters without the duplicate-digest guard" % path.name)
+        checked.append(path.name)
+    assert len(checked) >= 8, "expected >=8 kernels carrying the parser, examined %d: %s" % (
+        len(checked), checked)
