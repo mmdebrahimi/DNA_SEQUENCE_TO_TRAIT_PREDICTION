@@ -1,355 +1,370 @@
 {
-  "record": "cds-duration-curve-stage0-result",
-  "date": "2026-12-24",
-  "kernel": "glm-cds-duration-curve-l2b",
-  "what_this_is": "the MIDPOINT of the duration curve, scored on the same 23 seeds as its two endpoints, to decide whether the curve SATURATES before the authorized budget.",
-  "LEVELS_codon_percent_closed_n23": {
-    "l1_6792": 6.18132,
-    "l2_61198": 5.701422,
-    "l3_88287": 11.295784,
-    "n_seeds": 23,
-    "seeds": "the kernel's declared SEED_LIST (min 23); seed 11 EXCLUDED -- it is the reconcile cell, present only for l1/l3, and averaging it into one arm's level while another lacks it is not comparable"
-  },
-  "THE_PIPELINE_VALIDATES_ITSELF": "l3 came out at 11.295784 and the committed record's own n=23 figure for l3 is 11.2958. An independently rebuilt pipeline (build_cds_grid_from_arms -> the grader's own percent_closed) reproduces the published number to four decimals. The reconcile gate separately compared l1 and l3 at seed 11 with delta 0.0 on model, null AND ceiling.",
-  "TRAJECTORY_IDENTITY_VERIFIED_NOT_ASSUMED": {
-    "why_it_matters": "the whole curve assumes three checkpoints of ONE trajectory; three unrelated runs would make the shape meaningless.",
-    "evidence": "each adapter's loaded digest EQUALS its pinned digest, and the source paths are glm-cds-chain-l1 / -l2 / -l3 chain_ck -- the three sequential links of one chain. trained_this_run=false on all three.",
-    "digests": {
-      "l1_6792": "5ff26561b3a78e09",
-      "l2_61198": "8989d36d29f50986",
-      "l3_88287": "0b8abe1b68981ad2"
-    }
-  },
-  "VERDICT": "CURVE_SUPPORTS_CONTINUATION",
-  "shape": {
-    "curvature": "convex_accelerating",
-    "chord_residual_points": -4.8636,
-    "lower_leg_per_e_fold": -0.2183,
-    "upper_leg_per_e_fold": 15.2652,
-    "rederived_secant_per_e_fold": 1.9941,
-    "published_secant_n45": 1.7572,
-    "steps_for_one_resolvable_increment": 100448,
-    "authorized_max_steps": 486800
-  },
-  "READ_THE_LOWER_LEG_AS_FLAT_NOT_DECLINING": "6,792 -> 61,198 steps is a 9x increase (2.2 e-folds) and percent_closed moved -0.48 points. The resolution floor is ~1.97 points, so -0.48 is NOT distinguishable from zero: the honest reading is FLAT, never 'training made it worse'. The upper leg's +5.59 points DOES exceed the floor, so that jump is the one real movement in the curve.",
-  "THE_RATE_RESTS_ON_THE_NARROWEST_SPAN": "the forward rate uses the UPPER leg, per the frozen bar, because the remaining budget is spent in that region. But that leg spans only 0.366 e-folds against the lower leg's 2.198, so the steepest rate is estimated from the SHORTEST interval -- the statistically weakest basis, even though it is the prescribed one. Treat 15.2652 as the bar's rule applied faithfully, not as a well-constrained slope.",
-  "WHAT_THIS_IS_NOT": "NOT a result about the untrained base. base_comparison is REFUSED_BY_DESIGN: crossing base needs a CI95 the curve does not carry, and the bar's own l3_minus_base (+0.1450, n=34 unexposed pre-registered seeds) is a different quantity from a curve subtraction (-0.9862) at a deceptively similar magnitude.",
-  "A_STALE_STRING_IN_THE_KERNEL_ITSELF": "score_only.what_this_run_is_evidence_for says 'the SAME TWO adapters' and what_it_must_NOT_be_read_as forbids 'a third duration point' -- while `declared` lists THREE pinned adapters and all three verified. The prose was written for the 2-adapter configuration and carried forward unchanged when l2 was added. The live record (declared + the per-arm score_only_adapter_verified notes) is what settles it; the prose is stale. This was checked rather than dismissed, because a warning is not void merely because it is inconvenient.",
-  "quota_at_completion": {
-    "used_h": 22.81,
-    "remaining_h": 7.19,
-    "total_h": 30.0,
-    "refresh_at": "2026-12-26T00:00:00+00:00",
-    "one_link_h": 6.18,
-    "links_affordable_now": 1
-  },
-  "SIZING_SUPERSEDED_THE_OLD_PER_LINK_NUMBER_IS_STALE": {
-    "retired": "'0.830 points per link, four links for +2, eight for +3, score once at the end' -- derived from the RETIRED full-secant rate 1.7572/e-fold measured at n=45.",
-    "live": {
-      "full_secant_n23": 1.9941,
-      "upper_leg_n23": 15.2652,
-      "link4_gain_under_full_secant": 0.94,
-      "link4_gain_under_upper_leg": 7.21,
-      "resolution_floor_points": 1.97
-    },
-    "why_it_matters": "the two readings differ by ~8x and straddle the resolution floor: under the secant ONE link is unresolvable, under the upper leg it is ~3.7 increments. Any plan quoting a link count is quoting one of these rates -- name which.",
-    "the_cheap_discriminator_is_a_SCORE_not_more_TRAINING": "23 curve seeds on the next checkpoint costs ~1.6 h (l2b measured 4.1 min/cell) against 24-49 h of blind links. Scoring settles WHICH rate is real before the budget is committed."
-  },
-  "CHUNKING_NEEDS_NO_NEW_CODE_MEASURED_2026_12_24": {
-    "finding": "the existing budget stop IS a chunk boundary. `mins() > train_cut_min` sets stop=True and breaks; the shortfall is then recorded as a note PLUS a STATE['link_shortfalls'] entry that does NOT raise; execution falls through to `if ck_out: save_chain_checkpoint(...)`. So a budget-stopped link SAVES.",
-    "so_chunking_is": "a smaller CDS_TRAIN_BUDGET_MIN and more links. No save/resume code changes.",
-    "by_design": "kernel line 102: 'a link cut short by the wall clock then shows up as a SHORTFALL against its target' -- deliberate, not accidental.",
-    "UNEXERCISED_PATH_NAMED": "link2 reached its target EXACTLY (adapter l2_61198 verified at_step 61198), so no link has ever stopped on BUDGET and been resumed from on real hardware. The path is read and reasoned, NOT witnessed."
-  },
-  "A_CORRECTION_I_MADE_AND_RETRACTED_THE_SAME_HOUR": {
-    "what_I_claimed": "that load_chain_checkpoint verifies contract/corpus/arm/context but NEVER checks the saved trainable_digest against the adapter it loads -- so a torn checkpoint would resume with silently-wrong state.",
-    "why_it_was_wrong": "the grep behind it was piped through `head -22` and stopped at line 1146. An UNBOUNDED re-read found run_arm lines 1225-1230 doing exactly that check: `_got = _trainable_digest(peft_model)` compared against `_resume.get('trainable_digest')`, raising SystemExit on mismatch.",
-    "so": "a torn checkpoint IS caught -- new weights beside an old step record fail the digest comparison AT LOAD. The guard I was about to build already exists.",
-    "the_lesson_is_the_recurring_one": "an absence claim taken from a BOUNDED read is a claim about the bound, not the file. Caught one step before it became redundant code and a false ledger row."
-  },
-  "IS_AN_INTERMEDIATE_SCORE_OPTIONAL_STOPPING_READ_2026_12_24": {
-    "why_this_had_to_be_read_not_assumed": "the cheap next move is to SCORE the new checkpoint, and the frozen bar's own words are 'Scoring each link and stopping when it happens to look like a cross would be OPTIONAL STOPPING and is forbidden here.' A quick read blocks the move; a careless read permits the wrong version of it.",
-    "TWO_USES_OF_A_SCORE_ONLY_ONE_IS_FORBIDDEN": {
-      "FORBIDDEN": "score the checkpoint, compare to BASE, stop if it looks like a cross. That is optional stopping on the PRIMARY endpoint.",
-      "PROVIDED_FOR": "score it to extend the duration CURVE and apply SATURATED_EARLY_STOP, which the table itself defines as 'a fit-based criterion fixed here in advance'. A fit needs POINTS, so adding a curve point IS the mechanism the table names."
-    },
-    "THE_SEPARATION_IS_STRUCTURAL_NOT_MERELY_INTENTIONAL": "duration_curve_verdict.py returns base_comparison='REFUSED_BY_DESIGN' and will not compute CROSSES_BASE / PARITY / UNRESOLVED from curve points, because each needs a CI95 the curve does not carry. So the curve path CANNOT silently become the forbidden path.",
-    "THE_RESIDUAL_HAZARD_NAMED_RATHER_THAN_WAVED_OFF": "the criterion is fixed but the NUMBER OF LOOKS at it is not. Scoring after every link gives repeated looks at a fit-based stopping rule, and each look is a chance to trip SATURATED_EARLY_STOP spuriously. The ASYMMETRY is what makes this tolerable: that rule can only stop early when the slope looks TOO LOW, i.e. when the result is UNFAVOURABLE, so it cannot manufacture a false CROSSES_BASE. What it CAN manufacture is premature ABANDONMENT -- a false negative. Conservative for the primary claim, NOT protective against giving up early."
-  },
-  "LIVE_RUN_glm_cds_chain_l4_chunk_a_2026_12_24": {
-    "status_at_read": "RUNNING, healthy, resume VERIFIED on real hardware",
-    "THE_RESUME_WORKED_AND_THIS_IS_THE_FIRST_TIME_IT_WAS_WATCHED": {
-      "chain_resume": "fired",
-      "resume_step": 88287,
-      "matches": "l3's committed checkpoint step exactly",
-      "link_visit_plan": {
-        "first_visit": 88281,
-        "last_visit_exclusive": 141591
-      },
-      "off_by_six_applied_correctly": "88281 = 88287 - 6 probe_steps -- the documented correction, applied rather than merely documented",
-      "link_target_steps": {
-        "from_steps": 500293,
-        "to_steps": 141597,
-        "meaning": "the natural schedule capped to this link's target"
-      }
-    },
-    "MEASURED_RATE_IS_LOWER_THAN_THE_PLANNING_RATE": {
-      "observed": "2,463 steps in 21.0 min = 117 steps/min (step 90,750 at 21.0 min from 88,287)",
-      "planning_rate_was": "138 steps/min, taken from link2",
-      "projection_at_240_min": "~28,080 steps -> final near step 116,367",
-      "target": 141597,
-      "projected_shortfall": "~25,230 steps",
-      "so": "the budget stop is GUARANTEED to fire, which is exactly what this link exists to witness. The lower rate makes the shortfall larger, not the experiment worse."
-    },
-    "arithmetic_reconciles_independently": "500,293 = n_batches x 17 epochs -> n_batches = 29,429; the reported 'ep 3, batch 2456' gives 3*29,429 + 2,456 = 90,743, matching the reported step 90,750 within the probe offset."
-  },
-  "PAIRED_PER_SEED_ANALYSIS_2026_12_24_narrows_the_8x_rate_uncertainty": {
-    "method": "all three arms on the SAME 23 seeds, differenced PER SEED, through the grader's own percent_closed via _G.cell/_G.seeds_in (not a re-implementation). t(0.975, df=22)=2.074.",
-    "levels": {
-      "l1_6792": {
-        "mean": 6.1813,
-        "sd": 4.1112,
-        "se": 0.8572
-      },
-      "l2_61198": {
-        "mean": 5.7014,
-        "sd": 2.8367,
-        "se": 0.5915
-      },
-      "l3_88287": {
-        "mean": 11.2958,
-        "sd": 4.2518,
-        "se": 0.8866
-      }
-    },
-    "PAIRED_CONTRASTS": {
-      "l1->l2": {
-        "delta": -0.4799,
-        "ci95": [
-          -2.4567,
-          1.4969
-        ],
-        "half_width": 1.9768,
-        "seeds_improving": "11/23",
-        "verdict": "INCLUDES 0 -- FLAT"
-      },
-      "l2->l3": {
-        "delta": 5.5944,
-        "ci95": [
-          3.6198,
-          7.5689
-        ],
-        "half_width": 1.9745,
-        "seeds_improving": "21/23",
-        "verdict": "EXCLUDES 0 -- REAL"
-      },
-      "l1->l3": {
-        "delta": 5.1145,
-        "ci95": [
-          3.1832,
-          7.0457
-        ],
-        "half_width": 1.9312,
-        "seeds_improving": "20/23",
-        "verdict": "EXCLUDES 0"
-      }
-    },
-    "WHAT_THIS_SETTLES": "the lower leg's FLATNESS is now backed by a CI rather than only by comparison to a floor -- 11 of 23 seeds improving is a coin flip, so 'training made it worse' was never the right reading. And the upper-leg jump is DECISIVE at 21 of 23 seeds improving; it is not noise.",
-    "THE_RATE_WITH_ITS_OWN_UNCERTAINTY": {
-      "upper_leg_l2_to_l3": {
-        "e_folds": 0.3665,
-        "rate": 15.2652,
-        "ci95": [
-          9.8773,
-          20.653
-        ]
-      },
-      "full_secant_l1_to_l3": {
-        "e_folds": 2.5648,
-        "rate": 1.9941,
-        "ci95": [
-          1.2411,
-          2.747
-        ]
-      },
-      "the_point": "even the PESSIMISTIC bound of the upper leg (9.8773) is ~5x the full secant (1.9941), so the acceleration survives its own uncertainty. The 8x planning ambiguity is narrowed: the two rates are not equally plausible readings of the same data -- the upper leg's interval does not come close to the secant."
-    },
-    "STEPS_TO_THE_NEXT_RESOLVABLE_INCREMENT_ACROSS_THE_RATE_CI": {
-      "at_upper_ci_20.6530": 97127,
-      "at_point_15.2652": 100448,
-      "at_lower_ci_9.8773": 107775,
-      "running_link_projects_to": "~118,000 (123.8 steps/min x 240 min from 88,287)",
-      "so": "the link pushed for PROCESS reasons -- to witness the chunk boundary -- is ALSO projected to clear one resolvable increment even on the pessimistic bound."
-    },
-    "TWO_HONEST_LIMITS": {
-      "pairing_helps_LESS_than_assumed": "paired half-width 1.9745 vs an unpaired ~2.21 for l2->l3 -- only ~11% tighter. The seeds correlate less across arms than assumed, so the precision comes mostly from n=23, NOT from pairing. Do not credit the design for more than it did.",
-      "this_is_an_EXTRAPOLATION": "projecting to ~118,000 runs the upper-leg rate ~0.29 e-folds past its measured 0.37 -- comparable in size to the measurement itself. Nothing here shows the acceleration CONTINUES; the curve could plateau immediately after l3. That is exactly what the 4th point tests."
-    },
-    "half_width_near_the_floor_is_NOT_a_re_derivation": "the three half-widths land at 1.93-1.98 against a stated 1.97 resolution floor, but that floor came from a DIFFERENT contrast at n=34. The agreement is coincidental in origin; do not report the floor as independently re-derived here."
-  },
-  "WHY_THE_RESOLUTION_FLOOR_CANNOT_BE_FIXED_BY_A_BETTER_ESTIMATOR_2026_12_24": {
-    "the_tempting_idea_that_FAILED": "percent_closed divides by (null - ceiling) and the ceiling is the MAX of five natural-vs-natural draws per cell, so a noisy denominator looked like it was inflating the ratio's variance -- i.e. costing resolution. Pooling the ceiling per arm looked like a free tightening.",
-    "MEASURED_RESULT_IT_MAKES_IT_SLIGHTLY_WORSE": {
-      "paired_l2_to_l3_half_width": {
-        "per_seed_ceiling_as_shipped": 1.9745,
-        "pooled_ceiling": 1.9866
-      },
-      "level_sd_change": "+1.0% to +2.0% across the three arms",
-      "so": "the intuition is WRONG here and measurably so. Do not 'fix' this."
-    },
-    "THE_STRUCTURAL_REASON_measured_not_argued": "23 of 23 seeds carry BYTE-IDENTICAL null AND ceiling across all three arms. Neither quantity involves the trained model (the ceiling is natural-vs-natural, the null is the Markov baseline), so for a given seed they are constants EVERY arm shares. The paired contrast therefore reduces to (model_lo - model_hi) / (null - ceiling): the denominator is a SHARED PER-SEED SCALE, not an independent noise source. Pooling replaces that per-seed scale with a constant and DE-NORMALISES each seed's difference, which is exactly why it added variance.",
-    "WHERE_THE_VARIANCE_ACTUALLY_LIVES": {
-      "numerator_cv": {
-        "l1_6792": 0.6732,
-        "l2_61198": 0.5029,
-        "l3_88287": 0.3795
-      },
-      "denominator_cv": 0.0571,
-      "cv_ratio_numerator_over_denominator": {
-        "l1": 11.8,
-        "l2": 8.8,
-        "l3": 6.6
-      },
-      "reading": "the spread is the model's own loss across seeds -- real scoring variance, not a metric-construction artifact."
-    },
-    "SO_THE_ONLY_LEVER_IS_SEEDS_AT_1_OVER_SQRT_N": {
-      "from_hw_1.9745_at_n_23": {
-        "hw_1.50": "n=40, ~2.7 h/arm",
-        "hw_1.00": "n=90, ~6.1 h/arm",
-        "hw_0.75": "n=159, ~10.9 h/arm",
-        "hw_0.50": "n=359, ~24.5 h/arm"
-      },
-      "at_4.1_min_per_cell": "measured from the l2b run (69 cells in 293.82 min)",
-      "THE_CONSEQUENCE_FOR_SIZING": "halving the half-width to ~1.00 costs ~6.1 h per arm -- A WHOLE WEEKLY QUOTA FOR ONE ARM. So ~1.97 at n=23 is the PRACTICAL floor, and the campaign must be sized to deliver gains LARGER than ~2 points rather than to resolve smaller ones. The upper leg's +5.59 over 0.37 e-folds clears that; a 0.83-point-per-link plan never would have."
-    },
-    "value_of_this_being_a_NEGATIVE": "it closes a line of work that would have cost effort and made the metric marginally worse, and it establishes that the floor is a property of SCORING VARIANCE rather than of the metric -- so no future session should re-propose an estimator change to buy resolution."
-  },
-  "A_STALE_PROVENANCE_FIELD_IN_THE_SCORING_KERNEL_FIXED_2026_12_24": {
-    "what_was_wrong": "STATE['score_only'] carried two HARDCODED literals: it said the run was evidence about 'the SAME two adapters the chain already produced', and forbade reading it as 'a third duration point'. The l2b run DECLARED AND DIGEST-VERIFIED THREE adapters, so the artifact it emitted claimed to be about two while forbidding the very point it had just measured -- in the exact field a future session reads to decide what the artifact MEANS.",
-    "why_the_obvious_fix_was_REFUSED": "changing 'two' to 'three' is the SAME defect with a new literal, wrong again at the fourth point. Both clauses now DERIVE from len(_specs), which sits eight lines above, and the block additionally emits n_adapters_declared and names the labels, so the artifact is self-describing. Verified by executing the expressions at N=2 (matches the historical truth), N=3 (what l2b did) and N=4 (the next run).",
-    "scope_care_two_near_misses": "(1) my first grep for 'SAME TWO' matched NOTHING because the literal is lowercase 'two' -- the recollection was right on substance and wrong on case, so the text was read in full before editing. (2) grep for the KEY matched THREE blocks per file, not one: trained_nothing_by_design and scoring_skipped_by_design are mode-invariant and CORRECT, and a bulk edit on the first grep would have damaged them. Only the score_only block was touched.",
-    "files": "8 -- cds_cond_kernel_template.py plus 7 emitted kernels, all carrying the byte-identical block; _specs scope was CHECKED per file inside the SCORE_ONLY branch rather than assumed, 0 skipped. 4 lines out / 12 in per file; all 8 compile.",
-    "the_class_not_the_instance": "a hardcoded literal describing VARIABLE state -- the same family as the hardcoded-4 bugs in the conditional-essentiality code and the CDS_SCORE_SETS comment that says 'pair' over a one-set default. The generalisable form: when a provenance string states a COUNT, derive the count.",
-    "not_pushed_to_kaggle": "local source fix only; no slug was burned and the running link is untouched."
-  },
-  "PRE_REGISTERED_WHICH_THREE_OF_FOUR_declared_2026_12_24_BEFORE_the_fourth_level_exists": {
-    "why_a_choice_is_FORCED": "duration_curve_verdict's CLI accepts exactly --l1/--l2/--l3 and its curvature() RAISES on any count but 3 ('curvature needs exactly 3 points'). So a fourth duration point cannot be fed to the existing estimator without choosing three. Choosing AFTER seeing the levels is the optional stopping the frozen bar forbids, so it is declared NOW, while the fourth level does not exist -- the running link is at step ~106,000 of a projected ~118,840 and has been scored for nothing.",
-    "PRIMARY_triple": {
-      "arms": "l2_61198, l3_88287, l4_<ACTUAL reached step, not the 141,597 target>",
-      "reason": "the live question is whether the LATE-STAGE acceleration CONTINUES. The lower leg l1->l2 is already measured flat BY INTERVAL (-0.4799, CI95 [-2.4567,+1.4969], 11/23 seeds), so including l1 would mostly re-report the settled part and dilute the test of the open one.",
-      "command": "extract_curve_levels.py <grid> --arms=l2_61198,l3_88287,l4_<step> --seeds=<the 23>"
-    },
-    "SECONDARY_reported_alongside_never_as_the_headline": {
-      "arms": "l1_6792, l2_61198, l3_88287",
-      "reason": "a STABILITY check on the instrument, not a new result: it must reproduce 6.18132 / 5.701422 / 11.295784 exactly. A drift there invalidates the primary before it is read."
-    },
-    "ALSO_the_full_range_secant": "l1 -> l4, because secant() accepts >=2 points. Reports the overall slope across the whole curve; it is NOT a curvature claim.",
-    "PRE_COMMITTED_READING_all_three_outcomes_named": {
-      "chord_residual_POSITIVE": "the late acceleration CONTINUED past l3.",
-      "chord_residual_near_ZERO": "the curve is locally LINEAR over the upper range -- acceleration did not continue.",
-      "chord_residual_NEGATIVE": "DECELERATING / saturating; the verdict module's own SATURATED_EARLY_STOP logic governs.",
-      "no_new_threshold_is_invented_here": true
-    },
-    "WHAT_THIS_DOES_NOT_LICENSE": "comparing l4 to BASE. duration_curve_verdict returns base_comparison REFUSED_BY_DESIGN and that stands -- the curve carries no CI for a crossing claim. Extending the CURVE is permitted; checkpoint-vs-BASE stopping is not.",
-    "the_expectation_this_tests_and_may_refute": "carrying the late rate (15.2652 pts/e-fold, CI95 [9.8773, 20.6530]) forward predicts roughly +4.5 points at ~118,840. That extrapolates ~0.29 e-folds past the 0.37 it was measured over, so NOTHING here shows the acceleration continues -- which is exactly what the fourth point tests. A flat or negative result is a REAL outcome, not a failed run."
-  },
-  "HOW_THE_FOURTH_POINT_MUST_ACTUALLY_BE_SCORED_measured_2026_12_24": {
-    "the_plan_this_REPLACES": "'score l4 alone and merge its arm files with the committed l2b grid'. Unworkable for two separate measured reasons, neither visible without reading the producers.",
-    "reason_1_reconciling_an_arm_REQUIRES_scoring_it": "the reconcile gate resolves its adapter via arm_paths, which is keyed by the arms the run SCORES (from SCORE_ADAPTERS), and REFUSES a reconcile entry naming an unscored arm -- 'A gate that silently skips its own cell verifies nothing.' There is NO load-but-do-not-score seam, so 'score l4, reconcile l1/l3' cannot be configured at all.",
-    "reason_2_every_reconcile_cell_COLLIDES_on_a_merge": "build_cds_grid_from_arms REFUSES on a duplicate cell key ('two files map to cell') -- the silent-overwrite trap is already guarded. But a reconcile cell by definition re-scores a cell that ALREADY exists in the committed grid, so every reconcile arm file collides. A merge would need the reconcile arm files excluded, and the verdict read from the run's SUMMARY instead (which refuse_unless_instrument_verified already does).",
-    "WHAT_TO_DO_INSTEAD_and_it_is_STRICTLY_BETTER": "score the pre-registered PRIMARY triple TOGETHER in one run. Then there is no merge, no collision, and the triple is internally consistent BY CONSTRUCTION -- comparability stops resting on 'scoring is deterministic given (model, seed)', which is on this project's own RETRACTED list. The SECONDARY stability triple is read from the committed l2b grid and is unaffected.",
-    "the_reconcile_pin_is_VERIFIED_not_assumed": {
-      "committed_l3_88287_cds_seed11": {
-        "model": 0.924,
-        "null": 0.9977,
-        "ceiling": 0.6226
-      },
-      "kernel_default_RECONCILE": "l3_88287:11:0.92400:0.99770:0.62260",
-      "exact_match": true,
-      "l2_has_no_seed_11_cell": true,
-      "so": "l3 is the ONLY valid reconcile arm inside the primary triple; the kernel default works unchanged."
-    },
-    "COST_AND_QUOTA_measured_2026_12_24": {
-      "per_cell": "4.14 min (71 cells / 293.82 min, from the l2b run)",
-      "full_curvature_run_l2_l3_l4_23_seeds_plus_1_reconcile": "70 cells = 4.83 h",
-      "minimum_decisive_run_l3_l4_23_seeds_plus_1_reconcile": "47 cells = 3.24 h",
-      "quota_now": "25.72 h used / 4.28 h left, weekly refresh 2026-12-26T00:00:00Z",
-      "verdict": "4.83 h does NOT fit; 3.24 h does, and the running link still has ~1 h to spend."
-    },
-    "SO_IT_IS_CHUNKED_as_the_owner_asked": {
-      "chunk_1_now": "l3 + l4 on the 23 seeds + the l3 seed-11 reconcile = 47 cells ~3.24 h. This yields the PAIRED l3->l4 delta with a CI through contrast(), which IS the core of the pre-registered primary question ('did the late acceleration continue'). Two points cannot give curvature, and no curvature claim will be made from it.",
-      "chunk_2_after_the_2026_12_26_refresh": "add l2 to make the full three-arm curvature run. Reported alongside, not instead.",
-      "why_this_is_not_optional_stopping": "the 2-point delta is reported REGARDLESS of its sign, and all three outcome shapes were named in advance. What the chunking allocates is BUDGET, not which result to keep."
-    }
-  },
-  "A_DUPLICATE_TRAINABLE_DIGEST_WAS_ACCEPTED_BY_THE_SCORING_PARSER_fixed_2026_12_24": {
-    "what_was_wrong": "parse_score_adapters guarded duplicate LABELS and duplicate expected_STEPS and did not guard duplicate trainable_DIGESTS. Two arms could therefore be scored under two labels while carrying the same weights.",
-    "why_the_digest_is_the_one_that_mattered": "A duplicated label or step is caught downstream (one overwrites the other in the grid; the step-based selection goes ambiguous). A duplicated DIGEST is caught by NOTHING: the per-arm digest PIN compares each adapter against its declared digest, and when both declarations carry the same value BOTH verify. What ships is a dead-flat leg of the duration curve that is indistinguishable from a measured one.",
-    "it_is_not_hypothetical_for_THIS_run": "glm-cds-chain-l4-chunk-a is deliberately cut short, and its shortfall path saves whatever weights are in memory. Its own log line adapter_roundtrip_verified records the resumed digest as 0b8abe1b68981ad2, which is EXACTLY the l3_88287 digest in the shipped recipe. A link that advanced zero steps would save that value, and the planned l3+l4 pair would then be two labels over one set of weights.",
-    "how_it_was_found": "By extracting the two PURE parsers by AST and running them on the planned chunk-1 configuration before pushing it. The first negative fixtures were VACUOUS -- they used placeholder digests like 'aaaa', so the digest-format check fired first and the duplicate checks were never reached. Caught by READING the refusal text rather than the pass/fail.",
-    "fix": "A third guard beside the existing two, in all 8 kernels carrying the parser. Verified: it fires on a shared digest; it does not fire on the planned pair; every kernel default still parses (3 carry a literal default, 5 default to empty); the allow_empty=True base-arm path still returns [] rather than crashing; py_compile clean on all 8; tests/test_cds_score_only.py 36 -> 40 passing; tests/test_dryrun_kernel.py unchanged at its 5 pre-existing failures.",
-    "drift_guard": "test_every_kernel_carrying_the_parser_also_carries_the_digest_guard asserts presence in ALL kernels AND asserts it examined >=8 of them, so a run that examined nothing cannot read as a pass. Proven non-vacuous: neutering the guard in one kernel fails it (exit 1), and that file was restored byte-for-byte (sha256 c38832f01d3a0720).",
-    "signature_drift_noted_not_fixed": "6 of the 8 kernels declare parse_score_adapters(spec, allow_empty=False) and 2 declare parse_score_adapters(spec). Each call site matches its own kernel, so every kernel is internally consistent. NOT unified: changing the signature of the kernel about to be pushed, for tidiness, is the wrong trade.",
-    "generalizable": "When several fields identify a row, guard duplicates on the one whose duplication is INVISIBLE downstream, not just the ones that are easy to reason about. And a negative fixture must reach the check it claims to test -- read which refusal fired, not merely that one did."
-  },
-  "CHUNK1_PUSH_RECIPE_DRIVEN_LOCALLY_AND_CORRECTED_2026_12_24": {
-    "status": "VALIDATED on this host by two dry-runs; only the l4 step + digest remain unknown",
-    "the_correction": "The recipe recorded one tick earlier said 'RECONCILE at the kernel default'. That is WRONG and the dry-run refused it: the committed default is TWO cells (l1_6792:11:... AND l3_88287:11:...) and a chunk-1 run scoring only l3+l4 does not score l1, so the gate fires 'reconcile names arm l1_6792, which this run does not score ... A gate that silently skips its own cell verifies nothing.' RECONCILE must be NARROWED to the l3 cell alone.",
-    "why_env_vars_will_not_work": "The Kaggle kernel-push API has NO env field, so every os.environ.get(KEY, default) in the kernel can only ever return its DEFAULT remotely. The two values must be edited into the kernel SOURCE before pushing; passing them in the shell only affects a local dry-run.",
-    "edits_required_before_push": [
-      "scripts/kaggle/glm_cds_scoreonly_curve_kernel.py:146 SCORE_ADAPTERS default -> 'l3_88287:88287:0b8abe1b68981ad2,l4_<ACTUAL_STEP>:<ACTUAL_STEP>:<ACTUAL_DIGEST>'",
-      "scripts/kaggle/glm_cds_scoreonly_curve_kernel.py:157 RECONCILE default -> 'l3_88287:11:0.92400:0.99770:0.62260'  (DROP the l1_6792 cell)"
-    ],
-    "defaults_verified_correct_and_needing_NO_edit": {
-      "SCORE_ONLY": "1 (line 138)",
-      "SEED_LIST": "the 23 grid seeds 23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127 (line 148)",
-      "SET_LIST": "cds (line 152)"
-    },
-    "cell_count_derived_from_source_not_assumed": "2 arms x 23 seeds x 1 set = 46 + 1 reconcile cell = 47 cells; at the measured 4.14 min/cell that is 3.24 h, against 4.28 h of weekly quota (refresh 2026-12-26).",
-    "dryrun_is_RUNNABLE_on_this_host": "D: is not attached, but the GENERator tokenizer IS cached on C: at C:/Users/Laptop Portable/.cache/huggingface/hub/models--GenerTeam--GENERator-v2-prokaryote-1.2b-base -- vocab.txt 48,399 B + tokenizer.py + tokenizer_config.json + special_tokens_map.json, 95 KB total, no weights, which is exactly what the stub-model dry-run needs. Invoke with --hf-home \"C:/Users/Laptop Portable/.cache/huggingface\". Verified by directory CONTENTS, not by the directory existing.",
-    "two_runs": {
-      "run_1_default_reconcile": "exit 3, REFUSED at the reconcile gate naming l1_6792, 66.4 s",
-      "run_2_narrowed_reconcile": "exit 0, COMPLETE in 18.4 s, all 46 cells + verdict emitted and every one stamped '[SYNTHETIC -- dry-run plumbing only]' / VERDICT IS SYNTHETIC. Green means the PLUMBING ran, never that the arm is right."
-    },
-    "env_inheritance_fact": "dryrun_kernel.build_env starts from dict(os.environ) and then overrides, so CDS_SCORE_ADAPTERS and CDS_RECONCILE set in the shell DO reach the child. That is what made driving the scoring configuration locally possible at all."
-  },
-  "L4_CHUNK_A_COMPLETE_a_cut_short_link_DOES_write_a_usable_checkpoint_2026_12_24": {
-    "verdict": "COMPLETE in 240.4 min; the deliberate question is ANSWERED YES",
-    "the_question_it_existed_to_ask": "A link whose training is cut off by the session budget rather than by reaching its target step -- does it still write a checkpoint the chain can resume from and a scorer can load? Nothing in the record answered that, and the whole chunking strategy depends on it.",
-    "result": {
-      "reached_step": 118786,
-      "target_step": 141597,
-      "short_by": 22811,
-      "train_cut_min": 240.0,
-      "spent_min": 240.0,
-      "trainable_digest": "a26b9e79edb891b2",
-      "selfverify": "reload_ok true, rng_cpu_roundtrip true, rng_cuda_roundtrip true",
-      "merged_saved_at_step": 118786,
-      "scoring": "SKIPPED by design (LINK_SCORE=none) -- this was a training link"
-    },
-    "the_digest_collision_did_NOT_occur_and_that_was_CHECKED_not_assumed": "a26b9e79edb891b2 != 0b8abe1b68981ad2 (l3's), so the link genuinely advanced. The duplicate-digest guard added earlier the same day was built for exactly the case where a cut-short link saves the weights it resumed from; that case did not fire here, which is a measurement, not a reason to remove the guard.",
-    "QUOTA_BLOCKS_CHUNK_1_TONIGHT_and_the_earlier_reading_was_mid_run": "Re-read after COMPLETE: 26.82 h used / 3.18 h remaining of 30.00 h, refresh 2026-12-26T00:00:00Z (19.3 h away, ~19:00 local on 2026-12-25). The earlier 4.28 h figure was taken WHILE this 4.0 h job was still consuming quota, so it described a moment, not a budget. Chunk 1 at the pre-registered 23 seeds is 47 cells = 3.24 h and DOES NOT FIT.",
-    "why_NOT_shrinking_the_design_to_fit": "22 seeds would fit at 3.10 h -- five minutes of margin -- and 20 seeds at 2.83 h. Both were REJECTED: choosing n to fit the hours left is sizing the experiment to the budget instead of to the question, and a 5-minute margin on a 4.14 min/cell average is not a margin. The user's instruction was to DIVIDE UP the Kaggle time; the weekly refresh IS the chunk boundary. Chunk 1 runs at the full 23 seeds against a fresh 30 h window, where 3.24 h is 11 percent.",
-    "mount_mechanism_READ_not_assumed": "The scoring run must mount BOTH adapters as kernel_sources (emanueleebrahimi/glm-cds-chain-l3 and emanueleebrahimi/glm-cds-chain-l4-chunk-a). That works BY CONSTRUCTION: resolve_resume_root finds chain_state.pt by NAME, filters by the checkpoint's own recorded arm (both are 'cond', so that leaves two) and then by its recorded STEP -- which is why expected_step is in the spec format at all. The step filter sits OUTSIDE the len(hits)>1 block deliberately: nested inside it, a MISSING l3 attachment would have silently returned l1's adapter and produced a duration contrast of exactly zero with complete confidence.",
-    "chunk_1_config_now_fully_determined": {
-      "SCORE_ADAPTERS": "l3_88287:88287:0b8abe1b68981ad2,l4_118786:118786:a26b9e79edb891b2",
-      "RECONCILE": "l3_88287:11:0.92400:0.99770:0.62260",
-      "kernel_sources": [
-        "emanueleebrahimi/glm-cds-chain-l3",
-        "emanueleebrahimi/glm-cds-chain-l4-chunk-a"
-      ],
-      "dataset_sources": [
-        "emanueleebrahimi/glm-cds-corpus-genomes"
-      ],
-      "machine_shape": "NvidiaTeslaT4 (enable_gpu alone provisions a P100 this kernel cannot run)",
-      "note": "both values go into the kernel SOURCE (lines 146 and 157) -- the push API has no env field"
-    }
-  },
-  "THE_REMAINING_QUOTA_HAS_NO_UNMEASURED_ARM_TO_SPEND_IT_ON_2026_12_24": {
-    "situation": "3.18 h of weekly GPU quota expires at the 2026-12-26T00:00:00Z refresh, 19.3 h away. Chunk 1 needs 3.24 h and does not fit. The question was whether any OTHER declared arm fits.",
-    "candidate_considered": "The base arm at the 23 fresh seeds. The scoring kernel itself names it -- 'the base arm at the fresh seeds stays DECLARED as a follow-on' -- it needs NO adapter mounts, and glm_cds_scoreonly_base_kernel.py's defaults are already exactly that configuration, down to a published base reconcile cell at seed 11. 23 cells = 1.59 h, a comfortable fit.",
-    "REJECTED_because_it_is_ALREADY_MEASURED": "wiki/glm_cds_base_n45_grid_2026-12-21.json holds 46 base cells and covers 23 of the 23 fresh seeds. Pushing it would have been a pure duplicate of a run that completed three days earlier.",
-    "the_trap_and_the_generalizable_lesson": "The kernel's defaults matching the intended run EXACTLY read as 'built and left ready'. They match because THAT RUN ALREADY HAPPENED -- glm-cds-base-n45, which is on the never-re-push slug list. A kernel's pre-configured defaults are a RECORD of the last run, not an invitation to repeat it. Check the committed grid for the seeds before reading readiness into a default.",
-    "decision": "Push NOTHING tonight. Letting 3.18 h expire is the correct outcome when no declared, unmeasured arm fits it -- spending quota because it expires is optimizing for utilization instead of for the question, and the near-miss here would have cost 1.59 h to learn nothing."
+ "record": "cds-duration-curve-stage0-result",
+ "date": "2026-12-24",
+ "kernel": "glm-cds-duration-curve-l2b",
+ "what_this_is": "the MIDPOINT of the duration curve, scored on the same 23 seeds as its two endpoints, to decide whether the curve SATURATES before the authorized budget.",
+ "LEVELS_codon_percent_closed_n23": {
+  "l1_6792": 6.18132,
+  "l2_61198": 5.701422,
+  "l3_88287": 11.295784,
+  "n_seeds": 23,
+  "seeds": "the kernel's declared SEED_LIST (min 23); seed 11 EXCLUDED -- it is the reconcile cell, present only for l1/l3, and averaging it into one arm's level while another lacks it is not comparable"
+ },
+ "THE_PIPELINE_VALIDATES_ITSELF": "l3 came out at 11.295784 and the committed record's own n=23 figure for l3 is 11.2958. An independently rebuilt pipeline (build_cds_grid_from_arms -> the grader's own percent_closed) reproduces the published number to four decimals. The reconcile gate separately compared l1 and l3 at seed 11 with delta 0.0 on model, null AND ceiling.",
+ "TRAJECTORY_IDENTITY_VERIFIED_NOT_ASSUMED": {
+  "why_it_matters": "the whole curve assumes three checkpoints of ONE trajectory; three unrelated runs would make the shape meaningless.",
+  "evidence": "each adapter's loaded digest EQUALS its pinned digest, and the source paths are glm-cds-chain-l1 / -l2 / -l3 chain_ck -- the three sequential links of one chain. trained_this_run=false on all three.",
+  "digests": {
+   "l1_6792": "5ff26561b3a78e09",
+   "l2_61198": "8989d36d29f50986",
+   "l3_88287": "0b8abe1b68981ad2"
   }
+ },
+ "VERDICT": "CURVE_SUPPORTS_CONTINUATION",
+ "shape": {
+  "curvature": "convex_accelerating",
+  "chord_residual_points": -4.8636,
+  "lower_leg_per_e_fold": -0.2183,
+  "upper_leg_per_e_fold": 15.2652,
+  "rederived_secant_per_e_fold": 1.9941,
+  "published_secant_n45": 1.7572,
+  "steps_for_one_resolvable_increment": 100448,
+  "authorized_max_steps": 486800
+ },
+ "READ_THE_LOWER_LEG_AS_FLAT_NOT_DECLINING": "6,792 -> 61,198 steps is a 9x increase (2.2 e-folds) and percent_closed moved -0.48 points. The resolution floor is ~1.97 points, so -0.48 is NOT distinguishable from zero: the honest reading is FLAT, never 'training made it worse'. The upper leg's +5.59 points DOES exceed the floor, so that jump is the one real movement in the curve.",
+ "THE_RATE_RESTS_ON_THE_NARROWEST_SPAN": "the forward rate uses the UPPER leg, per the frozen bar, because the remaining budget is spent in that region. But that leg spans only 0.366 e-folds against the lower leg's 2.198, so the steepest rate is estimated from the SHORTEST interval -- the statistically weakest basis, even though it is the prescribed one. Treat 15.2652 as the bar's rule applied faithfully, not as a well-constrained slope.",
+ "WHAT_THIS_IS_NOT": "NOT a result about the untrained base. base_comparison is REFUSED_BY_DESIGN: crossing base needs a CI95 the curve does not carry, and the bar's own l3_minus_base (+0.1450, n=34 unexposed pre-registered seeds) is a different quantity from a curve subtraction (-0.9862) at a deceptively similar magnitude.",
+ "A_STALE_STRING_IN_THE_KERNEL_ITSELF": "score_only.what_this_run_is_evidence_for says 'the SAME TWO adapters' and what_it_must_NOT_be_read_as forbids 'a third duration point' -- while `declared` lists THREE pinned adapters and all three verified. The prose was written for the 2-adapter configuration and carried forward unchanged when l2 was added. The live record (declared + the per-arm score_only_adapter_verified notes) is what settles it; the prose is stale. This was checked rather than dismissed, because a warning is not void merely because it is inconvenient.",
+ "quota_at_completion": {
+  "used_h": 22.81,
+  "remaining_h": 7.19,
+  "total_h": 30.0,
+  "refresh_at": "2026-12-26T00:00:00+00:00",
+  "one_link_h": 6.18,
+  "links_affordable_now": 1
+ },
+ "SIZING_SUPERSEDED_THE_OLD_PER_LINK_NUMBER_IS_STALE": {
+  "retired": "'0.830 points per link, four links for +2, eight for +3, score once at the end' -- derived from the RETIRED full-secant rate 1.7572/e-fold measured at n=45.",
+  "live": {
+   "full_secant_n23": 1.9941,
+   "upper_leg_n23": 15.2652,
+   "link4_gain_under_full_secant": 0.94,
+   "link4_gain_under_upper_leg": 7.21,
+   "resolution_floor_points": 1.97
+  },
+  "why_it_matters": "the two readings differ by ~8x and straddle the resolution floor: under the secant ONE link is unresolvable, under the upper leg it is ~3.7 increments. Any plan quoting a link count is quoting one of these rates -- name which.",
+  "the_cheap_discriminator_is_a_SCORE_not_more_TRAINING": "23 curve seeds on the next checkpoint costs ~1.6 h (l2b measured 4.1 min/cell) against 24-49 h of blind links. Scoring settles WHICH rate is real before the budget is committed."
+ },
+ "CHUNKING_NEEDS_NO_NEW_CODE_MEASURED_2026_12_24": {
+  "finding": "the existing budget stop IS a chunk boundary. `mins() > train_cut_min` sets stop=True and breaks; the shortfall is then recorded as a note PLUS a STATE['link_shortfalls'] entry that does NOT raise; execution falls through to `if ck_out: save_chain_checkpoint(...)`. So a budget-stopped link SAVES.",
+  "so_chunking_is": "a smaller CDS_TRAIN_BUDGET_MIN and more links. No save/resume code changes.",
+  "by_design": "kernel line 102: 'a link cut short by the wall clock then shows up as a SHORTFALL against its target' -- deliberate, not accidental.",
+  "UNEXERCISED_PATH_NAMED": "link2 reached its target EXACTLY (adapter l2_61198 verified at_step 61198), so no link has ever stopped on BUDGET and been resumed from on real hardware. The path is read and reasoned, NOT witnessed."
+ },
+ "A_CORRECTION_I_MADE_AND_RETRACTED_THE_SAME_HOUR": {
+  "what_I_claimed": "that load_chain_checkpoint verifies contract/corpus/arm/context but NEVER checks the saved trainable_digest against the adapter it loads -- so a torn checkpoint would resume with silently-wrong state.",
+  "why_it_was_wrong": "the grep behind it was piped through `head -22` and stopped at line 1146. An UNBOUNDED re-read found run_arm lines 1225-1230 doing exactly that check: `_got = _trainable_digest(peft_model)` compared against `_resume.get('trainable_digest')`, raising SystemExit on mismatch.",
+  "so": "a torn checkpoint IS caught -- new weights beside an old step record fail the digest comparison AT LOAD. The guard I was about to build already exists.",
+  "the_lesson_is_the_recurring_one": "an absence claim taken from a BOUNDED read is a claim about the bound, not the file. Caught one step before it became redundant code and a false ledger row."
+ },
+ "IS_AN_INTERMEDIATE_SCORE_OPTIONAL_STOPPING_READ_2026_12_24": {
+  "why_this_had_to_be_read_not_assumed": "the cheap next move is to SCORE the new checkpoint, and the frozen bar's own words are 'Scoring each link and stopping when it happens to look like a cross would be OPTIONAL STOPPING and is forbidden here.' A quick read blocks the move; a careless read permits the wrong version of it.",
+  "TWO_USES_OF_A_SCORE_ONLY_ONE_IS_FORBIDDEN": {
+   "FORBIDDEN": "score the checkpoint, compare to BASE, stop if it looks like a cross. That is optional stopping on the PRIMARY endpoint.",
+   "PROVIDED_FOR": "score it to extend the duration CURVE and apply SATURATED_EARLY_STOP, which the table itself defines as 'a fit-based criterion fixed here in advance'. A fit needs POINTS, so adding a curve point IS the mechanism the table names."
+  },
+  "THE_SEPARATION_IS_STRUCTURAL_NOT_MERELY_INTENTIONAL": "duration_curve_verdict.py returns base_comparison='REFUSED_BY_DESIGN' and will not compute CROSSES_BASE / PARITY / UNRESOLVED from curve points, because each needs a CI95 the curve does not carry. So the curve path CANNOT silently become the forbidden path.",
+  "THE_RESIDUAL_HAZARD_NAMED_RATHER_THAN_WAVED_OFF": "the criterion is fixed but the NUMBER OF LOOKS at it is not. Scoring after every link gives repeated looks at a fit-based stopping rule, and each look is a chance to trip SATURATED_EARLY_STOP spuriously. The ASYMMETRY is what makes this tolerable: that rule can only stop early when the slope looks TOO LOW, i.e. when the result is UNFAVOURABLE, so it cannot manufacture a false CROSSES_BASE. What it CAN manufacture is premature ABANDONMENT -- a false negative. Conservative for the primary claim, NOT protective against giving up early."
+ },
+ "LIVE_RUN_glm_cds_chain_l4_chunk_a_2026_12_24": {
+  "status_at_read": "RUNNING, healthy, resume VERIFIED on real hardware",
+  "THE_RESUME_WORKED_AND_THIS_IS_THE_FIRST_TIME_IT_WAS_WATCHED": {
+   "chain_resume": "fired",
+   "resume_step": 88287,
+   "matches": "l3's committed checkpoint step exactly",
+   "link_visit_plan": {
+    "first_visit": 88281,
+    "last_visit_exclusive": 141591
+   },
+   "off_by_six_applied_correctly": "88281 = 88287 - 6 probe_steps -- the documented correction, applied rather than merely documented",
+   "link_target_steps": {
+    "from_steps": 500293,
+    "to_steps": 141597,
+    "meaning": "the natural schedule capped to this link's target"
+   }
+  },
+  "MEASURED_RATE_IS_LOWER_THAN_THE_PLANNING_RATE": {
+   "observed": "2,463 steps in 21.0 min = 117 steps/min (step 90,750 at 21.0 min from 88,287)",
+   "planning_rate_was": "138 steps/min, taken from link2",
+   "projection_at_240_min": "~28,080 steps -> final near step 116,367",
+   "target": 141597,
+   "projected_shortfall": "~25,230 steps",
+   "so": "the budget stop is GUARANTEED to fire, which is exactly what this link exists to witness. The lower rate makes the shortfall larger, not the experiment worse."
+  },
+  "arithmetic_reconciles_independently": "500,293 = n_batches x 17 epochs -> n_batches = 29,429; the reported 'ep 3, batch 2456' gives 3*29,429 + 2,456 = 90,743, matching the reported step 90,750 within the probe offset."
+ },
+ "PAIRED_PER_SEED_ANALYSIS_2026_12_24_narrows_the_8x_rate_uncertainty": {
+  "method": "all three arms on the SAME 23 seeds, differenced PER SEED, through the grader's own percent_closed via _G.cell/_G.seeds_in (not a re-implementation). t(0.975, df=22)=2.074.",
+  "levels": {
+   "l1_6792": {
+    "mean": 6.1813,
+    "sd": 4.1112,
+    "se": 0.8572
+   },
+   "l2_61198": {
+    "mean": 5.7014,
+    "sd": 2.8367,
+    "se": 0.5915
+   },
+   "l3_88287": {
+    "mean": 11.2958,
+    "sd": 4.2518,
+    "se": 0.8866
+   }
+  },
+  "PAIRED_CONTRASTS": {
+   "l1->l2": {
+    "delta": -0.4799,
+    "ci95": [
+     -2.4567,
+     1.4969
+    ],
+    "half_width": 1.9768,
+    "seeds_improving": "11/23",
+    "verdict": "INCLUDES 0 -- FLAT"
+   },
+   "l2->l3": {
+    "delta": 5.5944,
+    "ci95": [
+     3.6198,
+     7.5689
+    ],
+    "half_width": 1.9745,
+    "seeds_improving": "21/23",
+    "verdict": "EXCLUDES 0 -- REAL"
+   },
+   "l1->l3": {
+    "delta": 5.1145,
+    "ci95": [
+     3.1832,
+     7.0457
+    ],
+    "half_width": 1.9312,
+    "seeds_improving": "20/23",
+    "verdict": "EXCLUDES 0"
+   }
+  },
+  "WHAT_THIS_SETTLES": "the lower leg's FLATNESS is now backed by a CI rather than only by comparison to a floor -- 11 of 23 seeds improving is a coin flip, so 'training made it worse' was never the right reading. And the upper-leg jump is DECISIVE at 21 of 23 seeds improving; it is not noise.",
+  "THE_RATE_WITH_ITS_OWN_UNCERTAINTY": {
+   "upper_leg_l2_to_l3": {
+    "e_folds": 0.3665,
+    "rate": 15.2652,
+    "ci95": [
+     9.8773,
+     20.653
+    ]
+   },
+   "full_secant_l1_to_l3": {
+    "e_folds": 2.5648,
+    "rate": 1.9941,
+    "ci95": [
+     1.2411,
+     2.747
+    ]
+   },
+   "the_point": "even the PESSIMISTIC bound of the upper leg (9.8773) is ~5x the full secant (1.9941), so the acceleration survives its own uncertainty. The 8x planning ambiguity is narrowed: the two rates are not equally plausible readings of the same data -- the upper leg's interval does not come close to the secant."
+  },
+  "STEPS_TO_THE_NEXT_RESOLVABLE_INCREMENT_ACROSS_THE_RATE_CI": {
+   "at_upper_ci_20.6530": 97127,
+   "at_point_15.2652": 100448,
+   "at_lower_ci_9.8773": 107775,
+   "running_link_projects_to": "~118,000 (123.8 steps/min x 240 min from 88,287)",
+   "so": "the link pushed for PROCESS reasons -- to witness the chunk boundary -- is ALSO projected to clear one resolvable increment even on the pessimistic bound."
+  },
+  "TWO_HONEST_LIMITS": {
+   "pairing_helps_LESS_than_assumed": "paired half-width 1.9745 vs an unpaired ~2.21 for l2->l3 -- only ~11% tighter. The seeds correlate less across arms than assumed, so the precision comes mostly from n=23, NOT from pairing. Do not credit the design for more than it did.",
+   "this_is_an_EXTRAPOLATION": "projecting to ~118,000 runs the upper-leg rate ~0.29 e-folds past its measured 0.37 -- comparable in size to the measurement itself. Nothing here shows the acceleration CONTINUES; the curve could plateau immediately after l3. That is exactly what the 4th point tests."
+  },
+  "half_width_near_the_floor_is_NOT_a_re_derivation": "the three half-widths land at 1.93-1.98 against a stated 1.97 resolution floor, but that floor came from a DIFFERENT contrast at n=34. The agreement is coincidental in origin; do not report the floor as independently re-derived here."
+ },
+ "WHY_THE_RESOLUTION_FLOOR_CANNOT_BE_FIXED_BY_A_BETTER_ESTIMATOR_2026_12_24": {
+  "the_tempting_idea_that_FAILED": "percent_closed divides by (null - ceiling) and the ceiling is the MAX of five natural-vs-natural draws per cell, so a noisy denominator looked like it was inflating the ratio's variance -- i.e. costing resolution. Pooling the ceiling per arm looked like a free tightening.",
+  "MEASURED_RESULT_IT_MAKES_IT_SLIGHTLY_WORSE": {
+   "paired_l2_to_l3_half_width": {
+    "per_seed_ceiling_as_shipped": 1.9745,
+    "pooled_ceiling": 1.9866
+   },
+   "level_sd_change": "+1.0% to +2.0% across the three arms",
+   "so": "the intuition is WRONG here and measurably so. Do not 'fix' this."
+  },
+  "THE_STRUCTURAL_REASON_measured_not_argued": "23 of 23 seeds carry BYTE-IDENTICAL null AND ceiling across all three arms. Neither quantity involves the trained model (the ceiling is natural-vs-natural, the null is the Markov baseline), so for a given seed they are constants EVERY arm shares. The paired contrast therefore reduces to (model_lo - model_hi) / (null - ceiling): the denominator is a SHARED PER-SEED SCALE, not an independent noise source. Pooling replaces that per-seed scale with a constant and DE-NORMALISES each seed's difference, which is exactly why it added variance.",
+  "WHERE_THE_VARIANCE_ACTUALLY_LIVES": {
+   "numerator_cv": {
+    "l1_6792": 0.6732,
+    "l2_61198": 0.5029,
+    "l3_88287": 0.3795
+   },
+   "denominator_cv": 0.0571,
+   "cv_ratio_numerator_over_denominator": {
+    "l1": 11.8,
+    "l2": 8.8,
+    "l3": 6.6
+   },
+   "reading": "the spread is the model's own loss across seeds -- real scoring variance, not a metric-construction artifact."
+  },
+  "SO_THE_ONLY_LEVER_IS_SEEDS_AT_1_OVER_SQRT_N": {
+   "from_hw_1.9745_at_n_23": {
+    "hw_1.50": "n=40, ~2.7 h/arm",
+    "hw_1.00": "n=90, ~6.1 h/arm",
+    "hw_0.75": "n=159, ~10.9 h/arm",
+    "hw_0.50": "n=359, ~24.5 h/arm"
+   },
+   "at_4.1_min_per_cell": "measured from the l2b run (69 cells in 293.82 min)",
+   "THE_CONSEQUENCE_FOR_SIZING": "halving the half-width to ~1.00 costs ~6.1 h per arm -- A WHOLE WEEKLY QUOTA FOR ONE ARM. So ~1.97 at n=23 is the PRACTICAL floor, and the campaign must be sized to deliver gains LARGER than ~2 points rather than to resolve smaller ones. The upper leg's +5.59 over 0.37 e-folds clears that; a 0.83-point-per-link plan never would have."
+  },
+  "value_of_this_being_a_NEGATIVE": "it closes a line of work that would have cost effort and made the metric marginally worse, and it establishes that the floor is a property of SCORING VARIANCE rather than of the metric -- so no future session should re-propose an estimator change to buy resolution."
+ },
+ "A_STALE_PROVENANCE_FIELD_IN_THE_SCORING_KERNEL_FIXED_2026_12_24": {
+  "what_was_wrong": "STATE['score_only'] carried two HARDCODED literals: it said the run was evidence about 'the SAME two adapters the chain already produced', and forbade reading it as 'a third duration point'. The l2b run DECLARED AND DIGEST-VERIFIED THREE adapters, so the artifact it emitted claimed to be about two while forbidding the very point it had just measured -- in the exact field a future session reads to decide what the artifact MEANS.",
+  "why_the_obvious_fix_was_REFUSED": "changing 'two' to 'three' is the SAME defect with a new literal, wrong again at the fourth point. Both clauses now DERIVE from len(_specs), which sits eight lines above, and the block additionally emits n_adapters_declared and names the labels, so the artifact is self-describing. Verified by executing the expressions at N=2 (matches the historical truth), N=3 (what l2b did) and N=4 (the next run).",
+  "scope_care_two_near_misses": "(1) my first grep for 'SAME TWO' matched NOTHING because the literal is lowercase 'two' -- the recollection was right on substance and wrong on case, so the text was read in full before editing. (2) grep for the KEY matched THREE blocks per file, not one: trained_nothing_by_design and scoring_skipped_by_design are mode-invariant and CORRECT, and a bulk edit on the first grep would have damaged them. Only the score_only block was touched.",
+  "files": "8 -- cds_cond_kernel_template.py plus 7 emitted kernels, all carrying the byte-identical block; _specs scope was CHECKED per file inside the SCORE_ONLY branch rather than assumed, 0 skipped. 4 lines out / 12 in per file; all 8 compile.",
+  "the_class_not_the_instance": "a hardcoded literal describing VARIABLE state -- the same family as the hardcoded-4 bugs in the conditional-essentiality code and the CDS_SCORE_SETS comment that says 'pair' over a one-set default. The generalisable form: when a provenance string states a COUNT, derive the count.",
+  "not_pushed_to_kaggle": "local source fix only; no slug was burned and the running link is untouched."
+ },
+ "PRE_REGISTERED_WHICH_THREE_OF_FOUR_declared_2026_12_24_BEFORE_the_fourth_level_exists": {
+  "why_a_choice_is_FORCED": "duration_curve_verdict's CLI accepts exactly --l1/--l2/--l3 and its curvature() RAISES on any count but 3 ('curvature needs exactly 3 points'). So a fourth duration point cannot be fed to the existing estimator without choosing three. Choosing AFTER seeing the levels is the optional stopping the frozen bar forbids, so it is declared NOW, while the fourth level does not exist -- the running link is at step ~106,000 of a projected ~118,840 and has been scored for nothing.",
+  "PRIMARY_triple": {
+   "arms": "l2_61198, l3_88287, l4_<ACTUAL reached step, not the 141,597 target>",
+   "reason": "the live question is whether the LATE-STAGE acceleration CONTINUES. The lower leg l1->l2 is already measured flat BY INTERVAL (-0.4799, CI95 [-2.4567,+1.4969], 11/23 seeds), so including l1 would mostly re-report the settled part and dilute the test of the open one.",
+   "command": "extract_curve_levels.py <grid> --arms=l2_61198,l3_88287,l4_<step> --seeds=<the 23>"
+  },
+  "SECONDARY_reported_alongside_never_as_the_headline": {
+   "arms": "l1_6792, l2_61198, l3_88287",
+   "reason": "a STABILITY check on the instrument, not a new result: it must reproduce 6.18132 / 5.701422 / 11.295784 exactly. A drift there invalidates the primary before it is read."
+  },
+  "ALSO_the_full_range_secant": "l1 -> l4, because secant() accepts >=2 points. Reports the overall slope across the whole curve; it is NOT a curvature claim.",
+  "PRE_COMMITTED_READING_all_three_outcomes_named": {
+   "chord_residual_POSITIVE": "the late acceleration CONTINUED past l3.",
+   "chord_residual_near_ZERO": "the curve is locally LINEAR over the upper range -- acceleration did not continue.",
+   "chord_residual_NEGATIVE": "DECELERATING / saturating; the verdict module's own SATURATED_EARLY_STOP logic governs.",
+   "no_new_threshold_is_invented_here": true
+  },
+  "WHAT_THIS_DOES_NOT_LICENSE": "comparing l4 to BASE. duration_curve_verdict returns base_comparison REFUSED_BY_DESIGN and that stands -- the curve carries no CI for a crossing claim. Extending the CURVE is permitted; checkpoint-vs-BASE stopping is not.",
+  "the_expectation_this_tests_and_may_refute": "carrying the late rate (15.2652 pts/e-fold, CI95 [9.8773, 20.6530]) forward predicts roughly +4.5 points at ~118,840. That extrapolates ~0.29 e-folds past the 0.37 it was measured over, so NOTHING here shows the acceleration continues -- which is exactly what the fourth point tests. A flat or negative result is a REAL outcome, not a failed run."
+ },
+ "HOW_THE_FOURTH_POINT_MUST_ACTUALLY_BE_SCORED_measured_2026_12_24": {
+  "the_plan_this_REPLACES": "'score l4 alone and merge its arm files with the committed l2b grid'. Unworkable for two separate measured reasons, neither visible without reading the producers.",
+  "reason_1_reconciling_an_arm_REQUIRES_scoring_it": "the reconcile gate resolves its adapter via arm_paths, which is keyed by the arms the run SCORES (from SCORE_ADAPTERS), and REFUSES a reconcile entry naming an unscored arm -- 'A gate that silently skips its own cell verifies nothing.' There is NO load-but-do-not-score seam, so 'score l4, reconcile l1/l3' cannot be configured at all.",
+  "reason_2_every_reconcile_cell_COLLIDES_on_a_merge": "build_cds_grid_from_arms REFUSES on a duplicate cell key ('two files map to cell') -- the silent-overwrite trap is already guarded. But a reconcile cell by definition re-scores a cell that ALREADY exists in the committed grid, so every reconcile arm file collides. A merge would need the reconcile arm files excluded, and the verdict read from the run's SUMMARY instead (which refuse_unless_instrument_verified already does).",
+  "WHAT_TO_DO_INSTEAD_and_it_is_STRICTLY_BETTER": "score the pre-registered PRIMARY triple TOGETHER in one run. Then there is no merge, no collision, and the triple is internally consistent BY CONSTRUCTION -- comparability stops resting on 'scoring is deterministic given (model, seed)', which is on this project's own RETRACTED list. The SECONDARY stability triple is read from the committed l2b grid and is unaffected.",
+  "the_reconcile_pin_is_VERIFIED_not_assumed": {
+   "committed_l3_88287_cds_seed11": {
+    "model": 0.924,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "kernel_default_RECONCILE": "l3_88287:11:0.92400:0.99770:0.62260",
+   "exact_match": true,
+   "l2_has_no_seed_11_cell": true,
+   "so": "l3 is the ONLY valid reconcile arm inside the primary triple; the kernel default works unchanged."
+  },
+  "COST_AND_QUOTA_measured_2026_12_24": {
+   "per_cell": "4.14 min (71 cells / 293.82 min, from the l2b run)",
+   "full_curvature_run_l2_l3_l4_23_seeds_plus_1_reconcile": "70 cells = 4.83 h",
+   "minimum_decisive_run_l3_l4_23_seeds_plus_1_reconcile": "47 cells = 3.24 h",
+   "quota_now": "25.72 h used / 4.28 h left, weekly refresh 2026-12-26T00:00:00Z",
+   "verdict": "4.83 h does NOT fit; 3.24 h does, and the running link still has ~1 h to spend."
+  },
+  "SO_IT_IS_CHUNKED_as_the_owner_asked": {
+   "chunk_1_now": "l3 + l4 on the 23 seeds + the l3 seed-11 reconcile = 47 cells ~3.24 h. This yields the PAIRED l3->l4 delta with a CI through contrast(), which IS the core of the pre-registered primary question ('did the late acceleration continue'). Two points cannot give curvature, and no curvature claim will be made from it.",
+   "chunk_2_after_the_2026_12_26_refresh": "add l2 to make the full three-arm curvature run. Reported alongside, not instead.",
+   "why_this_is_not_optional_stopping": "the 2-point delta is reported REGARDLESS of its sign, and all three outcome shapes were named in advance. What the chunking allocates is BUDGET, not which result to keep."
+  }
+ },
+ "A_DUPLICATE_TRAINABLE_DIGEST_WAS_ACCEPTED_BY_THE_SCORING_PARSER_fixed_2026_12_24": {
+  "what_was_wrong": "parse_score_adapters guarded duplicate LABELS and duplicate expected_STEPS and did not guard duplicate trainable_DIGESTS. Two arms could therefore be scored under two labels while carrying the same weights.",
+  "why_the_digest_is_the_one_that_mattered": "A duplicated label or step is caught downstream (one overwrites the other in the grid; the step-based selection goes ambiguous). A duplicated DIGEST is caught by NOTHING: the per-arm digest PIN compares each adapter against its declared digest, and when both declarations carry the same value BOTH verify. What ships is a dead-flat leg of the duration curve that is indistinguishable from a measured one.",
+  "it_is_not_hypothetical_for_THIS_run": "glm-cds-chain-l4-chunk-a is deliberately cut short, and its shortfall path saves whatever weights are in memory. Its own log line adapter_roundtrip_verified records the resumed digest as 0b8abe1b68981ad2, which is EXACTLY the l3_88287 digest in the shipped recipe. A link that advanced zero steps would save that value, and the planned l3+l4 pair would then be two labels over one set of weights.",
+  "how_it_was_found": "By extracting the two PURE parsers by AST and running them on the planned chunk-1 configuration before pushing it. The first negative fixtures were VACUOUS -- they used placeholder digests like 'aaaa', so the digest-format check fired first and the duplicate checks were never reached. Caught by READING the refusal text rather than the pass/fail.",
+  "fix": "A third guard beside the existing two, in all 8 kernels carrying the parser. Verified: it fires on a shared digest; it does not fire on the planned pair; every kernel default still parses (3 carry a literal default, 5 default to empty); the allow_empty=True base-arm path still returns [] rather than crashing; py_compile clean on all 8; tests/test_cds_score_only.py 36 -> 40 passing; tests/test_dryrun_kernel.py unchanged at its 5 pre-existing failures.",
+  "drift_guard": "test_every_kernel_carrying_the_parser_also_carries_the_digest_guard asserts presence in ALL kernels AND asserts it examined >=8 of them, so a run that examined nothing cannot read as a pass. Proven non-vacuous: neutering the guard in one kernel fails it (exit 1), and that file was restored byte-for-byte (sha256 c38832f01d3a0720).",
+  "signature_drift_noted_not_fixed": "6 of the 8 kernels declare parse_score_adapters(spec, allow_empty=False) and 2 declare parse_score_adapters(spec). Each call site matches its own kernel, so every kernel is internally consistent. NOT unified: changing the signature of the kernel about to be pushed, for tidiness, is the wrong trade.",
+  "generalizable": "When several fields identify a row, guard duplicates on the one whose duplication is INVISIBLE downstream, not just the ones that are easy to reason about. And a negative fixture must reach the check it claims to test -- read which refusal fired, not merely that one did."
+ },
+ "CHUNK1_PUSH_RECIPE_DRIVEN_LOCALLY_AND_CORRECTED_2026_12_24": {
+  "status": "VALIDATED on this host by two dry-runs; only the l4 step + digest remain unknown",
+  "the_correction": "The recipe recorded one tick earlier said 'RECONCILE at the kernel default'. That is WRONG and the dry-run refused it: the committed default is TWO cells (l1_6792:11:... AND l3_88287:11:...) and a chunk-1 run scoring only l3+l4 does not score l1, so the gate fires 'reconcile names arm l1_6792, which this run does not score ... A gate that silently skips its own cell verifies nothing.' RECONCILE must be NARROWED to the l3 cell alone.",
+  "why_env_vars_will_not_work": "The Kaggle kernel-push API has NO env field, so every os.environ.get(KEY, default) in the kernel can only ever return its DEFAULT remotely. The two values must be edited into the kernel SOURCE before pushing; passing them in the shell only affects a local dry-run.",
+  "edits_required_before_push": [
+   "scripts/kaggle/glm_cds_scoreonly_curve_kernel.py:146 SCORE_ADAPTERS default -> 'l3_88287:88287:0b8abe1b68981ad2,l4_<ACTUAL_STEP>:<ACTUAL_STEP>:<ACTUAL_DIGEST>'",
+   "scripts/kaggle/glm_cds_scoreonly_curve_kernel.py:157 RECONCILE default -> 'l3_88287:11:0.92400:0.99770:0.62260'  (DROP the l1_6792 cell)"
+  ],
+  "defaults_verified_correct_and_needing_NO_edit": {
+   "SCORE_ONLY": "1 (line 138)",
+   "SEED_LIST": "the 23 grid seeds 23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127 (line 148)",
+   "SET_LIST": "cds (line 152)"
+  },
+  "cell_count_derived_from_source_not_assumed": "2 arms x 23 seeds x 1 set = 46 + 1 reconcile cell = 47 cells; at the measured 4.14 min/cell that is 3.24 h, against 4.28 h of weekly quota (refresh 2026-12-26).",
+  "dryrun_is_RUNNABLE_on_this_host": "D: is not attached, but the GENERator tokenizer IS cached on C: at C:/Users/Laptop Portable/.cache/huggingface/hub/models--GenerTeam--GENERator-v2-prokaryote-1.2b-base -- vocab.txt 48,399 B + tokenizer.py + tokenizer_config.json + special_tokens_map.json, 95 KB total, no weights, which is exactly what the stub-model dry-run needs. Invoke with --hf-home \"C:/Users/Laptop Portable/.cache/huggingface\". Verified by directory CONTENTS, not by the directory existing.",
+  "two_runs": {
+   "run_1_default_reconcile": "exit 3, REFUSED at the reconcile gate naming l1_6792, 66.4 s",
+   "run_2_narrowed_reconcile": "exit 0, COMPLETE in 18.4 s, all 46 cells + verdict emitted and every one stamped '[SYNTHETIC -- dry-run plumbing only]' / VERDICT IS SYNTHETIC. Green means the PLUMBING ran, never that the arm is right."
+  },
+  "env_inheritance_fact": "dryrun_kernel.build_env starts from dict(os.environ) and then overrides, so CDS_SCORE_ADAPTERS and CDS_RECONCILE set in the shell DO reach the child. That is what made driving the scoring configuration locally possible at all."
+ },
+ "L4_CHUNK_A_COMPLETE_a_cut_short_link_DOES_write_a_usable_checkpoint_2026_12_24": {
+  "verdict": "COMPLETE in 240.4 min; the deliberate question is ANSWERED YES",
+  "the_question_it_existed_to_ask": "A link whose training is cut off by the session budget rather than by reaching its target step -- does it still write a checkpoint the chain can resume from and a scorer can load? Nothing in the record answered that, and the whole chunking strategy depends on it.",
+  "result": {
+   "reached_step": 118786,
+   "target_step": 141597,
+   "short_by": 22811,
+   "train_cut_min": 240.0,
+   "spent_min": 240.0,
+   "trainable_digest": "a26b9e79edb891b2",
+   "selfverify": "reload_ok true, rng_cpu_roundtrip true, rng_cuda_roundtrip true",
+   "merged_saved_at_step": 118786,
+   "scoring": "SKIPPED by design (LINK_SCORE=none) -- this was a training link"
+  },
+  "the_digest_collision_did_NOT_occur_and_that_was_CHECKED_not_assumed": "a26b9e79edb891b2 != 0b8abe1b68981ad2 (l3's), so the link genuinely advanced. The duplicate-digest guard added earlier the same day was built for exactly the case where a cut-short link saves the weights it resumed from; that case did not fire here, which is a measurement, not a reason to remove the guard.",
+  "QUOTA_BLOCKS_CHUNK_1_TONIGHT_and_the_earlier_reading_was_mid_run": "Re-read after COMPLETE: 26.82 h used / 3.18 h remaining of 30.00 h, refresh 2026-12-26T00:00:00Z (19.3 h away, ~19:00 local on 2026-12-25). The earlier 4.28 h figure was taken WHILE this 4.0 h job was still consuming quota, so it described a moment, not a budget. Chunk 1 at the pre-registered 23 seeds is 47 cells = 3.24 h and DOES NOT FIT.",
+  "why_NOT_shrinking_the_design_to_fit": "22 seeds would fit at 3.10 h -- five minutes of margin -- and 20 seeds at 2.83 h. Both were REJECTED: choosing n to fit the hours left is sizing the experiment to the budget instead of to the question, and a 5-minute margin on a 4.14 min/cell average is not a margin. The user's instruction was to DIVIDE UP the Kaggle time; the weekly refresh IS the chunk boundary. Chunk 1 runs at the full 23 seeds against a fresh 30 h window, where 3.24 h is 11 percent.",
+  "mount_mechanism_READ_not_assumed": "The scoring run must mount BOTH adapters as kernel_sources (emanueleebrahimi/glm-cds-chain-l3 and emanueleebrahimi/glm-cds-chain-l4-chunk-a). That works BY CONSTRUCTION: resolve_resume_root finds chain_state.pt by NAME, filters by the checkpoint's own recorded arm (both are 'cond', so that leaves two) and then by its recorded STEP -- which is why expected_step is in the spec format at all. The step filter sits OUTSIDE the len(hits)>1 block deliberately: nested inside it, a MISSING l3 attachment would have silently returned l1's adapter and produced a duration contrast of exactly zero with complete confidence.",
+  "chunk_1_config_now_fully_determined": {
+   "SCORE_ADAPTERS": "l3_88287:88287:0b8abe1b68981ad2,l4_118786:118786:a26b9e79edb891b2",
+   "RECONCILE": "l3_88287:11:0.92400:0.99770:0.62260",
+   "kernel_sources": [
+    "emanueleebrahimi/glm-cds-chain-l3",
+    "emanueleebrahimi/glm-cds-chain-l4-chunk-a"
+   ],
+   "dataset_sources": [
+    "emanueleebrahimi/glm-cds-corpus-genomes"
+   ],
+   "machine_shape": "NvidiaTeslaT4 (enable_gpu alone provisions a P100 this kernel cannot run)",
+   "note": "both values go into the kernel SOURCE (lines 146 and 157) -- the push API has no env field"
+  }
+ },
+ "THE_REMAINING_QUOTA_HAS_NO_UNMEASURED_ARM_TO_SPEND_IT_ON_2026_12_24": {
+  "situation": "3.18 h of weekly GPU quota expires at the 2026-12-26T00:00:00Z refresh, 19.3 h away. Chunk 1 needs 3.24 h and does not fit. The question was whether any OTHER declared arm fits.",
+  "candidate_considered": "The base arm at the 23 fresh seeds. The scoring kernel itself names it -- 'the base arm at the fresh seeds stays DECLARED as a follow-on' -- it needs NO adapter mounts, and glm_cds_scoreonly_base_kernel.py's defaults are already exactly that configuration, down to a published base reconcile cell at seed 11. 23 cells = 1.59 h, a comfortable fit.",
+  "REJECTED_because_it_is_ALREADY_MEASURED": "wiki/glm_cds_base_n45_grid_2026-12-21.json holds 46 base cells and covers 23 of the 23 fresh seeds. Pushing it would have been a pure duplicate of a run that completed three days earlier.",
+  "the_trap_and_the_generalizable_lesson": "The kernel's defaults matching the intended run EXACTLY read as 'built and left ready'. They match because THAT RUN ALREADY HAPPENED -- glm-cds-base-n45, which is on the never-re-push slug list. A kernel's pre-configured defaults are a RECORD of the last run, not an invitation to repeat it. Check the committed grid for the seeds before reading readiness into a default.",
+  "decision": "Push NOTHING tonight. Letting 3.18 h expire is the correct outcome when no declared, unmeasured arm fits it -- spending quota because it expires is optimizing for utilization instead of for the question, and the near-miss here would have cost 1.59 h to learn nothing."
+ },
+ "THE_CHUNK1_TWO_ARM_ANALYSIS_CHAIN_IS_PROVEN_END_TO_END_BEFORE_THE_PUSH_2026_12_25": {
+  "why_checked": "The curvature tool REFUSES anything but 3 duration points, and chunk 1 produces 2. A chain that cannot read the output is a blocker that only surfaces AFTER a 3.2 h GPU run, which is the same class as the two tool-side defects already caught this week (the extractor's hardcoded three-arm list, and the reconcile cell naming an arm the run does not score).",
+  "what_was_run": "A fixture of 46 cells in chunk 1's exact shape -- arms l3_88287 + l4_118786, set cds, the 23 grid seeds -- built from REAL arm files in wiki/glm_cds_duration_curve_l2b_raw/ rather than hand-written, so the shape under test is the kernel's own. All 23 chunk-1 seeds were present in the real l3 set, so no seed had to be invented.",
+  "fixture_is_valid_by_the_parsers_OWN_rule": "build_cds_grid_from_arms.parse_arm_file reads the arm LABEL from the filename and requires only that natural_set_arg + seeds.master reconstruct the filename tail. So a real l3 file copied under an l4 filename is a well-formed l4 cell. That is why the fixture needed no invented numbers.",
+  "result": {
+   "assembler": "exit 0; n_cells 46; arms derived from the keys as ['l3_88287','l4_118786']",
+   "grader": "exit 0; PRIMARY n=23 fresh seeds; paired; emitted the verdict vocabulary (DURATION_BUYS_NOTHING_within_the_equivalence_bound) under BOTH the literal and amended rules",
+   "grader_self_check": "exit 0; PASSED -- reproduces the record, neutral at n=5 over all 32 sign assignments",
+   "verdict": "NO_TOOL_SIDE_BLOCKER -- the 2-arm chain runs end to end; the chunk-1 push needs no new tooling"
+  },
+  "the_assembler_is_arm_count_AGNOSTIC_unlike_the_curvature_tool": "build_grid globs arm_*.json and derives the arm list from the keys it finds, so it carries no count to go stale. The 3-arm constraint lives ONLY in the curvature verdict (which genuinely needs 3 points to speak about curvature). So chunk 1 is gradeable as a paired CONTRAST and is NOT gradeable as a curve -- which is the already-recorded no-curvature-from-two-points limit, now confirmed at the tool level rather than argued.",
+  "THE_ZERO_IS_THE_FIXTURE_NOT_A_FINDING": "The contrast came back exactly 0.0000 with sd 0.0000 because both arms are the same bytes BY CONSTRUCTION. That is a plumbing result and must never be read as evidence about duration. Worth keeping for one reason: it shows the degenerate case degrades honestly -- a zero-spread input yields an equivalence verdict and not a crash, a divide-by-zero, or a significance claim built on t = 0/0.",
+  "what_this_does_NOT_prove": "That the chunk-1 RESULT will be interpretable. It proves the tools read the shape. The stats path on a NON-degenerate 2-arm input is covered by the grader's own self-check and by the real 3-arm l2b run, not by this fixture.",
+  "scratch": ".chain_check_scratch/ is untracked, NOT gitignored, and carries a WHAT_THIS_IS.txt saying so. Removal is a recursive delete, which action_gate classifies destructive-local -> hard pause, so it was deliberately NOT deleted. Safe to remove; regenerable in one command."
+ }
 }
