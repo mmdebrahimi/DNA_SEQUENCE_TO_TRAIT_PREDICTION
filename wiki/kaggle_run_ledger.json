@@ -1,0 +1,231 @@
+{
+  "schema": "kaggle-run-ledger-v1",
+  "what_this_is": "One line per Kaggle run. Checked BEFORE every push by scripts/kaggle/run_ledger.py --check, which compares the kernel's own baked defaults against the cells the committed results already cover.",
+  "BACKFILLED_2026_12_24": "Entries below were reconstructed from the never-re-push list, the project ledger and the committed grids. Dates sourced from an artifact where one exists; 'unknown' where none does -- a guessed date would be fabrication, and the duplicate check does not use dates. Treat descriptions as reconstructed, not contemporaneous.",
+  "runs": [
+    {
+      "slug": "glm-cds-cond-v1",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "first conditioned-CDS fine-tune arm; established the training path",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-capacity-v1",
+      "date": "unknown",
+      "kernel": "glm_cds_capacity_kernel.py",
+      "did": "capacity arm; returned NO_FRAME_CAPACITY",
+      "status": "COMPLETE",
+      "produces": "record"
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v1",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "sizing probe 1 of 4; failed early",
+      "status": "FAILED",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v2",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "sizing probe 2 of 4; failed early",
+      "status": "FAILED",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v3",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "sizing probe 3 of 4; failed early",
+      "status": "FAILED",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v4",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "sizing probe 4 of 4; the one that measured; motivated the local dry-run rule",
+      "status": "COMPLETE",
+      "produces": "record"
+    },
+    {
+      "slug": "glm-queue-probe-bare-a",
+      "date": "unknown",
+      "kernel": "(probe)",
+      "did": "bare queue probe; session-cap route, inconclusive",
+      "status": "COMPLETE",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-chain-smoke-a",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_smoke1_kernel.py",
+      "did": "chain resume smoke 1; proved the checkpoint round-trip",
+      "status": "COMPLETE",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-chain-smoke-b",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_smoke2_kernel.py",
+      "did": "chain resume smoke 2; proved resume across sessions",
+      "status": "COMPLETE",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-cond-matched-a",
+      "date": "2026-12-13",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "matched conditioned arm + bare pad-masked control",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-chain-l1",
+      "date": "2026-12-14",
+      "kernel": "glm_cds_cond_link1_kernel.py",
+      "did": "chain link 1: trained to 6792 steps beside a shuffled-slice control",
+      "status": "COMPLETE",
+      "produces": "grid+checkpoint"
+    },
+    {
+      "slug": "glm-cds-chain-l2",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_link2_kernel.py",
+      "did": "chain link 2: trained toward 61198 steps",
+      "status": "COMPLETE",
+      "produces": "checkpoint"
+    },
+    {
+      "slug": "glm-cds-chain-l2-link-completion-v1",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_link2_kernel.py",
+      "did": "completed link 2 after a short fall",
+      "status": "COMPLETE",
+      "produces": "checkpoint"
+    },
+    {
+      "slug": "glm-cds-chain-l3",
+      "date": "2026-12-15",
+      "kernel": "glm_cds_cond_link3_kernel.py",
+      "did": "chain link 3: trained to 88287 steps; the l3 adapter every later arm reloads",
+      "status": "COMPLETE",
+      "produces": "grid+checkpoint"
+    },
+    {
+      "slug": "glm-cds-scoreonly-a",
+      "date": "2026-12-15",
+      "kernel": "glm_cds_scoreonly_a_kernel.py",
+      "did": "score-only block A: l1 vs l3 at 24 seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-scoreonly-a2",
+      "date": "unknown",
+      "kernel": "glm_cds_scoreonly_a_kernel.py",
+      "did": "score-only block A retry",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-scoreonly-b",
+      "date": "2026-12-16",
+      "kernel": "glm_cds_scoreonly_b_kernel.py",
+      "did": "score-only block B: pooled l1 vs l3 to 92 cells",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-base-at-blocka-seeds",
+      "date": "unknown",
+      "kernel": "glm_cds_scoreonly_base_kernel.py",
+      "did": "base arm at the block-A seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-base-probe-a",
+      "date": "2026-12-19",
+      "kernel": "glm_cds_base_probe_kernel.py",
+      "did": "base probe at 4 seeds; base is bit-reproducible",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-base-n45",
+      "date": "2026-12-21",
+      "kernel": "glm_cds_base_n45_kernel.py",
+      "did": "base arm at 45 seeds; SUPERSEDES any later base run at those seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a1",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 1 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a2",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 2 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a3",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 3 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a4",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 4 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a5",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 5 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-duration-curve-l2",
+      "date": "unknown",
+      "kernel": "glm_cds_scoreonly_curve_kernel.py",
+      "did": "duration curve attempt 1; superseded by l2b",
+      "status": "SUPERSEDED",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-duration-curve-l2b",
+      "date": "2026-12-24",
+      "kernel": "glm_cds_scoreonly_curve_kernel.py",
+      "did": "duration curve l1+l2+l3 at 23 seeds = 71 cells; the Stage 0 grid",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-a",
+      "date": "2026-12-24",
+      "kernel": "glm_cds_cond_link4_kernel.py",
+      "did": "chain link 4 cut off by the 240-min budget at step 118786; proved a cut-short link still saves a usable checkpoint",
+      "status": "COMPLETE",
+      "produces": "checkpoint"
+    }
+  ]
+}

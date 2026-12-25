@@ -139,6 +139,14 @@
       "tier": "none",
       "enforcement": "none",
       "reason": "A rule about WHERE a process runs, which leaves no trace in repo state -- the gate can quantify over files and cannot see a peer session's CPU load. It is recorded here so the denominator is honest rather than because a check exists. The nearest enforceable shadow is that tier 0 stays seconds-range so the gate itself is never the heavy job."
+    },
+    {
+      "id": "kaggle-run-ledger-checked-before-every-push",
+      "statement": "Every Kaggle push is preceded by `scripts/kaggle/run_ledger.py --check <kernel> --slug <slug>`; a REFUSE verdict (already-measured cells, or a slug already in the ledger) means do not push, and every completed run gets a one-line ledger row.",
+      "source": "user request 2026-12-25 after the 2026-12-24 near-miss, recorded in wiki/glm_cds_duration_curve_stage0_result_2026-12-24.json (THE_REMAINING_QUOTA_HAS_NO_UNMEASURED_ARM_TO_SPEND_IT_ON_2026_12_24) and project_state ledger row 129",
+      "tier": "1",
+      "enforcement": "test:tests/test_run_ledger.py::test_the_base_arm_rerun_is_REFUSED_because_it_is_already_measured + test:tests/test_run_ledger.py::test_the_chunk1_run_is_NOT_refused_so_the_check_is_not_vacuous",
+      "honest_bound": "The TESTS pin that the checker refuses the measured case and spares the novel one. Nothing can intercept `kaggle kernels push`, so RUNNING the check before a push is model-discipline, not enforcement. A clean verdict means no overlap was found by a scan of COMMITTED results; a grid that was never committed is invisible to it."
     }
   ],
   "answered_questions": [
