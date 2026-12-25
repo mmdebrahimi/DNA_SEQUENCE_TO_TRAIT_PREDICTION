@@ -432,5 +432,27 @@
    "variance_scope": "The 23 are SCORING seeds on ONE chain, so a positive supports 'this chain's l4 scores above its l3', NOT 'duration is a live lever' in general. Training-run variance is a different component (the retrain a1-a5 arms); whether the standing check meant that one is unresolved and NOT assumed here."
   },
   "THE_BUDGET_PRICE_IS_EXTRAPOLATION_FORM_DEPENDENT_corrected_same_day": "RETRACTED as stated: '+2.81 points, BELOW the 3.00 bound' was presented as THE price of the remaining budget. It is the price under ONE extrapolation form. The same secant, re-derived from the same recorded end-to-end move (+5.1145 over l1->l3): per e-fold 1.9941 pts/e-fold -> the remaining 368,014 steps buy +2.81; linear in steps 6.276e-05 pts/step -> they buy +23.10. An 8x spread that STRADDLES the 3.00 bound, so this arithmetic does NOT settle whether duration can close the gap. Chunk 1's own increment likewise prices at +0.592 (per e-fold) or +1.914 (linear) -- the latter essentially AT the 1.9744 floor, not 30% of it. The per-e-fold form is the one the recorded shape uses, which is why it was reached for first; that is consistency with the record, NOT evidence the form is right. AND: deciding to stop spending on duration is the USER's long-run call, not a bookkeeping consequence of a null -- their standing direction is 'if we need to do the long run, let's do the long run'."
+ },
+ "THE_DECLARED_SEED_11_DROP_IS_A_MEASURED_NO_OP_AND_BOTH_UNITS_ARE_SIZED_2026_12_25": {
+  "why_this_was_checked": "Yesterday's fix added --drop-seed 11 to the chunk-1 scoring step. A drop that silently moved the answer would be worse than the refusal it removes, so it was measured rather than assumed -- on the one real pair where BOTH arms carry seed 11 (l1 and l3), where the run succeeds with and without the flag and the two outputs can be diffed.",
+  "result_BIT_IDENTICAL": "Every field matches across the two runs -- n_seeds 23, both verdict strings, WITHIN_EQUIVALENCE_BOUND, and mean / sd / ci95 / n in BOTH units. points.mean 5.114464639541486 and gap.mean -0.023095652173913035 are identical to the last digit. So the flag is needed ONLY to clear the seed-set gate and CANNOT change the primary.",
+  "the_mechanism_two_independent_guards": "The grader carries two separate protections and they were conflated. (1) A seed-set EQUALITY GATE that refuses arms covering different seeds and deliberately will NOT auto-intersect, in its own words because 'an automatic intersection would equally hide a cell that genuinely failed'. (2) An AUTOMATIC exclusion of the published seeds from the primary. Measured: l1-vs-l3 with 24 common seeds and NO flags returns PRIMARY n=23 and reconcile_seeds_present_in_this_grid [11] -- it detected and excluded seed 11 on its own. So the drop clears guard (1); guard (2) was already handling the validity question.",
+  "WHY_SEED_11_MUST_GO_is_stronger_than_the_arms_differing": "The grader's own field says the amended rule and n were BOTH CHOSEN AFTER SEEING seeds 7/11/13/17/19, so a cell at any of those is a reconcile cell proving the reloaded adapter reproduces the record -- not fresh evidence. Including one would pool a peeked seed into the primary. The drop is therefore REQUIRED for validity, not merely to satisfy a gate.",
+  "BOTH_UNITS_ARE_NOW_SIZED_a_gap_missed_until_now": {
+   "points": {
+    "half_width": 1.931112,
+    "bound": 3.0,
+    "hw_over_bound": 0.644
+   },
+   "gap": {
+    "half_width": 0.00882,
+    "bound": 0.0135,
+    "hw_over_bound": 0.653
+   },
+   "reading": "The ratios agree to within 1.4%, so the two units are almost exactly equally powered relative to their own bounds and NEITHER is the binding constraint. The dual-unit equivalence requirement is therefore not a hidden extra hurdle: a contrast that clears in one unit will usually clear in the other. Until this check the gap unit had never been sized against its 0.0135 bound at all.",
+   "direction_consistency": "gap mean -0.023096 is NEGATIVE (a smaller residual gap is better) while points mean +5.114465 is POSITIVE (more headroom closed is better) -- the two units move in opposite SIGNS for the same improvement, which is expected and is why a reader must not compare their signs directly.",
+   "scale_anchor": "the real l1->l3 move was 1.7x the gap bound (0.0231 vs 0.0135), so a chunk-1 positive of comparable size would clear in the gap unit too."
+  },
+  "limit": "measured on ONE real pair (l1 vs l3). It shows the flag is inert for THIS grid's published-seed set, not that any --drop-seed is always inert."
  }
 }
