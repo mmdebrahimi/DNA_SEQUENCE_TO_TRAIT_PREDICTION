@@ -341,14 +341,20 @@ def _write_arm_file(out_dir, label, seed, model, null, ceiling):
     # the tolerance absorbs "float serialisation, not disagreement" -- that first half had no test.
     ({"model": 1e-7}, True),                     # BELOW tolerance -> PASSES. Pins that `tol` is
                                                  # load-bearing and not effectively zero.
-    ({"model": 1e-4}, False),                    # the SMALLEST delta that can physically occur:
-                                                 # all 280 model/null/ceiling values in the
-                                                 # committed l3 artifacts are exact multiples of
-                                                 # 1e-4 (at 1e-3 only 23/280 are, so the grid is
-                                                 # real). So a genuine miss is >=100x the
-                                                 # tolerance and the gate is effectively BINARY.
-                                                 # The 1e-5 case above pins exactness but tests a
-                                                 # state the data cannot reach.
+    ({"model": 1e-4}, False),                    # the smallest delta seen in RAW arm values.
+                                                 # EVIDENCE CORRECTED 2026-12-25: first sourced
+                                                 # from 280 values in the assembled grid/result
+                                                 # artifacts -- the WRONG FILES, since the gate
+                                                 # reads the RAW arm file via cell_from_arm_file
+                                                 # and an assembler could have rounded. The right
+                                                 # evidence is the two committed OFF-STUB gate
+                                                 # records (glm_cds_base_n45_gate_record_
+                                                 # 2026-12-19.json, glm_cds_base_probe_result_
+                                                 # 2026-12-19.json): `observed` there IS the raw
+                                                 # read, and both reproduced their pinned literal
+                                                 # with delta EXACTLY 0.0 at 4 dp. Six raw values,
+                                                 # not 280 -- far fewer, but from the code path
+                                                 # that actually runs.
 ])
 def test_the_reconcile_gate_fires_on_every_number_it_pins(tmp_path, perturb, expect_pass):
     """Shown to fire, on each of the three pinned numbers separately. `null` and `ceiling` are
