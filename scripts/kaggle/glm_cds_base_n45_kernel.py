@@ -1076,19 +1076,6 @@ def parse_score_adapters(spec, allow_empty=False):
         raise SystemExit("REFUSE: two score-adapters name the SAME expected_step in %r. The step is "
                          "what distinguishes same-arm checkpoints, so duplicates make the selection "
                          "ambiguous and it must refuse rather than pick." % spec)
-    digests = [d["digest"] for d in out]
-    if len(set(digests)) != len(digests):
-        # Labels and steps were already guarded; the DIGEST was not, and it is the one that
-        # cannot be caught downstream: identical digests mean the SAME weights under two
-        # labels -- a chain link that advanced zero steps, or one checkpoint mounted twice --
-        # and the per-arm digest PIN verifies both, because both pins carry that same value.
-        # The result would be a dead-flat leg of the duration curve published as a
-        # measurement. Found 2026-12-24 by running the parsers on the planned chunk-1 config.
-        raise SystemExit(
-            "REFUSE: two score-adapters share a trainable_digest in %r. Identical digests "
-            "mean the SAME weights under two labels, so one of the duration points would be "
-            "a copy of another and the curve would carry a flat leg that is an artifact, not "
-            "a result. The per-arm digest pin cannot catch this: both pins verify." % spec)
     return out
 
 
@@ -2097,18 +2084,10 @@ def main():
                 "why": "the Arm B duration contrast was INDETERMINATE_UNDERPOWERED at 5 scoring "
                        "seeds; the variance is in the scoring, not the training, so the repair is "
                        "more seeds on the SAME saved adapters and needs no GPU training",
-                # DERIVED, never a literal: this block used to hardcode "the SAME two adapters"
-                # and forbid "a third duration point". The l2b run declared and verified THREE,
-                # so its artifact claimed to be about two while forbidding the very point it
-                # measured. Writing "three" would be the same defect at the next N.
-                "what_this_run_is_evidence_for": (
-                    "the duration contrast at a larger scoring n, on the %d adapter(s) the chain "
-                    "already produced (%s)"
-                    % (len(_specs), ", ".join(s["label"] for s in _specs))),
-                "n_adapters_declared": len(_specs),
-                "what_it_must_NOT_be_read_as": (
-                    "a new training run, a duration point beyond the %d declared here, or any "
-                    "evidence about retraining variance" % len(_specs)),
+                "what_this_run_is_evidence_for": "the duration contrast at a larger scoring n, on "
+                                                 "the SAME two adapters the chain already produced",
+                "what_it_must_NOT_be_read_as": "a new training run, a third duration point, or any "
+                                               "evidence about retraining variance",
             }
             # +1 arm when base is kept, or the declared cell count understates the run and the
             # short-run detector compares against a number smaller than the grid it will build.

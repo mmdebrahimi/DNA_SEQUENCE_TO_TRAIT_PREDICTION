@@ -19,6 +19,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pathlib
 import pytest
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -566,16 +567,44 @@ def test_distinct_digests_are_accepted_so_the_digest_guard_is_not_vacuous():
     assert [d["expected_step"] for d in got] == [88287, 118760]
 
 
+def _pinned_record_kernels():
+    """Kernel filenames that are PINNED HISTORICAL RECORDS, read from the pin tables themselves.
+
+    IMPORTED, never hand-listed. A hand list beside the tables is the drift this repo keeps
+    re-learning: the exemption would silently stop matching the moment a kernel is pinned or
+    unpinned, and an exemption that over-matches turns this whole check into a pass.
+    """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_pins_for_guard", pathlib.Path(__file__).with_name("test_build_glm_cds_capacity_kernel.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return set(mod.PUSHED_KERNELS) | set(mod.OPEN_SERIES_KERNELS)
+
+
 def test_every_kernel_carrying_the_parser_also_carries_the_digest_guard():
     """The parser is duplicated across the emitted kernels, so a guard added to one of them is a
     guard eight files can drift away from. This asserts presence in ALL of them and reports the
-    count, so a run that examined nothing cannot read as a pass."""
+    count, so a run that examined nothing cannot read as a pass.
+
+    PINNED RECORDS ARE EXEMPT, and that is the point rather than a loophole. A kernel already
+    pushed to a burned slug is the committed record of what produced its wiki/ numbers; adding a
+    refusal it never ran falsifies that record, and the slug cannot be re-pushed, so the guard
+    could never fire there anyway. Measured 2026-12-25: six records carried a guard added ~10h
+    AFTER their runs, which is why they were reverted. The exemption is IMPORTED from the pin
+    tables and BOTH counts are asserted -- exempt and examined -- so it cannot quietly swallow
+    every file and still read green.
+    """
     import ast
 
-    checked = []
+    records = _pinned_record_kernels()
+    checked, exempt = [], []
     for path in sorted((_ROOT / "scripts" / "kaggle").glob("*.py")):
         text = path.read_text(encoding="utf-8")
         if "def parse_score_adapters" not in text:
+            continue
+        if path.name in records:
+            exempt.append(path.name)
             continue
         fn = None
         for node in ast.parse(text).body:
@@ -586,8 +615,16 @@ def test_every_kernel_carrying_the_parser_also_carries_the_digest_guard():
         assert 'd["digest"] for d in out' in body, (
             "%s carries parse_score_adapters without the duplicate-digest guard" % path.name)
         checked.append(path.name)
-    assert len(checked) >= 8, "expected >=8 kernels carrying the parser, examined %d: %s" % (
-        len(checked), checked)
+    assert len(checked) >= 2, (
+        "expected >=2 NON-RECORD kernels carrying the parser, examined %d: %s. The floor is the "
+        "TEMPLATE plus chunk-1, which is staged for a push and therefore still live -- the guard "
+        "must hold on anything that can still run. If this drops, the exemption is swallowing a "
+        "live kernel." % (len(checked), checked))
+    assert len(exempt) >= 7, (
+        "expected >=7 pinned records to be exempt, got %d: %s. If this collapses the exemption "
+        "stopped matching the pin tables and the check above is grading the wrong set." % (
+            len(exempt), exempt))
+    assert not (set(checked) & set(exempt)), sorted(set(checked) & set(exempt))
 # ---- the vacuous-reconcile branch, BOTH arms -------------------------------------------------
 # WHY BOTH. The gate used to set all_reproduced=None, note reconcile_VACUOUS and `return True` on
 # ANY empty-rows case, while its own comment said "anywhere else it is a defect" -- so the one

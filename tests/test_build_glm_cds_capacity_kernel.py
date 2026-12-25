@@ -108,6 +108,22 @@ def test_parameterization_did_not_change_what_the_builder_emits(tmp_path):
 # itself: the fix went to one file and the test named the file that had just been edited, so the
 # sibling shipped broken. Derived from the pairs rather than hand-listed per test.
 PUSHED_KERNELS = {
+    # HAND COPIES, recipe None -- they are not builder emissions, so they claim no recipe and are
+    # excluded from the recipe-coverage check below by the `if r is not None` filter.
+    # Both digests are the bytes that ACTUALLY RAN, established from Kaggle lastRunTime (UTC)
+    # against this repo's commit times, not from whatever is newest on disk:
+    #   curve  -- ran as glm-cds-duration-curve-l2 / l2b at 2026-12-24 17:52 / 18:11 UTC, then was
+    #             edited by 0a40137f at 22:54 -0500, HOURS LATER. Reverted 2026-12-25 to the as-run
+    #             bytes. It was unclassified, and an unclassified kernel has NO pin, so its drift was
+    #             undetectable -- which is exactly the hole the coverage check below exists to close.
+    #   link4  -- ran as glm-cds-chain-l4-chunk-a at 2026-12-25 00:20:52 UTC = 2026-12-24 19:20:52
+    #             -0500, and its last edit (fea79056) is 19:20:43 -0500: NINE SECONDS EARLIER. The
+    #             edit precedes the run, so the file on disk IS what ran and needs no revert. That
+    #             9s gap is also what establishes lastRunTime as UTC rather than local.
+    "glm_cds_scoreonly_curve_kernel.py": (
+        None, "6abfbe7d256778cf93910f69063d79e5de9bac6198f4d59ef00ee16cca5643a7"),
+    "glm_cds_cond_link4_kernel.py": (
+        None, "c44925cd127cefebbd6cfcf16ca8d793a4e190032b2cf26cb5df345a99f0f439"),
     # EVERY emitted kernel here has been PUSHED to a Kaggle slug, and a Kaggle slug is single-use in
     # this project (NEXT.md records the burned list). So the committed file's remaining value is that
     # it IS the artifact that ran -- the record of what produced the numbers in wiki/. Re-emitting it
