@@ -252,5 +252,34 @@
   },
   "WHAT_THIS_DOES_NOT_LICENSE": "comparing l4 to BASE. duration_curve_verdict returns base_comparison REFUSED_BY_DESIGN and that stands -- the curve carries no CI for a crossing claim. Extending the CURVE is permitted; checkpoint-vs-BASE stopping is not.",
   "the_expectation_this_tests_and_may_refute": "carrying the late rate (15.2652 pts/e-fold, CI95 [9.8773, 20.6530]) forward predicts roughly +4.5 points at ~118,840. That extrapolates ~0.29 e-folds past the 0.37 it was measured over, so NOTHING here shows the acceleration continues -- which is exactly what the fourth point tests. A flat or negative result is a REAL outcome, not a failed run."
+ },
+ "HOW_THE_FOURTH_POINT_MUST_ACTUALLY_BE_SCORED_measured_2026_12_24": {
+  "the_plan_this_REPLACES": "'score l4 alone and merge its arm files with the committed l2b grid'. Unworkable for two separate measured reasons, neither visible without reading the producers.",
+  "reason_1_reconciling_an_arm_REQUIRES_scoring_it": "the reconcile gate resolves its adapter via arm_paths, which is keyed by the arms the run SCORES (from SCORE_ADAPTERS), and REFUSES a reconcile entry naming an unscored arm -- 'A gate that silently skips its own cell verifies nothing.' There is NO load-but-do-not-score seam, so 'score l4, reconcile l1/l3' cannot be configured at all.",
+  "reason_2_every_reconcile_cell_COLLIDES_on_a_merge": "build_cds_grid_from_arms REFUSES on a duplicate cell key ('two files map to cell') -- the silent-overwrite trap is already guarded. But a reconcile cell by definition re-scores a cell that ALREADY exists in the committed grid, so every reconcile arm file collides. A merge would need the reconcile arm files excluded, and the verdict read from the run's SUMMARY instead (which refuse_unless_instrument_verified already does).",
+  "WHAT_TO_DO_INSTEAD_and_it_is_STRICTLY_BETTER": "score the pre-registered PRIMARY triple TOGETHER in one run. Then there is no merge, no collision, and the triple is internally consistent BY CONSTRUCTION -- comparability stops resting on 'scoring is deterministic given (model, seed)', which is on this project's own RETRACTED list. The SECONDARY stability triple is read from the committed l2b grid and is unaffected.",
+  "the_reconcile_pin_is_VERIFIED_not_assumed": {
+   "committed_l3_88287_cds_seed11": {
+    "model": 0.924,
+    "null": 0.9977,
+    "ceiling": 0.6226
+   },
+   "kernel_default_RECONCILE": "l3_88287:11:0.92400:0.99770:0.62260",
+   "exact_match": true,
+   "l2_has_no_seed_11_cell": true,
+   "so": "l3 is the ONLY valid reconcile arm inside the primary triple; the kernel default works unchanged."
+  },
+  "COST_AND_QUOTA_measured_2026_12_24": {
+   "per_cell": "4.14 min (71 cells / 293.82 min, from the l2b run)",
+   "full_curvature_run_l2_l3_l4_23_seeds_plus_1_reconcile": "70 cells = 4.83 h",
+   "minimum_decisive_run_l3_l4_23_seeds_plus_1_reconcile": "47 cells = 3.24 h",
+   "quota_now": "25.72 h used / 4.28 h left, weekly refresh 2026-12-26T00:00:00Z",
+   "verdict": "4.83 h does NOT fit; 3.24 h does, and the running link still has ~1 h to spend."
+  },
+  "SO_IT_IS_CHUNKED_as_the_owner_asked": {
+   "chunk_1_now": "l3 + l4 on the 23 seeds + the l3 seed-11 reconcile = 47 cells ~3.24 h. This yields the PAIRED l3->l4 delta with a CI through contrast(), which IS the core of the pre-registered primary question ('did the late acceleration continue'). Two points cannot give curvature, and no curvature claim will be made from it.",
+   "chunk_2_after_the_2026_12_26_refresh": "add l2 to make the full three-arm curvature run. Reported alongside, not instead.",
+   "why_this_is_not_optional_stopping": "the 2-point delta is reported REGARDLESS of its sign, and all three outcome shapes were named in advance. What the chunking allocates is BUDGET, not which result to keep."
+  }
  }
 }
