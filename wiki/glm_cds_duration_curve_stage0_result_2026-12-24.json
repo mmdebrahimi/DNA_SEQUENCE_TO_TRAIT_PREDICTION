@@ -102,5 +102,89 @@
    "so": "the budget stop is GUARANTEED to fire, which is exactly what this link exists to witness. The lower rate makes the shortfall larger, not the experiment worse."
   },
   "arithmetic_reconciles_independently": "500,293 = n_batches x 17 epochs -> n_batches = 29,429; the reported 'ep 3, batch 2456' gives 3*29,429 + 2,456 = 90,743, matching the reported step 90,750 within the probe offset."
+ },
+ "PAIRED_PER_SEED_ANALYSIS_2026_12_24_narrows_the_8x_rate_uncertainty": {
+  "method": "all three arms on the SAME 23 seeds, differenced PER SEED, through the grader's own percent_closed via _G.cell/_G.seeds_in (not a re-implementation). t(0.975, df=22)=2.074.",
+  "levels": {
+   "l1_6792": {
+    "mean": 6.1813,
+    "sd": 4.1112,
+    "se": 0.8572
+   },
+   "l2_61198": {
+    "mean": 5.7014,
+    "sd": 2.8367,
+    "se": 0.5915
+   },
+   "l3_88287": {
+    "mean": 11.2958,
+    "sd": 4.2518,
+    "se": 0.8866
+   }
+  },
+  "PAIRED_CONTRASTS": {
+   "l1->l2": {
+    "delta": -0.4799,
+    "ci95": [
+     -2.4567,
+     1.4969
+    ],
+    "half_width": 1.9768,
+    "seeds_improving": "11/23",
+    "verdict": "INCLUDES 0 -- FLAT"
+   },
+   "l2->l3": {
+    "delta": 5.5944,
+    "ci95": [
+     3.6198,
+     7.5689
+    ],
+    "half_width": 1.9745,
+    "seeds_improving": "21/23",
+    "verdict": "EXCLUDES 0 -- REAL"
+   },
+   "l1->l3": {
+    "delta": 5.1145,
+    "ci95": [
+     3.1832,
+     7.0457
+    ],
+    "half_width": 1.9312,
+    "seeds_improving": "20/23",
+    "verdict": "EXCLUDES 0"
+   }
+  },
+  "WHAT_THIS_SETTLES": "the lower leg's FLATNESS is now backed by a CI rather than only by comparison to a floor -- 11 of 23 seeds improving is a coin flip, so 'training made it worse' was never the right reading. And the upper-leg jump is DECISIVE at 21 of 23 seeds improving; it is not noise.",
+  "THE_RATE_WITH_ITS_OWN_UNCERTAINTY": {
+   "upper_leg_l2_to_l3": {
+    "e_folds": 0.3665,
+    "rate": 15.2652,
+    "ci95": [
+     9.8773,
+     20.653
+    ]
+   },
+   "full_secant_l1_to_l3": {
+    "e_folds": 2.5648,
+    "rate": 1.9941,
+    "ci95": [
+     1.2411,
+     2.747
+    ]
+   },
+   "the_point": "even the PESSIMISTIC bound of the upper leg (9.8773) is ~5x the full secant (1.9941), so the acceleration survives its own uncertainty. The 8x planning ambiguity is narrowed: the two rates are not equally plausible readings of the same data -- the upper leg's interval does not come close to the secant."
+  },
+  "STEPS_TO_THE_NEXT_RESOLVABLE_INCREMENT_ACROSS_THE_RATE_CI": {
+   "at_upper_ci_20.6530": 97127,
+   "at_point_15.2652": 100448,
+   "at_lower_ci_9.8773": 107775,
+   "running_link_projects_to": "~118,000 (123.8 steps/min x 240 min from 88,287)",
+   "so": "the link pushed for PROCESS reasons -- to witness the chunk boundary -- is ALSO projected to clear one resolvable increment even on the pessimistic bound."
+  },
+  "TWO_HONEST_LIMITS": {
+   "pairing_helps_LESS_than_assumed": "paired half-width 1.9745 vs an unpaired ~2.21 for l2->l3 -- only ~11% tighter. The seeds correlate less across arms than assumed, so the precision comes mostly from n=23, NOT from pairing. Do not credit the design for more than it did.",
+   "this_is_an_EXTRAPOLATION": "projecting to ~118,000 runs the upper-leg rate ~0.29 e-folds past its measured 0.37 -- comparable in size to the measurement itself. Nothing here shows the acceleration CONTINUES; the curve could plateau immediately after l3. That is exactly what the 4th point tests."
+  },
+  "half_width_near_the_floor_is_NOT_a_re_derivation": "the three half-widths land at 1.93-1.98 against a stated 1.97 resolution floor, but that floor came from a DIFFERENT contrast at n=34. The agreement is coincidental in origin; do not report the floor as independently re-derived here."
  }
 }
