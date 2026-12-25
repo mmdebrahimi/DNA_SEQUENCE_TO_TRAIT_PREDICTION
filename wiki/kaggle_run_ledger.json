@@ -26,34 +26,38 @@
     {
       "slug": "glm-cds-sizing-probe-v1",
       "date": "unknown",
-      "kernel": "glm_cds_cond_kernel.py",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
       "did": "sizing probe 1 of 4; failed early",
       "status": "FAILED",
-      "produces": "none"
+      "produces": "none",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
     },
     {
       "slug": "glm-cds-sizing-probe-v2",
       "date": "unknown",
-      "kernel": "glm_cds_cond_kernel.py",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
       "did": "sizing probe 2 of 4; failed early",
       "status": "FAILED",
-      "produces": "none"
+      "produces": "none",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
     },
     {
       "slug": "glm-cds-sizing-probe-v3",
       "date": "unknown",
-      "kernel": "glm_cds_cond_kernel.py",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
       "did": "sizing probe 3 of 4; failed early",
       "status": "FAILED",
-      "produces": "none"
+      "produces": "none",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
     },
     {
       "slug": "glm-cds-sizing-probe-v4",
       "date": "unknown",
-      "kernel": "glm_cds_cond_kernel.py",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
       "did": "sizing probe 4 of 4; the one that measured; motivated the local dry-run rule",
       "status": "COMPLETE",
-      "produces": "record"
+      "produces": "record",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
     },
     {
       "slug": "glm-queue-probe-bare-a",

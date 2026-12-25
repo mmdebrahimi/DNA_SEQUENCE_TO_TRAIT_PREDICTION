@@ -204,15 +204,29 @@ PUSHED_KERNELS = {
 #:     restoring smoke1 would not LOSE it -- but it would leave this one file alone in the family
 #:     without it, and `verify_auto_resume_mount.py` reads it. Declared rather than reverted.
 PUSHED_DIGESTS_MEASURED_2026_12_25 = {
-    "glm_cds_capacity_kernel.py": {"glm-cds-capacity-v1": "de4069fe9580"},
-    "glm_cds_cond_smoke1_kernel.py": {"glm-cds-chain-smoke-a": "806f6b452013"},
-    "glm_cds_cond_kernel.py": {
-        "glm-cds-cond-v1": "20d72beb05f2",
-        "glm-cds-sizing-probe-v1": "572b9cd97744",
-        "glm-cds-sizing-probe-v2": "862637397a57",
-        "glm-cds-sizing-probe-v3": "862637397a57",   # same bytes as v2 -- pushed twice unchanged
-        "glm-cds-sizing-probe-v4": "37961a4958cd",
-    },
+    "glm_cds_base_n45_kernel.py": {"glm-cds-base-n45": "e9b2d763627b"},
+    "glm_cds_base_probe_kernel.py": {"glm-cds-base-probe-a": "0e05c89131e0"},
+    "glm_cds_capacity_kernel.py": {"glm-cds-capacity-v1": "de4069fe9580"},   # pin matches NONE -> see PIN_IS_NOT_AS_RUN
+    "glm_cds_cond_kernel.py": {"glm-cds-cond-v1": "20d72beb05f2"},   # pin matches NONE -> see PIN_IS_NOT_AS_RUN
+    # CORRECTED 2026-12-25: the four sizing-probe slugs were attributed to cond_kernel by the
+    # run ledger. MEASURED: their pushed bytes match commits of glm_cds_sizing_probe_kernel.py
+    # and no commit of cond_kernel. Trusting the ledger's kernel field over the pushed bytes
+    # put a WRONG reason into this file (see PIN_IS_NOT_AS_RUN).
+    "glm_cds_sizing_probe_kernel.py": {"glm-cds-sizing-probe-v1": "572b9cd97744",
+                                       "glm-cds-sizing-probe-v2": "862637397a57",
+                                       "glm-cds-sizing-probe-v3": "862637397a57",
+                                       "glm-cds-sizing-probe-v4": "37961a4958cd"},   # pin matches NONE -> see PIN_IS_NOT_AS_RUN
+    "glm_cds_cond_link1_kernel.py": {"glm-cds-chain-l1": "8c0f3f09160f"},
+    "glm_cds_cond_link2_kernel.py": {"glm-cds-chain-l2": "f83aa4abc4db"},
+    "glm_cds_cond_link3_kernel.py": {"glm-cds-chain-l3": "c81415eb3130"},
+    "glm_cds_cond_link4_kernel.py": {"glm-cds-chain-l4-chunk-a": "c44925cd127c"},
+    "glm_cds_cond_smoke1_kernel.py": {"glm-cds-chain-smoke-a": "806f6b452013"},   # pin matches NONE -> see PIN_IS_NOT_AS_RUN
+    "glm_cds_cond_smoke2_kernel.py": {"glm-cds-chain-smoke-b": "33d6ab54dfa1"},
+    "glm_cds_retrain_replicate_kernel.py": {"glm-cds-retrain-a1": "5c5f275c5e33", "glm-cds-retrain-a2": "5c5f275c5e33", "glm-cds-retrain-a3": "5c5f275c5e33", "glm-cds-retrain-a4": "5c5f275c5e33", "glm-cds-retrain-a5": "5c5f275c5e33"},
+    "glm_cds_scoreonly_a_kernel.py": {"glm-cds-scoreonly-a": "36f5507bf6b5", "glm-cds-scoreonly-a2": "ad347a1c8e40"},
+    "glm_cds_scoreonly_b_kernel.py": {"glm-cds-scoreonly-b": "2a0d097b91bd"},
+    "glm_cds_scoreonly_base_kernel.py": {"glm-cds-base-at-blocka-seeds": "7844d611c29d"},
+    "glm_cds_scoreonly_curve_kernel.py": {"glm-cds-duration-curve-l2": "a4aa22976348", "glm-cds-duration-curve-l2b": "a4aa22976348"},
 }
 
 #: Pins that are KNOWINGLY not the pushed bytes, each with the reason it cannot be. A pin absent
@@ -222,8 +236,16 @@ PIN_IS_NOT_AS_RUN = {
         "also the builder's payload-equivalence reference, which has legitimately evolved since the "
         "2026-12-08 push; restoring the pushed bytes would break that comparison",
     "glm_cds_cond_kernel.py":
-        "pushed under 5 slugs as 4 distinct byte-versions -- no single digest can be the record of "
-        "all five, so this is structural and not drift",
+        "REASON CORRECTED 2026-12-25 -- it is the CURRENT DEFAULT EMISSION that the link kernels "
+        "are diffed against (test_cds_chain_resume.py asserts it differs from link1 in exactly 4 "
+        "lines, all CDS_ env defaults, with equal line counts), so restoring its single push "
+        "(glm-cds-cond-v1, 20d72beb) would break that. Same two-contract case as capacity. The "
+        "earlier reason -- 5 slugs, 4 byte-versions -- described the SIZING-PROBE kernel; the run "
+        "ledger had mis-attributed those four slugs and I trusted it over the pushed bytes",
+    "glm_cds_sizing_probe_kernel.py":
+        "genuinely multi-push: 4 slugs, 3 distinct byte-versions (v2 and v3 share bytes, pushed "
+        "twice unchanged), so no single digest can record them all -- structural, not drift. This "
+        "is the file the mis-attributed reason actually belonged to",
     "glm_cds_cond_smoke1_kernel.py":
         "a post-push commit propagated the arm_name fix here and to every sibling; reverting this "
         "one file alone would leave it the only link kernel without it",
@@ -839,7 +861,11 @@ def test_every_pin_either_matches_a_real_push_or_says_why_it_cannot():
     for kernel, (_recipe, pinned) in PUSHED_KERNELS.items():
         measured = PUSHED_DIGESTS_MEASURED_2026_12_25.get(kernel)
         if measured is None:
-            continue                      # not covered by the 2026-12-25 pull; nothing to check
+            # Not covered by the 2026-12-25 pull. 15 of 16 pins ARE covered; the exception is
+            # whichever kernel has no slug in the run ledger's CDS series, and it is skipped
+            # rather than guessed at. Recording ALL pulled digests (not only the 3 divergent
+            # ones) is what lets this catch a NEW divergence instead of only re-checking known ones.
+            continue
         if any(pinned.startswith(d) for d in measured.values()):
             assert kernel not in PIN_IS_NOT_AS_RUN, (
                 "%s is declared as not-as-run, but its pin DOES match a pushed digest -- delete the "
