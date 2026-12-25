@@ -536,9 +536,60 @@ def test_the_shuffled_slice_control_is_declared_in_the_arms_ledger():
     walk(led)
     assert len(found) == 1, "the control arm must be declared exactly once"
     arm = found[0]
-    assert arm["status"] == "planned", "it has produced no number"
-    assert "NOT YET RUN" in arm["evidence"]
-    assert "100.0 pct A-initial" in arm["evidence"], "its reason must travel with it"
+
+    # STATE-AWARE 2026-12-25, and STRICTER than the version it replaces. This used to assert
+    # status == "planned" with the message "it has produced no number". That was right until the
+    # arm RAN: it executed in link 1 on 2026-12-14 (slug glm-cds-chain-l1, 6792/6792 steps) and
+    # resolved to a number, so the old assertion had been demanding a FALSE state for ten days --
+    # a permanently-red check, which is the condition that trains readers to discount red.
+    #
+    # What R6 actually protects is that a declared arm cannot EVAPORATE, and that it dies only by
+    # its OWN executed evidence. Both are still enforced: exactly-once above, and below a
+    # "measured" is required to carry the evidence that word claims. Flipping the literal to
+    # "measured" would have satisfied the test while checking nothing -- the failure mode here is
+    # an arm reading measured with no number, because that silently stops blocking its ceiling.
+    assert arm["status"] in ("planned", "measured"), (
+        "unknown arm status %r -- 'planned' blocks the ceiling criterion and 'measured' releases "
+        "it, so a third value has no defined effect on R5." % arm["status"])
+
+    if arm["status"] == "planned":
+        assert "NOT YET RUN" in arm["evidence"]
+        assert "100.0 pct A-initial" in arm["evidence"], "its reason must travel with it"
+        assert arm.get("metric") is None, (
+            "a 'planned' arm carries a metric %r, so one of the two is wrong" % arm.get("metric"))
+    else:
+        # MEASURED MUST MEAN A NUMBER EXISTS. Nothing else in the repo checked this.
+        assert isinstance(arm.get("metric"), (int, float)), (
+            "arm is 'measured' but its metric is %r. 'measured' releases the ceiling criterion, so "
+            "a non-numeric metric means R5 was satisfied by a word rather than by a result."
+            % arm.get("metric"))
+        assert arm.get("resolved_at"), "a measured arm must record WHEN it resolved"
+        # The bar field is "<path> <CLAUSE>", not a bare path -- caught by this assertion's first
+        # draft, which treated the whole string as a filename. Verify BOTH halves: a measurement
+        # cites a specific clause of a specific bar, and a clause name that appears in no bar is
+        # as unre-checkable as a missing file.
+        bar_path, _, clause = arm["bar"].partition(" ")
+        bar = Path(__file__).resolve().parents[1] / bar_path
+        assert bar.is_file(), (
+            "the measured arm cites bar %r, which is absent -- a measurement graded against a bar "
+            "that does not exist on disk cannot be re-checked" % bar_path)
+        assert clause.strip(), (
+            "the measured arm cites a bar FILE with no clause, so which rule graded it is unstated")
+        assert clause.strip() in bar.read_text(encoding="utf-8"), (
+            "the measured arm is graded by clause %r, which does not appear in %s -- so the bar it "
+            "names cannot be the bar it was graded against" % (clause.strip(), bar_path))
+        ev = arm["evidence"]
+        # NOT a blanket ban on the string. This arm's evidence QUOTES its own prior state --
+        # "The prior evidence string ended 'NOT YET RUN' ... correcting it here rather than
+        # leaving a measured arm reading as unrun" -- which is exactly the provenance a ledger
+        # should keep, and a `not in` check forbids it. What must not happen is the evidence
+        # still READING as unrun, so the check is on how it ENDS.
+        assert not ev.rstrip().rstrip(".").endswith("NOT YET RUN"), (
+            "a measured arm's evidence still ENDS 'NOT YET RUN', so it reads as unrun whatever the "
+            "status field says")
+        assert "glm-cds-chain-l1" in ev, (
+            "a measured arm's evidence must name the slug that produced it, so the number can be "
+            "traced to a run rather than asserted")
 
 
 @pytest.mark.skipif(not SLICE.exists(), reason="artifact absent")
