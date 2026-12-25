@@ -165,6 +165,39 @@ PUSHED_KERNELS = {
     "glm_cds_base_probe_kernel.py":      ("base-scoreonly-probe", "0e05c89131e057afd7da41f1fed72426e2f71bc9b2650f343926d95443472bb2"),
     "glm_cds_scoreonly_base_kernel.py":  ("base-at-blockA-seeds", "7844d611c29dba1d7e880247cc333dca39bae74b7061da254726d310777c6709"),
     "glm_cds_base_n45_kernel.py":        ("base-n45",             "e9b2d763627b24544c664cdaf302d1ed3a409686a0fe6f6f415f98cc4d4ae979"),
+    # SERIES CLOSED 2026-12-25, which is what moved this entry here from OPEN_SERIES_KERNELS.
+    # Earned, not convenient: Kaggle reports all five replicates (a1..a5) COMPLETE, run 2026-12-24
+    # between 04:45 and 11:19 UTC, while both template-editing commits landed at 21:14 and 22:54
+    # -0500 the same day -- 10-15h LATER under either timezone reading. So every replicate ran the
+    # pinned bytes and Stage A's identity precondition HELD for the whole series. Nothing further
+    # will be pushed to it, so the template-currency obligation (which exists only to catch an edit
+    # landing MID-series) no longer has a series to protect. Its raw-byte pin did NOT lapse with the
+    # closure -- see RAW_PINNED_KERNELS, which is keyed independently of open/closed for that reason.
+    "glm_cds_retrain_replicate_kernel.py": (
+        "retrain-replicate",     "5c5f275c5e337a90ea23deb2f6ea4fbb939c88b38c62c034447b2dcfefc4a627"),
+}
+
+# Kernels about to be pushed but NOT yet pushed. A third class, because the other two each assert
+# something false about one: PUSHED claims a burned slug exists (it does not, so nothing is
+# unrepeatable yet) and OPEN_SERIES claims replicates must match an in-flight run (there is none).
+# What IS true is that the bytes are the ones a dry-run was driven against, so an edit between the
+# dry-run and the push silently invalidates that evidence -- which is the whole reason the dry-run
+# exists. A staged kernel is STILL LIVE: it must carry every guard a live kernel carries, so it is
+# deliberately NOT exempted from the duplicate-digest-guard check in tests/test_cds_score_only.py.
+STAGED_KERNELS = {
+    "glm_cds_scoreonly_chunk1_kernel.py": (
+        None, "af695d154fd9f2282bdb4f52db486ca2934e9286cac83d59c3712c1b7c673013"),
+}
+
+# Raw-BYTE pins, keyed independently of whether a series is open or closed. The normalised pin is
+# EOL-independent; this one is not, and that is the point: the push script copies WORKING-COPY
+# bytes, so on a differently-configured checkout a later push would be assembled from different
+# bytes than the run already on Kaggle, and nothing downstream would notice. That hazard does not
+# expire when a series closes, so this table must not be reachable only through OPEN_SERIES_KERNELS
+# -- emptying that table would have silently retired both this check and its .gitattributes guard.
+RAW_PINNED_KERNELS = {
+    "glm_cds_retrain_replicate_kernel.py":
+        "042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36",
 }
 
 # The kernel whose push series is still OPEN. a1 is pushed and a2 is reserved, and Stage A's whole
@@ -172,15 +205,16 @@ PUSHED_KERNELS = {
 # pinned bytes AND currency against the template. The second is not a freshness convenience here; it
 # is a tripwire for the dangerous event, a template edit landing mid-series. Its remedy is the
 # OPPOSITE of the usual one, which is why it gets its own test and its own message.
-OPEN_SERIES_KERNELS = {
-    "glm_cds_retrain_replicate_kernel.py": (
-        "cds_cond_kernel_template.py", "retrain-replicate",
-        "5c5f275c5e337a90ea23deb2f6ea4fbb939c88b38c62c034447b2dcfefc4a627",
-        # The RAW-byte digest of the pushed file, which is what make_retrain_push_dir.py prints and
-        # what a2's push dir must reproduce. Kept beside the normalised pin, never in place of it.
-        "042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36",
-    ),
-}
+OPEN_SERIES_KERNELS = {}
+
+# Why the table above is EMPTY rather than deleted. Its two parametrized tests collect ZERO cases
+# against an empty dict, and pytest reports zero collected cases as GREEN -- so emptying it silently
+# retires the checks instead of failing. The machinery stays, and the emptiness is asserted to be
+# DELIBERATE by test_an_empty_open_series_table_is_declared_not_accidental below.
+OPEN_SERIES_CLOSED = (
+    "retrain-replicate closed 2026-12-25: all five replicates COMPLETE on Kaggle, every one run "
+    "10-15h BEFORE the first template edit, so the series never had an identity defect to catch. "
+    "Re-open by adding an entry here the moment a new multi-replicate series is pushed.")
 
 
 def _normalised_digest(path):
@@ -243,8 +277,8 @@ def test_an_open_series_kernel_is_pinned_and_still_current(kernel):
         "carries the old source, so re-emitting makes a2 a different arm." % kernel)
 
 
-@pytest.mark.parametrize("kernel", sorted(OPEN_SERIES_KERNELS))
-def test_the_open_series_raw_pin_is_backed_by_an_eol_declaration(kernel):
+@pytest.mark.parametrize("kernel", sorted(RAW_PINNED_KERNELS))
+def test_a_raw_byte_pin_is_backed_by_an_eol_declaration(kernel):
     """The raw-byte pin is only checkout-independent BECAUSE .gitattributes fixes the EOL.
 
     core.autocrlf=true on this host: the blob is stored LF and the working copy is CRLF, so without
@@ -253,6 +287,11 @@ def test_the_open_series_raw_pin_is_backed_by_an_eol_declaration(kernel):
     a2 would be assembled from different bytes than the a1 already running, and nothing downstream
     would notice. Fourth instance of the class .gitattributes documents three times.
     """
+    got = hashlib.sha256((ROOT / "scripts" / "kaggle" / kernel).read_bytes()).hexdigest()
+    assert got == RAW_PINNED_KERNELS[kernel], (
+        "%s raw-byte digest is %s, not the pushed %s. make_retrain_push_dir.py prints this value and "
+        "any later push dir must reproduce it; a mismatch means it would not be the same artifact as "
+        "the run already on Kaggle." % (kernel, got, RAW_PINNED_KERNELS[kernel]))
     attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
     want = "scripts/kaggle/%s" % kernel
     line = [l for l in attrs.splitlines() if l.strip().startswith(want)]
@@ -263,6 +302,49 @@ def test_the_open_series_raw_pin_is_backed_by_an_eol_declaration(kernel):
         "%s is declared %r. It must be eol=crlf: the pin is to bytes ALREADY PUSHED as a1, so "
         "normalising to LF makes every later replicate differ from the run in flight."
         % (kernel, line[0]))
+
+
+@pytest.mark.parametrize("kernel", sorted(STAGED_KERNELS))
+def test_a_staged_kernel_is_pinned_so_it_cannot_drift_between_dryrun_and_push(kernel):
+    """A staged kernel's evidence is a dry-run driven against THESE bytes.
+
+    The dry-run exists because four Kaggle submissions were burned at 30-70 min each on defects
+    that were locally detectable in seconds. An edit landing between that dry-run and the push
+    silently voids its result -- and unlike a drifted RECORD, nothing else would ever reveal it,
+    because there is no published number to contradict. The remedy here is the OPPOSITE of the
+    record case: re-run the dry-run and update the pin, do NOT revert on principle.
+    """
+    out = ROOT / "scripts" / "kaggle" / kernel
+    assert out.is_file(), "%s is staged for a push but MISSING" % kernel
+    _, pinned = STAGED_KERNELS[kernel]
+    got = _normalised_digest(out)
+    assert got == pinned, (
+        "%s DRIFTED (%s != %s) while STAGED for a push. Its dry-run evidence was produced against "
+        "the pinned bytes, so that evidence no longer describes what would be pushed. Re-run "
+        "scripts/kaggle/dryrun_kernel.py against it and update the pin in the same commit."
+        % (kernel, got, pinned))
+
+
+def test_an_empty_open_series_table_is_declared_not_accidental():
+    """parametrize over an empty dict collects ZERO cases, and zero cases report GREEN.
+
+    So emptying OPEN_SERIES_KERNELS does not fail its own tests -- it deletes them while leaving
+    the file looking fully covered. This asserts the emptiness was a decision, and that the one
+    obligation which does NOT expire with a closure (the raw-byte pin, plus its .gitattributes
+    backing) is still reachable from a table that is not the emptied one.
+    """
+    if not OPEN_SERIES_KERNELS:
+        assert OPEN_SERIES_CLOSED.strip(), (
+            "OPEN_SERIES_KERNELS is empty and no closure is declared, so its two parametrized "
+            "tests now examine nothing while reporting green. Either re-add the open series or "
+            "state in OPEN_SERIES_CLOSED which series closed and on what evidence.")
+        assert RAW_PINNED_KERNELS, (
+            "the open series closed AND no raw-byte pin survives anywhere. The raw pin guards the "
+            "push script copying working-copy bytes, which is a property of the checkout and does "
+            "NOT stop mattering when a series closes.")
+    for kernel in RAW_PINNED_KERNELS:
+        assert (ROOT / "scripts" / "kaggle" / kernel).is_file(), (
+            "%s carries a raw-byte pin but is absent, so that pin checks nothing" % kernel)
 
 
 def test_the_pin_actually_fires_on_a_changed_byte(tmp_path):
@@ -285,11 +367,16 @@ def test_every_emitted_kernel_and_every_recipe_is_covered_exactly_once():
     kaggle = ROOT / "scripts" / "kaggle"
     on_disk = {p.name for p in kaggle.glob("glm_cds_*_kernel.py")}
     pushed, openish = set(PUSHED_KERNELS), set(OPEN_SERIES_KERNELS)
-    assert not (pushed & openish), (
-        "a kernel is in BOTH classes, whose remedies contradict each other: %r" % sorted(pushed & openish))
-    assert on_disk == pushed | openish, (
+    staged = set(STAGED_KERNELS)
+    for a, b in (("PUSHED", "OPEN_SERIES"), ("PUSHED", "STAGED"), ("OPEN_SERIES", "STAGED")):
+        x, y = {"PUSHED": pushed, "OPEN_SERIES": openish, "STAGED": staged}[a], \
+               {"PUSHED": pushed, "OPEN_SERIES": openish, "STAGED": staged}[b]
+        assert not (x & y), (
+            "a kernel is in BOTH %s and %s, whose remedies contradict each other: %r"
+            % (a, b, sorted(x & y)))
+    assert on_disk == pushed | openish | staged, (
         "emitted kernels on disk %r are not exactly the classified set %r -- a kernel was added or "
-        "removed without classifying it" % (sorted(on_disk), sorted(pushed | openish)))
+        "removed without classifying it" % (sorted(on_disk), sorted(pushed | openish | staged)))
 
     claimed = [r for r, _ in PUSHED_KERNELS.values() if r is not None]
     claimed += [v[1] for v in OPEN_SERIES_KERNELS.values()]
