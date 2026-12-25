@@ -108,7 +108,7 @@ CHECKPOINT_OUT = os.environ.get("CDS_CHECKPOINT_OUT", "/kaggle/working/chain_ck"
 #: this replaces fired at 193.5 min REGARDLESS of the step cap, so links 2 and 3 of the planned
 #: chain (288 and 288 training minutes) would both have been silently truncated and would have
 #: reported their short step counts as finished work. Default reproduces 193.5 exactly.
-TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "395")) or None
+TRAIN_BUDGET_MIN = float(os.environ.get("CDS_TRAIN_BUDGET_MIN", "240")) or None
 #: Bumped whenever the checkpoint's contents change meaning. A link refuses a checkpoint written
 #: under a different contract rather than silently resuming from a shape it cannot interpret.
 CHAIN_CONTRACT = "cds-chain-resume-v1"
@@ -284,7 +284,7 @@ def max_seq_for_arm(context_bp):
 #: arms run this many steps, so the bare-CDS control is duration-matched to Arm A as well.
 STEP_CAP = 6792
 
-TIME_BUDGET_MIN = 430.0      # hard self-budget. NOT "well under the ~9 h GPU cap" -- that claim
+TIME_BUDGET_MIN = 300.0      # hard self-budget. NOT "well under the ~9 h GPU cap" -- that claim
                              # was removed 2026-12-12: wiki/kaggle_session_limits_2026-11-15.json
                              # records gpu_session_cap.status == UNRESOLVED (six probe routes
                              # failed; community figures disagree at 9 h / 12 h / 24 h). What IS
