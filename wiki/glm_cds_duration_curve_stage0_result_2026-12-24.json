@@ -344,5 +344,12 @@
       "machine_shape": "NvidiaTeslaT4 (enable_gpu alone provisions a P100 this kernel cannot run)",
       "note": "both values go into the kernel SOURCE (lines 146 and 157) -- the push API has no env field"
     }
+  },
+  "THE_REMAINING_QUOTA_HAS_NO_UNMEASURED_ARM_TO_SPEND_IT_ON_2026_12_24": {
+    "situation": "3.18 h of weekly GPU quota expires at the 2026-12-26T00:00:00Z refresh, 19.3 h away. Chunk 1 needs 3.24 h and does not fit. The question was whether any OTHER declared arm fits.",
+    "candidate_considered": "The base arm at the 23 fresh seeds. The scoring kernel itself names it -- 'the base arm at the fresh seeds stays DECLARED as a follow-on' -- it needs NO adapter mounts, and glm_cds_scoreonly_base_kernel.py's defaults are already exactly that configuration, down to a published base reconcile cell at seed 11. 23 cells = 1.59 h, a comfortable fit.",
+    "REJECTED_because_it_is_ALREADY_MEASURED": "wiki/glm_cds_base_n45_grid_2026-12-21.json holds 46 base cells and covers 23 of the 23 fresh seeds. Pushing it would have been a pure duplicate of a run that completed three days earlier.",
+    "the_trap_and_the_generalizable_lesson": "The kernel's defaults matching the intended run EXACTLY read as 'built and left ready'. They match because THAT RUN ALREADY HAPPENED -- glm-cds-base-n45, which is on the never-re-push slug list. A kernel's pre-configured defaults are a RECORD of the last run, not an invitation to repeat it. Check the committed grid for the seeds before reading readiness into a default.",
+    "decision": "Push NOTHING tonight. Letting 3.18 h expire is the correct outcome when no declared, unmeasured arm fits it -- spending quota because it expires is optimizing for utilization instead of for the question, and the near-miss here would have cost 1.59 h to learn nothing."
   }
 }
