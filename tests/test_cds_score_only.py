@@ -582,6 +582,16 @@ def _pinned_record_kernels():
     return set(mod.PUSHED_KERNELS) | set(mod.OPEN_SERIES_KERNELS)
 
 
+def _staged_kernels():
+    """STAGED kernels are NOT records and NOT exempt -- they can still run, so the guard must hold."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_staged_for_guard", pathlib.Path(__file__).with_name("test_build_glm_cds_capacity_kernel.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return set(mod.STAGED_KERNELS)
+
+
 def test_every_kernel_carrying_the_parser_also_carries_the_digest_guard():
     """The parser is duplicated across the emitted kernels, so a guard added to one of them is a
     guard eight files can drift away from. This asserts presence in ALL of them and reports the
@@ -615,11 +625,13 @@ def test_every_kernel_carrying_the_parser_also_carries_the_digest_guard():
         assert 'd["digest"] for d in out' in body, (
             "%s carries parse_score_adapters without the duplicate-digest guard" % path.name)
         checked.append(path.name)
-    assert len(checked) >= 2, (
-        "expected >=2 NON-RECORD kernels carrying the parser, examined %d: %s. The floor is the "
-        "TEMPLATE plus chunk-1, which is staged for a push and therefore still live -- the guard "
-        "must hold on anything that can still run. If this drops, the exemption is swallowing a "
-        "live kernel." % (len(checked), checked))
+    floor = 1 + len(_staged_kernels())
+    assert len(checked) >= floor, (
+        "expected >=%d NON-RECORD kernels carrying the parser (the TEMPLATE plus every STAGED "
+        "kernel), examined %d: %s. The floor is DERIVED, not a literal: a hardcoded 2 would go red "
+        "the moment a staged kernel is promoted to PUSHED after its push -- i.e. mid-run, for a "
+        "reason that is not a defect. If this fires, the exemption is swallowing a live kernel."
+        % (floor, len(checked), checked))
     assert len(exempt) >= 7, (
         "expected >=7 pinned records to be exempt, got %d: %s. If this collapses the exemption "
         "stopped matching the pin tables and the check above is grading the wrong set." % (

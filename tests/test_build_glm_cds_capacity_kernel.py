@@ -186,7 +186,10 @@ PUSHED_KERNELS = {
 # deliberately NOT exempted from the duplicate-digest-guard check in tests/test_cds_score_only.py.
 STAGED_KERNELS = {
     "glm_cds_scoreonly_chunk1_kernel.py": (
-        None, "af695d154fd9f2282bdb4f52db486ca2934e9286cac83d59c3712c1b7c673013"),
+        # RE-PINNED 2026-12-25 after porting the reconcile-gate refusal + the device refusal from
+        # the template, and re-running the dry-run against the ported bytes. The previous pin
+        # described a kernel that would NOT have refused a vacuous reconcile on a real run.
+        None, "f2d4d103de0a7ae360ddd65522d957e61e2e75109cb516d567b2c537ab57868c"),
 }
 
 # Raw-BYTE pins, keyed independently of whether a series is open or closed. The normalised pin is
