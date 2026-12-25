@@ -366,5 +366,54 @@
   "THE_ZERO_IS_THE_FIXTURE_NOT_A_FINDING": "The contrast came back exactly 0.0000 with sd 0.0000 because both arms are the same bytes BY CONSTRUCTION. That is a plumbing result and must never be read as evidence about duration. Worth keeping for one reason: it shows the degenerate case degrades honestly -- a zero-spread input yields an equivalence verdict and not a crash, a divide-by-zero, or a significance claim built on t = 0/0.",
   "what_this_does_NOT_prove": "That the chunk-1 RESULT will be interpretable. It proves the tools read the shape. The stats path on a NON-degenerate 2-arm input is covered by the grader's own self-check and by the real 3-arm l2b run, not by this fixture.",
   "scratch": ".chain_check_scratch/ is untracked, NOT gitignored, and carries a WHAT_THIS_IS.txt saying so. Removal is a recursive delete, which action_gate classifies destructive-local -> hard pause, so it was deliberately NOT deleted. Safe to remove; regenerable in one command."
+ },
+ "CHUNK1_IS_AN_ASYMMETRIC_TEST_AND_HOW_TO_READ_A_NULL_predeclared_2026_12_25_BEFORE_THE_DATA": {
+  "status": "PRE-REGISTERED -- written BEFORE chunk 1 is pushed, so the reading cannot be chosen after seeing the number. DRAFTED under execute-mode authority; it ADDS a reading rule for a 2-point chunk and changes NO frozen parameter (the equivalence bound stays 3.00, ALPHA stays 0.05, n stays 23). Surfaced for redirect.",
+  "the_variance_component_was_checked_against_the_contrast": "The standing instruction is to name which variance component a power estimate uses and confirm it is the one the contrast varies. Chunk 1's contrast is a PAIRED per-seed difference between two training lengths scored in one run on shared seeds and nulls. The l2b run already measured exactly that shape twice, so the estimate below uses the paired adjacent-level sd and NOT a pooled or across-arm spread.",
+  "PAIRED_ADJACENT_LEVEL_SD_measured_this_turn_from_the_committed_l2b_grid": {
+   "l1_to_l2": {
+    "step_gap": 54406,
+    "mean_points": -0.4799,
+    "sd": 4.5711,
+    "ci95": [
+     -2.4566,
+     1.4968
+    ],
+    "half_width": 1.9767
+   },
+   "l2_to_l3": {
+    "step_gap": 27089,
+    "mean_points": 5.5944,
+    "sd": 4.5658,
+    "ci95": [
+     3.62,
+     7.5688
+    ],
+    "half_width": 1.9744
+   },
+   "n_seeds": 23,
+   "THE_SD_IS_ESSENTIALLY_CONSTANT_and_that_is_the_finding": "4.5711 vs 4.5658 -- 0.1% apart across step gaps that differ 2x. The error bar is therefore a property of the SCORING setup (held-out test-set size and class balance), not of training length, which corroborates the note the arm files already carry. Consequence: training longer does NOT shrink the error bar, so the only levers on resolution are test-set size and seed count. Do not expect a longer run to buy precision.",
+   "arithmetic_reconciles": "-0.4799 + 5.5944 = +5.1145, which equals the recorded end-to-end l1->l3 mean EXACTLY."
+  },
+  "CHUNK_1_CAN_CONFIRM_CONTINUATION_BUT_A_NULL_CANNOT_CONFIRM_CESSATION": {
+   "increment": "l3 88,287 -> l4 118,786 = +30,499 steps = 0.2967 e-fold",
+   "expected_effect_by_which_rate_continues": {
+    "upper_leg_15.2652_per_e_fold": "+4.530 pts -- 2.3x the 1.9744-pt floor, RESOLVABLE",
+    "secant_1.9941_per_e_fold": "+0.592 pts -- 30% of the floor, NOT resolvable",
+    "lower_leg_-0.2183_per_e_fold": "-0.065 pts -- invisible"
+   },
+   "so": "The two hypotheses that say duration has stopped paying BOTH predict an effect below the resolution floor. Chunk 1 is therefore ASYMMETRIC: a positive result is decisive, a null is not. This was not previously recorded and is the reason the reading rule below exists."
+  },
+  "RECONCILED_with_the_recorded_steps_figure_NOT_a_conflict": "The recorded shape.steps_for_one_resolvable_increment = 100448 is a TOTAL step count, computed from l3 at the UPPER-LEG rate: 88,287 x e^(1.9744/15.2652) = 100,477, which is 29 steps (0.03%) from the recorded value. Expressed as an INCREMENT that is +12,190 steps. So the recorded figure and the +12,190 derived here are the same quantity in two forms, and l4 at 118,786 is well past it. At the SECANT rate the same increment is +149,342 steps, which chunk 1 supplies only 20% of.",
+  "THE_STRATEGIC_NUMBER_the_whole_remaining_budget_is_priced": "From l4 (118,786) to the authorized ceiling (486,800) is 368,014 steps = 1.411 e-fold. At the secant rate that ENTIRE remaining budget buys +2.81 points -- which is BELOW the 3.00-point equivalence bound the bar already set as the threshold of mattering. At the upper-leg rate it buys +21.53. So the duration question has a bounded answer either way: either the upper leg continues and duration is the lever, or it does not and duration provably cannot close the gap inside the authorized budget. Chunk 1 tests that fork.",
+  "THE_PRE_REGISTERED_READING_three_branches_on_the_l4_minus_l3_CI": {
+   "A_positive_and_clears": "CI excludes +3.00 from below -> the upper leg CONTINUES at this increment. Duration is a live lever. Chunk 2 then adds l2_61198 to measure the shape.",
+   "B_inside_the_bound": "CI lies entirely within +/-3.00 -> the supportable claim is a RATE statement: the gain per 30,499 steps is below the mattering threshold. It is NOT 'duration stopped working' and must not be written that way. Combined with the budget arithmetic above, that reading plus the secant rate means the remaining authorized budget cannot close the gap -- which is itself a decision.",
+   "C_straddles": "CI contains +3.00 -> INDETERMINATE at n=23 for this increment; claim neither branch. Worked example: an effect of +2.5 gives [+0.53, +4.47]. The genuinely indeterminate zone is roughly +1.0 to +5.0 points, so branch C is reachable and is not a formality.",
+   "why_this_had_to_be_written_now": "Branch B is the one that gets misread. Without this, a null lands and the natural sentence to write is 'training longer does not help' -- a claim the data would not support, because two of the three rate hypotheses predict a true nonzero effect that this increment cannot see."
+  },
+  "NO_CURVATURE_CLAIM_FROM_CHUNK_1": "Two points cannot speak about curve shape; the curvature verdict refuses anything but three, which was confirmed at the tool level 2026-12-25.",
+  "honest_limits": "The three rates are each ONE measurement of ONE increment at n=23; the lower and upper legs are single observations, not a fitted trend. The upper-leg rate in particular rests on a single +27,089-step contrast. Treating 15.2652 as a reliable rate would over-read it -- it is used here only to show that chunk 1 is powered IF that rate holds, never to predict that it will.",
+  "THE_VERDICT_IS_THE_GRADERS_AND_IT_USES_TWO_UNITS_NOT_ONE": "AMENDED the same turn, before commit: the three branches above are stated in PERCENT-CLOSED POINTS, but grade_cds_duration_nway computes equivalence on BOTH units at once -- percent-closed points against EQUIV_POINTS 3.00 AND the raw AUROC gap against EQUIV_GAP 0.0135 -- and requires the CI to sit inside BOTH bounds. Its robustness rule likewise requires t to clear in both units. So the branch is decided by the grader's own emitted verdict, never by reading the points CI alone; the points figures here size the test and name the misreading to avoid, they do not replace the tool. A chunk-1 result whose two units disagree falls to branch C (indeterminate) by construction, because the tool will not call equivalence unless both clear -- which is the conservative direction and is left as-is."
  }
 }
