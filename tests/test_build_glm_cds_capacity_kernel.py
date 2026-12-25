@@ -288,9 +288,13 @@ STAGED_KERNELS = {
                 # IDENTITY, and this function is a SUPERSET of the as-run one, not a copy of it.
                 # Claiming it as an identity anchor failed, correctly.
                 None,
-                "equals the PUSHED scoreonly-a2 source PLUS exactly three added lines -- the "
-                "duplicate-digest guard, a REFUSAL, which can only reject and never change a "
-                "computed value. Nothing is removed. Versus the template it lacks only "
+                "equals the PUSHED scoreonly-a2 source PLUS three added STATEMENTS -- 13 lines "
+                "with their comment block and message continuations; COUNT CORRECTED 2026-12-25 "
+                "from 'exactly three added lines', which was three statements miscounted as "
+                "lines. Measured by diffing this function against the PULLED a2 source: "
+                "+13 / -0. The duplicate-digest guard is a REFUSAL, which can only reject and "
+                "never change a computed value, and REMOVED=0 is the load-bearing half -- now "
+                "measured, not described. Versus the template it lacks only "
                 "`allow_empty`, inert when SCORE_BASE is unset, and this kernel never sets it."),
             "SCORE_BASE": (
                 "7ecbee64688dea6f00966633c4d2b24d07daafef8b77099b00d4ea7d637461a8",
