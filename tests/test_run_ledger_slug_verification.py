@@ -114,3 +114,38 @@ def test_the_sweep_strips_slugs_so_a_crlf_list_cannot_fake_28_failures():
     assert 'slug = (r.get("slug") or "").strip()' in src, "slugs must be stripped at read time"
     assert "stdin=subprocess.DEVNULL" in src, (
         "the CLI must not inherit stdin, or a caller piping it a list has its input eaten")
+
+
+def test_the_scope_claim_is_true_by_construction_not_just_asserted():
+    """The file says it covers the CDS series. Pin that, or the claim rots the first time a
+    non-CDS run is appended.
+
+    This replaced a FALSE claim, which is why it is pinned rather than trusted: `what_this_is`
+    used to read "One line per Kaggle run" with no qualifier, while covering 26 of this project's
+    95 Kaggle kernels. For a file whose entire job is answering "have we run this before", an
+    overstated scope is the dangerous direction -- it makes a clean answer mean less than a reader
+    thinks it does.
+    """
+    led = json.loads((ROOT / "wiki" / "kaggle_run_ledger.json").read_text(encoding="utf-8"))
+    off_series = [r["slug"] for r in led["runs"]
+                  if not (r["slug"].startswith("glm-cds") or r["slug"].startswith("glm-queue"))]
+    assert off_series == [], (
+        "these runs are outside the declared CDS scope, so `what_this_is` is now wrong: %s. Either "
+        "widen the scope statement deliberately or keep them out." % off_series)
+    assert "CDS GENERATOR-FINE-TUNE SERIES" in led["what_this_is"], (
+        "the scope qualifier was removed; an unqualified 'one line per Kaggle run' is false here")
+
+
+def test_the_unrecorded_slug_list_carries_names_only():
+    """Names are measured; descriptions would be reconstructed, i.e. fabricated.
+
+    Non-vacuity is the point of the count assertion: an EMPTY list would make the scope disclosure
+    read as 'nothing is missing', which is the opposite of what was measured.
+    """
+    led = json.loads((ROOT / "wiki" / "kaggle_run_ledger.json").read_text(encoding="utf-8"))
+    block = led["KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25"]
+    assert block["n"] == len(block["slugs"]) > 0
+    assert all(isinstance(s, str) for s in block["slugs"]), "slugs must be bare names"
+    recorded = {r["slug"] for r in led["runs"]}
+    assert not (set(block["slugs"]) & recorded), (
+        "a slug appears both as a recorded CDS run and as an unrecorded one")
