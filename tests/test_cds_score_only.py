@@ -588,3 +588,57 @@ def test_every_kernel_carrying_the_parser_also_carries_the_digest_guard():
         checked.append(path.name)
     assert len(checked) >= 8, "expected >=8 kernels carrying the parser, examined %d: %s" % (
         len(checked), checked)
+# ---- the vacuous-reconcile branch, BOTH arms -------------------------------------------------
+# WHY BOTH. The gate used to set all_reproduced=None, note reconcile_VACUOUS and `return True` on
+# ANY empty-rows case, while its own comment said "anywhere else it is a defect" -- so the one
+# shape it named as a defect was the one shape it did not refuse. The note also read the flag as
+# `under_stub=bool(STUB_MODEL)`, a read folded into a call argument, which is the third shape
+# test_every_read_of_the_stub_flag_is_an_if_test forbids; that test was RED on this template for
+# days while its failure was carried forward as a count rather than read as a name.
+
+
+def test_the_vacuous_reconcile_reports_itself_under_the_stub_and_still_returns_true(tmp_path):
+    """The stub arm. Returning True here is correct -- the dry-run must reach the later steps --
+    but it must NOT read as a pass: all_reproduced is None, cells is empty, and the note says so."""
+    m = _template_with_env(CDS_OUT=str(tmp_path), CDS_STUB_MODEL="1")
+    assert m.STUB_MODEL is True, "the skip branch must be live for this to test anything"
+    m.RECONCILE = "l1_6792:11:0.98030:0.99770:0.62260"
+    assert m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu") is True
+    rec = m.STATE["reconcile"]
+    assert rec["cells"] == [], "nothing was compared, so no cell may be recorded"
+    assert rec["all_reproduced"] is None, "None, never True -- True is the vacuous-pass costume"
+    assert "VACUOUS" in rec and "verified nothing" in rec["VACUOUS"]
+    vac = [r for r in m.STATE["steps"] if r["step"] == "reconcile_VACUOUS"]
+    assert len(vac) == 1 and vac[0]["declared"] == 1 and vac[0]["compared"] == 0
+    assert vac[0]["under_stub"] is True, "the field the committed artifacts quote must survive"
+
+
+def test_a_cell_dropped_outside_the_stub_REFUSES_instead_of_passing_vacuously(tmp_path):
+    """The refusal arm, which is UNREACHABLE off-stub by construction -- the only `continue` that
+    leaves a cell out of `rows` is stub-gated, and every other path appends a row or raises. So it
+    is reached here by SIMULATING the defect it exists for: a cell skipped while the final check
+    sees a real run. A defensive branch nothing can enter is still worth pinning, because what
+    makes it unreachable is a property of the loop that a later edit can quietly remove."""
+    m = _template_with_env(CDS_OUT=str(tmp_path), CDS_STUB_MODEL="1")
+    m.RECONCILE = "l1_6792:11:0.98030:0.99770:0.62260"
+    m.run_arm = lambda *a, **k: None          # so only the gate's own reads are counted
+
+    class _TrueThenFalse:
+        """True for the per-cell skip, False at the post-loop check."""
+        def __init__(self):
+            self.reads = 0
+
+        def __bool__(self):
+            self.reads += 1
+            return self.reads <= 1
+
+    flag = _TrueThenFalse()
+    m.STUB_MODEL = flag
+    with pytest.raises(SystemExit) as exc:
+        m._reconcile_gate(None, {"l1_6792": "/merged/l1"}, "cpu")
+    assert "compared NONE outside the" in str(exc.value)
+    assert "do not relax this" in str(exc.value)
+    # PIN THE SHAPE: exactly two reads of the flag -- the skip and the post-loop check. If an edit
+    # adds or removes a read, the simulation stops landing where it is aimed and this fails loudly
+    # rather than passing for a different reason.
+    assert flag.reads == 2, flag.reads

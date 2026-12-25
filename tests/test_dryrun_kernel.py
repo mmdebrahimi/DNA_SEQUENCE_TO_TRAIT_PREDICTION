@@ -393,10 +393,28 @@ OVERRIDES = {
     "CDS_DRYRUN_SEED": ("_ds = os.environ", "_ds", "", "7", "7"),
     "CDS_LINK_ARMS": ("LINK_ARMS = os.environ", "LINK_ARMS", "", "cond", "cond"),
     "CDS_LINK_SCORE": ("LINK_SCORE = os.environ", "LINK_SCORE", "", "none", "none"),
+    # THE SCORE-ONLY KNOBS. SIX of these were read by the cond template and never registered here,
+    # so this registry -- whose entire job is to catch an unregistered override -- was red again,
+    # for the SECOND time, through the whole of the score-only and duration-curve work.
+    # THE CAUSE WAS NOT THE ONE ABOVE. That one was a test SELECTION that did not reach this file.
+    # This file was run every tick; its five failures were read as a count, labelled "pre-existing
+    # at HEAD", and carried forward across several sessions without anybody reading the NAMES. A
+    # failure count is not a diagnosis: all five named one file and four of them were this single
+    # root cause. Re-deriving that took one command, and nothing re-derived it for days.
+    # TWO BOUND NAMES DIFFER FROM THEIR VARIABLE -- CDS_SEEDS binds SEED_LIST and CDS_SCORE_SETS
+    # binds SET_LIST -- so a reader matching on the variable name alone will not find these lines.
+    "CDS_SCORE_ONLY": ("SCORE_ONLY = os.environ", "SCORE_ONLY", False, "1", True),
+    "CDS_SCORE_BASE": ("SCORE_BASE = os.environ", "SCORE_BASE", False, "1", True),
+    "CDS_SCORE_ADAPTERS": ("SCORE_ADAPTERS = os.environ", "SCORE_ADAPTERS", "",
+                           "l3_x:88287:0b8abe1b68981ad2", "l3_x:88287:0b8abe1b68981ad2"),
+    "CDS_SCORE_SETS": ("SET_LIST = os.environ", "SET_LIST", "cds,cds_frameshift1", "cds", "cds"),
+    "CDS_SEEDS": ("SEED_LIST = os.environ", "SEED_LIST", "7,11,13,17,19", "23,29", "23,29"),
+    "CDS_RECONCILE": ("RECONCILE = os.environ", "RECONCILE", "",
+                      "l3_x:11:0.92400:0.99770:0.62260", "l3_x:11:0.92400:0.99770:0.62260"),
 }
 
-#: The overrides the DRY-RUN DRIVER itself must set. The chain knobs are deliberately NOT here:
-#: they are per-LINK values a caller supplies (verify_chain_on_real_kernel.py and
+#: The overrides the DRY-RUN DRIVER itself must set. The chain AND score-only knobs are
+#: deliberately NOT here: they are per-LINK / per-ARM values a caller supplies (verify_chain_on_real_kernel.py and
 #: verify_auto_resume_mount.py both do), and a driver that forced a resume would make every plain
 #: dry run a chain link. For these the Kaggle default IS the right local behaviour -- it is Arm A's.
 #: The completeness property is unchanged: every CDS_ variable a template reads is still registered

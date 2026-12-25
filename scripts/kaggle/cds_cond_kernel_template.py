@@ -1846,11 +1846,28 @@ def _reconcile_gate(cli, arm_paths, device):
         # stub (every cell is skipped because run_arm returns a canned result), and on Kaggle rows
         # is never empty when specs is not -- but the NOTE would be read by someone holding a stub
         # artifact, so it must say what actually happened.
+        if not STUB_MODEL:
+            # THE COMMENT ABOVE SAID "anywhere else it is a defect" WHILE RETURNING True, so the
+            # one shape it names as a defect was the one shape it did not refuse. Off-stub this is
+            # unreachable BY CONSTRUCTION -- the only `continue` that leaves a cell out of `rows`
+            # is gated on STUB_MODEL, and every other path either appends a row or raises -- so
+            # this arm is a defensive assertion, not a live branch. It is a RAISE for the reason
+            # reconcile_FAILED is: returning lets main() reach step7_verdict() and stamp COMPLETE
+            # over the refusal. Unreachable is why it is cheap, not why it can be skipped.
+            raise SystemExit("REFUSE: reconcile declared %d cell(s) and compared NONE outside the "
+                             "stub, so the gate verified nothing while reporting a pass. Every "
+                             "skip path is stub-gated, so reaching this means a cell was dropped "
+                             "silently -- diagnose that, do not relax this." % len(specs))
+        # `under_stub=True` is a LITERAL, not a read of the flag: inside this branch the value is
+        # already decided, and a `bool(STUB_MODEL)` folded into a call argument is the third shape
+        # test_every_read_of_the_stub_flag_is_an_if_test forbids -- a read that looks like a gate
+        # without being one. That test's own non-vacuity fixture smuggles this exact shape into a
+        # note() call to prove the check catches it, and this line was that shape for real.
         STATE["reconcile"]["all_reproduced"] = None
         STATE["reconcile"]["VACUOUS"] = (
             "%d cell(s) were declared and NONE was compared, so this gate verified nothing. Under "
-            "the stub that is expected; anywhere else it is a defect." % len(specs))
-        note("reconcile_VACUOUS", declared=len(specs), compared=0, under_stub=bool(STUB_MODEL),
+            "the stub that is expected; anywhere else it now REFUSES." % len(specs))
+        note("reconcile_VACUOUS", declared=len(specs), compared=0, under_stub=True,
              why="no cell was compared, so nothing was verified -- this is NOT a pass")
         return True
     note("reconcile_passed", n_cells=len(rows), tolerance=tol,
