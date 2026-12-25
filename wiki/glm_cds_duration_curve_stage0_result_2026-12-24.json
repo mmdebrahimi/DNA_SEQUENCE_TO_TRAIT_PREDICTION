@@ -231,5 +231,26 @@
   "files": "8 -- cds_cond_kernel_template.py plus 7 emitted kernels, all carrying the byte-identical block; _specs scope was CHECKED per file inside the SCORE_ONLY branch rather than assumed, 0 skipped. 4 lines out / 12 in per file; all 8 compile.",
   "the_class_not_the_instance": "a hardcoded literal describing VARIABLE state -- the same family as the hardcoded-4 bugs in the conditional-essentiality code and the CDS_SCORE_SETS comment that says 'pair' over a one-set default. The generalisable form: when a provenance string states a COUNT, derive the count.",
   "not_pushed_to_kaggle": "local source fix only; no slug was burned and the running link is untouched."
+ },
+ "PRE_REGISTERED_WHICH_THREE_OF_FOUR_declared_2026_12_24_BEFORE_the_fourth_level_exists": {
+  "why_a_choice_is_FORCED": "duration_curve_verdict's CLI accepts exactly --l1/--l2/--l3 and its curvature() RAISES on any count but 3 ('curvature needs exactly 3 points'). So a fourth duration point cannot be fed to the existing estimator without choosing three. Choosing AFTER seeing the levels is the optional stopping the frozen bar forbids, so it is declared NOW, while the fourth level does not exist -- the running link is at step ~106,000 of a projected ~118,840 and has been scored for nothing.",
+  "PRIMARY_triple": {
+   "arms": "l2_61198, l3_88287, l4_<ACTUAL reached step, not the 141,597 target>",
+   "reason": "the live question is whether the LATE-STAGE acceleration CONTINUES. The lower leg l1->l2 is already measured flat BY INTERVAL (-0.4799, CI95 [-2.4567,+1.4969], 11/23 seeds), so including l1 would mostly re-report the settled part and dilute the test of the open one.",
+   "command": "extract_curve_levels.py <grid> --arms=l2_61198,l3_88287,l4_<step> --seeds=<the 23>"
+  },
+  "SECONDARY_reported_alongside_never_as_the_headline": {
+   "arms": "l1_6792, l2_61198, l3_88287",
+   "reason": "a STABILITY check on the instrument, not a new result: it must reproduce 6.18132 / 5.701422 / 11.295784 exactly. A drift there invalidates the primary before it is read."
+  },
+  "ALSO_the_full_range_secant": "l1 -> l4, because secant() accepts >=2 points. Reports the overall slope across the whole curve; it is NOT a curvature claim.",
+  "PRE_COMMITTED_READING_all_three_outcomes_named": {
+   "chord_residual_POSITIVE": "the late acceleration CONTINUED past l3.",
+   "chord_residual_near_ZERO": "the curve is locally LINEAR over the upper range -- acceleration did not continue.",
+   "chord_residual_NEGATIVE": "DECELERATING / saturating; the verdict module's own SATURATED_EARLY_STOP logic governs.",
+   "no_new_threshold_is_invented_here": true
+  },
+  "WHAT_THIS_DOES_NOT_LICENSE": "comparing l4 to BASE. duration_curve_verdict returns base_comparison REFUSED_BY_DESIGN and that stands -- the curve carries no CI for a crossing claim. Extending the CURVE is permitted; checkpoint-vs-BASE stopping is not.",
+  "the_expectation_this_tests_and_may_refute": "carrying the late rate (15.2652 pts/e-fold, CI95 [9.8773, 20.6530]) forward predicts roughly +4.5 points at ~118,840. That extrapolates ~0.29 e-folds past the 0.37 it was measured over, so NOTHING here shows the acceleration continues -- which is exactly what the fourth point tests. A flat or negative result is a REAL outcome, not a failed run."
  }
 }

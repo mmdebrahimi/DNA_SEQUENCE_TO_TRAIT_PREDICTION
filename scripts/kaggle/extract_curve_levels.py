@@ -38,6 +38,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -48,6 +49,65 @@ _G = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_G)
 
 CURVE_ARMS = {"l1_6792": 6792, "l2_61198": 61198, "l3_88287": 88287}
+
+
+def refuse_if_grid_declares_a_curve_arm_we_would_DROP(raw_path: str, declared: dict,
+                                                     explicit: bool = False) -> "list[str] | None":
+    """A grid names its OWN arms; this extractor names three. Reconcile them LOUDLY.
+
+    load_grid() is `obj.get("grid", obj)` -- it UNWRAPS and throws the `arms` field away, so the
+    producer's own declaration has to be re-read from the raw file. Without this check a grid
+    rebuilt with a fourth duration point yields a SILENTLY three-point curve: main() iterates
+    CURVE_ARMS, the extra arm is never touched, and the verdict module then reports a curvature
+    shape for a curve that is missing a point nobody was told about.
+
+    The fix is a REFUSAL rather than auto-inclusion, and the reason is measured downstream:
+    duration_curve_verdict's CLI accepts exactly --l1/--l2/--l3 and its curvature() raises on any
+    count other than 3. Auto-including a fourth arm would therefore only move the failure one step
+    later, into an unrecognised --l4=. Which three of four to use is a CHOICE, and a choice made
+    after seeing the levels is the optional-stopping hazard the frozen bar forbids -- so it must be
+    declared, not defaulted.
+    """
+    try:
+        raw = json.loads(Path(raw_path).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(raw, dict) or "arms" not in raw:
+        return None                       # an older grid without the field: nothing to reconcile
+    in_grid = [str(a) for a in raw["arms"] if re.match(r"^l\d+_\d+$", str(a))]
+    extra = [a for a in in_grid if a not in declared]
+    if extra and explicit:
+        # A DECLARED triple necessarily excludes an arm once the grid holds four -- that exclusion
+        # is the whole point of --arms, so refusing it would make the escape hatch unusable (found
+        # by running it, not by reading it). It is still RECORDED, never silent: main() puts the
+        # excluded arms in the artifact under curve_arms_excluded_by_declaration.
+        return extra
+    if extra:
+        raise SystemExit(
+            "REFUSE: the grid declares curve arm(s) %s that this extractor would silently DROP.\n"
+            "        Configured arms: %s\n"
+            "        A fourth duration point is NOT a config bump: duration_curve_verdict takes\n"
+            "        exactly --l1/--l2/--l3 and its curvature() refuses any count but 3, so which\n"
+            "        three to use is a CHOICE. Choosing it after seeing the levels is optional\n"
+            "        stopping. Pass the declared triple with --arms=a,b,c (steps are read from the\n"
+            "        labels) per the pre-registered choice in\n"
+            "        wiki/glm_cds_duration_curve_stage0_result_2026-12-24.json."
+            % (extra, sorted(declared)))
+    # Return the EXCLUDED set or None -- never in_grid. Returning the arms that were USED made
+    # main() write every used arm into curve_arms_excluded_by_declaration, i.e. a field whose name
+    # contradicted its contents. Caught by reading the emitted JSON, not by reading the code.
+    return None
+
+
+def arms_from_labels(labels: "list[str]") -> dict:
+    """Steps come from the LABEL, never a hand-kept table -- l3_88287 IS 88287 steps."""
+    out = {}
+    for lab in labels:
+        m = re.match(r"^l\d+_(\d+)$", lab)
+        if not m:
+            raise SystemExit("REFUSE: %r is not a curve-arm label of the form l<n>_<steps>." % lab)
+        out[lab] = int(m.group(1))
+    return out
 
 
 def refuse_unless_instrument_verified(summary: dict, path: str) -> dict:
@@ -175,13 +235,21 @@ def main(argv=None) -> int:
             json.loads(Path(summary_path).read_text(encoding="utf-8")), summary_path)
     grid = _G.load_grid(argv[0])
     refuse_if_not_a_grid(grid, argv[0])
-    lv = levels(grid, CURVE_ARMS, ns, restrict_to=restrict)
+    arms, explicit = dict(CURVE_ARMS), False
+    for a in argv[1:]:
+        if a.startswith("--arms="):
+            arms = arms_from_labels([x for x in a.split("=", 1)[1].split(",") if x.strip()])
+            explicit = True
+    excluded = refuse_if_grid_declares_a_curve_arm_we_would_DROP(argv[0], arms, explicit=explicit)
+    lv = levels(grid, arms, ns, restrict_to=restrict)
     n = {v["n_seeds"] for v in lv.values()}
     flags = " ".join("--l%d=%s" % (i + 1, lv[a]["mean_percent_closed"])
                      for i, a in enumerate(sorted(lv, key=lambda k: lv[k]["steps"])))
     print(json.dumps({"record": "cds-duration-curve-levels", "natural_set": ns,
                       "instrument_verified": recon,
                       "seeds_restricted_to": (sorted(restrict) if restrict else None),
+                      "curve_arms_declared_explicitly": explicit,
+                      "curve_arms_excluded_by_declaration": (sorted(excluded) if excluded else None),
                       "levels": lv, "n_seeds": sorted(n),
                       "next_command": ("uv run python scripts/kaggle/duration_curve_verdict.py "
                                        "%s --n-seeds=%d" % (flags, sorted(n)[0]))}, indent=1))

@@ -158,3 +158,63 @@ def test_an_explicit_seed_restriction_DROPS_non_curve_cells_but_never_invents_co
         ecl.levels(g, ecl.CURVE_ARMS, restrict_to={23, 29, 9999})
     assert "missing requested seed" in str(exc.value)
     assert "never INVENT coverage" in str(exc.value)
+
+
+def _wrapped(tmp_path, arms, seeds, name="grid.json"):
+    """A grid file in the PRODUCER's shape: cells under 'grid', arms declared at top level.
+
+    load_grid() is obj.get("grid", obj) -- it UNWRAPS and discards 'arms' -- so the arm-drop guard
+    re-reads the raw file. A test that passed only the inner dict could never exercise it.
+    """
+    cells = _grid({a: seeds for a in arms}, {a: 9.4 for a in arms})
+    p = tmp_path / name
+    p.write_text(json.dumps({"record": "cds-duration-grid", "arms": list(arms),
+                             "n_cells": len(cells), "grid": cells}), encoding="utf-8")
+    return p
+
+
+def test_a_grid_carrying_a_FOURTH_curve_arm_refuses_rather_than_dropping_it_silently(tmp_path):
+    """The failure this exists to stop is SILENT: main() iterating a hardcoded three-arm dict
+    would emit a three-point curve from a four-point grid and say nothing."""
+    p = _wrapped(tmp_path, ["l1_6792", "l2_61198", "l3_88287", "l4_118840"], [23, 29])
+    with pytest.raises(SystemExit) as e:
+        ecl.main([str(p), "--seeds=23,29"])
+    msg = str(e.value)
+    assert "l4_118840" in msg and "silently DROP" in msg
+    # and it must say WHY a fourth point is not a config bump
+    assert "--l1/--l2/--l3" in msg and "optional" in msg
+
+
+def test_a_three_arm_grid_is_NOT_refused_so_the_guard_is_not_vacuous(tmp_path, capsys):
+    p = _wrapped(tmp_path, ["l1_6792", "l2_61198", "l3_88287"], [23, 29])
+    assert ecl.main([str(p), "--seeds=23,29"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert sorted(out["levels"]) == ["l1_6792", "l2_61198", "l3_88287"]
+    assert out["curve_arms_declared_explicitly"] is False
+    # the inversion regression: this field once listed every arm that was USED
+    assert out["curve_arms_excluded_by_declaration"] is None
+
+
+def test_an_EXPLICIT_triple_may_exclude_an_arm_but_the_exclusion_is_RECORDED(tmp_path, capsys):
+    """--arms is the declared-choice escape hatch; refusing its own exclusion made it unusable."""
+    p = _wrapped(tmp_path, ["l1_6792", "l2_61198", "l3_88287", "l4_118840"], [23, 29])
+    assert ecl.main([str(p), "--arms=l2_61198,l3_88287,l4_118840", "--seeds=23,29"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert sorted(out["levels"]) == ["l2_61198", "l3_88287", "l4_118840"]
+    assert out["curve_arms_declared_explicitly"] is True
+    assert out["curve_arms_excluded_by_declaration"] == ["l1_6792"]
+    # steps are parsed from the LABEL, never a hand-kept table
+    assert out["levels"]["l4_118840"]["steps"] == 118840
+
+
+def test_a_label_that_is_not_a_curve_arm_is_refused_rather_than_coerced():
+    with pytest.raises(SystemExit) as e:
+        ecl.arms_from_labels(["l2_61198", "base_arm"])
+    assert "base_arm" in str(e.value)
+
+
+def test_a_grid_with_NO_arms_field_still_works_so_older_artifacts_are_not_broken(tmp_path):
+    cells = _grid({a: [23] for a in ecl.CURVE_ARMS}, {a: 9.4 for a in ecl.CURVE_ARMS})
+    p = tmp_path / "old.json"
+    p.write_text(json.dumps({"grid": cells}), encoding="utf-8")
+    assert ecl.refuse_if_grid_declares_a_curve_arm_we_would_DROP(str(p), ecl.CURVE_ARMS) is None
