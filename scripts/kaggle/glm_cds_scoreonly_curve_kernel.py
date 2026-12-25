@@ -2036,18 +2036,10 @@ def main():
                 "why": "the Arm B duration contrast was INDETERMINATE_UNDERPOWERED at 5 scoring "
                        "seeds; the variance is in the scoring, not the training, so the repair is "
                        "more seeds on the SAME saved adapters and needs no GPU training",
-                # DERIVED, never a literal: this block used to hardcode "the SAME two adapters"
-                # and forbid "a third duration point". The l2b run declared and verified THREE,
-                # so its artifact claimed to be about two while forbidding the very point it
-                # measured. Writing "three" would be the same defect at the next N.
-                "what_this_run_is_evidence_for": (
-                    "the duration contrast at a larger scoring n, on the %d adapter(s) the chain "
-                    "already produced (%s)"
-                    % (len(_specs), ", ".join(s["label"] for s in _specs))),
-                "n_adapters_declared": len(_specs),
-                "what_it_must_NOT_be_read_as": (
-                    "a new training run, a duration point beyond the %d declared here, or any "
-                    "evidence about retraining variance" % len(_specs)),
+                "what_this_run_is_evidence_for": "the duration contrast at a larger scoring n, on "
+                                                 "the SAME two adapters the chain already produced",
+                "what_it_must_NOT_be_read_as": "a new training run, a third duration point, or any "
+                                               "evidence about retraining variance",
             }
             note("score_only_mode", n_adapters=len(_specs), seeds=SEEDS, sets=list(SCORE_SETS),
                  expected_cells=len(_specs) * len(SEEDS) * len(SCORE_SETS))

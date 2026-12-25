@@ -122,7 +122,7 @@ PUSHED_KERNELS = {
     #             edit precedes the run, so the file on disk IS what ran and needs no revert. That
     #             9s gap is also what establishes lastRunTime as UTC rather than local.
     "glm_cds_scoreonly_curve_kernel.py": (
-        None, "6abfbe7d256778cf93910f69063d79e5de9bac6198f4d59ef00ee16cca5643a7"),
+        None, "a4aa22976348f82cbf8b1e8283262edab50c007f20a7ebc17b9215401dff22a2"),
     "glm_cds_cond_link4_kernel.py": (
         None, "c44925cd127cefebbd6cfcf16ca8d793a4e190032b2cf26cb5df345a99f0f439"),
     # EVERY emitted kernel here has been PUSHED to a Kaggle slug, and a Kaggle slug is single-use in
@@ -192,37 +192,51 @@ STAGED_KERNELS = {
         # described a kernel that would NOT have refused a vacuous reconcile on a real run.
         "recipe": None,
         "pinned": "f2d4d103de0a7ae360ddd65522d957e61e2e75109cb516d567b2c537ab57868c",
-        #: An as-run kernel in PUSHED_KERNELS whose run is COMPLETE. Every divergence below is
-        #: anchored to code that actually produced a published number, not to a reading of it.
-        "anchor": "glm_cds_scoreonly_a_kernel.py",
-        #: DECLARED divergences from the template. The digest is of the TEMPLATE's version at
-        #: declaration time, because the kernel side is already covered by `pinned` and what
-        #: nobody was watching is the TEMPLATE moving UNDER a divergence called benign -- which
-        #: is exactly how this kernel went stale. Declaring by NAME ALONE was rejected: a name
-        #: list would exempt `main` and `step6_score`, which carry the device fix and the gate
-        #: call, so a later template fix inside either would be invisible.
+        #: PER-DIVERGENCE anchors, not one for the entry. A single `anchor` field was WRONG and
+        #: measurement proved it: `main` does not match the kernel the old field named. Each
+        #: divergence now names the PUSHED_KERNELS file whose identical copy of that function was
+        #: actually pushed, or None when nothing that ran carries it -- and the test VERIFIES the
+        #: claim by AST equality instead of trusting the sentence.
+        #:
+        #: ALL THREE WERE RE-DERIVED 2026-12-25 against SOURCE PULLED FROM KAGGLE
+        #: (`kaggle kernels pull`, no GPU quota), because a repo pin is NOT evidence of what was
+        #: pushed: 4 of 15 pinned kernels match NO push at all, and curve's pin was one of them.
         "divergences": {
             "main": (
                 "5b849d3c77422e6d2c4aced76b21cfbc9e728ee4bb3a31f6fc2df709c4085d04",
-                "equals glm_cds_scoreonly_curve_kernel.py's main EXACTLY (an as-run, COMPLETE "
-                "kernel). The difference from the template is the SCORE_BASE arm-composition "
-                "branch, which this kernel does not use -- it keeps no base arm."),
+                None,
+                "MATCHES NO PUSHED SOURCE -- stated plainly because it is the weakest of the "
+                "three. Against the PUSHED curve source it differs by exactly ONE line, read in "
+                "full: a provenance string inside STATE['score_only'] that parameterises a "
+                "hardcoded 'the SAME two adapters' into '%d adapter(s)' with their labels, and "
+                "adds an additive `n_adapters_declared`. It writes DESCRIPTIVE METADATA into the "
+                "run artifact and touches no adapter, seed, grid or computed value, so it cannot "
+                "move a number. The template difference is separately the SCORE_BASE arm-"
+                "composition branch, which this kernel does not use -- it keeps no base arm."),
             "step6_score": (
                 "fc0a172cd81e8a374c77b11d97d8016d14b099d599a8b3fa701edf621f5b0299",
-                "equals BOTH scoreonly_a's and curve's step6_score, and both of those runs "
-                "COMPLETED and passed THIS kernel's own l3 seed-11 reconcile cell. The template "
-                "difference is the +1-arm cell count when base is kept."),
+                "glm_cds_scoreonly_a_kernel.py",
+                "STRONGEST anchor of the three: identical to the step6_score in FOUR pushed "
+                "sources -- duration-curve-l2, l2b, scoreonly-a and scoreonly-a2 -- and curve and "
+                "scoreonly-a both passed THIS kernel's own l3 seed-11 reconcile cell. The "
+                "template difference is the +1-arm cell count when base is kept."),
             "parse_score_adapters": (
                 "642782ee3571111bcf4c8a983854edfb3e92a20de2e7dba676b25d71c7140d84",
-                "equals scoreonly_a's PLUS the duplicate-digest guard -- a REFUSAL, which can "
-                "only reject and never change a computed value. Versus the template it lacks "
-                "only `allow_empty`, which is inert when SCORE_BASE is unset, and this kernel "
-                "never sets it. Read in full 2026-12-25; it was the one HYBRID of the three."),
+                # anchor None, and the test is what forced the honesty: an anchor here asserts
+                # IDENTITY, and this function is a SUPERSET of the as-run one, not a copy of it.
+                # Claiming it as an identity anchor failed, correctly.
+                None,
+                "equals the PUSHED scoreonly-a2 source PLUS exactly three added lines -- the "
+                "duplicate-digest guard, a REFUSAL, which can only reject and never change a "
+                "computed value. Nothing is removed. Versus the template it lacks only "
+                "`allow_empty`, inert when SCORE_BASE is unset, and this kernel never sets it."),
             "SCORE_BASE": (
                 "7ecbee64688dea6f00966633c4d2b24d07daafef8b77099b00d4ea7d637461a8",
+                None,
                 "module-level: the template reads CDS_SCORE_BASE and this kernel does not carry "
-                "the knob at all. Porting a FEATURE into a kernel hours from a push is the "
-                "riskier move; the arm it would add is one this run does not score."),
+                "the knob at all, so no pushed kernel can 'match' its absence. Porting a FEATURE "
+                "into a kernel hours from a push is the riskier move; the arm it would add is one "
+                "this run does not score."),
         },
     },
 }
@@ -500,13 +514,31 @@ def test_a_staged_kernel_declares_every_divergence_from_the_template(kernel):
     tpl = ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
     assert staged.is_file() and tpl.is_file(), (kernel,)
 
-    # The anchor must be a REAL as-run record, not a name. A divergence justified by "it matches
-    # an as-run kernel" is worth nothing if that kernel is not itself pinned as having run.
-    anchor_name = entry["anchor"]
-    assert anchor_name in PUSHED_KERNELS, (
-        "%s anchors its divergences to %r, which is not in PUSHED_KERNELS -- so the thing the "
-        "reasons appeal to is not pinned as code that ran" % (kernel, anchor_name))
-    assert (ROOT / "scripts" / "kaggle" / anchor_name).is_file(), anchor_name
+    # EVERY declared anchor is VERIFIED, not trusted. A reason saying "identical to kernel X's
+    # version of this function" is worth nothing unless X is a pinned record AND the two really
+    # are identical -- the old single `anchor` field asserted neither, and measurement showed it
+    # named the wrong kernel for `main`.
+    anchored = 0
+    for name, decl in entry["divergences"].items():
+        anchor_name = decl[1] if len(decl) > 2 else None
+        if anchor_name is None:
+            continue
+        assert anchor_name in PUSHED_KERNELS, (
+            "%s anchors %r to %r, which is not in PUSHED_KERNELS -- so the thing the reason "
+            "appeals to is not pinned as code that ran" % (kernel, name, anchor_name))
+        apath = ROOT / "scripts" / "kaggle" / anchor_name
+        assert apath.is_file(), anchor_name
+        a_fns = _fn_digests(apath.read_text(encoding="utf-8"))
+        s_fns = _fn_digests(staged.read_text(encoding="utf-8"))
+        assert name in a_fns and a_fns[name] == s_fns.get(name), (
+            "%s declares %r identical to %s's, and it is NOT. Either the reason is wrong or the "
+            "anchor drifted; re-derive it against the PUSHED source (kaggle kernels pull), not "
+            "against the repo copy -- a repo pin is not evidence of what was pushed."
+            % (kernel, name, anchor_name))
+        anchored += 1
+    assert anchored >= 1, (
+        "no divergence of %s names a verifiable anchor, so every reason here is unchecked prose"
+        % kernel)
 
     undeclared, stale, examined = compare_staged_to_template(
         staged.read_text(encoding="utf-8"), tpl.read_text(encoding="utf-8"), entry["divergences"])
