@@ -6,6 +6,7 @@ and a window whose context runs off the contig must be SKIPPED AND COUNTED rathe
 truncated prompt changes the pair geometry without changing anything observable downstream.
 """
 from __future__ import annotations
+import re
 
 import pytest
 
@@ -111,8 +112,17 @@ _COND_T = _ROOT / "scripts" / "kaggle" / "cds_cond_kernel_template.py"
 
 #: Knobs whose value defines the comparison. If any of these drifts, the arm is no longer a
 #: one-variable contrast against the committed comparator and its number cannot be read.
+#: SEEDS was REMOVED 2026-12-25. It is not geometry -- it is the SCORING-seed set, and
+#: user-ratified amendment 12 FREEZES a design that uses a deliberately NON-DEFAULT one ("the
+#: first 45 primes greater than 19, DISJOINT from the published 7/11/13/17/19 by construction").
+#: Demanding equality with the comparator's literal therefore contradicted a ratified decision,
+#: and the test had been red on that contradiction since 2026-12-15. It is replaced below by two
+#: NARROWER checks rather than deleted: the asymmetry must be the ratified one, and the value a
+#: run actually USED must stay resolvable. Comparing DEFAULTS alone would have been the wrong
+#: repair -- every live run overrides this knob, so default parity would read as coverage while
+#: verifying nothing about any run. The other 17 knobs are unchanged and stay frozen.
 FROZEN_KNOBS = ("MODEL_ID", "LENGTH", "CONTEXT", "MIN_CDS_LEN", "N_GEN", "LIMIT_NATURAL", "BINS",
-                "SEEDS", "MODES", "PRIMARY_MODE", "LORA", "EPOCHS", "LR", "PROMOTER_ARM_GAP",
+                "MODES", "PRIMARY_MODE", "LORA", "EPOCHS", "LR", "PROMOTER_ARM_GAP",
                 "TIME_BUDGET_MIN", "EVAL_PREFIX", "EVAL_ACC", "DATASET_HINT")
 
 #: The three places the conditioned template is ALLOWED to differ, plus its own output filenames.
@@ -140,6 +150,69 @@ def test_every_frozen_knob_is_identical_between_the_two_templates():
         assert k in base, f"{k} vanished from the comparator template"
         assert k in cond, f"{k} missing from the conditioned template"
         assert base[k] == cond[k], f"FROZEN KNOB DRIFTED: {k} {base[k]!r} -> {cond[k]!r}"
+
+
+def test_the_seed_set_is_a_RATIFIED_per_run_parameter_not_frozen_geometry():
+    """Replaces SEEDS' membership in FROZEN_KNOBS. Asserts the asymmetry is the RATIFIED one."""
+    base_src = _BASE_T.read_text(encoding="utf-8")
+    cond_src = _COND_T.read_text(encoding="utf-8")
+
+    # The comparator is a hard literal and must stay one: it has no override to be given.
+    assert _consts(_BASE_T)["SEEDS"] == [7, 11, 13, 17, 19]
+    assert "CDS_SEEDS" not in base_src, (
+        "the comparator template acquired a CDS_SEEDS override. Then BOTH arms are configurable "
+        "and 'the published five' is no longer pinned anywhere.")
+
+    # The conditioned side must BE configurable -- amendment 12's design cannot run otherwise.
+    m = re.search(r'SEED_LIST\s*=\s*os\.environ\.get\(\s*"CDS_SEEDS"\s*,\s*"([^"]*)"', cond_src)
+    assert m, (
+        "the conditioned template no longer derives its seeds from CDS_SEEDS. User-ratified "
+        "amendment 12 freezes a 45-seed design, which that template cannot express without it.")
+
+    # UNCONFIGURED, the two must still agree -- that is the part of 'same geometry' that survives.
+    assert [int(x) for x in m.group(1).split(",") if x.strip()] == [7, 11, 13, 17, 19], (
+        "the conditioned template's CDS_SEEDS DEFAULT drifted from the comparator's literal. The "
+        "override is ratified; a different DEFAULT is not -- it would silently change what an "
+        "unconfigured run means.")
+
+    # And the override must be RATIFIED, not merely present. This is what distinguishes a decided
+    # capability from drift, and it is the whole reason SEEDS left FROZEN_KNOBS.
+    amd = _ROOT / "wiki" / "glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json"
+    assert amd.is_file(), "amendment 12 is the ratification this exemption rests on; it is absent"
+    assert "first 45 primes greater than 19" in amd.read_text(encoding="utf-8"), (
+        "amendment 12 no longer specifies the non-default seed set, so nothing ratifies the "
+        "override and SEEDS should go back into FROZEN_KNOBS")
+
+
+def test_the_seed_set_a_RUN_USED_is_resolvable_from_its_pinned_kernel():
+    """Pin the value the run USED, not the default it declares.
+
+    The run ledger carries no seed field, so the audit path is slug -> kernel -> pinned bytes ->
+    baked CDS_SEEDS default. That path must stay intact, or the seeds a published number rests on
+    become unrecoverable. Adding a seed field to the ledger would duplicate the kernel source and
+    could disagree with it; resolving THROUGH the pin cannot.
+    """
+    import json
+    led = json.loads((_ROOT / "wiki" / "kaggle_run_ledger.json").read_text(encoding="utf-8"))
+    runs = led["runs"] if isinstance(led, dict) and "runs" in led else led
+    resolved = {}
+    for r in runs:
+        kern = r.get("kernel") or ""
+        f = _ROOT / "scripts" / "kaggle" / kern if kern else None
+        if not kern or f is None or not f.is_file():
+            continue
+        m = re.search(r'os\.environ\.get\(\s*"CDS_SEEDS"\s*,\s*"([^"]*)"', f.read_text(encoding="utf-8"))
+        if not m:
+            continue
+        seeds = [int(x) for x in m.group(1).split(",") if x.strip()]
+        assert seeds and len(set(seeds)) == len(seeds), (
+            "run %s resolves to an empty or duplicated seed list %r -- a duplicate scores the same "
+            "deterministic cell twice and inflates n" % (r.get("slug"), m.group(1)))
+        resolved[r.get("slug")] = seeds
+    assert resolved, (
+        "NO run in the ledger resolved a seed list through its kernel, so this check examined "
+        "nothing. Either the `kernel` field stopped naming files on disk or the baked CDS_SEEDS "
+        "line changed shape -- in both cases the audit path is broken, which is the point.")
 
 
 def test_the_drift_test_is_not_vacuous():
