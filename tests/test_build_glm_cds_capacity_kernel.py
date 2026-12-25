@@ -153,13 +153,13 @@ PUSHED_KERNELS = {
     # name: glm_cds_scoreonly_base_kernel.py came from `base-at-blockA-seeds`, and it is
     # glm_cds_base_probe_kernel.py that came from `base-scoreonly-probe`. Pairing by name would have
     # pinned both against the wrong recipe.
-    "glm_cds_capacity_kernel.py":        (None,                   "0a12e2999966cb761525abaa3e7536deaa359c8bf76a38784e364622eaeb6e25"),
+    "glm_cds_capacity_kernel.py":        (None,                   "de4069fe958014ed9a64cd2cc62da7f1f2e9ca07dead9b25a0d49ce9975e6dec"),
     "glm_cds_cond_kernel.py":            (None,                   "d6cb263de5f24de8166a7a2b76e7a8c60c09ca6ac8a00ba14659e8c09dfb7253"),
     "glm_cds_sizing_probe_kernel.py":    (None,                   "60b45721958a9b6d52a847f4d465078085461645cef7424ab54317f376e214de"),
     "glm_cds_cond_link1_kernel.py":      ("1",                    "8c0f3f09160f97f2b705ef0acc150cf13da1a5d91bbad8dac256b26ef205474a"),
     "glm_cds_cond_link2_kernel.py":      ("2",                    "f83aa4abc4db89cb5356fdab4f4672a33d43e96318a5872380839bb9abcf9163"),
     "glm_cds_cond_link3_kernel.py":      ("3",                    "c81415eb313021f1d9e181b1c778fa1cb5b8f834cbcb317b508e39ca7fc42650"),
-    "glm_cds_cond_smoke1_kernel.py":     ("smoke1",               "ce2d49c6bcea7ad6148666990ab4a340f24722b19eb4efc87b9027a31fa12506"),
+    "glm_cds_cond_smoke1_kernel.py":     ("smoke1",               "806f6b452013fbbc7d2a0efec6c44c95d303b6f221e16d7984036a721c97cf20"),
     "glm_cds_cond_smoke2_kernel.py":     ("smoke2",               "33d6ab54dfa139f0de63abed163903c9cc411b56d81f855bc1606f8d13dcf12d"),
     "glm_cds_scoreonly_a_kernel.py":     ("scoreonly-a",          "ad347a1c8e403a2e0d3caf5593e11e58be03462541a51e4cf97edb5eea535539"),
     "glm_cds_scoreonly_b_kernel.py":     ("scoreonly-b",          "2a0d097b91bd8a8cd8f6f8413597ef0f39460e79bc59a5f38946c007caed9fa3"),
@@ -232,23 +232,18 @@ PUSHED_DIGESTS_MEASURED_2026_12_25 = {
 #: Pins that are KNOWINGLY not the pushed bytes, each with the reason it cannot be. A pin absent
 #: from both this dict and a matching pushed digest is UNEXPLAINED drift and fails the test below.
 PIN_IS_NOT_AS_RUN = {
-    "glm_cds_capacity_kernel.py":
-        "also the builder's payload-equivalence reference, which has legitimately evolved since the "
-        "2026-12-08 push; restoring the pushed bytes would break that comparison",
     "glm_cds_cond_kernel.py":
-        "REASON CORRECTED 2026-12-25 -- it is the CURRENT DEFAULT EMISSION that the link kernels "
-        "are diffed against (test_cds_chain_resume.py asserts it differs from link1 in exactly 4 "
-        "lines, all CDS_ env defaults, with equal line counts), so restoring its single push "
-        "(glm-cds-cond-v1, 20d72beb) would break that. Same two-contract case as capacity. The "
-        "earlier reason -- 5 slugs, 4 byte-versions -- described the SIZING-PROBE kernel; the run "
-        "ledger had mis-attributed those four slugs and I trusted it over the pushed bytes",
+        "VERIFIED BY RESTORING IT, not inferred: it is the CURRENT DEFAULT EMISSION the link "
+        "kernels are diffed against, and checking out its single push (glm-cds-cond-v1, 20d72beb) "
+        "fails test_cds_chain_resume.py::test_the_emitted_link_kernel_differs_from_the_default_in_"
+        "exactly_the_baked_lines with `assert 1194 == 1750` -- the pushed bytes are 1194 lines and "
+        "link1 is 1750, so the equal-line-count precondition cannot hold. Its two SIBLING reasons "
+        "(capacity, smoke1) were written the same way and BOTH turned out FALSE when the same "
+        "restore was actually run: both restored clean and are now pinned to their pushed bytes",
     "glm_cds_sizing_probe_kernel.py":
         "genuinely multi-push: 4 slugs, 3 distinct byte-versions (v2 and v3 share bytes, pushed "
         "twice unchanged), so no single digest can record them all -- structural, not drift. This "
         "is the file the mis-attributed reason actually belonged to",
-    "glm_cds_cond_smoke1_kernel.py":
-        "a post-push commit propagated the arm_name fix here and to every sibling; reverting this "
-        "one file alone would leave it the only link kernel without it",
 }
 
 

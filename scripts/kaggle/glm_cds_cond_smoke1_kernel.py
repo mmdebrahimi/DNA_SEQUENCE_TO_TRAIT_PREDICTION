@@ -977,7 +977,7 @@ def save_chain_checkpoint(path, peft_model, opt, step, arm_name, ctx_bp, corpus_
     return tdigest
 
 
-def resolve_resume_root(spec, arm_name=None, input_root=None):
+def resolve_resume_root(spec, input_root=None):
     """Turn a resume SPEC into a real directory, or REFUSE. 'AUTO' searches the input mount.
 
     WHY THIS EXISTS AND WHY IT REFUSES RATHER THAN GUESSES. A link past the first reads the previous
@@ -1006,34 +1006,12 @@ def resolve_resume_root(spec, arm_name=None, input_root=None):
             "link's checkpoint did not reach this session -- check that it was attached and that "
             "its source finished writing. Training a fresh adapter here would report a RESUMED run "
             "that silently restarted from step zero." % root)
-    if len(hits) > 1 and arm_name:
-        # MORE THAN ONE IS NORMAL, not an error: link 1 trains the conditioned arm BESIDE the
-        # coverage control and writes a checkpoint for each, so its output carries two. Disambiguate
-        # by the checkpoint's OWN RECORDED ARM rather than by a path convention -- the directory
-        # suffix is a naming choice this file could change, while `blob["arm"]` is the identity the
-        # cross-arm refusal in load_chain_checkpoint already trusts.
-        import torch
-        matched = []
-        for h in hits:
-            try:
-                blob = torch.load(h + "/chain_state.pt", map_location="cpu", weights_only=False)
-            except Exception as exc:                     # recorded, never silently skipped
-                note("resume_candidate_unreadable", at=h, error=repr(exc)[:200],
-                     impact="this candidate cannot be identified, so it is neither chosen nor "
-                            "used to rule another one out")
-                continue
-            if blob.get("arm") == arm_name:
-                matched.append(h)
-        note("resume_candidates_filtered_by_arm", arm=arm_name, found=len(hits),
-             matching=len(matched), candidates=hits)
-        if len(matched) == 1:
-            hits = matched
     if len(hits) > 1:
         raise SystemExit(
-            "REFUSE: resume is AUTO and %d checkpoints under %s match arm %r (%s). Picking one "
-            "would be a guess about WHICH link this resumes, and the wrong guess re-trains an "
-            "earlier segment while reporting the later step count. Attach exactly one."
-            % (len(hits), root, arm_name, ", ".join(hits)))
+            "REFUSE: resume is AUTO and %d checkpoints exist under %s (%s). Picking one would be a "
+            "guess about WHICH link this resumes, and the wrong guess re-trains an earlier segment "
+            "while reporting the later step count. Attach exactly one."
+            % (len(hits), root, ", ".join(hits)))
     if not os.path.isdir(hits[0] + "/adapter"):
         raise SystemExit(
             "REFUSE: found chain_state.pt at %s but no adapter/ directory beside it. This is the "
@@ -1154,7 +1132,7 @@ def step5_train(tok, model, dev, seqs, arm=None):
     if not RESUME_FROM:
         ck_in = ""
     elif RESUME_FROM == "AUTO":
-        ck_in = resolve_resume_root(RESUME_FROM, arm_name)
+        ck_in = resolve_resume_root(RESUME_FROM)
     else:
         ck_in = RESUME_FROM if arm_name == "cond" else RESUME_FROM + "_" + arm_name
     if ctx_bp == 0:
@@ -1575,27 +1553,7 @@ def step7_verdict():
         "The eval genome is held out at the strain level, not the species level.",
         "Under R6 a different r/lr/epoch setting is a NEW ARM to declare, never a re-read of this one.",
     ]
-    if LINK_TARGET_STEPS or RESUME_FROM or CHECKPOINT_OUT:
-        # A CHAIN LINK'S VERDICT IS NOT ARM B'S ANSWER, and the two are easy to confuse because
-        # this one is computed in-kernel and printed in the log. Three reasons it cannot be read
-        # as the duration verdict, all structural:
-        #   * it grades the CDS-CAPACITY bar (frame capacity vs the seed-matched null), not the
-        #     duration contrast, which is a PAIRED comparison BETWEEN links and cannot be computed
-        #     inside any single one of them;
-        #   * its `spread` is max-minus-min, which Arm B's own bar rejects as anti-monotone in n --
-        #     Arm A's grade stands on it only because it was frozen there;
-        #   * `finetuned_shuffled_slice` appears in `summary` and is NOT graded here at all; the
-        #     coverage control is read against the equivalence bound in the Arm B bar.
-        STATE["VERDICT_IS_NOT_THE_ARM_B_VERDICT"] = {
-            "this_verdict_grades": "the CDS-capacity bar (frame capacity against the seed-matched "
-                                   "null) for the arms THIS link trained",
-            "arm_B_is_graded": "across links, against wiki/glm_cds_cond_arm_b_bar_2026-12-13.json "
-                               "and its amendments, from the per-seed cells in `arms`",
-            "spread_here_is": "max-minus-min, which the Arm B bar replaces with sd/sqrt(5)",
-            "the_coverage_control_is_scored_not_graded_here": "finetuned_shuffled_slice",
-        }
-    note("verdict", verdict=verdict, why=why[:200],
-         is_arm_B_verdict=not bool(LINK_TARGET_STEPS or RESUME_FROM or CHECKPOINT_OUT))
+    note("verdict", verdict=verdict, why=why[:200])
 
 
 def main():
