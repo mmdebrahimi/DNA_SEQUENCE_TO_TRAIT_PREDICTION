@@ -367,6 +367,19 @@ def step0_find_input():
             "two cases; do not retry blindly."
         )
     note("input_found", dir=cand, n_files=len(os.listdir(cand)))
+    # DISK PROBE (added 2026-12-26, diagnostic only -- changes no behaviour).
+    # The merged model already goes to /tmp/glm_cds_merged while hf_cache sits in OUT, so the two
+    # multi-GB artifacts live on different mounts and nothing has ever reported their capacity.
+    # Relocating hf_cache to /tmp would be the way to shrink each chunk's handoff from ~4.5 GB to
+    # ~0.1 GB, but whether /tmp is a SEPARATE and SMALLER filesystem is unmeasured -- so measure it
+    # here rather than betting a 4-hour run on a guess.
+    for _mp in ("/tmp", OUT, "/kaggle/input"):
+        try:
+            _du = shutil.disk_usage(_mp)
+            note("disk_free", mount=_mp, free_gb=round(_du.free / 2**30, 2),
+                 total_gb=round(_du.total / 2**30, 2))
+        except Exception as _e:
+            note("disk_free_unavailable", mount=_mp, err=type(_e).__name__)
     return cand
 
 
