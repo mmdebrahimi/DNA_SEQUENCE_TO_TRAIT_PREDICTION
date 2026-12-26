@@ -1,0 +1,53 @@
+{
+  "artifact": "glm_cds_chunk_overhead_2026-12-25",
+  "date": "2026-12-25",
+  "question": "Is per-chunk overhead large enough that raising TRAIN_BUDGET_MIN above 240 would meaningfully reduce the cost of the l4 duration continuation?",
+  "verdict": "NO -- HOLD AT 240 MINUTES",
+  "source": {
+    "file": ".l4log/glm-cds-chain-l4-chunk-a.log",
+    "slug": "glm-cds-chain-l4-chunk-a",
+    "note": "measured from the kernel's own elapsed-minute stamps, not from the Kaggle listing"
+  },
+  "measurement_min": {
+    "input_found": 0.01,
+    "corpus_built": 0.71,
+    "model_loaded": 1.32,
+    "chain_resumed": 1.80,
+    "trained_event": 240.00,
+    "chain_checkpoint_written": 240.01,
+    "merged_saved": 240.37,
+    "total_runtime": 240.4
+  },
+  "derived": {
+    "setup_min": 1.80,
+    "post_training_min": 0.38,
+    "overhead_min": 2.18,
+    "overhead_fraction": 0.0091,
+    "actual_stepping_min": 238.2,
+    "steps_this_chunk": 30499,
+    "steps_per_hour": 7682,
+    "note_budget_clock": "TRAIN_BUDGET_MIN is measured from KERNEL START, not from training start -- training ran 1.80 -> 240.00 and stopped exactly at the 240.00 mark, so each chunk loses its 1.80 min of setup out of the 240-min allowance"
+  },
+  "what_this_refutes": {
+    "hypothesis": "per-chunk fixed costs (model download, corpus build, tokenization, checkpoint save) are large, so fewer-and-longer chunks would buy back significant quota",
+    "refutation": "overhead is 2.18 min of 240.4 = 0.91%. Across the ~5 remaining chunks the TOTAL recoverable overhead is about 11 minutes, against ~21 hours of work.",
+    "why_it_mattered": "raising the budget to 7h would have bought back ~11 min while adding real exposure to the UNRESOLVED Kaggle GPU session cap (wiki/kaggle_session_limits_2026-11-15.json: community figures disagree at 9/12/24h; longest COMPLETED session observed here is 8.57h, a LOWER bound). A 240-min chunk is comfortably inside every candidate cap; a 420-min chunk is not obviously so.",
+    "checkpoint_risk": "the kernel writes its chain checkpoint ONCE, at the end of the training budget (chain_checkpoint_written at 240.01 min). There is no mid-chunk checkpoint, so a session killed before the budget expires loses that entire chunk. This is what makes a longer chunk a real risk rather than a free win."
+  },
+  "quota_window": {
+    "read_at": "2026-12-25 23:38 local",
+    "gpu_used_h": 3.24,
+    "gpu_remaining_h": 26.76,
+    "gpu_total_h": 30.00,
+    "refresh_at": "2027-01-02T00:00:00+00:00",
+    "exact_match_observation": "3.24 h == 194.4 min == the measured runtime of glm-cds-scoreonly-chunk1 exactly. chunk-a's own 4.0 h does NOT appear in the used total.",
+    "inference": "the current quota window therefore began 2026-12-26T00:00Z (19:00 local 2026-12-25) and chunk-a fell in the PREVIOUS window. INFERENCE from one exact match, not a documented Kaggle behaviour -- do not restate as fact.",
+    "consequence_if_true": "the remaining ~21.3 h of work (about 4.82 chunks of 4.0 h plus ~2 h final scoring) fits inside the 26.76 h remaining, with roughly 5.5 h of slack, and the window will not reset mid-run."
+  },
+  "honest_limits": [
+    "ONE chunk measured. A chunk that has to download the base model cold, or one whose corpus build is slower, would show more setup -- though the model is pulled from the same cached dataset each time.",
+    "The overhead figure is specific to this kernel shape (LINK_SCORE=none). A chunk that also SCORED would add its scoring time, which is not overhead but work.",
+    "The session-cap exposure argument rests on an UNRESOLVED cap. It is a risk argument, not a measurement: nothing here shows a 420-min chunk would fail.",
+    "This says nothing about whether the duration experiment is worth running -- only about how to size its chunks."
+  ]
+}
