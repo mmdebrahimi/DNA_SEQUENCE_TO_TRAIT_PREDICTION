@@ -39,14 +39,15 @@
   "authorized_span_hours_at_measured_rate": 19.5,
   "quoted_hours_for_the_same_span": 11.16,
   "ratio_measured_over_quoted": 1.75,
-  "gpu_hours_remaining_including_per_chunk_overhead": 17.5,
-  "overhead_basis": "a chunk session is the 240-min train budget plus roughly 20 min of model load, merge and save; chunk B's quota consumption tracked wall clock at ~1.00 h per hour, so quota is charged for the whole session and not only for training",
+  "gpu_hours_remaining_including_per_chunk_overhead": 16.2,
+  "overhead_basis": "MEASURED, see measured_session_cost: a chunk's logged session is 4.009 h and ends 30 s after the train cut; queue time is not billed (46 min of chunk C queue moved quota 0.00 h) and the output upload is not billed either (3.6 min of quota between RUNNING and COMPLETE, against ~4.5 GB of output). So a chunk costs about 4.05 billed hours, not the 4.37 h first estimated.",
   "final_scoring_hours": 1.8,
-  "total_remaining_gpu_hours": 19.3,
+  "total_remaining_gpu_hours": 18.0,
   "weekly_quota_remaining_at_0438": 22.75,
   "fits_this_week": true,
-  "margin_hours": 3.5,
-  "quota_refresh": "2027-01-02T00:00:00+00:00"
+  "margin_hours": 4.75,
+  "quota_refresh": "2027-01-02T00:00:00+00:00",
+  "margin_note": "improved from 3.5 h once the per-chunk cost was measured rather than estimated; the direction of the correction is in our favour, which is the direction that needs the MORE care, not less"
  },
  "no_kernel_edit_needed_for_c_d_e_f": "LINK_TARGET_STEPS is an ABSOLUTE target, and RESUME_FROM=AUTO locates the previous link's checkpoint under the input mount. So every remaining chunk resumes from its predecessor's reached_step and aims at the same 265948. The chain is therefore self-correcting: each link reports link_shortfall with the exact resume point for the next, and the FINAL link will reach the target inside its budget and report completion instead of a shortfall. Nothing has to be recomputed between links.",
  "method_correction": {
@@ -59,5 +60,16 @@
   "This measures the RATE, not whether 265948 steps actually buys +3.0 points. The implied total comes from a 4-level fit on the exposure-enriched Block A basis and inherits every caveat that record lists.",
   "The 1.19x rate gap is not explained. It could be the per-step cost, the schedule's visit density, or whatever corpus the published figure assumed; nothing here distinguishes them.",
   "l3 and l4 remain ONE training trajectory, so this bounds this trajectory and not duration in general."
- ]
+ ],
+ "measured_session_cost": {
+  "added": "2026-12-26 05:10, replacing the estimated per-chunk overhead in revised_projection",
+  "logged_runtime_seconds_chunk_a": 14431.0,
+  "logged_runtime_seconds_chunk_b": 14431.0,
+  "logged_runtime_hours": 4.009,
+  "identical_to_the_second": "both links end at exactly 14431.0 s, which is the 14401 s train cut plus about 30 s of final logging -- so the figure is the kernel's own fixed shape, not a coincidence",
+  "queue_time_is_FREE": "chunk C sat QUEUED from 04:22 to 05:08, 46 minutes, and GPU quota did not move from 7.25 h. Queue is therefore not billed, and only the RUNNING session is.",
+  "billing_stops_at_the_run_not_the_upload": "quota read 7.19 h at 04:08 with chunk B still RUNNING and 7.25 h once it was COMPLETE -- 0.06 h = 3.6 min more. Chunk B's ~4.5 GB of output cannot have uploaded in 3.6 min, so the upload is not charged to GPU quota either.",
+  "billed_hours_per_chunk": 4.05,
+  "supersedes": "the 4.37 h per chunk and 17.5 h remaining figures in revised_projection, which assumed roughly 20 min of unbilled-but-charged setup on top of the train budget"
+ }
 }
