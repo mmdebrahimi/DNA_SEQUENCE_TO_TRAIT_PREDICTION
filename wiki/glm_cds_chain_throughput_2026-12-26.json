@@ -268,6 +268,20 @@
   "workaround_used": "--hf-home 'C:/Users/Laptop Portable/.cache/huggingface'",
   "result_once_pointed_correctly": "exit 3 = a rail FIRED, which is a RESULT not a crash: RESUME_FROM=AUTO correctly REFUSED because no predecessor chain_state.pt exists under the dry-run's fake input mount. Every stage upstream ran green (input_found, corpus_built 11,884 sequences sha256 053f11ef4bf0 atg_fraction 0.8999, codon_phase_guard_passed, the REAL cached DNAKmerTokenizer).",
   "why_this_matters_beyond_today": "the gate WARNS rather than refuses on an absent cache by design, so on any session where D: is detached the gate silently degrades to a harness fault. A reader who sees exit 4 could easily conclude the kernel is broken. The default encodes the standing keep-it-off-C: rule and is correct in intent; what is missing is a FALLBACK to the C: cache when the D: path does not resolve.",
-  "NOT_fixed": "left unfixed deliberately this tick -- it is a dev-tool improvement, not on the path to the target, and the workaround is one flag. Recorded so it is not re-derived."
+  "NOT_fixed": "left unfixed deliberately this tick -- it is a dev-tool improvement, not on the path to the target, and the workaround is one flag. Recorded so it is not re-derived.",
+  "CORRECTION_2026-12-26_1110": {
+   "what_was_wrong": "this entry said the gate 'silently degrades to a harness fault' and that a reader 'could easily conclude the kernel is broken'. The SILENCE half is FALSE and was verified wrong by running it.",
+   "measured": "the gate prints, as the VERY FIRST LINE of output: 'HARNESS WARNING: --hf-home points at D:\\\\hf_cache, which does NOT exist ... ANY tokenizer load will fail with a HuggingFace CONNECTION error that looks like a kernel defect rather than a missing cache. The usual location on this host EXISTS -- retry with --hf-home \"C:\\\\Users\\\\Laptop Portable\\\\.cache\\\\huggingface\".'",
+   "so_the_tool_is_right": "it detects the absent path, locates the real cache, names the exact retry flag, and explains the misleading error BEFORE producing it. The comment at scripts/kaggle/dryrun_kernel.py:256 anticipated this exact confusion by name.",
+   "the_actual_defect_was_MINE": "I ran the failing dry-run through `tail -25` and read only the traceback. A harness that diagnoses itself does so BEFORE the work, so the diagnosis is at the HEAD of the output while the traceback is at the TAIL. Tailing a failing run is how you miss a message written precisely for that moment.",
+   "NO_FIX_APPLIED_and_that_is_deliberate": "an auto-fallback to the C: cache was considered and REJECTED. The default encodes the standing keep-it-off-C: rule, C: sits at 99% full with 6.8 GB free, and silently normalising a C: path is what that rule exists to prevent. The warning already does the job.",
+   "what_stands_from_the_original_entry": "the factual half -- D: is not mounted, a bare invocation exits 4, the real cache is at C:/Users/Laptop Portable/.cache/huggingface and holds the GENERator model, and --hf-home is the workaround. Only the 'silent' characterisation is withdrawn."
+  }
+ },
+ "REUSABLE_LESSON_tail_hides_the_diagnosis": {
+  "rule": "do not read a failing run through `tail`. A harness that diagnoses its own misconfiguration emits that diagnosis BEFORE doing the work, so it sits at the HEAD of the output; the traceback sits at the TAIL. Tailing shows you the symptom and hides the explanation.",
+  "measured_instance": "2026-12-26 -- the dry-run gate's first line named the absent cache AND the exact retry flag. Read via `tail -25`, it looked like an undiagnosed HuggingFace connection failure, and I recorded a tool defect that does not exist.",
+  "cost": "one wrong entry in a project record, caught the same hour because the next tick re-read the code rather than trusting the note.",
+  "how_to_apply": "on a non-zero exit, read the HEAD first (or both ends); reserve `tail` for runs that SUCCEEDED, where the result is at the end."
  }
 }
