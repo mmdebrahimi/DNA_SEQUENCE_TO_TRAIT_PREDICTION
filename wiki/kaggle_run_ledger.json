@@ -227,7 +227,7 @@
       "date": "2026-12-25",
       "kernel": "glm_cds_scoreonly_chunk1_kernel.py",
       "did": "duration-curve chunk 1: score l3_88287 + l4_118786 at the 23 fresh seeds",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "produces": "grid"
     }
   ],
