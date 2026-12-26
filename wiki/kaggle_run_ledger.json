@@ -221,6 +221,14 @@
       "did": "chain link 4 cut off by the 240-min budget at step 118786; proved a cut-short link still saves a usable checkpoint",
       "status": "COMPLETE",
       "produces": "checkpoint"
+    },
+    {
+      "slug": "glm-cds-scoreonly-chunk1",
+      "date": "2026-12-25",
+      "kernel": "glm_cds_scoreonly_chunk1_kernel.py",
+      "did": "duration-curve chunk 1: score l3_88287 + l4_118786 at the 23 fresh seeds",
+      "status": "RUNNING",
+      "produces": "grid"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {

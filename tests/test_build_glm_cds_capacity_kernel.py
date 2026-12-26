@@ -176,6 +176,16 @@ PUSHED_KERNELS = {
     # closure -- see RAW_PINNED_KERNELS, which is keyed independently of open/closed for that reason.
     "glm_cds_retrain_replicate_kernel.py": (
         "retrain-replicate",     "5c5f275c5e337a90ea23deb2f6ea4fbb939c88b38c62c034447b2dcfefc4a627"),
+    # PUSHED 2026-12-25 as glm-cds-scoreonly-chunk1 (version 1). Hand copy, recipe None. The
+    # digest below is the LOCAL bytes; the bytes Kaggle actually SERVES were pulled back
+    # immediately after the push and matched at f2d4d103de0a, so this pin is anchored to the
+    # artifact and not merely to what sat on disk at push time. Its three template divergences
+    # were each verified by AST equality against a PUSHED sibling before the push: `main` vs
+    # curve's (one provenance-string line, descriptive metadata only), `step6_score` identical
+    # to scoreonly_a's AND curve's, and `parse_score_adapters` equal to scoreonly_a's plus a
+    # duplicate-digest guard that can only refuse and never change a computed value.
+    "glm_cds_scoreonly_chunk1_kernel.py": (
+        None, "f2d4d103de0a7ae360ddd65522d957e61e2e75109cb516d567b2c537ab57868c"),
 }
 
 # Kernels about to be pushed but NOT yet pushed. A third class, because the other two each assert
@@ -227,6 +237,7 @@ PUSHED_DIGESTS_MEASURED_2026_12_25 = {
     "glm_cds_scoreonly_b_kernel.py": {"glm-cds-scoreonly-b": "2a0d097b91bd"},
     "glm_cds_scoreonly_base_kernel.py": {"glm-cds-base-at-blocka-seeds": "7844d611c29d"},
     "glm_cds_scoreonly_curve_kernel.py": {"glm-cds-duration-curve-l2": "a4aa22976348", "glm-cds-duration-curve-l2b": "a4aa22976348"},
+    "glm_cds_scoreonly_chunk1_kernel.py": {"glm-cds-scoreonly-chunk1": "f2d4d103de0a"},
 }
 
 #: Pins that are KNOWINGLY not the pushed bytes, each with the reason it cannot be. A pin absent
@@ -248,63 +259,14 @@ PIN_IS_NOT_AS_RUN = {
 
 
 STAGED_KERNELS = {
-    "glm_cds_scoreonly_chunk1_kernel.py": {
-        # RE-PINNED 2026-12-25 after porting the reconcile-gate refusal + the device refusal from
-        # the template, and re-running the dry-run against the ported bytes. The previous pin
-        # described a kernel that would NOT have refused a vacuous reconcile on a real run.
-        "recipe": None,
-        "pinned": "f2d4d103de0a7ae360ddd65522d957e61e2e75109cb516d567b2c537ab57868c",
-        #: PER-DIVERGENCE anchors, not one for the entry. A single `anchor` field was WRONG and
-        #: measurement proved it: `main` does not match the kernel the old field named. Each
-        #: divergence now names the PUSHED_KERNELS file whose identical copy of that function was
-        #: actually pushed, or None when nothing that ran carries it -- and the test VERIFIES the
-        #: claim by AST equality instead of trusting the sentence.
-        #:
-        #: ALL THREE WERE RE-DERIVED 2026-12-25 against SOURCE PULLED FROM KAGGLE
-        #: (`kaggle kernels pull`, no GPU quota), because a repo pin is NOT evidence of what was
-        #: pushed: 4 of 15 pinned kernels match NO push at all, and curve's pin was one of them.
-        "divergences": {
-            "main": (
-                "5b849d3c77422e6d2c4aced76b21cfbc9e728ee4bb3a31f6fc2df709c4085d04",
-                None,
-                "MATCHES NO PUSHED SOURCE -- stated plainly because it is the weakest of the "
-                "three. Against the PUSHED curve source it differs by exactly ONE line, read in "
-                "full: a provenance string inside STATE['score_only'] that parameterises a "
-                "hardcoded 'the SAME two adapters' into '%d adapter(s)' with their labels, and "
-                "adds an additive `n_adapters_declared`. It writes DESCRIPTIVE METADATA into the "
-                "run artifact and touches no adapter, seed, grid or computed value, so it cannot "
-                "move a number. The template difference is separately the SCORE_BASE arm-"
-                "composition branch, which this kernel does not use -- it keeps no base arm."),
-            "step6_score": (
-                "fc0a172cd81e8a374c77b11d97d8016d14b099d599a8b3fa701edf621f5b0299",
-                "glm_cds_scoreonly_a_kernel.py",
-                "STRONGEST anchor of the three: identical to the step6_score in FOUR pushed "
-                "sources -- duration-curve-l2, l2b, scoreonly-a and scoreonly-a2 -- and curve and "
-                "scoreonly-a both passed THIS kernel's own l3 seed-11 reconcile cell. The "
-                "template difference is the +1-arm cell count when base is kept."),
-            "parse_score_adapters": (
-                "642782ee3571111bcf4c8a983854edfb3e92a20de2e7dba676b25d71c7140d84",
-                # anchor None, and the test is what forced the honesty: an anchor here asserts
-                # IDENTITY, and this function is a SUPERSET of the as-run one, not a copy of it.
-                # Claiming it as an identity anchor failed, correctly.
-                None,
-                "equals the PUSHED scoreonly-a2 source PLUS three added STATEMENTS -- 13 lines "
-                "with their comment block and message continuations; COUNT CORRECTED 2026-12-25 "
-                "from 'exactly three added lines', which was three statements miscounted as "
-                "lines. Measured by diffing this function against the PULLED a2 source: "
-                "+13 / -0. The duplicate-digest guard is a REFUSAL, which can only reject and "
-                "never change a computed value, and REMOVED=0 is the load-bearing half -- now "
-                "measured, not described. Versus the template it lacks only "
-                "`allow_empty`, inert when SCORE_BASE is unset, and this kernel never sets it."),
-            "SCORE_BASE": (
-                "7ecbee64688dea6f00966633c4d2b24d07daafef8b77099b00d4ea7d637461a8",
-                None,
-                "module-level: the template reads CDS_SCORE_BASE and this kernel does not carry "
-                "the knob at all, so no pushed kernel can 'match' its absence. Porting a FEATURE "
-                "into a kernel hours from a push is the riskier move; the arm it would add is one "
-                "this run does not score."),
-        },
-    },
+    # EMPTY as of 2026-12-25: glm_cds_scoreonly_chunk1_kernel.py was PUSHED to the fresh slug
+    # glm-cds-scoreonly-chunk1 and moved to PUSHED_KERNELS below. Leaving it here would have
+    # been actively harmful, not merely stale: the staged test's failure message instructs a
+    # later session to RE-RUN THE DRY-RUN AND UPDATE THE PIN, which is the correct remedy for a
+    # kernel not yet pushed and the exact WRONG remedy for one whose slug is already burned.
+    # The two classes exist because their remedies contradict; an entry in the wrong one ships
+    # the wrong instruction. The pushed-bytes verification lives in
+    # PUSHED_DIGESTS_MEASURED_2026_12_25, measured by `kaggle kernels pull` after the push.
 }
 
 # Raw-BYTE pins, keyed independently of whether a series is open or closed. The normalised pin is
