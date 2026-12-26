@@ -490,5 +490,29 @@
       "expected_complete_local": "~17:52"
     },
     "reusable": "an auth failure blinds the OBSERVER, not the remote job. Check whether the thing you cannot see is actually yours to keep alive before treating the outage as a stall -- and quota is the instrument that answers it retrospectively, because it accrues whether or not anyone is watching."
+  },
+  "CHUNK_E_DRYRUN_VERIFIED_READY_2026-12-26_1710": {
+    "why_now": "run the harness while waiting rather than at completion, so a broken path is found with 40 minutes of slack instead of on the critical path.",
+    "command": "dryrun_kernel.py scripts/kaggle/glm_cds_cond_link4b_kernel.py --hf-home \"C:/Users/Laptop Portable/.cache/huggingface\"",
+    "hf_home_override_is_LOAD_BEARING": "D: is confirmed absent, so the script's D:/hf_cache default resolves to nothing. The home cache holds the full model dir incl. tokenizer.py, tokenizer_config.json, special_tokens_map.json and the transformers_modules remote-code tokenizer.",
+    "exit": 3,
+    "exit_3_is_the_CORRECT_result": "the resume rail refused because no chain_state.pt is attached locally -- there is no predecessor checkpoint on this host. Its message names the hazard it prevents: a fresh adapter reporting a RESUMED run that silently restarted from step zero.",
+    "what_ran_green_before_the_refusal": {
+      "tokenizer_is_real": true,
+      "tokenizer_class": "DNAKmerTokenizer",
+      "lora_dispatch_trainable_tensors": 2,
+      "checkpoint_reload_selfverify": true,
+      "rng_cpu_roundtrip": true,
+      "codon_phase_guard": "passed, context 300 divisible by 3",
+      "corpus": {
+        "n_sequences": 11884,
+        "corpus_mb": 7.13,
+        "atg_fraction": 0.8999,
+        "sha256_12": "053f11ef4bf0"
+      }
+    },
+    "BLIND_SPOT_self_reported_not_hidden": "rng_cuda_roundtrip = NOT_EXERCISED_NO_CUDA_ON_THIS_HOST. The GPU-side RNG restore is only ever exercised on Kaggle; no local dry-run can cover it. The harness says so rather than passing silently.",
+    "host_disk_observed": "C: 4.99 GB free of 475.89 (~99% full). Did not block the dry-run. The pending 4.4 GB .l4log/hf_cache delete would nearly double the headroom; still awaiting owner go-ahead.",
+    "elapsed": "~1.73 min of instrumented time to the refusal on this host"
   }
 }
