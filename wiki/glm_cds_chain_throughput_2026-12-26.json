@@ -1,0 +1,63 @@
+{
+ "record": "glm-cds-chain-throughput-and-revised-projection",
+ "date": "2026-12-26",
+ "why": "The authorized continuation quoted 11.16 GPU-hours of training, taken verbatim from wiki/glm_cds_saturation_fit_2026-12-25.json reading_A field approx_training_hours_at_published_rate. That field names its own dependency -- PUBLISHED rate. Two completed 240-minute chunks now MEASURE the rate on the real kernel, so the hour figure can be re-derived from observation instead of inherited.",
+ "measured_per_chunk": {
+  "chunk_a": {
+   "slug": "glm-cds-chain-l4-chunk-a",
+   "resume_step": 88287,
+   "reached_step": 118786,
+   "steps": 30499,
+   "train_cut_min": 240.0,
+   "digest": "a26b9e79edb891b2",
+   "its_own_target_was": 141597
+  },
+  "chunk_b": {
+   "slug": "glm-cds-chain-l4-chunk-b",
+   "resume_step": 118786,
+   "reached_step": 148606,
+   "steps": 29820,
+   "train_cut_min": 240.0,
+   "digest": "26477c0933983ac0",
+   "its_own_target_was": 265948
+  },
+  "mean_steps_per_chunk": 30159.5,
+  "steps_per_train_minute": 125.66,
+  "steps_per_train_hour": 7540.0,
+  "agreement": "the two chunks differ by 2.3% -- so this is a replicated rate, not one sample"
+ },
+ "authorized_target": {
+  "total_steps": 265948,
+  "provenance": "reading_A implied_total_steps in wiki/glm_cds_saturation_fit_2026-12-25.json; the user resolved the ambiguous SATURATED_EARLY_STOP criterion in favour of reading A (CONTINUE) by quoting both readings back and answering 'lets spend the 11 gpu hours'",
+  "NOT_the_target": "wiki/glm_cds_duration_continuation_bar_2026-12-24.json names 486800 for +3.0 and 275600 for +2.0, from a 3-point SECANT with a base of 88287. The 12-25 record is a 4-level fit with a base of 118786 and is the later evaluation OF that bar's criterion. 265948 is what the running kernels pin and what the 11.16 h was computed for."
+ },
+ "revised_projection": {
+  "steps_remaining_to_target": 117342,
+  "chunks_remaining_fractional": 3.89,
+  "chunks_remaining_whole": 4,
+  "training_hours_remaining_at_measured_rate": 15.6,
+  "authorized_span_hours_at_measured_rate": 19.5,
+  "quoted_hours_for_the_same_span": 11.16,
+  "ratio_measured_over_quoted": 1.75,
+  "gpu_hours_remaining_including_per_chunk_overhead": 17.5,
+  "overhead_basis": "a chunk session is the 240-min train budget plus roughly 20 min of model load, merge and save; chunk B's quota consumption tracked wall clock at ~1.00 h per hour, so quota is charged for the whole session and not only for training",
+  "final_scoring_hours": 1.8,
+  "total_remaining_gpu_hours": 19.3,
+  "weekly_quota_remaining_at_0438": 22.75,
+  "fits_this_week": true,
+  "margin_hours": 3.5,
+  "quota_refresh": "2027-01-02T00:00:00+00:00"
+ },
+ "no_kernel_edit_needed_for_c_d_e_f": "LINK_TARGET_STEPS is an ABSOLUTE target, and RESUME_FROM=AUTO locates the previous link's checkpoint under the input mount. So every remaining chunk resumes from its predecessor's reached_step and aims at the same 265948. The chain is therefore self-correcting: each link reports link_shortfall with the exact resume point for the next, and the FINAL link will reach the target inside its budget and report completion instead of a shortfall. Nothing has to be recomputed between links.",
+ "method_correction": {
+  "what_i_said_at_0425": "chunk B's log was deliberately not pulled because the full output is ~4.5 GB against 6.85 GB free on C:",
+  "what_is_true": "`kaggle kernels output --file-pattern <regex>` filters the DATA files, and the kernel log is downloaded regardless. A pattern that matches nothing therefore retrieves the log ALONE. Measured: chunk A's log 90 KB on its own; chunk B's log plus cds_cond_results.json 106 KB together. The 4.5 GB figure was true only of a bare `output` call.",
+  "consequence": "every completed link's reached_step, digest and shortfall is readable for ~100 KB, so there is no disk reason to run a link without first reading its predecessor's numbers",
+  "also_measured": "`kaggle kernels files <slug>` lists output names without downloading, but its size column is unusable here -- every entry reads 864-1154 bytes including adapter_model.safetensors, which corroborates the standing note that a Kaggle listing size field is not the file's size"
+ },
+ "what_is_NOT_claimed": [
+  "This measures the RATE, not whether 265948 steps actually buys +3.0 points. The implied total comes from a 4-level fit on the exposure-enriched Block A basis and inherits every caveat that record lists.",
+  "The 1.19x rate gap is not explained. It could be the per-step cost, the schedule's visit density, or whatever corpus the published figure assumed; nothing here distinguishes them.",
+  "l3 and l4 remain ONE training trajectory, so this bounds this trajectory and not duration in general."
+ ]
+}
