@@ -343,5 +343,20 @@
   "NOT_DECIDED_YET_and_does_not_need_to_be": "both are declared and auditable; the choice is technical and mine, and it needs no decision until the final grid exists. What it needed was RECORDING, so the last step does not stall on a surprise.",
   "the_same_trap_applies_one_level_down": "an l4-vs-l3 grade from the chunk1 grid ALSO refuses (24 vs 23) because l3 carries seed 11 and l4 does not -- which is why '--drop-seed 11' already appears in this project's history. The asymmetry is the SAME shape, one arm narrower than the other.",
   "how_this_was_found_and_the_trap_it_walked_into": "the first parser read d['cells'] and reported '0 of 23 present' for BOTH files -- a clean-looking factual absence that was really a wrong key. The cells live under d['grid']. Caught by printing a SAMPLE of the raw keys beside the count, which is the standing guard for exactly this (seventh instance). An extraction that returns zero is indistinguishable from a real absence and reads as one."
+ },
+ "FINAL_SCORING_NEEDS_TWO_ADAPTERS_NOT_ONE_2026-12-26": {
+  "found": "2026-12-26 12:10, pre-flight while chunk D queued",
+  "what_I_was_holding_and_would_have_got_wrong": "that the final scoring run needs only ONE adapter (the final one) and would therefore be CHEAPER than the proven two-adapter run -- roughly 0.9 h instead of 1.8 h. That is wrong, and acting on it would have either disabled the reload cover or caused an immediate startup refusal.",
+  "why": "CDS_RECONCILE is 'THE RECONCILE GATE ... scored FIRST and the run REFUSES unless they reproduce. This is the only cover for the real adapter reload, because the local stub dry-run is STRUCTURALLY blind to it -- a stub has no trained adapter to load.' Its expected numbers come from the COMMITTED GRID OF THE RUN THAT PRODUCED THE ADAPTER. A brand-new adapter has no committed grid, so it cannot reconcile against itself.",
+  "the_gate_refuses_LOUDLY_in_both_directions_verified_in_code": {
+   "label_not_among_scored_adapters": "glm_cds_scoreonly_chunk1_kernel.py:1786 -- 'REFUSE: reconcile names arm %r, which this run does not score (%s). A gate that silently skips its own cell verifies nothing.'",
+   "declared_but_compared_none": "line 1858 -- 'REFUSE: reconcile declared %d cell(s) and compared NONE outside the stub, so the gate verified nothing while reporting a pass. Every skip path is stub-gated, so reaching this means a cell was dropped silently -- diagnose that, do not relax this.'"
+  },
+  "so_the_default_bites_cheaply_rather_than_silently": "CDS_RECONCILE defaults to 'l3_88287:11:0.92400:0.99770:0.62260'. Left unchanged while SCORE_ADAPTERS names only a new final label, the run REFUSES AT STARTUP -- seconds, not hours. That is the good failure.",
+  "THE_PLAN_FOR_THE_FINAL_RUN": "score TWO adapters: the FINAL one plus one that already HAS a committed grid (l4_118786 or l3_88287), with CDS_RECONCILE pinned to that older label's published cell. The older adapter is not redundancy -- it IS the reload gate.",
+  "this_EXPLAINS_an_existing_choice_that_looked_like_redundancy": "the 2026-12-25 chunk1 run scored l3_88287 AND l4_118786, and its log shows reconcile pinned to l3_88287 seed 11. That was never two results for the price of one; it was one new measurement plus its reload cover.",
+  "budget_impact": "NONE -- the ~1.8 h already carried in every projection is the TWO-adapter figure. The error would have been to shrink it to 0.9 h, not to discover a new cost.",
+  "honest_limit": "an alternative exists -- CDS_RECONCILE='' is documented as 'no gate (Arm A's path)' -- but taking it would put the only cover for the real adapter reload in the dark on the single most consequential scoring run of the chain. Not recommended, and recorded so the option is visible rather than rediscovered.",
+  "label_format_is_free_form": "checked in the same pass: parse_score_adapters only requires a non-empty, non-duplicate label plus a positive integer step and a digest. No pattern is enforced, so the final label can be anything (e.g. l5_265948). No finding there."
  }
 }
