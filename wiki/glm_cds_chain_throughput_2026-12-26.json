@@ -88,7 +88,34 @@
    "claim": "the growing queue time is caused by staging the predecessor's large output",
    "observed": "chunk B queued about 59 min attaching chunk A's output; chunk C has queued 76 min and counting attaching chunk B's. Both predecessors are the same large size, so there is NO CONTRAST and the observation does not discriminate between staging cost and ordinary Kaggle queue variance.",
    "status": "unfalsified -- published as a named hypothesis, never as a cause",
-   "what_would_test_it": "a chunk whose predecessor output is ~0.1 GB instead of ~4.5 GB, which is exactly what the relocation produces; so the relocation is also the experiment"
+   "what_would_test_it": "a chunk whose predecessor output is ~0.1 GB instead of ~4.5 GB, which is exactly what the relocation produces; so the relocation is also the experiment",
+   "ruled_out_2026-12-26_0610": {
+    "at_queue_minute": 106,
+    "what_was_checked": "the kernel Kaggle actually holds, pulled back with `kernels pull -m`, not the local copy",
+    "metadata_verified": {
+     "kernel_sources": [
+      "emanueleebrahimi/glm-cds-chain-l4-chunk-b"
+     ],
+     "dataset_sources": [
+      "emanueleebrahimi/glm-cds-corpus-genomes"
+     ],
+     "machine_shape": "NvidiaTeslaT4",
+     "enable_gpu": true,
+     "enable_internet": true
+    },
+    "source_verified": {
+     "LINK_TARGET_STEPS": 265948,
+     "RESUME_FROM": "AUTO",
+     "TRAIN_BUDGET_MIN": 240,
+     "DATASET_HINT": "glm-cds-corpus-genomes",
+     "disk_free_occurrences": 2,
+     "bytes": 177534,
+     "lines": 1764
+    },
+    "eliminated": "a misconfigured or mis-pushed kernel sitting unschedulable. Every field a push can get wrong is right: the predecessor is attached as the kernel source, the corpus dataset is named (the refusal that caught the first attempt), the T4 is pinned rather than left to default to a P100, internet is on for the model fetch, and the pushed source carries both the absolute step target and the new probe.",
+    "therefore": "the wait is external to us, so WAITING is correct and cancel-and-repush is strictly worse -- it would burn a slug under the never-reuse rule AND surrender the queue position, to fix nothing. The T4 pin is the one plausible local contributor and it is NOT relaxable: enable_gpu alone provisions a P100 that current Kaggle torch cannot run in fp16.",
+    "still_not_established": "why the queue is 106 min against chunk B's ~59. Ruling out a misconfiguration removes a candidate; it does not identify the cause."
+   }
   }
  }
 }
