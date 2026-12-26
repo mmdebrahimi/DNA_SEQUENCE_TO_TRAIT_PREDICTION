@@ -140,5 +140,17 @@
   "evidence": "chunk C (RUNNING) -> exit 0, zero files, empty dir, confirmed by listing it. Chunk B (COMPLETE) -> the same command shape returned a 90 KB log earlier the same hour.",
   "why_it_is_a_trap": "exit 0 with no output is indistinguishable from a successful fetch of nothing unless the directory is listed afterwards. Check the directory, never the exit code.",
   "consequence": "there is NO mid-run observability through this route, so the disk_free probe's answer -- which fires in the first seconds of the run and is therefore already written on Kaggle's side -- cannot be read until the kernel completes. The chunk D relocation decision waits for ~10:22 as originally sequenced, and an attempt to read it early was tried and failed rather than assumed."
+ },
+ "final_link_cannot_refuse_verified": {
+  "question": "link_visit_plan RAISES 'REFUSE: target_step exceeds the schedule's total steps' when target_step > n_batches * epochs. If the schedule ceiling were below 265,948 the FINAL link would refuse instead of training -- a submission burned on a condition readable in seconds.",
+  "answer": "NO REFUSAL RISK. Chunk A's real log records total_visits_in_schedule = 500293 (EPOCHS=17 x 29429 batches), which is 1.88x the 265,948 target. Every link's last_visit_exclusive = target - 6 = 265942 stays far inside it.",
+  "also_settled": "the loop ENDS NATURALLY at the target -- `for k in range(first_visit, last_visit_exclusive)` with a time-budget break -- so reaching the target cannot overshoot, and `if step < total_steps` is then False so no spurious link_shortfall fires. The final link will report `trained` with no shortfall.",
+  "target_was_raised_mid_chain": {
+   "chunk_a_target": 141597,
+   "chunk_b_and_later_target": 265948,
+   "note": "chunk A ran against the PRE-authorisation target and its shortfall (22,811) is measured against 141,597, not 265,948. Its step YIELD is unaffected -- yield is a property of elapsed time, not of the target -- so the 30,499-step figure stands."
+  },
+  "pinned": "tests/test_cds_chain_resume.py, 51 passed in 59.8 s, run locally this tick.",
+  "my_own_error_this_tick": "the first probe called link_visit_plan with epochs=1 and got the REFUSE, which read as a kernel defect for a moment. It was MY parameter: the real EPOCHS is 17. A reading taken at a made-up parameter answers a different question -- take the schedule from the run's own log, not from a plausible default."
  }
 }
