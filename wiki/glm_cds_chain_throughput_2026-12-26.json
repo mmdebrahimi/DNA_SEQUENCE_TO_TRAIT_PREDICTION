@@ -514,5 +514,14 @@
     "BLIND_SPOT_self_reported_not_hidden": "rng_cuda_roundtrip = NOT_EXERCISED_NO_CUDA_ON_THIS_HOST. The GPU-side RNG restore is only ever exercised on Kaggle; no local dry-run can cover it. The harness says so rather than passing silently.",
     "host_disk_observed": "C: 4.99 GB free of 475.89 (~99% full). Did not block the dry-run. The pending 4.4 GB .l4log/hf_cache delete would nearly double the headroom; still awaiting owner go-ahead.",
     "elapsed": "~1.73 min of instrumented time to the refusal on this host"
+  },
+  "KAGGLE_CLI_NOT_ON_PATH_2026-12-26_1739": {
+    "symptom": "`timeout 90 kaggle quota` -> \"timeout: failed to run command 'kaggle': No such file or directory\" at 17:38, on a monitoring call that had worked all afternoon.",
+    "NOT_the_1607_auth_failure": "different cause, different fix. The 16:07 incident was an expired OAuth session and the discriminator was `quota` returning an auth message. Here the binary never launched at all, so nothing reached Kaggle. Do not reach for `auth login` on this symptom.",
+    "cause": "the kaggle CLI lives ONLY in the project venv (.venv/Scripts/kaggle.exe); this shell's PATH does not include it. `which kaggle` -> not found across 40+ PATH entries. Earlier calls in the session resolved it some other way; the `timeout` wrapper resolves the binary itself and does not reproduce that.",
+    "fix": "call it by path: .venv/Scripts/kaggle.exe <args>. Verified immediately after -- quota and status both answered.",
+    "WHAT_IS_AND_IS_NOT_AFFECTED": "affects ONLY ad-hoc CLI monitoring (quota / kernels status / kernels output / kernels pull). scripts/kaggle_push_poll.py is IMMUNE: it imports KaggleApi from the kaggle module and authenticates in-process (line 55-57), so run under .venv python it has no PATH dependency on kaggle.exe at all.",
+    "why_recorded": "the completion sequence is exactly the affected set -- pull D's log, then push E. Hitting this at 17:52 would have cost minutes on the critical path while a 4-hour GPU job sat finished. Found during a quiet tick instead.",
+    "quota_at_discovery": "15.04 h used / 14.96 h remaining; chunk D RUNNING, ~227 of 240 min."
   }
 }
