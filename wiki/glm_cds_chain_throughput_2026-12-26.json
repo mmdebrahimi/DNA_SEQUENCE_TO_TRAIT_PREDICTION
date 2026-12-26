@@ -580,5 +580,32 @@
       "remaining_spend_estimate": "E ~4.0 + F ~2.0 + scoring ~1.8 = ~7.8 h -> ends near 23.1 of 30.00, margin ~6.9 h",
       "refresh": "2027-01-02"
     }
+  },
+  "CHUNK_D_OUTPUT_LISTED_WITHOUT_DOWNLOAD_2026-12-26_1838": {
+    "why_now": "chunk E is QUEUED and queue time is free, but a missing checkpoint would only surface AFTER hours of waiting, when the resume rail refuses. Cheapest moment to check is while waiting.",
+    "method": "KaggleApi().kernels_list_files('emanueleebrahimi/glm-cds-chain-l4-chunk-d') -- lists names WITHOUT downloading, so the ~4 GB hf_cache stays on Kaggle. The CLI's `kernels output` would have pulled it.",
+    "RISK_CLOSED": "chain_state.pt IS present in D's published output, which is the exact filename E's resume rail searches for by name under the input mount (D's own log: resume_root_resolved, 'located by filename ... because the mount path for an attached source is not predictable').",
+    "n_files": 20,
+    "notable_names": [
+      "chain_state.pt",
+      "adapter_model.safetensors",
+      "adapter_config.json",
+      "cds_cond_results.json",
+      "glm_cds_cond_manifest.json",
+      ".huggingface-shared-blobs"
+    ],
+    "THE_SIZE_FIELD_IS_NOT_THE_FILE_SIZE_and_it_reproduced_here": {
+      "observed": "every one of the 20 files reports 864-1154 bytes, including adapter_model.safetensors at 929 and chain_state.pt at 871",
+      "why_that_cannot_be_true": "the adapter carries 5,324,800 trainable params (D's own lora_attached event); in fp32 that is ~20 MB, not under a kilobyte",
+      "standing_lesson_confirmed": "[[feedback_a_listing_size_field_is_not_the_files_size]] -- Kaggle previously reported 871 bytes for a 40.8 MB checkpoint, with identical sizes across different runs. Same signature here.",
+      "consequence": "the listing CANNOT verify the checkpoint is non-empty or correct. Presence by NAME is all it establishes."
+    },
+    "what_actually_supports_the_checkpoint_being_sound": "not the listing -- chunk D itself RESUMED from chunk-c's equivalent file and its adapter_roundtrip_verified digest (c68fd50496cec2f8) confirmed the module held the previous link's trained weights. The publish->attach->resume path is proven end-to-end for THIS kernel, one link ago.",
+    "hf_cache_in_the_output_is_expected": "HF = OUT + '/hf_cache', so the base-model cache lands in the working dir and is republished each link. That is the ~4 GB deliberately left unpulled; each link re-fetches the base model from the Hub rather than reading a predecessor's copy.",
+    "status_at_check": {
+      "chunk_e": "QUEUED",
+      "quota_used_h": 15.27,
+      "quota_flat": "unchanged from 18:08 -- queue time is not billed"
+    }
   }
 }
