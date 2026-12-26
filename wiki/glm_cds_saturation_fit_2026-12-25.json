@@ -1,0 +1,44 @@
+{
+ "record": "glm-cds-saturation-fit",
+ "date": "2026-12-25",
+ "criterion": "SATURATED_EARLY_STOP from wiki/glm_cds_duration_continuation_bar_2026-12-24.json",
+ "criterion_text": "the 3-point (or later k-point) fit shows slope below the rate needed to reach +3.0 inside the authorized budget -- STOP",
+ "seed_basis": {
+  "n": 23,
+  "which": "Block A seeds 23-127",
+  "WARNING": "this is the ONLY basis on which all four levels exist, and it is the EXPOSURE-ENRICHED block: all 11 cells the pre-registered n=34 primary excluded as already-read sit here. On this basis l3 minus base reads +2.6670 against the ratified pooled +1.1192 at n=45 and +0.145 at n=34."
+ },
+ "levels_vs_base_on_this_basis": {
+  "base": 0.0,
+  "l1_6792": -2.4474,
+  "l3_88287": 2.667,
+  "l4_118786": 1.6658
+ },
+ "THE_CRITERION_IS_AMBIGUOUS_AND_THE_AMBIGUITY_IS_OUTCOME_DETERMINATIVE": {
+  "reading_A_whole_chain_fit": {
+   "slope_points_per_efold": 1.6554,
+   "verdict": "DOES NOT SATURATE -- slope is positive",
+   "efolds_to_reach_plus_3": 0.806,
+   "implied_total_steps": 265948,
+   "additional_steps": 147162,
+   "approx_training_hours_at_published_rate": 11.16
+  },
+  "reading_B_terminal_slope": {
+   "slope_points_per_efold": -3.3741,
+   "verdict": "SATURATES -- slope is NEGATIVE, +3.0 is unreachable at this rate",
+   "efolds_to_reach_plus_3": null
+  },
+  "why_it_matters": "Reading A says continue and costs roughly 11 GPU-hours of training plus scoring. Reading B is the only permitted early stop and saves the remainder. The table's wording does not disambiguate 'the fit', and choosing the reading that stops would repeat the 2026-07-09 defect of cancelling an expensive arm on a cheap arm's result, while choosing the reading that continues spends real quota.",
+  "THIS_IS_A_USER_AUTHORITY_CALL": true
+ },
+ "what_is_NOT_claimed": [
+  "No verdict is asserted. The two readings disagree and the bar does not say which is meant.",
+  "The fit rests on the exposure-enriched Block A basis; on the pre-registered n=34 basis l4 was never scored, so l4 minus base is NOT measured there.",
+  "l3 and l4 are ONE training trajectory (the published honest limit training_level_is_n_equals_1). Every seed is a SCORING seed on it, so this bounds THIS trajectory, not duration in general."
+ ],
+ "inputs": [
+  "wiki/glm_cds_l1_vs_base_same23_2026-12-25.json",
+  "wiki/glm_cds_l3_vs_base_same23_2026-12-25.json",
+  "wiki/glm_cds_duration_l4_vs_base_2026-12-25.json"
+ ]
+}
