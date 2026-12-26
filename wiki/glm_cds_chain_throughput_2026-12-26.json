@@ -479,5 +479,16 @@
     "fix": "`kaggle auth login` -- interactive browser OAuth, the user's to run. Deliberately did NOT run `kaggle auth print-access-token`: it prints a credential into the session.",
     "deadline": "chunk D completes near 17:52 local. Auth restored before then costs nothing; after then costs idle wall-clock only, not progress.",
     "quota_at_last_successful_read": "13.03h used / 16.97h remaining, 2026-12-26 15:38"
+  },
+  "KAGGLE_AUTH_RESTORED_2026-12-26_1638": {
+    "restored": "quota and kernels status both answer again at 16:38. A new CLI notice appeared alongside it (installed 2.2.5, latest 2.2.6) that was absent before the outage.",
+    "the_prediction_was_VERIFIED_not_merely_asserted": "during the outage I said chunk D was unaffected because it trains server-side. Quota moved 13.03h (15:38) -> 14.03h (16:38) = +1.00h across the blind hour, which is the normal 0.5h-per-half-hour burn. The GPU was working the whole time I could not see it.",
+    "cost_of_the_outage": "zero. No idle time, no lost checkpoint, no re-push. The chain never paused.",
+    "chunk_d": {
+      "status": "RUNNING",
+      "approx_minutes_into_240": 166,
+      "expected_complete_local": "~17:52"
+    },
+    "reusable": "an auth failure blinds the OBSERVER, not the remote job. Check whether the thing you cannot see is actually yours to keep alive before treating the outage as a stall -- and quota is the instrument that answers it retrospectively, because it accrues whether or not anyone is watching."
   }
 }
