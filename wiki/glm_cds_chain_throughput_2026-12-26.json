@@ -400,5 +400,18 @@
    "glm-cds-chain-l4-chunk-d": "BURNED (in flight)"
   },
   "a_tool_note_worth_keeping": "run_ledger.py --slug is a MODIFIER of --check, not a standalone query; invoked alone it prints the help tail, which reads like an answer. Read the ledger JSON directly for a bare availability question."
+ },
+ "chunk_d_RUNNING_2026-12-26_1408_and_the_QUEUE_SERIES": {
+  "queue_waits_measured_same_day_same_account": {
+   "chunk_b": "~59 min",
+   "chunk_c": "~120 min",
+   "chunk_d": "~208 min"
+  },
+  "the_series_is_MONOTONICALLY_INCREASING_across_three_consecutive_pushes": "59 -> 120 -> 208. Three points is a pattern worth PLANNING around, not a law worth asserting: the cause is Kaggle-side GPU contention, which is neither inspectable nor influenceable from here, and could equally be time-of-day. If it keeps climbing, chunk F could queue 5+ hours.",
+  "SCHEDULE_CONSEQUENCE_not_a_decision_change": "each remaining link should be budgeted as ~3.5 h of queue PLUS 4.0 h of training, so ~7.5 h of wall clock per chunk. Three chunks plus scoring is therefore closer to a full day of wall clock than of GPU. QUOTA is unaffected -- queue time is not billed, re-confirmed here: quota sat at 11.26 for the entire 208-minute wait and moved only once the session started.",
+  "RUNNING_was_CONFIRMED_by_quota_not_by_the_status_string": "11.26 -> 11.53 h at 14:08, about 16 min of GPU, so the session is genuinely burning and not merely reporting RUNNING. Flat quota under an unchanged RUNNING status remains the stall signature.",
+  "a_threshold_held_correctly": "I set 4 h as the abnormal mark at the 13:08 tick and D came through at 3.47 h. Had I intervened at 2.5 h -- cancel and re-push -- it would have forfeited a queue position that was about to clear, and made things strictly worse.",
+  "expected_completion": "training started ~13:52 by quota inference; 240 min of budget plus ~2 min of model load and corpus build puts COMPLETE near 17:55 local.",
+  "quota_projection_from_here": "11.53 now + D ~3.75 remaining + E 4.01 + F ~3.57 + scoring ~1.8 = ~24.7 of 30.00, margin ~5.3 h, refresh 2027-01-02."
  }
 }
