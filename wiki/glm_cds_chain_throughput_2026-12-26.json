@@ -115,7 +115,30 @@
     "eliminated": "a misconfigured or mis-pushed kernel sitting unschedulable. Every field a push can get wrong is right: the predecessor is attached as the kernel source, the corpus dataset is named (the refusal that caught the first attempt), the T4 is pinned rather than left to default to a P100, internet is on for the model fetch, and the pushed source carries both the absolute step target and the new probe.",
     "therefore": "the wait is external to us, so WAITING is correct and cancel-and-repush is strictly worse -- it would burn a slug under the never-reuse rule AND surrender the queue position, to fix nothing. The T4 pin is the one plausible local contributor and it is NOT relaxable: enable_gpu alone provisions a P100 that current Kaggle torch cannot run in fp16.",
     "still_not_established": "why the queue is 106 min against chunk B's ~59. Ruling out a misconfiguration removes a candidate; it does not identify the cause."
+   },
+   "WEAKENED_by_its_own_series_2026-12-26": {
+    "observation": "the predecessor output attached to each link is the SAME large size every time, yet the queue went from about 59 min for chunk B to 120 min for chunk C.",
+    "inference": "a CONSTANT cause cannot produce a GROWING effect, so a payload-staging explanation is WEAKENED by its own series. Time-of-day cluster congestion fits a growing queue better than a fixed payload does.",
+    "not_killed": "the predecessor sizes were not byte-verified identical (the Kaggle listing's size column is unusable here), and a queue could depend on cluster state INTERACTING with payload, which a constant payload would not rule out. So this lowers the hypothesis rather than closing it.",
+    "unchanged": "the relocation is still worth doing on the separate, grounded ground that the cache is dead weight nothing reads -- that argument never depended on the queue."
    }
   }
+ },
+ "chunk_c_started": {
+  "pushed": "04:22 local",
+  "running_observed": "06:38 local",
+  "queue_minutes": 120,
+  "queue_derivation": "quota read 7.25 h at 06:08 and 7.52 h at 06:38, i.e. 0.27 h = ~16 min consumed by 06:38, so execution began about 06:22 and the queue was 04:22 to 06:22",
+  "expected_completion": "about 10:22 local, from the measured 4.009 h logged session",
+  "queue_series_minutes": {
+   "chunk_b": 59,
+   "chunk_c": 120
+  }
+ },
+ "monitoring_limit_measured": {
+  "finding": "a RUNNING kernel's log is NOT retrievable through `kaggle kernels output`, and the failure is SILENT: the command exits 0, prints nothing beyond the version warning, and leaves the target directory empty.",
+  "evidence": "chunk C (RUNNING) -> exit 0, zero files, empty dir, confirmed by listing it. Chunk B (COMPLETE) -> the same command shape returned a 90 KB log earlier the same hour.",
+  "why_it_is_a_trap": "exit 0 with no output is indistinguishable from a successful fetch of nothing unless the directory is listed afterwards. Check the directory, never the exit code.",
+  "consequence": "there is NO mid-run observability through this route, so the disk_free probe's answer -- which fires in the first seconds of the run and is therefore already written on Kaggle's side -- cannot be read until the kernel completes. The chunk D relocation decision waits for ~10:22 as originally sequenced, and an attempt to read it early was tried and failed rather than assumed."
  }
 }
