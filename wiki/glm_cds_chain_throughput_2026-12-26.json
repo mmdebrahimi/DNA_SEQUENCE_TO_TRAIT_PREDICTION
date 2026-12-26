@@ -182,5 +182,18 @@
   },
   "HONEST_LIMIT": "this is read from the grader's code and its own documented invocation; I have NOT exercised a base-vs-level contrast end to end. Supported by design with explicit base handling is what is claimed -- not 'already run on a base pair'.",
   "seed_count_consistency": "the paired comparison must sit at ONE seed count on both sides. Base cells exist for all 23 published seeds and the scoring run uses those same 23, so both arms are at n=23. Note the curve module's PUBLISHED_N_SEEDS is 45 and it refuses mixed sets -- another reason it is the wrong tool here."
+ },
+ "CORRECTION_2026-12-26_0838_chunk_count_in_prose": {
+  "what_was_wrong": "three consecutive spoken status reports said 'chunk C adding ~30,160, then D and E', which is FOUR chunks short by one -- it implies the chain finishes at 239,086 when the target is 265,948.",
+  "the_right_number": "FOUR chunks after B: C -> 178,766, D -> 208,926, E -> 239,086, F -> 265,948. F needs only 26,862 steps, about 3.57 h, because it stops at the target rather than at the budget.",
+  "THE_ARTIFACT_WAS_RIGHT_ALL_ALONG": "this same file already recorded chunks_remaining_whole = 4 and its key is literally `no_kernel_edit_needed_for_c_d_e_f`. Only the SPOKEN prose drifted -- the documented pattern in this project, where a written record stays honest while a restatement decays. The fix is to re-derive the count from the artifact each time rather than carry it in a sentence.",
+  "quota_after_the_correction": {
+   "c_already_spent_h": 2.27,
+   "remaining_spend_h": 15.13,
+   "components": "C's remainder + D 4.01 + E 4.01 + F 3.57 + scoring ~1.8",
+   "ends_near_h_of_30": 24.6,
+   "margin_h": 5.4,
+   "verdict": "STILL FITS -- the extra chunk does not break the budget, which is why the error was survivable rather than costly. Reported anyway: an understated remaining-work figure is the kind a reader plans around."
+  }
  }
 }
