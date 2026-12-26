@@ -152,5 +152,17 @@
   },
   "pinned": "tests/test_cds_chain_resume.py, 51 passed in 59.8 s, run locally this tick.",
   "my_own_error_this_tick": "the first probe called link_visit_plan with epochs=1 and got the REFUSE, which read as a kernel defect for a moment. It was MY parameter: the real EPOCHS is 17. A reading taken at a made-up parameter answers a different question -- take the schedule from the run's own log, not from a plausible default."
+ },
+ "final_scoring_path_is_proven_not_hypothetical": {
+  "evidence": ".chunk1_pull_2026-12-25/glm-cds-scoreonly-chunk1.log -- the SCORING kernel has already run the exact shape the final step needs.",
+  "what_the_log_shows": {
+   "score_only_mode": "n_adapters 2, sets ['cds'], expected_cells 46",
+   "seeds": "[23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127] -- 23 seeds, confirming the published seed list from the run itself rather than from a module default",
+   "both_adapters_loaded": "STEP 5 ran for l3_88287 AND l4_118786",
+   "pin_check_fired": "resume_candidates_filtered_by_step {expected_step 88287, found 2, matching 1} -- the step filter discriminated, it did not pass everything through",
+   "reconcile": "reconcile_passed, tolerance 1e-06"
+  },
+  "consequence": "the only thing that changes for the FINAL scoring run is the label:step:digest triple, all three readable from the last chunk's chain_checkpoint_written line. The mechanism around it has already produced 46 real cells.",
+  "HONEST_LIMIT_do_not_overstate": "reconcile_passed reports n_cells = 1. That is the OVERLAP count -- how many freshly-scored cells had an already-committed counterpart to be compared against -- so the instrument is shown to reproduce on ONE point, not on many. It is a real check and a thin one; do NOT quote it as 'the adapters reproduce the committed cells' without the count."
  }
 }
