@@ -451,5 +451,18 @@
     ],
     "note_seed_11": "seed 11 IS in the drop list. It is the cell the refused run returned as a real artifact and it sits in the l3 arm (24 cells) but not the l4 arm (23), so the published contrast will not include it.",
     "caveat": "the drop list is computed against the l4_118786 arm as a stand-in for the final arm. Recompute it against the REAL final grid before grading -- the final run's seed coverage is an output, not an assumption."
+  },
+  "RECONCILE_DEFAULT_VERIFIED_AGAINST_COMMITTED_GRID_2026-12-26_1540": {
+    "why_it_matters": "the reconcile gate is scored FIRST and REFUSES the run at startup, so a default whose pinned values do not reproduce burns the final scoring slug in seconds.",
+    "format": "label:seed:model:null:ceiling in the PRIMARY mode (codon); tolerance 1e-6",
+    "default": "l3_88287:11:0.92400:0.99770:0.62260",
+    "committed_cell_codon_l3_88287_seed11": {
+      "model": 0.924,
+      "null": 0.9977,
+      "ceiling": 0.6226
+    },
+    "verdict": "ALL THREE MATCH EXACTLY -- no edit needed to CDS_RECONCILE for the final run.",
+    "ordering_note": "null 0.9977 > model 0.924 > ceiling 0.6226 reads inverted only if these are read as accuracies. They are LOSSES -- lower is better -- so null is worst, ceiling best achievable, model between. percent_closed = (0.9977-0.924)/(0.9977-0.6226) = 19.6%.",
+    "scope": "this verifies the gate's EXPECTATIONS reproduce from the record. It does NOT verify the adapter reload itself, which is exactly what the gate exists to cover and can only be exercised off-stub."
   }
 }
