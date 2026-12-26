@@ -464,5 +464,20 @@
     "verdict": "ALL THREE MATCH EXACTLY -- no edit needed to CDS_RECONCILE for the final run.",
     "ordering_note": "null 0.9977 > model 0.924 > ceiling 0.6226 reads inverted only if these are read as accuracies. They are LOSSES -- lower is better -- so null is worst, ceiling best achievable, model between. percent_closed = (0.9977-0.924)/(0.9977-0.6226) = 19.6%.",
     "scope": "this verifies the gate's EXPECTATIONS reproduce from the record. It does NOT verify the adapter reload itself, which is exactly what the gate exists to cover and can only be exercised off-stub."
+  },
+  "KAGGLE_AUTH_EXPIRED_MID_CHAIN_2026-12-26_1608": {
+    "symptom": "kernels status returned 'Permission kernels.get was denied ... most likely cause is a wrong kernel slug' on a slug that answered correctly 30 minutes earlier.",
+    "the_message_was_MISLEADING": "it names the slug. The standing rule -- run `kaggle quota` as the auth discriminator before believing any slug/permission error -- fired correctly: quota returns 'Authentication required to call the Kaggle API.'",
+    "diagnosis": "OAuth session expired. CLI 2.2.5 OAuth, not kaggle.json. credentials.json mtime 2026-12-26 04:08; access_token_cache.json mtime 2026-12-23 -- the short-lived access token is stale and the refresh did not take.",
+    "NOT_transient": "three retries at 5 s spacing, all identical.",
+    "what_is_NOT_affected": "chunk D itself. The kernel trains server-side and does not need my auth. No checkpoint is at risk.",
+    "what_IS_blocked": [
+      "observing status/quota",
+      "pulling chunk D's log on completion",
+      "pushing chunk E -- so the chain idles until auth returns"
+    ],
+    "fix": "`kaggle auth login` -- interactive browser OAuth, the user's to run. Deliberately did NOT run `kaggle auth print-access-token`: it prints a credential into the session.",
+    "deadline": "chunk D completes near 17:52 local. Auth restored before then costs nothing; after then costs idle wall-clock only, not progress.",
+    "quota_at_last_successful_read": "13.03h used / 16.97h remaining, 2026-12-26 15:38"
   }
 }
