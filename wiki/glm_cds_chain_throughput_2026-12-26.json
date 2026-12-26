@@ -384,5 +384,21 @@
   },
   "generalizes": "chunks E and F push the SAME kernel byte-unchanged, so this check establishes the push mechanism for all three remaining links, not just D. Re-run the pull per push anyway -- it costs seconds and the failure it catches costs hours.",
   "verdict": "CLEAN -- no finding. Recorded as provenance that the artifact which will run is the artifact that was tested."
+ },
+ "FINAL_SCORING_PUSH_SHAPE_DETERMINED_2026-12-26_1340": {
+  "found_by": "pulling the metadata of the scoring run that ACTUALLY WORKED (glm-cds-scoreonly-chunk1) rather than reasoning about what it must have needed.",
+  "the_pattern_is_ONE_KERNEL_SOURCE_PER_ADAPTER": "that run attached kernel_sources ['emanueleebrahimi/glm-cds-chain-l3','emanueleebrahimi/glm-cds-chain-l4-chunk-a'] -- the two training kernels whose outputs hold the l3_88287 and l4_118786 adapters. An adapter is only scoreable if the kernel output carrying it is attached.",
+  "so_the_final_run_needs_TWO_sources": "chunk F's output (the final adapter) PLUS one older training kernel (the reconcile anchor). Both older kernels still exist and remain attachable.",
+  "the_push_script_CAN_express_it": "scripts/kaggle_push_poll.py:281 declares --kernel-source with action='append', and its own docstring records a prior push with THREE kernel_sources verified COMPLETE. Multi-source is a proven path here, not an assumption.",
+  "MINIMAL_CHANGE_PATH_keep_the_reconcile_default": "CDS_RECONCILE defaults to 'l3_88287:11:0.92400:0.99770:0.62260', so leaving it UNCHANGED and attaching glm-cds-chain-l3 means the only edit is adding the final adapter to CDS_SCORE_ADAPTERS beside the existing l3 entry.",
+  "the_dataset_flag_is_MANDATORY_and_that_was_earned_by_a_burned_slug": "scripts/kaggle_push_poll.py:71 -- glm-cds-duration-curve-l2 was pushed with its three kernel_sources verified COMPLETE and NO dataset, and refused in 0.01 min, because the scoring kernel's own DATASET_HINT names the genome corpus. Its lesson, verbatim in that file: 'Verifying the members of a set is not verifying the set.' The push chokepoint now checks the declared dataset is named, because the LOCAL DRY-RUN IS STRUCTURALLY BLIND TO THIS -- it points the kernel at a local corpus path, so the /kaggle/input mount it would have to inspect does not exist on this host.",
+  "exact_shape_recorded_so_the_final_push_is_not_a_hunt": "push scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py <slug> --kernel-source emanueleebrahimi/glm-cds-chain-l4-chunk-f --kernel-source emanueleebrahimi/glm-cds-chain-l3 --gpu --dataset emanueleebrahimi/glm-cds-corpus-genomes",
+  "slugs_checked_against_the_30_entry_burned_ledger": {
+   "glm-cds-scoreonly-final": "free",
+   "glm-cds-chain-l4-chunk-e": "free",
+   "glm-cds-chain-l4-chunk-f": "free",
+   "glm-cds-chain-l4-chunk-d": "BURNED (in flight)"
+  },
+  "a_tool_note_worth_keeping": "run_ledger.py --slug is a MODIFIER of --check, not a standalone query; invoked alone it prints the help tail, which reads like an answer. Read the ledger JSON directly for a bare availability question."
  }
 }
