@@ -358,5 +358,31 @@
   "budget_impact": "NONE -- the ~1.8 h already carried in every projection is the TWO-adapter figure. The error would have been to shrink it to 0.9 h, not to discover a new cost.",
   "honest_limit": "an alternative exists -- CDS_RECONCILE='' is documented as 'no gate (Arm A's path)' -- but taking it would put the only cover for the real adapter reload in the dark on the single most consequential scoring run of the chain. Not recommended, and recorded so the option is visible rather than rediscovered.",
   "label_format_is_free_form": "checked in the same pass: parse_score_adapters only requires a non-empty, non-duplicate label plus a positive integer step and a digest. No pattern is enforced, so the final label can be anything (e.g. l5_265948). No finding there."
+ },
+ "chunk_d_PUSH_VERIFIED_AGAINST_KAGGLE_2026-12-26_1240": {
+  "why_checked": "a wrong kernel_sources or a mangled push does not fail at push time -- it fails after the queue, so the cost of not checking is a ~2 h wait followed by a refusal.",
+  "how": "kaggle kernels pull <slug> -p <dir> --metadata, which returns what Kaggle ACTUALLY HOLDS rather than what the push script believed it sent. Read-only.",
+  "sources_all_four_correct": {
+   "kernel_sources": "['emanueleebrahimi/glm-cds-chain-l4-chunk-c'] -- the predecessor whose chain_state.pt the AUTO resume must find",
+   "dataset_sources": "['emanueleebrahimi/glm-cds-corpus-genomes']",
+   "enable_gpu": true,
+   "enable_internet": "True -- load-bearing, because cache_dir=OUT/hf_cache on a fresh working dir means the base model is re-fetched from HF Hub every link"
+  },
+  "source_is_byte_identical_to_what_was_dry_run": {
+   "local_sha256_16": "ff8a34a599ee40ad",
+   "local_bytes": 175771,
+   "kaggle_sha256_16": "02bfa0199bbd4d64",
+   "kaggle_bytes": 177534,
+   "LF_normalized_identical": true,
+   "the_delta_RECONCILES_rather_than_being_waved_off": "177534-175771 = 1763, and the file is 1764 lines, so exactly one \\r per line break and nothing else. A size difference that reconciles to a known transformation is evidence of no truncation; an unexplained one would not be."
+  },
+  "constants_read_back_FROM_KAGGLES_COPY_not_the_local_file": {
+   "CDS_LINK_TARGET_STEPS": "265948 (absolute final target, so chunks E and F need no env edit either)",
+   "RESUME_FROM": "AUTO",
+   "TRAIN_BUDGET_MIN": "240",
+   "EPOCHS": "17"
+  },
+  "generalizes": "chunks E and F push the SAME kernel byte-unchanged, so this check establishes the push mechanism for all three remaining links, not just D. Re-run the pull per push anyway -- it costs seconds and the failure it catches costs hours.",
+  "verdict": "CLEAN -- no finding. Recorded as provenance that the artifact which will run is the artifact that was tested."
  }
 }
