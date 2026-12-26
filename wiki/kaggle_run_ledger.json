@@ -229,6 +229,14 @@
       "did": "duration-curve chunk 1: score l3_88287 + l4_118786 at the 23 fresh seeds",
       "status": "COMPLETE",
       "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-b",
+      "date": "2026-12-25",
+      "kernel": "glm_cds_cond_link4b_kernel.py",
+      "did": "chain link 4 chunk b: resume from 118786 toward the raised target 265948 under a 240-min budget; chunk 1 of the ~5 the user authorized",
+      "status": "RUNNING",
+      "produces": "checkpoint"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {
