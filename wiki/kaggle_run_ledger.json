@@ -253,6 +253,14 @@
       "did": "Chain link-4 chunk D: resumes chunk C's checkpoint (step 182169, digest c68fd50496cec2f8) via RESUME_FROM=AUTO toward the 265948-step target under a 240-min budget. Kernel BYTE-UNCHANGED from chunk C -- the hf_cache relocation the disk probe was built to decide was measured and DECLINED (see wiki/glm_cds_chain_throughput_2026-12-26.json)",
       "status": "RUNNING",
       "produces": "chain_ck/chain_state.pt + lora_adapter"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-e",
+      "date": "2026-12-26",
+      "kernel": "glm_cds_cond_link4b_kernel.py",
+      "did": "chain link 5: resume from chunk-d step 215870, train toward absolute target 265948 under a 240-min budget; no kernel edit (LINK_TARGET_STEPS absolute, RESUME_FROM=AUTO)",
+      "status": "queued",
+      "produces": "chain_ck checkpoint at reached_step + trainable_digest"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {

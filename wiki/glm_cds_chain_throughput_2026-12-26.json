@@ -523,5 +523,62 @@
     "WHAT_IS_AND_IS_NOT_AFFECTED": "affects ONLY ad-hoc CLI monitoring (quota / kernels status / kernels output / kernels pull). scripts/kaggle_push_poll.py is IMMUNE: it imports KaggleApi from the kaggle module and authenticates in-process (line 55-57), so run under .venv python it has no PATH dependency on kaggle.exe at all.",
     "why_recorded": "the completion sequence is exactly the affected set -- pull D's log, then push E. Hitting this at 17:52 would have cost minutes on the critical path while a 4-hour GPU job sat finished. Found during a quiet tick instead.",
     "quota_at_discovery": "15.04 h used / 14.96 h remaining; chunk D RUNNING, ~227 of 240 min."
+  },
+  "CHUNK_D_COMPLETE_AND_E_PUSHED_2026-12-26_1808": {
+    "chunk_d": {
+      "status": "COMPLETE at 18:08 local",
+      "resumed_from_step": 182169,
+      "adapter_roundtrip_digest": "c68fd50496cec2f8",
+      "roundtrip_is_the_load_bearing_rail": "it proves the resumed module holds the PREVIOUS link's TRAINED weights -- not a fresh draw, and not a correctly-shaped but wrong module. A chain that silently restarted from zero would otherwise look identical in the log.",
+      "reached_step": 215870,
+      "short_by": 50078,
+      "target_step": 265948,
+      "trainable_digest": "8b30d753d4ae8a11",
+      "steps_advanced": 33701,
+      "steps_per_min": 140.42,
+      "train_cut_min": 240.0,
+      "scoring": "skipped by design (LINK_SCORE=none)",
+      "log_head_was_clean": "predecessor chunk-c attached (9 files) + corpus dataset (39 files); no misconfiguration diagnosis at the head, which is where a self-diagnosing harness puts one."
+    },
+    "MY_OWN_PROJECTION_WAS_LOW_AND_THE_CONSEQUENCE_IS_GOOD": {
+      "projected_D": 213463,
+      "actual_D": 215870,
+      "assumed_rate_steps_per_link": 31294,
+      "measured_rate_steps_per_link": 33701,
+      "what_changes": "F was recorded as 'short by design'. At the MEASURED rate it is NOT: E projects to 249571, leaving F only 16377 steps = about 117 min, so the chain REACHES 265948 instead of falling short.",
+      "do_not_restate": "'F is short by design' -- that was computed off the lower assumed rate and is superseded."
+    },
+    "revised_plan": {
+      "E_projected_reach": 249571,
+      "F_steps_needed": 16377,
+      "F_projected_min": 116.6,
+      "caveat": "the rate is ONE measurement, from ONE resumed link. If it drops, F extends toward its own 240-min budget and the shortfall returns. Do not treat 140.4 steps/min as a constant."
+    },
+    "chunk_e_push": {
+      "slug": "glm-cds-chain-l4-chunk-e",
+      "status_at_push": "QUEUED",
+      "kernel_sha16": "ff8a34a599ee40ad",
+      "kernel_edit": "NONE -- LINK_TARGET_STEPS is absolute (265948) and RESUME_FROM=AUTO, so E and F need no source change",
+      "dryrun_coverage": "the 17:08 local dry-run drove THIS kernel at this exact sha, git-clean and unchanged since; exit 3 = resume rail firing correctly on a host with no predecessor checkpoint",
+      "kaggle_holds_verified": {
+        "enable_gpu": true,
+        "enable_internet": true,
+        "kernel_sources": [
+          "emanueleebrahimi/glm-cds-chain-l4-chunk-d"
+        ],
+        "dataset_sources": [
+          "emanueleebrahimi/glm-cds-corpus-genomes"
+        ]
+      },
+      "why_the_dataset_is_checked_every_time": "a prior link was pushed with its kernel_sources each verified to EXIST and no dataset attached, and refused in 0.01 min. Verifying the members of a set is not verifying the set."
+    },
+    "ledger": "wiki/kaggle_run_ledger.json now holds 31 runs; chunk-e recorded queued.",
+    "prepush_check_verdict": "INDETERMINATE_NO_CELLS -- the CORRECT answer, not a failure: this kernel trains rather than scores, so cell coverage cannot speak to it and the hand-written ledger is the authority (chunk-e appears 0 times there).",
+    "quota": {
+      "used_h": 15.27,
+      "remaining_h": 14.73,
+      "remaining_spend_estimate": "E ~4.0 + F ~2.0 + scoring ~1.8 = ~7.8 h -> ends near 23.1 of 30.00, margin ~6.9 h",
+      "refresh": "2027-01-02"
+    }
   }
 }
