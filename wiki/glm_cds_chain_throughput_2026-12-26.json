@@ -71,5 +71,24 @@
   "billing_stops_at_the_run_not_the_upload": "quota read 7.19 h at 04:08 with chunk B still RUNNING and 7.25 h once it was COMPLETE -- 0.06 h = 3.6 min more. Chunk B's ~4.5 GB of output cannot have uploaded in 3.6 min, so the upload is not charged to GPU quota either.",
   "billed_hours_per_chunk": 4.05,
   "supersedes": "the 4.37 h per chunk and 17.5 h remaining figures in revised_projection, which assumed roughly 20 min of unbilled-but-charged setup on top of the train budget"
+ },
+ "hf_cache_is_dead_weight": {
+  "added": "2026-12-26 05:45, while chunk C queued",
+  "finding": "On the real Kaggle path the base model is fetched fresh into OUT/hf_cache every chunk, that ~4.4 GB is then uploaded as the chunk's output, and NO successor ever reads it. It is dead weight in both directions.",
+  "grounded_evidence": [
+   "glm_cds_cond_link4b_kernel.py:136 sets HF = OUT + '/hf_cache', i.e. /kaggle/working/hf_cache, which is the OUTPUT directory and starts empty on every run.",
+   "Line 761 passes cache_dir=HF to AutoModelForCausalLM.from_pretrained on the REAL path, so the fetch target is that fresh directory.",
+   "grep for 'hf_cache' across the whole kernel returns FOUR lines: the definition, two comments, and the dry-run branch's note. NOTHING resolves an hf_cache under /kaggle/input.",
+   "The only /kaggle/input consumers are the corpus-dataset search (.fna/.gff3), the STEP 0 listing, the new disk probe, and RESUME_FROM=AUTO's chain_state.pt search."
+  ],
+  "corroborating_but_not_decisive": "chunk B's log contacts the HF hub at 51.0 s ('unauthenticated requests to the HF Hub') and reports model_loaded at 87.3 s with n_params_m 1162.1 -- 36 s, which at Kaggle network speed is consistent with a fresh ~4.65 GB float32 fetch but does not by itself prove one, because the hub is contacted on a cache hit too.",
+  "why_it_matters": "Relocating HF to /tmp/hf_cache removes ~4.4 GB from every chunk's output and LOSES NOTHING, because nothing reads it. The handoff would fall to the checkpoint plus the results JSON.",
+  "the_one_remaining_unknown": "whether /tmp holds BOTH artifacts at once. The merged model (~4.65 GB) already saves to /tmp/glm_cds_merged successfully, so /tmp holds at least that; adding hf_cache needs roughly 9 GB. That is precisely what the disk_free probe in chunk C measures, so the ordering stands: read chunk C's probe, then decide for chunk D. Do NOT push a relocated chunk before the probe lands.",
+  "UNFALSIFIED_HYPOTHESIS_not_a_finding": {
+   "claim": "the growing queue time is caused by staging the predecessor's large output",
+   "observed": "chunk B queued about 59 min attaching chunk A's output; chunk C has queued 76 min and counting attaching chunk B's. Both predecessors are the same large size, so there is NO CONTRAST and the observation does not discriminate between staging cost and ordinary Kaggle queue variance.",
+   "status": "unfalsified -- published as a named hypothesis, never as a cause",
+   "what_would_test_it": "a chunk whose predecessor output is ~0.1 GB instead of ~4.5 GB, which is exactly what the relocation produces; so the relocation is also the experiment"
+  }
  }
 }
