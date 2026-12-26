@@ -1,0 +1,29 @@
+{
+  "record": "regulatory-arm-graded-from-cache-v1",
+  "date": "2026-12-02",
+  "status": "REFUSED_PRIMARY_IS_ITS_OWN_BASELINE",
+  "refusal": "the producer's designated primary 'kmer_ridge' is ALSO a member of the bar's panel_order ['gc_content', 'kmer_ridge', 'locus_label_shuffled']. primary_decision requires the observed statistic to exceed EVERY panel member, so the comparison set contains the primary against itself, which no data can satisfy. The bar therefore cannot return REGULATORY_SIGNAL in this configuration, and any verdict it does return is a property of the wiring rather than of the measurement.",
+  "what_the_bar_would_have_returned_and_why_it_is_NOT_the_arms_verdict": {
+    "verdict": "NO_CONDITIONED_SIGNAL",
+    "decided_at_check": "primary_decision",
+    "forced_by_construction": true,
+    "the_self_comparison": "observed 0.2884 vs kmer_ridge 0.2884 -- equal, so not exceeded",
+    "the_other_failure_is_real_and_independent": "locus_label_shuffled 0.2976 also exceeds the observed 0.2884, on the SAME prediction vector (identical pooled figure to five decimals). So even with the self-comparison removed this check would still fail -- but for a measured reason rather than a structural one, and that distinction is the whole point.",
+    "checks_that_genuinely_passed": [
+      "panel_complete: all 3 declared members present, scored and reachable",
+      "group_floor: every locus meets the 30-row floor the bar pre-registers",
+      "permutation_null: observed 0.2884 clears the null's two-sided 95th percentile 0.0095 over 200 draws"
+    ]
+  },
+  "the_resolution_is_an_AUTHORITY_call_not_a_code_fix": [
+    "Reading A (the likelier): panel_order IS the mandatory baseline panel -- gc_content, kmer_ridge and locus_label_shuffled are all baselines and controls -- so the primary should be a LEARNED PREDICTOR that has to beat all three. None has been scored on this arm, so the arm has no primary yet and `primary = members['kmer_ridge']` in regulatory_arm_first_score.build_report is a stand-in. On this reading the arm is not gradeable until a predictor exists, and nothing is broken except the stand-in.",
+    "Reading B: the bar should not list the primary among its own baselines. That edits panel_order, which every other guard and artifact pins byte-identical.",
+    "Either way it is a decision about what the arm MEASURES, which is not mine to take."
+  ],
+  "inputs": {
+    "report": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\regulatory_arm_first_score_2026-11-30.json",
+    "panel_cache": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\regulatory_arm_first_score_2026-11-30.json.panel-cache.json",
+    "bar": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\regulatory_activity_acceptance_bar.json",
+    "primary_member": "kmer_ridge"
+  }
+}

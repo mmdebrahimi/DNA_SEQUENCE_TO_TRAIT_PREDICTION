@@ -1,0 +1,134 @@
+{
+  "record": "glm-cds-capacity-direction-v1",
+  "date": "2026-12-08",
+  "question_put_by_the_user": "Pursue this criterion further until we are sure of at least the right direction to go.",
+  "answer": "The direction IS now established, and it needed NO new compute -- only reading the noise ceiling that was already in every arm file.",
+  "basis": "wiki/glm_cds_capacity_result_2026-12-08.json + glm_cds_capacity_confound_2026-12-08.json; headroom recomputed from the 20 per-arm records.",
+  "FINDING_1_the_criterion_is_UNWINNABLE_in_the_composition_modes": {
+    "headroom_definition": "HEADROOM = chain - ceiling: the MOST any generator could win by in that mode. Above the chain is a loss; at the ceiling is indistinguishable from natural.",
+    "measured": {
+      "kmer": {
+        "ceiling": 0.5512,
+        "chain": 0.5452,
+        "headroom": -0.006
+      },
+      "both": {
+        "ceiling": 0.5501,
+        "chain": 0.5842,
+        "headroom": 0.034
+      },
+      "codon": {
+        "ceiling": 0.5418,
+        "chain": 0.9983,
+        "headroom": 0.4565
+      }
+    },
+    "kmer_is_structurally_impossible": "The order-3 chain scores BELOW its own natural-vs-natural noise ceiling. An order-3 Markov chain is fitted on 3-mer transitions, so it reproduces 4-mer composition almost exactly -- and the discriminator here IS k=4. The null is built to match the statistic being measured, so no generator can beat it. Any arm scored in kmer is scored on a test nobody can pass.",
+    "percentages_in_kmer_are_UNDEFINED_not_large": "A headroom-closed percentage divides by a negative near-zero denominator there. The raw computation prints +6550% / +7580%; those are artifacts and MUST NOT be quoted. kmer reports NO HEADROOM.",
+    "both_is_nearly_as_bad": "headroom +0.0340 -- the chain sits 3.4 points above the noise floor, so there is very little to win."
+  },
+  "FINDING_2_essentially_all_headroom_is_in_codon": {
+    "share": "0.4565 of 0.4905 across the two modes with positive headroom = 93.1 percent.",
+    "why": "Reading frame and codon phase are the one structure an order-3 chain CANNOT represent, so codon is the only feature set where the null is genuinely handicapped.",
+    "this_vindicates_the_ratified_choice_on_a_STRONGER_basis_than_I_gave": "I argued for codon on signal-to-noise against a frame-shift control. The real argument is simpler and much stronger: codon is the ONLY mode with headroom. The user's ratification was right for a reason I had not found.",
+    "and_it_re_reads_the_saturation_finding": "I reported codon as 'saturated and nearly uninformative because both candidates sit at the ceiling'. That is true of the RAW gap and false of the normalized one -- dividing by the measured headroom is exactly the correction for it, and it is what the criterion's own wording ('a substrate whose structural budget is MEASURED rather than assumed') already demanded."
+  },
+  "FINDING_3_the_only_configuration_that_has_EVER_closed_headroom_is_the_ZERO_SHOT_base": {
+    "codon_headroom_closed": {
+      "base_zero_shot": "+11.2%",
+      "finetuned": "-0.3%"
+    },
+    "why_the_base_number_is_the_sound_one": "It is untouched by the truncated-training confound (no training happened to it), and only weakly exposed to the conditioning confound -- continuing real genomic context is precisely what whole-genome autoregressive pretraining does, so conditional scoring is IN-distribution for the base model and a MISmatch only for the fine-tune.",
+    "what_it_means": "The model is NOT incapable of frame structure. Zero-shot it already closes about an ninth of the available gap. The fine-tune as run closed none and in fact sat marginally on the wrong side of the chain.",
+    "so_the_live_question_changes": "Not 'can GENERator-v2 represent codon frame' -- it demonstrably carries some. The question is WHY THIS FINE-TUNE DESTROYED IT, and there are exactly two named candidates: the conditioning mismatch, and training reaching 7.7 percent of its planned steps.",
+    "per_seed_now_propagated": {
+      "note": "This closes the limitation the first draft of this memo named. The sign is UNANIMOUS in both directions, which is far stronger evidence than the mean-against-spread test.",
+      "base_per_seed_percent": [
+        18.11,
+        10.82,
+        7.79,
+        12.97,
+        6.92
+      ],
+      "base_mean_percent": 11.32,
+      "base_seeds_positive": "5/5",
+      "base_range_percent": [
+        6.92,
+        18.11
+      ],
+      "finetuned_per_seed_percent": [
+        -0.07,
+        -0.61,
+        0.0,
+        -0.82,
+        0.08
+      ],
+      "finetuned_mean_percent": -0.28,
+      "finetuned_seeds_positive": "1/5 and that one is +0.08, i.e. zero",
+      "paired_base_minus_finetuned_pts": [
+        18.18,
+        11.44,
+        7.79,
+        13.79,
+        6.84
+      ],
+      "paired_mean_pts": 11.61,
+      "paired_seeds_favouring_base": "5/5",
+      "reading": "Base closes headroom on EVERY seed with a floor of +6.92 percent; the fine-tune closes none on every seed with a ceiling of +0.08 percent. The paired difference, which shares each seed's noise, favours base 5 of 5 at +11.61 points.",
+      "caveat_on_the_denominator": "The ceiling is `control_self_natural_vs_natural_max` -- a MAX over 5 natural-vs-natural draws, so it is an upper-biased and noisy estimator, and it varies 0.4852 to 0.6226 across seeds. That variance lands in the denominator and is most of the 11-point spread. The unanimous SIGN does not depend on it; a precise magnitude does, so quote the sign and the range, not the mean alone."
+    }
+  },
+  "THE_NEXT_MOVE_IS_CHEAP_AND_DISCRIMINATES_BETWEEN_THE_TWO_CANDIDATES": {
+    "the_asset_that_makes_it_cheap": "The LoRA adapter SURVIVED the run and is retrievable from the kernel output -- adapter_config.json + adapter_model.safetensors. So the fine-tuned model can be re-scored WITHOUT retraining.",
+    "arm_A_unconditional_rescore": {
+      "change": "Score the EXISTING adapter UNCONDITIONALLY, which is exactly how it was trained (bare 300 bp CDS, no prompt). Everything else identical: same seeds, same modes, same order-3 null, same frame-shuffled control.",
+      "cost": "No training. One load plus the scoring grid -- a fraction of the 430 min budget.",
+      "what_each_outcome_means": {
+        "restores_to_about_11_percent_or_better": "the CONDITIONING MISMATCH was the cause; the fine-tune is not broken and the next lever is training length.",
+        "stays_near_zero": "conditioning is exonerated and the 7.7 percent training is implicated; the next lever is steps-per-epoch (raise batch size -- 88,317 steps for 3 epochs over 58,879 sequences implies a batch of about 2, which is far below what a T4 holds for 300 bp inputs)."
+      },
+      "why_it_is_decisive": "It changes ONE variable and the two candidate causes predict opposite results.",
+      "COMPARATOR_FIX_2026-12-09": "The decision rule as first written compared an UNCONDITIONAL fine-tune score against the +11.32%, which is a CONDITIONAL number. That is not a like-for-like comparison and would have confounded the conditioning change with the arm change. The arm MUST score the BASE model unconditionally in the SAME run -- the kernel already scores both arms, so this costs nothing -- and the readout is finetuned-vs-base headroom-closed BOTH measured unconditionally."
+    },
+    "arm_B_conditioning_matched_retrain": "Deferred until A reports, because A tells you whether B needs to change the TRAINING data (prompt+CDS pairs) or only the step budget. Running B first would confound the two levers again."
+  },
+  "WHAT_THE_METRIC_FOR_THIS_CRITERION_SHOULD_BE": {
+    "proposal": "fraction of MEASURED codon headroom closed, not a raw model-minus-chain gap.",
+    "why": "A raw gap is meaningless in kmer (no headroom) and reads as saturated in codon (both candidates near 1.0) while the normalized figure separates cleanly: base +11.2 percent against finetuned -0.3 percent.",
+    "status": "PROPOSED, NOT APPLIED. The arms-ledger metric is still the `both` gap (-0.4139) so the ranking stays comparable with the sibling arm; changing the criterion's metric definition is a bar-shaped decision and is left to the user."
+  },
+  "what_I_could_NOT_establish": [
+    "The promoter arm's own headroom. Neither wiki/glm_generator_paired_sweep_verdict_2026-11-20.json nor glm_generator_finetune_verdict.json records a noise ceiling, so the two arms CANNOT yet be placed on one headroom scale. A figure of roughly 0.127 is suggested by corpus.window_context's docstring (aligned promoter 0.6560 against ceiling 0.5292) but that is a DOCSTRING in an unrecorded feature mode, not the arm's artifact, and is not used here.",
+    "Anything about long-range organisation. The falsifier's own honest_limits already say a k-mer discriminator measures LOCAL composition and that published audits name long-range structure as the real failure, so a good score here would be necessary and not sufficient."
+  ],
+  "CORRECTION_2026-12-09_the_frame_claim_was_OVERSTATED": {
+    "what_I_wrote": "'The model is NOT incapable of frame structure -- it carries some zero-shot.'",
+    "why_that_overstates": "The bar's own frame control had only ever been read for the FINE-TUNED arm. Running it on the BASE arm is what licenses calling the +11.32% FRAME rather than composition, and it does not clear the bar.",
+    "base_arm_frame_control_measured": {
+      "codon": {
+        "mean": 0.0454,
+        "spread": 0.0475,
+        "separates_paired": false,
+        "per_seed_control_minus_real": [
+          0.0735,
+          0.026,
+          0.032,
+          0.0612,
+          0.0345
+        ],
+        "reading": "POSITIVE on 5/5 seeds -- the base model does track real CDS more closely than frame-shifted CDS -- but the mean does NOT exceed its own paired spread, so under the bar's rule it does NOT separate."
+      },
+      "both": {
+        "mean": 0.0004,
+        "separates_paired": false
+      },
+      "kmer": {
+        "mean": -0.0112,
+        "separates_paired": false
+      },
+      "corroborating_but_not_proof": "The effect is codon-ONLY; in the composition modes the control is ~zero or negative. A composition-driven artifact should have shown up there too. That is consistent with frame-specificity without establishing it."
+    },
+    "corrected_claim": "The zero-shot base closes +11.32% of codon headroom on 5/5 seeds, and its frame control is directionally frame-consistent on 5/5 seeds while FAILING the bar's paired separation rule. So: a real, seed-unanimous codon-mode advantage over the comparator, SUGGESTIVE of frame and NOT established as frame. Do not state that the model demonstrably carries frame capacity.",
+    "what_is_unaffected": "Findings 1 and 2 -- kmer's negative headroom, and codon holding 93.1% of positive headroom -- are properties of the ceiling and the chain, not of either model, and stand unchanged."
+  }
+}

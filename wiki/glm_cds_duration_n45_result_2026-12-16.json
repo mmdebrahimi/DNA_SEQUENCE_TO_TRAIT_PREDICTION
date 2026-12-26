@@ -1,0 +1,91 @@
+{
+  "WHAT_THIS_IS": "The pre-registered n=45 confirmatory grade of the CDS duration contrast (6,792 steps vs 88,287 steps on the SAME two saved adapters), pooled from score-only blocks A and B. No training ran in either block; the variance being repaired is SCORING variance.",
+  "PRIMARY_n45": {
+    "n_seeds": 45,
+    "mean_points": 4.507246979654527,
+    "sd": 4.479263936200487,
+    "se": 0.6677292433671713,
+    "ci95": [
+      3.1615271140644614,
+      5.852966845244592
+    ],
+    "half_width": 1.3457198655900653,
+    "half_width_at_n23": 1.9311,
+    "t": 6.750111702350708,
+    "t_crit": 2.015367574443763,
+    "signed_rank_p_one_sided": 7.602267260153894e-09,
+    "sign_test_p_one_sided": 7.687045098236922e-06,
+    "seeds_positive": 37,
+    "seeds_negative": 8,
+    "VERDICT_LITERAL_RULE": "INDETERMINATE_UNDERPOWERED",
+    "VERDICT_AMENDED_RULE": "CLEARS_THE_STANDARD",
+    "DIRECTION": "longer training is BETTER (l3 closes more headroom than l1)"
+  },
+  "WHY_THE_TWO_VERDICTS_DISAGREE": "The literal bar requires EVERY seed to agree in sign. 8 of 45 are negative, so it reads INDETERMINATE_UNDERPOWERED -- and it would read that at ANY n for an effect this size, which is the anti-monotone defect amendment 12 was frozen to fix before this run. The amended rule uses a one-sided exact signed-rank companion: p 7.60e-09.",
+  "NOT_MERELY_REAL_BUT_SMALL": {
+    "ci_lower": 3.1615271140644614,
+    "equivalence_bound_points": 3.0,
+    "reading": "the CI floor sits ABOVE the +3.00 equivalence bound, so the effect is not inside the band the bar calls practically nil."
+  },
+  "ABSOLUTE_LEVELS_codon_percent_closed": {
+    "n_fresh_seeds": 45,
+    "l1_6792_mean": 5.829124650457179,
+    "l3_88287_mean": 10.336371630111705,
+    "published_5seed_untrained_base": 11.3226,
+    "l3_minus_published_base": -0.9862283698882948,
+    "THE_HEADLINE_CAVEAT": "CLEARS says longer training beats shorter training. It does NOT say either beats no training. Against the published 5-seed untrained base, l3 sits about 1 point BELOW it -- but that comparison MIXES SEED SETS and is therefore indicative only. The base arm at these seeds is what settles it, and its first attempt REFUSED (see the sibling artifact).",
+    "MOVED_SINCE_n23": "at n=23 l3 read 11.2958 (l3-base -0.0268); at n=45 it reads 10.3364 (-0.9862). The mixed-seed-set comparison is not stable, which is further reason not to quote it as a result."
+  },
+  "PROVENANCE": {
+    "blocks": [
+      "glm-cds-scoreonly-a2 (23 seeds)",
+      "glm-cds-scoreonly-b (22 seeds)"
+    ],
+    "reconcile": "both blocks PASSED their seed-11 reconcile gate against the chain-produced pins with deltas of exactly 0.0 on model, null and ceiling",
+    "bar": "wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json (frozen before the run; RATIFIED 2026-12-16)",
+    "grader": "scripts/grade_cds_duration_nway.py",
+    "grid": "wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json"
+  },
+  "HONEST_LIMITS": [
+    "ONE training run per duration. This repairs SCORING variance only and says nothing about run-to-run TRAINING variance -- two seeds of the same duration were never trained.",
+    "Both blocks score the SAME two adapters, so A and B are not independent replications of the finding; they are more seeds on one instrument.",
+    "codon mode only. kmer and both are uninterpretable here (percent-closed denominators near zero: 3527 and 1073), which is why PRIMARY_MODE is codon.",
+    "The l3 adapter is a CHAIN checkpoint, so its 88,287 steps include the l1 trajectory; this is a duration contrast along one run, not two independent runs of different lengths."
+  ],
+  "DURATION_LABEL": "DURATION_PLUS_COVERAGE -- NOT a duration effect. The link-1 coverage control cleared the standard at -5.5160 points (5/5 same sign, p 0.0082), a confound 1.22x the size of this finding. This field was MISSING when the artifact was first written on 2026-12-16 and is the correction.",
+  "FINAL_VERDICT": "CLEARS_THE_STANDARD (decided 2026-12-16; see the DECISION block in wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json). Scoped to the contrast under ONE_STANDARD; it does NOT settle Arm B's outcome.",
+  "CORRECTION_THE_BASE_COMPARISON_IS_UNKNOWN_IN_BOTH_DIRECTIONS": "SUPERSEDES THE_HEADLINE_CAVEAT above and the 2026-12-15 block-A claim that 'l3 lands on the untrained baseline'. That claim rested on a base value now known to be KERNEL-SHAPE DEPENDENT, not merely seed-mixed: at the one cell measured, base moved from 10.8238 percent-closed (chain-shaped) to 6.0517 (score-only) -- a 4.77-point shift, the size of the entire duration-plus-coverage effect. The shift's direction would move the comparison in l3's favour, which is exactly why it must be MEASURED and not estimated. State the base comparison as unknown in both directions until the base arm is re-run.",
+  "GRADER_CODE_CHANGED_AFTER_THIS_RECORD": {
+    "why_this_field_exists": "This record names scripts/grade_cds_duration_nway.py as its grader. That script CHANGED THREE TIMES on 2026-12-19, after the record was written on 2026-12-16, so anyone re-running it today is running a different code path than the one that produced these numbers. Raised by an independent review; the numbers are unchanged but the provenance was silent about the edit.",
+    "the_three_changes": [
+      "3e4de61f -- signed_rank_p now passes method='exact' instead of letting scipy choose. scipy's 'auto' silently becomes the normal approximation above n=50; measured identical at n=23/45/46/50 and DIVERGENT by 30x at n=51 (6.55642e-08 vs 2.255e-09). At n=45 this changes nothing.",
+      "3e4de61f -- DIRECTION and WHAT_CLEARS_DOES_AND_DOES_NOT_MEAN are derived from the arms instead of hardcoded to l3-vs-l1. Narrative only.",
+      "398bc942 -- the equivalence VERDICT string is derived from the arms. A non-base pair keeps the exact prior string, so no duration grade moves.",
+      "75811625 -- REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND now tests the two confidence intervals ALONE, per this bar's own `when` clause, instead of additionally requiring the robustness companion. Before it, a contrast whose CI excluded zero in BOTH units while signed-rank failed was labelled BUYS_NOTHING -- the outcome VERDICT_PRECEDENCE_AND_SCOPE_declared_in_advance names as wrong ('filing it under BUYS_NOTHING denies a measured effect')."
+    ],
+    "re_grade_verified_identical": "Re-grading this grid under the current code returns n=45, mean 4.5072470, ci95 [3.1615271, 5.8529668], VERDICT_LITERAL_RULE INDETERMINATE_UNDERPOWERED and VERDICT_AMENDED_RULE CLEARS_THE_STANDARD -- identical to this record. The changed branch cannot touch it: this contrast's points CI starts at +3.1615, OUTSIDE the +/-3.00 band, so WITHIN_EQUIVALENCE_BOUND is False and the equivalence branches never fire.",
+    "the_n_equals_5_scope_exception_DISCLOSED_not_dismissed": "AMENDMENT_12 scopes ITSELF to n != 5, but VERDICT_PRECEDENCE_AND_SCOPE_declared_in_advance is a TOP-LEVEL SIBLING of it, not nested inside, so that scope clause governs the sign-clause replacement and not this label. The 75811625 branch nonetheless applies at ALL n, and it DOES change POSSIBLE n=5 reporting: for differences [-0.1, 0.8, 0.9, 1.0, 1.1] with gap = -0.005x, points CI is [0.1406, 1.3394] and gap CI [-0.00670, -0.00070], both excluding zero and inside the bounds, while both robustness checks fail -- previously the equivalence-only label, now REAL_BUT_WITHIN. Verified by execution. NO PUBLISHED n=5 RECORD MOVES: the published 5-seed duration contrast has t 1.5219 against a critical 2.776, so t_both is False and the branch does not fire. Both the pre-change and post-change graders return literal INDETERMINATE_UNDERPOWERED / amended INDETERMINATE_UNDERPOWERED on it, run side by side.",
+    "what_the_self_check_does_NOT_establish": "--self-check compares the two SIGN RULES to each other and reproduces the record. It does NOT compare old verdict strings against new ones, so it cannot by itself certify that a code change left historical labels untouched. That had to be checked by running both graders.",
+    "this_does_not_create_a_preregistration": "None of the above freezes a confirmatory verdict rule for the base-vs-l3 contrast. There is still no bar specific to that pair; applying the general rule to it is post-hoc and must be labelled so."
+  },
+  "CORRECTION_2026_12_19_THE_SHAPE_DEPENDENCE_REASON_WAS_FALSE": {
+    "what_this_corrects": "CORRECTION_THE_BASE_COMPARISON_IS_UNKNOWN_IN_BOTH_DIRECTIONS, in this same file.",
+    "the_claim_being_corrected": "that base's level is 'KERNEL-SHAPE DEPENDENT, not merely seed-mixed', with base moving 10.8238 -> 6.0517 percent-closed between chain-shaped and score-only, 'a 4.77-point shift, the size of the entire duration-plus-coverage effect'.",
+    "why_it_is_false": "There is no shape dependence. The glm-cds-base-n45 run reconciled base|cds|11 in SCORE-ONLY shape to model 0.9571 -- the chain-shaped value -- at delta 0.0, tolerance 1e-06. The whole 4.77-point gap was the CPU-placement defect: `dev` stayed None on a zero-adapter run, so a 1.2B model was scored fp16-emulated on CPU.",
+    "WHAT_SURVIVES_UNCHANGED": "The instruction. 'State the base comparison as unknown in both directions until the base arm is re-run' was the right call and is unaffected -- a measurement was needed, and estimating from either value would have been wrong. Only the REASON offered for it was wrong: the hazard was a defect, not a property of the kernel shape.",
+    "current_status_of_that_instruction": "The 45-cell base arm has now RUN and its gate passed. The cells are NOT yet graded and no reporting spec is frozen, so the base comparison remains unstated -- now for a reporting-discipline reason rather than an instrument one.",
+    "why_this_is_augment_only": "PRIMARY_n45, HONEST_LIMITS, DURATION_LABEL and FINAL_VERDICT are untouched and byte-identical. Nothing in this correction bears on the l3-minus-l1 contrast, which never involved base.",
+    "evidence": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json"
+  },
+  "BASE_ANCHOR_2026_12_21_THE_GAIN_IS_RECOVERY": {
+    "date": "2026-12-21",
+    "grade_commit": "59ced1b0; spec frozen 94a8a92e in its OWN commit BEFORE the grader ran",
+    "THE_BASE_COMPARISON_IS_NO_LONGER_UNKNOWN": "This record's own correction section said the base comparison was unknown in both directions. It is now measured at the SAME 45 fresh seeds: base's percent-closed level is 9.2172 (sd 4.7414), against the 5-seed published 11.3226 -- so the old base estimate was 2.1 points OPTIMISTIC.",
+    "l3_minus_base": "+0.1450 on 34 unexposed pre-registered seeds, CI95 [-1.8212,+2.1112]; gap CI95 [-0.009235,+0.008747]. BOTH units inside the bar's bound (+/-3.00 points, +/-0.0135 gap) AND both include zero -> TRAINING_BUYS_NOTHING_within_the_equivalence_bound under BOTH rules. n=45 declared secondary agrees: +1.1192, CI95 [-0.6985,+2.9369], same verdict.",
+    "l1_minus_base": "-3.3880, CI95 [-4.9383,-1.8378] at n=45 -- EXCLUDES ZERO, base the better arm. Post-hoc diagnostic, NOT pre-registered; its two rules DISAGREE (literal INDETERMINATE_UNDERPOWERED vs amended CLEARS_THE_STANDARD) and that is reported, not resolved.",
+    "WHAT_THIS_DOES_TO_THIS_RECORDS_HEADLINE": "The +4.5072 duration gain is REAL and is RECOVERY rather than improvement. (l3-base) - (l1-base) = +4.5072, reproducing this record's own primary to 0.0000 points across three independently invoked contrasts. Nothing here was wrong; what was missing was the base anchor saying where the climb ENDS -- at parity with the untrained model, not above it. DO NOT CITE +4.5072 AS 'TRAINING HELPS' WITHOUT THIS ANCHOR.",
+    "wording_to_propagate": "Say 'l1 is below base at n=45', NOT 'training DAMAGED the model'. The damage reading is post-hoc, rests on one trajectory, and the literal rule on that contrast reads indeterminate.",
+    "still_open": "l3 is ONE training trajectory and every seed here is a SCORING seed on it, so this supports 'this checkpoint equals the untrained base' and NOT 'training this way never helps'. The arm that would settle it is retrain-variance-floor-seeded-replicates.",
+    "artifact": "wiki/glm_cds_base_vs_l3_grade_2026-12-21.json"
+  }
+}

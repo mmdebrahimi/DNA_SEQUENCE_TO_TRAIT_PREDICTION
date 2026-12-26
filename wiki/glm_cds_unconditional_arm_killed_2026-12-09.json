@@ -1,0 +1,25 @@
+{
+  "record": "glm-cds-unconditional-arm-killed",
+  "date": "2026-12-09",
+  "arm": "cds-adapter-unconditional-rescore",
+  "verdict": "KILLED_BEFORE_RUN",
+  "LEAD_WITH_THIS": "This arm is killed because it CANNOT PRODUCE AN INTERPRETABLE NUMBER, not because it was deprioritised. It was declared on the premise that the conditioning mismatch could be closed from the SCORING side. The repo's own contract establishes that direction is uninterpretable, so only the TRAINING side can move.",
+  "what_the_arm_proposed": "Re-score the existing LoRA adapter UNCONDITIONALLY -- the way it was trained -- against the CDS reference, and compare with the base model scored the same way.",
+  "the_refusing_authority": {
+    "module": "dna_decode/glm/knob_contract.py",
+    "function": "validate_comparison_mode",
+    "call_sites": [
+      "scripts/glm_generator_falsifier.py:158",
+      "scripts/kaggle/cds_capacity_kernel_template.py:202-203"
+    ],
+    "raises": "ComparisonModeError",
+    "verified_how": "By EXECUTION, not by reading: validate_comparison_mode('cds', False, context=300) was called and the exception caught. The source splits this message across concatenated string literals, so a grep of the file for the quote would FAIL even though the claim is true -- the check must be against the assembled message.",
+    "verbatim_reason": "An UNCONDITIONAL sample carries no frame anchor, so its codon phase is arbitrary and any frame-periodic structure the model did learn would be smeared across all three phases and become invisible to the discriminator -- reading as 'no frame capacity' when the real cause is a missing anchor.",
+    "full_message": "natural_set='cds' without --conditional is refused. The CDS reference is ALIGNED BY CONSTRUCTION -- index 0 IS codon position 0 -- so it has shared offset structure to score against, exactly like the promoter set. An UNCONDITIONAL sample carries no frame anchor, so its codon phase is arbitrary and any frame-periodic structure the model did learn would be smeared across all three phases and become invisible to the discriminator -- reading as 'no frame capacity' when the real cause is a missing anchor. Pass --conditional."
+  },
+  "why_the_gate_is_RIGHT_and_not_an_obstacle": "The stated failure mode is EXACTLY the one the arm existed to diagnose. An unconditional sample has no frame anchor, so its codon phase is arbitrary; any frame-periodic structure smears across all three phases and becomes invisible to the discriminator. The run would have returned 'no frame capacity' REGARDLESS OF THE TRUTH -- a guaranteed negative carrying no information. Running it would have produced a number that looked like evidence and was not.",
+  "RETRACTION": "This retracts a recommendation I made in conversation on 2026-12-09, where I proposed running this arm FIRST on the argument that it had the highest information value per unit cost. That argument was wrong: the measurement has NO information value at any cost. Recorded here so the ledger does not read as though the arm merely went unrun.",
+  "what_this_does_NOT_say": "The adapter at data/glm_cds_adapter/ (adapter_model.safetensors, 21326968 bytes) is NOT shown to be bad by this kill. It is shown to have already been measured as well as a conditionally-scored run can measure it -- which is what the committed glm-cds-capacity-v1 run did.",
+  "the_replacement": "A two-rung ladder that moves the TRAINING side instead: Arm A trains conditioning-matched at the SAME 6792 optimizer steps (isolates conditioning, duration held); Arm B trains conditioning-matched at full duration (isolates duration given conditioning).",
+  "plan": "plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md"
+}

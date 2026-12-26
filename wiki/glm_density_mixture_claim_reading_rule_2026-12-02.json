@@ -1,0 +1,52 @@
+{
+  "record": "glm-density-mixture-claim-reading-rule",
+  "date": "2026-12-02",
+  "status": "FROZEN BEFORE ANY VALUE WAS READ",
+  "why_this_file_exists": "I committed a 'mixture effect' explanation to five surfaces (the morning memo's title and an amendment block, the duplicate instrument's artifact, that script's header, and two commit narratives) on the strength of three matched-null cells. On review the claim is half-measured: the three rows establish that the sign does NOT track seen-versus-unseen, but they do NOT establish the MECHANISM I asserted, and they do not support the word 'loses' for the middle row. Worse, the null-choice confound was one I identified in writing BEFORE reading the result and then walked past - I wrote the memo as though the third eval row had resolved it, when what it resolved was seen-versus-unseen. Those are different confounds. So the reading rule for the two checks that can settle this is frozen here first, because the checks run on an artifact I have already partly read and the temptation to pick the reading that saves the published claim is the whole hazard.",
+
+  "what_the_three_matched_cells_DO_support": [
+    "The sign does not track whether the model saw the data: E. coli held out of the SAME corpus behaves like E. coli absent from it, and both differ from the 18-lineage mixture.",
+    "The +0.0467 must be scoped to the 18-lineage mixture graded against the pooled chain, and must not be quoted as a general density claim."
+  ],
+  "what_they_do_NOT_support": [
+    "That the model 'loses to a null matched to a single lineage'. That rests on ONE lineage. The rival explanation named in the scorer's own notes - that the model scores E. coli differently from the other 17 - is not excluded by any of the three rows.",
+    "That the mechanism is a pooled chain handicapped by GC heterogeneity. That is an inference from the scorer's note about pooling, not a measurement.",
+    "The word 'loses' for the middle row: -0.0097 with 22 of 55 windows and no interval, while the bidirectional arm on the same set is -0.0019 with 27 of 55. This project refused to quote +0.0122 when its paired interval included zero; the same bar applies here."
+  ],
+
+  "check_1_mismatched_null_cells": {
+    "cost": "free - the cells are already in wiki/glm_density_eval_set_reconcile_2026-12-02.json under null_role=diagnostic_distribution_shift",
+    "question": "On the SAME E. coli windows, does the null choice alone flip the sign?",
+    "why_it_discriminates": "Composition is held exactly constant - identical windows, identical model predictions - and only the null changes. That isolates the one variable the matched-null rule confounded with composition by design.",
+    "frozen_reading": {
+      "SUPPORTS_MIXTURE_EFFECT": "model BEATS markov_pooled on the E. coli windows while losing to or tying markov_ecoli on those same windows. The sign would then flip by null choice alone, which is the mechanism claim, measured.",
+      "REFUTES_MIXTURE_EFFECT": "model loses to BOTH nulls on the E. coli windows. Null choice would then not be driving the sign, and 'the model scores E. coli differently from the other 17 lineages' becomes the leading explanation. The memo retitle would be wrong.",
+      "INCONSISTENT_REEXAMINE": "model beats BOTH nulls on the E. coli windows, which would contradict the matched-null result on identical windows and indicate a defect rather than a finding."
+    }
+  },
+
+  "check_2_exact_binomial_sign_test": {
+    "cost": "free - n_windows_diffusion_better is already stored per cell",
+    "substitution_declared": "The advisory asked for a paired bootstrap over windows. Per-window deltas are NOT stored in the artifact (only the count of windows where the model wins), so a bootstrap needs a model rerun, which is queued behind a running job. An exact two-sided binomial test on that count against p=0.5 is the free substitute. It is WEAKER - it uses only the sign of each window's delta and discards every magnitude - so it can call a tie but cannot confirm a large effect that a bootstrap would. Declared as a substitution, not presented as the requested test.",
+    "question": "For each matched cell, does the model beat its null on more windows than chance?",
+    "frozen_reading": {
+      "TIE": "two-sided p >= 0.05 -> the honest wording is 'does NOT beat', and 'loses' is RETRACTED for that cell.",
+      "LOSES": "p < 0.05 AND fewer than half the windows favour the model -> 'loses' is supported for that cell.",
+      "WINS": "p < 0.05 AND more than half favour the model -> the model wins on that cell."
+    },
+    "known_weakness_of_the_test": "Windows drawn from one genome are not independent, so an exact binomial p-value overstates the available independence and is anti-conservative. That cuts AGAINST any claim of significance and therefore cannot rescue a tie, which is the direction this check is being used in."
+  },
+
+  "check_3_per_lineage_chains_NOT_RUN_HERE": {
+    "cost": "needs a model rerun (torch); queued behind the running infill ladder, one job at a time",
+    "question": "Grade the 120 in-distribution windows against a chain fit on each window's OWN lineage, train split only. This is the number that actually discriminates the mechanism.",
+    "frozen_reading": {
+      "MIXTURE_EFFECT_STANDS": "delta near zero or negative - the in-distribution win was the pooled chain's handicap.",
+      "MIXTURE_EFFECT_FAILS": "delta still clearly positive - the retitle is wrong and the result is E. coli-specific."
+    },
+    "note": "Use the same lineage tag that selected the 3,481 E. coli windows. That is about 1/18 of the train split, so the other per-lineage chains should be comparably fit - verify the per-lineage counts rather than assuming it."
+  },
+
+  "obligation_if_the_claim_overturns": "Amend every surface that carries it: the memo title and its amendment block, the reconcile-adjacent artifact key the_margin_is_a_MIXTURE_EFFECT, the duplicate instrument's script header, and the two commit narratives via a new correcting commit. For the ledger, APPEND a correcting Evidence row and leave row 6 untouched - the protocol is append-only and rewriting a recorded claim is not available.",
+  "interim_wording_until_check_3_lands": "Report the mixture effect as the LEADING HYPOTHESIS, not as a finding. The scoped negative - that the +0.0467 is specific to the 18-lineage mixture against a pooled chain and is not a general density claim - stands on the three rows regardless of which way check 3 goes."
+}

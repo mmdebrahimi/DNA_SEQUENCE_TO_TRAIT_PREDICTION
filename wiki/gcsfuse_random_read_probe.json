@@ -1,0 +1,10 @@
+{
+  "record": "gcsfuse-random-read-probe-pointer-v1",
+  "canonical_artifacts": [
+    "wiki/gcsfuse_read_probe_r2_2026-11-28.json",
+    "wiki/gcsfuse_random_read_probe_2026-11-28.json"
+  ],
+  "read_r2_first": "wiki/gcsfuse_read_probe_r2_2026-11-28.json supersedes two of r1's three readings. r1's MEASUREMENT stands; its TF-ChIP-inclusive conclusion and its random-versus-sequential ratio are withdrawn in r1's own file.",
+  "why_this_file_exists": "The constraint register row regulatory-data-path-random-read-throughput-unmeasured set its expiry test to `file-exists: wiki/gcsfuse_random_read_probe.json`, and flagged that choice as a weakness in its own rationale: 'the probe module hardcodes no output path -- probe_record() returns a dict for a Kaggle kernel to write -- so this file-exists test fires only if the runner writes exactly the named path. That is recorded as a weakness and doubles as the instruction for whoever runs it.' The probe has now run. Every sibling artifact in this directory is date-suffixed, so the measurements landed at the dated paths above. This file honours the registered instruction at the path the registering session named, rather than editing that row's expiry test to match the output it happened to get -- a test quietly rewritten to fit its result is no longer a test. ConstraintRegister.register() is idempotent by cid and has no update method, so the expiry_arg could not have been corrected through the API in any case.",
+  "deliberately_carries_no_numbers": "An earlier version of this pointer restated the headline figures. It is a pointer, and a restated number is a number that can go stale while nothing re-syncs it -- which is the same failure as a prose surface naming a retired lock manifest. Read the dated artifacts for every figure."
+}

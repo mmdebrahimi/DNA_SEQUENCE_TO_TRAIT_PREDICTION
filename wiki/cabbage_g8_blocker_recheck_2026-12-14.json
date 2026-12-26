@@ -1,0 +1,58 @@
+{
+  "schema": "cabbage-g8-blocker-recheck-v1",
+  "date": "2026-12-14",
+  "question": "The CABBAGE G8 plan has 5 of 7 steps blocked. Are its recorded blockers still real?",
+  "method": "Read .claude/execute-plan-state/CABBAGE_G8_Closure_...json, then measured each named blocker live.",
+  "state_file_premises_now_false": [
+    "'project is not a git repo; parallel would target the unrelated Guided-Capstone remote' -- the repo got its own origin (DNA_SEQUENCE_TO_TRAIT_PREDICTION.git) on 2026-10-19.",
+    "'pytest 5.4.1 present; pyproject requires pytest>=8. No runnable suite on this host.' -- pytest is 9.0.3 and the suite runs (512 passed measured today)."
+  ],
+  "blockers": {
+    "step2_phenotype_parquet": {
+      "recorded": "needs D:/dna_decode_cache/amr_portal/phenotype.parquet (missing)",
+      "now": "PRESENT and LOADS",
+      "evidence": "8,666,443 bytes; 1,714,486 rows; 34 columns; schema begins BioSample_ID/SRA_accession/assembly_ID",
+      "verdict": "EXPIRED"
+    },
+    "step2_pyarrow": {
+      "recorded": "pyarrow (absent)",
+      "now": "pyarrow 24.0.0",
+      "verdict": "EXPIRED"
+    },
+    "step7_pytest": {
+      "recorded": "needs pytest>=8 to run the suite it defines",
+      "now": "pytest 9.0.3",
+      "verdict": "EXPIRED (but step 7 still depends on step 5)"
+    },
+    "step3_docker_for_mash": {
+      "recorded": "needs Docker for Mash (docker not on PATH)",
+      "now": "docker still NOT on PATH; BIOS virtualization still refused",
+      "but": "NOT the binding blocker any more -- scripts/sourmash_vs_mash_crosscheck.py exists precisely to work around it (its own docstring: 'running Mash -- the blocked thing this whole route exists to work around'), and sourmash is now installed, so the crosscheck RUNS.",
+      "verdict": "SUPERSEDED BY A WORKAROUND THAT NOW EXECUTES"
+    }
+  },
+  "crosscheck_run": {
+    "before": "exit 3 = sourmash unavailable (never executed)",
+    "after": "exit 2 = INSUFFICIENT_DATA; 10 of 10 cohorts blocked on 'missing assemblies'; wrote wiki/sourmash_vs_mash_crosscheck_2026-10-19.{json,md}",
+    "note": "The script's own docs say INSUFFICIENT_DATA IS A VALID RESULT, NOT A FAILURE. The wall MOVED from tooling to data."
+  },
+  "the_wall_located": {
+    "classification": "EXTERNAL, not code-closable",
+    "measured": "All 10 provdisjoint cohorts have their LABELS (selected.tsv: 40 + 60x9 = 580 lines) and ZERO refseq directories. D:/dna_decode_cache/refseq is ABSENT (the mounted D: is the MPRA/regulatory disk, matching the 2026-12-06 re-measurement). D:/dna_decode_xfer/raw exists but holds 0 .fna and 0 .fna.gz. data/refseq_cache holds 481 genome.fna, but the crosscheck searches data/raw/<cohort>/refseq/<acc>/ and its own docstring measured that ZERO of the ten reference cohorts have even a directory in a global cache.",
+    "what_would_clear_it": "Either attach the refseq disk, or re-fetch 580 genomes from NCBI (~4 GB; C: is 95% full with 25 GB free, so disk-feasible but a multi-hour network job). NOT started -- it is hours of fetching and was not what --advance was asked to spend.",
+    "not_a_code_gap": "sourmash, pyarrow, the labels, the scorer and the bar are all present. Only the assemblies are missing."
+  },
+  "a_trap_recorded_because_the_obvious_route_is_wrong": {
+    "finding": "sourmash>=4.9 was ALREADY DECLARED in pyproject's [lineage] extra. I installed it with a bare `uv pip install sourmash` after checking whether it was INSTALLED rather than whether it was OWNED -- R21 landing on me, the owner was in pyproject.",
+    "but_do_not_fix_it_with_uv_sync": "`uv sync --extra lineage` is the apparently-correct route and it would REMOVE THE TORCH STACK. Measured: torch is declared ONLY inside the [forward]/[ml] extras (pyproject lines 209 and 232), never as a default dependency, and uv sync REPLACES rather than adds. torch 2.7.1+cu118 and transformers 5.14.1 are currently installed and CLAUDE.md records ~172 tests depending on them. So the additive bare install was the SAFE route here despite bypassing the declaration.",
+    "if_you_must_sync": "uv sync --extra lineage --extra forward (or re-install torch after), never --extra lineage alone.",
+    "IT_THEN_FIRED_ON_ME": "NOT a prediction -- it HAPPENED, one tool call after I wrote the warning above. `uv run` AUTO-SYNCS the project environment to uv.lock, and the bare `uv pip install sourmash` had desynced it, so the very next `uv run` reconciled the venv and UNINSTALLED 69 PACKAGES: torch 2.7.1+cu118, transformers 5.14.1, peft, accelerate, tokenizers, safetensors, huggingface-hub, kaggle, cobra, straindesign, pyscipopt, ruff, pytest-cov and more. So the mechanism is WORSE than the warning said: the danger is not only an explicit `uv sync` -- ANY subsequent `uv run` triggers it, which means a bare `uv pip install` in this project is never additive for longer than one command.",
+    "RECOVERY": "Restored with `uv sync --extra dev --extra forward --extra design --extra fba --extra lineage` -- the DECLARED route, chosen as `forward` not `ml` because transformers was 5.14.1 and pyproject documents those two extras as intentionally incompatible (transformers<5 vs >=5). Verified back at the exact prior versions: torch 2.7.1+cu118 (cuda build 11.8), transformers 5.14.1, peft 0.22.0, kaggle 2.2.5, cobra 0.31.1, ruff 0.15.12, and 115 tests passing. Net state is BETTER than before the run: sourmash now resolves through its declared [lineage] extra and the venv matches the lock, where previously sourmash was a bare install that any `uv run` would have erased.",
+    "CORRECTED_GUIDANCE": "The earlier line here said the additive bare install was 'the SAFE route'. That is WITHDRAWN -- it was wrong within one command. The safe route is `uv sync` with EVERY extra the venv needs named at once; `--extra lineage` alone would still delete the torch stack, so the full list above is the one to use."
+  },
+  "honest_limits": [
+    "No CABBAGE step was EXECUTED this run. Step 2 is now RUNNABLE (its two blockers expired) but was not run -- that is the named next move.",
+    "The crosscheck wrote artifacts dated 2026-10-19, not today, because that date comes from the frozen bar it scores against, not from the run.",
+    "sourmash's install is additive and NOT recorded in uv.lock, so a future `uv sync` of any shape removes it."
+  ]
+}

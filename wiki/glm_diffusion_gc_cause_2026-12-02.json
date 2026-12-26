@@ -1,0 +1,56 @@
+{
+ "record": "glm-diffusion-gc-cause-probe-v1",
+ "date": "2026-12-02",
+ "question": "Is the diffusion generator's GC gap the MODEL's marginal or the SAMPLER's drift?",
+ "why_before_retraining": "The two causes have opposite fixes and only one is addressed by the ~3 h CPU retrain the first score's diagnosis pointed at. One forward pass separates them.",
+ "checkpoint": {
+  "path": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\glm_diffusion_ckpt\\latest.pt",
+  "step": 6000,
+  "config": {
+   "length": 150,
+   "d_model": 128,
+   "n_layers": 4,
+   "n_heads": 4,
+   "d_ff": 512,
+   "dropout": 0.1,
+   "seed": 0,
+   "vocab": 5,
+   "mask_id": 4,
+   "n_params_estimate": 806784
+  }
+ },
+ "reading_rule_fixed_before_numbers": {
+  "tolerance_abs_gc": 0.01,
+  "tolerance_rationale": "a tenth of the observed 0.0354 gap and ~5x uniform random's 0.0021 reference miss against the same corpus",
+  "rule": "marginal within TOL and samples outside -> SAMPLER_DRIFT; both outside and same direction -> MODEL_MARGINAL; both within -> NO_GAP_REPRODUCED; directions disagree -> INDETERMINATE_CONFLICTING"
+ },
+ "measured": {
+  "gc_training_corpus": 0.5045,
+  "gc_model_marginal_fully_masked": 0.4914,
+  "gc_marginal_positional_min": 0.4254,
+  "gc_marginal_positional_max": 0.5708,
+  "gc_sampled_by_step_count": {
+   "16": 0.5427,
+   "64": 0.5399,
+   "256": 0.5239
+  },
+  "gc_committed_sample_file": 0.5399,
+  "marginal_abs_error_vs_corpus": 0.0131,
+  "worst_sampled_abs_error_vs_corpus": 0.0382,
+  "sampler_shift_vs_the_models_OWN_marginal": {
+   "16": 0.0513,
+   "64": 0.0485,
+   "256": 0.0325
+  },
+  "sampler_shift_committed_file_vs_marginal": 0.0485,
+  "why_that_field_matters": "it is the quantity the corpus comparison cannot show: how far the reverse process moves GC away from what the network itself predicts. A large shift here implicates the sampler whatever the corpus comparison says, and it is reported as an OBSERVATION -- the verdict below comes only from the rule frozen before the run."
+ },
+ "verdict": "INDETERMINATE_CONFLICTING",
+ "reading": "The marginal and the samples disagree in DIRECTION, which no single cause explains. Diagnose before spending anything.",
+ "honest_limits": [
+  "ONE checkpoint at ONE step count (6000) of ONE architecture. This locates the cause of THIS model's GC gap; it is not a statement about masked diffusion.",
+  "GC is ONE statistic. A model can match GC exactly and still be a poor generator -- the first score's discriminator result stands independently of this probe. Matching GC is NECESSARY, not sufficient, and this probe cannot see motif or spacing structure at all.",
+  "The marginal is read at a FULLY masked input. A model can be correct there and still drift once partial context exists, which is a third mechanism this probe does not separate from the sampler.",
+  "The committed sample file's generation step count is not recorded in its artifact, so the comparison between it and the fresh step counts here is indicative, not controlled."
+ ]
+}

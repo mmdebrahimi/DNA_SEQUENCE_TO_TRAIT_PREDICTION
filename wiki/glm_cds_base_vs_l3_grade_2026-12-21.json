@@ -1,0 +1,93 @@
+{
+  "record": "glm-cds-base-vs-l3-grade",
+  "date": "2026-12-21",
+  "governed_by": "wiki/glm_cds_base_vs_l3_reporting_spec_DRAFT_2026-12-20.json (status RATIFIED, frozen at commit 94a8a92e BEFORE this run)",
+  "ratified_by_user_verbatim": "I accept it",
+  "THE_HEADLINE": "88,287 steps of fine-tuning bought NOTHING detectable over the UNTRAINED base model. The primary interval includes zero AND lies entirely inside the bar's equivalence bound in BOTH units, so this is positive evidence that any effect is smaller than the threshold the bar set as mattering -- it is NOT an underpowered shrug. Both rules agree and both seed sets agree.",
+  "PRIMARY_n34_unexposed_preregistered_cells": {
+    "n_seeds": 34,
+    "points_mean": 0.145,
+    "points_sd": 5.635,
+    "points_ci95": [
+      -1.8212,
+      2.1112
+    ],
+    "points_half_width": 1.9662,
+    "gap_mean": -0.000244,
+    "gap_ci95": [
+      -0.009235,
+      0.008747
+    ],
+    "within_equivalence_bound": true,
+    "ci_excludes_zero_both_units": false,
+    "n_positive": 22,
+    "n_negative": 12,
+    "VERDICT_LITERAL": "TRAINING_BUYS_NOTHING_within_the_equivalence_bound",
+    "VERDICT_AMENDED": "TRAINING_BUYS_NOTHING_within_the_equivalence_bound",
+    "rules_agree": true,
+    "DIRECTION": "l3_88287 is BETTER: it closes MORE headroom than base (contrast is l3_88287 minus base, and higher percent-closed is better)"
+  },
+  "SECONDARY_n45_declared_includes_11_exposed_cells": {
+    "n_seeds": 45,
+    "points_mean": 1.1192,
+    "points_sd": 6.0504,
+    "points_ci95": [
+      -0.6985,
+      2.9369
+    ],
+    "points_half_width": 1.8177,
+    "gap_mean": -0.004978,
+    "gap_ci95": [
+      -0.013409,
+      0.003453
+    ],
+    "within_equivalence_bound": true,
+    "ci_excludes_zero_both_units": false,
+    "n_positive": 29,
+    "n_negative": 16,
+    "VERDICT_LITERAL": "TRAINING_BUYS_NOTHING_within_the_equivalence_bound",
+    "VERDICT_AMENDED": "TRAINING_BUYS_NOTHING_within_the_equivalence_bound",
+    "rules_agree": true,
+    "DIRECTION": "l3_88287 is BETTER: it closes MORE headroom than base (contrast is l3_88287 minus base, and higher percent-closed is better)"
+  },
+  "primary_and_secondary_agree": true,
+  "THE_RECONCILIATION_THAT_EXPLAINS_AN_APPARENT_CONTRADICTION": {
+    "the_apparent_contradiction": "The published duration result is l3 minus l1 = +4.5072 points, l3 clearly better. If l3 also merely TIES the untrained base, then l1 must be WORSE than no training at all. A reader hits this immediately, so it was tested rather than left hanging.",
+    "status": "POST-HOC DIAGNOSTIC. NOT pre-registered, run after the primary was seen, on cells already seen.",
+    "l1_6792_minus_base_n45": {
+      "n_seeds": 45,
+      "points_mean": -3.388,
+      "points_sd": 5.16,
+      "points_ci95": [
+        -4.9383,
+        -1.8378
+      ],
+      "points_half_width": 1.5502,
+      "gap_mean": 0.015667,
+      "gap_ci95": [
+        0.008472,
+        0.022861
+      ],
+      "within_equivalence_bound": false,
+      "ci_excludes_zero_both_units": true,
+      "n_positive": 10,
+      "n_negative": 35,
+      "VERDICT_LITERAL": "INDETERMINATE_UNDERPOWERED",
+      "VERDICT_AMENDED": "CLEARS_THE_STANDARD",
+      "rules_agree": false,
+      "DIRECTION": "base is BETTER: it closes MORE headroom than l1_6792 (contrast is l1_6792 minus base, and higher percent-closed is better)"
+    },
+    "WHAT_IT_SHOWS": "l1 minus base = -3.3880 points, CI95 [-4.9383, -1.8378] -- the interval EXCLUDES ZERO and base is the better arm. Early fine-tuning made the model WORSE than not fine-tuning it.",
+    "arithmetic_reconciliation": "(l3 - base) - (l1 - base) = +1.1192 - (-3.3880) = +4.5072, matching the published l3 - l1 duration figure to 0.0000 points. Expected, since these are the same paired cells, but it confirms no indexing or arm-labelling error across three independently invoked contrasts.",
+    "THE_REVISED_READING_OF_THE_DURATION_RESULT": "The +4.5072 duration gain is REAL and is RECOVERY, not improvement. It measures climbing out of the hole that early fine-tuning dug, and it ends at parity with the untrained model rather than above it. Nothing about the duration number was wrong; what was missing was the base anchor that tells you WHERE the climb ends.",
+    "the_two_rules_DISAGREE_on_this_diagnostic": "literal INDETERMINATE_UNDERPOWERED vs amended CLEARS_THE_STANDARD. Reported as a disagreement, not resolved -- the robustness companion fails while the interval excludes zero. The equivalence verdict on the PRIMARY does not depend on this."
+  },
+  "THE_DIRECTION_LINE_EARNED_ITS_KEEP_WITHIN_HOURS": "The l1-vs-base diagnostic prints CLEARS_THE_STANDARD while base is the BETTER arm. Without the direction line added to stdout earlier today, a reader would have read that as 'training clears the standard' when it means the exact opposite. The sign-blindness was demonstrated on synthetic twins this morning and fired on real data the same day.",
+  "HONEST_LIMITS": {
+    "training_level_is_n_equals_1": "l3_88287 is ONE training trajectory and every seed here is a SCORING seed on it. This supports 'THIS trained checkpoint is equivalent to the untrained base', NOT 'training a model this way never helps'. No seed count fixes that; only independent training replicates would, and that arm (retrain-variance-floor-seeded-replicates) remains planned and is a user quota decision.",
+    "the_split_rule_is_post_exposure": "The primary's 34 CELLS are unread, but the RULE that selected them was chosen after measuring which cells had been read. Both are true; neither is hidden.",
+    "the_secondary_gap_interval_only_just_fits": "At n=45 the gap CI lower endpoint is -0.013409 against a bound of -0.0135 -- a margin of 0.000091. The n=34 primary is comfortably inside at -0.009235. The secondary's equivalence call in the gap unit is therefore marginal and is reported as such.",
+    "my_half_width_projection_was_understated_and_here_is_by_how_much": "The projections quoted to the user when they made this decision were 1.5629 at n=34 and 1.3457 at n=45, computed from the DURATION contrast's sd of 4.4793. The actual sds are 5.6350 and 6.0504, so the actual half-widths are 1.9662 and 1.8177 -- both WIDER than projected. Borrowed precision again: a width borrowed from another contrast says nothing about this one. It did not change the decision -- the projected cost of choosing n=34 was 0.2172 points and the actual cost was 0.1485, smaller than advertised -- but the absolute widths were optimistic and the user was given them."
+  },
+  "what_this_does_NOT_say": "It does not say the model is bad at generating, does not close the GLM question, and does not bear on any arm other than this checkpoint pair on this substrate at the codon feature mode."
+}

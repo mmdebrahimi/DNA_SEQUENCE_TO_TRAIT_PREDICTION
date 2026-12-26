@@ -1,0 +1,67 @@
+{
+  "record": "glm-cds-capacity-frozen-readout-spec-v1",
+  "date": "2026-12-08",
+  "status": "FROZEN BEFORE ANY RUN NUMBER WAS READ. The kernel reported COMPLETE at this point and NO output had been downloaded. This file exists so the readout cannot be chosen after seeing the numbers.",
+  "consolidates": [
+    "wiki/glm_cds_capacity_mode_audit_2026-12-08.json",
+    "wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json",
+    "wiki/glm_cds_capacity_control_structure_2026-12-08.json"
+  ],
+  "CORRECTION_to_my_own_retraction": {
+    "what_I_claimed_hours_earlier": "That under codon the control is NEARLY REDUNDANT with the win claim, so resting the verdict on control separation would be circular.",
+    "status": "OVER-GENERALISED. The claim was derived from exactly TWO stand-ins (clean frame-aware, and a no-frame chain). A THIRD stand-in refutes it.",
+    "the_refuting_measurement": "A PHASE-MIXTURE stand-in -- a model emitting frame-aligned output only half the time, which is plausibly what a fine-tuned GLM actually is. Three genomes' worth of settings, seeds 7/11/13, same disjoint-thirds design.",
+    "codon_mixture_result": {
+      "gap_cds": [
+        -0.2591,
+        -0.2146,
+        -0.2216
+      ],
+      "gap_fs1": [
+        -0.2738,
+        -0.2527,
+        -0.2528
+      ],
+      "separation": [
+        -0.0147,
+        -0.0381,
+        -0.0312
+      ],
+      "control_contribution_beyond_minus_gap_cds": [
+        0.2738,
+        0.2527,
+        0.2528
+      ]
+    },
+    "reading": "The mixture model BEATS THE CHAIN by about -0.22 on real CDS and codon's control CORRECTLY REFUSES it. The control contributes 0.25-0.27 beyond -gap(cds) there, against 0.004 for the clean frame-aware stand-in. So the control is redundant ONLY at the extremes and does REAL, INDEPENDENT work in exactly the intermediate case that matters.",
+    "four_stand_in_discrimination_codon": {
+      "frame_aware": "+0.475 separates",
+      "mixture_50_50": "-0.03 refused",
+      "all_rotated_wrong_phase": "-0.49 refused",
+      "no_frame_chain": "-0.004 refused"
+    },
+    "consequence_1": "The composite readout I proposed -- codon primary with BOTH's control as the falsifier -- is DROPPED. It would swap a cleaner falsifier for a noisier one (both shows falsely-positive separation on 4 of 9 no-frame cells) on a premise that does not hold.",
+    "consequence_2": "NO THIRD BAR AMENDMENT IS NEEDED. Dropping the composite means the kernel's existing single-mode behaviour is correct as-is, and ratified amendment clause 1 (primary mode = codon) stands unchanged. The kernel, the template and the frozen pre-registration all remain byte-unchanged.",
+    "consequence_3": "Amendment clause 2's retraction is itself CORRECTED here: the verdict resting on the frame control is NOT circular. The control genuinely gates.",
+    "why_this_kept_happening": "Each wrong claim came from generalising a real measurement past the stand-ins it was measured on. The fix is not more caution in prose but MORE STAND-INS -- the mixture case cost one command and overturned two sessions of reasoning."
+  },
+  "THE_FROZEN_READOUT": {
+    "mode": "codon, for BOTH the primary statistic and the control. Single mode, as the kernel already does.",
+    "primary_number": "finetuned/cds codon gap -- AUROC(finetuned samples, natural CDS) minus AUROC(seed-matched order-3 chain, natural CDS). Reported as a MAGNITUDE, not as a binary 'beat the chain'. LOWER (more negative) means harder to tell from natural CDS.",
+    "in_run_anchor": {
+      "quantity": "the base-to-finetuned delta in the same mode on the same substrate: (finetuned/cds gap) minus (base/cds gap).",
+      "why_it_is_sound": "The kernel scores a base arm (zero-shot, pre-fine-tuning) across both natural sets and all five seeds, and step7_verdict reads only finetuned/*, so the base arm is computed and DISCARDED. Using it needs no new compute and no re-run.",
+      "null_cancels": "Both arms are scored against the SAME seed-matched null, so the delta equals AUROC(finetuned, cds) minus AUROC(base, cds). The comparator drops out, which is why this anchor is immune to the ceiling-saturation that makes the raw codon gap hard to interpret.",
+      "what_it_answers": "Whether in-distribution training on frame-aligned CDS bought anything, measured on this run's own substrate. That is the arm's actual question."
+    },
+    "gate": "codon's own control separation, using the PAIRED per-seed band from ratified amendment 3 -- NOT the one-arm spread, which is the bar's own first anti-pattern.",
+    "secondary_context": "kmer and both are reported and explicitly LABELLED NON-GATING. both's control arm does not saturate so it is a genuinely different view, but its false-positive rate at the no-frame boundary makes it unsuitable as the gate and easy to misread as corroboration.",
+    "withheld": "No 'beats the comparator' headline (user-ratified 2026-12-08). The mixture measurement VINDICATES that instruction: a mixture model beats the chain and must still be refused, so the win number alone would mislead.",
+    "explicitly_NOT_used_as_a_ceiling": "The local-genome stand-in values (frame-aware about -0.47, mixture about -0.22) are a CROSS-SUBSTRATE reference on three local genomes, not the 18-species corpus, and the frame-aware stand-in is held-out REAL CDS so it is an upper bound on any generator. They are not substituted for an in-run noise ceiling, which this run does not have."
+  },
+  "known_gaps_not_closed": [
+    "Still no in-run noise ceiling (natural-vs-natural). The base anchor is a different quantity and does not supply one.",
+    "The kernel's inline comment and honest_limits[0] still assert that only codon can see a frame shift, which the measurements contradict; deferred until after grading so the copy that produced the number stays byte-unchanged.",
+    "Criterion 4's rewrite remains drafted and UNRATIFIED."
+  ]
+}

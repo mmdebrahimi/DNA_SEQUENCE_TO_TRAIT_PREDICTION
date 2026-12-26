@@ -1,0 +1,61 @@
+{
+  "record": "glm-generator-cds-capacity-bar-amendment-v1",
+  "date": "2026-12-08",
+  "amends": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json",
+  "amended_artifact_is_byte_unchanged": true,
+  "why_a_separate_artifact": "The amended bar is a dated PRE-REGISTRATION. Its whole value is that it records what was committed before any number existed, so it is not mutated. This artifact supersedes two of its clauses and leaves the rest standing; a reader can see exactly what changed, when, and on whose authority.",
+  "provenance_of_the_amendment": {
+    "kernel_status_when_ratified": "RUNNING",
+    "any_run_output_downloaded": false,
+    "claim": "The run was in flight and producing numbers, but NO number had been read: no arm file or results file had been retrieved from the kernel at amendment time. The amendment is therefore pre-result in the sense that matters -- it was not selected to fit an observed value.",
+    "evidence_base": "wiki/glm_cds_capacity_mode_audit_2026-12-08.json, committed as 2044ad81 while the kernel was still QUEUED and before any CDS number existed anywhere.",
+    "authority": "USER RATIFIED 2026-12-08, presented with three options and their costs. Option chosen: grade in codon, report numbers without the win claim."
+  },
+  "amendment_1_primary_mode": {
+    "was": "primary_readout.statistic graded in feature mode 'both'",
+    "now": "graded in feature mode 'codon'",
+    "the_cost_accepted_explicitly": "Under codon a homogeneous order-3 chain sits at 0.9965/0.9951/0.9981 against natural CDS, because it has no notion of position mod 3. So the bar's 'per-seed paired mean gap improves to <= 0.0' half is nearly AUTOMATIC. The ratified reading therefore reports the codon gap and its per-seed chain anchor but does NOT headline 'beats the seed-matched chain' as a result.",
+    "superseded_reason_RETRACTED": "Only codon responds to reading frame AND ONLY to reading frame. Rotate-by-1 breaks the codon register and rotate-by-3 preserves it while creating an IDENTICAL wrap junction; codon reads 1.0000/0.9991/1.0000 broken and 0.5312/0.4843/0.5026 preserved across three genomes, while kmer and both score HIGHER on the frame-PRESERVING rotation (0.9715 and 0.9042) than on the frame-breaking one. Graded in 'both', the bar's own MANDATORY frame-shuffled control would separate at ~0.83 for a model that learned no frame at all -- satisfied vacuously, which is the single error that control exists to prevent.",
+    "measured_reason": "Codon is the better INSTRUMENT: about 63.8x signal-to-noise on control separation against 'both's 2.4x, with fewer and far smaller false positives. See the CORRECTION block -- the original 'both is vacuous' reason is retracted."
+  },
+  "amendment_2_the_narrowing_claim_is_withdrawn": {
+    "was": "PARTIAL_FRAME_SIGNAL fires when mean_gap < PROMOTER_ARM_GAP * 0.5, with PROMOTER_ARM_GAP = 0.11855",
+    "now": "WITHDRAWN. No narrowing claim is made for this arm.",
+    "reason": "0.11855 is a 'both'-mode gap. wiki/glm_generator_paired_sweep_2026-11-20.json contains 'both' 80 times, 'kmer' 80 times and 'codon' ZERO times; its seed-0 entry gives both model 0.7305 minus both null 0.6388 = 0.0917, reproducing per_seed_zeroshot_minus_null['0'] exactly. Comparing a codon gap against it is a cross-instrument comparison, and the difference of two different instruments is not a narrowing.",
+    "structural_consequence_stated_plainly": "PARTIAL_FRAME_SIGNAL becomes UNREACHABLE under codon, because its threshold has no codon-mode incumbent and none can be manufactured. The codon verdict space is FRAME_CAPACITY_DEMONSTRATED / NO_FRAME_CAPACITY / INDETERMINATE_UNDERPOWERED.",
+    "superseded_consequence_RETRACTED": "Because 'majority of seeds at or better than the null' is nearly free under codon, the codon verdict is load-bearing almost entirely on WHETHER THE FRAME-SHUFFLED CONTROL SEPARATES. That is the frame question itself, so this is the intended instrument rather than a loss of resolution.",
+    "what_that_makes_the_verdict_rest_on": "RETRACTED -- see the CORRECTION block. Under codon the control arm saturates, so control separation is nearly the same quantity as beating the chain and the two are not independent."
+  },
+  "amendment_3_the_separation_band": {
+    "was": "control_separates compares (ctrl.mean_gap - real.mean_gap), a BETWEEN-ARM difference, against real.spread, a ONE-ARM seed spread.",
+    "now": "The PAIRED per-seed difference band is the admissible reading: for each seed present on both arms take (ctrl_gap - real_gap), and require its mean to exceed the spread OF THAT DIFFERENCE.",
+    "reason": "The one-arm band is verbatim the FIRST entry in the amended bar's own anti_patterns list. This is not a deviation from the bar; it is the bar being applied to itself. The arms are seed-matched at 7, 11, 13, 17, 19, so the paired band is computable from stored data with no re-run.",
+    "direction_measured": "OPPOSITE to the 2026-12-03 instance the bar cites. With positively correlated arms each arm's own spread can be 0.40 while the paired difference is a constant 0.10, so the one-arm band UNDER-reports separation and biases toward NO_FRAME_CAPACITY. Conservative, not generous.",
+    "classification": "TECHNICAL, not an authority call -- the bar already forbids the alternative. Recorded here so the change is visible rather than silent.",
+    "implementation": "scripts/glm_cds_capacity_regrade.py reports both bands and flags any disagreement; the non-vacuity test proves the two can differ."
+  },
+  "explicitly_unchanged_by_this_amendment": [
+    "The frame-shuffled control remains MANDATORY. A frame win reported without it is still uninterpretable and must not be published.",
+    "n_seeds_minimum = 5. INDETERMINATE_UNDERPOWERED is unchanged, and an underpowered run is still NOT a negative.",
+    "The comparator remains the order-3 Markov chain REFIT PER SEED -- never a constant.",
+    "Direction remains LOWER IS BETTER on the distinguishability statistic.",
+    "Every other anti_pattern, including the prohibition on reading a teacher-forced loss drop as capacity.",
+    "The does_not_resolve list: a larger corpus or a different r/lr/epoch setting is a NEW ARM under R6, never a re-read of this one."
+  ],
+  "known_gaps_not_closed_by_this_amendment": [
+    "NO IN-RUN NOISE CEILING. The kernel makes no natural-vs-natural measurement, so a 'where does the generator fall between the noise floor and the chain' readout cannot be computed from this run's own output. The chain anchor is present per seed; the ceiling is not. Local-genome ceilings (codon 0.5543 / both 0.5346) are a DIFFERENT substrate from the 18-species corpus and are NOT substituted. Closing this needs one extra natural-vs-natural arm, which is a new arm under R6.",
+    "The run's own emitted honest_limits asserts that kmer and both are 'FRAME-BLIND by construction'. That overstates: both is frame-INSENSITIVE and artifact-SENSITIVE, not blind. The kernel is left byte-unchanged while it runs, so this string will appear in the run's output and is corrected here rather than there.",
+    "These measurements bound the INSTRUMENT on three local genomes. They predict nothing about whether GENERator has frame capacity."
+  ],
+  "CORRECTION_same_day_before_any_number_was_read": {
+    "what_was_wrong": "TWO things, both mine. (a) Clause 1's stated REASON -- that grading in 'both' would let the mandatory frame control pass VACUOUSLY -- is RETRACTED. It rested on AUROC(natural, rotated-natural), but the kernel grades a DIFFERENCE OF GAPS in which the null faces the same rotated reference, so the rotation artifact largely CANCELS. Measured: a no-frame chain gets mean control separation -0.0015 under codon and -0.0076 under 'both' -- near zero in BOTH modes. (b) Clause 2's stated CONSEQUENCE -- that the verdict 'rests almost entirely on whether the frame control separates, which IS the frame question' -- is also RETRACTED, and for a sharper reason: under codon the CONTROL ARM SATURATES.",
+    "the_choice_of_codon_STANDS_on_corrected_grounds": "Signal-to-noise on control separation is about 63.8x under codon (frame-aware +0.4912 against a no-frame max-abs of 0.0077) versus about 2.4x under 'both' (+0.1366 against 0.0564), and 'both' shows FALSELY POSITIVE separation on 4 of 9 no-frame cells against codon's 2, whose magnitudes are two orders below its signal. So codon is the better instrument -- on signal-to-noise and false-positive rate, NOT because 'both' is vacuous.",
+    "the_new_problem_this_exposes": "Under codon the null scores 0.9858-0.9964 against rotated natural and a frame-aware model scores ~1.0, so gap(frameshift1) is pinned near zero (max 0.0142). Since separation = gap(fs1) - gap(cds), with gap(fs1) ~ 0 that is just -gap(cds). The control contributes under 3 percent of the separation magnitude, so 'the control separates' is very nearly the SAME QUANTITY as 'the model beats the chain on real CDS'. Resting the verdict on control separation while withdrawing the win claim is therefore CIRCULAR.",
+    "the_mirror_image": "Under 'both' the control arm does NOT saturate (null 0.7164-0.7824 against rotated natural), so there the control DOES carry information independent of the win claim. Neither mode is strictly better: codon has the resolution, 'both' has the independent control.",
+    "what_is_actually_informative_under_codon": "gap(cds) itself -- how far BELOW its seed-matched chain the model scores on real CDS. The control's residual role is ONE-SIDED: because gap(fs1) is saturated near zero it can only FALSIFY (a strongly negative gap(fs1) would mean the model matches ROTATED natural too, i.e. composition without frame). It cannot supply positive evidence of frame. Under codon the control is a FALSIFIER, not a source of positive evidence.",
+    "evidence": "wiki/glm_cds_capacity_control_structure_2026-12-08.json -- 3 genomes x 3 seeds, disjoint train/reference/held-out thirds, no-frame stand-in an independent order-3 chain, frame-aware stand-in held-out REAL CDS.",
+    "provenance": "Measured while glm-cds-capacity-v1 was RUNNING with NO run output retrieved, so this correction also precedes any number being read.",
+    "unresolved_and_put_back_to_the_user": "The ratified instruction was 'codon primary, do NOT headline beating the chain'. But under codon the one well-resolved informative quantity (gap(cds)) IS essentially that win quantity. That tension is the user's to settle; it is not resolved here.",
+    "SUPERSEDED_LATER_THE_SAME_DAY": "The circularity claim stated in this block ('the control is nearly redundant under codon, so resting the verdict on it is circular') was itself REFUTED a few hours later and must not be quoted from here. A PHASE-MIXTURE stand-in -- a model emitting frame-aligned output only half the time -- beats the chain by about -0.22 on real CDS while codon's control CORRECTLY REFUSES it, contributing 0.25-0.27 beyond the negated real-CDS gap against 0.004 for a clean frame-aware stand-in. So the control does real, INDEPENDENT work in exactly the intermediate case that matters, and is redundant only at the extremes. See wiki/glm_cds_capacity_frozen_readout_2026-12-08.json (CORRECTION_to_my_own_retraction). The RATIFIED decision -- primary mode codon, no win headline -- is unaffected by any of this churn. For the run's own confounds see wiki/glm_cds_capacity_confound_2026-12-08.json."
+  }
+}

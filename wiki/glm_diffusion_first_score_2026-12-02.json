@@ -1,0 +1,376 @@
+{
+ "record": "glm-diffusion-first-score-v1",
+ "date": "2026-12-02",
+ "what_this_is": "the first score of ANY non-autoregressive generator in this project",
+ "NOT_graded_against": {
+  "bar": "wiki/glm_generator_finetune_acceptance_bar.json",
+  "why": "that bar's family is glm-generator-finetune-2026-10-07, its question names LoRA on GENERator-v2-prokaryote-1.2b-base, its validity_conditions pin the MG1655 4,340-window corpus fingerprint, and its own note says a method change is a NEW ARM. This generator is a different family on a 63,925-window 18-species corpus. 0.6679 appears here as the null's REFERENCE value in this geometry, never as a bar this arm passes or fails."
+ },
+ "geometry": {
+  "window_length_bp": 150,
+  "limit_natural": 1200,
+  "n_generated_per_candidate": 120,
+  "kmer_k": 4,
+  "positional_bins": 6,
+  "markov_order": 3,
+  "seed": 7,
+  "natural_set_arg": "promoter",
+  "held_identical_to": "wiki/glm_margin_across_organisms_2026-11-21.json"
+ },
+ "candidate": {
+  "name": "diffusion-masked-150bp",
+  "family": "masked (absorbing-state) discrete diffusion, D3PM-absorbing formulation",
+  "module": "dna_decode/glm/diffusion.py",
+  "samples_file": "glm_diffusion_samples_2026-11-21.txt",
+  "n_params": 813700,
+  "training": {
+   "config": {
+    "length": 150,
+    "d_model": 128,
+    "n_layers": 4,
+    "n_heads": 4,
+    "d_ff": 512,
+    "dropout": 0.1,
+    "seed": 0,
+    "vocab": 5,
+    "mask_id": 4,
+    "n_params_estimate": 806784
+   },
+   "corpus": {
+    "file": "glm_training_corpus_2026-11-21.txt",
+    "n_windows": 63925,
+    "n_train": 62647,
+    "n_eval": 1278,
+    "length_bp": 150,
+    "tokens_per_param": 11.55,
+    "leak_gate": {
+     "enforced": true,
+     "n_sequences_withheld": 3349,
+     "meaning": "windows the committed falsifier scores against are excluded from training, so a generator cannot be trained on the sequences it is graded on"
+    }
+   },
+   "optim": {
+    "steps": 6000,
+    "batch": 64,
+    "lr": 0.0003,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "grad_clip": 1.0
+   },
+   "final": {
+    "step": 6000,
+    "train_loss": 2.7691,
+    "eval_loss": 2.7754,
+    "seconds": 10915.8
+   }
+  }
+ },
+ "leak_gate": {
+  "corpus_file": "glm_training_corpus_2026-11-21.txt",
+  "n_corpus_sequences": 63925,
+  "n_natural_fit": 600,
+  "n_natural_eval": 600,
+  "n_eval_in_training_corpus": 0,
+  "n_fit_in_training_corpus": 64,
+  "verified_from": "file contents of both sides, not the manifest's withheld_union_size",
+  "why_fit_is_reported_too": "the FIT half trains the Markov null, not the generator, so its presence in the generator's corpus is a weaker concern than an eval hit -- but an undisclosed one would still bias the comparison toward the generator, so it is counted."
+ },
+ "instrument_validity": {
+  "kmer": {
+   "self_control_max": 0.5447382478632479,
+   "self_control_values": [
+    0.5430047659347023,
+    0.5447382478632479,
+    0.4697562711261341,
+    0.476027397260274,
+    0.5212595623554528
+   ]
+  },
+  "both": {
+   "self_control_max": 0.5864614837217577,
+   "self_control_values": [
+    0.5348091399046813,
+    0.5455395299145299,
+    0.4547678349048212,
+    0.5053371286247998,
+    0.5864614837217577
+   ]
+  }
+ },
+ "null_reproduction": {
+  "kmer": {
+   "measured": 0.599,
+   "recorded": 0.599,
+   "delta": 0.0,
+   "tolerance": 0.02,
+   "reproduces": true,
+   "gates": "the CROSS-RUN comparison to the recorded autoregressive numbers ONLY; the within-run diffusion-vs-null comparison is valid regardless"
+  },
+  "both": {
+   "measured": 0.6679,
+   "recorded": 0.6679,
+   "delta": 0.0,
+   "tolerance": 0.02,
+   "reproduces": true,
+   "gates": "the CROSS-RUN comparison to the recorded autoregressive numbers ONLY; the within-run diffusion-vs-null comparison is valid regardless"
+  }
+ },
+ "comparison": {
+  "kmer": {
+   "diffusion": 0.9627,
+   "markov_null_same_run": 0.599,
+   "diffusion_minus_null": 0.3637,
+   "reading": "LOSES to the Markov null, same as both autoregressive arms",
+   "cross_run_vs_recorded_autoregressive_zero_shot": 0.7355,
+   "diffusion_minus_autoregressive_zero_shot": 0.2272
+  },
+  "both": {
+   "diffusion": 0.9574,
+   "markov_null_same_run": 0.6679,
+   "diffusion_minus_null": 0.2895,
+   "reading": "LOSES to the Markov null, same as both autoregressive arms",
+   "cross_run_vs_recorded_autoregressive_zero_shot": 0.7787,
+   "diffusion_minus_autoregressive_zero_shot": 0.1787
+  }
+ },
+ "composition_diagnosis": {
+  "declared": "POST-HOC. The pre-registered act was to SCORE the model; this reading was written after seeing the numbers and is labelled so rather than presented as a frozen bar.",
+  "gc_training_corpus": 0.5045,
+  "gc_candidate_output": 0.5399,
+  "gc_natural_eval": 0.4552,
+  "gc_uniform_control": 0.5066,
+  "candidate_gc_error_vs_its_OWN_corpus": 0.0354,
+  "uniform_gc_error_vs_the_SAME_corpus": 0.0021,
+  "uniform_is_closer_by_factor": 16.9,
+  "candidate_at_or_worse_than_uniform_random": {
+   "kmer": true,
+   "both": false
+  },
+  "misses_its_own_training_distribution": true,
+  "verdict": "NOT_A_FAMILY_VERDICT_CAUSE_UNRESOLVED",
+  "reasoning": "Three signals say this score cannot be read as a verdict on the ARCHITECTURE FAMILY: (1) the model's SAMPLES miss the GC of the corpus it was trained on by more than uniform random does, so the gap is not about E. coli; (2) it scores at or worse than uniform random on the discriminator; (3) its held-out loss moved ~0.9% over the last 4,250 of 6,000 steps. Signals (2) and (3) stand as written. SIGNAL (1) HAS BEEN RE-ATTRIBUTED and no longer supports 'undertrained' -- see `correction_from_the_gc_cause_probe` below, which is why this verdict says CAUSE_UNRESOLVED rather than UNDERTRAINED.",
+  "correction_from_the_gc_cause_probe": {
+   "status": "re_attributed",
+   "probe_artifact": "glm_diffusion_gc_cause_2026-12-02.json",
+   "probe_verdict_under_its_own_frozen_rule": "INDETERMINATE_CONFLICTING",
+   "gc_model_own_marginal": 0.4914,
+   "gc_training_corpus": 0.5045,
+   "marginal_abs_error_vs_corpus": 0.0131,
+   "gc_sampled_by_step_count": {
+    "16": 0.5427,
+    "64": 0.5399,
+    "256": 0.5239
+   },
+   "sampler_shift_vs_the_models_OWN_marginal": {
+    "16": 0.0513,
+    "64": 0.0485,
+    "256": 0.0325
+   },
+   "what_it_changes": "Signal (1) of this diagnosis is RE-ATTRIBUTED. The model's own unconditional marginal is ~0.0131 BELOW the corpus; its samples are above it; and sampled GC falls monotonically as the step count rises (16 -> 64 -> 256), i.e. toward the model's own distribution. Most of the 0.0354 sample-level gap is therefore SAMPLER-side, and the GC evidence does NOT support 'the weights are undertrained'.",
+   "what_it_does_NOT_change": "Signals (2) and (3) stand untouched: the model still scores at or worse than uniform random on the discriminator, and its held-out loss still moved ~0.9% over the last 4,250 of 6,000 steps. So the score remains uninterpretable as a FAMILY verdict -- only the attributed CAUSE changed, which is why the verdict reads CAUSE_UNRESOLVED.",
+   "honesty_note": "The probe's own frozen reading rule returned INDETERMINATE_CONFLICTING, because the marginal sits 0.0131 off (just over its 0.01 tolerance) and in the OPPOSITE direction from the samples. That verdict is reported as the rule produced it and was NOT rewritten after the fact. The step-count monotonicity is an additional OBSERVATION the rule does not grade, and the free next action it implies (sample at a higher step count) costs no training at all."
+  },
+  "what_this_does_NOT_license": "It does NOT support 'discrete diffusion loses to a Markov chain', and it does NOT support 'the generator family is not the problem'. The family hypothesis (wiki/generator_family_prior_art_2026-11-21.md) remains UNTESTED here, not refuted. One hypothesis of mine WAS refuted by the GC measurement: I predicted the corpus was high-GC (Streptomyces/Myxococcus-heavy) and that the model had faithfully learned it; the corpus measures 0.5045, so that account is wrong.",
+  "named_next_measurements": [
+   "Train to a real budget and re-score. The cheapest decisive check is whether the model can reach its own corpus GC at all -- a one-statistic early-stopping target that needs no discriminator and no GPU.",
+   "Score against a natural set drawn from the SAME 18-species mixture, which removes the +0.0493 corpus-to-E.coli handicap this run carries.",
+   "WGAN-GP's published trajectory is independent corroboration that budget matters enormously here: it trained 160 epochs and reported best results at about 12."
+  ]
+ },
+ "rows": [
+  {
+   "record": "glm-falsifier-v1",
+   "candidate": "markov-k3",
+   "n_natural": 600,
+   "n_candidate": 120,
+   "kmer_k": 4,
+   "feature_mode": "kmer",
+   "positional_bins": null,
+   "distinguishability_auroc_LOWER_IS_BETTER": 0.599,
+   "markov_null_distinguishability": null,
+   "control_self_natural_vs_natural_max": 0.5447,
+   "control_self_values": [
+    0.543,
+    0.5447,
+    0.4698,
+    0.476,
+    0.5213
+   ],
+   "control_uniform_vs_natural": 0.9408,
+   "gc_natural": 0.4552,
+   "gc_candidate": 0.4509,
+   "checks": {
+    "n": 120,
+    "alphabet_valid_rate": 1.0,
+    "exact_length_rate": 1.0,
+    "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+   },
+   "verdict": "NO_BETTER_THAN_MARKOV_NULL",
+   "reason": "no Markov null supplied for comparison; candidate distinguishability 0.599 against a derived noise ceiling of 0.5447"
+  },
+  {
+   "record": "glm-falsifier-v1",
+   "candidate": "uniform",
+   "n_natural": 600,
+   "n_candidate": 120,
+   "kmer_k": 4,
+   "feature_mode": "kmer",
+   "positional_bins": null,
+   "distinguishability_auroc_LOWER_IS_BETTER": 0.9408,
+   "markov_null_distinguishability": 0.599,
+   "control_self_natural_vs_natural_max": 0.5447,
+   "control_self_values": [
+    0.543,
+    0.5447,
+    0.4698,
+    0.476,
+    0.5213
+   ],
+   "control_uniform_vs_natural": 0.9408,
+   "gc_natural": 0.4552,
+   "gc_candidate": 0.5066,
+   "checks": {
+    "n": 120,
+    "alphabet_valid_rate": 1.0,
+    "exact_length_rate": 1.0,
+    "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+   },
+   "verdict": "WORSE_THAN_MARKOV_NULL",
+   "reason": "candidate 0.9408 vs Markov null 0.599; tolerance 0.0447 derived from the self-control ceiling 0.5447. LOWER distinguishability is better."
+  },
+  {
+   "record": "glm-falsifier-v1",
+   "candidate": "diffusion-masked-150bp",
+   "n_natural": 600,
+   "n_candidate": 120,
+   "kmer_k": 4,
+   "feature_mode": "kmer",
+   "positional_bins": null,
+   "distinguishability_auroc_LOWER_IS_BETTER": 0.9627,
+   "markov_null_distinguishability": 0.599,
+   "control_self_natural_vs_natural_max": 0.5447,
+   "control_self_values": [
+    0.543,
+    0.5447,
+    0.4698,
+    0.476,
+    0.5213
+   ],
+   "control_uniform_vs_natural": 0.9408,
+   "gc_natural": 0.4552,
+   "gc_candidate": 0.5399,
+   "checks": {
+    "n": 120,
+    "alphabet_valid_rate": 1.0,
+    "exact_length_rate": 1.0,
+    "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+   },
+   "verdict": "WORSE_THAN_MARKOV_NULL",
+   "reason": "candidate 0.9627 vs Markov null 0.599; tolerance 0.0447 derived from the self-control ceiling 0.5447. LOWER distinguishability is better."
+  },
+  {
+   "record": "glm-falsifier-v1",
+   "candidate": "markov-k3",
+   "n_natural": 600,
+   "n_candidate": 120,
+   "kmer_k": 4,
+   "feature_mode": "both",
+   "positional_bins": 6,
+   "distinguishability_auroc_LOWER_IS_BETTER": 0.6679,
+   "markov_null_distinguishability": null,
+   "control_self_natural_vs_natural_max": 0.5865,
+   "control_self_values": [
+    0.5348,
+    0.5455,
+    0.4548,
+    0.5053,
+    0.5865
+   ],
+   "control_uniform_vs_natural": 0.9641,
+   "gc_natural": 0.4552,
+   "gc_candidate": 0.4509,
+   "checks": {
+    "n": 120,
+    "alphabet_valid_rate": 1.0,
+    "exact_length_rate": 1.0,
+    "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+   },
+   "verdict": "NO_BETTER_THAN_MARKOV_NULL",
+   "reason": "no Markov null supplied for comparison; candidate distinguishability 0.6679 against a derived noise ceiling of 0.5865"
+  },
+  {
+   "record": "glm-falsifier-v1",
+   "candidate": "uniform",
+   "n_natural": 600,
+   "n_candidate": 120,
+   "kmer_k": 4,
+   "feature_mode": "both",
+   "positional_bins": 6,
+   "distinguishability_auroc_LOWER_IS_BETTER": 0.9641,
+   "markov_null_distinguishability": 0.6679,
+   "control_self_natural_vs_natural_max": 0.5865,
+   "control_self_values": [
+    0.5348,
+    0.5455,
+    0.4548,
+    0.5053,
+    0.5865
+   ],
+   "control_uniform_vs_natural": 0.9641,
+   "gc_natural": 0.4552,
+   "gc_candidate": 0.5066,
+   "checks": {
+    "n": 120,
+    "alphabet_valid_rate": 1.0,
+    "exact_length_rate": 1.0,
+    "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+   },
+   "verdict": "WORSE_THAN_MARKOV_NULL",
+   "reason": "candidate 0.9641 vs Markov null 0.6679; tolerance 0.0865 derived from the self-control ceiling 0.5865. LOWER distinguishability is better."
+  },
+  {
+   "record": "glm-falsifier-v1",
+   "candidate": "diffusion-masked-150bp",
+   "n_natural": 600,
+   "n_candidate": 120,
+   "kmer_k": 4,
+   "feature_mode": "both",
+   "positional_bins": 6,
+   "distinguishability_auroc_LOWER_IS_BETTER": 0.9574,
+   "markov_null_distinguishability": 0.6679,
+   "control_self_natural_vs_natural_max": 0.5865,
+   "control_self_values": [
+    0.5348,
+    0.5455,
+    0.4548,
+    0.5053,
+    0.5865
+   ],
+   "control_uniform_vs_natural": 0.9641,
+   "gc_natural": 0.4552,
+   "gc_candidate": 0.5399,
+   "checks": {
+    "n": 120,
+    "alphabet_valid_rate": 1.0,
+    "exact_length_rate": 1.0,
+    "constraint_scope": "dna_decode/constraints is CDS-shaped (frame / internal stop / codon reachability) and is INAPPLICABLE to non-coding regulatory sequence, so it is not run here and no vacuous 100%-pass is reported. Alphabet + exact length are the checks that do apply."
+   },
+   "verdict": "WORSE_THAN_MARKOV_NULL",
+   "reason": "candidate 0.9574 vs Markov null 0.6679; tolerance 0.0865 derived from the self-control ceiling 0.5865. LOWER distinguishability is better."
+  }
+ ],
+ "recorded_autoregressive_for_reference": {
+  "zero_shot_both": 0.7787,
+  "lora_finetuned_both": 0.8058,
+  "zero_shot_kmer": 0.7355,
+  "lora_finetuned_kmer": 0.7559,
+  "provenance": "wiki/glm_generator_finetune_arm{A_zeroshot,B_finetuned}_2026-10-31.json; the finetuned-minus-zeroshot DELTA is DELTA_NOT_ESTABLISHED at 10 seeds (wiki/glm_generator_paired_sweep_2026-11-20.md) -- do not quote it. What survives is that BOTH lose to the Markov null."
+ },
+ "honest_limits": [
+  "DISTRIBUTION MISMATCH, the largest limit: the generator trained on an 18-species bacterial mixture (E. coli 3,463 of 63,925 windows = 5.4%) and is scored against E. coli K-12 natural windows ONLY. This asks whether a broad bacterial promoter generator looks like E. coli specifically -- harder than the autoregressive arm faced, whose base model is prokaryote-pretrained and whose LoRA arm was fine-tuned on MG1655 itself. A worse number here does NOT cleanly indict diffusion; a better one would be strong despite the handicap.",
+  "ONE architecture, ONE corpus, ONE training seed, ONE sample set of 120. This is a single point, not a family verdict. The training artifact's own limits say the same.",
+  "THE TRAINING CURVE IS NEARLY FLAT: held-out loss moved 2.7994 (step 1750) -> 2.7754 (step 6000), about 0.9% over 4,250 steps, on 6,000 steps of CPU. A poor score is therefore consistent with an undertrained model at a 3-hour budget and does not separate 'diffusion does not work here' from 'this budget does not work here'.",
+  "The k-mer discriminator is SATURATED BY CONSTRUCTION against a Markov null -- a Markov chain's sufficient statistic IS the k-mer conditional distribution -- which is why mode `both` (positional) carries the discriminating signal and why diffusion.py was built on positional grounds. Read `both` as primary; `kmer` is reported, not decisive.",
+  "Clearing or missing a distinguishability gate says NOTHING about whether the generated promoters FUNCTION. The published wet-lab comparator (WGAN-GP, 45.8% functional) measured something this instrument cannot see, and that fraction was for oracle-SELECTED sequences."
+ ]
+}

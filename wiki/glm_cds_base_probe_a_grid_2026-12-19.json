@@ -1,0 +1,185 @@
+{
+ "record": "glm-cds-cond-raw-grid",
+ "source_dir": "C:/Users/Laptop Portable/AppData/Local/Temp/claude/f0f4ede77745879a/95959058-844a-462a-87f2-f7fc265c5b06/scratchpad/probe_a_out",
+ "n_cells": 4,
+ "arms": [
+  "base"
+ ],
+ "note": "the ceiling is control_self_natural_vs_natural_max, which the kernel's summary DROPS and which percent-closed divides by",
+ "grid": {
+  "base|cds|11": {
+   "kmer": {
+    "null": 0.5088,
+    "ceiling": 0.5684,
+    "ceiling_values": [
+     0.4479,
+     0.497,
+     0.541,
+     0.5684,
+     0.5211
+    ],
+    "uniform": 0.9968,
+    "model": 0.9517
+   },
+   "both": {
+    "null": 0.5562,
+    "ceiling": 0.5737,
+    "ceiling_values": [
+     0.4705,
+     0.5002,
+     0.549,
+     0.5737,
+     0.5141
+    ],
+    "uniform": 0.9976,
+    "model": 0.9557
+   },
+   "codon": {
+    "null": 0.9977,
+    "ceiling": 0.6226,
+    "ceiling_values": [
+     0.4858,
+     0.5445,
+     0.5129,
+     0.6226,
+     0.4992
+    ],
+    "uniform": 0.9996,
+    "model": 0.975
+   }
+  },
+  "base|cds|23": {
+   "kmer": {
+    "null": 0.4625,
+    "ceiling": 0.5107,
+    "ceiling_values": [
+     0.4839,
+     0.5107,
+     0.5015,
+     0.4769,
+     0.5038
+    ],
+    "uniform": 0.9986,
+    "model": 0.9003
+   },
+   "both": {
+    "null": 0.5382,
+    "ceiling": 0.5605,
+    "ceiling_values": [
+     0.4726,
+     0.5605,
+     0.4811,
+     0.4751,
+     0.4676
+    ],
+    "uniform": 0.9986,
+    "model": 0.9004
+   },
+   "codon": {
+    "null": 0.9981,
+    "ceiling": 0.5431,
+    "ceiling_values": [
+     0.4708,
+     0.4973,
+     0.5152,
+     0.5431,
+     0.4855
+    ],
+    "uniform": 0.9998,
+    "model": 0.9445
+   }
+  },
+  "base|cds|29": {
+   "kmer": {
+    "null": 0.5366,
+    "ceiling": 0.5051,
+    "ceiling_values": [
+     0.5051,
+     0.5049,
+     0.4801,
+     0.4271,
+     0.4541
+    ],
+    "uniform": 0.9986,
+    "model": 0.9222
+   },
+   "both": {
+    "null": 0.6162,
+    "ceiling": 0.5129,
+    "ceiling_values": [
+     0.5129,
+     0.4663,
+     0.4935,
+     0.4778,
+     0.4738
+    ],
+    "uniform": 0.9969,
+    "model": 0.9344
+   },
+   "codon": {
+    "null": 0.9981,
+    "ceiling": 0.5288,
+    "ceiling_values": [
+     0.5288,
+     0.5194,
+     0.4945,
+     0.5109,
+     0.5121
+    ],
+    "uniform": 0.9998,
+    "model": 0.9607
+   }
+  },
+  "base|cds|31": {
+   "kmer": {
+    "null": 0.5697,
+    "ceiling": 0.5291,
+    "ceiling_values": [
+     0.4945,
+     0.5291,
+     0.5058,
+     0.4972,
+     0.5125
+    ],
+    "uniform": 0.9976,
+    "model": 0.9558
+   },
+   "both": {
+    "null": 0.6667,
+    "ceiling": 0.5466,
+    "ceiling_values": [
+     0.4915,
+     0.5466,
+     0.5157,
+     0.4877,
+     0.5176
+    ],
+    "uniform": 0.9983,
+    "model": 0.9464
+   },
+   "codon": {
+    "null": 0.9974,
+    "ceiling": 0.524,
+    "ceiling_values": [
+     0.5159,
+     0.4367,
+     0.5,
+     0.524,
+     0.5034
+    ],
+    "uniform": 1.0,
+    "model": 0.9806
+   }
+  }
+ },
+ "EVERY_CELL_IN_THIS_GRID_IS_A_CPU_ARTIFACT_DO_NOT_MERGE": {
+  "added": "2026-12-19, after the glm-cds-base-n45 run's reconcile gate",
+  "what_is_wrong": "All four cells were produced by the run whose model was scored fp16-EMULATED-ON-CPU, because `dev` stayed None on a zero-adapter score-only run. The values are not wrong-by-noise; they are a different instrument.",
+  "the_evidence": "The n45 run, with placement fixed, reconciled base|cds|11 to model 0.9571 at delta 0.0 against the chain-shaped GPU reference. This grid records 0.975 for the same cell.",
+  "why_the_reproduction_was_not_reassurance": "CPU execution is deterministic, so this grid reproduced to delta 0.0 across two runs. Exact reproduction was never evidence of correctness -- it was evidence of a deterministic wrong path.",
+  "THE_SPECIFIC_MERGE_HAZARD": "Seeds 23, 29 and 31 here are ALSO in the n45 fresh seed set. The cell keys (base|cds|23 etc.) are byte-identical between this grid and the GPU one, so any merge that globs base grids, or that lets an earlier file win, silently substitutes CPU values into three fresh seeds. This is the shared-key silent-overwrite trap.",
+  "what_a_merge_tool_must_do": "take explicit file arguments, never a glob, and refuse any grid carrying this key.",
+  "what_this_grid_IS_still_good_for": "It is the CPU arm of a four-seed CPU-vs-GPU divergence measurement (seeds 11, 23, 29, 31). It is kept, not deleted, for exactly that reason.",
+  "superseded_by": "wiki/glm_cds_base_n45_gate_record_2026-12-19.json"
+ }
+}

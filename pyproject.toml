@@ -126,6 +126,15 @@ dev = [
     "pytest-cov>=5",
     "ruff>=0.4",
 
+    # peft -- NOT for the shipped package, which never imports it. It is here so the
+    # CHAIN KERNEL's resume path can be verified on the REAL surface locally: Arm B
+    # resumes a LoRA adapter across Kaggle sessions via `PeftModel.from_pretrained(...,
+    # is_trainable=True)`, and without peft installed the dry-run silently degenerates to
+    # the stub's identity wrapper, so the adapter round-trip -- the one thing a resume
+    # most needs to get right -- would never execute before a slug was burned on it.
+    # Same [dev]-not-default reasoning as the Kaggle SDK below: this project is PUBLISHED.
+    "peft>=0.17",
+
     # Kaggle SDK -- the ONLY route to a free T4 for the GLM generator arms, and
     # `scripts/kaggle_push_poll.py` imports it as a LIBRARY
     # (`from kaggle.api.kaggle_api_extended import KaggleApi`), so `uv tool install`

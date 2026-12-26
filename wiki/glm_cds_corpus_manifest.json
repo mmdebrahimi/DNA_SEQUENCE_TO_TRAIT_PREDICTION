@@ -1,0 +1,269 @@
+{
+  "record": "glm-cds-corpus-manifest-v1",
+  "built_by": "scripts/kaggle/glm_cds_capacity_kernel.py on a Kaggle T4",
+  "bar": "wiki/glm_generator_cds_capacity_bar_2026-12-07.json",
+  "selection": "wiki/glm_cds_corpus_selection_2026-12-07.json",
+  "geometry": {
+    "length_bp": 300,
+    "min_cds_len": 300,
+    "truncation": "from the START, so index 0 IS codon position 0",
+    "length_divisible_by_3": true
+  },
+  "n_genomes": 18,
+  "n_sequences_raw": 59284,
+  "n_sequences": 58879,
+  "n_duplicates_dropped": 405,
+  "corpus_bp": 17663700,
+  "corpus_sha256": "1df2825ed6948cd4e201816390a0ffbc454a3c051813d94b38a4abfc64a8e359",
+  "frame_sanity": {
+    "n_starting_with_ATG": 47531,
+    "fraction_starting_with_ATG": 0.8073,
+    "reading": "a frame-aligned CDS set should be heavily ATG-initiated; a low fraction means the extractor or the GFF3 phase handling is wrong"
+  },
+  "per_genome": {
+    "GCA_060772745.1": {
+      "species": "Campylobacter jejuni",
+      "n_cds_total": 2032,
+      "n_frame_ok": 1699,
+      "n_kept": 1699,
+      "n_skipped_joined": 0,
+      "n_skipped_frame": 333,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "-": 839,
+        "+": 860
+      }
+    },
+    "GCF_000006765.1": {
+      "species": "Pseudomonas aeruginosa",
+      "n_cds_total": 5573,
+      "n_frame_ok": 5243,
+      "n_kept": 5243,
+      "n_skipped_joined": 2,
+      "n_skipped_frame": 328,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 2569,
+        "-": 2674
+      }
+    },
+    "GCF_000008625.1": {
+      "species": "Aquifex aeolicus",
+      "n_cds_total": 1774,
+      "n_frame_ok": 1551,
+      "n_kept": 1551,
+      "n_skipped_joined": 0,
+      "n_skipped_frame": 223,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 816,
+        "-": 735
+      }
+    },
+    "GCF_000008725.1": {
+      "species": "Chlamydia trachomatis",
+      "n_cds_total": 888,
+      "n_frame_ok": 827,
+      "n_kept": 827,
+      "n_skipped_joined": 2,
+      "n_skipped_frame": 59,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 410,
+        "-": 417
+      }
+    },
+    "GCF_000009045.1": {
+      "species": "Bacillus subtilis",
+      "n_cds_total": 4240,
+      "n_frame_ok": 3610,
+      "n_kept": 3610,
+      "n_skipped_joined": 6,
+      "n_skipped_frame": 624,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 1716,
+        "-": 1894
+      }
+    },
+    "GCF_000009725.1": {
+      "species": "Synechocystis sp. PCC 6803",
+      "n_cds_total": 3703,
+      "n_frame_ok": 3177,
+      "n_kept": 3177,
+      "n_skipped_joined": 10,
+      "n_skipped_frame": 516,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 1681,
+        "-": 1496
+      }
+    },
+    "GCF_000012685.1": {
+      "species": "Myxococcus xanthus",
+      "n_cds_total": 7311,
+      "n_frame_ok": 6791,
+      "n_kept": 6791,
+      "n_skipped_joined": 10,
+      "n_skipped_frame": 510,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 3334,
+        "-": 3457
+      }
+    },
+    "GCF_000013425.1": {
+      "species": "Staphylococcus aureus",
+      "n_cds_total": 2767,
+      "n_frame_ok": 2279,
+      "n_kept": 2279,
+      "n_skipped_joined": 0,
+      "n_skipped_frame": 488,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 1092,
+        "-": 1187
+      }
+    },
+    "GCF_000022005.1": {
+      "species": "Caulobacter vibrioides",
+      "n_cds_total": 3886,
+      "n_frame_ok": 3474,
+      "n_kept": 3474,
+      "n_skipped_joined": 0,
+      "n_skipped_frame": 412,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 1709,
+        "-": 1765
+      }
+    },
+    "GCF_000195955.2": {
+      "species": "Mycobacterium tuberculosis",
+      "n_cds_total": 3906,
+      "n_frame_ok": 3612,
+      "n_kept": 3612,
+      "n_skipped_joined": 0,
+      "n_skipped_frame": 294,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 1807,
+        "-": 1805
+      }
+    },
+    "GCF_000203835.1": {
+      "species": "Streptomyces coelicolor",
+      "n_cds_total": 8199,
+      "n_frame_ok": 7436,
+      "n_kept": 7436,
+      "n_skipped_joined": 22,
+      "n_skipped_frame": 741,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 3842,
+        "-": 3594
+      }
+    },
+    "GCF_000230655.2": {
+      "species": "Thermotoga maritima",
+      "n_cds_total": 1866,
+      "n_frame_ok": 1717,
+      "n_kept": 1717,
+      "n_skipped_joined": 0,
+      "n_skipped_frame": 149,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 780,
+        "-": 937
+      }
+    },
+    "GCF_001747365.1": {
+      "species": "Escherichia coli",
+      "n_cds_total": 5382,
+      "n_frame_ok": 4343,
+      "n_kept": 4343,
+      "n_skipped_joined": 18,
+      "n_skipped_frame": 1021,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 2175,
+        "-": 2168
+      }
+    },
+    "GCF_002151505.1": {
+      "species": "Borreliella burgdorferi",
+      "n_cds_total": 1341,
+      "n_frame_ok": 1198,
+      "n_kept": 1198,
+      "n_skipped_joined": 2,
+      "n_skipped_frame": 141,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 720,
+        "-": 478
+      }
+    },
+    "GCF_014131755.1": {
+      "species": "Bacteroides thetaiotaomicron",
+      "n_cds_total": 4802,
+      "n_frame_ok": 4435,
+      "n_kept": 4435,
+      "n_skipped_joined": 2,
+      "n_skipped_frame": 365,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 2196,
+        "-": 2239
+      }
+    },
+    "GCF_018885085.1": {
+      "species": "Clostridioides difficile",
+      "n_cds_total": 3612,
+      "n_frame_ok": 3248,
+      "n_kept": 3248,
+      "n_skipped_joined": 2,
+      "n_skipped_frame": 362,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "+": 1617,
+        "-": 1631
+      }
+    },
+    "GCF_019552005.1": {
+      "species": "Fusobacterium nucleatum",
+      "n_cds_total": 1888,
+      "n_frame_ok": 1732,
+      "n_kept": 1732,
+      "n_skipped_joined": 2,
+      "n_skipped_frame": 154,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "-": 926,
+        "+": 806
+      }
+    },
+    "GCF_020546685.1": {
+      "species": "Deinococcus radiodurans",
+      "n_cds_total": 3156,
+      "n_frame_ok": 2912,
+      "n_kept": 2912,
+      "n_skipped_joined": 16,
+      "n_skipped_frame": 228,
+      "n_skipped_ambiguous": 0,
+      "strand_counts": {
+        "-": 1375,
+        "+": 1537
+      }
+    }
+  },
+  "eval_reference": {
+    "accession": "GCF_000005845.2",
+    "role": "held-out CDS scoring reference",
+    "honest_limit": "strain-level holdout only; a different E. coli is in the training selection"
+  },
+  "honest_limits": [
+    "One representative per species; the local cache is 63x redundant so a first-N selection would have trained on one species.",
+    "18 species is a SMALL corpus for a 1.2B model. This arm does not separate 'frame is not learnable here' from 'not enough data'.",
+    "The eval genome is held out at the strain level, not the species level."
+  ]
+}

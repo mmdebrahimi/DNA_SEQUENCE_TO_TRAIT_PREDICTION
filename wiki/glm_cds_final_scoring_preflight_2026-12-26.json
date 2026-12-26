@@ -1,0 +1,36 @@
+{
+  "artifact": "glm_cds_final_scoring_preflight",
+  "date": "2026-12-26",
+  "why_now": "The final scoring run is the last EXPENSIVE step of the authorized l4 chain (~1.6-2 h of GPU on 23 seeds). It sits ~16 h ahead, past likely compaction. Checking its inputs costs nothing and is read-only; getting it wrong costs a full scoring run. Done while chunk-b trains, so no GPU was spent on this.",
+  "kernel_examined": "scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py",
+  "the_recipe": {
+    "what_must_be_edited": "CDS_SCORE_ADAPTERS only",
+    "format": "<label>:<expected_step>:<trainable_digest_first16>, comma-separated",
+    "committed_value_at_read_time": "l3_88287:88287:0b8abe1b68981ad2,l4_118786:118786:a26b9e79edb891b2",
+    "final_entry_will_be": "l4_<final_step>:<final_step>:<final_digest16>",
+    "where_all_three_values_come_from": "the final chunk's own Kaggle LOG -- the `chain_checkpoint_written` line carries BOTH `at_step` and `trainable_digest`. NO 62 MB checkpoint download is required.",
+    "verified_against_chunk_a": "log line at 240.01 min reads at_step 118786 / trainable_digest a26b9e79edb891b2, which matches the committed pin character-for-character; and the full digest in the pulled chain_state.pt is a26b9e79edb891b27441b92fd90aee633a9bf8cae785e137450717f5a9f011d3, whose first 16 chars are exactly the pin (checked programmatically, not by eye)."
+  },
+  "the_pin_is_a_CHECK_not_a_label": {
+    "evidence": "kernel line 139-141 states both the step and the digest are REQUIRED and both are checked, because neither alone is enough; line 1025 logs tdigest[:16].",
+    "consequence": "a wrong pin FAILS LOUDLY rather than silently scoring a different adapter -- so the risk at this step is a refused run, not a wrong number."
+  },
+  "needs_no_edit": {
+    "seeds": "CDS_SEEDS default is already the 23 published seeds (23,29,...,127) -- counted programmatically as 23, matching every figure quoted for this arm.",
+    "score_only": "CDS_SCORE_ONLY defaults to 1 and TRAIN_BUDGET_MIN defaults to 0/None, so the scoring kernel does no training.",
+    "base_arm": "VERIFIED 2026-12-26 02:38, no longer an inference. wiki/glm_cds_base_n45_grid_2026-12-21.json carries arm `base`, mode `cds`, 46 cells, and covers 23 of 23 published seeds with NONE missing (plus 23 extra seeds including the excluded 11). So the final scoring push needs ONLY the new adapter; the grader joins the base from this grid."
+  },
+  "mount_plan": "mount ONLY the final chunk as --kernel-source. Chunk-1's scoring mounted two sources (l3 + chunk-a) and resolved them by digest; mounting one sidesteps the question of whether resolve_resume_root's >1-match refusal could fire.",
+  "preflight_checkpoint_note": "a SECOND checkpoint is written at step 1 under /kaggle/working/_chain_preflight with arm `preflight` and its own digest (7d7cf3453a9be891). It does NOT survive into the pulled output -- `find .l4log -name chain_state.pt` returns exactly 1 -- so it cannot collide with the AUTO resolver.",
+  "self_correction_this_turn": {
+    "what_I_said": "that a grep returning nothing meant the chunk log does not record the digest, so a checkpoint pull would be needed.",
+    "why_it_was_wrong": "the Kaggle log is JSON-escaped, so the digest appears as \\\"trainable_digest\\\": \\\"...\\\" and my unescaped pattern could never match it. The log carries the value and always did.",
+    "the_general_shape": "a failed grep is indistinguishable from a factual absence, and reads as one. A pattern mismatch against an ESCAPED file is the common cause. Before reporting that a file lacks something, grep for the bare token (`digest`) rather than the formatted line."
+  },
+  "limits": "This is a READ of the kernel, not a dry-run of the final scoring push. The one unverified claim is the base-arm join (flagged above). The recipe is verified against chunk-a only; chunk-b and later chunks use the same code path (same file, one constant changed) so the log shape should hold, but that is an expectation, not a measurement.",
+  "second_self_correction_same_check": {
+    "what_happened": "my first coverage check printed `0 of 23 published seeds present` for the base arm.",
+    "why_it_was_wrong": "grid keys are PIPE-separated (`base|cds|101`) and my token split covered `_` and `:` only, so no seed was ever extracted. The printed key sample in the same output already showed 101, which IS in the seed set -- the output contradicted itself and the contradiction was the tell.",
+    "the_pattern_now_seen_TWICE_in_two_ticks": "both errors were EXTRACTION failures that print as FACTUAL ABSENCES: an unescaped grep pattern against a JSON-escaped log, then a wrong delimiter against a pipe-keyed dict. Neither errored; both returned a confident zero. The cheap guard that caught both: print a SAMPLE of the raw keys/lines beside the count, so a zero can be checked against the thing it is a zero over. A count alone is unfalsifiable; a count next to its sample is not."
+  }
+}

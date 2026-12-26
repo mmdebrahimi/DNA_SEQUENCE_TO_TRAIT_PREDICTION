@@ -1,0 +1,564 @@
+{
+  "schema": "satmut-gse126550-schema-v1",
+  "date": "2026-12-01",
+  "source": {
+    "series": "GSE126550",
+    "manifest": "wiki\\regulatory_grouping_substrates_2026-12-01.json",
+    "citation": "Kircher et al. 2019, saturation mutagenesis of regulatory elements"
+  },
+  "what_is_on_disk": "The library DESIGN plus the reference sequence. `*.variants.txt.gz` is a barcode-to-variant MAP with two whitespace-separated fields and NO activity column; `*.fa.gz` is the reference element.",
+  "activity_is_not_here": {
+    "status": "NOT ACQUIRED",
+    "processed_table": "Served only by the satMutMPRA Shiny app (kircherlab.bihealth.org). Shiny downloads are session-bound over a websocket, so there is no static URL.",
+    "paper_supplementary": "Two PDFs, no data table (checked).",
+    "raw_counts": "GEO's other 174 .tsv.gz files are per-barcode DNA and RNA counts (DNA/RNA x 3 replicates x 24 elements) -- the 12.5 GB inside GSE126550_RAW.tar. Activity is recoverable from them only by reimplementing the authors' linear-model fit.",
+    "wall_class": "external-for-a-scripted-fetch; code-closable only by reimplementation",
+    "routes_tried": [
+      "satMutMPRA Shiny app (kircherlab.bihealth.org) -- session-bound websocket, no static file URL found",
+      "Nature Communications supplementary -- two PDFs, no data table",
+      "MaveDB API -- experiment search for 'saturation mutagenesis regulatory element' returns [], and a score-set search for 'Kircher' returns unrelated protein assays"
+    ],
+    "claim_scope": "Three routes were tried and failed. That is evidence about three routes, NOT proof that no static URL exists."
+  },
+  "decisive_design_fact": "The authors document `Value` as the log2 variant expression effect from the linear model COEFFICIENT, i.e. already relative to the reference allele. An element-level eta-squared on `Value` is therefore ~0 BY CONSTRUCTION, because each element's effects are centred on its own reference. This substrate CANNOT yield a third row for the '~2% locus confound' table, and quoting one would measure the column's definition rather than the biology.",
+  "what_it_can_support": "The arm's ACTUAL question -- whether a predictor explains WITHIN-element variation. Locus is one element and the rows are that element's own single-base variants, which is the constructed-variation geometry validated elsewhere in this project. Needs a scored pass, which is a separate decision.",
+  "data_usage_clause": "The satMutMPRA site states the data is released under the Fort Lauderdale principle: the producers reserve first presentation and first global-analysis publication, and specifically reserve first analysis of the TERT knock-down and alternative-cell-type experiments. Non-overlapping studies may be published at any time but must cite the data source. Recorded here because it bears on PUBLISHING a result from this substrate, not on using it.",
+  "cell_line": {
+    "trap": "The 24 library GSMs carry `cell line: Saturation mutagenesis MPRA library` and `cell type: 10-beta Electrocompetent E. coli` -- that is the plasmid CLONING HOST, not the assay cell type. Reading it as the assay cell line would be wrong.",
+    "assay_cell_line_lives_on": "the DNA/RNA count GSMs (GSM3604158 onward)",
+    "checked": {
+      "BCL11A": "HEL 92.1.7",
+      "HBB": "HEL 92.1.7",
+      "GP1BB": "HEL 92.1.7"
+    },
+    "coverage": "3 of 24 elements checked; the remaining 21 are NOT checked",
+    "why_it_matters": "The paper assays element-appropriate cell types, so elements may differ. Where they do, element equals batch and absolute between-element comparisons are not identifiable."
+  },
+  "n_elements": 24,
+  "per_element": {
+    "BCL11A": {
+      "n_barcode_rows": 263000,
+      "n_reference_barcodes": 86,
+      "n_barcodes_with_multiple_variants": 261223,
+      "n_unparsed_specs": 83715,
+      "n_distinct_variants": 5364,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "BCL11A"
+      ],
+      "tags_per_variant_median": 2,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 250577,
+      "n_variants_with_one_tag": 2508,
+      "substitution_classes": 2962,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "F9": {
+      "n_barcode_rows": 134665,
+      "n_reference_barcodes": 58204,
+      "n_barcodes_with_multiple_variants": 34910,
+      "n_unparsed_specs": 383,
+      "n_distinct_variants": 1321,
+      "n_distinct_positions": 304,
+      "position_min": 20,
+      "position_max": 323,
+      "element_names_in_specs": [
+        "F9"
+      ],
+      "tags_per_variant_median": 46,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 919,
+      "n_variants_with_one_tag": 158,
+      "substitution_classes": 211,
+      "has_deletions": false,
+      "reference_length_bp": 343,
+      "reference_fasta_present": true
+    },
+    "FOXE1": {
+      "n_barcode_rows": 148459,
+      "n_reference_barcodes": 29112,
+      "n_barcodes_with_multiple_variants": 83407,
+      "n_unparsed_specs": 1636,
+      "n_distinct_variants": 2739,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "FOXE1"
+      ],
+      "tags_per_variant_median": 51,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 1469,
+      "n_variants_with_one_tag": 366,
+      "substitution_classes": 360,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "GP1BB": {
+      "n_barcode_rows": 485856,
+      "n_reference_barcodes": 154618,
+      "n_barcodes_with_multiple_variants": 172692,
+      "n_unparsed_specs": 823,
+      "n_distinct_variants": 2208,
+      "n_distinct_positions": 386,
+      "position_min": 20,
+      "position_max": 405,
+      "element_names_in_specs": [
+        "GP1BA"
+      ],
+      "tags_per_variant_median": 85,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 3925,
+      "n_variants_with_one_tag": 408,
+      "substitution_classes": 536,
+      "has_deletions": false,
+      "reference_length_bp": 425,
+      "reference_fasta_present": true
+    },
+    "HBB": {
+      "n_barcode_rows": 2010638,
+      "n_reference_barcodes": 1118345,
+      "n_barcodes_with_multiple_variants": 279662,
+      "n_unparsed_specs": 483,
+      "n_distinct_variants": 1275,
+      "n_distinct_positions": 188,
+      "position_min": 20,
+      "position_max": 207,
+      "element_names_in_specs": [
+        "HBB"
+      ],
+      "tags_per_variant_median": 147,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 28626,
+      "n_variants_with_one_tag": 235,
+      "substitution_classes": 380,
+      "has_deletions": false,
+      "reference_length_bp": 227,
+      "reference_fasta_present": true
+    },
+    "HBG1": {
+      "n_barcode_rows": 150499,
+      "n_reference_barcodes": 65262,
+      "n_barcodes_with_multiple_variants": 36651,
+      "n_unparsed_specs": 713,
+      "n_distinct_variants": 1238,
+      "n_distinct_positions": 275,
+      "position_min": 20,
+      "position_max": 294,
+      "element_names_in_specs": [
+        "HBG1"
+      ],
+      "tags_per_variant_median": 53,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 1511,
+      "n_variants_with_one_tag": 147,
+      "substitution_classes": 212,
+      "has_deletions": false,
+      "reference_length_bp": 314,
+      "reference_fasta_present": true
+    },
+    "HNF4A": {
+      "n_barcode_rows": 555705,
+      "n_reference_barcodes": 224884,
+      "n_barcodes_with_multiple_variants": 147289,
+      "n_unparsed_specs": 1778,
+      "n_distinct_variants": 1528,
+      "n_distinct_positions": 286,
+      "position_min": 20,
+      "position_max": 305,
+      "element_names_in_specs": [
+        "HNF4A"
+      ],
+      "tags_per_variant_median": 136,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 19306,
+      "n_variants_with_one_tag": 221,
+      "substitution_classes": 331,
+      "has_deletions": false,
+      "reference_length_bp": 325,
+      "reference_fasta_present": true
+    },
+    "IRF4": {
+      "n_barcode_rows": 342770,
+      "n_reference_barcodes": 87182,
+      "n_barcodes_with_multiple_variants": 161692,
+      "n_unparsed_specs": 982,
+      "n_distinct_variants": 2274,
+      "n_distinct_positions": 452,
+      "position_min": 20,
+      "position_max": 471,
+      "element_names_in_specs": [
+        "IRF4"
+      ],
+      "tags_per_variant_median": 94,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 41685,
+      "n_variants_with_one_tag": 375,
+      "substitution_classes": 438,
+      "has_deletions": false,
+      "reference_length_bp": 491,
+      "reference_fasta_present": true
+    },
+    "IRF6": {
+      "n_barcode_rows": 33174,
+      "n_reference_barcodes": 4653,
+      "n_barcodes_with_multiple_variants": 21496,
+      "n_unparsed_specs": 260,
+      "n_distinct_variants": 2154,
+      "n_distinct_positions": 602,
+      "position_min": 20,
+      "position_max": 621,
+      "element_names_in_specs": [
+        "IRF6"
+      ],
+      "tags_per_variant_median": 22,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 208,
+      "n_variants_with_one_tag": 188,
+      "substitution_classes": 170,
+      "has_deletions": false,
+      "reference_length_bp": 641,
+      "reference_fasta_present": true
+    },
+    "LDLR.2": {
+      "n_barcode_rows": 159867,
+      "n_reference_barcodes": 62776,
+      "n_barcodes_with_multiple_variants": 45035,
+      "n_unparsed_specs": 2260,
+      "n_distinct_variants": 1609,
+      "n_distinct_positions": 319,
+      "position_min": 20,
+      "position_max": 338,
+      "element_names_in_specs": [
+        "LDLR"
+      ],
+      "tags_per_variant_median": 44,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 2090,
+      "n_variants_with_one_tag": 245,
+      "substitution_classes": 376,
+      "has_deletions": false,
+      "reference_length_bp": null,
+      "reference_fasta_present": false
+    },
+    "LDLR": {
+      "n_barcode_rows": 96145,
+      "n_reference_barcodes": 17099,
+      "n_barcodes_with_multiple_variants": 54774,
+      "n_unparsed_specs": 1061,
+      "n_distinct_variants": 1531,
+      "n_distinct_positions": 319,
+      "position_min": 20,
+      "position_max": 338,
+      "element_names_in_specs": [
+        "LDLR"
+      ],
+      "tags_per_variant_median": 45,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 1396,
+      "n_variants_with_one_tag": 220,
+      "substitution_classes": 309,
+      "has_deletions": false,
+      "reference_length_bp": 358,
+      "reference_fasta_present": true
+    },
+    "MSMB": {
+      "n_barcode_rows": 738972,
+      "n_reference_barcodes": 116160,
+      "n_barcodes_with_multiple_variants": 437974,
+      "n_unparsed_specs": 3126,
+      "n_distinct_variants": 3237,
+      "n_distinct_positions": 594,
+      "position_min": 20,
+      "position_max": 613,
+      "element_names_in_specs": [
+        "MSMB"
+      ],
+      "tags_per_variant_median": 155,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 3893,
+      "n_variants_with_one_tag": 550,
+      "substitution_classes": 636,
+      "has_deletions": false,
+      "reference_length_bp": 633,
+      "reference_fasta_present": true
+    },
+    "MYCrs11986220": {
+      "n_barcode_rows": 541564,
+      "n_reference_barcodes": 13287,
+      "n_barcodes_with_multiple_variants": 405758,
+      "n_unparsed_specs": 68616,
+      "n_distinct_variants": 2332,
+      "n_distinct_positions": 465,
+      "position_min": 20,
+      "position_max": 484,
+      "element_names_in_specs": [
+        "MYCrs11986220"
+      ],
+      "tags_per_variant_median": 98,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 471824,
+      "n_variants_with_one_tag": 337,
+      "substitution_classes": 483,
+      "has_deletions": false,
+      "reference_length_bp": 504,
+      "reference_fasta_present": true
+    },
+    "MYCrs6983267": {
+      "n_barcode_rows": 70234,
+      "n_reference_barcodes": 11477,
+      "n_barcodes_with_multiple_variants": 41031,
+      "n_unparsed_specs": 1764,
+      "n_distinct_variants": 2363,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "MYCrs6983267"
+      ],
+      "tags_per_variant_median": 30,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 1432,
+      "n_variants_with_one_tag": 210,
+      "substitution_classes": 256,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "PKLR": {
+      "n_barcode_rows": 119675,
+      "n_reference_barcodes": 27383,
+      "n_barcodes_with_multiple_variants": 58374,
+      "n_unparsed_specs": 23549,
+      "n_distinct_variants": 2109,
+      "n_distinct_positions": 471,
+      "position_min": 20,
+      "position_max": 490,
+      "element_names_in_specs": [
+        "PKLR"
+      ],
+      "tags_per_variant_median": 47,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 1272,
+      "n_variants_with_one_tag": 298,
+      "substitution_classes": 385,
+      "has_deletions": false,
+      "reference_length_bp": 510,
+      "reference_fasta_present": true
+    },
+    "RET": {
+      "n_barcode_rows": 257630,
+      "n_reference_barcodes": 75196,
+      "n_barcodes_with_multiple_variants": 111609,
+      "n_unparsed_specs": 1055,
+      "n_distinct_variants": 2738,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "RET"
+      ],
+      "tags_per_variant_median": 57,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 4535,
+      "n_variants_with_one_tag": 335,
+      "substitution_classes": 456,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "SORT1.2": {
+      "n_barcode_rows": 132222,
+      "n_reference_barcodes": 20871,
+      "n_barcodes_with_multiple_variants": 77977,
+      "n_unparsed_specs": 1026,
+      "n_distinct_variants": 2699,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "SORT1"
+      ],
+      "tags_per_variant_median": 48,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 964,
+      "n_variants_with_one_tag": 348,
+      "substitution_classes": 411,
+      "has_deletions": false,
+      "reference_length_bp": null,
+      "reference_fasta_present": false
+    },
+    "SORT1-flip": {
+      "n_barcode_rows": 192602,
+      "n_reference_barcodes": 40674,
+      "n_barcodes_with_multiple_variants": 96680,
+      "n_unparsed_specs": 2116,
+      "n_distinct_variants": 2750,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "SORT1-flip"
+      ],
+      "tags_per_variant_median": 46,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 4248,
+      "n_variants_with_one_tag": 371,
+      "substitution_classes": 474,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "SORT1": {
+      "n_barcode_rows": 45509,
+      "n_reference_barcodes": 5814,
+      "n_barcodes_with_multiple_variants": 29419,
+      "n_unparsed_specs": 169,
+      "n_distinct_variants": 2413,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "SORT1"
+      ],
+      "tags_per_variant_median": 22,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 322,
+      "n_variants_with_one_tag": 267,
+      "substitution_classes": 319,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "TCF7L2": {
+      "n_barcode_rows": 120996,
+      "n_reference_barcodes": 23028,
+      "n_barcodes_with_multiple_variants": 64618,
+      "n_unparsed_specs": 885,
+      "n_distinct_variants": 2295,
+      "n_distinct_positions": 601,
+      "position_min": 20,
+      "position_max": 620,
+      "element_names_in_specs": [
+        "TCF7L2"
+      ],
+      "tags_per_variant_median": 47,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 976,
+      "n_variants_with_one_tag": 201,
+      "substitution_classes": 220,
+      "has_deletions": false,
+      "reference_length_bp": 640,
+      "reference_fasta_present": true
+    },
+    "TERT": {
+      "n_barcode_rows": 276048,
+      "n_reference_barcodes": 53054,
+      "n_barcodes_with_multiple_variants": 141744,
+      "n_unparsed_specs": 21407,
+      "n_distinct_variants": 1939,
+      "n_distinct_positions": 260,
+      "position_min": 20,
+      "position_max": 279,
+      "element_names_in_specs": [
+        "TERT"
+      ],
+      "tags_per_variant_median": 15,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 69603,
+      "n_variants_with_one_tag": 567,
+      "substitution_classes": 828,
+      "has_deletions": false,
+      "reference_length_bp": 299,
+      "reference_fasta_present": true
+    },
+    "UC88": {
+      "n_barcode_rows": 87948,
+      "n_reference_barcodes": 9811,
+      "n_barcodes_with_multiple_variants": 58880,
+      "n_unparsed_specs": 5005,
+      "n_distinct_variants": 2679,
+      "n_distinct_positions": 591,
+      "position_min": 20,
+      "position_max": 610,
+      "element_names_in_specs": [
+        "UC88"
+      ],
+      "tags_per_variant_median": 33,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 11432,
+      "n_variants_with_one_tag": 438,
+      "substitution_classes": 475,
+      "has_deletions": false,
+      "reference_length_bp": 630,
+      "reference_fasta_present": true
+    },
+    "ZFAND3": {
+      "n_barcode_rows": 183352,
+      "n_reference_barcodes": 11952,
+      "n_barcodes_with_multiple_variants": 143100,
+      "n_unparsed_specs": 4874,
+      "n_distinct_variants": 2775,
+      "n_distinct_positions": 580,
+      "position_min": 20,
+      "position_max": 599,
+      "element_names_in_specs": [
+        "ZFAND3"
+      ],
+      "tags_per_variant_median": 77,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 3827,
+      "n_variants_with_one_tag": 389,
+      "substitution_classes": 427,
+      "has_deletions": false,
+      "reference_length_bp": 619,
+      "reference_fasta_present": true
+    },
+    "ZRS": {
+      "n_barcode_rows": 850422,
+      "n_reference_barcodes": 144073,
+      "n_barcodes_with_multiple_variants": 498354,
+      "n_unparsed_specs": 5384,
+      "n_distinct_variants": 2686,
+      "n_distinct_positions": 486,
+      "position_min": 20,
+      "position_max": 505,
+      "element_names_in_specs": [
+        "ZRS"
+      ],
+      "tags_per_variant_median": 197,
+      "tags_per_variant_min": 1,
+      "tags_per_variant_max": 32573,
+      "n_variants_with_one_tag": 409,
+      "substitution_classes": 520,
+      "has_deletions": false,
+      "reference_length_bp": 525,
+      "reference_fasta_present": true
+    }
+  },
+  "candidate_replicate_groups": {
+    "LDLR": [
+      "LDLR",
+      "LDLR.2"
+    ],
+    "SORT1": [
+      "SORT1",
+      "SORT1-flip",
+      "SORT1.2"
+    ]
+  },
+  "honest_limits": [
+    "Variant counts here are DISTINCT (position, ref, alt) specs observed in the barcode map. They are the designed/observed library, NOT the set that survived the authors' fitting thresholds, which is smaller. They are MAP KEYS, not usable measured rows, so they establish that the bar's 30-row floor is cleared and should NOT be quoted as a multiple of it.",
+    "Specs are NOT all single-base: measured shapes include (2,1), (3,2), (4,3), (5,4), (6,5), (2,3) and (3,4), i.e. indels of several lengths.",
+    "A barcode commonly carries MULTIPLE variants (99.3% of BCL11A rows), so per-variant effects require deconvolution across barcodes rather than a direct RNA/DNA ratio.",
+    "n_unparsed_specs is non-trivial on some elements (83,715 spec occurrences on BCL11A) because the regex admits only ACGT/- alleles. Those occurrences are counted and excluded, never silently coerced.",
+    "Replicate grouping is inferred from NAME STEMS only and is a hypothesis: LDLR/LDLR.2 and SORT1/SORT1.2/SORT1-flip share a stem, which is consistent with repeat libraries but is not confirmed by these files. SORT1-flip's name suggests a reversed-orientation construct, which would make it a different condition rather than a replicate.",
+    "Cell line per element is NOT in these files; it is in the GEO sample metadata, which this probe does not fetch. If elements differ in cell line then element equals batch, and absolute between-element comparisons are not identifiable.",
+    "Tags-per-variant is a DEPTH proxy from the barcode map, not a count of reads."
+  ]
+}

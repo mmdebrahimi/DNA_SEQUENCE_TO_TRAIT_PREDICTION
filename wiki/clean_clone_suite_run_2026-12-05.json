@@ -1,0 +1,1189 @@
+{
+  "record": "full-suite-clean-clone-v2",
+  "pinned_sha": "041a09a51789f347036bdf039b834ee850e8bbc0",
+  "steps": [
+    {
+      "step": "clone",
+      "cmd": "git clone --quiet https://github.com/mmdebrahimi/DNA_SEQUENCE_TO_TRAIT_PREDICTION.git /kaggle/temp/repo && cd /kaggle/temp/repo && git fetch --quiet origin 041a09a51789f347036bdf039b834ee850e8bbc0 && ",
+      "rc": 0,
+      "secs": 5.4,
+      "out": "",
+      "err": ""
+    },
+    {
+      "step": "install",
+      "cmd": "pip install -q -e /kaggle/temp/repo 2>&1 | tail -5 && pip install -q pytest",
+      "rc": 0,
+      "secs": 13.9,
+      "out": "",
+      "err": ""
+    },
+    {
+      "step": "collect",
+      "cmd": "cd /kaggle/temp/repo && python -m pytest tests/ -q --collect-only 2>&1 | tail -25",
+      "rc": 0,
+      "secs": 43.2,
+      "out": "      <Function test_the_lock_path_matches_the_launchers_own>\n      <Function test_an_UNCLAIMED_run_is_never_relaunched>\n      <Function test_a_run_owned_by_ANOTHER_host_is_never_relaunched_here>\n      <Function test_ownership_does_NOT_suppress_the_read_only_facts>\n      <Function test_claim_records_THIS_host_and_then_relaunching_is_permitted>\n      <Function test_the_LIVE_repo_is_NOT_claimed_so_this_laptop_cannot_relaunch>\n      <Function test_declared_env_paths_reads_the_PATH_variables_from_the_launcher>\n      <Function test_declared_env_paths_EXCLUDES_the_launchers_own_outputs>\n      <Function test_unreachable_env_names_only_the_paths_that_do_not_resolve>\n      <Function test_an_unreachable_declared_path_REFUSES_and_names_it>\n      <Function test_an_unreachable_volume_does_NOT_spend_the_relaunch_budget>\n      <Function test_a_LIVE_run_outranks_an_unreachable_path>\n      <Function test_a_FINISHED_run_outranks_an_unreachable_path>\n      <Function test_the_REAL_committed_launcher_declares_both_path_variables>\n    <Module test_yeast_cnv_attribution.py>\n      <Function test_clade_centered_recovers_within_clade_dosage>\n      <Function test_clade_centered_null_on_pure_structure>\n      <Function test_direction_sign>\n    <Module test_yeast_growth_decoder.py>\n      <Function test_r2_perfect_and_null>\n      <Function test_within_clade_detects_within_signal>\n      <Function test_within_clade_null_on_pure_structure>\n      <Function test_cv_r2_runs>\n\n======================= 10355 tests collected in 37.42s ========================\n",
+      "err": ""
+    },
+    {
+      "step": "full_run",
+      "cmd": "cd /kaggle/temp/repo && python -m pytest tests/ -q --tb=line -rs -p no:cacheprovider --continue-on-collection-errors --junitxml=/kaggle/working/junit.xml 2>&1 | tail -45",
+      "rc": 0,
+      "secs": 304.3,
+      "out": " [1] tests/test_salmserovar_db_semantics.py:89: antigen DB absent\nSKIPPED [1] tests/test_salmserovar_equivalence.py:34: White-Kauffmann table not built on this host\nSKIPPED [1] tests/test_salmserovar_equivalence.py:43: White-Kauffmann table not built on this host\nSKIPPED [1] tests/test_salmserovar_equivalence.py:49: White-Kauffmann table not built on this host\nSKIPPED [1] tests/test_salmserovar_equivalence.py:58: White-Kauffmann table not built on this host\nSKIPPED [1] tests/test_serotype_decoder.py:48: BLAST+ not installed\nSKIPPED [1] tests/test_serotype_decoder.py:67: BLAST+ not installed\nSKIPPED [1] tests/test_sourmash_distance.py:141: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:153: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:162: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:181: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:192: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:200: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:227: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_sourmash_distance.py:244: sourmash not installed (optional `lineage` extra)\nSKIPPED [1] tests/test_successor_arms_declared.py:68: asgiven-position-resolved-promoteratlas-150bp has since been measured (status 'measured'); the planned-state guard has retired for it\nSKIPPED [1] tests/test_successor_arms_declared.py:68: shipped-expression-heads-zeroshot-150bp has since been measured (status 'measured'); the planned-state guard has retired for it\nSKIPPED [1] tests/test_successor_arms_declared.py:68: finetuned-promoteratlas-encoder-150bp has since been measured (status 'measured'); the planned-state guard has retired for it\nSKIPPED [1] tests/test_successor_arms_declared.py:179: soraya arms_ledger.py not on this host\nSKIPPED [1] tests/test_successor_arms_declared.py:202: soraya arms_ledger.py not on this host\nSKIPPED [1] tests/test_tb_amr.py:88: pinned WHO catalogue not present (gitignored)\nSKIPPED [1] tests/test_tb_amr.py:97: pinned WHO catalogue not present (gitignored)\nSKIPPED [1] tests/test_tb_cli.py:92: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_cli.py:107: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_cli.py:141: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_cli.py:179: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_cli.py:198: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_cli.py:232: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_cli.py:244: gitignored WHO catalogue absent\nSKIPPED [1] tests/test_tb_mic_calibration.py:63: TB MIC feature cache absent (gitignored; needs parquet stream)\nSKIPPED [1] tests/test_tb_who_catalogue.py:81: pinned WHO catalogue not present (gitignored)\nSKIPPED [1] tests/test_tb_who_catalogue.py:86: pinned WHO catalogue not present (gitignored)\nSKIPPED [1] tests/test_tb_who_catalogue.py:94: pinned WHO catalogue not present (gitignored)\nSKIPPED [1] tests/test_tb_who_catalogue.py:102: pinned WHO catalogue not present (gitignored)\nSKIPPED [1] tests/test_tile_chain_substrate_wall_amendment5.py:209: soraya arms_ledger not importable here\nSKIPPED [1] tests/test_tile_controls.py:163: gitignored substrate not cached\nSKIPPED [1] tests/test_tile_locate.py:233: cached genome or substrate absent (gitignored)\nSKIPPED [1] tests/test_tile_locate.py:261: cached genome or substrate absent (gitignored)\nSKIPPED [1] tests/test_transfer_benchmark_falsifier.py:245: D: not mounted\nSKIPPED [1] tests/test_vf_runner_coords.py:107: gitignored VirulenceFinder DB absent (db_sha needs a readable DB)\nSKIPPED [1] tests/test_vf_runner_coords.py:179: blastn not installed on this host\n= 91 failed, 9820 passed, 401 skipped, 1 xfailed, 116 warnings, 50 errors in 297.73s (0:04:57) =\n",
+      "err": ""
+    }
+  ],
+  "prior_run": {
+    "sha": "97baebfc",
+    "outcome": "ABORTED_4_COLLECTION_ERRORS_0_TESTS_RUN"
+  },
+  "sha_verified": true,
+  "collected": 10355,
+  "collect_errors": 0,
+  "totals": {
+    "tests": 10363,
+    "failures": 91,
+    "errors": 50,
+    "skipped": 402
+  },
+  "passed": 9820,
+  "failure_buckets": {
+    "candidate_code_defect": 32,
+    "data_absent": 109
+  },
+  "skip_reasons_grouped": {
+    "the frozen bar or the committed reconcile comparator is absent here": 60,
+    "lentiMPRA tables absent (gitignored)": 36,
+    "deployed fam.tsv not present on this host": 20,
+    "could not import 'cobra': No module named 'cobra'": 18,
+    "BLAST+ not installed": 16,
+    "cobrapy required": 10,
+    "BLAST+ (blastn": 10,
+    "collection skipped": 8,
+    "BLAST+ or ISAba1": 8,
+    "D: essentiality cache absent": 8,
+    "local reference absent on this host": 8,
+    "sourmash not installed (optional `lineage` extra)": 8,
+    "gitignored pathotype data absent (data/external/horesh2021_F1_genome_metadata.csv + data/pathotype_pergene_cache": 7,
+    "gitignored WHO catalogue absent": 7,
+    "checkpoint, MG1655 cache or corpus absent on this host": 6,
+    "lentiMPRA deposit absent at data/mpra_human; fetch with scripts": 6,
+    "blastn not installed": 6,
+    "pinned WHO catalogue not present (gitignored)": 6,
+    "absent substrate or committed prediction files": 5,
+    "PromoterAtlas clone absent on this host": 5,
+    "PromoterAtlas clone absent (volatile temp dir)": 5,
+    "cmd.exe parser behaviour": 5,
+    "ProteinGym cache (D:) not mounted": 5,
+    "gitignored VirulenceFinder DB absent (data/virulencefinder_db": 5,
+    "antigen DB absent": 5,
+    "no committed scorer artifact at /kaggle/temp/repo/wiki/.step_sweep_work": 4,
+    "refseq_cache absent on this host": 4,
+    "MG1655 refseq cache or training corpus absent on this host": 4,
+    "GSE108535 not cached on this host": 4,
+    "training corpus absent (gitignored); equivalence needs real data": 4
+  },
+  "failures": [
+    {
+      "file": "tests.test_advertised_env_vars",
+      "test": "test_the_narrow_fba_variable_is_not_mistaken_for_a_cache_root",
+      "kind": "failure",
+      "msg": "AssertionError: DNA_DECODE_CACHE should still be read somewhere\nassert 'DNA_DECODE_CACHE' in set() E   AssertionError: DNA_DECODE_CACHE should still be read somewhere\n    assert 'DNA_DECODE_CACHE' in set()",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_claude_md_growth_ceiling",
+      "test": "test_the_transient_store_stays_transient[NEXT.md]",
+      "kind": "failure",
+      "msg": "AssertionError: NEXT.md is 9,559 words. It is declared transient; prune resolved items rather than growing it.\nassert 9559 <= 9000 E   AssertionError: NEXT.md is 9,559 words. It is declared transient; prune resolved items rather than growing it.\n    assert 9559 <= 9000",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_cohort_manifest_coverage",
+      "test": "test_the_audit_is_non_vacuous_there_really_is_a_blind_spot",
+      "kind": "failure",
+      "msg": "AssertionError: scan found no cohorts at all \u2014 broken, not clean\nassert 0 > 0 E   AssertionError: scan found no cohorts at all \u2014 broken, not clean\n    assert 0 > 0",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_cohort_manifest_coverage",
+      "test": "test_the_LIVE_artifact_carries_a_verdict_consistent_with_the_disk",
+      "kind": "failure",
+      "msg": "AssertionError: assert 'UNTESTABLE_N...FILES_ON_DISK' == 'UNTESTABLE_C...FILES_PRESENT'\n  \n  - UNTESTABLE_COMPARISON_VACUOUS_NO_VARIANT_FILES_PRESENT\n  + UNTESTABLE_NO_COHORT_FILES_ON_DISK E   AssertionError: assert 'UNTESTABLE_N...FILES_ON_DISK' == 'UNTESTABLE_C...FILES_PRESENT'\n      \n      - UNTESTABLE_COMPARISON_VACUOUS_NO_VARIANT_FILES_PRESENT\n      + UNTESTABLE_NO_COHORT_FILES_ON_DISK",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_contract_number_audit",
+      "test": "test_full_pool_anchors_measured_before_implementation",
+      "kind": "failure",
+      "msg": "AssertionError: pinned decoy pool has 1 missing file(s): ['wiki/gemme_holdout_tables.json']\nassert not ['wiki/gemme_holdout_tables.json'] E   AssertionError: pinned decoy pool has 1 missing file(s): ['wiki/gemme_holdout_tables.json']\n    assert not ['wiki/gemme_holdout_tables.json']",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_crosscheck_bar",
+      "test": "test_committed_bar_sha256_matches_the_live_lineage_table",
+      "kind": "failure",
+      "msg": "AssertionError: assert '42f944cc530f...5e9614ee9254c' == '785dcc8ace7b...ad2724c8925f6'\n  \n  - 785dcc8ace7b1d44e05edcc9226e788c24bbae5774fab05b677ad2724c8925f6\n  + 42f944cc530fda2c5796a808c3da1d9c367632ab632970e67d55e9614ee9254c E   AssertionError: assert '42f944cc530f...5e9614ee9254c' == '785dcc8ace7b...ad2724c8925f6'\n      \n      - 785dcc8ace7b1d44e05edcc9226e788c24bbae5774fab05b677ad2724c8925f6",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_crosscheck_bar",
+      "test": "test_build_bar_reproduces_the_committed_artifact",
+      "kind": "failure",
+      "msg": "AssertionError: a re-freeze would CHANGE a frozen value: ['/derived_from/sha256']\nassert not ['/derived_from/sha256'] E   AssertionError: a re-freeze would CHANGE a frozen value: ['/derived_from/sha256']\n    assert not ['/derived_from/sha256']",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_af_audit_reports_unmeasurable_rather_than_passing",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_af_audit_refuses_when_the_variant_is_absent_from_a_present_vcf",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_af_audit_now_covers_every_claim_with_a_local_panel",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_af_audit_catches_the_cyp4f2_eas_claim",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_af_audit_flags_the_complement_signature",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_af_audit_is_non_vacuous_every_other_claim_is_accurate",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_cyp4f2_getrm_concordance",
+      "test": "test_the_previously_unchecked_abcg2_eur_claim_is_accurate",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/pgx_1000g/1000G_3202_samples.ped'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_detached_launch",
+      "test": "test_write_bat_creates_the_state_directory",
+      "kind": "failure",
+      "msg": "AssertionError: assert False\n +  where False = is_dir()\n +    where is_dir = ((PosixPath('/tmp/pytest-of-root/pytest-0/test_write_bat_creates_the_sta0') / 'data') / 'unattended').is_dir E   AssertionError: assert False\n     +  where False = is_dir()\n     +    where is_dir = ((PosixPath('/tmp/pytest-of-root/pytest-0/test_write_bat_creates_the_sta0') / 'data') / 'unattended').is_dir",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_essentiality_report_card_ladder",
+      "test": "test_the_committed_card_kept_its_two_original_rows_field_identical",
+      "kind": "failure",
+      "msg": "AssertionError: assert 'NOT_EVALUATED' == 'TRANSFER_SCORED'\n  \n  - TRANSFER_SCORED\n  + NOT_EVALUATED E   AssertionError: assert 'NOT_EVALUATED' == 'TRANSFER_SCORED'\n      \n      - TRANSFER_SCORED\n      + NOT_EVALUATED",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_essentiality_report_card_ladder",
+      "test": "test_the_diff_check_is_NON_VACUOUS_a_simulated_merge_bug_is_detected",
+      "kind": "failure",
+      "msg": "AssertionError: D: data absent\nassert False\n +  where False = <built-in method startswith of str object at 0x7c1b796be870>('AUROC')\n +    where <built-in method startswith of str object at 0x7c1b796be870> = 'D: data absent'.startswith E   AssertionError: D: data absent\n    assert False\n     +  where False = <built-in method startswith of str object at 0x7c1b796be870>('AUROC')\n     +    where <buil",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_essentiality_report_card_ladder",
+      "test": "test_the_shared_auroc_reproduces_the_committed_human_number",
+      "kind": "failure",
+      "msg": "AssertionError: assert '0.5805' in 'D: data absent' E   AssertionError: assert '0.5805' in 'D: data absent'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_external_root",
+      "test": "test_candidate_drive_roots_sees_at_least_one_real_drive",
+      "kind": "failure",
+      "msg": "AssertionError: no drive resolved at all, which cannot be true of a running host\nassert set() E   AssertionError: no drive resolved at all, which cannot be true of a running host\n    assert set()",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_passes_on_the_committed_anchors",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_REFUSES_against_the_LIVE_ledger_now_that_the_arm_is_measured",
+      "kind": "failure",
+      "msg": "AssertionError: Regex pattern did not match.\n Regex: \"not 'planned'\"\n Input: 'anchor source absent: /kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   scripts.freeze_positional_arm_bar.BarRefused: anchor source absent: /kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json\n\nDuring handling of the above exception, another exception occurred:\nE   AssertionError: ",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_a_mutated_comparator",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_an_unreconciled_comparator",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_a_mutated_arm_status",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_an_arm_that_already_carries_a_metric",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_a_missing_arm",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_when_the_positional_artifact_lacks_the_rung",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_verify_refuses_if_the_rung_was_not_INELIGIBLE_in_the_positional_arm",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_the_bar_pins_the_committed_comparator_verbatim",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_asgiven_arm_bar",
+      "test": "test_build_bar_is_a_pure_function_of_the_verified_anchors",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_passes_on_the_committed_anchors",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_REFUSES_against_the_LIVE_ledger_now_that_the_arm_is_measured",
+      "kind": "failure",
+      "msg": "AssertionError: Regex pattern did not match.\n Regex: \"not 'planned'\"\n Input: 'anchor source absent: /kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   scripts.freeze_positional_arm_bar.BarRefused: anchor source absent: /kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json\n\nDuring handling of the above exception, another exception occurred:\nE   AssertionError: ",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_mutated_comparator",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_an_unreconciled_comparator",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_comparator_recording_mismatches",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_an_arm_already_measured",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_an_arm_that_already_carries_a_metric",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_missing_arm",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_probe_that_did_not_establish_feasibility",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_probe_of_the_wrong_schema",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_probe_whose_head_set_SHRANK_between_loading_and_measurement",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_probe_recording_DRIFTED_base_weights",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_verify_refuses_a_probe_recording_a_wrong_fc1_shape",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_build_bar_is_a_pure_function_of_the_verified_anchors",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_the_bonferroni_divisor_EQUALS_the_number_of_declared_heads",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_the_divisor_FOLLOWS_the_head_count_so_it_cannot_go_stale",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_the_correction_is_over_heads_and_NOT_over_heads_times_reductions",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_expression_heads_bar",
+      "test": "test_the_frozen_bar_inherits_the_margin_and_the_comparator_verbatim",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_real_anchors_verify",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_bar_builds_from_the_real_anchors",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_bar_is_a_pure_function_of_its_anchors",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_an_unreconciled_comparator",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_drifted_comparator_median",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_comparator_with_mismatched_seeds",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_missing_comparator_file",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_an_undeclared_arm",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_an_arm_that_already_carries_a_metric",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_an_arm_that_is_no_longer_planned",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_missing_incumbent",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_with_the_wrong_schema",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_an_INDETERMINATE_probe",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_whose_curve_never_turned",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_missing_a_hyperparameter_to_freeze[learning_rate]",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_missing_a_hyperparameter_to_freeze[batch_size]",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_missing_a_hyperparameter_to_freeze[patience]",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_trained_on_the_wrong_transform",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_with_no_deviation_list",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_with_no_epoch_budget",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_refuses_a_probe_with_no_local_projection_to_route_against",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_a_ten_day_window_routes_the_arm_LOCAL",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_a_SHORT_window_routes_the_arm_to_KAGGLE",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_KAGGLE_route_declares_the_horizon_inapplicable_rather_than_refusing",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_KAGGLE_route_records_that_losing_the_diagnostics_WEAKENS_the_arm",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_ceiling_records_what_it_replaces_and_why",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_route_records_that_only_the_ceiling_moved",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_horizon_is_derived_from_the_ceiling_and_fits_it",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_a_smaller_window_buys_a_shorter_horizon",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_a_window_too_small_for_the_frozen_BUDGET_is_refused",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_horizon_refuses_a_probe_with_no_per_epoch_cost",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_build_bar_refuses_if_the_outcome_set_drifts",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_liveness_is_the_FIRST_gate",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_budget_exhausted_outcome_is_distinct_from_a_verdict",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_bar_names_the_probe_curve_FIELD_not_just_the_claim",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_bar_records_the_subsample_scope_limit",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_longer_horizons_are_pre_declared_INELIGIBLE_by_name",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_two_readings_are_both_named",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_null_is_declared_NON_vacuous_here",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_bar_says_WHY_the_two_arms_nulls_DIFFER",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_null_ratio_is_IMPORTED_not_restated",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_tighter_sampling_figure_is_a_DIAGNOSTIC_not_the_gate",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_margin_is_inherited_verbatim",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_comparator_median_is_read_from_the_anchor_not_retyped",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_target_transform_is_inherited_and_says_why_it_matters",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_frozen_hyperparameters_come_from_the_probe",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_frozen_budget_is_a_MAXIMUM_not_a_requirement",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_no_multiplicity_correction_and_the_bar_explains_the_contrast",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_bar_bounds_what_a_null_would_mean",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_finetune_arm_bar",
+      "test": "test_the_window_records_that_attendance_is_the_binding_constraint",
+      "kind": "error",
+      "msg": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'\" E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_frame_bar",
+      "test": "test_the_check_order_MATCHES_the_graders_check_order_exactly",
+      "kind": "failure",
+      "msg": "AssertionError: assert ('INDETERMINA...XPLAINS', ...) == ('INDETERMINA...BUTABLE', ...)\n  \n  At index 4 diff: 'INDETERMINATE_ABSORPTION_NOT_ATTRIBUTABLE' != 'INDETERMINATE_CONTROL_PREMISE_UNMET'\n  Right contains one more item: 'FRAME_EXCLUDED_CONDITIONAL'\n  Use -v to get more diff E   AssertionError: assert ('INDETERMINA...XPLAINS', ...) == ('INDETERMINA...BUTABLE', ...)\n      \n      At index 4 di",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_passes_on_the_committed_anchors_in_their_pre_freeze_state",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_now_REFUSES_on_the_LIVE_ledger_because_the_arm_is_measured",
+      "kind": "failure",
+      "msg": "AssertionError: Regex pattern did not match.\n Regex: \"not 'planned'|already carries metric\"\n Input: 'anchor source absent: /kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   scripts.freeze_positional_arm_bar.BarRefused: anchor source absent: /kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json\n\nDuring handling of the above exception, another exception occurre",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_mutated_atlas_median",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_mutated_gc_median",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_an_unreconciled_or_mismatched_comparator",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_comparator_with_the_wrong_seed_or_tile_count",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_comparator_missing_a_per_seed_entry",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_mutated_arm_status",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_an_arm_that_already_carries_a_metric",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_missing_arm",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_drifted_incumbent_or_anchor_arm",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_failed_feasibility_probe",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_verify_refuses_a_ledger_without_exactly_one_ceiling_criterion",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_the_frozen_bar_pins_the_committed_comparator_values_verbatim",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_build_bar_is_a_pure_function_of_the_verified_anchors",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_freeze_positional_arm_bar",
+      "test": "test_the_bar_on_disk_still_matches_a_rebuild_from_its_pre_freeze_anchors",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/promoteratlas/local_reconcile_2026-11-01.json'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_glm_mode_contract",
+      "test": "test_the_runner_REFUSES_before_building_a_corpus_or_loading_a_model",
+      "kind": "failure",
+      "msg": "Failed: DID NOT RAISE <class 'dna_decode.glm.knob_contract.ComparisonModeError'> E   Failed: DID NOT RAISE <class 'dna_decode.glm.knob_contract.ComparisonModeError'>",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_glm_mode_contract",
+      "test": "test_the_runner_also_refuses_both",
+      "kind": "failure",
+      "msg": "Failed: DID NOT RAISE <class 'dna_decode.glm.knob_contract.ComparisonModeError'> E   Failed: DID NOT RAISE <class 'dna_decode.glm.knob_contract.ComparisonModeError'>",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_glm_seed_role_ceilings",
+      "test": "test_the_anchor_gate_is_non_vacuous",
+      "kind": "failure",
+      "msg": "AssertionError: the probe returned 2 on a broken anchor instead of refusing\nassert 2 == 3 E   AssertionError: the probe returned 2 on a broken anchor instead of refusing\n    assert 2 == 3",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_mission_parses_and_validates",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_predicate_count_is_ten",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_gap2_is_fully_met_after_repointing",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_gap1_first_predicate_is_still_open_and_has_a_producer",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_gap1_names_the_source_diverse_cell_and_records_the_risk",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_file_predicate_census_is_pinned",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_test_exit_0_predicate_actually_passes",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_gap_predicates",
+      "test": "test_four_of_ten_predicates_are_met",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_mission_prose_claims",
+      "test": "test_sigma_budget_is_unchanged_by_the_rewording",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'big_idea' E   ModuleNotFoundError: No module named 'big_idea'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_plan_state_hygiene",
+      "test": "test_a_superseded_plans_record_is_PRESERVED_not_deleted",
+      "kind": "failure",
+      "msg": "AssertionError: superseded plans with no preserved record: ['Finish_The_Three_Successor_Arms_The_Expression_Heads_And_Fine_Tune_Halves_Re_Grounded_In_What_The_First_Seven_Steps_Measured_Plan']. The rename is what keeps the record; a delete loses which steps actually executed.\nassert ['Finish_The_...easured_Plan'] == []\n  \n  Left contains one more item: 'Finish_The_Three_Successor_Arms_The_Expressi",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_pneumo_selection_probe",
+      "test": "test_probe_refuses_when_no_assembly_produced_a_call",
+      "kind": "failure",
+      "msg": "AssertionError: cps DB absent at /kaggle/temp/repo/data/pneumoserotype_db/cps_references.fasta\n  \nassert 2 == 3\n +  where 2 = CompletedProcess(args=['/usr/bin/python3', '/kaggle/temp/repo/scripts/pneumo_selection_rule_probe.py', '--asm-dir', '/...'], returncode=2, stdout='', stderr='cps DB absent at /kaggle/temp/repo/data/pneumoserotype_db/cps_references.fasta\\n').returncode E   AssertionError: cp",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_promcalc_dir_resolution",
+      "test": "test_stage_a_refuses_an_unreachable_out_dir_with_a_message_naming_the_flag",
+      "kind": "failure",
+      "msg": "Failed: DID NOT RAISE <class 'SystemExit'> E   Failed: DID NOT RAISE <class 'SystemExit'>",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_promcalc_dir_resolution",
+      "test": "test_stage_b_distinguishes_UNREACHABLE_from_NOT_YET_EXPORTED",
+      "kind": "failure",
+      "msg": "AssertionError: assert 'not reachable' in '--in-dir Z:/nope/deeper does not exist, though . is reachable. Create it by running scripts/promcalc_export_tiles.py --out-dir Z:/nope/deeper in the PROJECT env first.'\n +  where '--in-dir Z:/nope/deeper does not exist, though . is reachable. Create it by running scripts/promcalc_export_tiles.py --out-dir Z:/nope/deeper in the PROJECT env first.' = str(Sy",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_promcalc_toolchain_probe",
+      "test": "test_volumes_sees_at_least_one_real_drive",
+      "kind": "failure",
+      "msg": "assert False\n +  where False = volumes_nonempty() E   assert False\n     +  where False = volumes_nonempty()",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_readme_quickstart_output",
+      "test": "test_readme_quickstart_lines_are_really_produced[uv run dna-decode amr --drug ceftriaxone --amrfi-['sample: GCA_008727135.1  drug: ceftriaxone  or]",
+      "kind": "failure",
+      "msg": "AssertionError: README quickstart command exited 4: uv run dna-decode amr --drug ceftriaxone --amrfinder-run data/amrfinder_runs/GCA_008727135.1\nassert 4 in (0, None) E   AssertionError: README quickstart command exited 4: uv run dna-decode amr --drug ceftriaxone --amrfinder-run data/amrfinder_runs/GCA_008727135.1\n    assert 4 in (0, None)",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_record_successor_arm_results",
+      "test": "test_prospective_does_NOT_mutate_the_input",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'arms_ledger' E   ModuleNotFoundError: No module named 'arms_ledger'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_record_successor_arm_results",
+      "test": "test_prospective_previews_the_leader_change_a_dry_run_would_otherwise_hide",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'arms_ledger' E   ModuleNotFoundError: No module named 'arms_ledger'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_record_successor_arm_results",
+      "test": "test_prospective_verdict_clears_only_when_no_planned_arm_remains",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'arms_ledger' E   ModuleNotFoundError: No module named 'arms_ledger'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_record_successor_arm_results",
+      "test": "test_the_live_dry_run_records_the_two_finished_arms_and_refuses_the_third",
+      "kind": "failure",
+      "msg": "AssertionError: assert 'refused' in ('record', 'noop') E   AssertionError: assert 'refused' in ('record', 'noop')",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_record_successor_arm_results",
+      "test": "test_main_dry_run_writes_nothing",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'arms_ledger' E   ModuleNotFoundError: No module named 'arms_ledger'",
+      "bucket": "candidate_code_defect"
+    },
+    {
+      "file": "tests.test_regulatory_arm_first_score",
+      "test": "test_build_report_survives_a_NUMPY_permutation_null",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/mpra_human/Table S3 - large-scale lib design.xlsx' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/mpra_human/Table S3 - large-scale lib design.xlsx'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_salmserovar_resolution_strata",
+      "test": "test_it_refuses_when_the_two_policy_runs_disagree_on_any_formula",
+      "kind": "failure",
+      "msg": "FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/salmserovar_db/serovar_table.tsv' E   FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/temp/repo/data/salmserovar_db/serovar_table.tsv'",
+      "bucket": "data_absent"
+    },
+    {
+      "file": "tests.test_successor_arms_memo",
+      "test": "test_the_real_memo_renders_end_to_end_and_main_writes_it",
+      "kind": "failure",
+      "msg": "ModuleNotFoundError: No module named 'arms_ledger' E   ModuleNotFoundError: No module named 'arms_ledger'",
+      "bucket": "candidate_code_defect"
+    }
+  ],
+  "completeness": {
+    "collected": 10355,
+    "junit_tests": 10363,
+    "collection_level_skips": 8,
+    "counts_agree": true
+  },
+  "verdict": "CANDIDATE_CODE_DEFECTS_PRESENT",
+  "honest_limits": [
+    "A clean clone has NO gitignored data, so data-absence failures are EXPECTED and are not code defects. The local host carries ~4 GB of refseq cache and corpora this run does not.",
+    "The bucket classifier is a REGEX over the failure message. An oddly-phrased data-absence failure lands in candidate_code_defect and a real defect whose message says 'not found' lands in data_absent. Read every candidate before calling it a defect.",
+    "SKIPS are where a data-less host hides the most. The grouped reasons are the honest view of what did not execute; a pass count alone overstates coverage.",
+    "This pins ONE commit and says nothing about any other."
+  ],
+  "_provenance": {
+    "what": "Clean-clone full-suite run on a Kaggle T4 (Linux, root), pinned by sha256-verified git sha.",
+    "why": "Every suite figure this project had quoted came from one Windows host. Four test files hardcode C:/my_skills/skills/soraya/scripts at module level; a module-level ImportError is a COLLECTION error and pytest aborts the whole run on one, so off that host the suite executed ZERO tests and said so only in a line nobody read.",
+    "run_history": {
+      "run1_slug": "dna-full-suite-20261205",
+      "run1_sha": "97baebfc",
+      "run1_result": "0 tests executed, 4 collection errors, 16 seconds",
+      "run2_slug": "dna-full-suite-v2-20261205",
+      "run2_sha": "25a4a1c4",
+      "run2_result": "10350 collected / 9814 passed; verdict REFUSED on an 8-test completeness gap",
+      "run3_slug": "dna-full-suite-v3-20261205",
+      "run3_sha": "041a09a5",
+      "run3_result": "this file"
+    },
+    "scope_limit_on_the_only_this_machine_claim": "The four files were ADDED 2026-10-19 (x2), 2026-11-02 and 2026-11-16, so the collection abort dates from 2026-10-19. Figures BEFORE it -- including the README's all-green 6,566 passed on 2026-10-14 -- were collectable elsewhere. Figures from 2026-10-19 onward were not.",
+    "what_this_does_NOT_establish": [
+      "Not a clean bill: 32 candidate_code_defect + 109 data_absent failures remain in run 3.",
+      "It answers COLLECTABILITY and gives a failure SET. It is NOT a regression check by itself -- that comes from the separate cross-check against wiki/suite_baseline_2026-12-02.txt recorded above.",
+      "Linux-and-root changes outcomes, but for most such failures the specific cause was NOT read; see host_dependent_cause_NOT_established.",
+      "THREE real findings, not two: the advertised-flag guard (fixed), NEXT.md (user call), and the EOL-dependent crosscheck_bar hash (user call)."
+    ],
+    "the_14_plus_2_correction": "The 33 candidates in run 2 included 16 I attributed to one cause by a REGEX over file names. Reading the messages: 9 import 'big_idea' and 5 reach 'arms_ledger' at RUNTIME, neither covered by the module-level skip, and 2 are not module errors at all (test_plan_state_hygiene and test_record_successor_arm_results::test_the_live_dry_run) and remain UNTRIAGED.",
+    "CORRECTED_the_run2_to_run3_delta_is_NOT_data_dependence": {
+      "what_I_wrote_first": "That run 2 and run 3 differ by 5 collected / 6 passed because many test files parametrize over DISCOVERED artifacts, so the pass count is not a stable quantity.",
+      "why_that_was_wrong": "Run 3's tree is three commits past run 2's, and commit a7cc9012 took tests/test_prior_measurement.py from 14 tests to 19. That is the whole delta.",
+      "measured_by_diffing_the_junit_test_ids": {
+        "run2_ids": 10358,
+        "run3_ids": 10363,
+        "added_in_run3": 5,
+        "removed_in_run3": 0,
+        "the_5_added": [
+          "TestMarkdownIsIndexed::test_a_markdown_only_memo_is_reachable",
+          "TestMarkdownIsIndexed::test_markdown_files_are_in_the_index",
+          "TestMarkdownIsIndexed::test_markdown_projection_keeps_headings_and_drops_tables",
+          "TestMarkdownIsIndexed::test_projection_is_pure_and_degrades_without_a_body",
+          "TestUnseenQueryRegressionGuard::test_each_unseen_query_still_surfaces_its_artifact"
+        ],
+        "failures_run2": 142,
+        "failures_run3": 141,
+        "failures_closed_in_run3": [
+          "test_advertised_commands::test_every_flag_named_in_the_docs_is_declared_somewhere"
+        ],
+        "failures_new_in_run3": 0
+      },
+      "the_stronger_result_this_gives": "The two runs have an IDENTICAL failure set except for the one failure the fix closed. That is a clean before/after, which is better evidence than the data-dependence story I replaced it with. Data-dependence IS real in this suite generally (README records two runs of the SAME commit giving 6,974 and 7,000) -- it is simply not what happened here, and invoking it hid a clean result behind a plausible excuse."
+    },
+    "CORRECTED_the_soraya_pinned_surface_is_9_files_and_about_140_tests": {
+      "what_I_wrote_first": "18 tests across 6 files.",
+      "why_that_was_wrong": "It counted each collection-skipped MODULE as one test (that is what junit records for a module-level skip) and it missed two files entirely.",
+      "measured": "grep for the hardcoded soraya path over tests/*.py finds 8 files, plus test_arms_invariant_guards_non_vacuous.py which inherits transitively = 9 files. pytest --collect-only on the 8 LOCALLY (where the path exists) collects 140 tests.",
+      "the_9_files": [
+        "tests/test_arms_ledger_name_and_unit_hygiene.py",
+        "tests/test_arms_ledger_stack_arm.py",
+        "tests/test_mission_gap_predicates.py",
+        "tests/test_mission_prose_claims.py",
+        "tests/test_positional_arm_record.py",
+        "tests/test_record_successor_arm_results.py",
+        "tests/test_standing_position_adoption.py",
+        "tests/test_successor_arms_declared.py",
+        "tests/test_arms_invariant_guards_non_vacuous.py"
+      ],
+      "why_it_matters": "This is the decision put to the user, and its size was wrong by ~8x. ~140 tests across 9 files is a materially different scope question from 18 across 6."
+    },
+    "per_candidate_disposition": {
+      "method": "Each Kaggle candidate was cross-checked against wiki/suite_baseline_2026-12-02.txt, a LOCAL full-suite run from three days BEFORE this session. Appearing there = it fails on Windows too, so it is pre-existing and not host-specific. Absent there = it passed locally three days ago, so the Kaggle failure is host-dependent -- which is EVIDENCE, not assertion.",
+      "REAL_and_pre_existing_confirmed_by_the_baseline": {
+        "test_advertised_commands::test_every_flag_named_in_the_docs_is_declared_somewhere": "in baseline. FIXED in 041a09a5 (README named pytest's own flag; the guard scans this repo's argparse, so neither of its remedies applied).",
+        "test_claude_md_growth_ceiling[NEXT.md]": "in baseline. NOT FIXED -- NEXT.md is 9,559 words against its own 9,000 ceiling and pruning a transient store is a user judgement about what is resolved.",
+        "test_freeze_frame_bar::test_the_check_order_MATCHES_the_graders_check_order_exactly": "in baseline. The known CHECK_ORDER 9-vs-8 item already open in TODOS.md; a frozen pre-registration and its grader disagree and neither can be edited without a user call.",
+        "test_essentiality_report_card_ladder (x3)": "in baseline. Absent D: ladder data."
+      },
+      "A_THIRD_REAL_FINDING_the_crosscheck_bar_hash_is_EOL_dependent": {
+        "tests": [
+          "test_crosscheck_bar::test_committed_bar_sha256_matches_the_live_lineage_table",
+          "test_crosscheck_bar::test_build_bar_reproduces_the_committed_artifact"
+        ],
+        "absent_from_the_baseline": true,
+        "measured": "git ls-files --eol wiki/provdisjoint_lineage_metrics.json -> 'i/lf w/crlf attr/' (LF in the index, CRLF in the working tree, NO gitattributes pin), and the test hashes that file with read_bytes(). So the committed sha256 can only verify on ONE of the two checkouts -- it passes on Windows and fails on Linux.",
+        "same_class_as": "the data/raw/tb_lineage_barcode/barcode.bed CRLF failure already fixed with an eol=lf attribute, and the standing hash-pin-is-checkout-dependent lesson.",
+        "why_NOT_fixed_here": "Adding eol=lf would flip which checkout verifies, changing a FROZEN bar's verification. That is a user authority call, not a cleanup."
+      },
+      "host_dependent_cause_NOT_established": {
+        "note": "Absent from the baseline, so they pass on Windows -- but WHY each fails on Linux/root was NOT read. Listing them as 'Linux artifacts' as a class was an over-claim.",
+        "tests": [
+          "test_glm_mode_contract (x2, DID NOT RAISE)",
+          "test_advertised_env_vars (scanned an empty set)",
+          "test_glm_seed_role_ceilings::test_the_anchor_gate_is_non_vacuous",
+          "test_promcalc_dir_resolution (DID NOT RAISE SystemExit -- plausibly because root can write anywhere, but unverified)",
+          "test_promcalc_toolchain_probe + test_external_root (no drive letters on Linux -- the clearest of these, still unread)",
+          "test_detached_launch (.bat on Linux)",
+          "test_cohort_manifest_coverage (x2, absent cohort files)"
+        ]
+      },
+      "UNTRIAGED": [
+        "test_plan_state_hygiene::test_a_superseded_plans_record_is_PRESERVED",
+        "test_record_successor_arm_results::test_the_live_dry_run_records_the_two_finish"
+      ]
+    }
+  }
+}

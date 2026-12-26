@@ -32,7 +32,9 @@ WIKI = ROOT / "wiki"
 
 
 def main() -> int:
-    from dna_decode.eval.regime import REGIMES, organism_transfer_is_unmeasured, screen_proposal
+    from dna_decode.eval.regime import (REGIMES, generator_density_baseline,
+                                        organism_transfer_is_unmeasured,
+                                        screen_proposal)
 
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--screen", nargs=3, metavar=("POPULATION", "ENDPOINT", "METHOD"),
@@ -80,6 +82,19 @@ def main() -> int:
     print("  `split unit` is an UNORDERED fact -- a cross-protein split and a leave-one-study split")
     print("  are different questions, not stronger/weaker versions of one.")
 
+    # The generative-density baseline sits BESIDE the table (it is NOT a g->p regime row). Printed
+    # here because a fact carried only into the JSON is not a disclosure -- this repo has already
+    # paid for that twice (two of five report-card layers rendered nowhere a human reads).
+    g = generator_density_baseline()
+    print()
+    print("GENERATIVE-DENSITY BASELINE (not a row above -- a different question class):")
+    print("  %s" % g["status"])
+    print("  Q: %s" % g["question"])
+    print("  de-confounded on: %s" % g["deconfounded_on"])
+    print("  SCOPE: this is DENSITY, not design utility -- held-out cross-entropy is the")
+    print("         generator's own training objective, NOT sample quality or selection value.")
+    print("  artifact: %s" % g["artifact"])
+
     print("\nThe discriminating variable is POPULATION DESIGN, not organism complexity.")
     print("The natural-population negative is ZERO-SHOT-scoped; a supervised proposal gets conditions,")
     print("not a refusal -- compressing that scope has hidden a live direction three separate times.")
@@ -89,7 +104,8 @@ def main() -> int:
            "scope_warning": ("the natural-population negative is ZERO-SHOT-scoped. A supervised "
                              "complement is the shipped architecture; refusing it would re-commit the "
                              "over-generalisation this map exists to prevent."),
-           "regimes": rows, "artifacts_missing": missing}
+           "regimes": rows, "artifacts_missing": missing,
+           "generator_density_baseline": generator_density_baseline()}
     (WIKI / "learned_regime_map.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     print("\nwrote wiki/learned_regime_map.json")
     if missing:

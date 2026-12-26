@@ -25,7 +25,12 @@ import sys
 import traceback
 
 os.environ.setdefault("PYTHONUTF8", "1")
-OUT = "/kaggle/working"
+# Output root. DEFAULTS to Kaggle's working dir so a Kaggle push behaves exactly as before; set
+# PEAR_OUT to drive this same kernel on another host (Colab, a server, a local dry run). The CDS
+# link kernels are parameterised this way for the same reason -- a kernel that hardcodes its host
+# can only ever be tested on that host, and this one's quantizer failure is a property of the
+# Kaggle image specifically.
+OUT = os.environ.get("PEAR_OUT", "/kaggle/working")
 
 # The PEAR reference, mature blaCTX-M-14 (795 nt -> 264 aa). Inlined so the kernel needs no upload.
 MATURE_CDS = (
@@ -130,12 +135,32 @@ def pdb_sequence(pdb_path):
     return "".join(seq)
 
 
+def _dump(obj):
+    """Write the result file wherever the run currently stands. Safe to call repeatedly."""
+    try:
+        os.makedirs(OUT, exist_ok=True)
+        with open(f"{OUT}/pear_prosst_result.json", "w") as fh:
+            json.dump(obj, fh, indent=2)
+    except Exception:
+        traceback.print_exc()
+
+
 def main():
     mature = translate(MATURE_CDS).rstrip("*")
     print(f"mature protein: {len(mature)} aa\n{mature}\n", flush=True)
 
     result = {"mature_len": len(mature)}
+    globals()["RESULT"] = result          # so the finally in __main__ can dump a partial run
+    result["stage"] = "started"
+    # Write the stub IMMEDIATELY. On Kaggle /kaggle/working always exists and a crash still left a
+    # log, so a single end-of-run dump was survivable. Driven on Colab it is not: a disconnect, an
+    # OOM kill or an interrupted cell produced NO result file at all, and the only symptom the
+    # reader got was FileNotFoundError on the reporting cell -- a dead end that says nothing about
+    # what failed. An artifact that exists from the first second is diagnosable; one written only
+    # on success is evidence of success and of nothing else.
+    _dump(result)
 
+    result["stage"] = "esm2_masked_marginals"; _dump(result)
     # ---- 1. ESM2-650M masked marginals (GPU) --------------------------------------------------
     # DO NOT upgrade transformers/torch here. Kaggle ships a working GPU stack, and `pip install
     # --upgrade transformers torch` broke it on the first attempt with
@@ -175,6 +200,7 @@ def main():
     torch.cuda.empty_cache()
     print(f"freed ESM2; cuda reserved={torch.cuda.memory_reserved() / 2**30:.2f} GiB", flush=True)
 
+    result["stage"] = "resolve_structure"; _dump(result)
     # ---- 2. resolve structure + numbering (ABORTS rather than guessing) ------------------------
     # AlphaFold has NO model for any CTX-M-14 UniProt entry -- all 9 that contain the mature sequence
     # 404, because AlphaFold DB covers reference proteomes and these are plasmid-borne entries from
@@ -218,12 +244,55 @@ def main():
     result.update({"structure_source": "ESMFold v1, folded from the mature sequence",
                    "full_len": len(full_seq), "offset": offset, "pdb_matches_scored_seq": True})
 
+    result["stage"] = "prosst_table"; _dump(result)
     # ---- 3. ProSST structure tokens + variant table --------------------------------------------
     # ProSST-only deps. Deliberately NOT touching torch/transformers (see the note above).
     # torch_scatter is imported by the ProSST GVP encoder but only its scatter ops are used; the wheel
     # rarely builds. Install what does build, and shim torch_scatter in pure python if it is absent.
     sh("pip -q install torch_geometric biotite pathos biopython joblib", check=False)
-    sh("pip -q install torch_cluster -f https://data.pyg.org/whl/torch-2.6.0+cu124.html", check=False)
+
+    # torch_cluster: the wheel index is keyed by the EXACT torch+CUDA build, so it MUST be derived
+    # from the running interpreter, never hardcoded. The 2026-09-02 run pinned
+    # `torch-2.6.0+cu124` with check=False, torch_cluster was absent at import (OSError),
+    # torch_geometric fell back for graph construction, and the resulting chance-level CTX-M-14
+    # score was published as "structure adds nothing on CTX-M-14".
+    #
+    # WHY THE OBVIOUS EXPLANATION IS WRONG -- measured 2026-12-14, do not restate it. The tempting
+    # story is "that index had no matching wheel". It is FALSE: GET on
+    # https://data.pyg.org/whl/torch-2.6.0+cu124.html returns HTTP 200 and lists 16 torch_cluster
+    # wheels. The index was fine.
+    #
+    # HYPOTHESIS, NOT ESTABLISHED FACT: the wheel installed but was built against torch 2.6.0+cu124
+    # while Kaggle's image runs a different torch, so the extension fails to load its symbols and
+    # surfaces as OSError at IMPORT -- the classic PyG ABI mismatch, which a pinned index causes and
+    # a derived index avoids. This run RECORDS `torch_build` so the hypothesis is testable from the
+    # artifact instead of argued. Either way a pinned index is a claim about someone else's image.
+    import torch as _t
+    _tv = _t.__version__.split("+")[0]
+    _cu = ("cu" + _t.version.cuda.replace(".", "")) if _t.version.cuda else "cpu"
+    _idx = f"https://data.pyg.org/whl/torch-{_tv}+{_cu}.html"
+    print(f"torch_cluster wheel index (DERIVED, not pinned): {_idx}", flush=True)
+    result["torch_build"] = f"{_t.__version__} / cuda {_t.version.cuda}"
+    result["torch_cluster_wheel_index"] = _idx
+    sh(f"pip -q install torch_cluster -f {_idx}", check=False)
+    try:
+        import torch_cluster  # noqa: F401
+        result["torch_cluster_installed"] = True
+        print(f"torch_cluster OK ({torch_cluster.__version__})", flush=True)
+    except Exception as _e:
+        # Last resort: let pip resolve/build it without the index pin.
+        print(f"torch_cluster absent from derived index ({type(_e).__name__}); trying unpinned",
+              flush=True)
+        sh("pip -q install torch_cluster", check=False)
+        try:
+            import torch_cluster  # noqa: F401
+            result["torch_cluster_installed"] = True
+            print("torch_cluster OK (unpinned build)", flush=True)
+        except Exception as _e2:
+            result["torch_cluster_installed"] = False
+            result["torch_cluster_error"] = f"{type(_e2).__name__}: {_e2}"
+            print("torch_cluster STILL ABSENT -- any ProSST score from this run is UNVALIDATED",
+                  flush=True)
     try:
         import torch_scatter  # noqa: F401
         print("torch_scatter present", flush=True)
@@ -264,9 +333,10 @@ def main():
         sys.modules["torch_scatter"] = m
         print("torch_scatter ABSENT -> pure-python shim installed "
               "(scatter_sum/mean/max)", flush=True)
-    sh("git clone -q https://github.com/ai4protein/ProSST.git /kaggle/working/ProSST", check=False)
-    sys.path.insert(0, "/kaggle/working/ProSST")
-    os.environ["PROSST_REPO"] = "/kaggle/working/ProSST"
+    _repo = f"{OUT}/ProSST"
+    sh(f"git clone -q https://github.com/ai4protein/ProSST.git {_repo}", check=False)
+    sys.path.insert(0, _repo)
+    os.environ["PROSST_REPO"] = _repo
 
     prosst = {}
     try:
@@ -351,10 +421,36 @@ def main():
         traceback.print_exc()
         result["prosst_error"] = traceback.format_exc()[-2000:]
 
-    json.dump(prosst, open(f"{OUT}/prosst_ctxm14_mature.json", "w"))
-    json.dump(result, open(f"{OUT}/pear_prosst_result.json", "w"), indent=2)
+    # HONESTY GATE. A ProSST table built while torch_cluster is missing came off the
+    # torch_geometric fallback graph-construction path, which has NEVER been validated on this
+    # protein (locally it was validated only on GRB2, 217/217, WITH torch_cluster present). Such a
+    # table is not a measurement, so it does not get the measurement's filename -- otherwise the
+    # next reader joins it like any other score, which is exactly how the chance-level CTX-M-14
+    # number entered the record as evidence that structure adds nothing.
+    _validated = bool(result.get("torch_cluster_installed"))
+    result["prosst_quantizer_validated"] = _validated
+    if _validated:
+        json.dump(prosst, open(f"{OUT}/prosst_ctxm14_mature.json", "w"))
+        result["prosst_table_path"] = "prosst_ctxm14_mature.json"
+    else:
+        json.dump(prosst, open(f"{OUT}/prosst_ctxm14_mature_UNVALIDATED.json", "w"))
+        result["prosst_table_path"] = "prosst_ctxm14_mature_UNVALIDATED.json"
+        result["prosst_verdict"] = "QUANTIZER_FALLBACK_UNVALIDATED_NOT_A_MEASUREMENT"
+        print("WROTE UNVALIDATED TABLE -- do NOT report this as a ProSST score", flush=True)
+    result["stage"] = "complete"
+    _dump(result)
     print("\nRESULT:", json.dumps(result, indent=2)[:2000], flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException:
+        # BaseException, not Exception: a KeyboardInterrupt (an interrupted Colab cell) is exactly
+        # the case that previously left nothing behind.
+        traceback.print_exc()
+        _r = globals().get("RESULT") or {}
+        _r["stage"] = f"crashed_at:{_r.get('stage', 'unknown')}"
+        _r["fatal_error"] = traceback.format_exc()[-4000:]
+        _dump(_r)
+        raise

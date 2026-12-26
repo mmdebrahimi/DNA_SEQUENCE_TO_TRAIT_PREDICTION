@@ -23,3 +23,15 @@ scripts/sarscov2_caller.py              text eol=lf
 # them on checkout -- git already auto-detects them as binary (verified: on-disk size ==
 # blob size after a restore).
 data/raw/tb_lineage_barcode/barcode.bed text eol=lf
+
+# FOURTH instance of the class above, and the only one that pins CRLF rather than LF.
+# scripts/kaggle/glm_cds_retrain_replicate_kernel.py is the code a1 was PUSHED with on
+# 2026-12-23, and every later replicate in that series must be assembled from byte-identical
+# code -- Stage A compares trained-adapter digests, which differ between replicates by design,
+# so it cannot detect two different kernels. Measured 2026-12-24: core.autocrlf=true here, the
+# blob is stored LF (sha256 5c5f275c...) and the working copy is CRLF (042a853a...), so the
+# digest of the file the push script actually copies was a property of THIS checkout. On a
+# LF checkout a2 would be assembled from different bytes than a1 and nothing downstream would
+# notice. CRLF, not the usual LF, because the pin is to bytes ALREADY PUSHED -- normalising to
+# LF would make every future replicate differ from the a1 that is already running.
+scripts/kaggle/glm_cds_retrain_replicate_kernel.py text eol=crlf

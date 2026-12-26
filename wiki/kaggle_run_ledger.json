@@ -1,0 +1,335 @@
+{
+  "schema": "kaggle-run-ledger-v1",
+  "what_this_is": "One line per Kaggle run OF THE CDS GENERATOR-FINE-TUNE SERIES. Checked BEFORE every push by scripts/kaggle/run_ledger.py --check, which compares the kernel's own baked defaults against the cells the committed results already cover. SCOPE CORRECTED 2026-12-25: this previously read 'One line per Kaggle run' full stop, which was FALSE BY A WIDE MARGIN and is the dangerous direction for a file whose job is answering 'have we run this before'. Measured the same day: 95 of this project's kernels exist on Kaggle, this ledger holds 26, and ALL 26 are the CDS series -- so coverage of that series is complete and coverage of everything else is ZERO. The 69 other slugs are listed under KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25 so the gap is visible instead of implied away. --check is itself CDS-scoped by construction (it scans committed CDS grids), so it was never answering the question for a non-CDS kernel either.",
+  "BACKFILLED_2026_12_24": "Entries below were reconstructed from the never-re-push list, the project ledger and the committed grids. Dates sourced from an artifact where one exists; 'unknown' where none does -- a guessed date would be fabrication, and the duplicate check does not use dates. Treat descriptions as reconstructed, not contemporaneous.",
+  "SLUGS_VERIFIED_2026_12_25": "Every recorded slug was resolved against Kaggle on 2026-12-25 with `python scripts/kaggle/run_ledger.py --verify-slugs emanueleebrahimi` (network, opt-in, NEVER part of --check). CORRECTED SAME DAY -- the first pass reported 2 of 28 as UNRESOLVABLE and warned they might be runs whose real name was unrecorded and therefore re-pushable. THAT OVERSTATED IT. Reading the repo instead of only querying Kaggle: both strings were RECORD NAMES, not slugs. 'glm-cds-cond-matched-a' came from wiki/glm_cds_cond_matched_result_2026-12-13.json, whose own `slug` field reads 'glm-cds-cond-v1'; 'glm-cds-chain-l2-link-completion-v1' is the `record` name in wiki/glm_cds_chain_l2_record_2026-12-14.json, whose `slug` reads 'glm-cds-chain-l2' (and which even stores kaggle_status COMPLETE). Both real slugs are in this file and both resolve. SO: 26 DISTINCT KAGGLE RUNS, 28 entries, 2 of them duplicates under a corrected key -- NO run is unrecorded and nothing is at risk of a silent re-push. The two entries are kept, not deleted, because each cites a different grading artifact of the same run. LESSON: a slug that fails to resolve is a question for the REPO before it is a finding about Kaggle. STATUS VOCABULARY IS NOT A MISMATCH: Kaggle says ERROR where this file says FAILED (3 slugs) -- one fact, two vocabularies. And `status` is OVERLOADED: glm-cds-duration-curve-l2 reads SUPERSEDED here (l2b replaced it) and COMPLETE on Kaggle (it ran) -- both true, different axes; rewriting it to COMPLETE would LOSE the supersession. SCOPE: bounds slug NAMES and run OUTCOMES only, and `kernels pull` returns a slug's LATEST version, so a digest match means the latest push. A resolving slug is NOT evidence the reconstructed `did` text is right. MERGE VERIFIED BY STEP COUNTS 2026-12-25, not by the slug field alone: wiki/glm_cds_chain_l2_record_2026-12-14.json records ONE run (resume_step 6792 -> reached_step 61198, checkpoint_at_step 61198, status COMPLETE), so 'completed link 2 after a short fall' means resuming from link 1's 6792 -- which is the chain's design -- and NOT a second run of the same slug. That distinction mattered because `kernels pull` returns only a slug's LATEST version, so a re-RUN (as opposed to a re-push) would have been invisible to the sweep. PRIOR ART, recorded because I rediscovered it: that same artifact's /next_link/slug_verified_how already used `kernels status` refusal to confirm a fresh slug was clean -- 'kernels_status refuses it with Kaggle's wrong-slug error while the control slug glm-cds-chain-l1 resolves COMPLETE'. The technique this sweep is built on was in the record eleven days earlier, with a CONTROL SLUG, which is the part I did not think of.",
+  "runs": [
+    {
+      "slug": "glm-cds-cond-v1",
+      "date": "2026-12-13",
+      "kernel": "glm_cds_cond_kernel.py",
+      "did": "first conditioned-CDS fine-tune arm; established the training path",
+      "status": "COMPLETE",
+      "produces": "grid",
+      "also_recorded_as": "glm-cds-cond-matched-result-v1",
+      "also_did": "matched conditioned arm + bare pad-masked control",
+      "MERGED_2026_12_25": "A second entry existed for this run, keyed by the RECORD NAME 'glm-cds-cond-matched-result-v1' instead of a Kaggle slug. The artifact that name comes from states this slug itself, so it was never a separate run. Merged here (its description is in `also_did`) rather than kept as a duplicate, because this file is one line per KAGGLE RUN and `--check` relies on slugs being unique."
+    },
+    {
+      "slug": "glm-cds-capacity-v1",
+      "date": "unknown",
+      "kernel": "glm_cds_capacity_kernel.py",
+      "did": "capacity arm; returned NO_FRAME_CAPACITY",
+      "status": "COMPLETE",
+      "produces": "record"
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v1",
+      "date": "unknown",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
+      "did": "sizing probe 1 of 4; failed early",
+      "status": "FAILED",
+      "produces": "none",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v2",
+      "date": "unknown",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
+      "did": "sizing probe 2 of 4; failed early",
+      "status": "FAILED",
+      "produces": "none",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v3",
+      "date": "unknown",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
+      "did": "sizing probe 3 of 4; failed early",
+      "status": "FAILED",
+      "produces": "none",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
+    },
+    {
+      "slug": "glm-cds-sizing-probe-v4",
+      "date": "unknown",
+      "kernel": "glm_cds_sizing_probe_kernel.py",
+      "did": "sizing probe 4 of 4; the one that measured; motivated the local dry-run rule",
+      "status": "COMPLETE",
+      "produces": "record",
+      "KERNEL_CORRECTED_2026_12_25": "This row said glm_cds_cond_kernel.py. MEASURED against source pulled from Kaggle: this slug's pushed bytes match a commit of glm_cds_sizing_probe_kernel.py, and NOT any commit of cond_kernel. Only glm-cds-cond-v1 ran cond_kernel. The mis-attribution made cond_kernel look like it had been pushed under 5 slugs as 4 byte-versions, which was then written into a test file as the reason its pin could not be fixed -- a wrong reason reached a committed artifact because the ledger's kernel field was trusted over the pushed bytes."
+    },
+    {
+      "slug": "glm-queue-probe-bare-a",
+      "date": "unknown",
+      "kernel": "(probe)",
+      "did": "bare queue probe; session-cap route, inconclusive",
+      "status": "COMPLETE",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-chain-smoke-a",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_smoke1_kernel.py",
+      "did": "chain resume smoke 1; proved the checkpoint round-trip",
+      "status": "COMPLETE",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-chain-smoke-b",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_smoke2_kernel.py",
+      "did": "chain resume smoke 2; proved resume across sessions",
+      "status": "COMPLETE",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-chain-l1",
+      "date": "2026-12-14",
+      "kernel": "glm_cds_cond_link1_kernel.py",
+      "did": "chain link 1: trained to 6792 steps beside a shuffled-slice control",
+      "status": "COMPLETE",
+      "produces": "grid+checkpoint"
+    },
+    {
+      "slug": "glm-cds-chain-l2",
+      "date": "unknown",
+      "kernel": "glm_cds_cond_link2_kernel.py",
+      "did": "chain link 2: trained toward 61198 steps",
+      "status": "COMPLETE",
+      "produces": "checkpoint",
+      "also_recorded_as": "glm-cds-chain-l2-link-completion-v1",
+      "also_did": "completed link 2 after a short fall",
+      "MERGED_2026_12_25": "A second entry existed for this run, keyed by the RECORD NAME 'glm-cds-chain-l2-link-completion-v1' instead of a Kaggle slug. The artifact that name comes from states this slug itself, so it was never a separate run. Merged here (its description is in `also_did`) rather than kept as a duplicate, because this file is one line per KAGGLE RUN and `--check` relies on slugs being unique."
+    },
+    {
+      "slug": "glm-cds-chain-l3",
+      "date": "2026-12-15",
+      "kernel": "glm_cds_cond_link3_kernel.py",
+      "did": "chain link 3: trained to 88287 steps; the l3 adapter every later arm reloads",
+      "status": "COMPLETE",
+      "produces": "grid+checkpoint"
+    },
+    {
+      "slug": "glm-cds-scoreonly-a",
+      "date": "2026-12-15",
+      "kernel": "glm_cds_scoreonly_a_kernel.py",
+      "did": "score-only block A: l1 vs l3 at 24 seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-scoreonly-a2",
+      "date": "unknown",
+      "kernel": "glm_cds_scoreonly_a_kernel.py",
+      "did": "score-only block A retry",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-scoreonly-b",
+      "date": "2026-12-16",
+      "kernel": "glm_cds_scoreonly_b_kernel.py",
+      "did": "score-only block B: pooled l1 vs l3 to 92 cells",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-base-at-blocka-seeds",
+      "date": "unknown",
+      "kernel": "glm_cds_scoreonly_base_kernel.py",
+      "did": "base arm at the block-A seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-base-probe-a",
+      "date": "2026-12-19",
+      "kernel": "glm_cds_base_probe_kernel.py",
+      "did": "base probe at 4 seeds; base is bit-reproducible",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-base-n45",
+      "date": "2026-12-21",
+      "kernel": "glm_cds_base_n45_kernel.py",
+      "did": "base arm at 45 seeds; SUPERSEDES any later base run at those seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a1",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 1 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a2",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 2 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a3",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 3 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a4",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 4 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-retrain-a5",
+      "date": "unknown",
+      "kernel": "glm_cds_retrain_replicate_kernel.py",
+      "did": "retrain-variance replicate 5 of 5",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-duration-curve-l2",
+      "date": "unknown",
+      "kernel": "glm_cds_scoreonly_curve_kernel.py",
+      "did": "duration curve attempt 1; superseded by l2b",
+      "status": "SUPERSEDED",
+      "produces": "none"
+    },
+    {
+      "slug": "glm-cds-duration-curve-l2b",
+      "date": "2026-12-24",
+      "kernel": "glm_cds_scoreonly_curve_kernel.py",
+      "did": "duration curve l1+l2+l3 at 23 seeds = 71 cells; the Stage 0 grid",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-a",
+      "date": "2026-12-24",
+      "kernel": "glm_cds_cond_link4_kernel.py",
+      "did": "chain link 4 cut off by the 240-min budget at step 118786; proved a cut-short link still saves a usable checkpoint",
+      "status": "COMPLETE",
+      "produces": "checkpoint"
+    },
+    {
+      "slug": "glm-cds-scoreonly-chunk1",
+      "date": "2026-12-25",
+      "kernel": "glm_cds_scoreonly_chunk1_kernel.py",
+      "did": "duration-curve chunk 1: score l3_88287 + l4_118786 at the 23 fresh seeds",
+      "status": "COMPLETE",
+      "produces": "grid"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-b",
+      "date": "2026-12-25",
+      "kernel": "glm_cds_cond_link4b_kernel.py",
+      "did": "chain link 4 chunk b: resume from 118786 toward the raised target 265948 under a 240-min budget; chunk 1 of the ~5 the user authorized",
+      "status": "COMPLETE",
+      "produces": "checkpoint"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-c",
+      "date": "2026-12-26",
+      "kernel": "scripts/kaggle/glm_cds_cond_link4b_kernel.py",
+      "did": "Chain link-4 chunk C: resumes chunk B's checkpoint via RESUME_FROM=AUTO toward the 265948-step target, 240-min budget, plus a new read-only disk_free probe reporting /tmp and /kaggle/working capacity so a later chunk can relocate hf_cache on evidence",
+      "status": "COMPLETE",
+      "produces": "chain_ck/chain_state.pt + lora_adapter + a disk_free note"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-d",
+      "date": "2026-12-26",
+      "kernel": "scripts/kaggle/glm_cds_cond_link4b_kernel.py",
+      "did": "Chain link-4 chunk D: resumes chunk C's checkpoint (step 182169, digest c68fd50496cec2f8) via RESUME_FROM=AUTO toward the 265948-step target under a 240-min budget. Kernel BYTE-UNCHANGED from chunk C -- the hf_cache relocation the disk probe was built to decide was measured and DECLINED (see wiki/glm_cds_chain_throughput_2026-12-26.json)",
+      "status": "RUNNING",
+      "produces": "chain_ck/chain_state.pt + lora_adapter"
+    }
+  ],
+  "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {
+    "what": "Slug NAMES ONLY of this project's Kaggle kernels that are NOT runs of the CDS series, enumerated 2026-12-25 by paging `kaggle kernels list -m` to exhaustion (279 kernels total; 155 belong to other projects -- robot hand, rostam, 3D-printing -- and are excluded).",
+    "why_names_only": "A name is a MEASURED fact; a description or a date would be reconstructed from memory for runs with no contemporaneous record, which is fabrication. Names alone still answer 'has a kernel by this name been pushed', which is the re-push guard.",
+    "what_this_does_NOT_say": "Nothing here records what these runs did, whether they completed, or whether their results were ever committed. Do NOT read a name as evidence a question was answered.",
+    "n": 69,
+    "slugs": [
+      "dna-full-suite-20261205",
+      "dna-full-suite-v2-20261205",
+      "dna-full-suite-v3-20261205",
+      "dna-staleness-ab-v2",
+      "dna-staleness-ab-v3",
+      "dna-staleness-auditor",
+      "dna-staleness-auditor-v2",
+      "dna-staleness-corpus-154-20261203",
+      "dna-staleness-corpus-run",
+      "dna-staleness-corpus-run2",
+      "dna-staleness-final",
+      "dna-staleness-final2",
+      "dna-staleness-isolate",
+      "dna-staleness-rest",
+      "dna-staleness-v3",
+      "dna-staleness-v3-6000",
+      "dog-nt-f2-strata",
+      "dog-nt-scale",
+      "encode-h3k27ac-30donor-coverage-20261127",
+      "encode-h3k27ac-signal-probe-20261127",
+      "encode-h3k27ac-signal-probe-20261127-r2",
+      "encode-h3k27ac-signal-probe-20261127-r3",
+      "encode-sizing-t4-v1",
+      "enterococcus-amrfinder",
+      "esm-if-pten-forward",
+      "esm2-3b-am-ensemble-run",
+      "esm2-650m-vs-alphamissense-ensemble",
+      "fragment-pyramid-arm",
+      "gcsfuse-random-read-probe-20261128",
+      "gcsfuse-read-probe-r2-20261128",
+      "glm-finetune-diag",
+      "glm-fragment-null-b1",
+      "glm-fragment-null-b2",
+      "glm-fragment-null-b3",
+      "glm-fragment-null-b4",
+      "glm-fragment-null-ext",
+      "glm-fragment-pyramid-t4",
+      "glm-generator-finetune",
+      "glm-paired-sweep-v1",
+      "glm-repretrain-arms-v1",
+      "glm-repretrain-arms-v2",
+      "glm-repretrain-arms-v3",
+      "glm-repretrain-arms-v4",
+      "glm-repretrain-arms-v5",
+      "glm-sampling-sweep",
+      "glm-sampling-sweep-vk",
+      "gpu-arch-probe",
+      "j2-phase1-esm2-run",
+      "kaggle-limits-probe-v1",
+      "mavedb-full-esm2-sharda",
+      "mavedb-full-esm2-shardb",
+      "mavedb-holdout-esm2",
+      "mavedb-holdout-hybrid",
+      "mavedb-pgx-esm2",
+      "neisseria-amrfinder",
+      "pa-finetune-arm-v1",
+      "pa-finetune-arm-v2",
+      "pa-finetune-arm-v3",
+      "pa-finetune-chain-s1",
+      "pa-finetune-chain-s2",
+      "pa-finetune-chain-s3",
+      "pa-finetune-chain-s4",
+      "pa-finetune-ckpt-probe",
+      "pa-finetune-ckpt-probe2",
+      "pa-finetune-ckpt-probe3",
+      "pear-prosst-ctxm14",
+      "promoteratlas-tile-arm",
+      "proteingym-esm2-650m-full-sweep",
+      "proteingym-esm2-650m-tables"
+    ]
+  }
+}

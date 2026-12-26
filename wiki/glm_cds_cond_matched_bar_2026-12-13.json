@@ -1,0 +1,118 @@
+{
+  "record": "glm-cds-cond-matched-bar-v1",
+  "date": "2026-12-13",
+  "implements": "plans/Conditioning_Matched_CDS_Frame_Capacity_Ladder_Plan/technical-plan.md Step 5",
+  "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
+  "ratification_note": "Written under an explicit execute-mode directive ('use your best judgement', overnight) on the draft-then-ratify rule: the bar is proposed, work proceeds on it, and it is surfaced for redirect rather than blocking. It is NOT user-ratified, unlike the sibling amendment wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json, which records an explicit 2026-12-08 ratification. A reader must not treat this as carrying the same authority. Nothing here redefines an existing bar: no Arm A bar existed, and the plan this implements already specified the contents.",
+
+  "frozen_before": {
+    "claim": "ANY Arm A number exists. The kernel glm-cds-cond-v1 was RUNNING at write time and no output had been retrieved: Kaggle exposes neither the log nor the output file list while a kernel is RUNNING, both were queried and both reported exactly that, so no number could have been read even by accident.",
+    "kernel_status_when_written": "RUNNING",
+    "any_run_output_downloaded": false,
+    "precedent": "This is the same posture the sibling amendment calls 'pre-result in the sense that matters -- it was not selected to fit an observed value'.",
+    "ORDERING_DEVIATION_STATED_PLAINLY": "The plan puts Step 5 (freeze the bar) BEFORE Step 6 (push Arm A). That order was NOT followed: the push went out first and this bar was written while the run was in flight. The substance of the requirement survives, because a bar is frozen against a RESULT and no result exists yet, but the plan's sequence was broken and saying so is the point of this field. The honest cost is that a reader must take the 'no output downloaded' claim on the evidence above rather than on the ordering alone.",
+    "SLUG_DEVIATION": "The plan names the slug glm-cds-cond-matched-a; the run was pushed as glm-cds-cond-v1. Harmless -- a Kaggle slug is never re-pushed and this one was fresh -- but it is a divergence from the written plan and a future reader matching slugs will not find the planned name."
+  },
+
+  "question": "Trained on CONDITIONING-MATCHED pairs (300 bp upstream non-coding context + 300 bp CDS) rather than on bare CDS, at MATCHED duration (6,792 optimizer steps), does GENERator-v2-prokaryote-1.2b-base close any of the codon headroom its confounded predecessor closed none of?",
+
+  "what_confound_this_removes": {
+    "the_confound": "glm-cds-capacity-v1 trained the adapter UNCONDITIONALLY on bare 300 bp CDS lines and then scored it CONDITIONALLY, with 300 bp of upstream non-coding sequence supplied as a prompt and only the 300 bp continuation scored. The model was never shown that transition during training.",
+    "what_this_arm_changes": "training examples are the SAME 600 bp conditioned pairs the scorer presents, so the prompt-to-CDS transition is in-distribution.",
+    "what_this_arm_DELIBERATELY_HOLDS_FIXED": "duration. Arm A runs the SAME 6,792 steps as the confounded run, which is 7.7% of the 88,287 a full three epochs would take. Holding duration fixed is what makes conditioning the only moving variable; it also means Arm A CANNOT answer whether duration was the other half of the confound.",
+    "the_other_confound_is_NOT_resolved_here": "Arm B (full duration) is the separate arm for that, and it is PINNED by standing user position, not merely unscheduled."
+  },
+
+  "primary_readout": {
+    "statistic": "percent of codon headroom closed, feature mode 'codon'",
+    "why_codon": "Ratified 2026-12-08 in the sibling amendment on a measured instrument argument: codon responds to reading frame AND ONLY to reading frame (about 63.8x signal-to-noise on control separation against 'both's 2.4x). Graded in 'both', the mandatory frame-shuffled control separates at ~0.83 for a model that learned no frame at all -- satisfied vacuously, which is the single error that control exists to prevent.",
+    "direction": "HIGHER percent-closed is better.",
+    "pairing": "PER-SEED PAIRED. Each seed's finetuned value is compared against that same seed's base value and against that same seed's refit order-3 Markov null.",
+    "comparators_BOTH_pre_committed": {
+      "comparator_1_cross_run": {
+        "value_percent": -0.28,
+        "source": "wiki/glm_cds_capacity_direction_2026-12-08.json finetuned_mean_percent",
+        "per_seed_percent": [-0.07, -0.61, 0.0, -0.82, 0.08],
+        "reading": "same scoring, DIFFERENT training. The confounded fine-tune closed none of the headroom on every seed, with a ceiling of +0.08 which is zero.",
+        "caveat": "a cross-run comparison does not share this run's nulls, so it bounds the direction and not the magnitude."
+      },
+      "comparator_2_in_run": {
+        "value_percent": 11.32,
+        "source": "wiki/glm_cds_capacity_direction_2026-12-08.json base_mean_percent",
+        "per_seed_percent": [18.11, 10.82, 7.79, 12.97, 6.92],
+        "reading": "the UNTRAINED base model closes 11.32% on 5/5 seeds, floor +6.92. Arm A ships its own base arm in the same run against the same nulls, so the in-run base value is the anchor that shares this run's noise. The committed 11.32 is what the in-run base arm should approximately reproduce; a large divergence is a plumbing signal, not a finding.",
+        "paired_base_minus_finetuned_pts": 11.61,
+        "paired_seeds_favouring_base": "5/5"
+      }
+    },
+    "mandatory_integrity_assertion": {
+      "name": "null_identical_across_arms",
+      "requirement": "for a given (seed, natural_set) the seed-matched order-3 Markov null MUST be identical across all three arms (base, finetuned, finetuned_bare_padmasked). All three score against the same natural corpus with the same refit, so a differing null means the arms are not comparable and NO outcome may be declared.",
+      "if_violated": "the run reads INDETERMINATE_PLUMBING, not a negative."
+    }
+  },
+
+  "frame_shuffled_control": {
+    "purpose": "separate FRAME PHASE from COMPOSITION. The control (natural_set cds_frameshift1) preserves codon composition while destroying reading-frame phase, so a model that learned only base composition scores the same on both while a model that learned frame scores worse on the shuffled control.",
+    "requirement": "MANDATORY. A gain reported without this control separating is uninterpretable and must not be published as frame capacity.",
+    "band_rule": "the control must be WORSE than frame-aligned by a margin exceeding the PER-SEED PAIRED SPREAD, not merely worse on the mean."
+  },
+
+  "powering": {
+    "n_seeds_minimum_for_a_graded_outcome": 5,
+    "derivation_NOT_habit": "Two independent routes land on 5 and that agreement is the argument. (1) STATISTICAL: the comparator's evidence is a UNANIMOUS per-seed sign (5/5 in both directions). A one-sided sign test reaches p<0.05 only at n=5 (1/32 = 0.031); at n=4 even unanimity gives 1/16 = 0.0625, which does not clear 0.05. So 5 is the smallest n at which this run's own form of evidence can be significant. (2) BUDGETARY, traceable to the Step 4 sizing probe: at the measured 0.3618 s/step two arms cost 2 x 41.0 = 82.0 min of the 430.0 min self-budget, leaving 348.0 min; at the comparator's own bound of <=11.8 min per scoring cell that is <=29.5 cells, and the grid is exactly 30 (3 arms x 2 natural sets x 5 seeds). The budget therefore supports 5 seeds and no more.",
+    "corroboration": "5 also matches the sibling bar's n_seeds_minimum. That is corroboration, not the source -- the derivation above stands on its own.",
+    "below_the_floor": "INDETERMINATE_UNDERPOWERED. The measured values are still RECORDED in full, never discarded, and explicitly labelled as not a negative.",
+    "a_cut_grid_is_expected_to_be_possible": "the worst-case budget projection is about 437 min against 430.0, so INCOMPLETE_SCORING is a legitimate outcome rather than a fault. The grid is seed-major BY DESIGN so that a cut costs SEEDS (power) and never an ARM (design) -- but note the sharp consequence: losing even one seed drops the run to 4 and therefore below this floor."
+  },
+
+  "outcomes": {
+    "CONDITIONING_EXPLAINS_THE_CONFOUND": {
+      "criterion": "finetuned percent-closed improves materially from the committed -0.28 toward the in-run base anchor, by a paired margin exceeding the per-seed paired spread, AND the frame-shuffled control separates under the band rule.",
+      "reading": "the conditioning mismatch was a real confound and removing it recovers frame capacity the confounded run could not show.",
+      "arm_B_consequence": "Arm B (full duration) becomes WARRANTED on the evidence. It does NOT thereby become authorized: Arm B is PINNED by standing user position ('lets not close it but put a pin on it until we are further ahead'), so running it is a user decision, and its cost is roughly half the 30.0 h weekly GPU quota shared with a peer session."
+    },
+    "IMPROVES_BUT_CONTROL_FAILS": {
+      "criterion": "finetuned percent-closed improves materially, BUT the frame-shuffled control does NOT separate under the band rule.",
+      "reading": "the gain is COMPOSITION, not frame, and must be reported as such. This is the vacuous-satisfaction failure the codon instrument was chosen to expose.",
+      "arm_B_consequence": "Arm B NOT warranted on this evidence. More duration would buy more of a quantity the control says is not frame. The next move is the readout, not the budget."
+    },
+    "NO_MOVEMENT": {
+      "criterion": "finetuned percent-closed stays within the per-seed paired spread of the committed -0.28.",
+      "reading": "conditioning was NOT the confound. The arm did its job: it removes one of the two named confounds and finds it was not the cause.",
+      "arm_B_consequence": "duration becomes the ONLY remaining named candidate, so Arm B is the sole live lever rather than one of two. That raises its value and does not authorize it; the pin and the quota cost are unchanged and the decision stays the user's."
+    },
+    "WORSE_THAN_THE_CONFOUNDED_RUN": {
+      "criterion": "finetuned percent-closed falls BELOW the committed -0.28 by a paired margin exceeding the per-seed paired spread.",
+      "reading": "the conditioned corpus actively hurts. The most likely causes are in the corpus or the loss masking, not the model, and they are locally checkable.",
+      "arm_B_consequence": "Arm B NOT warranted. Spending full duration on a corpus that is worse at matched duration would buy a worse result more expensively. Diagnose the corpus and the masking first."
+    },
+    "INDETERMINATE_UNDERPOWERED": {
+      "criterion": "fewer than 5 seeds complete, OR the per-seed paired spread exceeds the observed effect, OR the scoring grid is cut below the floor by the time budget.",
+      "reading": "NOT a negative. An underpowered run says nothing about the model.",
+      "arm_B_consequence": "no gate decision is made. The cheap correction is to re-run Arm A with a reduced grid that fits, not to escalate to Arm B."
+    },
+    "INDETERMINATE_PLUMBING": {
+      "criterion": "null_identical_across_arms is violated, OR the verdict string carries the SYNTHETIC_DRYRUN prefix, OR either arm's steps_done is not 6792, OR the vram_after_arm notes are absent so the inter-arm handoff cannot be checked.",
+      "reading": "the run did not measure what this bar grades. A dry-run verdict in particular is arithmetic exercised on canned numbers and is explicitly NOT a result.",
+      "arm_B_consequence": "none. Fix the plumbing and re-run."
+    }
+  },
+
+  "anti_patterns": {
+    "do_not_mark_the_arm_measured_on_a_short_grid": "the arms ledger entry cds-conditioning-matched-retrain stays `planned` until a grid at or above the floor completes. R5/R6: a ceiling criterion is not met while an arm is still planned, and a short grid is not a complete run.",
+    "do_not_read_a_low_allocated_gb_as_vindicating_the_vram_patch": "the patch shipped with the run, so there is no un-patched run to compare against. A low allocated_gb shows the handoff was CLEAN; it does not show the guard was NEEDED. Those are different claims and only the first is supported.",
+    "do_not_trust_Kaggle_COMPLETE": "the kernel catches SystemExit and Exception and records REFUSED or ERROR in its own state, so a failure can surface as Kaggle status COMPLETE. Read the kernel's own status field.",
+    "do_not_headline_beats_the_seed_matched_chain": "under codon a homogeneous order-3 chain sits near 0.995 against natural CDS because it has no notion of position mod 3, so clearing it is nearly automatic. Report the codon gap and its per-seed chain anchor without that claim -- the same reading the 2026-12-08 ratification accepted explicitly.",
+    "do_not_edit_this_bar_after_the_result": "record any divergent reading in a namespace-separate field or a dated amendment artifact, as the sibling amendment does. A bar that moves after the result is not a bar."
+  },
+
+  "does_not_resolve": [
+    "whether DURATION was the other half of the confound -- Arm A holds duration fixed by construction.",
+    "whether GENERator has frame capacity in general -- this is one model, one corpus, one organism, at 7.7% of a full-duration schedule.",
+    "anything about promoters. The promoter arm's incumbent record (loses to its own seed-matched 3-mer null at 10/10 seeds, mean gap +0.11855) is a different substrate and is not graded here.",
+    "whether the conditioned corpus is correct. The bar grades the model given the corpus; corpus correctness is the manifest's and the masking artifact's job."
+  ],
+
+  "grading_inputs": "the kernel's own emitted state and per-cell arm records from the run pushed as glm-cds-cond-v1. This bar deliberately names NO output file path: a bar that can read the result it grades is not frozen."
+}

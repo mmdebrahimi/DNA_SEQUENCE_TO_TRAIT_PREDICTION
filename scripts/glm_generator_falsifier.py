@@ -113,7 +113,7 @@ def main(argv=None) -> int:
                    help="comma-separated feature modes: kmer | positional | both")
     p.add_argument("--bins", type=int, default=10, help="positional bins")
     p.add_argument("--natural-set", default="promoter",
-                   help="promoter | genomic | both -- which natural reference to score against")
+                   help="promoter | genomic | cds | both -- which natural reference to score against")
     p.add_argument("--model", default=None,
                    help="HF model id, or 'auto' for the default GENERator prokaryote checkpoint")
     p.add_argument("--device", default="auto", help="auto | cpu | cuda")
@@ -155,7 +155,7 @@ def main(argv=None) -> int:
     # model load -- milliseconds, versus ~30 min of generation for an unusable number.
     from dna_decode.glm.knob_contract import validate_comparison_mode
 
-    validate_comparison_mode(a.natural_set, bool(a.conditional))
+    validate_comparison_mode(a.natural_set, bool(a.conditional), context=a.context)
 
     # And refuse a run whose FROZEN geometry drifted from the baseline it cites. Same
     # ordering argument: this costs a file read, not a generation pass.

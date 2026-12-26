@@ -1,0 +1,97 @@
+{
+  "record": "glm-eval-axis-preregistration-v1",
+  "date": "2026-12-02",
+  "status": "DRAFTED under execute-mode authority; awaiting user ratification. The predictions below are frozen as written and must not be edited after a measurement lands -- a superseding record is the only honest way to change one.",
+  "why_this_exists": "The diffusion arm was graded on ONE axis (sample distinguishability) whose primary feature an order-3 Markov chain matches BY CONSTRUCTION, and whose resolution at the observed 0.9+ level has never been measured. Adding axes AFTER discovering we lose on the existing one is structurally indistinguishable from moving the goalposts, however principled the reasoning. This file is what makes the additions falsifiable: every axis's expected direction is written down BEFORE it is measured, including the ones we expect to lose.",
+
+  "standing_commitments": [
+    "AXIS C (sample distinguishability) IS NEVER RETIRED. It is the axis the project has always graded on; a new axis may only be reported BESIDE it, never in place of it.",
+    "No axis may be added to the arm's grading without an entry in this file written before its first measurement. An axis measured first and pre-registered afterwards is not pre-registered.",
+    "A newly added axis on which the model WINS is to be treated as suspect until it is checked for metric-shopping -- the check being whether the trivial Markov null also moves, and by how much relative to the model.",
+    "The three axes measure different things and are NOT to be averaged, ranked against each other, or combined into a single score."
+  ],
+
+  "axes": {
+    "A_density": {
+      "what": "per-token held-out negative log-likelihood of real sequence. For the masked-diffusion model this is the ELBO upper bound E_t[c(t)]; for a Markov chain it is exact.",
+      "units": "nats per base",
+      "direction": "LOWER is better",
+      "comparators": ["markov order sweep 1-8", "uniform = ln(4) = 1.3863"],
+      "known_invalidity": "NOT comparable across architectures. The diffusion figure is an upper bound while an autoregressive figure is exact, and tokenizer scale differs, so any autoregressive arm must report bits/base and must never be ranked against the diffusion bound.",
+      "already_measured_not_a_prediction": {
+        "in_distribution": "1.3134 vs best chain (order 7) 1.3367 -- model AHEAD by 0.0233 (wiki/glm_diffusion_learned_anything_2026-12-02.json)",
+        "out_of_distribution": "paired delta -0.0191 -- model BEHIND the order-3 chain at n=3600 (wiki/glm_beyond_kmer_two_sets_2026-11-23.json)"
+      }
+    },
+    "B_sample_fidelity": {
+      "what": "L1 distance between the k-mer frequency vector of GENERATED sequence and that of natural held-out sequence, expressed as a MULTIPLE of the natural-vs-natural noise floor at the same n.",
+      "units": "multiple of the noise floor (dimensionless)",
+      "direction": "LOWER is better; 1.00x means indistinguishable from natural on this statistic",
+      "anchors": {
+        "lower": "natural vs natural = 1.00x by definition",
+        "upper": "uniform random = 2.96x measured at k=4"
+      },
+      "already_measured_not_a_prediction": {
+        "k4": "chain 1.00x, diffusion 1.96x (256 steps) / 1.98x (1024) / 2.35x (64), uniform 2.96x"
+      }
+    },
+    "C_distinguishability": {
+      "what": "held-out AUROC of a logistic-regression discriminator separating generated from natural sequence, mode 'both' (k-mer + positional features).",
+      "units": "AUROC",
+      "direction": "LOWER is better; 0.5 is indistinguishable",
+      "already_measured_not_a_prediction": {
+        "diffusion": "0.9574 / 0.9050 / 0.9378 / 0.9246 at 64 / 256 / 512 / 1024 steps",
+        "chain": "0.6679",
+        "natural_vs_natural_ceiling": "0.5864"
+      },
+      "known_limitation": "resolution at the 0.9+ level is UNMEASURED, which is why the step-sweep verdict flipped on an estimated 0.11 standard deviations. Axis-resolution measurement is pre-registered below."
+    }
+  },
+
+  "predictions_frozen_before_measurement": [
+    {
+      "id": "P1",
+      "claim": "The density sign is driven by EVAL SET, not by arm or by sample size: scoring one checkpoint on {in-distribution, orthology-free} x {left_only, bidirectional} will show the model ahead in-distribution and behind out-of-distribution.",
+      "predicted": "in-distribution delta > 0 AND orthology-free delta < 0, in BOTH arms",
+      "falsified_if": "both eval sets agree in sign, which would mean the two existing numbers differ for some other reason (arm, n, or an error in one of them) and the in-distribution/out-of-distribution reading is wrong.",
+      "why_it_matters": "if P1 holds, the honest claim is 'fit its corpus, does not generalise off it'; if it fails, one of the two committed numbers is wrong and must be found."
+    },
+    {
+      "id": "P2",
+      "claim": "The order-3 Markov chain moves OFF the noise floor at k=5. It is optimal-by-construction only at k<=4, because an order-3 conditional exactly determines the 4-mer distribution and does NOT determine the 5-mer distribution.",
+      "predicted": "chain k=5 multiple > 1.15x (it sits at 1.00x at k=4)",
+      "falsified_if": "chain k=5 multiple <= 1.15x, in which case k=5 buys no headroom over k=4 and the instrument upgrade is pointless and should be dropped."
+    },
+    {
+      "id": "P3",
+      "claim": "WE ALSO LOSE AT k=5, and this is the prediction that makes adopting k=5 not metric-shopping. The model's 4-mer marginals are already drifted to 1.96x, and 5-mer statistics are strictly finer, so the model's k=5 multiple should be no better than its k=4 multiple and should remain WORSE than the chain's.",
+      "predicted": "diffusion k=5 multiple >= 1.96x AND diffusion k=5 multiple > chain k=5 multiple",
+      "falsified_if": "the model's k=5 multiple is LOWER than its k=4 multiple, or the model beats the chain at k=5. Either outcome would mean k=5 flatters us, and adopting it after seeing that would be exactly the goalpost-move this file exists to prevent -- in which case k=5 must be REJECTED as a grading axis regardless of how principled its derivation looked."
+    },
+    {
+      "id": "P4",
+      "claim": "The sample-fidelity failure is compounding self-conditioning error: generating from real context degrades smoothly as the fraction of self-generated context rises.",
+      "predicted": "generated-positions-only k-mer L1 rises MONOTONICALLY with t0 across the swept grid, approaching the free-running 1.96x as t0 -> 1",
+      "falsified_if": "the curve is flat, or non-monotone beyond measurement noise. A flat curve refutes compounding error and points instead at the per-position marginals being wrong, which is a different defect with a different fix."
+    },
+    {
+      "id": "P5",
+      "claim": "Sampling temperature is a live knob on sample fidelity.",
+      "predicted": "k-mer L1 multiple at T < 1 is LOWER than at T = 1 (sharper conditionals, less drift), with the usual diversity cost",
+      "falsified_if": "temperature does not move the k-mer multiple by more than its measured resolution, in which case temperature is a measured non-lever like step count."
+    },
+    {
+      "id": "P6",
+      "claim": "Distinguishability resolution at the 0.9+ level is coarse enough to explain the step-sweep spread.",
+      "predicted": "standard deviation of axis C across generation seeds at one fixed step count lies in [0.015, 0.040]",
+      "falsified_if": "the standard deviation falls outside that interval. Below 0.015 would mean the step-sweep spread of 0.0524 was real signal after all and the resolution memo over-claimed; above 0.040 would mean the metric is even less usable than estimated."
+    }
+  ],
+
+  "honest_limits": [
+    "These are one author's predictions written in one sitting; they are falsifiable, not expert consensus.",
+    "P1 is partly retrospective -- both its numbers already exist, so what is genuinely predicted is that ONE scorer reproduces both with eval set as the only free variable. A failure there is a plumbing finding, not a scientific one.",
+    "Nothing here pre-registers a THRESHOLD for success. Setting the arm's acceptance bar is a user authority decision and is deliberately left open; this file only fixes what the axes are and which way each should move.",
+    "P3 is the load-bearing honesty commitment. If it is falsified the correct response is to drop k=5, not to adopt it and celebrate."
+  ]
+}

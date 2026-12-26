@@ -18,6 +18,25 @@ conflicts = [[
 ]]
 
 [[package]]
+name = "accelerate"
+version = "1.16.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "huggingface-hub", version = "1.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "psutil" },
+    { name = "pyyaml" },
+    { name = "safetensors" },
+    { name = "torch" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/62/dd/14c28a3918ae4d3e40d87e2edcb8737731e52c57f28f0980bb780f50dad6/accelerate-1.16.0.tar.gz", hash = "sha256:43c446b9affb145220946a63fe32e14e968fcfca645d25b5f1f3fdbc375657ae", size = 424969, upload-time = "2026-11-16T21:00:38.494Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/29/8e/d77aa769cf76472ede10e73e5c27ed22587ff12091fdd7408bc390f41af7/accelerate-1.16.0-py3-none-any.whl", hash = "sha256:180885b6d7b05a19dc2dd6f722c5ce930f615e81e9e5f79d3ca910ddb9e6859e", size = 389390, upload-time = "2026-11-16T21:00:36.979Z" },
+]
+
+[[package]]
 name = "aiohappyeyeballs"
 version = "2.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -706,7 +725,7 @@ name = "click"
 version = "8.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "(sys_platform == 'win32' and extra == 'extra-10-dna-decode-forward') or (extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
+    { name = "colorama", marker = "(sys_platform == 'win32' and extra == 'extra-10-dna-decode-forward') or (sys_platform == 'win32' and extra != 'extra-10-dna-decode-ml') or (extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/d4/81420972a676e8ffea40450d8c8c92943e7218a78fe9b64359836cc9876b/click-8.4.2.tar.gz", hash = "sha256:9a6cea6e60b17ebe0a44c5cc636d94f09bd66142c1cd7d8b4cd731c4917a15f6", size = 338000, upload-time = "2026-06-24T17:45:15.148Z" }
 wheels = [
@@ -995,6 +1014,7 @@ design = [
 ]
 dev = [
     { name = "kaggle" },
+    { name = "peft" },
     { name = "pytest-cov" },
     { name = "ruff" },
 ]
@@ -1040,6 +1060,7 @@ requires-dist = [
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pathos", marker = "extra == 'prosst'", specifier = ">=0.3" },
+    { name = "peft", marker = "extra == 'dev'", specifier = ">=0.17" },
     { name = "pyarrow", specifier = ">=15" },
     { name = "pyscipopt", marker = "extra == 'design'", specifier = ">=5" },
     { name = "pytest", specifier = ">=8" },
@@ -1427,15 +1448,15 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "click", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "filelock", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "fsspec", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "hf-xet", marker = "(platform_machine == 'AMD64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'aarch64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'amd64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'arm64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'x86_64' and extra == 'extra-10-dna-decode-forward') or (extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
-    { name = "httpx", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "packaging", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "pyyaml", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "tqdm", marker = "extra == 'extra-10-dna-decode-forward'" },
-    { name = "typing-extensions", marker = "extra == 'extra-10-dna-decode-forward'" },
+    { name = "click", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "filelock", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "fsspec", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "hf-xet", marker = "(platform_machine == 'AMD64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'AMD64' and extra != 'extra-10-dna-decode-ml') or (platform_machine == 'aarch64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'aarch64' and extra != 'extra-10-dna-decode-ml') or (platform_machine == 'amd64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'amd64' and extra != 'extra-10-dna-decode-ml') or (platform_machine == 'arm64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'arm64' and extra != 'extra-10-dna-decode-ml') or (platform_machine == 'x86_64' and extra == 'extra-10-dna-decode-forward') or (platform_machine == 'x86_64' and extra != 'extra-10-dna-decode-ml') or (extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
+    { name = "httpx", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "packaging", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "pyyaml", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "tqdm", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "typing-extensions", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/df/9b/d3bb4e7d792835daf34dd7091bbc7d7b4e0437d9388f1ea7239cce49f478/huggingface_hub-1.24.0.tar.gz", hash = "sha256:18431ff4daae0749aa9ba102fc952e314c98e1d30ebdec5319d85ca0a83e1ae5", size = 921848, upload-time = "2026-07-17T09:54:01.022Z" }
 wheels = [
@@ -2395,6 +2416,29 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/32/37/0c730979d3890f8096a86af2683fac74edd4d15cb037391098dca70dcb1d/pathos-0.3.5.tar.gz", hash = "sha256:8fe041b8545c5d3880a038f866022bdebf935e5cf68f56ed3407cb7e65193a61", size = 166975, upload-time = "2026-01-20T00:06:57.848Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/37/44/be2146c650ee9ca4d9a770c995f5c92c1ea52292dcf618ce1a336d3146dd/pathos-0.3.5-py3-none-any.whl", hash = "sha256:c95b04103c40a16c08db69cd4b5c52624d55208beadf1348681edece809ec4f8", size = 82248, upload-time = "2026-01-20T00:06:56.291Z" },
+]
+
+[[package]]
+name = "peft"
+version = "0.22.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "accelerate" },
+    { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "huggingface-hub", version = "1.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "psutil" },
+    { name = "pyyaml" },
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "tqdm" },
+    { name = "transformers", version = "4.57.6", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "transformers", version = "5.14.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/14/47/277ac750804eb771f8b7d3126870c01bb1270121b63e5b0a12e6e19b8fe4/peft-0.22.0.tar.gz", hash = "sha256:e7fca396b98e6c1b0b02538e45efd84875c4d0d074c29c837e372cd7c845647a", size = 1108661, upload-time = "2026-11-19T14:55:41.595Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/f2/107e752b64f5636ff92aed4010bad2448d9dd15d9fcf6c1c01b1075dfd76/peft-0.22.0-py3-none-any.whl", hash = "sha256:397f09710e3e1b6ad730211468839aa271732b51a50e99d4f44f2a6e8d9a9f0b", size = 886740, upload-time = "2026-11-19T14:55:39.08Z" },
 ]
 
 [[package]]
@@ -3709,7 +3753,7 @@ version = "0.22.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-ml'" },
-    { name = "huggingface-hub", version = "1.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-forward'" },
+    { name = "huggingface-hub", version = "1.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/73/6f/f80cfef4a312e1fb34baf7d85c72d4411afde10978d4657f8cdd811d3ccc/tokenizers-0.22.2.tar.gz", hash = "sha256:473b83b915e547aa366d1eee11806deaf419e17be16310ac0a14077f1e28f917", size = 372115, upload-time = "2026-01-05T10:45:15.988Z" }
 wheels = [
@@ -3789,10 +3833,10 @@ name = "torch"
 version = "2.7.1+cu118"
 source = { registry = "https://download.pytorch.org/whl/cu118" }
 dependencies = [
-    { name = "filelock", marker = "sys_platform != 'win32' or extra == 'extra-10-dna-decode-forward' or extra == 'extra-10-dna-decode-ml'" },
-    { name = "fsspec", marker = "sys_platform != 'win32' or extra == 'extra-10-dna-decode-forward' or extra == 'extra-10-dna-decode-ml'" },
-    { name = "jinja2", marker = "sys_platform != 'win32' or extra == 'extra-10-dna-decode-forward' or extra == 'extra-10-dna-decode-ml'" },
-    { name = "networkx", marker = "sys_platform != 'win32' or extra == 'extra-10-dna-decode-forward' or extra == 'extra-10-dna-decode-ml'" },
+    { name = "filelock" },
+    { name = "fsspec" },
+    { name = "jinja2" },
+    { name = "networkx" },
     { name = "nvidia-cublas-cu11", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
     { name = "nvidia-cuda-cupti-cu11", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
     { name = "nvidia-cuda-nvrtc-cu11", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
@@ -3804,10 +3848,10 @@ dependencies = [
     { name = "nvidia-cusparse-cu11", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
     { name = "nvidia-nccl-cu11", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
     { name = "nvidia-nvtx-cu11", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
-    { name = "setuptools", marker = "(python_full_version >= '3.12' and sys_platform != 'win32') or (python_full_version >= '3.12' and extra == 'extra-10-dna-decode-forward') or (python_full_version >= '3.12' and extra == 'extra-10-dna-decode-ml') or (python_full_version < '3.12' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
-    { name = "sympy", marker = "sys_platform != 'win32' or extra == 'extra-10-dna-decode-forward' or extra == 'extra-10-dna-decode-ml'" },
+    { name = "setuptools", marker = "python_full_version >= '3.12' or (extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
+    { name = "sympy" },
     { name = "triton", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml') or (sys_platform != 'linux' and extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
-    { name = "typing-extensions", marker = "sys_platform != 'win32' or extra == 'extra-10-dna-decode-forward' or extra == 'extra-10-dna-decode-ml'" },
+    { name = "typing-extensions" },
 ]
 wheels = [
     { url = "https://download-r2.pytorch.org/whl/cu118/torch-2.7.1%2Bcu118-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:a596d91c747d1fa601724e85b9c8797c8d7c62140aa1acf245773e911254bc45", upload-time = "2025-06-03T18:28:14Z" },
@@ -3877,16 +3921,16 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "filelock" },
-    { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "numpy" },
-    { name = "packaging" },
-    { name = "pyyaml" },
-    { name = "regex" },
-    { name = "requests" },
-    { name = "safetensors" },
-    { name = "tokenizers" },
-    { name = "tqdm" },
+    { name = "filelock", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "numpy", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "packaging", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "pyyaml", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "regex", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "requests", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "safetensors", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "tokenizers", marker = "extra == 'extra-10-dna-decode-ml'" },
+    { name = "tqdm", marker = "extra == 'extra-10-dna-decode-ml'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c4/35/67252acc1b929dc88b6602e8c4a982e64f31e733b804c14bc24b47da35e6/transformers-4.57.6.tar.gz", hash = "sha256:55e44126ece9dc0a291521b7e5492b572e6ef2766338a610b9ab5afbb70689d3", size = 10134912, upload-time = "2026-01-16T10:38:39.284Z" }
 wheels = [
@@ -3909,15 +3953,15 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "huggingface-hub", version = "1.24.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "numpy" },
-    { name = "packaging" },
-    { name = "pyyaml" },
-    { name = "regex" },
-    { name = "safetensors" },
-    { name = "tokenizers" },
-    { name = "tqdm" },
-    { name = "typer" },
+    { name = "huggingface-hub", version = "1.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "numpy", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "packaging", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "pyyaml", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "regex", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "safetensors", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "tokenizers", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "tqdm", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "typer", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/5a/fb/2a2ba88f325e68a921d8b69ff63b477830b2e73ade9a3c8c8cab2f06d741/transformers-5.14.1.tar.gz", hash = "sha256:60d196c27781eacf8637e2b533f517582907ad6f9ae142046d6b69431a5b2173", size = 9295927, upload-time = "2026-07-16T09:41:57.773Z" }
 wheels = [
@@ -3954,10 +3998,10 @@ name = "typer"
 version = "0.27.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "annotated-doc" },
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-    { name = "rich" },
-    { name = "shellingham" },
+    { name = "annotated-doc", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "colorama", marker = "(sys_platform == 'win32' and extra == 'extra-10-dna-decode-forward') or (sys_platform == 'win32' and extra != 'extra-10-dna-decode-ml') or (extra == 'extra-10-dna-decode-forward' and extra == 'extra-10-dna-decode-ml')" },
+    { name = "rich", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
+    { name = "shellingham", marker = "extra == 'extra-10-dna-decode-forward' or extra != 'extra-10-dna-decode-ml'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/37/78/fda3361b56efc27944f24225f6ecd13d96d6fcfe37bd0eb34e2f4c63f9fc/typer-0.27.0.tar.gz", hash = "sha256:629bd12ea5d13a17148125d9a264f949eb171fb3f120f9b04d85873cab054fa5", size = 203430, upload-time = "2026-07-15T19:21:07.007Z" }
 wheels = [
