@@ -164,5 +164,23 @@
   },
   "consequence": "the only thing that changes for the FINAL scoring run is the label:step:digest triple, all three readable from the last chunk's chain_checkpoint_written line. The mechanism around it has already produced 46 real cells.",
   "HONEST_LIMIT_do_not_overstate": "reconcile_passed reports n_cells = 1. That is the OVERLAP count -- how many freshly-scored cells had an already-committed counterpart to be compared against -- so the instrument is shown to reproduce on ONE point, not on many. It is a real check and a thin one; do NOT quote it as 'the adapters reproduce the committed cells' without the count."
+ },
+ "which_tool_grades_the_final_result": {
+  "question": "when the chain finishes and the final checkpoint is scored, WHICH script grades final-minus-base, and does it need a code change for a new level label?",
+  "NOT_the_curve_module": {
+   "file": "scripts/kaggle/duration_curve_verdict.py",
+   "why_it_looks_like_the_grader": "it is the only file mentioning CROSSES_BASE and levels_vs_base.",
+   "why_it_is_NOT": "it REFUSES the base comparison on every run -- `base_comparison` is always `refuse_base_comparison_from_curve()`, which directs it to a paired comparison at the FINAL checkpoint. Its `load_points` also hardcodes the three step keys {6792, 61198, 88287} with only --l1/--l2/--l3 flags, and `curvature` REFUSES anything but exactly 3 points. So it could not take a 4th level even if asked. Do NOT reach for this at result time."
+  },
+  "THE_grader": {
+   "file": "scripts/grade_cds_duration_nway.py",
+   "generic_over_labels": "its own comment says `generic over --minuend/--subtrahend`, and the sign semantics are DERIVED FROM THE LABELS rather than hardcoded.",
+   "base_is_explicitly_handled": "`if \"base\" in arms:` -> 'this contrast involves the UNTRAINED arm, so it DOES speak to whether training...'. A base-vs-level invocation is anticipated, not improvised.",
+   "non_vacuity_guard": "`seeds_in` REFUSES when the grid holds no cell for the named arm -- 'Grading would report a contrast computed on nothing.'",
+   "the_two_grid_flag": "--fresh-subtrahend takes a SECOND grid file, which is exactly this situation: the final arm lands in the new scoring run's grid while base cells live in the committed one. Its own help warns that merging them into one file risks a same-named cell overwriting the other -- the shared-key trap this repo has recorded before.",
+   "consequence": "NO CODE CHANGE for the final grading. The invocation is `--minuend <final_label> --subtrahend base [--fresh-subtrahend <new grid>]`."
+  },
+  "HONEST_LIMIT": "this is read from the grader's code and its own documented invocation; I have NOT exercised a base-vs-level contrast end to end. Supported by design with explicit base handling is what is claimed -- not 'already run on a base pair'.",
+  "seed_count_consistency": "the paired comparison must sit at ONE seed count on both sides. Base cells exist for all 23 published seeds and the scoring run uses those same 23, so both arms are at n=23. Note the curve module's PUBLISHED_N_SEEDS is 45 and it refuses mixed sets -- another reason it is the wrong tool here."
  }
 }
