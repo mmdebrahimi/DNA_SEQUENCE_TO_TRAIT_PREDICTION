@@ -283,5 +283,65 @@
   "measured_instance": "2026-12-26 -- the dry-run gate's first line named the absent cache AND the exact retry flag. Read via `tail -25`, it looked like an undiagnosed HuggingFace connection failure, and I recorded a tool defect that does not exist.",
   "cost": "one wrong entry in a project record, caught the same hour because the next tick re-read the code rather than trusting the note.",
   "how_to_apply": "on a non-zero exit, read the HEAD first (or both ends); reserve `tail` for runs that SUCCEEDED, where the result is at the end."
+ },
+ "FINAL_GRADE_WILL_REFUSE_AS_THINGS_STAND_2026-12-26": {
+  "found": "2026-12-26 11:40, pre-flight while chunk D queued",
+  "severity": "would have stalled the LAST step after ~12 more GPU-hours, with a refusal message that reads like a defect",
+  "measured_seed_coverage": {
+   "wiki/glm_cds_base_n45_grid_2026-12-21.json": {
+    "arm": "base|cds",
+    "n_seeds": 46,
+    "of_the_23_published_present": 23,
+    "extras": [
+     11,
+     131,
+     137,
+     139,
+     149,
+     151,
+     157,
+     163,
+     167,
+     173,
+     179,
+     181,
+     191,
+     193,
+     197,
+     199,
+     211,
+     223,
+     227,
+     229,
+     233,
+     239,
+     241
+    ]
+   },
+   "wiki/glm_cds_scoreonly_chunk1_grid_2026-12-25.json": {
+    "l3_88287|cds": {
+     "n_seeds": 24,
+     "published_present": 23,
+     "extras": [
+      11
+     ]
+    },
+    "l4_118786|cds": {
+     "n_seeds": 23,
+     "published_present": 23,
+     "extras": []
+    }
+   }
+  },
+  "the_carried_claim_HOLDS": "base DOES have cells for all 23 published seeds, so the n=23 final comparison is supported by data already on disk. That half was carried in prose and is now MEASURED.",
+  "but_the_grader_REFUSES_on_seed_mismatch_by_design": "scripts/grade_cds_duration_nway.py:427 -- 'REFUSE: the two arms do not cover the same seeds (%d vs %d). A contrast over mismatched seeds is not paired.' It does NOT silently intersect, and its own --drop-seed help says why: 'an automatic intersection would equally hide a cell that genuinely failed.'",
+  "so_the_arithmetic_that_bites": "minuend = the final adapter from the NEW scoring grid = 23 seeds. subtrahend = base from the committed grid = 46 seeds. 23 != 46 -> REFUSE, naming the 23 base-only seeds.",
+  "two_viable_declared_fixes_BOTH_legitimate": [
+   "pass --drop-seed for each of the 23 base-only seeds plus --drop-reason (verbose but exactly what the flag is for; the 23 extras are real base measurements with no trained counterpart)",
+   "derive a base grid restricted to the 23 published seeds and pass it as --fresh-subtrahend (clearly labelled as derived)"
+  ],
+  "NOT_DECIDED_YET_and_does_not_need_to_be": "both are declared and auditable; the choice is technical and mine, and it needs no decision until the final grid exists. What it needed was RECORDING, so the last step does not stall on a surprise.",
+  "the_same_trap_applies_one_level_down": "an l4-vs-l3 grade from the chunk1 grid ALSO refuses (24 vs 23) because l3 carries seed 11 and l4 does not -- which is why '--drop-seed 11' already appears in this project's history. The asymmetry is the SAME shape, one arm narrower than the other.",
+  "how_this_was_found_and_the_trap_it_walked_into": "the first parser read d['cells'] and reported '0 of 23 present' for BOTH files -- a clean-looking factual absence that was really a wrong key. The cells live under d['grid']. Caught by printing a SAMPLE of the raw keys beside the count, which is the standing guard for exactly this (seventh instance). An extraction that returns zero is indistinguishable from a real absence and reads as one."
  }
 }
