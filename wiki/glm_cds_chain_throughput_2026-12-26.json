@@ -195,5 +195,79 @@
    "margin_h": 5.4,
    "verdict": "STILL FITS -- the extra chunk does not break the budget, which is why the error was survivable rather than costly. Reported anyway: an understated remaining-work figure is the kind a reader plans around."
   }
+ },
+ "chunk_c_COMPLETE_2026-12-26_1038": {
+  "status": "COMPLETE",
+  "resume_step": 148606,
+  "reached_step": 182169,
+  "steps_this_chunk": 33563,
+  "trainable_digest": "c68fd50496cec2f8",
+  "checkpoint_at": "/kaggle/working/chain_ck",
+  "selfverify": "reload_ok true, rng_cpu_roundtrip true, rng_cuda_roundtrip true",
+  "train_cut_min": 240.0,
+  "spent_min": 240.0,
+  "link_shortfall_short_by": 83779,
+  "gpu_quota_at_complete_h": 11.26,
+  "note": "FASTER than projected: 33,563 steps against the ~30,160 carried in prose. Per-chunk rates now A 30,499 / B 29,820 / C 33,563, mean 31,294. The projection was conservative, which is the safe direction."
+ },
+ "disk_probe_ANSWERED_and_relocation_DECLINED": {
+  "the_question": "the probe was committed to decide whether chunk D should relocate hf_cache from /kaggle/working to /tmp, shrinking each handoff from ~4.5 GB to ~0.1 GB",
+  "measured": {
+   "/tmp": {
+    "free_gb": 2499.5,
+    "total_gb": 8156.88
+   },
+   "/kaggle/working": {
+    "free_gb": 19.5,
+    "total_gb": 19.52
+   },
+   "/kaggle/input": {
+    "free_gb": 19.5,
+    "total_gb": 19.52
+   }
+  },
+  "feasibility": "YES and decisively -- /tmp is an 8.2 TB shared filesystem with 2,499 GB free, not a small tmpfs. The kernel comment that built this probe said /tmp being SEPARATE and SMALLER was the unmeasured risk; it is separate and it is far LARGER.",
+  "safety_verified_not_assumed": "the predecessor's hf_cache is NEVER READ. step4_model does os.makedirs(HF) then from_pretrained(MODEL_ID, cache_dir=HF) where HF = OUT + '/hf_cache' and OUT is a FRESH working dir each run, so the base model is re-fetched from HF Hub every link (internet ON, never --no-internet). Corroborated in the chunk C log: resume_root_resolved points only at the predecessor's chain_ck, and the string 'hf_cache' appears ZERO times in 100 KB of log.",
+  "DECISION": "DECLINED for chunks D/E/F",
+  "why_declined": [
+   "the motivating benefit was a shorter queue, and that hypothesis was WEAKENED by its own series (59 -> 120 min against a constant payload; a constant cause cannot produce a growing effect)",
+   "the upload is NOT billed (measured: 3.6 min of quota between RUNNING and COMPLETE against ~4.5 GB), so the saving is not quota",
+   "D/E/F need NO kernel edit at all -- LINK_TARGET_STEPS is absolute and RESUME_FROM=AUTO finds the predecessor -- so pushing byte-unchanged is the zero-risk path",
+   "an edit would risk a 4-hour chunk of a finite weekly quota to save an unbilled upload"
+  ],
+  "what_the_probe_still_bought": "a future session that WANTS the relocation no longer has to guess: the capacity is measured and the no-reader property is verified in code AND in log. The probe answered its question; the answer was 'feasible but not worth it NOW'.",
+  "honesty": "declining is NOT evidence the relocation is wrong. It is a judgement that the risk/benefit does not pay while a byte-unchanged push reaches the same target inside quota."
+ },
+ "remaining_after_chunk_c": {
+  "steps_remaining": 83779,
+  "chunks_remaining": 3,
+  "chunk_labels": [
+   "D",
+   "E",
+   "F"
+  ],
+  "projected_reach": {
+   "D": 213463,
+   "E": 244757,
+   "F": 265948
+  },
+  "F_is_short_by_design": "F needs only ~21,200 steps (~2.8 h) because the loop ends naturally AT the target; link_shortfall stays silent on a complete link",
+  "training_hours_remaining": 10.8,
+  "plus_final_scoring_hours": 1.8,
+  "total_remaining_gpu_hours": 12.6,
+  "quota_remaining_at_1038_h": 18.74,
+  "projected_end_of_30h_quota": 23.9,
+  "margin_hours": 6.1,
+  "fits_this_week": true,
+  "note": "margin IMPROVED again (4.75 -> 6.1 h) because chunk C over-delivered. Re-derive this block rather than quoting it; the per-chunk rate has 12% spread across three samples."
+ },
+ "dryrun_gate_defaults_to_an_ABSENT_path_on_this_host": {
+  "found": "2026-12-26, while running the mandatory pre-push gate for chunk D",
+  "what": "scripts/kaggle/dryrun_kernel.py sets HF_CACHE_DEFAULT = 'D:/hf_cache' and the child env sets HF_HUB_OFFLINE=1. D: is NOT mounted on this host right now (D:/hf_cache AND D:/dna_decode_cache both absent), so a BARE invocation exits 4 -- a harness fault -- after ~60 s, with a HuggingFace connection error that reads like a kernel defect.",
+  "the_real_cache": "C:/Users/Laptop Portable/.cache/huggingface, which DOES hold models--GenerTeam--GENERator-v2-prokaryote-1.2b-base",
+  "workaround_used": "--hf-home 'C:/Users/Laptop Portable/.cache/huggingface'",
+  "result_once_pointed_correctly": "exit 3 = a rail FIRED, which is a RESULT not a crash: RESUME_FROM=AUTO correctly REFUSED because no predecessor chain_state.pt exists under the dry-run's fake input mount. Every stage upstream ran green (input_found, corpus_built 11,884 sequences sha256 053f11ef4bf0 atg_fraction 0.8999, codon_phase_guard_passed, the REAL cached DNAKmerTokenizer).",
+  "why_this_matters_beyond_today": "the gate WARNS rather than refuses on an absent cache by design, so on any session where D: is detached the gate silently degrades to a harness fault. A reader who sees exit 4 could easily conclude the kernel is broken. The default encodes the standing keep-it-off-C: rule and is correct in intent; what is missing is a FALLBACK to the C: cache when the D: path does not resolve.",
+  "NOT_fixed": "left unfixed deliberately this tick -- it is a dev-tool improvement, not on the path to the target, and the workaround is one flag. Recorded so it is not re-derived."
  }
 }

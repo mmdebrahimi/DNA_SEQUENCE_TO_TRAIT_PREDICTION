@@ -235,7 +235,7 @@
       "date": "2026-12-25",
       "kernel": "glm_cds_cond_link4b_kernel.py",
       "did": "chain link 4 chunk b: resume from 118786 toward the raised target 265948 under a 240-min budget; chunk 1 of the ~5 the user authorized",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "produces": "checkpoint"
     },
     {
@@ -243,8 +243,16 @@
       "date": "2026-12-26",
       "kernel": "scripts/kaggle/glm_cds_cond_link4b_kernel.py",
       "did": "Chain link-4 chunk C: resumes chunk B's checkpoint via RESUME_FROM=AUTO toward the 265948-step target, 240-min budget, plus a new read-only disk_free probe reporting /tmp and /kaggle/working capacity so a later chunk can relocate hf_cache on evidence",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "produces": "chain_ck/chain_state.pt + lora_adapter + a disk_free note"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-d",
+      "date": "2026-12-26",
+      "kernel": "scripts/kaggle/glm_cds_cond_link4b_kernel.py",
+      "did": "Chain link-4 chunk D: resumes chunk C's checkpoint (step 182169, digest c68fd50496cec2f8) via RESUME_FROM=AUTO toward the 265948-step target under a 240-min budget. Kernel BYTE-UNCHANGED from chunk C -- the hf_cache relocation the disk probe was built to decide was measured and DECLINED (see wiki/glm_cds_chain_throughput_2026-12-26.json)",
+      "status": "RUNNING",
+      "produces": "chain_ck/chain_state.pt + lora_adapter"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {
