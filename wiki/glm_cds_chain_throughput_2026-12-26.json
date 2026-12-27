@@ -1422,7 +1422,7 @@
         ],
         "observed": -1.4775,
         "inside_predicted_ci": false,
-        "verdict": "FALSIFIED -- the observed value is 4.48 points below the projection and OUTSIDE its interval"
+        "verdict": "REJECTED FOR THIS TRAJECTORY -- the observed value is 4.48 points below the projection and outside its interval. Scope: n=23 SCORING seeds on ONE 265,948-step trajectory. The standing constraint forbids switching the unit from trajectory to scoring seed, so this rejects the PROJECTION for this chain; it does not falsify a claim about training duration in general."
       },
       "rejected_recent_step_slope": {
         "predicted": -1.054,
@@ -1435,7 +1435,7 @@
       "may_claim": "the extra training did NOT pay: the point estimate is NEGATIVE and the interval does not exclude zero",
       "may_NOT_claim_base_is_better": "the interval [-3.89, +0.94] INCLUDES zero, so no difference is demonstrated. The DIRECTION line is informational and must NOT be reported as a finding (standing rule: no row of the pre-committed outcome table fires cleanly here).",
       "may_NOT_claim_equivalence": "the band is +/-3.00 and the lower bound -3.89 falls OUTSIDE it, so equivalence is not established either. The result is genuinely indeterminate, not a tie.",
-      "precision_was_BETTER_than_projected": "half-width 2.4138 vs the projected 2.9116 -- the measurement was more precise than expected and still insufficient, because the effect it would need to resolve is simply not there"
+      "precision_was_BETTER_than_projected": "half-width 2.4138 vs the projected 2.9116 -- the measurement was MORE precise than expected and still did not resolve the primary contrast. CORRECTED WORDING: an earlier draft said 'the effect is simply not there' and 'not a noisy measurement hiding an effect'. Both contradict UNDERPOWERED and the no-equivalence rail, and are withdrawn. Underpowered means UNRESOLVED, never absent."
     },
     "integrity_checks_all_passed_before_grading": {
       "truncation_markers": {
@@ -1467,6 +1467,42 @@
       "billed_h": 3.47,
       "rate_min_per_cell": 4.4,
       "vs_comparable_run": "4.14 -- 6% slower, ordinary instance variance"
-    }
+    },
+    "THE_LITERAL_RULE_CANNOT_EVER_CLEAR": "the grader's own header states the literal clause 'can return only BUYS_NOTHING or INDETERMINATE -- NEVER CLEARS', and records that defect as real and measured. So its INDETERMINATE is NOT a competing verdict; reporting it as one would be misleading. The amended rule is the only one that can resolve."
+  },
+  "THE_WITHIN_CHAIN_CONTRAST_IS_THE_STRONGER_SIGNAL_AND_IT_IS_EXPLORATORY_2026-12-27_0800": {
+    "why_run_it": "both readings are per-e-fold slopes ALONG THE CHAIN, but I graded them through final-minus-base. Today's grid holds l3_88287 and l4_265948 on the SAME 23 seeds in the SAME session with no cross-session dependency, so the slope can be tested on the quantity it is actually about. Raised by the advisor; I had not run it.",
+    "result": {
+      "contrast": "l4_265948 (265,948 steps) MINUS l3_88287 (88,287 steps), same grid, same 23 seeds",
+      "n": 23,
+      "mean": -4.1446,
+      "sd": 5.6506,
+      "ci95": [
+        -6.5881,
+        -1.701
+      ],
+      "half_width": 2.4435,
+      "ci_excludes_zero": true,
+      "verdict_literal": "INDETERMINATE_UNDERPOWERED (that rule cannot ever clear)",
+      "verdict_amended": "CLEARS_THE_STANDARD",
+      "direction": "l3_88287 is BETTER -- it closes MORE headroom"
+    },
+    "STATUS_IS_EXPLORATORY_NOT_PRE_REGISTERED": "the frozen outcome table (wiki/glm_cds_duration_continuation_bar_2026-12-24.json) has SIX rows and EVERY one is about final-minus-base. There is NO row for a within-chain contrast, so this finding cannot claim a pre-committed verdict. Labelled exploratory; it does NOT replace the primary.",
+    "what_it_supports": "on THIS chain, training from 88,287 to 265,948 steps made the model measurably WORSE, and l3_88287 is the best MEASURED checkpoint of the three. Scope: one trajectory, 23 scoring seeds, codon mode.",
+    "what_it_does_not_support": "any claim about training duration in general, or about other chains/architectures. One trajectory is one trajectory."
+  },
+  "CROSS_SESSION_REPRODUCIBILITY_HOLDS_ON_24_CELLS_NOT_ONE_2026-12-27_0800": {
+    "why": "the reconcile gate checked ONE cell (seed 11). The advisor pointed out that 23 more sat on disk and that the null/ceiling agreement with the base grid -- not the seed-11 gate -- is what licenses pairing today's scores with the 12-21 base cells.",
+    "l3_88287_across_sessions": {
+      "shared_cells": 24,
+      "numbers_compared": 72,
+      "differ": 0
+    },
+    "null_ceiling_vs_base_grid": {
+      "seeds": 23,
+      "numbers_compared": 46,
+      "differ": 0
+    },
+    "verdict": "CROSS-SESSION REPRODUCIBILITY HOLDS ON ALL SHARED CELLS -- the earlier claim rested on n=1 and now rests on 24 cells plus 46 null/ceiling numbers."
   }
 }
