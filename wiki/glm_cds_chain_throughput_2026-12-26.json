@@ -607,5 +607,39 @@
       "quota_used_h": 15.27,
       "quota_flat": "unchanged from 18:08 -- queue time is not billed"
     }
+  },
+  "FINAL_SCORING_PUSH_DERISKED_TO_ONE_EDIT_2026-12-26_1908": {
+    "why_now": "chunk E is QUEUED and unbilled; the final scoring push is the last unresolved step on the critical path and every parameter is checkable offline right now.",
+    "seed_set_THREE_WAY_RECONCILED": {
+      "kernel_default_CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127 (n=23)",
+      "committed_grid_l4_118786_cds": "n=23",
+      "set_equal": true,
+      "kernel_minus_grid": [],
+      "grid_minus_kernel": [],
+      "consequence": "NO seed edit is needed for the final scoring run -- the default already IS the paired set.",
+      "third_leg": "those 23 are a strict subset of base's 46, leaving exactly the 23 base-only seeds the grader needs as --drop-seed. The kernel default (code), the committed grid (artifact) and the drop list (derived at 15:07) all agree."
+    },
+    "l3_has_24_and_the_extra_is_seed_11": "consistent with the record: seed 11 is the cell the refused run returned as a real artifact. It is in l3_88287 and NOT in the 23-seed scoring set.",
+    "RECONCILE_GATE_CARRIES_ITS_OWN_SEED_verified_in_code": {
+      "evidence": "the gate body calls run_arm(cli, sp['label'], path, device, 'cds', sp['seed']) with the seed from its OWN spec; it never reads SEEDS.",
+      "so": "pinning seed 11 is valid even though 11 is not in CDS_SEEDS -- no seed-list edit is required to make the gate fire.",
+      "THE_REAL_CONSTRAINT": "arm_paths.get(sp['label']) must resolve, so l3_88287 MUST stay in CDS_SCORE_ADAPTERS beside the final label or the run REFUSES by design ('A gate that silently skips its own cell verifies nothing'). Verified from the code rather than from memory.",
+      "tolerance": "1e-6, and the kernel's own docstring states a miss is NOT a licence to widen it (bar AMENDMENT_12) -- a miss means the reload is not the same instrument as the record."
+    },
+    "final_push_reduces_to_ONE_edit": {
+      "edit": "CDS_SCORE_ADAPTERS -> 'l3_88287:88287:0b8abe1b68981ad2,<final_label>:<reached_step>:<digest16>'",
+      "unchanged_at_default": [
+        "CDS_SEEDS (already the paired 23)",
+        "CDS_SCORE_SETS=cds",
+        "CDS_RECONCILE (all three pinned values verified against the committed cell at 15:37)"
+      ],
+      "shape": "push scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py <slug> --kernel-source emanueleebrahimi/glm-cds-chain-l4-chunk-f --kernel-source emanueleebrahimi/glm-cds-chain-l3 --gpu --dataset emanueleebrahimi/glm-cds-corpus-genomes",
+      "cells": "2 adapters x 23 seeds + 1 reconcile cell = 47 arm runs, consistent with the earlier 47-cell chunk1 run (~1.8 h)"
+    },
+    "status_at_check": {
+      "chunk_e": "QUEUED",
+      "quota_used_h": 15.27,
+      "note": "flat across two consecutive half-hours -- queue, not stall; a stall shows as flat quota under RUNNING"
+    }
   }
 }
