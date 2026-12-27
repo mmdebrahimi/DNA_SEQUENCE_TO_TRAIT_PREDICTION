@@ -1023,5 +1023,55 @@
       "needed_min_approx": 86,
       "expect": "COMPLETE by the next tick"
     }
+  },
+  "THE_CHAIN_IS_COMPLETE_AND_THE_FINAL_SCORING_RUN_IS_PUSHED_2026-12-27_0238": {
+    "chunk_f": {
+      "status": "COMPLETE",
+      "billed_h": 1.53,
+      "wallclock_min": 91.6,
+      "resumed_from_step": 252870,
+      "resume_digest_matched_chunk_E": "e1ab6f88c652fc7a",
+      "n_steps_this_link": 13078,
+      "REACHED_STEP": 265948,
+      "target_step": 265948,
+      "FALSIFIER": "PASSED -- zero link_shortfall notes, PROVEN NON-VACUOUS: every sibling note is present in the same log (chain_checkpoint_written 2, trained 2, chain_resumed 1, link_visit_plan 1, adapter_roundtrip_verified 1) while link_shortfall is 0, so the zero is a real absence and not a failed pattern",
+      "final_checkpoint": {
+        "at_step": 265948,
+        "arm": "cond",
+        "trainable_digest": "ab50e376764a1f9b",
+        "selfverify_reload_ok": true
+      }
+    },
+    "A_TRAP_CAUGHT_IN_THE_READING": "the log carries TWO chain_checkpoint_written notes. The FIRST is at_step 1, arm 'preflight', digest 76be353b50a06226 -- a preflight artifact, not the arm's. Taking the first match, or reading with head, would have pinned a preflight checkpoint as the final adapter. The real one is the SECOND: at_step 265948, arm 'cond', digest ab50e376764a1f9b. Match on the ARM, never on position.",
+    "ALSO_A_FAILED_PATTERN_CAUGHT_THE_SAME_WAY": "my first note-extraction regex expected unescaped quotes, but the notes live inside JSON data strings where quotes are escaped, so it returned EMPTY -- indistinguishable from 'these notes do not exist'. Found by asking whether the falsifier's zero had examined anything, and answered with plain-substring counts of the sibling notes.",
+    "the_edit_made": {
+      "file": "scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py",
+      "line": 146,
+      "from": "l4_118786:118786:a26b9e79edb891b2",
+      "to": "l4_265948:265948:ab50e376764a1f9b",
+      "l3_retained": "yes -- the reconcile gate refuses when the arm it names is not scored",
+      "label_derivation": "from the REPORTED reached_step. Here the reported step equals the target, so the label would have been right either way -- the rule still held and cost nothing."
+    },
+    "dryrun": "exit 0; both arms parsed; the kernel announced reconcile_VACUOUS {declared 1, compared 0} itself rather than letting a skipped comparison read as a pass",
+    "duplicate_work_gate": {
+      "verdict": "WARN_PARTIAL_OVERLAP",
+      "n_intended": 46,
+      "n_covered": 23,
+      "n_novel": 23,
+      "arms_fully_covered": [
+        "l3_88287"
+      ],
+      "arms_wholly_novel": [
+        "l4_265948"
+      ],
+      "why_benign": "the covered half IS the reconcile anchor, which the gate requires to be scored; it doubles as a 23-seed reproduction check of the instrument rather than pure cost"
+    },
+    "pushed": "https://www.kaggle.com/code/emanueleebrahimi/glm-cds-scoreonly-final",
+    "quota": {
+      "used_h": 20.81,
+      "remaining_h": 9.19,
+      "scoring_estimate_h": 1.8,
+      "projected_end_h": 22.6
+    }
   }
 }

@@ -269,6 +269,14 @@
       "did": "final chain link: resumes chunk E at step 252870 and trains the remaining 13078 steps to the absolute target 265948; expected to stop AT the target rather than at the 240-min budget",
       "status": "pushed",
       "produces": "chain_ck adapter at step 265948 + its trainable digest, the input to the final scoring run"
+    },
+    {
+      "slug": "glm-cds-scoreonly-final",
+      "date": "2026-12-27",
+      "kernel": "scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py",
+      "did": "score the finished chain's final adapter (step 265948) against the reconcile anchor across 23 seeds",
+      "status": "PUSHED",
+      "produces": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {

@@ -143,7 +143,7 @@ SCORE_ONLY = os.environ.get("CDS_SCORE_ONLY", "1") == "1"
 #: WEIGHTS are the ones that step belongs to. Selecting by mount PATH was rejected -- Kaggle's mount
 #: layout is not a contract this project is owed, which is the whole reason resolve_resume_root
 #: searches by filename.
-SCORE_ADAPTERS = os.environ.get("CDS_SCORE_ADAPTERS", "l3_88287:88287:0b8abe1b68981ad2,l4_118786:118786:a26b9e79edb891b2")
+SCORE_ADAPTERS = os.environ.get("CDS_SCORE_ADAPTERS", "l3_88287:88287:0b8abe1b68981ad2,l4_265948:265948:ab50e376764a1f9b")
 #: THE SCORING SEED LIST. Default is Arm A's five, so the default path is byte-unchanged.
 SEED_LIST = os.environ.get("CDS_SEEDS", "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127")
 #: WHICH NATURAL SETS THE GRID COVERS. Default is Arm A's pair, so the default path is unchanged.
