@@ -1367,5 +1367,34 @@
       "elapsed_min": 168,
       "billing_tracks_wallclock": "exact, SEVENTH confirmation"
     }
+  },
+  "THE_PROJECTION_UNDERCOUNTED_BY_ONE_STEP_AND_THE_RUN_IS_FINISHING_LATE_BUT_HEALTHY_2026-12-27_0738": {
+    "status_at_0738": "RUNNING, 198 min elapsed; still RUNNING at 07:47:52 = 207 min",
+    "quota": {
+      "used_h": 24.1,
+      "remaining_h": 5.9,
+      "billed_h": 3.29,
+      "billing_tracks_wallclock": "exact, EIGHTH confirmation"
+    },
+    "WHY_THE_0708_PROJECTION_UNDERCOUNTED": {
+      "projected": "192 min (46 cells x 4.14 + 2.1 setup)",
+      "missed_step": "tonight's run carries a RECONCILE GATE the comparable run did not -- it re-scores the anchor cell (l3_88287 seed 11), and seed 11 is NOT in tonight's SEED_LIST, so it is a 47th cell, not a free check",
+      "refined_projection": "47 cells x 4.14 + 2.1 = ~197 min",
+      "observed": "207 min and counting = ~10 min / 5% over the refined figure",
+      "reading": "5% on a shared cloud GPU is ordinary variance, not a signal. Recorded as a REFINEMENT of my own arithmetic, not as an anomaly -- the first version of this projection was simply missing a step."
+    },
+    "why_a_late_finish_is_not_a_silent_failure": "the truncation path writes an explicit scoring_incomplete record naming n_missed and arms_affected (verified 06:08), so a short run announces itself. A long run is bounded by the kernel's own 430-minute limit, of which 207 min is less than half.",
+    "bounded_wait_rather_than_a_30_minute_gap": {
+      "what": "polled status every 90 s, capped at 8 iterations / 12 min",
+      "why_capped": "my own standing lesson is that an until-loop waiting on a killed job is immortal; the cap is what makes the wait safe",
+      "outcome": "moved to background after 600 s at poll 7; NOT restarted (a second copy would double-poll)"
+    },
+    "everything_downstream_is_already_verified": [
+      "two-step collection path (corrected 05:38)",
+      "assembler reproduces the committed table exactly on 47 real files (06:38)",
+      "grading command pre-flown with its 23 exclusions",
+      "both pre-registered projections written before any number arrives",
+      "reconcile pin matches its source and compares as floats (03:38)"
+    ]
   }
 }
