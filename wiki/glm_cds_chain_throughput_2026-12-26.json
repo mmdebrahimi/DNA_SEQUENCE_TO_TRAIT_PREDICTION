@@ -999,5 +999,29 @@
       "expected_complete": "about 02:10 local",
       "health": "climbing quota under RUNNING is the working signature; a flat quota under RUNNING is the stall signature"
     }
+  },
+  "WHAT_THE_58_SECOND_DRYRUN_GATES_BEFORE_THE_FINAL_PUSH_2026-12-27_0208": {
+    "ran": "uv run python scripts/kaggle/dryrun_kernel.py scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py --hf-home <cache>",
+    "result": "exit 0 in 58.36 s; 23 seeds x 2 arms = 46 cells synthesized; every verdict stamped SYNTHETIC",
+    "GREEN_MEANS_THE_PLUMBING_RAN_NOT_THAT_THE_ARM_IS_RIGHT": "its verdict came from canned results and is stamped SYNTHETIC, so it is not a result.",
+    "COVERED_so_a_bad_edit_is_caught_LOCALLY": [
+      "the adapter-spec FORMAT parses (label:expected_step:trainable_digest), including the digest charset and the duplicate-digest refusal",
+      "the 23-seed list is consumed and each seed produces a cell",
+      "steps 6 and 7 plumbing end to end",
+      "THE RECONCILE ARM-MEMBERSHIP REFUSAL FIRES EVEN UNDER THE STUB -- it sits BEFORE the stub skip, on the stated ground that 'a gate that silently skips its own cell verifies nothing'. So dropping l3_88287 while editing the final arm in IS caught locally, which was the one way the edit could break that gate."
+    ],
+    "NOT_COVERED_so_these_are_caught_only_REMOTELY": [
+      "the reconcile NUMERIC comparison -- skipped under the stub by design and announced as reconcile_SKIPPED_under_stub, because comparing a canned result to the committed record would compare the record against the stub",
+      "adapter RESOLUTION -- the stub has no trained adapter to load, so neither the step resolver nor the pinned-digest hash runs"
+    ],
+    "CONSEQUENCE_FOR_THE_EDIT": "the step and the digest must be transcribed from the finished link's own log exactly, because no local gate can see them. Both are refused HARD on Kaggle (a wrong step selects nothing; a wrong digest fails the startswith comparison against the reloaded weights), so a mistake costs a refusal rather than a wrong number -- but it costs the slot.",
+    "chunk_f_live": {
+      "status": "RUNNING at 02:08",
+      "quota_used_h": 20.7,
+      "billed_so_far_h": 1.42,
+      "elapsed_min_approx": 85,
+      "needed_min_approx": 86,
+      "expect": "COMPLETE by the next tick"
+    }
   }
 }
