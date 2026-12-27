@@ -1,0 +1,53 @@
+{
+  "record": "cds-frame-capacity-fair-test-answered",
+  "date": "2026-12-27",
+  "what_this_is": "wiki/glm_cds_capacity_confound_2026-12-08.json closed with 'The criterion is NOT settled ... Both are new arms to declare, not a re-read of this one.' BOTH ARMS HAVE SINCE RUN. Nothing connected them back. This does that. No new compute; every figure is recomputed from committed grids through the grader's own code.",
+  "WHAT_WAS_DEMANDED_verbatim_2026-12-08": "A fair test needs the fine-tune and the scoring to agree on conditioning -- either train on upstream-plus-CDS pairs so continuation matches, or score unconditionally -- and needs enough steps to constitute training. Both are new arms to declare, not a re-read of this one.",
+  "BOTH_CONFOUNDS_ARE_NOW_CLOSED": {
+    "confound_1_conditioning_mismatch": "CLOSED by the conditioning-matched kernel (scripts/kaggle/glm_cds_cond_link4b_kernel.py), whose header states the corpus is built as CONDITIONED PAIRS (context upstream bases + in-frame CDS) instead of bare CDS, with every other knob frozen identical so the arm's claim is that ONLY conditioning moved.",
+    "confound_2_training_truncated_to_7.7_percent": "CLOSED by the duration chain. The confounded run was capped by the rate gate at 6,792 of 88,317 planned steps; the chain reached 265,948 -- 3.0x the ORIGINAL PLAN and 39x what the confounded run actually trained.",
+    "a_coincidence_checked_not_assumed": "6,792 appears in BOTH the confounded run's cap and the chain's first link. They are NOT the same run: wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json's reconcile gate lists l1_6792 AND l3_88287 each with its own trainable_digest inside the CONDITIONED arm-B chain. The shared number is the same rate-gate arithmetic producing the same cap twice. Had this not been checked, the curve would have silently mixed two conditioning regimes."
+  },
+  "THE_ANSWER": {
+    "curve_percent_closed_codon_n23_same_seeds": {
+      "base_untrained": 8.63,
+      "l1_6792": 6.18132,
+      "l2_61198": 5.701422,
+      "l3_88287": 11.295784,
+      "l4_118786": 10.2945,
+      "l4_265948": 7.1512
+    },
+    "peak": "88,287 steps at 11.295784 percent of the gap closed.",
+    "against_no_finetuning_at_all": "NO trained checkpoint is significantly better than base, and the earliest is significantly WORSE (l1 - base = -2.4474, CI95 incl. training noise [-4.7707,-0.1241]). l3 - base = +2.6670 with CI [-0.1359,+5.4700] crossing zero.",
+    "so": "The fair test ran. The answer is a WEAK result, not a broken one -- which is exactly what the 2026-12-08 artifact could not distinguish."
+  },
+  "THE_SCALE_THAT_MAKES_11_PERCENT_READABLE": {
+    "source": "wiki/glm_cds_capacity_control_structure_2026-12-08.json, measured on 3 genomes x 3 seeds",
+    "no_frame_stand_in": "an INDEPENDENT order-3 chain scores gap(cds) ~ 0 -- indistinguishable from the comparator.",
+    "frame_aware_stand_in": "REAL HELD-OUT CDS scores gap(cds) = -0.483 mean, and the instrument separates the two at about 64x signal-to-noise under codon.",
+    "therefore": "percent_closed runs 0 = no frame awareness (the chain) to 100 = real coding sequence. The best checkpoint reaches 11.3 percent of that span. The frame-aware stand-in is REAL CDS, i.e. an UPPER BOUND no generator can exceed -- so this is a fraction of an achievable target, not of an aspiration."
+  },
+  "THE_HEADROOM_IS_REAL_AND_WAS_MEASURED_FIRST": {
+    "source": "the kernel header citing wiki/glm_frame_headroom_probe_2026-11-25.json",
+    "numbers": "CDS frame gap 0.050255 nats against a promoter position gap of 0.004152; the CDS gap EXCEEDS the entire margin the order-3 chain itself extracts (0.045839).",
+    "meaning": "a frame-aware model has more structure available than the chain captures at all. The target was not hypothetical and the arm was aimed correctly. The model captures about a tenth of it."
+  },
+  "AN_OBSERVATION_WORTH_KEEPING": "The peak sits at 88,287 steps; the ORIGINAL plan's step target was 88,317. Within 30 steps. The plan's own budget was right, and both checkpoints past it score lower. Stated as an observation, NOT a law -- n=1 plan, and nothing was tuned to make this true.",
+  "WHAT_MUST_STILL_NOT_BE_SAID": {
+    "unchanged_claim": "That GENERator-v2 lacks codon-frame capacity.",
+    "but_the_reason_has_changed": "On 2026-12-08 it could not be said because the run was CONFOUNDED. Both confounds are now closed, so that reason is spent. It still cannot be said, for a DIFFERENT and narrower reason: SCOPE. One model, one corpus, one adapter configuration -- and LoRA rank has never been varied (r=16 is the only value anywhere in scripts/kaggle/, 25 occurrences). A thin adapter failing to install a periodicity the base model lacks is not the same finding as the base model being unable to hold one.",
+    "also_still_unsaid": "That fine-tuning made the model worse as a claim about fine-tuning rather than about this configuration."
+  },
+  "TWO_PROVENANCE_GAPS_RECORDED_NOT_FIXED": {
+    "gap_1_generation_settings": "The final grid records no sampling settings at any level (recovered 2026-12-27 only by reading two kernels and a library default).",
+    "gap_2_the_diagnostic_that_was_computed_and_dropped": "dna_decode/glm/falsifier.py:351-353 computes gc_natural AND gc_candidate for every run -- the exact figures that would answer 'is the separation just GC content?' -- and NO committed artifact carries either field. Grepped every wiki/glm_cds_*.json: zero hits. A cell carries only {null, ceiling, ceiling_values, uniform, model}.",
+    "why_this_one_stings": "the question 'is one trivial feature carrying the 0.95 separation' was answerable for free at run time and is now answerable only by re-generating on a GPU.",
+    "status": "RECORDED, NOT FIXED. Back-filling either into a committed scored artifact would mean writing values that were not observed at its run time. Both are fixes for the NEXT scoring run."
+  },
+  "honest_limits": [
+    "Recomputed from committed grids, no new generation.",
+    "CODON mode only -- the one mode where percent_closed is arithmetically valid (in kmer the null sits BELOW the ceiling on 15 of 24 seeds and the denominator inverts).",
+    "The 0.050255-nat headroom figure and the -0.483 frame-aware stand-in are read from their artifacts, not re-derived here.",
+    "The control-structure scale was measured on 3 genomes x 3 seeds from a LOCAL refseq cache, NOT the 18-species Kaggle corpus the chain trained on."
+  ]
+}
