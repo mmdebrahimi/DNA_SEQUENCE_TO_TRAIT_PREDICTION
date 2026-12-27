@@ -1282,5 +1282,36 @@
       "billing_tracks_wallclock": "1.79 h billed vs ~108 min elapsed -- 1:1, fifth confirmation",
       "note": "the 1.8 h estimate is now EXCEEDED and the run continues; this is not a concern (the budget tolerates far more) but it does retire the estimate as a predictor"
     }
+  },
+  "THE_ASSEMBLY_STEP_IS_VERIFIED_AGAINST_REAL_FILES_AND_THE_BUDGET_COVERS_A_MAXIMAL_RUN_2026-12-27_0638": {
+    "why": "every link in the collection->grading chain was verified except the ASSEMBLER itself. The comparable run's 47 real per-cell files are on disk, so the step could be tested end-to-end for free rather than trusted.",
+    "method": "ran scripts/build_cds_grid_from_arms.py over .chunk1_pull_2026-12-25 into SCRATCH (never over the committed artifact) and diffed every codon number against wiki/glm_cds_scoreonly_chunk1_grid_2026-12-25.json",
+    "result": {
+      "cells_reassembled": 47,
+      "cells_committed": 47,
+      "key_sets_identical": true,
+      "codon_numbers_compared": 141,
+      "numbers_that_differ": 0,
+      "arms": [
+        "l3_88287",
+        "l4_118786"
+      ],
+      "verdict": "ASSEMBLER REPRODUCES THE COMMITTED TABLE EXACTLY"
+    },
+    "SCOPE_STATED_BECAUSE_EXACT_REPRODUCTION_IS_NOT_EVIDENCE_OF_CORRECTNESS": "a deterministic wrong path reproduces perfectly. What this verifies is that the ASSEMBLY STEP is faithful to its inputs and that MY INVOCATION of it is correct -- the command I will run tonight is the one that produced the committed artifact, same arguments. Whether the NUMBERS are right rests on the reconcile gate, a separate guard already verified at 03:38.",
+    "free_corollary": "per-cell filenames are arm_<label>_<set>_s<seed>.json (e.g. arm_l3_88287_cds_s101.json), so tonight's longer label l4_265948 parses identically -- same shape, different digits. No label-length hazard at assembly.",
+    "budget_now_covers_even_a_maximal_run": {
+      "quota_used_h": 23.11,
+      "quota_remaining_h": 6.89,
+      "run_elapsed_h": 2.3,
+      "kernel_self_limit_h": 7.17,
+      "max_further_run_h": 4.87,
+      "reading": "6.89 h remaining vs 4.87 h of possible remaining run time -- a run that goes all the way to its own ceiling still fits, with room to spare. The budget question is now closed definitively, not merely tolerable."
+    },
+    "timing": {
+      "billed_h": 2.3,
+      "elapsed_min": 138,
+      "billing_tracks_wallclock": "exact, SIXTH confirmation"
+    }
   }
 }
