@@ -1,0 +1,47 @@
+{
+  "record": "glm-cds-exposure-mechanism-CORRECTED",
+  "date": "2026-12-27",
+  "supersedes_the_MECHANISM_of": "wiki/glm_cds_exposure_imbalance_2026-12-27.json (written ~20 minutes earlier today). Its NUMBERS stand; its stated CAUSE was wrong, and the wrong cause UNDERSTATED the severity.",
+  "WHAT_I_GOT_WRONG": {
+    "what_I_published": "'The corpus is GENOME-GROUPED and never shuffled', inferred from a GC profile that varies 0.335-0.680 in sustained blocks, which I read as species structure.",
+    "what_the_code_actually_does": "scripts/kaggle/glm_cds_cond_link4b_kernel.py:580 -- `seqs = sorted(set(seqs))`. The corpus is sorted LEXICOGRAPHICALLY BY THE SEQUENCE STRING ITSELF, not grouped by genome. VERIFIED on the committed file: sorted == True, all 58,858 lines unique.",
+    "why_I_believed_the_wrong_thing": "Two pieces of evidence pointed the same way and neither distinguished the causes. (1) The GC block structure is REAL but it is an ARTEFACT OF SORTING, not of genomes -- A sorts before C before G before T, so A-rich sequences land early and T-rich late, producing exactly the sustained GC drift I saw. (2) The kernel comment says a step cap 'TRUNCATES A SORTED LIST rather than sampling it' -- literally true, and I read 'sorted' as 'grouped by genome' because the selection record describes per-genome construction.",
+    "a_fit_I_ran_and_correctly_did_not_trust": "I fitted 18 segments to the GC profile (knowing there are 18 genomes) and it explained only 24.7% of variance, so I refused to report 'l1 saw 5 of 18 genomes'. That refusal was right: the genome blocks do not exist in the file at all."
+  },
+  "THE_CORRECTED_AND_FAR_WORSE_FINDING": {
+    "headline": "l1_6792 trained on lines 0..13,584 of a lexicographically sorted corpus. EVERY ONE OF THOSE SEQUENCES BEGINS WITH THE LETTER A. It never saw a single sequence beginning with C, G or T.",
+    "measured_prefix_coverage": {
+      "distinct_1base_prefixes_seen": "1 of 4",
+      "distinct_2base": "4 of 16",
+      "distinct_3base": "16 of 64",
+      "distinct_4base": "64 of 256",
+      "note": "exactly one quarter at every depth -- the arithmetic signature of a contiguous prefix of a lexicographic sort."
+    },
+    "corpus_first_base_counts": {
+      "A": 13768,
+      "C": 16141,
+      "G": 16124,
+      "T": 12825
+    },
+    "why_this_is_decisive_for_THIS_arm": "The thing being measured is how easily a classifier separates GENERATED sequence from REAL sequence, and dna_decode/glm/falsifier.py:50-75 builds those features as 4-MERS. A generator trained only on A-initial sequences will emit A-initial sequences, and a 4-mer classifier separates that from real sequence trivially. This is not a subtle bias on a nuisance variable -- it is a direct, large effect on the exact quantity the arm reports.",
+    "the_GC_number_was_right_all_along": "eff_GC 0.471953 vs corpus 0.532166 (-6.02 pp) is arithmetic on the real file and is UNCHANGED. It was a SYMPTOM of the prefix filter, not of genome grouping."
+  },
+  "WHAT_IS_UNCHANGED_BY_THIS_CORRECTION": [
+    "l1_6792 is NOT a training-duration data point, and the arm's ONLY significant result (-2.4474 against base, CI95 excluding zero) rests on it. That conclusion is now MORE strongly supported, not less.",
+    "The imbalance still explains l1 ONLY. l2_61198 onward completed at least two FULL passes, so every sequence was seen at least twice and the prefix filter does not apply to them.",
+    "l2_61198 is near-balanced and still scores LOWEST of all six (5.70). The ordering remains unexplained.",
+    "'No trained checkpoint is significantly BETTER than base' rests on l3/l4a/l4b, all of which completed whole passes. Untouched.",
+    "The epoch conversion (29,429 x batch 2 = 58,858) is arithmetic and is untouched."
+  ],
+  "THE_RULE_THIS_REPLACES_THE_OLD_ONE_WITH": {
+    "old_wording": "'a partially-completed pass over unshuffled GROUPED data is a different dataset' -- true but it names the wrong family.",
+    "corrected_wording": "A partial pass over data sorted BY THE DATA ITSELF is a PREFIX-FILTERED SUBSET, not a sample. Deduplicating with sorted(set(...)) is the commonest way this happens, because it looks like hygiene: the sort is incidental to the dedup and nobody records that it also fixed the order.",
+    "why_that_is_a_sharper_trap": "Grouping by an external key (organism, customer, date) at least leaves the within-group distribution intact. Sorting by the VALUE makes the cut point a filter on the value itself -- exactly the variable a model learns and a scorer measures.",
+    "the_cheap_fix": "shuffle after dedup. `seqs = sorted(set(seqs))` then a seeded shuffle costs one line and removes the entire failure mode."
+  },
+  "honest_limits": [
+    "This corrects a MECHANISM, not a measurement; no number from the earlier artifact changed.",
+    "I did not re-run any training or scoring -- the causal link from 'A-initial only' to l1's score is strongly motivated by the 4-mer feature set but is NOT measured here.",
+    "One corpus, one kernel, one ordering."
+  ]
+}

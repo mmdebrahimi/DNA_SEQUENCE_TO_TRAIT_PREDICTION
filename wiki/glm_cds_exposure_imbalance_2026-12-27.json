@@ -81,5 +81,12 @@
     "One corpus, one ordering, computed from the committed file rather than re-derived from the genomes.",
     "percent_closed values are read from the committed grid, not recomputed here.",
     "n=5 trained points; no correlation over 5 points settles anything."
-  ]
+  ],
+  "MECHANISM_CORRECTED_SAME_DAY_2026-12-27": {
+    "read_this_first": "wiki/glm_cds_exposure_mechanism_corrected_2026-12-27.json",
+    "what_was_wrong": "This file states the corpus is GENOME-GROUPED. It is not -- it is sorted LEXICOGRAPHICALLY BY SEQUENCE (`sorted(set(seqs))`, kernel line 580; verified sorted and all-unique on the committed file). The GC block structure is an ARTEFACT of that sort (A<C<G<T, so A-rich sorts early), not species structure.",
+    "what_stands": "Every NUMBER here is unchanged and correct -- they are arithmetic on the real file. The conclusion that l1_6792 is confounded and is not a duration point stands and is STRENGTHENED.",
+    "what_the_real_mechanism_makes_worse": "l1_6792 trained on lines 0..13,584, EVERY ONE beginning with the letter A; it never saw a sequence beginning with C, G or T (1 of 4 first bases, 64 of 256 four-base prefixes). The scorer's features are 4-mers, so this bears directly on the reported quantity.",
+    "numbers_in_this_file_are_BYTE_UNCHANGED": true
+  }
 }
