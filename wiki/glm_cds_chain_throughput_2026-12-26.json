@@ -912,5 +912,55 @@
       "queue_is_unbilled": "confirmed -- quota unchanged across 30 min of queue",
       "queue_variance": "80 min to 3.5 h on the only two samples, so 30 min is unremarkable"
     }
+  },
+  "DROP_LIST_FIXED_IN_ADVANCE_AND_A_VACUOUS_CHECK_CAUGHT_2026-12-27_0038": {
+    "THE_DEFECT_FIRST_BECAUSE_IT_IS_THE_LESSON": {
+      "what_happened": "my first extraction of the scoring seed list used a non-greedy pattern that stopped at the first quote and captured NOTHING. The run then printed 'scoring seeds absent from base: 0' and a drop list of all 46.",
+      "why_it_is_dangerous": "the absent-count read GREEN -- but it was green because the set was EMPTY, not because the seeds pair. A universal check over an empty set always passes.",
+      "it_was_caught_by_ARITHMETIC_not_by_reading": "23 scoring seeds against 46 base must leave 23 dropped; the broken run claimed 46 dropped, which cannot reconcile. The fixed version asserts the extraction found something, prints how many seeds it actually checked, and reconciles the parts against the whole.",
+      "family": "same class as 'a universal quantifier over an empty set is a pass' and 'a test that errors looks like a finding'."
+    },
+    "THE_REAL_ANSWER": {
+      "scoring_seeds": 23,
+      "base_cds_seeds": 46,
+      "scoring_seeds_absent_from_base": 0,
+      "non_vacuity": "the pairing check examined 23 seeds, not zero",
+      "drop_list": [
+        11,
+        131,
+        137,
+        139,
+        149,
+        151,
+        157,
+        163,
+        167,
+        173,
+        179,
+        181,
+        191,
+        193,
+        197,
+        199,
+        211,
+        223,
+        227,
+        229,
+        233,
+        239,
+        241
+      ],
+      "drop_count": 23,
+      "arithmetic": "46 - 23 = 23, reconciles",
+      "seed_11_is_correctly_dropped": "it is the extra seed the l3 arm carries and the l4 arm does not"
+    },
+    "WHY_THIS_MATTERS_NOW": "the drop list is DETERMINED by the kernel's fixed seed list, so it is knowable BEFORE the scoring run. Settling it here means grade time is mechanical, and a pairing problem would have surfaced now rather than after 1.8 h of GPU. The 23 flags match the count exercised at 20:08.",
+    "A_STALE_COMMENT_NOTED_NOT_FIXED": "the line above the seed list reads 'Default is Arm A's five' while the list holds 23. Prose drift beside live data; it changes no behaviour and the kernel is byte-frozen mid-chain, so it is recorded rather than edited.",
+    "status_at_check": {
+      "chunk_f": "QUEUED for about an hour",
+      "quota_used_h": 19.28,
+      "queue_unbilled": "confirmed again",
+      "queue_range_seen": "80 min to 3.5 h over two samples, so an hour is unremarkable"
+    }
   }
 }
