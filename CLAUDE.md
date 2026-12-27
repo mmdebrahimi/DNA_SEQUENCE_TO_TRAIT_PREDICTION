@@ -67,7 +67,20 @@ greedy DE 92% vs 1.2%. Scoring and designing are different tasks.
 **AlphaGenome: the ARCHITECTURE does NOT transfer** (1 Mb context / U-Net / contact maps exist for
 enhancer–promoter interaction; a bacterial promoter is 100–300 bp) — **the TRAINING METHOD does.** Measured
 2026-10-07: the oracle converts ρ 0.59 into **79% of achievable SELECTION value at k=10** (GC 13%), so the
-scoring half is adequate and the **GENERATOR is the bottleneck**; self-distillation is **DEGENERATE on a
+scoring half is adequate and the **GENERATOR is the bottleneck** -- **BUT THAT INFERENCE IS GRID-SCOPED AND ITS
+GENERALITY WAS RETRACTED THE SAME DAY, by an artifact this line did NOT cite until 2026-12-27:
+`wiki/glm_genomewide_oracle_result_2026-10-07.md`, whose opening line is "This retracts the generality of
+today's earlier headline."** The 0.59 and the 79% were measured on a DESIGNED sigma70 GRID. Tested against
+GSE144621 (321,123 sheared MG1655 genomic fragments, downloaded and measured) the feature ranking does not
+merely weaken, it **INVERTS**: on genomic peak tiles the oracle sits at **29% of ceiling and LOSES TO GC
+CONTENT**. So "the scoring half is adequate" holds for grid-like sequence and FAILS for genome-like
+sequence, and "the generator is the bottleneck" is NOT established for the genomic distribution -- that
+artifact's own conclusion is **"Generator and oracle must be validated on the same distribution, and right
+now they are not."** Quote the 79% as GRID-SPECIFIC, never as a general statement about which half is
+limiting. It also RAISES the value of a learned representation rather than lowering it (fixed features
+demonstrably fail to transfer; ceiling 0.941, crude baseline 0.300). Note the CDS duration arm scores with
+a DISTINGUISHABILITY classifier, a THIRD instrument that connects to neither -- do not treat its numbers as
+evidence about the oracle. self-distillation is **DEGENERATE on a
 linear oracle** (student–teacher agreement **1.0000**) → **forbidden until a learned representation lands**,
 DISCHARGED 2026-11-18; its real-data validation half STANDS. `wiki/alphagenome_lessons_actionable_2026-10-07.md` +
 `glm_oracle_selection_result_2026-10-07.md`.

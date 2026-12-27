@@ -1725,5 +1725,30 @@
       "the decomposition's own words are 'small, not proven zero'. Treating it as exactly 0.6329 is a point estimate standing in for a distribution.",
       "none of this changes the PRIMARY verdict, which was INDETERMINATE_UNDERPOWERED before and remains so."
     ]
+  },
+  "THE_PREMISE_THIS_MONTH_WAS_AIMED_AT_WAS_RETRACTED_IN_OCTOBER_AND_THE_ORIENTATION_FILE_NEVER_CARRIED_IT_2026-12-27_1045": {
+    "how_it_was_found": "a FRAMING check rather than a measurement. Asked whether distinguishability is even the right target, then checked the record before treating it as an insight -- and the record had already asked it. wiki/generator_hypotheses_2026-11-18.md item M1 names the exact open check: the 79%-selection-value figure was computed 'on whatever candidate pool that run used ... Read the pool's construction before resting anything on it.'",
+    "the_answer": {
+      "pool": "a DESIGNED sigma70 grid, not a generator's output and not natural sequence",
+      "retraction_artifact": "wiki/glm_genomewide_oracle_result_2026-10-07.md -- SAME DAY as the figure it retracts; opening line 'This retracts the generality of today's earlier headline.'",
+      "what_was_tested": "GSE144621, 321,123 sheared E. coli MG1655 genomic fragments, downloaded and measured",
+      "result": "the feature ranking does not merely weaken, it INVERTS. On genomic peak tiles the oracle is at 29% of ceiling and LOSES TO GC CONTENT.",
+      "its_own_conclusion_verbatim": "Generator and oracle must be validated on the same distribution, and right now they are not."
+    },
+    "THE_DEFECT_FIXED": {
+      "where": "CLAUDE.md:69-70",
+      "asserted": "'the scoring half is adequate and the GENERATOR is the bottleneck', citing alphagenome_lessons_actionable + glm_oracle_selection_result",
+      "measured_2026-12-27": "grep -c glm_genomewide_oracle CLAUDE.md returned 0 -- the orientation file every session reads FIRST never cited the retraction, for eleven weeks.",
+      "fixed": "amended in place with the scope, the inversion, the 29%-of-ceiling figure and the retraction's own conclusion. Count is now 1.",
+      "error_class": "a correction that did not reach every surface that restates the claim -- the project's own recurring pattern, here on its primary orientation surface."
+    },
+    "WHY_THIS_MATTERS_MORE_THAN_THE_DURATION_RESULT": "'the generator is the bottleneck' is the premise this month's ~30 GPU-hours were aimed at. It is GRID-SCOPED and was never established for the genomic distribution. I restated the un-retracted version earlier TODAY, from CLAUDE.md, as though it were standing record.",
+    "a_distinction_I_am_NOT_collapsing": "the CDS duration arm scores with a DISTINGUISHABILITY classifier (glm/falsifier.py), which is a THIRD instrument -- not the sigma70 expression oracle. Its numbers are NOT evidence about the oracle and the oracle's failure is NOT evidence about them. Three instruments, three distributions, and the cross-validation between them is what the October artifact says is missing.",
+    "what_this_does_NOT_establish": [
+      "that the generator is NOT the bottleneck -- the honest state is UNDETERMINED for genome-like sequence, not inverted",
+      "anything about the duration result, which stands on its own instrument",
+      "that the 79% figure is wrong -- it is correct and grid-specific; only the unscoped inference drawn from it was wrong"
+    ],
+    "the_live_consequence": "before buying more generator work, validate generator and oracle on the SAME distribution. The October artifact also notes this RAISES the value of a learned representation (fixed features demonstrably fail to transfer; ceiling 0.941, crude baseline 0.300)."
   }
 }
