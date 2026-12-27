@@ -1222,5 +1222,39 @@
       "remaining_h": 8.39
     },
     "note_on_the_first_reading": "in the same command the quota grep ALSO printed nothing, so both calls in that message likely hit the same blip. The second, unfiltered quota call succeeded immediately."
+  },
+  "MY_OWN_PULL_NOTE_WAS_WRONG_AND_THE_INTERFACE_I_HUNTED_WAS_A_SUBCOMMAND_ALL_ALONG_2026-12-27_0538": {
+    "trigger": "the run is ~78 min in and the next tick is a plausible finish, so I re-read my own recorded next-step rather than discovering it under time pressure.",
+    "WHAT_I_HAD_WRITTEN_AND_WHY_IT_IS_WRONG": {
+      "note": "'kernels output ... -o (no file-pattern; the grid IS the data file)'",
+      "wrong_part_1": "the kernel emits ONLY per-cell arm_*.json files -- 47 of them in the comparable pull -- and NO grid. The grid.json sitting in that directory is the LOCALLY ASSEMBLED one (it matches the documented --out grid.json), not a download.",
+      "wrong_part_2": "the documented pull USES a pattern: --pattern 'arm_.*\\.json'. My note said no pattern.",
+      "cost_avoided": "following my own note would have pulled without a pattern and then hunted for a grid file the kernel never writes -- at the exact moment the result lands."
+    },
+    "THE_CORRECTED_TWO_STEP": [
+      ".venv/Scripts/python.exe scripts/kaggle_push_poll.py pull emanueleebrahimi/glm-cds-scoreonly-final <dir> --pattern 'arm_.*\\.json'",
+      ".venv/Scripts/python.exe scripts/build_cds_grid_from_arms.py --dir <dir> --out <dir>/grid.json",
+      "then grade <dir>/grid.json with the pre-flown invocation"
+    ],
+    "verified_not_assumed": {
+      "subcommands": [
+        "push",
+        "status",
+        "pull",
+        "files",
+        "logs"
+      ],
+      "pull_signature": "pull [-h] [--pattern PATTERN] slug dest",
+      "pattern_is_a_regex": "the help says so explicitly -- 'not a glob'",
+      "why_verified": "the docstring could have been stale; I checked --help rather than trusting prose, and the earlier 'the documented usage is wrong' claim about this same script was RETRACTED, so prose here is right but still worth confirming"
+    },
+    "THE_SHARPER_FINDING": "a `files` subcommand EXISTS on this script -- and that is the interface I failed to find at 01:08 by guessing two nonexistent KaggleApi method names. The answer was a subcommand of a wrapper I already use every tick. I was searching the vocabulary of the REMOTE API instead of checking what this repo's own tooling already offers. Same shape as the standing rule to index by the resource you are TOUCHING rather than the capability you are BUILDING.",
+    "timing": {
+      "quota_h": 22.1,
+      "billed_since_push_h": 1.29,
+      "elapsed_min": 78,
+      "remaining_h": 7.9,
+      "billing_tracks_wallclock": "1.29 h billed vs ~78 min elapsed -- 1:1, fourth confirmation"
+    }
   }
 }
