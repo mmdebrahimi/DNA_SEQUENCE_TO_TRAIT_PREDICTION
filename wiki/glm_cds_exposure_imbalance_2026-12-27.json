@@ -1,0 +1,85 @@
+{
+  "record": "glm-cds-exposure-imbalance-measured",
+  "date": "2026-12-27",
+  "what_this_is": "A LOCAL, zero-GPU measurement that tests MY OWN named candidate from earlier today (the no-shuffle traversal) against the committed corpus. It CONSTRAINS the hypothesis rather than confirming it, and it corrects one published claim.",
+  "CORRECTION_TO_TODAYS_STRATEGIC_CLOSE": {
+    "what_I_published": "'No trained checkpoint beats base, AND the earliest (l1_6792) is SIGNIFICANTLY WORSE' -- mean -2.4474, training-widened CI95 [-4.7707, -0.1241], the only interval excluding zero and so the arm's only statistically significant result.",
+    "what_is_now_measured": "l1_6792 trained on only 0.2308 of ONE pass through a corpus that is GENOME-GROUPED and NEVER SHUFFLED, so it saw the first ~13,585 lines ONLY. Those lines are a LOW-GC region: its exposure-weighted mean GC is 0.471953 against the corpus mean 0.532166 -- a shift of 6.02 PERCENTAGE POINTS of GC.",
+    "why_that_is_outcome_determinative": "GC content is the feature the sibling genomic arm measured as DOMINANT for this very discriminator (wiki/glm_genomewide_oracle_result_2026-10-07.md: on genomic peak tiles the oracle sits at 29% of ceiling and LOSES TO GC CONTENT). So l1 is not simply 'a shorter-trained model' -- it is a model trained on a materially GC-SHIFTED SUBSET.",
+    "the_corrected_statement": "l1_6792 must NOT be read as the duration curve's left endpoint. It conflates DURATION with DISTRIBUTION, and it is the point that carried the only significant result. 'The earliest checkpoint is significantly worse than no fine-tuning' is now CONFOUNDED, not refuted -- the deficit may be real, but duration is no longer the only candidate cause.",
+    "what_SURVIVES_unchanged": "'No trained checkpoint is significantly BETTER than base' -- that claim rests on l3/l4a/l4b, all of which are near-balanced (see below), so it is untouched."
+  },
+  "THE_MEASUREMENT": {
+    "corpus": ".l4log/glm_cds_cond_corpus.txt -- 58,858 non-empty lines, 35,373,658 bytes, sha256 3060d3279a478af8",
+    "grouping_is_MEASURED_not_assumed": "mean GC over 40 equal chunks swings 0.377 -> 0.644, window-200 means span 0.335 to 0.680, with sustained high- and low-GC regions and sharp jumps (largest d=0.184 near line 32,800). That is species structure; an interleaved corpus would be flat.",
+    "exposure_table_eff_GC_is_the_training_distribution_as_the_model_SAW_it": [
+      {
+        "checkpoint": "base",
+        "passes": 0.0,
+        "eff_GC": null,
+        "dev_ppm": null,
+        "percent_closed": 8.63
+      },
+      {
+        "checkpoint": "l1_6792",
+        "passes": 0.2308,
+        "eff_GC": 0.471953,
+        "dev_ppm": -60212.6,
+        "percent_closed": 6.18132
+      },
+      {
+        "checkpoint": "l2_61198",
+        "passes": 2.0795,
+        "eff_GC": 0.528037,
+        "dev_ppm": -4128.8,
+        "percent_closed": 5.701422
+      },
+      {
+        "checkpoint": "l3_88287",
+        "passes": 3.0,
+        "eff_GC": 0.532166,
+        "dev_ppm": 0.0,
+        "percent_closed": 11.295784
+      },
+      {
+        "checkpoint": "l4_118786",
+        "passes": 4.0364,
+        "eff_GC": 0.531084,
+        "dev_ppm": -1081.4,
+        "percent_closed": 10.2945
+      },
+      {
+        "checkpoint": "l4_265948",
+        "passes": 9.0369,
+        "eff_GC": 0.531676,
+        "dev_ppm": -489.2,
+        "percent_closed": 7.1512
+      }
+    ],
+    "corpus_mean_GC": 0.532166
+  },
+  "THE_HYPOTHESIS_IS_CONSTRAINED_NOT_CONFIRMED_and_this_is_the_main_result": {
+    "what_holds": "Imbalance is REAL and is LARGE for exactly ONE checkpoint (l1, 6.02 pp of GC). Every other checkpoint is within 0.41 pp.",
+    "what_FAILS": "It cannot explain the ordering. l2_61198 deviates by only -4,129 ppm (0.41 pp) yet scores LOWEST of all six (5.70). And the three near-balanced points span 5.70 to 11.30 -- an ~5.6-point spread at essentially IDENTICAL exposure, which exposure cannot account for.",
+    "it_also_fails_on_its_own_ranking": "Among the three best-balanced points the balance ORDER is l3 (0) > l4_265948 (-489) > l4_118786 (-1081), while the SCORE order is l3 > l4_118786 > l4_265948. Balance and score DISAGREE on the last two.",
+    "correlation": "|deviation| vs percent_closed over the 5 trained points: Pearson r = -0.4718, n=5. Weak and underpowered; reported for completeness, NOT leaned on.",
+    "I_PREDICTED_THIS_FAILURE_BEFORE_MEASURING": "Earlier today I recorded the no-shuffle traversal as 'a named candidate, not a cause, because it does not explain the ordering -- l2, nearest a boundary among the low points, is lowest of them all.' The measurement confirms that prediction rather than overturning it.",
+    "so_the_honest_scope": "Exposure imbalance explains l1's deficit as a CANDIDATE cause and explains nothing else. It is a CONFOUND on one point, not a mechanism for the curve."
+  },
+  "A_PROVENANCE_DISCREPANCY_FOUND_AND_RECORDED": {
+    "what": "wiki/glm_cds_corpus_manifest.json records n_sequences = 58,879 over 18 genomes; the conditioned corpus actually trained on holds 58,858 lines -- 21 FEWER. Its sha256 also differs from the manifest's corpus_sha256.",
+    "reading": "These are DIFFERENT artifacts -- the manifest describes the UNCONDITIONED corpus, the trained file is the CONDITIONED one. Not a drift signal.",
+    "why_it_matters": "58,858 is the figure that ties out to the recorded n_sequences and to steps_per_epoch 29,429 x batch 2, so the epoch conversion published earlier today used the RIGHT number. A future reader comparing against the manifest would get 58,879 and a slightly wrong epoch axis."
+  },
+  "WHAT_THIS_DOES_NOT_SAY": [
+    "It does NOT show the GC shift CAUSED l1's deficit -- no counterfactual was run. It shows the two are confounded in the one point that carried the significant result.",
+    "It does NOT rehabilitate the 3-epoch peak as a discovery: l3's exactness is still the PLAN's pre-registered number, and l3's zero deviation is true BY CONSTRUCTION of an exact whole pass.",
+    "It does NOT explain the curve. Four of five trained points are near-balanced and still span ~5.6 points.",
+    "GC is one summary statistic. A partial pass shifts every compositional property at once; GC is simply the one with measured relevance to this discriminator."
+  ],
+  "honest_limits": [
+    "One corpus, one ordering, computed from the committed file rather than re-derived from the genomes.",
+    "percent_closed values are read from the committed grid, not recomputed here.",
+    "n=5 trained points; no correlation over 5 points settles anything."
+  ]
+}
