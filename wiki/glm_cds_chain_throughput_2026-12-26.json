@@ -898,5 +898,19 @@
       "refresh": "2027-01-02",
       "projected_remaining_spend": "F about 1.5 h + scoring about 1.8 h = about 3.3 h, ending near 22.6 of 30.00"
     }
+  },
+  "THE_ARM_LABEL_IS_DECORATIVE_AND_THAT_IS_WHERE_THE_RISK_MOVES_2026-12-27_0008": {
+    "what_was_checked": "whether anything downstream derives a NUMBER from the arm label string, since the final arm needs a name and the existing ones look like l3_88287 / l4_118786 -- a name that encodes its own step.",
+    "measured": "grade_cds_duration_nway.py parses NO step from any label and computes no e-folds at all. It is a pure paired contrast between two named arms, generic over --minuend/--subtrahend by its own comment. No int() or float() is ever applied to an arm, label or key.",
+    "non_vacuity": "531 lines, 'minuend' appears 13 times, 'arm' 41 times -- so the grep examined real content rather than silently matching nothing.",
+    "THE_CONSEQUENCE_AND_IT_IS_THE_OPPOSITE_OF_THE_OBVIOUS_ONE": "because the label is a dictionary key and nothing more, a label whose embedded number DISAGREES with the checkpoint's real step cannot be caught by any machine. The three gates in the scoring kernel all check expected_step -- the RESOLVER key -- and none of them looks at the name.",
+    "SO_THE_RULE": "DERIVE the final label from F's reported reached_step, never from the 265948 target. If F stops short for any reason, a label reading l5_265948 beside a checkpoint at a different step is a silently false record that grades perfectly.",
+    "family": "this is the same class as 'a component's name is a hypothesis about its behaviour' -- the name is not checked, so it must be written from the measurement.",
+    "status_at_check": {
+      "chunk_f": "QUEUED",
+      "quota_used_h": 19.28,
+      "queue_is_unbilled": "confirmed -- quota unchanged across 30 min of queue",
+      "queue_variance": "80 min to 3.5 h on the only two samples, so 30 min is unremarkable"
+    }
   }
 }
