@@ -721,5 +721,39 @@
       "elapsed": "72 of 240 min",
       "projected_completion": "~23:26 local"
     }
+  },
+  "CHUNK_F_STOPS_AT_TARGET_NOT_AT_BUDGET_2026-12-26_2108": {
+    "question": "chunk F needs far fewer steps than its 240-minute budget allows. Does the kernel STOP at the cumulative target, or burn the whole budget? This decides both the quota projection and whether the final step equals the declared target.",
+    "ANSWER_READ_FROM_THE_LOOP": {
+      "mechanism": "the training loop is `for k in range(plan['first_visit'], plan['last_visit_exclusive'])` -- a BOUNDED range derived from link_visit_plan(resume_step, total_steps, ...), so it ENDS at the target by construction. There is no run-until-the-clock-stops branch.",
+      "only_early_exit": "`if mins() > train_cut_min: stop = True; break` -- the wall-clock cut, which is exactly what fired on chunk D.",
+      "and_LINK_TARGET_STEPS_REPLACES_total_steps": "note('link_target_steps', from_steps=total_steps, to_steps=LINK_TARGET_STEPS) -- so total_steps IS 265948 for every link in this chain, which is why E and F need no kernel edit."
+    },
+    "PREDICTION_WITH_ITS_OWN_FALSIFIER": {
+      "measured_rate": "140.42 steps/min (chunk D: 33701 steps in 240.0 min)",
+      "chunk_d_ended": 215870,
+      "chunk_e_projected": 249571,
+      "chunk_f_needs": 16377,
+      "chunk_f_minutes": 117,
+      "chunk_f_hours": 1.94,
+      "falsifier": "if chunk F's log carries a `link_shortfall` note, the chain FELL SHORT and a chunk G is a decision to make. Absence of that note means reached_step == 265948 exactly.",
+      "does_NOT_replace_the_read": "the final expected_step must still be READ from F's log, because it is the RESOLVER KEY (verified 20:38), not merely a label. A prediction is not a measurement."
+    },
+    "QUOTA_PROJECTION_REVISED_DOWNWARD": {
+      "now": 16.97,
+      "plus_E_remaining": 19.27,
+      "plus_F_1.94": 21.21,
+      "plus_scoring_1.80": 23.01,
+      "of": 30.0,
+      "margin_h": 6.99,
+      "what_changed": "F was being budgeted as a full ~4 h chunk; it is ~1.94 h because it stops at the target. The margin is unchanged in practice because the earlier projection already used ~2.0 h for F -- this CONFIRMS that figure rather than revising it."
+    },
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 16.97,
+      "delta": "+0.50, on rate",
+      "elapsed": "102 of 240 min",
+      "projected_completion": "~23:26 local"
+    }
   }
 }
