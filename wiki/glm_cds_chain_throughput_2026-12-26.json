@@ -1136,5 +1136,38 @@
       "the pre-registered projection",
       "and now the reconcile pin"
     ]
+  },
+  "THE_BLOCK_A_EXCLUSION_IS_STRUCTURAL_NOT_ENFORCED_BY_THE_DROP_FLAGS_2026-12-27_0408": {
+    "why_checked": "the planned grading passes 23 --drop-seed flags, but the final run scores a DIFFERENT 23 seeds. Whether the flags remove anything is a measurable question, and I carry a RETRACTED claim on exactly this point ('--drop-seed 11 removes nothing'), so it was measured rather than reasoned.",
+    "measured": {
+      "drop_list_n": 23,
+      "new_run_seed_list_n": 23,
+      "overlap_drop_vs_new_run": 0,
+      "base_arm_n": 46,
+      "base_AND_drop": 23,
+      "base_AND_new_run": 23,
+      "base_is_exactly_the_disjoint_union": "23+23=46, no overlap, no extras -- the base arm was built to span BOTH blocks",
+      "pairable_new_run_AND_base": 23,
+      "removed_by_drop_flags": 0,
+      "surviving_primary_n": 23,
+      "new_run_seeds_absent_from_base": 0
+    },
+    "THE_FINDING": "the drop flags remove ZERO cells from this primary. What keeps the read cells out of the headline is the SEED LIST COMPILED INTO THE KERNEL, not the grader's flags. The exclusion is achieved BY CONSTRUCTION in the experiment design. Describe its provenance that way; re-running the grading WITHOUT the flags would yield an identical number, so the flags are not what protects the result.",
+    "WHY_THE_FLAGS_STAY": "harmless; they carry the --drop-reason string that marks provenance (the only identifying mark a grader can emit, per the 0308 finding); and they WOULD fire if the final grid unexpectedly carried an excluded seed. An inert backstop is fine -- claiming it as the mechanism is not.",
+    "WHAT_THIS_CONFIRMS_ABOUT_POWER": "pairable n = 23 EXACTLY, which is the n the half-width 2.9116 was computed for. All 23 new-run seeds are present in base (0 missing) -- had one been absent, n would fall to 22 and the interval would widen. A real check, not a formality.",
+    "NOT_YET_DONE": "this is verified against the committed base grid and the PLANNED seed list. Re-verification against the REAL final grid still stands -- the chunk1 anchor arm carried 24 seeds (23 + the reconcile seed 11), so the final anchor arm will likely do the same while the minuend carries 23.",
+    "scoring_run": {
+      "status": "QUEUED at 04:08",
+      "queued_min": 90,
+      "quota_used_h": 20.81,
+      "queue_samples_min": [
+        30,
+        60,
+        80,
+        90,
+        210
+      ]
+    },
+    "trap_hit_again": "cp1252 stdout raised UnicodeEncodeError on a set-intersection symbol; ASCII-only output is the standing fix"
   }
 }
