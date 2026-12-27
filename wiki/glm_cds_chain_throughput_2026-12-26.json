@@ -1750,5 +1750,32 @@
       "that the 79% figure is wrong -- it is correct and grid-specific; only the unscoped inference drawn from it was wrong"
     ],
     "the_live_consequence": "before buying more generator work, validate generator and oracle on the SAME distribution. The October artifact also notes this RAISES the value of a learned representation (fixed features demonstrably fail to transfer; ceiling 0.941, crude baseline 0.300)."
+  },
+  "THE_NEXT_ARM_WAS_ALREADY_RUN_AND_ALREADY_SUCCEEDED_AND_THREE_SURFACES_SAID_OTHERWISE_2026-12-27_1115": {
+    "what_I_was_about_to_do": "run scripts/fba_strain_design.py as the next high-VOI move, on the authority of wiki/generator_hypotheses_ranked_researched_2026-11-18.md TIER 0, whose verdict reads 'Action: run it. Cheapest real step in the whole set, no quota, and it serves the north star directly.' My own resume checkpoint carried that forward as the continue-hint. ONE command away from a duplicate.",
+    "why_I_did_not": "the user's standing instruction is to check the ledger before every run so the same thing is not run twice. The Kaggle ledger does not cover LOCAL runs, so I listed wiki/ for the artifact the document said did not exist.",
+    "what_is_actually_there": {
+      "count": 10,
+      "2026-08-07": "fba_strain_design_succ_{json,md} + _anaerobic + _cell -- designs: 0, a real negative, THREE MONTHS BEFORE the document that calls it unrun",
+      "2026-11-18": "fba_design_{enumeration,milp,milp_long,anaerobic}.json -- milp_long verdict 'milp-truncated-by-its-own-time-limit-no-claim'",
+      "2026-11-19": "fba_design_restricted_pool.json -- verdict 'designs-exist-the-wall-was-the-candidate-pool', THE DAY AFTER the ranking document"
+    },
+    "THE_RESULT_ITSELF": {
+      "headline": "iML1515 DOES admit growth-coupled D-lactate designs and they are strong: 63 coupled designs found EXHAUSTIVELY in seconds",
+      "edits": "knock out PTAr + ACALD + PFL (also ACKr+ALCD2x+PFL, PTAr+ALCD2x+PFL)",
+      "guarantee": "13.42495 mmol/gDW/h of D-lactate at EVERY growing flux distribution, strain still grows 0.115583 /h",
+      "fraction_of_ceiling": "~67% of the 20.0 theoretical max (2 lactate per glucose at uptake 10.0)",
+      "coupling": "OBLIGATORY -- the cell cannot grow without making the product",
+      "why_it_matters": "this is the north star's step 2 DONE once, deterministically: name a trait, get the genome edits. CLAUDE.md did not mention it at all until today."
+    },
+    "THE_MECHANISM_AND_IT_GENERALISES": "the unrestricted search evaluated 780 pairs of a possible 2.57 MILLION and found nothing because the pair/triple pool is PRE-RANKED, and a pre-ranked shortlist is BLIND to a combination whose members are individually unremarkable. PFL scores EXACTLY 0.0 alone -- knocking it out raises the product CEILING while leaving the FLOOR at zero -- and is in every top design, so it can never be promoted and the triple is never built. A 13-reaction pool chosen for competing with lactate over fermentative carbon and redox evaluates 78 pairs + 286 triples and finds 63. Saved as a cross-project memory.",
+    "the_null_that_was_read_too_widely": "the depth-1 exhaustive result (no SINGLE knockout couples D-lactate) is TRUE and STANDS. Coupling first appears at DEPTH 2. A correct single-item null was available to be read as evidence the space was empty.",
+    "SURFACES_CORRECTED": [
+      "wiki/generator_hypotheses_ranked_researched_2026-11-18.md -- TIER 0 banner",
+      "wiki/generator_hypotheses_2026-11-18.md -- same claim, same banner",
+      "CLAUDE.md -- the RESULT added under the north-star line, with the artifact's own honest limits"
+    ],
+    "scope_I_am_keeping": "STOICHIOMETRIC prediction, a HYPOTHESIS FOR THE BENCH and not a validated strain. No regulation, kinetics, toxicity, burden or constructibility. ONE target / ONE model / ONE anaerobic condition / one growth floor, and coupling is FLOOR-DEPENDENT (0.0027 at a 10% floor vs 12.28 at 99% for the same strain). Exhaustive over a pool I did not choose and that is itself a hypothesis.",
+    "third_instance_tonight": "an orientation document asserting something the artifacts it describes refute -- after the retracted variance intervals and the grid-scoped oracle premise. This one would have cost a duplicate run rather than a wrong sentence."
   }
 }

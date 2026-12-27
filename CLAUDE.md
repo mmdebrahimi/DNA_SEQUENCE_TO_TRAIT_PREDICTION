@@ -47,6 +47,24 @@ EVERY cold read, is the most expensive, and is numbered 0 because it mis-frames 
 — *SHIPPED as `dna-identify`* -> (2) which sections jointly make a phenotype -> (3) act in bacteria -> (4)
 climb to animals. **AMR was substrate #1, NOT the subject.** Status: `memory/project_dna_decode_north_star.md`.
 
+**STEP 2 HAS BEEN DONE ONCE, DETERMINISTICALLY, AND THIS FILE DID NOT RECORD IT UNTIL 2026-12-27.**
+`wiki/fba_design_restricted_pool_2026-11-19.json` names a trait (secrete D-lactate) and returns the GENOME
+EDITS that force it: knock out **`PTAr` + `ACALD` + `PFL`** (or `ACKr`+`ALCD2x`+`PFL`, or `PTAr`+`ALCD2x`+`PFL`
+-- 63 coupled designs, found EXHAUSTIVELY in seconds, no quota). The best **GUARANTEES 13.42495 mmol/gDW/h of
+D-lactate at EVERY growing flux distribution** while the strain still grows at 0.115583 /h -- ~67% of the 20.0
+theoretical ceiling (2 lactate per glucose at uptake 10.0). That is `OBLIGATORY` coupling: the cell cannot grow
+without making the product. **Honest scope, from the artifact's own limits: a STOICHIOMETRIC prediction and a
+HYPOTHESIS FOR THE BENCH, never a validated strain** -- FBA models no regulation, kinetics, toxicity, burden or
+constructibility; reaction-level knockouts are not always realisable by deleting genes; ONE target / ONE model /
+ONE anaerobic condition / one growth floor, and the coupling definition is FLOOR-DEPENDENT (same strain: 0.0027
+at a 10% floor vs 12.28 at 99%). The pool of 13 reactions was selected on biological grounds, so the search is
+exhaustive over THAT POOL, not over the model -- a pool is a hypothesis too. **Two documents
+(`wiki/generator_hypotheses{,_ranked_researched}_2026-11-18.md`) still ranked this capability as NEVER RUN with
+'no artifact in wiki/' -- both corrected 2026-12-27; ten artifacts existed, two of them three months earlier.**
+**The reusable mechanism: a PRE-RANKED candidate shortlist cannot find a combination whose members are
+individually unremarkable.** `PFL` scores exactly 0.0 alone and sits in every top design, so the unrestricted
+run evaluated 780 pairs of 2.57 MILLION and found nothing while a 13-reaction pool found 63.
+
 ## The GLM — the product (orientation error 0 in full)
 
 **The GLM is the deliverable; the deterministic catalog was a BRIDGE, built only so there was any number to
