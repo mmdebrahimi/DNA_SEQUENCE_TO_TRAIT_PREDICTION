@@ -962,5 +962,22 @@
       "queue_unbilled": "confirmed again",
       "queue_range_seen": "80 min to 3.5 h over two samples, so an hour is unremarkable"
     }
+  },
+  "THE_SECOND_SCORING_DEPENDENCY_IS_VERIFIED_BY_A_COMPLETED_RUN_2026-12-27_0108": {
+    "the_dependency": "the scoring run attaches TWO notebooks, not one: the finished chain link AND the older glm-cds-chain-l3, whose checkpoint the reconcile gate reloads. If l3's output were gone, scoring would queue, spend its slot and then refuse.",
+    "what_was_checked": {
+      "glm-cds-chain-l3": "COMPLETE and its output is still retrievable",
+      "glm-cds-scoreonly-chunk1": "COMPLETE"
+    },
+    "WHY_THE_SECOND_LINE_IS_THE_REAL_EVIDENCE": "the chunk1 scoring run SCORED l3_88287 by attaching this exact notebook, and its grid holds 24 committed l3 cells. That proves the checkpoint was reachable AND loadable from an attached-source mount in a real completed run -- which a file listing cannot show, since a listing establishes only that a name appears.",
+    "A_WRONG_TURN_WORTH_RECORDING": "I first reached for a file listing and guessed two API method names that do not exist in this CLI version. Two failed guesses is the signal to stop hunting the surface and ask what already answers the question -- a completed run on the real boundary outranks any listing, and it was already in hand.",
+    "related_standing_lesson": "a listing size field is not the file size, and presence by NAME is all a listing establishes.",
+    "chunk_f_live": {
+      "status": "RUNNING",
+      "started_about": "00:43 local, inferred from quota moving +0.42 h across the interval",
+      "quota_used_h": 19.7,
+      "expected_complete": "about 02:10 local, from 13,078 steps at the measured 155 steps/min",
+      "projected_quota_after_f": "about 20.8 of 30.00, then scoring takes it to about 22.6"
+    }
   }
 }
