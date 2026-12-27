@@ -1657,5 +1657,73 @@
       "that 4-mer composition is fine -- the model-vs-real figure of 0.91 says it is detectably wrong; only the MARKOV comparison was refused",
       "anything about other corpora or architectures"
     ]
+  },
+  "THE_VARIANCE_COMPONENT_DECIDES_TWO_OF_THREE_FINDINGS_2026-12-27_1010": {
+    "STATUS": "CORRECTION to my own 09:05 claim, and it RETIRES that claim. Found by reading the ledger, which pointed at five retrain replicates already on disk.",
+    "the_rule_that_caught_it": "name which variance component the power estimate uses and confirm it is the SAME one the contrast varies. Every interval I published came from SCORING-seed variance -- 23 seeds against ONE fixed adapter -- while two of the three contrasts VARY THE TRAINING RUN. Training variance was absent from the arithmetic entirely.",
+    "the_measured_component": {
+      "source": "wiki/glm_cds_retrain_sd_n5_2026-12-24.json + glm_cds_variance_decomposition_2026-12-24.md (both PRE-EXISTING, 2026-12-24; not recomputed here)",
+      "between_replicate_training_sd": 0.6328678059390564,
+      "n_replicates": 5,
+      "df": 4,
+      "seeds_per_replicate": 10,
+      "five_distinct_trainable_digests": true,
+      "within_adapter_per_seed_scoring_sd": 3.2975,
+      "why_training_sd_is_SMALLER_than_scoring_sd": "the decomposition explains it: seed effects are partly SHARED across adapters and CANCEL in a fixed-seed-set mean. 0.6329 is explicitly scoped there as 'the right floor FOR A CONTRAST SCORED ON THIS SAME FIXED SEED SET' -- which is exactly these paired contrasts."
+    },
+    "RESULT_recomputed": {
+      "l3_88287_minus_base": {
+        "mean": 2.667,
+        "scoring_only_ci": [
+          0.1903,
+          5.1437
+        ],
+        "with_training_ci": [
+          -0.1172,
+          5.4512
+        ],
+        "se": 1.3516,
+        "df_welch": 25.2,
+        "training_draws": 1,
+        "verdict": "DIES. Was marginal at a +0.19 lower bound; adding the component the contrast actually varies pushes it across zero."
+      },
+      "l4_265948_minus_base": {
+        "mean": -1.4775,
+        "scoring_only_ci": [
+          -3.8913,
+          0.9363
+        ],
+        "with_training_ci": [
+          -4.2066,
+          1.2516
+        ],
+        "training_draws": 1,
+        "verdict": "UNCHANGED -- indeterminate either way."
+      },
+      "l4_265948_minus_l3_88287": {
+        "mean": -4.1446,
+        "scoring_only_ci": [
+          -6.5881,
+          -1.7011
+        ],
+        "with_training_ci": [
+          -7.2414,
+          -1.0478
+        ],
+        "se": 1.4796,
+        "df_welch": 19.3,
+        "training_draws": 2,
+        "verdict": "SURVIVES, and on the CONSERVATIVE accounting -- BOTH arms are trained so it carries TWO training draws, twice the added variance, and still excludes zero."
+      }
+    },
+    "WHAT_I_NOW_RETIRE": "the 09:05 claim 'fine-tuning DOES help at the right duration'. It was a claim about FINE-TUNING (which varies training) computed from an interval that only varied SCORING. On the correct accounting it is indeterminate. The 0905 key's l3_minus_base reading is superseded by this one.",
+    "WHAT_SURVIVES_AND_IS_NOW_THE_ONLY_SIGNIFICANT_RESULT_ON_THIS_ARM": "training the SAME chain roughly three times longer made it measurably WORSE. That is the one contrast that clears zero under the variance component it actually varies, and it does so carrying double the training penalty.",
+    "the_asymmetry_worth_keeping": "the surviving finding absorbed MORE added variance (two training draws) than the one that died (one draw). Size of effect, not favourable accounting, is what carried it: -4.14 against +2.67.",
+    "honest_limits": [
+      "the 0.6329 was measured at a DIFFERENT configuration (the arm_A / link1 era, a fixed 10-seed set) and is applied here on the ASSUMPTION that training variance is comparable at l3 and l4. That is an assumption, not a measurement.",
+      "df=4 -- the training sd is itself poorly estimated, which is why the Welch df lands near 19-25 rather than 22.",
+      "the decomposition's own words are 'small, not proven zero'. Treating it as exactly 0.6329 is a point estimate standing in for a distribution.",
+      "none of this changes the PRIMARY verdict, which was INDETERMINATE_UNDERPOWERED before and remains so."
+    ]
   }
 }
