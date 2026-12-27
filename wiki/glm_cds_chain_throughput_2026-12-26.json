@@ -1256,5 +1256,31 @@
       "remaining_h": 7.9,
       "billing_tracks_wallclock": "1.29 h billed vs ~78 min elapsed -- 1:1, fourth confirmation"
     }
+  },
+  "THE_SCORING_KERNEL_CAN_TRUNCATE_ON_TIME_AND_SAYS_SO_LOUDLY_2026-12-27_0608": {
+    "why_asked": "the run just passed the (ungrounded) 1.8 h estimate and kept going. If the kernel carries its own time budget, a partial grid with fewer than 46 cells would change the seed count and therefore the POWER -- and I would need to tell truncation from failure.",
+    "measured": {
+      "TRAIN_BUDGET_MIN": "resolves to None in the scoring kernel (defaults to '0'), correctly -- it is score-only",
+      "TIME_BUDGET_MIN": 430.0,
+      "budget_hours": 7.17,
+      "elapsed_h_now": 1.79,
+      "enforced_not_vacuous": "line 1923 carries a live `if mins() > TIME_BUDGET_MIN:` inside the cell loop -- checked, because a declared-but-unread budget is the vacuous pattern",
+      "headroom": "it would have to run ~4x longer than now to fire"
+    },
+    "WHAT_A_TRUNCATION_PRODUCES_AND_WHY_IT_IS_SAFE": {
+      "mechanism": "the kernel precomputes the expected cell set and tracks done_cells; on budget-exceeded it writes STATE['scoring_incomplete'] with at_min / n_expected / n_scored / n_missed / arms_affected, and emits a scoring_cut_by_budget note",
+      "verbatim_consequence_string": "this run cannot support an arm-to-arm comparison for the affected arms; status must NOT read COMPLETE",
+      "verdict": "LOUD, not silent. The failure I was worried about -- a partial grid quietly changing n -- is structurally prevented by a named marker in both the log and STATE."
+    },
+    "THE_LOOP_ORDER_ALREADY_IMPLEMENTS_A_STANDING_LESSON": "the cell loop is SEED-MAJOR (for seed -> for arm -> for set), so a cut drops the LAST SEEDS ACROSS BOTH ARMS rather than one whole arm. The paired comparison stays balanced with fewer pairs. That is exactly the recorded rule about ordering a budget-truncated grid so a cut costs REPLICATES, not CONDITIONS -- already built in here, not something I need to add.",
+    "ADDED_TO_THE_PRE_GRADE_CHECKLIST": "before trusting the assembled grid, grep the pulled log for `scoring_cut_by_budget` AND `scoring_incomplete`. A clean grid plus either marker means the run truncated; n must then be re-derived from the ACTUAL cells, not assumed to be 23.",
+    "timing": {
+      "quota_h": 22.6,
+      "billed_since_push_h": 1.79,
+      "elapsed_min": 108,
+      "remaining_h": 7.4,
+      "billing_tracks_wallclock": "1.79 h billed vs ~108 min elapsed -- 1:1, fifth confirmation",
+      "note": "the 1.8 h estimate is now EXCEEDED and the run continues; this is not a concern (the budget tolerates far more) but it does retire the estimate as a predictor"
+    }
   }
 }
