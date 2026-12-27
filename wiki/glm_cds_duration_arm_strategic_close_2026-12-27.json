@@ -1,0 +1,70 @@
+{
+  "record": "cds-duration-arm-strategic-close",
+  "date": "2026-12-27",
+  "what_this_is": "The duration arm's terminal reading, and a reframe it forces. Nothing new was run; every number is recomputed from committed grids through the grader's own cell()/percent_closed.",
+  "FINDING_1_NO_TRAINED_POINT_BEATS_NO_FINETUNING": {
+    "method": "paired per-seed differences vs the base arm on the SAME 23 seeds, t(0.975,df=22)=2.0739, widened by the measured between-replicate TRAINING sd 0.6328678059390564 because every one of these contrasts crosses a training boundary.",
+    "l1_6792_minus_base": {
+      "mean": -2.4474,
+      "ci95_with_training": [
+        -4.7707,
+        -0.1241
+      ],
+      "verdict": "EXCLUDES zero -- significantly WORSE than not fine-tuning"
+    },
+    "l3_88287_minus_base": {
+      "mean": 2.667,
+      "ci95_with_training": [
+        -0.1359,
+        5.47
+      ],
+      "verdict": "includes zero"
+    },
+    "l4_118786_minus_base": {
+      "mean": 1.6658,
+      "ci95_with_training": [
+        -1.528,
+        4.8595
+      ],
+      "verdict": "includes zero"
+    },
+    "l4_265948_minus_base": {
+      "mean": -1.4775,
+      "ci95_with_training": [
+        -4.2251,
+        1.27
+      ],
+      "verdict": "includes zero"
+    },
+    "THE_SENTENCE": "No trained checkpoint is significantly better than no fine-tuning at all, and the earliest one is significantly worse.",
+    "reproduction_note": "the l3 scoring-only interval recomputes to [+0.1904,+5.1437] against this morning's [+0.1903,+5.1437] -- agreement to 4 dp from an independent path (grids rather than the grader's stored halfwidth). The training-widened bound differs by ~0.02 for the same reason; the verdict is identical."
+  },
+  "FINDING_2_THE_REFRAME_DURATION_WAS_NEVER_THE_LEVER": {
+    "the_arithmetic": "percent_closed = (null - model)/(null - ceiling). Solving back from the published figures: the order-3 Markov null sits at ~0.9986, the real-vs-real noise floor (ceiling) at 0.5431, and every model checkpoint between 0.9472 and 0.9658.",
+    "what_that_means": "a discriminator separates our generated DNA from real DNA at about 0.95 AUROC, where 0.54 is the floor it would hit on real-vs-real and ~1.00 is what an order-3 Markov chain scores. The model is far closer to the Markov chain than to real sequence.",
+    "so": "the whole duration axis was moving a quantity that sits near the Markov floor. 8.63% to 11.30% of the gap closed is motion inside the bottom ninth of the range. A peak located there is a real peak and still not worth extending.",
+    "scope": "CODON mode, which is the only mode where percent_closed is arithmetically valid -- in kmer and both the null sits BELOW the ceiling on 15/24 and 9/24 seeds and the denominator inverts."
+  },
+  "FINDING_3_THE_CHEAPEST_EXPLANATION_IS_RULED_OUT": {
+    "hypothesis_tested": "that generation was misconfigured -- greedy or heavily truncated sampling would make output trivially separable and would make every duration number an artifact.",
+    "checked": "the scoring kernel's own header says it scores FREE-RUNNING samples against a SEED-MATCHED order-3 null; dna_decode/glm/generate.py defaults to temperature 1.0 and top_k 0 (full-distribution sampling, no truncation); it explicitly handles the measured transformers trap that passing temperature= to generate() is a NO-OP, builds the logits processors by hand, and calls assert_knob_wired; and the kernel names exposure bias as the failure mode it is guarding.",
+    "verdict": "SAMPLING IS NOT THE DEFECT. The separability is a property of the model's output, not of the decode settings."
+  },
+  "A_PROVENANCE_GAP_FOUND_AND_NOT_FIXED": {
+    "what": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json -- the artifact carrying every duration number -- records NO generation settings at any level. Grepped for sampling keys at the top level: none. A cell carries only {kmer, both, codon} and each mode only {null, ceiling, ceiling_values, uniform, model}.",
+    "why_it_matters": "the settings were recoverable today only by reading two kernels and a library default. A future reader comparing these numbers against a run with different decode settings has nothing in the artifact to catch the difference.",
+    "status": "RECORDED, NOT FIXED -- the grid is a committed scored artifact and back-filling a provenance field into it would be writing a value I did not observe at its run time. The right fix is for the NEXT scoring run to stamp them."
+  },
+  "WHAT_THIS_DOES_NOT_SAY": [
+    "it does NOT say fine-tuning cannot work -- it says THIS recipe at FIVE durations does not beat its own starting point on THIS readout",
+    "it does NOT close the GLM. The destination is unchanged and the method is free; what is measured is that DURATION is not the free parameter worth spending on",
+    "it does NOT say the readout is wrong. Distinguishability is a published framing and the falsifier's structure is sound (real-vs-real derives the ceiling, uniform is the power control, the null is seed-matched)",
+    "it does NOT establish why the output is separable at 0.95. That is the open question, and it is a question about REPRESENTATION or OBJECTIVE, not about how long to train."
+  ],
+  "THE_NAMED_OPEN_GAP_still_unaddressed": {
+    "from": "wiki/glm_genomewide_oracle_result_2026-10-07.md, its own closing sentence",
+    "verbatim": "Generator and oracle must be validated on the same distribution, and right now they are not.",
+    "checked_today": "no artifact exists for a same-distribution validation. The only files matching are the October oracle files themselves, which are the ORACLE side alone.",
+    "why_it_is_the_live_move": "the scoring half was validated on a designed grid and fails on genome-like sequence (29% of ceiling, losing to GC content); the generator is evaluated on CDS. Two instruments on two distributions, with no measured bridge. That gap is named, dated, cheap to attack, and has never been attacked."
+  }
+}
