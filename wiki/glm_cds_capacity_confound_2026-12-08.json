@@ -77,5 +77,15 @@
     "That the run has no in-run noise ceiling.",
     "That generation was unconditional."
   ],
-  "the_honest_status_of_the_question": "The criterion is NOT settled. A fair test needs the fine-tune and the scoring to agree on conditioning -- either train on upstream-plus-CDS pairs so continuation matches, or score unconditionally -- and needs enough steps to constitute training. Both are new arms to declare, not a re-read of this one."
+  "the_honest_status_of_the_question": "The criterion is NOT settled. A fair test needs the fine-tune and the scoring to agree on conditioning -- either train on upstream-plus-CDS pairs so continuation matches, or score unconditionally -- and needs enough steps to constitute training. Both are new arms to declare, not a re-read of this one.",
+  "VERDICT_ANSWERED_2026-12-27": {
+    "answers": "the_honest_status_of_the_question (left BYTE-UNCHANGED below -- its reasoning was correct on the evidence of 2026-12-08 and editing it would hide that the prerequisites were met elsewhere)",
+    "what_it_demanded": "two new arms: conditioning agreement, and enough steps to constitute training",
+    "both_ran": "Conditioning matched by scripts/kaggle/glm_cds_cond_link4b_kernel.py (trains on CONDITIONED PAIRS). Steps reached 265,948 -- 3.0x this file's 88,317 planned and 39x the 6,792 it actually trained.",
+    "the_answer": "codon percent_closed over six checkpoints on one common 23-seed basis: base 8.63 / l1_6792 6.18132 / l2_61198 5.701422 / l3_88287 11.295784 (PEAK) / l4_118786 10.2945 / l4_265948 7.1512. NO trained point is significantly better than base; l1 is significantly WORSE (-2.4474, CI95 with training noise [-4.7707,-0.1241]).",
+    "so": "a WEAK result, not a broken one -- the distinction this file could not make.",
+    "a_coincidence_this_file_would_have_caused": "6,792 is BOTH this run's rate-gate cap and the chain's first link. Verified NOT the same run (the arm-B reconcile gate lists l1_6792 and l3_88287 each with its own trainable_digest inside the CONDITIONED chain). Unchecked, the curve would have mixed conditioning regimes.",
+    "WHAT_MUST_NO_LONGER_BE_SAID_is_now_narrower": "This file forbids 'GENERator-v2 lacks codon-frame capacity' on CONFOUNDING grounds. That reason is SPENT. The claim stays forbidden on SCOPE grounds instead: one model, one corpus, one adapter configuration, and LoRA rank never varied (r=16 is the only value in scripts/kaggle/).",
+    "full_record": "wiki/glm_cds_frame_capacity_fair_test_answered_2026-12-27.json"
+  }
 }
