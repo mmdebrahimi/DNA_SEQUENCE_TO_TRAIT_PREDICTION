@@ -1777,5 +1777,32 @@
     ],
     "scope_I_am_keeping": "STOICHIOMETRIC prediction, a HYPOTHESIS FOR THE BENCH and not a validated strain. No regulation, kinetics, toxicity, burden or constructibility. ONE target / ONE model / ONE anaerobic condition / one growth floor, and coupling is FLOOR-DEPENDENT (0.0027 at a 10% floor vs 12.28 at 99% for the same strain). Exhaustive over a pool I did not choose and that is itself a hypothesis.",
     "third_instance_tonight": "an orientation document asserting something the artifacts it describes refute -- after the retracted variance intervals and the grid-scoped oracle premise. This one would have cost a duplicate run rather than a wrong sentence."
+  },
+  "EVERY_ITEM_IN_THE_LIVE_MERIT_RANKING_HAS_ALREADY_BEEN_ATTEMPTED_2026-12-27_1150": {
+    "scope": "wiki/generator_hypotheses_ranked_researched_2026-11-18.md -- TIER 0 (fixed last tick) plus ALL THREE of TIER 1. Four of four.",
+    "H5_rank1_compose_upward": {
+      "status": "ATTEMPTED",
+      "verdict": "H1_WEAKLY_SUPPORTED",
+      "artifacts": "fba_composed_selector_2026-08-22.json + _prereg_ + _result_ + fba_variant_compose_2026-08-03.md",
+      "reading": "weak support is not no support and not a closed negative -- but it is not an unrun arm either."
+    },
+    "H2_rank2_oracle_decay_radius": {
+      "status": "BLOCKED -- the PREREQUISITE measurement was attempted TWICE and is NOT MEASURABLE on this substrate",
+      "run_1": "oracle_decay_curve_2026-11-18.json -> confounded:distance_collinear_with_mutation_order. Distances run 1..4, median 2; 5 of 7 pre-registered bins empty or near-empty; the 2 that scored are the SINGLE-MUTANT and DOUBLE-MUTANT held-out groups wearing distance labels, not two distances.",
+      "run_1_independent_recheck": "decay_curve_confound_2026-11-18.json -> confounded:collinear, over a closed 4-value verdict enum. Agrees.",
+      "run_2_the_correct_route": "oracle_decay_substrate_feasibility_2026-11-19.json -> not-measurable-the-axis-saturates-at-the-far-end. The curve had measured distance to the HELD-IN GSE108535 split the frozen encoder never saw; the right axis is distance to GSE144621, the corpus it was fine-tuned on. Every sampled designed variant sits 84-96 bases from its nearest genomic tile out of 150 -- 12 values over 12 levels -- and ALL 250 land in ONE bin. Its own words: 'A decay curve over a single bin is not a curve.'",
+      "the_shape": "the axis is DEGENERATE AT BOTH ENDS: too little range against the held-in split, saturated against the training corpus.",
+      "what_is_NOT_refuted": "the PHENOMENON. What is measured is that THIS substrate cannot show it. Revival condition: a substrate whose designed variants span a real range of distances to the fine-tuning corpus."
+    },
+    "H7_rank3_cross_paradigm_disagreement": {
+      "status": "the specific proposal is GENUINELY OPEN, but only in a narrowed form, and its governing condition is already measured",
+      "nearest_measurement": "esm_am_ensemble_paired_2026-07-09.{json,md} -- ESM2+AlphaMissense gives NO paired lift (-0.002 median, loses 4/7 proteins).",
+      "the_qualifier_that_decides_it": "those were two SEQUENCE-ish predictors and ORTHOGONALITY is the condition. A rank-average of genuinely orthogonal modalities (ESM2+GEMME+ProSST) beat ESM2 on 90.5% of proteins (+0.056) EVEN THOUGH GEMME alone loses to ESM2. So an H7 built on non-orthogonal predictors is already answered NO.",
+      "live_form": "needs the modality axis, not the predictor-count axis."
+    },
+    "THE_SYSTEMIC_FINDING": "this is not one stale entry. A ranking of what-to-do-next and a directory of what-has-been-done drift apart in ONE DIRECTION ONLY -- the directory gains results continuously, the ranking is written once -- so its 'unrun' labels decay monotonically toward false and nothing retires them. H8's and H2's answering runs are dated the SAME DAY as the ranking and the day after, so it was stale within 24 hours. Saved as a cross-project memory.",
+    "action_taken": "all three Tier-1 entries annotated IN PLACE with status, artifact paths, verdicts and (for H2) a revival condition, so the next reader inherits the correction instead of rediscovering it. Tier 0 was annotated last tick.",
+    "what_I_did_NOT_do": "I did not run anything. Three of four candidates are answered and the fourth (H7) needs a narrowed design that should be planned, not improvised at the end of a loop tick.",
+    "second_consecutive_tick_of_this_class": "and the fourth instance overall tonight -- after the retracted variance intervals, the grid-scoped oracle premise, and the H8 near-duplicate."
   }
 }
