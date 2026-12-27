@@ -367,10 +367,16 @@
       "date": "2026-12-27",
       "ref": "msg 138abff7-47cc-495e-83cd-e8d1e8725363",
       "did": "capability probe, owner-authorized ('do it on server1 please'): install peft+accelerate, download GenerTeam/GENERator-v2-prokaryote-1.2b-base (~5 GB) to E:/ai_models with HF_HOME set inline, then load it in fp32 and report peak VRAM",
-      "status": "DISPATCHED",
+      "status": "COMPLETE",
       "produces": "package versions + model path/size + params_M/alloc_GB/peak_GB, or an OOM",
       "why": "training runs torch_dtype=float32 with no autocast, which switches off the T4's fp16 tensor cores and sidesteps every Pascal blocker. 1.2B x 4 bytes = ~4.8 GB of weights against 7381 MiB free, so FIT is the open question.",
-      "explicitly_not": "no training. Three short steps only, because server1 has 3 unexpected shutdowns (2026-12-16 x2, 2026-12-19) and no UPS."
+      "explicitly_not": "no training. Three short steps only, because server1 has 3 unexpected shutdowns (2026-12-16 x2, 2026-12-19) and no UPS.",
+      "result": "peft 0.22.0 + accelerate 1.16.0; bitsandbytes correctly NOT installed; model at E:/ai_models (4.33 GB, 10 files), nothing on C:; params_M 1162.1, alloc_GB 4.65, peak_GB 4.65, NO OOM, ~2.7 GB headroom; VRAM back to 697 MiB baseline on exit. FORWARD LOAD ONLY -- training peak NOT measured.",
+      "outcome": "capability CONFIRMED and PARKED. NO training dispatched: the duration curve turned out to be already complete at six points and PEAKS at l3_88287, so there is no duration job worth running.",
+      "caveats": [
+        "HF cache on that host is DEGRADED (Windows symlinks need Developer Mode); still works",
+        "trust_remote_code re-downloaded tokenizer.py, which EXECUTES on load and is UNAUDITED"
+      ]
     },
     {
       "host": "local",
