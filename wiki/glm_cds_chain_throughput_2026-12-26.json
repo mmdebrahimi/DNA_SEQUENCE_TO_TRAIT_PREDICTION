@@ -1203,5 +1203,24 @@
     },
     "WHY_IT_IS_MOOT_FOR_THE_DECISION": "8.90 h remain. Even a FOUR-hour run -- more than double any estimate -- lands near 25.1 of 30 with margin. The budget tolerates any plausible duration for this shape, so grounding the estimate is not on the path to any decision. Kaggle's own session ceiling is the backstop; the longest completed session measured here was 8.57 h, self-terminating at its own 8.0 h design ceiling.",
     "healthy_signature_confirmed": "RUNNING with quota climbing is the healthy pair; flat quota under RUNNING would be the stall signature and is NOT what this shows."
+  },
+  "THE_STATUS_ENDPOINT_RETURNED_A_TRANSIENT_PERMISSION_ERROR_THAT_BLAMED_THE_SLUG_2026-12-27_0508": {
+    "what_happened": "kernels status returned: \"Cannot access kernel ... (Permission 'kernels.get' was denied). The most likely cause is a wrong kernel slug ... It can also occur if the notebook is private.\" -- for a slug that had returned RUNNING 30 minutes earlier and that I pushed myself.",
+    "verdict": "TRANSIENT. Three retries 4s apart all returned RUNNING. The error's own diagnosis was WRONG.",
+    "WHY_THE_MISLEADING_HALF_IS_DANGEROUS_HERE": "a session that believed 'wrong kernel slug' could conclude the push landed on a bad name and PUSH A NEW SLUG -- spending a submission and possibly duplicating a live job, against the standing rule never to re-push a burned slug. The error text actively argues for the costliest wrong action.",
+    "THE_THREE_DISCRIMINATORS_THAT_SETTLED_IT": [
+      "quota exit 0 with real numbers -> AUTH IS FINE, so the denial is not credentials (the standing rule 'always run quota as the auth discriminator before believing any slug error' FIRED CORRECTLY and prevented the wrong conclusion)",
+      "quota CLIMBING at the normal rate (21.10 -> 21.61 h, +0.51 over 30 min) -> the job is ALIVE AND BILLING. This is the stronger signal: it is a DIFFERENT endpoint measuring a DIFFERENT thing, and a billing meter moving means compute is actually being consumed, which no status string can override.",
+      "three retries -> transient, not sticky"
+    ],
+    "generalizable": "a status endpoint can fail while the work continues. Prefer a signal that measures the WORK (the billing meter) over one that reports ABOUT the work (a status string), and never act on an error message's self-diagnosis when a cheaper independent check can contradict it.",
+    "timing": {
+      "quota_at_0508_h": 21.61,
+      "billed_since_push_h": 0.8,
+      "elapsed_since_start_min": 48,
+      "billing_tracks_wallclock": "0.80 h billed vs ~48 min elapsed since the ~04:20 start -- 1:1 again, third confirmation",
+      "remaining_h": 8.39
+    },
+    "note_on_the_first_reading": "in the same command the quota grep ALSO printed nothing, so both calls in that message likely hit the same blip. The second, unfiltered quota call succeeded immediately."
   }
 }
