@@ -641,5 +641,28 @@
       "quota_used_h": 15.27,
       "note": "flat across two consecutive half-hours -- queue, not stall; a stall shows as flat quota under RUNNING"
     }
+  },
+  "CHUNK_E_RUNNING_2026-12-26_1938": {
+    "status": "RUNNING",
+    "healthy_signature": "status flipped to RUNNING AND quota began climbing (15.27 -> 15.47 h, +0.20 = ~12 min GPU). Flat quota under an unchanged RUNNING status is the STALL signature; this is not that.",
+    "inferred_start": "~19:26 local, back-computed from 12 min accrued by the 19:38 read",
+    "projected_completion": "~23:26 local (240-min train budget)",
+    "projected_reach_step": 249571,
+    "QUEUE_TIME_VARIES_AND_I_WAS_QUOTING_ONE_SAMPLE": {
+      "chunk_e_queue": "~80 min (push ~18:06 -> start ~19:26)",
+      "predecessor_queue": "~3.5 h, which I had been restating as the planning figure",
+      "spread": "~2.6x on n=2",
+      "correction": "do NOT plan on a single queue figure. Queue time is free (unbilled) but it is NOT predictable; the only reliable read is the live status plus whether quota is moving.",
+      "why_it_matters": "an expected-completion time built on the 3.5 h figure would have been ~2 h late, and a 'late' job invites a stall diagnosis that the quota signal would not support."
+    },
+    "quota_forecast": {
+      "now_used_h": 15.47,
+      "at_E_completion": "~19.3",
+      "after_F": "~21.3",
+      "after_scoring": "~23.1",
+      "of": 30.0,
+      "margin_h": "~6.9",
+      "refresh": "2027-01-02"
+    }
   }
 }
