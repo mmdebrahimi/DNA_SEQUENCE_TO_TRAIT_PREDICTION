@@ -1097,5 +1097,44 @@
       ],
       "note": "30 minutes queued is unremarkable against those samples"
     }
+  },
+  "THE_RECONCILE_PIN_IS_SOURCED_AND_COMPARED_AS_FLOATS_2026-12-27_0338": {
+    "why_checked": "the reconcile gate pins three literal values for the anchor arm at seed 11 and REFUSES unless the re-score reproduces them. A pin that disagreed with the grid it came from would make a CORRECT run refuse and burn the slot.",
+    "pin_vs_committed_grid": {
+      "pinned": "l3_88287:11:0.92400:0.99770:0.62260",
+      "committed_cell_l3_88287|cds|11_codon": {
+        "model": 0.924,
+        "null": 0.9977,
+        "ceiling": 0.6226
+      },
+      "verdict": "MATCHES -- the pin is sourced from the committed grid, not invented, and it reads the PRIMARY (codon) mode"
+    },
+    "A_NEAR_MISS_WORTH_RECORDING": {
+      "observation": "the grid stores 0.924 while the pin writes 0.92400 -- numerically identical, TEXTUALLY NOT. A string comparison would have made a correct run refuse on trailing-zero padding alone.",
+      "resolution": "it casts both sides to float and tests abs(delta) <= 1e-6, so the padding is harmless. Checked in the code rather than assumed."
+    },
+    "WHAT_A_RECONCILE_REFUSAL_WOULD_MEAN": "the tolerance (1e-6) is TIGHTER than the grid's stored 4-decimal precision, so the comparison is effectively exact at stored resolution. If the run refuses here it is NOT a plumbing defect -- it is a RESULT about cross-session scoring determinism on different GPU instances, and should be diagnosed and reported as one. The project's determinism claim was retracted once and RESTORED on 2026-12-19; this gate is the live test of it.",
+    "scoring_run": {
+      "status": "QUEUED at 03:38",
+      "queued_min": 60,
+      "quota_used_h": 20.81,
+      "queue_samples_min": [
+        80,
+        210,
+        30,
+        60
+      ],
+      "assessment": "within range; queue remains unbilled"
+    },
+    "everything_downstream_now_precleared": [
+      "adapter spec format + contents",
+      "dry-run plumbing",
+      "duplicate-work gate",
+      "grader invocation flags on a synthetic grid",
+      "the 23-seed drop list",
+      "power limits",
+      "the pre-registered projection",
+      "and now the reconcile pin"
+    ]
   }
 }
