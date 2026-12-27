@@ -1606,5 +1606,56 @@
       "that the scoring half is adequate -- the 2026-10-07 oracle memo concerns a promoter oracle's SELECTION value at k=10, a different readout on a different task, and was NOT opened this session. A different readout is not the same conclusion from the opposite direction."
     ],
     "the_honest_next_question": "for THIS trajectory the duration lever is measured out. What is NOT measured is anything between no fine-tuning and 88,287 steps, and whether the narrow band is a property of the recipe, the corpus or the generator."
+  },
+  "EXPLORATORY_ALL_THREE_FEATURE_READOUTS_AGREE_l3_IS_BEST_BUT_WORSE_THAN_BASE_IS_CODON_ONLY_2026-12-27_0940": {
+    "STATUS": "EXPLORATORY. Free: every scored cell already carried THREE feature readouts (codon / kmer / both) and only codon had ever been read.",
+    "A_CLAIM_I_REFUSED_BEFORE_PUBLISHING": {
+      "the_tempting_finding": "under 4-mer features the markov-k3 null scores AUROC 0.4625 -- indistinguishable from real -- while our model scores ~0.91. Reads as 'a 3rd-order Markov chain beats the GLM on k-mer composition'.",
+      "why_it_is_REFUSED": "falsifier.py:59 computes kmer_features with k=4, and an ORDER-3 Markov chain is DEFINED by the 4-mer conditional distribution. So it reproduces 4-mer statistics BY CONSTRUCTION. The null matching real 4-mer stats is a tautology, not evidence the Markov chain generates well.",
+      "error_family": "fifth instance tonight of measuring something against a quantity derived from itself. Covered by the standing memory check-a-statistic-is-not-a-function-of-the-design."
+    },
+    "THE_PERCENT_CLOSED_FORMULA_IS_VALID_ONLY_IN_CODON_MODE": {
+      "mechanism": "percent_closed = (null - model)/(null - ceiling). In kmer and both the null sits BELOW the ceiling, which inverts the denominator and yields absurd values (3244%, 1141%).",
+      "measured_per_seed_on_l3_88287": {
+        "codon": "0 of 24 seeds inverted",
+        "kmer": "15 of 24 inverted",
+        "both": "9 of 24 inverted"
+      },
+      "consequence": "PRIMARY_MODE='codon' is LOAD-BEARING, not an arbitrary pin. Confirms the design rather than finding a defect.",
+      "nothing_downstream_is_broken": "grade_cds_duration_nway.py reads mode=PRIMARY_MODE only (line 88 default). LATENT TRAP, not a live defect: the parameter is a default, so a caller passing mode='kmer' would get nonsense silently."
+    },
+    "THE_LEGITIMATE_COMPARISON_MODEL_VS_REAL_no_null_involved": {
+      "codon": {
+        "real_vs_real_floor": 0.5431,
+        "base": 0.9592,
+        "l3_88287": 0.9472,
+        "l4_265948": 0.9658
+      },
+      "kmer": {
+        "real_vs_real_floor": 0.5107,
+        "base": 0.9296,
+        "l3_88287": 0.9059,
+        "l4_265948": 0.9162
+      },
+      "both": {
+        "real_vs_real_floor": 0.5605,
+        "base": 0.9316,
+        "l3_88287": 0.9076,
+        "l4_265948": 0.9176
+      },
+      "reading": "on EVERY feature family and EVERY checkpoint the generations are detected at AUROC > 0.90 against a floor near 0.51-0.56. Training duration moves this by one to two points. Strengthens the narrow-band finding on a second and third readout."
+    },
+    "STRENGTHENED_l3_IS_BEST_ON_ALL_THREE": "l3_88287 has the lowest (best) model AUROC on codon, kmer AND both. Independent-ish corroboration that 88,287 is the best measured checkpoint.",
+    "NARROWED_AND_THIS_CORRECTS_MY_OWN_0905_HEADLINE": {
+      "what_I_published": "'the longest checkpoint sits BELOW never fine-tuning at all'",
+      "what_is_true": "that holds on CODON only. On kmer (0.9162 vs base 0.9296) and on both (0.9176 vs 0.9316) the longest checkpoint still BEATS base.",
+      "corrected_scope": "l4_265948 falls below base on the PRIMARY readout, and beats base on the other two. Quote it as codon-specific, never as a general statement about the checkpoint."
+    },
+    "honest_limit_on_the_word_INDEPENDENT": "the three modes are three FEATURE VIEWS of the SAME generated sequences, not three independent experiments. Agreement across them is weaker than three replications; it rules out a feature-extraction artifact, not a sampling one.",
+    "what_this_does_NOT_establish": [
+      "any mechanism -- it localises nothing to overfitting, forgetting or drift",
+      "that 4-mer composition is fine -- the model-vs-real figure of 0.91 says it is detectably wrong; only the MARKOV comparison was refused",
+      "anything about other corpora or architectures"
+    ]
   }
 }
