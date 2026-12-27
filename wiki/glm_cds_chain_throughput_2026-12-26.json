@@ -1549,37 +1549,58 @@
       "a pre-committed verdict for either within-chain leg -- the frozen outcome table has no row for a within-chain contrast"
     ]
   },
-  "THE_DECLINE_IS_IN_THE_MODEL_AND_BOTH_CHECKPOINTS_LEAVE_90_PERCENT_UNCLOSED_2026-12-27_0840": {
-    "why_run_it": "the duration question was answered but the MECHANISM was not located. Each cell carries three numbers -- model, a no-skill reference, and a ceiling -- so whether the decline sits in the MODEL or in the references is directly checkable from tables already on disk.",
-    "the_references_are_identical": {
+  "EXPLORATORY_THE_LONGEST_CHECKPOINT_IS_WORSE_THAN_NO_FINETUNING_AT_ALL_2026-12-27_0905": {
+    "STATUS": "EXPLORATORY -- the frozen outcome table's six rows are ALL about final-minus-base; it has no row for an intermediate checkpoint, so none of the within-chain or l3-vs-base contrasts here has a pre-registered rule.",
+    "SUPERSEDES": "the 0840 key, which carried THREE errors now corrected: (a) it called 4.10%-of-headroom an INDEPENDENT reproduction of the graded -4.14 points when both are the same formula over references proven identical -- an identity, not a check, and the same circularity caught at 0810 recurring 30 minutes later in a different costume; (b) it called the three numbers LOSSES when they are distinguishability AUROCs; (c) it claimed coherence with the 2026-10-07 oracle analysis without opening it.",
+    "WHAT_THE_NUMBERS_ACTUALLY_ARE": {
+      "field": "distinguishability_auroc_LOWER_IS_BETTER",
+      "meaning": "how easily a classifier separates GENERATED sequences from real ones. NOT a training or eval loss -- reading it as eval loss makes overfitting the automatic interpretation and that inference is unlicensed.",
+      "null": "markov-k3 -- a 3rd-order Markov chain's generations, 0.99860, almost perfectly detectable",
+      "ceiling": "control_self_natural_vs_natural_max -- REAL sequences vs OTHER REAL sequences, 0.54418, the discriminator's own finite-sample noise floor",
+      "why_the_ceiling_is_legitimate": "it is the score a generator whose output is statistically indistinguishable from real DNA would earn, measured by the SAME discriminator at the SAME sample size -- an achievability target, not a loose theoretical bound. So a shortfall against it is a real deficit and not an artefact of the yardstick. My 0840 caveat doubted this; reading the kernel settles it in the framing's favour."
+    },
+    "THE_REFERENCES_ARE_IDENTICAL": {
       "null_differs_on": "0 of 23 seeds",
       "ceiling_differs_on": "0 of 23 seeds",
-      "reading": "the ENTIRE contrast sits in the model's own score. Not a scoring artefact, not a shifted baseline."
+      "reading": "the entire contrast sits in the model's own score."
     },
-    "the_decline_in_raw_loss": {
-      "units": "LOSSES -- lower is better",
-      "l3_88287_mean_model_loss": 0.94721,
-      "l4_265948_mean_model_loss": 0.96583,
-      "delta": 0.01862,
-      "seeds_where_longer_is_worse": "18 of 23",
-      "reading": "more training produced HIGHER loss on the evaluation split. Consistent with overfitting or drift; this run does not distinguish which."
+    "THE_HEADLINE_PUTTING_THE_UNTRAINED_MODEL_ON_THE_SAME_SCALE": {
+      "base_no_finetuning_at_all_pct_closed": 8.63,
+      "l3_88287_steps_pct_closed": 11.3,
+      "l4_265948_steps_pct_closed": 7.15,
+      "l3_minus_base": {
+        "mean": 2.667,
+        "ci95": [
+          0.3264,
+          5.0077
+        ],
+        "reading": "fine-tuning DOES help at the right duration -- range excludes zero"
+      },
+      "l4_minus_base": {
+        "mean": -1.4775,
+        "ci95": [
+          -3.7588,
+          0.8037
+        ],
+        "reading": "the longest checkpoint sits BELOW never fine-tuning at all, though its range includes zero so the direction is NOT reportable as a finding"
+      },
+      "THE_POINT": "training three times longer leaves the model worse than not fine-tuning it. The improvement is real and small at 88,287 steps and is then given back and overshot."
     },
-    "THE_REFRAME_THAT_MATTERS": {
-      "no_skill_reference_loss": 0.9986,
-      "ceiling_loss": 0.54418,
-      "headroom": 0.45442,
-      "l3_closes_pct_of_headroom": 11.31,
-      "l4_closes_pct_of_headroom": 7.21,
-      "delta_as_pct_of_headroom": 4.1,
-      "internal_consistency": "4.10% of headroom independently reproduces the graded -4.14 points (points ARE percent-closed); small residual is mean-of-ratios vs ratio-of-means",
-      "the_point": "BOTH checkpoints leave roughly NINETY PERCENT of the available headroom unclosed. Arguing about where to sit on the duration curve is arguing about ~4% of a gap that is ~90% open. The duration lever was never going to be the thing.",
-      "coheres_with_the_standing_record": "the 2026-10-07 oracle analysis already concluded the scoring half is adequate and the GENERATOR is the bottleneck. This is the same conclusion arrived at from the opposite direction -- by measuring how little of the gap either checkpoint closes."
+    "WHAT_IS_NEW_HERE_AND_WHAT_IS_NOT": {
+      "point_estimate_is_ALGEBRAICALLY_DETERMINED": "+2.6670 = (l4-base) - (l4-l3) = -1.4775 + 4.1446. Additivity reproduces to 4 decimals, so this is NOT a new measurement.",
+      "the_CONFIDENCE_INTERVAL_is_new": "variances do not add that way, so 'excludes zero' is genuinely new information even though the centre is not.",
+      "the_exact_-1.4775_match_is_PLUMBING": "same seeds, same formula -- it confirms my script reads the field the grader reads. It is not corroboration of the result."
+    },
+    "THE_SECOND_FACT_THE_BAND_IS_NARROW": {
+      "band_pct_closed": "7.15 to 11.30 across base and both checkpoints",
+      "reading": "every point measured sits within a few points of the untrained model, against a ceiling that is genuinely reachable in principle. So the duration argument has been about movement inside a narrow band near one end of the scale."
     },
     "what_this_does_NOT_establish": [
-      "WHICH mechanism -- overfitting, catastrophic forgetting, or adapter drift. All three predict rising eval loss; this run cannot separate them.",
-      "that the approach is hopeless -- 11% of headroom is not nothing, and the ceiling here is a self-comparison control, not a theoretical maximum",
-      "anything about other corpora, architectures or chains"
+      "anything about training duration in general -- ONE chain, one corpus, one architecture",
+      "that 88,287 is optimal -- it is the best of three points measured, and nothing between base and it was scored",
+      "WHICH mechanism -- these are generation-distinguishability scores, not eval loss, so overfitting / forgetting / adapter drift are all still open and this run separates none of them",
+      "that the scoring half is adequate -- the 2026-10-07 oracle memo concerns a promoter oracle's SELECTION value at k=10, a different readout on a different task, and was NOT opened this session. A different readout is not the same conclusion from the opposite direction."
     ],
-    "the_honest_next_question": "not 'how long should we train' -- that is now measured and closed -- but 'why does this approach close only a tenth of the headroom', which is a GENERATOR question, not a duration one."
+    "the_honest_next_question": "for THIS trajectory the duration lever is measured out. What is NOT measured is anything between no fine-tuning and 88,287 steps, and whether the narrow band is a property of the recipe, the corpus or the generator."
   }
 }
