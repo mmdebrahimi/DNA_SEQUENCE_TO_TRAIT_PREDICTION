@@ -1548,5 +1548,38 @@
       "a claim that 88,287 is OPTIMAL -- it is the best of three MEASURED points, and nothing between 6,792 and 88,287 was scored in these sessions",
       "a pre-committed verdict for either within-chain leg -- the frozen outcome table has no row for a within-chain contrast"
     ]
+  },
+  "THE_DECLINE_IS_IN_THE_MODEL_AND_BOTH_CHECKPOINTS_LEAVE_90_PERCENT_UNCLOSED_2026-12-27_0840": {
+    "why_run_it": "the duration question was answered but the MECHANISM was not located. Each cell carries three numbers -- model, a no-skill reference, and a ceiling -- so whether the decline sits in the MODEL or in the references is directly checkable from tables already on disk.",
+    "the_references_are_identical": {
+      "null_differs_on": "0 of 23 seeds",
+      "ceiling_differs_on": "0 of 23 seeds",
+      "reading": "the ENTIRE contrast sits in the model's own score. Not a scoring artefact, not a shifted baseline."
+    },
+    "the_decline_in_raw_loss": {
+      "units": "LOSSES -- lower is better",
+      "l3_88287_mean_model_loss": 0.94721,
+      "l4_265948_mean_model_loss": 0.96583,
+      "delta": 0.01862,
+      "seeds_where_longer_is_worse": "18 of 23",
+      "reading": "more training produced HIGHER loss on the evaluation split. Consistent with overfitting or drift; this run does not distinguish which."
+    },
+    "THE_REFRAME_THAT_MATTERS": {
+      "no_skill_reference_loss": 0.9986,
+      "ceiling_loss": 0.54418,
+      "headroom": 0.45442,
+      "l3_closes_pct_of_headroom": 11.31,
+      "l4_closes_pct_of_headroom": 7.21,
+      "delta_as_pct_of_headroom": 4.1,
+      "internal_consistency": "4.10% of headroom independently reproduces the graded -4.14 points (points ARE percent-closed); small residual is mean-of-ratios vs ratio-of-means",
+      "the_point": "BOTH checkpoints leave roughly NINETY PERCENT of the available headroom unclosed. Arguing about where to sit on the duration curve is arguing about ~4% of a gap that is ~90% open. The duration lever was never going to be the thing.",
+      "coheres_with_the_standing_record": "the 2026-10-07 oracle analysis already concluded the scoring half is adequate and the GENERATOR is the bottleneck. This is the same conclusion arrived at from the opposite direction -- by measuring how little of the gap either checkpoint closes."
+    },
+    "what_this_does_NOT_establish": [
+      "WHICH mechanism -- overfitting, catastrophic forgetting, or adapter drift. All three predict rising eval loss; this run cannot separate them.",
+      "that the approach is hopeless -- 11% of headroom is not nothing, and the ceiling here is a self-comparison control, not a theoretical maximum",
+      "anything about other corpora, architectures or chains"
+    ],
+    "the_honest_next_question": "not 'how long should we train' -- that is now measured and closed -- but 'why does this approach close only a tenth of the headroom', which is a GENERATOR question, not a duration one."
   }
 }
