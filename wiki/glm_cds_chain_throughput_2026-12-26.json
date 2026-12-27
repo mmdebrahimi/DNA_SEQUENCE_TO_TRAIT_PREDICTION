@@ -755,5 +755,25 @@
       "elapsed": "102 of 240 min",
       "projected_completion": "~23:26 local"
     }
+  },
+  "RESUME_CHECKPOINT_WAS_STALE_AND_IS_REWRITTEN_2026-12-26_2138": {
+    "why_checked": "about 5.5 h of chain remain (E ~1.8 + F ~1.94 + scoring ~1.8). A rate-limit or disconnect ends the turn, so what a FRESH session would read mattered enough to look at.",
+    "WHAT_IT_SAID_AND_WHY_THAT_IS_WORSE_THAN_EMPTY": {
+      "dated": "2026-12-25, one day stale",
+      "its_NEXT_instruction": "'push chunk 1' -- a slug that is already BURNED and recorded in the ledger, against target 141597, which 265948 superseded",
+      "the_hazard": "a stale checkpoint is not a blank one: it reads as current and names a concrete action, so a fresh session resuming from it would re-push a burned slug instead of polling the live chunk. This is the exact failure the resume rail exists to prevent (R11/R14), observed on this project rather than argued from the rail."
+    },
+    "REWRITTEN_TO_THE_LIVE_STATE": {
+      "done": "9 entries -- chunks A-D complete, D's exact end step and digest, the measured rate, E running with its slug and projected finish, the no-kernel-edit fact, the stop-at-target finding, the one-edit scoring readiness, the reconcile gate's own seed, the exercised grading invocation, and the power arithmetic",
+      "next": "9 ordered steps written for a session with NO memory -- invoke the CLI by path and run quota first, poll E, pull only the log with a non-matching pattern, read the HEAD, dry-run expecting exit 3, push F to the verified-free slug with its exact command, score with the one edit naming the step as the RESOLVER key, grade with the recomputed drop list, and the two things not to report",
+      "facts": "5 entries -- where the live record and burned-slug ledger are, the quota projection, the listing-size trap, the queue-time variance, and the frozen-five constraint"
+    },
+    "note": "the checkpoint file itself is gitignored, so this JSON entry is the committed evidence that it was refreshed.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 17.47,
+      "delta": "+0.50, on rate",
+      "elapsed": "132 of 240 min, past halfway"
+    }
   }
 }
