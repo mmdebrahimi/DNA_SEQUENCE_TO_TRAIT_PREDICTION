@@ -261,6 +261,14 @@
       "did": "chain link 5: resume from chunk-d step 215870, train toward absolute target 265948 under a 240-min budget; no kernel edit (LINK_TARGET_STEPS absolute, RESUME_FROM=AUTO)",
       "status": "queued",
       "produces": "chain_ck checkpoint at reached_step + trainable_digest"
+    },
+    {
+      "slug": "glm-cds-chain-l4-chunk-f",
+      "date": "2026-12-26",
+      "kernel": "scripts/kaggle/glm_cds_cond_link4b_kernel.py",
+      "did": "final chain link: resumes chunk E at step 252870 and trains the remaining 13078 steps to the absolute target 265948; expected to stop AT the target rather than at the 240-min budget",
+      "status": "pushed",
+      "produces": "chain_ck adapter at step 265948 + its trainable digest, the input to the final scoring run"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {

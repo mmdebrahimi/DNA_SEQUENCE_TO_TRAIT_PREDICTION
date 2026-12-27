@@ -851,5 +851,52 @@
       "elapsed": "222 of 240 min",
       "remaining": "about 18 min"
     }
+  },
+  "CHUNK_E_COMPLETE_AND_CHUNK_F_PUSHED_2026-12-26_2338": {
+    "chunk_e": {
+      "status": "COMPLETE",
+      "resumed_from_step": 215870,
+      "resume_proof": "adapter_roundtrip_verified digest 8b30d753d4ae8a11 -- proves the module held chunk D's trained weights, not a fresh draw and not a correctly-shaped wrong module",
+      "reached_step": 252870,
+      "target": 265948,
+      "short_by": 13078,
+      "why_short": "budget-bound: the 240.00-min wall-clock cut fired, which is EXPECTED on every link but the last",
+      "new_checkpoint_digest": "e1ab6f88c652fc7a",
+      "at_step": 252870,
+      "selfverify": {
+        "reload_ok": true,
+        "rng_cpu_roundtrip": true,
+        "rng_cuda_roundtrip": true
+      },
+      "loss_trace_caveat": "first 4.4589 last 6.4239 -- the kernel's own note stands: a teacher-forced loss move is NOT evidence about free-running generation, and it is NOT the result.",
+      "head_of_log_read_too": "clean -- it located chunk D's 9-file output and the 39-file genome dataset; no misconfiguration at the head, which is where a failing harness puts its diagnosis"
+    },
+    "MY_PROJECTION_WAS_LOW_AND_THE_RATE_IS_REVISED": {
+      "projected_reach": 249571,
+      "actual_reach": 252870,
+      "delta_steps": 3299,
+      "rate_used": 140.42,
+      "rate_measured_this_link": 155.5,
+      "measured_as": "37,000 steps between resume and cut over about 238 min of training",
+      "consequence": "REDUCES the remaining cost -- chunk F needs 13,078 steps at ~155/min = about 84 min of training inside a 240-min budget, so roughly 1.5 h billed rather than the 1.94 h previously budgeted."
+    },
+    "chunk_f": {
+      "slug": "glm-cds-chain-l4-chunk-f",
+      "pushed": "2026-12-26 23:38 local",
+      "kernel_sha256_16": "ff8a34a599ee40ad",
+      "edits_required": "NONE -- LINK_TARGET_STEPS is the ABSOLUTE final target (265948) and RESUME_FROM is AUTO, so the same bytes serve every link",
+      "dryrun": "exit 3, the correct result: the AUTO-resume rail REFUSED because no predecessor checkpoint exists on this laptop. The rail fired as a RESULT, not a crash.",
+      "sources": [
+        "notebook glm-cds-chain-l4-chunk-e",
+        "dataset glm-cds-corpus-genomes"
+      ],
+      "THE_FALSIFIER_FOR_THIS_LINK": "F has 240 min of budget for an 84-min job, so it should terminate AT 265948 and emit NO link_shortfall. A shortfall note in F's log means the chain fell short of its schedule, and whether to add a chunk G is then a decision to SURFACE, not to assume."
+    },
+    "quota": {
+      "used_h": 19.28,
+      "remaining_h": 10.72,
+      "refresh": "2027-01-02",
+      "projected_remaining_spend": "F about 1.5 h + scoring about 1.8 h = about 3.3 h, ending near 22.6 of 30.00"
+    }
   }
 }
