@@ -664,5 +664,37 @@
       "margin_h": "~6.9",
       "refresh": "2027-01-02"
     }
+  },
+  "FINAL_GRADING_INVOCATION_EXERCISED_AND_POWER_DERIVED_2026-12-26_2008": {
+    "why_now": "the grading command is the most complex step in the chain (23 drop flags + drop-reason + two grids + minuend/subtrahend). A wrong flag would surface only AFTER the final scoring run. --out defaults to None and the script only builds a string, so running it writes nothing.",
+    "PLUMBING_VERIFIED": {
+      "ran": "grade_cds_duration_nway.py --fresh <chunk1 grid> --minuend l4_118786 --subtrahend base --fresh-subtrahend <base n45 grid> + 23 --drop-seed + one --drop-reason",
+      "drop_list_DERIVED_not_remembered": "recomputed as base-seeds minus scored-arm-seeds at run time; 23 flags, matching the count derived at 15:07",
+      "exit": 0,
+      "refusal": "none -- the seed-mismatch guard did not fire, so the paired contrast was accepted",
+      "stand_in": "l4_118786 stands in for the final arm; its NUMBER is discarded, only the invocation shape is kept."
+    },
+    "DIRECTION_LINE_PRINTED_AND_IS_NOT_REPORTABLE": "the tool prints a DIRECTION line regardless of power. The verdict on this contrast is INDETERMINATE_UNDERPOWERED under BOTH the literal and amended rules, and the standing rule forbids reporting a DIRECTION line as progress when no outcome-table row fires. Recorded here, not surfaced as a finding.",
+    "POWER_ARITHMETIC_AT_THE_OBSERVED_SPREAD": {
+      "variance_component": "seed-to-seed spread of the PAIRED per-seed difference, sd 6.7331 over n=23 -- this IS the quantity the contrast varies (the contrast is per-seed paired), which is the check the owner asked for earlier in the session: name the variance component and confirm it matches the contrast.",
+      "se": 1.4039,
+      "t_975_df22": 2.073873,
+      "half_width": 2.9116,
+      "reproduces_the_tool": "the script reported hw 2.9116; recomputed independently to 2.9116",
+      "what_the_design_CAN_conclude": {
+        "CI_lower_above_0": "needs mean > 2.91",
+        "CI_lower_above_the_3.00_band": "needs mean > 5.91",
+        "EQUIVALENCE_whole_CI_inside_plus_minus_3.00": "needs abs(mean) < 0.09"
+      },
+      "THE_LOAD_BEARING_CONSEQUENCE": "at this spread EQUIVALENCE IS ESSENTIALLY UNREACHABLE -- it would require the mean paired difference to sit within 0.09 points of zero. So this design can detect a DIFFERENCE (mean > ~2.91) but cannot establish SAMENESS. A final run that lands near zero will read UNDERPOWERED, not 'equivalent', and must not be reported as the latter.",
+      "caveat": "sd 6.7331 is measured on the l4-minus-base contrast. The final arm's contrast may have a different spread, so this is an estimate from the nearest available analogue, not a guarantee."
+    },
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 15.97,
+      "delta": "+0.50 over the half hour, exactly on rate",
+      "elapsed": "42 of 240 min",
+      "projected_completion": "~23:26 local"
+    }
   }
 }
