@@ -82,5 +82,35 @@
     "One corpus, one model, one adapter configuration.",
     "'Exhausted at three passes' is an interpretation of a measured pattern, not a measured mechanism -- no train-vs-held-out loss curve for these runs was read.",
     "The halve-the-corpus prediction is stated, NOT tested."
-  ]
+  ],
+  "CORRECTION_SAME_DAY_2026-12-27_TWO_OVERCLAIMS_IN_THIS_FILE": {
+    "found_by": "the check this file set for itself -- looking for a cheaper discriminating test than halving the corpus, by asking whether the SIBLING promoter arm (different corpus size) peaks at the same pass count.",
+    "OVERCLAIM_1_three_epochs_was_DESIGN_not_DISCOVERY": {
+      "what_this_file_implied": "that a peak landing at EXACTLY 3.0000 passes is a structural fact about the corpus.",
+      "what_is_true": "3 epochs is a PRE-REGISTERED METHOD CONSTANT inherited across arms. wiki/glm_generator_finetune_acceptance_bar.json carries method_frozen/epochs = 3 and the promoter arm RAN at 3 epochs (glm_generator_finetune_verdict.json, epochs 3, batch 8) on a 4,340-window corpus -- 13.6x SMALLER than the CDS corpus's 58,858. The sizing probe's own column is NAMED total_steps_3_epochs, so 88,287 was the TARGET, computed from 3, not a number a search landed on.",
+      "so": "a checkpoint EXISTS at exactly 3.0000 passes because the plan put one there. The exactness is explained; it is not evidence.",
+      "what_this_does_NOT_undermine": "the target being 3 does not force the SCORE to be highest there. Checkpoints at 4.0364 and 9.0369 passes exist and score LOWER (10.2945 and 7.1512 against 11.295784). The DECLINE is a measurement and stands.",
+      "what_it_DOES_undermine": "(a) the diagnosis 'the corpus is exhausted at three passes' -- unsupported, because 3 was chosen a priori and never searched for; (b) this file's aside that 'the plan was right about how long to train', which is close to circular: with five trained checkpoints whose positions the plan chose, the best of them being at the designed endpoint is a weak observation, not a located optimum."
+    },
+    "OVERCLAIM_2_the_halve_the_corpus_test_is_NOT_cheap": {
+      "what_this_file_said": "'needs no new data' and implied cheap.",
+      "measured": "half corpus at 3 passes = 29,429/2 x 3 = 44,144 optimizer steps. Against the chain's own measured throughput (265,948 steps across roughly 19.5 h of training) that is about 3.2 h of training, plus a scoring grid previously measured at 3.24-3.52 h. Call it ~7 h of GPU.",
+      "so": "'no new data' is true and 'cheap' is false -- I conflated the two. Kaggle has 5.72 h left this week, so it would not fit there; server1 has no quota and could host it.",
+      "and_the_branches_were_mis-named": "this file framed 'the peak stays at 3 passes on half the corpus' as the corpus-size hypothesis. That is backwards: the standard data-volume prediction is that LESS data overfits SOONER, i.e. the peak moves to FEWER passes. A peak invariant at 3 passes across corpus sizes would point at the OPTIMIZATION, not the data."
+    },
+    "A_NEW_FACT_NEITHER_ARTIFACT_NAMED": {
+      "the_corpus_is_NEVER_SHUFFLED": "the main conditioned arm carries shuffle_seed: None (kernel :158-161); only the deliberate cond_shuffled CONTROL sets a seed. The kernel states the consequence in its own comment at :164 -- 'with no shuffle, so a step cap TRUNCATES a sorted list rather than sampling it'.",
+      "consequence_1": "every pass is an IDENTICAL traversal in the same sorted order, so nine passes are nine identical repetitions rather than nine different shufflings.",
+      "consequence_2_and_this_is_a_candidate_mechanism_for_the_peak": "a checkpoint at a WHOLE-pass boundary has seen every sequence an equal number of times; a mid-pass checkpoint has seen the sorted PREFIX one time more than the suffix. l3_88287 is the ONLY checkpoint on an exact boundary (1 pass = 29,429 steps; 3 x 29,429 = 88,287). l4_118786 and l4_265948 sit 1,070 and 1,087 steps PAST their boundaries; l1 and l2 are mid-pass at 0.2308 and 2.0795.",
+      "honest_limit_on_that_mechanism": "it does NOT cleanly explain the ordering. Ranked by distance past a boundary the scores are l3 0.0000->11.30, l4a 0.0364->10.29, l4b 0.0369->7.15, l2 0.0795->5.70, l1 0.2308->6.18 -- l2 is nearest-to-boundary among the low points and still lowest. So boundary balance is a NAMED CANDIDATE, not a demonstrated cause, and it is recorded as such rather than promoted.",
+      "the_cheaper_test_it_suggests": "score checkpoints at EXACTLY 2.0000 (58,858) and 4.0000 (117,716) passes. If whole-boundary checkpoints are systematically higher, the 'peak' is partly a balance artifact of not shuffling. Still needs GPU, but far less than halving the corpus."
+    },
+    "WHAT_SURVIVES_THIS_CORRECTION_UNCHANGED": [
+      "The epoch conversion itself -- 29,429 x 2 = 58,858 is an exact identity against the recorded corpus size.",
+      "No trained checkpoint is significantly better than not fine-tuning, and the earliest is significantly worse.",
+      "Training past the designed endpoint scores LOWER, twice, measured.",
+      "The adapter-width withdrawal, which rests on the DECLINE rather than on the peak's exactness. Capacity starvation plateaus; it does not fall away. That argument is unaffected -- but it now stands on the decline alone, with the peak contributing nothing.",
+      "Both falsifications: no LR scheduler (constant 1e-4), and the reload path verified by reconcile_passed at 1e-06 with matching adapter digests."
+    ]
+  }
 }
