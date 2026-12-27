@@ -1504,5 +1504,49 @@
       "differ": 0
     },
     "verdict": "CROSS-SESSION REPRODUCIBILITY HOLDS ON ALL SHARED CELLS -- the earlier claim rested on n=1 and now rests on 24 cells plus 46 null/ceiling numbers."
+  },
+  "THE_DURATION_CURVE_IS_MONOTONIC_DOWNHILL_AND_I_NEARLY_PUBLISHED_A_CIRCULARITY_2026-12-27_0810": {
+    "why_run_it": "the 265,948 result showed the later checkpoint is worse, but not WHERE the decline begins. The comparable run's grid already holds a 118,786-step checkpoint scored against the SAME anchor in the SAME session, so the middle leg cost seconds and shapes any future stop-point decision.",
+    "the_curve_from_the_88287_anchor": {
+      "leg_1": {
+        "to_steps": 118786,
+        "e_folds": 0.2967,
+        "mean": -1.0013,
+        "sd": 5.1067,
+        "ci95": [
+          -3.2095,
+          1.207
+        ],
+        "ci_excludes_zero": false,
+        "verdict": "INDETERMINATE_UNDERPOWERED",
+        "per_e_fold": -3.374
+      },
+      "leg_full": {
+        "to_steps": 265948,
+        "e_folds": 1.1027,
+        "mean": -4.1446,
+        "sd": 5.6506,
+        "ci95": [
+          -6.5881,
+          -1.701
+        ],
+        "ci_excludes_zero": true,
+        "verdict": "amended rule CLEARS_THE_STANDARD",
+        "per_e_fold": -3.759
+      },
+      "shape": "MONOTONIC DOWNHILL with no sign of recovery. Among the three checkpoints scored across these two sessions (88,287 / 118,786 / 265,948), the 88,287-step one is the BEST MEASURED."
+    },
+    "THE_CIRCULARITY_I_CAUGHT_BEFORE_PUBLISHING": {
+      "the_tempting_claim": "leg 1 gives -3.375 points per e-fold and the REJECTED recent-step reading quoted -3.3741 per e-fold -- near-exact agreement, which reads as a striking confirmation of the rejected reading",
+      "why_it_is_FALSE": "that reading was COMPUTED FROM THAT VERY LEG (l3_88287 -> l4_118786). Recomputing the leg reproduces its own slope BY CONSTRUCTION. It is the same measurement wearing the costume of a prediction confirmed.",
+      "what_is_GENUINELY_out_of_sample": "extending to 265,948 steps gives -3.760 per e-fold over the full span. The decline CONTINUED at a similar rate rather than flattening -- that persistence is new information the -3.3741 figure could not contain.",
+      "lesson_class": "same family as the PEAR normalizer measured against itself and the HIV self-to-self entries: a figure that agrees with its own input is not evidence."
+    },
+    "what_this_supports": "on THIS chain, training past ~88k steps buys nothing and past ~266k measurably costs. The best measured checkpoint is l3_88287.",
+    "what_it_does_NOT_support": [
+      "any claim about training duration in general -- one chain, one architecture, one corpus",
+      "a claim that 88,287 is OPTIMAL -- it is the best of three MEASURED points, and nothing between 6,792 and 88,287 was scored in these sessions",
+      "a pre-committed verdict for either within-chain leg -- the frozen outcome table has no row for a within-chain contrast"
+    ]
   }
 }
