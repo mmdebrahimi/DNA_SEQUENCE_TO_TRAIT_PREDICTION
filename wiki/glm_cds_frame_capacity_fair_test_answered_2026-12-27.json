@@ -52,11 +52,12 @@
   ],
   "CONFOUND_FOUND_SAME_DAY_2026-12-27_l1_IS_NOT_A_PURE_DURATION_POINT": {
     "what_changed": "l1_6792's contrast against base is CONFOUNDED with training-set composition, measured the same day at wiki/glm_cds_exposure_imbalance_2026-12-27.json.",
-    "the_measurement": "The training corpus is GENOME-GROUPED and NEVER SHUFFLED (shuffle_seed None; window-200 GC spans 0.335-0.680 in sustained blocks). l1_6792 covers only 0.2308 of ONE pass, so it saw the opening low-GC stretch only: exposure-weighted mean GC 0.471953 vs corpus 0.532166, a shift of 6.02 PERCENTAGE POINTS.",
-    "why_it_bites_here": "GC is the feature the sibling genomic arm measured as DOMINANT for this same discriminator (wiki/glm_genomewide_oracle_result_2026-10-07.md: on genomic peak tiles the oracle LOSES TO GC CONTENT). So l1_6792 is not 'a shorter-trained model' -- it is a model trained on a materially different mixture.",
+    "the_measurement": "The training corpus is sorted LEXICOGRAPHICALLY BY SEQUENCE (`sorted(set(seqs))`, kernel line 580; verified sorted + all-unique). l1_6792 covers only 0.2308 of ONE pass, so it saw a contiguous PREFIX of that sort: EVERY sequence it trained on begins with the letter A, and it never saw one beginning with C, G or T (1 of 4 first bases; 64 of 256 four-base prefixes). Its exposure-weighted mean GC is 0.471953 vs corpus 0.532166 (-6.02 pp), which is a SYMPTOM of that prefix filter.",
+    "why_it_bites_here": "The scorer's features are 4-MERS (dna_decode/glm/falsifier.py:50-75), so a generator that can only open a sequence one way is separated from real sequence almost for free. This acts DIRECTLY on the reported quantity. Corrected mechanism: wiki/glm_cds_exposure_mechanism_corrected_2026-12-27.json (an earlier note on this file said GENOME-GROUPED -- that was wrong, and it UNDERSTATED the severity).",
     "what_this_file_must_no_longer_be_read_as": "Do NOT cite l1_6792 as the duration curve's left endpoint, and do NOT cite 'the earliest checkpoint is significantly worse than no fine-tuning' as a statement about DURATION. The deficit may be real; duration is no longer its only candidate cause.",
     "what_SURVIVES_in_this_file_unchanged": "'No trained checkpoint is significantly BETTER than base' is untouched -- it rests on l3_88287 / l4_118786 / l4_265948, all within 0.41 pp of corpus GC.",
     "scope_of_the_confound": "LARGE for l1 ONLY. Every other checkpoint is near-balanced, and the hypothesis FAILS to explain the ordering: l2_61198 deviates only 0.41 pp yet scores lowest of all six, and the three near-balanced points span ~5.6 points.",
-    "values_in_this_file_are_BYTE_UNCHANGED": true
+    "values_in_this_file_are_BYTE_UNCHANGED": true,
+    "mechanism_corrected_same_day": "wiki/glm_cds_exposure_mechanism_corrected_2026-12-27.json"
   }
 }
