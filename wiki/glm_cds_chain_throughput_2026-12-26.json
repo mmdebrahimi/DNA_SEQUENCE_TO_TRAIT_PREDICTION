@@ -1169,5 +1169,39 @@
       ]
     },
     "trap_hit_again": "cp1252 stdout raised UnicodeEncodeError on a set-intersection symbol; ASCII-only output is the standing fix"
+  },
+  "THE_SCORING_RUN_STARTED_AND_THE_BUDGET_TOLERATES_ANY_PLAUSIBLE_DURATION_2026-12-27_0438": {
+    "status": "RUNNING at 04:38 (first non-QUEUED reading)",
+    "quota_h": {
+      "at_push_0238": 20.81,
+      "at_0438": 21.1,
+      "delta": 0.29
+    },
+    "derived": {
+      "billed_minutes_so_far": 17.4,
+      "inferred_start": "~04:20 local",
+      "queue_duration_min": 102,
+      "queue_samples_min": [
+        30,
+        60,
+        80,
+        90,
+        102,
+        210
+      ],
+      "billing_tracks_wallclock": "0.29 h billed over ~17 min of RUNNING -- roughly 1:1, as expected"
+    },
+    "I_TRIED_TO_GROUND_THE_1.8_HOUR_ESTIMATE_AND_STOPPED": {
+      "why": "I had restated 'expected ~1.8 h' for several ticks; the record carries final_scoring_hours 1.8 but not its derivation. The comparable run (glm-cds-scoreonly-chunk1, same shape: 2 arms x 23 seeds) COMPLETED, so its real cost should be recoverable.",
+      "routes_tried": [
+        "note-name regex over the chunk1 log -- returned nothing AND cell counts 0, the signature of a wrong guess rather than an absence",
+        "timing-token extraction -- 'elapsed' occurs 1175x but context extraction returned nothing",
+        "local output-file mtimes -- these date MY PULL, not the run, so they cannot time it"
+      ],
+      "decision": "STOPPED rather than guess a third time, per the standing lesson that two failed guesses is the signal to stop hunting a surface and ask what already answers the question.",
+      "honest_status": "the 1.8 h figure's provenance is UNRESOLVED by these routes. Do not restate it as measured."
+    },
+    "WHY_IT_IS_MOOT_FOR_THE_DECISION": "8.90 h remain. Even a FOUR-hour run -- more than double any estimate -- lands near 25.1 of 30 with margin. The budget tolerates any plausible duration for this shape, so grounding the estimate is not on the path to any decision. Kaggle's own session ceiling is the backstop; the longest completed session measured here was 8.57 h, self-terminating at its own 8.0 h design ceiling.",
+    "healthy_signature_confirmed": "RUNNING with quota climbing is the healthy pair; flat quota under RUNNING would be the stall signature and is NOT what this shows."
   }
 }
