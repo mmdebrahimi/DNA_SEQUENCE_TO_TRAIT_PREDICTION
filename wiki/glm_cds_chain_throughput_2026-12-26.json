@@ -838,5 +838,18 @@
       "elapsed": "192 of 240 min",
       "remaining": "about 48 min"
     }
+  },
+  "THE_PREPUSH_GATE_IS_INDETERMINATE_ON_A_TRAINING_KERNEL_BY_DESIGN_2026-12-26_2308": {
+    "what_it_prints": "run_ledger.py --check on the chain training kernel returns verdict INDETERMINATE_NO_CELLS, n_intended 0, exit 0.",
+    "WHY_THAT_IS_CORRECT_AND_NOT_A_FAILURE": "the duplicate-work gate works by enumerating the SCORING CELLS a kernel would produce and comparing them against committed grids. A training kernel declares no SEED_LIST and no SET_LIST because it produces an adapter, not cells -- so there is nothing to compare and the honest answer is 'this check cannot speak to it', which is what it says in its own notes.",
+    "THE_CHECK_THAT_ACTUALLY_BINDS": "the hand-written slug ledger. Verified this tick: wiki/kaggle_run_ledger.json holds 31 runs, last three are chunks C, D, E in order, and BOTH remaining slugs -- glm-cds-chain-l4-chunk-f and glm-cds-scoreonly-final -- are FREE.",
+    "WHY_RECORD_IT": "a session that reads INDETERMINATE as a red gate stalls in front of a push that is actually clear. The reverse error is worse and is not available here: the verdict never says CLEAR, so it cannot wave a duplicate through.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 18.98,
+      "delta": "+0.51, on rate",
+      "elapsed": "222 of 240 min",
+      "remaining": "about 18 min"
+    }
   }
 }
