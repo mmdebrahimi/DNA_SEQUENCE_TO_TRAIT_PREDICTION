@@ -88,5 +88,15 @@
     "what_stands": "Every NUMBER here is unchanged and correct -- they are arithmetic on the real file. The conclusion that l1_6792 is confounded and is not a duration point stands and is STRENGTHENED.",
     "what_the_real_mechanism_makes_worse": "l1_6792 trained on lines 0..13,584, EVERY ONE beginning with the letter A; it never saw a sequence beginning with C, G or T (1 of 4 first bases, 64 of 256 four-base prefixes). The scorer's features are 4-mers, so this bears directly on the reported quantity.",
     "numbers_in_this_file_are_BYTE_UNCHANGED": true
+  },
+  "DIRECTIONAL_CLAIM_RETRACTED_SAME_DAY_2026-12-27": {
+    "read_this_first": "wiki/glm_cds_prefix_confound_already_controlled_2026-12-27.json",
+    "RETRACTED": "The DIRECTIONAL claim that l1_6792's deficit against base is explained or confounded by its prefix-filtered slice. MEASURED FALSE in the direction claimed.",
+    "the_control_that_settles_it": "cond_shuffled (bar AMENDMENT_6, re-specified AMENDMENT_8D) is conditioned IDENTICALLY to cond -- same context, same encoding, same step target, same 13,572 distinct sequences -- and differs ONLY in the order the corpus is walked. It was RUN at link 1 and SCORED: wiki/glm_cds_chain_link1_grid_2026-12-14.json.",
+    "the_measurement": "link1 codon percent_closed on natural set cds, seeds 7/11/13/17/19: base 11.3226, finetuned (A-initial slice) 7.9893, finetuned_shuffled_slice (FAIR slice) 2.4732. Paired shuffled-minus-unshuffled = -5.5160, agreeing on 5 of 5 seeds. A FAIR slice is WORSE, so the prefix filter is an advantage at this step count, not a handicap.",
+    "what_SURVIVES_in_this_file": "l1_6792 is still NOT a clean duration point -- the kernel's own comment says the control exists because otherwise 'duration helps' and 'the GC-rich genomes help' are the same observation. And 'no trained checkpoint beats base' is REINFORCED: both trained arms sit below base at link 1.",
+    "already_known": "The corpus sort, the truncation, '100.0 pct A-initial' and 'GC 47.20 against the corpus mean 53.22' are stated VERBATIM in the kernel's ARM_CATALOGUE comment. My measurements corroborate them; they did not discover them.",
+    "count_correction": "use 13,572 distinct sequences, not 13,584 (the probe trains batches 0-5 and the main loop restarts at batch 0).",
+    "numbers_in_this_file_are_BYTE_UNCHANGED": true
   }
 }
