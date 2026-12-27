@@ -775,5 +775,44 @@
       "delta": "+0.50, on rate",
       "elapsed": "132 of 240 min, past halfway"
     }
+  },
+  "PRE_REGISTERED_PROJECTION_OF_THE_FINAL_CONTRAST_2026-12-26_2208": {
+    "status": "PROJECTION FROM A FIT, NOT A MEASUREMENT. Recorded BEFORE the result so expectations are set in advance; the actual scored number is its falsifier.",
+    "inputs_all_measured": {
+      "slope_whole_chain_RATIFIED": 1.6554,
+      "slope_most_recent_step_REJECTED": -3.3741,
+      "note_on_the_two": "these are the two readings of the stop criterion the owner adjudicated by saying 'lets spend the 11 gpu hours' -- the whole-chain fit said CONTINUE, the most-recent-step said STOP. Projecting on the ratified one while REPORTING both, because the rejected reading predicts the opposite sign and hiding that would make the projection look stronger than the evidence.",
+      "l4_step": 118786,
+      "final_target": 265948,
+      "e_folds": 0.806,
+      "l4_minus_base_measured_tonight": 1.6658,
+      "half_width": 2.9116
+    },
+    "PROJECTIONS": {
+      "under_the_RATIFIED_whole_chain_reading": {
+        "expected_gain_over_l4": 1.334,
+        "projected_final_minus_base": 3.0,
+        "approx_CI95": "[+0.09, +5.91]",
+        "clears_zero": true,
+        "clears_the_3.00_band": false,
+        "reading": "a POSITIVE but MARGINAL result -- the lower bound clears zero by 0.09 points, which is inside anyone's noise. Do not pre-celebrate it."
+      },
+      "under_the_REJECTED_most_recent_step_reading": {
+        "expected_gain_over_l4": -2.719,
+        "projected_final_minus_base": -1.054,
+        "approx_CI95": "[-3.97, +1.86]",
+        "clears_zero": false,
+        "clears_the_3.00_band": false
+      }
+    },
+    "THE_3.000_IS_ARITHMETIC_COINCIDENCE_NOT_MEANING": "1.6658 + 1.3343 = 3.0001 happens to land on EQUIV_POINTS=3.00. The band and the projection are unrelated quantities; the coincidence is noted so nobody reads significance into the match.",
+    "THE_CI_SHOWN_UNDERSTATES_THE_REAL_UNCERTAINTY": "it applies the MEASURED contrast's half-width to a mean that is half PROJECTED. Projecting a gain and adding it to a measured contrast compounds two uncertainties, and only one is in the interval. Treat the shown bounds as a floor on the uncertainty, never a calibrated interval.",
+    "WHAT_THIS_CHANGES": "NOTHING about the plan -- the run is authorized and in flight, and the point of running it is that a projection is not a measurement. What it changes is EXPECTATION: the most likely outcome is positive-but-marginal or indeterminate, NOT a decisive win, and saying so now is cheaper than explaining it after the number lands.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 17.97,
+      "delta": "+0.50, on rate",
+      "elapsed": "162 of 240 min"
+    }
   }
 }
