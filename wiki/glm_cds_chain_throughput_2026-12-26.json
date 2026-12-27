@@ -979,5 +979,25 @@
       "expected_complete": "about 02:10 local, from 13,078 steps at the measured 155 steps/min",
       "projected_quota_after_f": "about 20.8 of 30.00, then scoring takes it to about 22.6"
     }
+  },
+  "THE_SCORING_SPEC_HAS_THREE_FIELDS_AND_ONLY_THE_LABEL_IS_UNCHECKED_2026-12-27_0138": {
+    "question": "last tick established the GRADER ignores arm labels. The scoring kernel's resume RESOLVER is a different component, so the same conclusion could not be inherited -- its own comment says l1 and l3 checkpoints are BOTH arm 'cond', which raised the possibility that the label is matched against the checkpoint's recorded arm.",
+    "answer": "it is not. step5_load_only hardcodes arm_name='cond' (line 15 of its body) and reads spec['label'] into a SEPARATE variable used only for printing and refusal text. So the label is decorative in the scoring kernel too.",
+    "how_AUTO_actually_resolves": "os.walk the whole input mount for chain_state.pt BY NAME, then disambiguate on the checkpoint's OWN recorded arm and step -- its docstring says explicitly 'rather than by a path convention', because a dataset attached as a source was measured NOT to appear at the predictable path. So attaching the finished link works whatever its slug is.",
+    "THE_THREE_FIELDS_AND_WHICH_ARE_ENFORCED": {
+      "expected_step": "HARD -- it is the resolver key; a wrong step selects nothing and the run refuses",
+      "trainable_digest": "HARD -- `if not got.startswith(spec['digest']): raise SystemExit` compares the RELOADED weights against the supplied pin, so a wrong digest refuses rather than shipping",
+      "label": "UNCHECKED -- display only, in both the kernel and the grader"
+    },
+    "WHY_THIS_SHARPENS_YESTERDAY_RULE": "the rule (derive the label from the finished link's REPORTED reached_step, never from the target) is unchanged, but its reason is stronger than 'a gate will catch a mistake'. NOTHING catches the label, while both the step and the digest are caught hard. The label is the single field where an error is silent, which is exactly where discipline has to stand in for enforcement.",
+    "note_on_digest_form": "the comparison is startswith, so a 16-character prefix is a valid pin.",
+    "chunk_f_live": {
+      "status": "RUNNING",
+      "quota_used_h": 20.21,
+      "delta_this_interval_h": 0.51,
+      "elapsed_min_approx": 55,
+      "expected_complete": "about 02:10 local",
+      "health": "climbing quota under RUNNING is the working signature; a flat quota under RUNNING is the stall signature"
+    }
   }
 }
