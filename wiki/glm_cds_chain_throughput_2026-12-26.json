@@ -1073,5 +1073,29 @@
       "scoring_estimate_h": 1.8,
       "projected_end_h": 22.6
     }
+  },
+  "THE_GRADER_PREFLIGHT_PASSED_AND_A_GRADER_CANNOT_STAMP_ITS_OWN_OUTPUT_SYNTHETIC_2026-12-27_0308": {
+    "what_was_done": "built a SYNTHETIC final grid in the session scratchpad by relabelling the anchor arm's cells to l4_265948, then ran the grader with the EXACT invocation planned for the real grid.",
+    "result": "exit 0. The grader accepted l4_265948 as --minuend, parsed all 23 --drop-seed flags and the single --drop-reason, read --fresh-subtrahend, wrote --out, and emitted a full verdict naming the new arm correctly in its DIRECTION line.",
+    "the_drop_FIRED_and_that_is_proven": "the synthetic arm carried 24 seeds and the primary reports n=23, so exactly one seed (11) was removed. A drop list that removed nothing would have reported 24.",
+    "so_grade_time_is_mechanical": "nothing about the new arm name, the flag set or the drop list needs discovering after the real grid lands.",
+    "THE_FINDING_WORTH_KEEPING": {
+      "observation": "the synthetic run's output is INDISTINGUISHABLE IN SHAPE from a real result -- a mean, a CI, a half-width, two rule verdicts and a confident DIRECTION sentence -- and it reproduced +2.6670, which is EXACTLY the Block-A figure this project forbids publishing. Correct for a grid built from relabelled anchor cells, and a live demonstration of the trap.",
+      "the_asymmetry": "the KERNEL's dry-run stamps SYNTHETIC_DRYRUN into its own output because the kernel knows it is stubbed. THE GRADER CANNOT: synthetic-ness lives in its INPUT, not in its code, so it has no way to know and no field that announces it.",
+      "consequence": "the only reason this artifact is identifiable is that the marker rides in --drop-reason, which the grader echoes, plus the input path it records. A neutral drop-reason would have produced a file readable as a genuine verdict.",
+      "rule": "when pre-flighting a GRADER on synthetic input, carry the marker in a field the grader ECHOES (--drop-reason here) and name the file SYNTHETIC. Do not rely on the input grid's own record field -- it is not propagated."
+    },
+    "artifacts": "session scratchpad only, named SYNTHETIC_final_grid.json and SYNTHETIC_verdict.json; never in the repo, never committed",
+    "scoring_run": {
+      "status": "QUEUED at 03:08",
+      "quota_used_h": 20.81,
+      "queue_is_unbilled": "confirmed again -- flat across the interval",
+      "queue_samples_so_far_min": [
+        80,
+        210,
+        30
+      ],
+      "note": "30 minutes queued is unremarkable against those samples"
+    }
   }
 }
