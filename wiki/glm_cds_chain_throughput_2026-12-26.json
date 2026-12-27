@@ -1396,5 +1396,77 @@
       "both pre-registered projections written before any number arrives",
       "reconcile pin matches its source and compares as floats (03:38)"
     ]
+  },
+  "THE_RESULT_LANDED_AND_THE_RATIFIED_READING_IS_FALSIFIED_2026-12-27_0753": {
+    "RESULT": {
+      "contrast": "l4_265948 (265,948 steps) MINUS base, percent-closed points, PRIMARY mode codon",
+      "n": 23,
+      "mean": -1.4775,
+      "sd": 5.5818,
+      "ci95": [
+        -3.8913,
+        0.9362
+      ],
+      "half_width": 2.4138,
+      "verdict_literal": "INDETERMINATE_UNDERPOWERED",
+      "verdict_amended": "INDETERMINATE_UNDERPOWERED",
+      "artifact": "wiki/glm_cds_duration_vs_base_final_2026-12-27.json",
+      "grid": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json"
+    },
+    "AGAINST_THE_TWO_PRE_REGISTERED_PROJECTIONS": {
+      "ratified_whole_chain_slope": {
+        "predicted": 3.0,
+        "predicted_ci": [
+          0.09,
+          5.91
+        ],
+        "observed": -1.4775,
+        "inside_predicted_ci": false,
+        "verdict": "FALSIFIED -- the observed value is 4.48 points below the projection and OUTSIDE its interval"
+      },
+      "rejected_recent_step_slope": {
+        "predicted": -1.054,
+        "observed": -1.4775,
+        "verdict": "CLOSE -- right sign, right rough magnitude (off by 0.42)"
+      },
+      "WHAT_THIS_MEANS_FOR_THE_AUTHORITY_CALL": "the SATURATED_EARLY_STOP fork was resolved in favour of the whole-chain fit = CONTINUE. That reading predicted a positive gain and the measurement contradicts it; the reading that said STOP was the better predictor. This is a CORRECTION to a decision taken on my framing, so it leads the report."
+    },
+    "WHAT_MAY_AND_MAY_NOT_BE_CLAIMED": {
+      "may_claim": "the extra training did NOT pay: the point estimate is NEGATIVE and the interval does not exclude zero",
+      "may_NOT_claim_base_is_better": "the interval [-3.89, +0.94] INCLUDES zero, so no difference is demonstrated. The DIRECTION line is informational and must NOT be reported as a finding (standing rule: no row of the pre-committed outcome table fires cleanly here).",
+      "may_NOT_claim_equivalence": "the band is +/-3.00 and the lower bound -3.89 falls OUTSIDE it, so equivalence is not established either. The result is genuinely indeterminate, not a tie.",
+      "precision_was_BETTER_than_projected": "half-width 2.4138 vs the projected 2.9116 -- the measurement was more precise than expected and still insufficient, because the effect it would need to resolve is simply not there"
+    },
+    "integrity_checks_all_passed_before_grading": {
+      "truncation_markers": {
+        "scoring_cut_by_budget": 0,
+        "scoring_incomplete": 0
+      },
+      "rails_fired": {
+        "REFUSE": 0,
+        "SYNTHETIC_DRYRUN": 0
+      },
+      "reconcile_gate": "PASSED at 1e-06 -- the anchor cell reproduced 0.924 / 0.9977 / 0.6226 EXACTLY in a fresh session, which RETIRES the cross-session determinism worry flagged at 03:38 (a failure there would have been a finding, not a defect)",
+      "grid_shape": "47 cells; l3_88287 24 seeds (23 + anchor seed 11), l4_265948 23 seeds; pairable 23 -- exactly the predicted shape"
+    },
+    "cost": {
+      "training_h_for_this_span": 19.5,
+      "scoring_h": 3.47,
+      "total_gpu_h": "~23",
+      "note": "the quoted 11 GPU-hours was the ESTIMATE; measured training for the span was 19.5 h, ratio 1.75x. Never restate 11 h as the cost."
+    },
+    "a_pull_defect_caught_by_the_directory_check": {
+      "what": "passing user/slug to the wrapper's pull DOUBLES the owner (emanueleebrahimi/emanueleebrahimi/...) and fails with a permission error whose own text blames a WRONG SLUG",
+      "why_it_mattered": "that message is misleading in the same direction as the genuinely transient 05:08 denial; believing it could have prompted a new-slug push, violating the never-re-push rule",
+      "how_it_was_caught": "the standing guard -- CHECK THE DIRECTORY, NOT THE EXIT CODE -- reported 0 files immediately",
+      "fix": "the wrapper prepends the owner itself; pass the BARE slug"
+    },
+    "timing": {
+      "completed_at": "07:51:37 local",
+      "total_min": 211,
+      "billed_h": 3.47,
+      "rate_min_per_cell": 4.4,
+      "vs_comparable_run": "4.14 -- 6% slower, ordinary instance variance"
+    }
   }
 }

@@ -274,8 +274,8 @@
       "slug": "glm-cds-scoreonly-final",
       "date": "2026-12-27",
       "kernel": "scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py",
-      "did": "score the finished chain's final adapter (step 265948) against the reconcile anchor across 23 seeds",
-      "status": "PUSHED",
+      "did": "score the finished chain's final adapter (step 265948) against the reconcile anchor across 23 seeds | COMPLETE 2026-12-27: 47 cells, reconcile PASSED, no truncation; result mean -1.4775 CI95 [-3.8913,+0.9362] n=23 INDETERMINATE_UNDERPOWERED",
+      "status": "COMPLETE",
       "produces": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json"
     }
   ],
