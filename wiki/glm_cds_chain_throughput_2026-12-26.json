@@ -1570,26 +1570,30 @@
       "l4_265948_steps_pct_closed": 7.15,
       "l3_minus_base": {
         "mean": 2.667,
-        "ci95": [
-          0.3264,
-          5.0077
+        "ci95_student_t_22df": [
+          0.1903,
+          5.1437
         ],
-        "reading": "fine-tuning DOES help at the right duration -- range excludes zero"
+        "halfwidth": 2.4767,
+        "reading": "fine-tuning DOES help at the right duration -- but MARGINALLY: the lower bound is +0.19, nearly touching zero.",
+        "CORRECTION": "an earlier version of this key quoted [+0.3264,+5.0077], a NORMAL-approximation interval. The grader uses Student's t at 22 df and that is the correct, wider choice at n=23. The conclusion survives but the honest lower bound is +0.19, not +0.33 -- do NOT quote the narrower pair."
       },
       "l4_minus_base": {
         "mean": -1.4775,
-        "ci95": [
-          -3.7588,
-          0.8037
+        "ci95_student_t_22df": [
+          -3.8913,
+          0.9363
         ],
-        "reading": "the longest checkpoint sits BELOW never fine-tuning at all, though its range includes zero so the direction is NOT reportable as a finding"
+        "halfwidth": 2.4138,
+        "reading": "the longest checkpoint sits BELOW never fine-tuning at all, but the range includes zero so the direction is NOT reportable as a finding."
       },
       "THE_POINT": "training three times longer leaves the model worse than not fine-tuning it. The improvement is real and small at 88,287 steps and is then given back and overshot."
     },
     "WHAT_IS_NEW_HERE_AND_WHAT_IS_NOT": {
       "point_estimate_is_ALGEBRAICALLY_DETERMINED": "+2.6670 = (l4-base) - (l4-l3) = -1.4775 + 4.1446. Additivity reproduces to 4 decimals, so this is NOT a new measurement.",
       "the_CONFIDENCE_INTERVAL_is_new": "variances do not add that way, so 'excludes zero' is genuinely new information even though the centre is not.",
-      "the_exact_-1.4775_match_is_PLUMBING": "same seeds, same formula -- it confirms my script reads the field the grader reads. It is not corroboration of the result."
+      "the_exact_-1.4775_match_is_PLUMBING": "same seeds, same formula -- it confirms my script reads the field the grader reads. It is not corroboration of the result.",
+      "the_halfwidth_match_is_ALSO_plumbing": "recomputing with Student's t reproduced the grader's committed halfwidth 2.4138 exactly. Same data, same formula -- it confirms the interval METHOD, it is not corroboration of the result. Fourth instance tonight of the identity-vs-check distinction."
     },
     "THE_SECOND_FACT_THE_BAND_IS_NARROW": {
       "band_pct_closed": "7.15 to 11.30 across base and both checkpoints",
