@@ -696,5 +696,30 @@
       "elapsed": "42 of 240 min",
       "projected_completion": "~23:26 local"
     }
+  },
+  "FINAL_ADAPTER_RESOLUTION_VERIFIED_BY_CODE_2026-12-26_2038": {
+    "question": "the final scoring run must FIND chunk F's adapter inside its input mounts. Seeds and the reconcile gate were already verified; this was the last unchecked link in the final push.",
+    "MECHANISM_READ_NOT_ASSUMED": {
+      "path": "step5_load_only -> ck_in = resolve_resume_root(RESUME_FROM or 'AUTO', arm_name, expected_step=spec['expected_step'])",
+      "finding": "the scoring kernel uses THE SAME resolver as the chain kernel's resume rail -- the one already proven on real data when chunk D printed resume_root_resolved after locating chunk C's checkpoint by filename under the input mount.",
+      "keyed_by": "expected_step, which is the MIDDLE field of each CDS_SCORE_ADAPTERS entry (label:expected_step:digest)."
+    },
+    "THE_OPERATIONAL_CONSEQUENCE": {
+      "statement": "expected_step is the RESOLVER KEY, not merely a label. The reached_step must be read from chunk F's own log; a guessed value does not mislabel a correct result, it fails to resolve.",
+      "failure_is_LOUD_not_silent": "two independent refusals catch a wrong step -- resolve_resume_root finds no matching checkpoint, and if one is found load_chain_checkpoint's step check REFUSES ('records step X, not the N this arm is declared as'), whose own comment says scoring it would file one duration point's numbers under the other's label.",
+      "plus_a_third_gate": "the pinned trainable_digest must round-trip, which is what the docstring calls the difference between 'an adapter loaded' and 'THE adapter that produced the published numbers loaded'."
+    },
+    "TWO_ADAPTERS_MOUNTED_IS_THE_DESIGNED_CASE": {
+      "why_no_ambiguity": "each chain chunk publishes exactly ONE chain_state.pt at its own reached step (verified on chunk D's 20-file output listing), and a Kaggle kernel output carries only what that kernel wrote -- it is NOT transitive, so mounting F does not also surface E's checkpoint.",
+      "already_proven": "the chunk1 scoring run mounted l3 (88287) and l4 (118786) together and resolved both."
+    },
+    "dryrun_boundary_RESTATED": "under STUB_MODEL the reload is SKIPPED and stamped, and the kernel's own comment says a GREEN DRY-RUN IS NOT EVIDENCE THAT THE RELOAD WORKS -- what covers it on Kaggle is the digest gate (seconds) plus the reconcile cells (~9 min). So this verification is by CODE READING, not by a green local run.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 16.47,
+      "delta": "+0.50, exactly on rate",
+      "elapsed": "72 of 240 min",
+      "projected_completion": "~23:26 local"
+    }
   }
 }
