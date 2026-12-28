@@ -2,8 +2,9 @@
 
 The motivating near-miss: on 2026-12-24 a base-arm scoring run was one command from a FRESH slug
 while its configuration had already been measured under glm-cds-base-n45. These tests pin that the
-check refuses THAT case, and -- just as important -- that it does NOT refuse the run that was
-legitimately wanted, whose overlap with a published arm is a deliberate instrument control.
+check refuses THAT case, and -- just as important -- that it does NOT refuse everything, which a
+vacuous checker would also do. The second half is proved against SYNTHETIC coverage: it was once
+proved against the live chunk1 run, and running that run is what falsified it.
 """
 from __future__ import annotations
 
@@ -37,16 +38,42 @@ def test_the_base_arm_rerun_is_REFUSED_because_it_is_already_measured():
     assert m.EXIT[rep["verdict"]] == 3
 
 
-def test_the_chunk1_run_is_NOT_refused_so_the_check_is_not_vacuous():
-    """One arm published (a deliberate reconcile control), one genuinely new.
+def test_the_checker_DISCRIMINATES_across_all_three_coverage_states(tmp_path):
+    """The non-vacuity control: a checker that refused everything would pass the test above.
 
-    A check that refused everything would pass the test above and block every real run.
+    ANCHORED TO SYNTHETIC COVERAGE ON PURPOSE. The first version asserted that the LIVE chunk1
+    kernel came back WARN_PARTIAL_OVERLAP against the LIVE wiki -- true when written on 2026-12-25
+    and false by 2026-12-27, because RUNNING that kernel is exactly what made its cells covered.
+    A non-vacuity control anchored to a live artifact is consumed by the work succeeding, so it is
+    guaranteed to expire the moment it does its job. The asymmetry is the mechanism: "already
+    measured" is MONOTONE and stays true, while "still novel" is not. Arm labels are DERIVED from
+    the kernel here, never hard-coded, so repurposing it again cannot break this either.
     """
     m = _rl()
-    rep = m.check(str(_ROOT / "scripts" / "kaggle" / "glm_cds_scoreonly_chunk1_kernel.py"))
-    assert rep["verdict"] == "WARN_PARTIAL_OVERLAP", rep
-    assert rep["n_novel"] > 0 and rep["n_covered"] > 0
-    assert m.EXIT[rep["verdict"]] == 1
+    k = str(_ROOT / "scripts" / "kaggle" / "glm_cds_scoreonly_chunk1_kernel.py")
+    cells = sorted(m.intended_cells(m.kernel_defaults(k))[0])
+    assert len(cells) > 2, cells                     # a STRICT subset branch needs room to exist
+    empty_ledger = str(tmp_path / "absent.json")     # load_ledger returns an empty one for this
+
+    def _wiki(covered):
+        d = tmp_path / ("wiki_%d" % len(covered))
+        d.mkdir()
+        grid = {"%s|%s|%d" % c: {"model": 1.0} for c in covered}
+        (d / "g.json").write_text(json.dumps({"grid": grid}), encoding="utf-8")
+        return str(d)
+
+    none = m.check(k, wiki=_wiki([]), ledger_path=empty_ledger)
+    assert none["verdict"] == "OK_NO_OVERLAP_FOUND", none
+    assert (none["n_covered"], none["n_novel"]) == (0, len(cells))
+
+    part = m.check(k, wiki=_wiki(cells[:1]), ledger_path=empty_ledger)
+    assert part["verdict"] == "WARN_PARTIAL_OVERLAP", part
+    assert (part["n_covered"], part["n_novel"]) == (1, len(cells) - 1)
+    assert m.EXIT[part["verdict"]] == 1
+
+    full = m.check(k, wiki=_wiki(cells), ledger_path=empty_ledger)
+    assert full["verdict"] == "REFUSE_ALREADY_MEASURED", full
+    assert (full["n_covered"], full["n_novel"]) == (len(cells), 0)
 
 
 # ---- coverage must read BOTH on-disk shapes ---------------------------------------------------
@@ -116,15 +143,48 @@ def test_a_ledger_of_another_schema_is_refused_rather_than_appended_to(tmp_path)
 
 # ---- reading a kernel's own defaults -----------------------------------------------------------
 
-def test_defaults_are_read_from_the_kernel_rather_than_supplied():
-    """The config checked must be the config that will be pushed, so it is read from the file."""
+def test_defaults_are_read_from_the_kernel_rather_than_supplied(tmp_path):
+    """The config checked must be the config that will be pushed, so it is read from the file.
+
+    The exact-value proof sits on a FIXTURE kernel. The first version pinned the live chunk1
+    kernel's own SCORE_ADAPTERS string, which commit ff45c580 legitimately changed when that
+    kernel was repurposed for the final duration point -- so the test had become a change-detector
+    for a file that is MEANT to change. Pinning a live file's contents tests the file, not the
+    reader. These values cannot be guessed, so matching them still proves the file was read.
+    """
     m = _rl()
-    d = m.kernel_defaults(str(_ROOT / "scripts" / "kaggle" / "glm_cds_scoreonly_chunk1_kernel.py"))
-    assert d["SCORE_ADAPTERS"] == ("l3_88287:88287:0b8abe1b68981ad2,"
-                                   "l4_118786:118786:a26b9e79edb891b2")
-    assert d["RECONCILE"] == "l3_88287:11:0.92400:0.99770:0.62260"
+    f = tmp_path / "fixture_kernel.py"
+    f.write_text(
+        'import os\n'
+        'SCORE_ADAPTERS = os.environ.get("SCORE_ADAPTERS", "aX:11:deadbeef,bY:22:cafef00d")\n'
+        'SEED_LIST = os.environ.get("SEED_LIST", "7,11")\n'
+        'SET_LIST = os.environ.get("SET_LIST", "cds")\n'
+        'RECONCILE = os.environ.get("RECONCILE", "aX:11:0.1:0.2:0.3")\n',
+        encoding="utf-8")
+    d = m.kernel_defaults(str(f))
+    assert d["SCORE_ADAPTERS"] == "aX:11:deadbeef,bY:22:cafef00d"
+    assert d["RECONCILE"] == "aX:11:0.1:0.2:0.3"
     cells, _ = m.intended_cells(d)
-    assert len(cells) == 46, len(cells)
+    assert cells == {("aX", "cds", 7), ("aX", "cds", 11),
+                     ("bY", "cds", 7), ("bY", "cds", 11)}, cells
+
+
+def test_the_live_scoring_kernel_still_parses_to_a_well_formed_cell_set():
+    """Decay-proof invariants on the REAL file: it parses, every adapter is a triple, and the cell
+    count is exactly arms x sets x seeds. No literal copied out of the kernel appears here -- a
+    copied literal is what made the previous version fail on a legitimate edit.
+    """
+    m = _rl()
+    k = str(_ROOT / "scripts" / "kaggle" / "glm_cds_scoreonly_chunk1_kernel.py")
+    d = m.kernel_defaults(k)
+    arms = [x.strip() for x in str(d["SCORE_ADAPTERS"]).split(",") if x.strip()]
+    assert arms, d
+    for a in arms:
+        assert len(a.split(":")) == 3, a
+    seeds = [x for x in str(d["SEED_LIST"]).split(",") if x.strip()]
+    sets_ = [x for x in str(d["SET_LIST"]).split(",") if x.strip()]
+    cells, _ = m.intended_cells(d)
+    assert len(cells) == len(arms) * len(sets_) * len(seeds), (len(cells), arms, sets_, seeds)
 
 
 def test_a_training_kernel_yields_no_cells_and_SAYS_SO_rather_than_reading_as_clean():

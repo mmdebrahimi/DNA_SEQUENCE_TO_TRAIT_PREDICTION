@@ -163,6 +163,37 @@ def test_wiki_json_parses_FIRES_on_an_unparseable_artifact(tmp_path):
     assert r.ok is False and r.n_examined == 1
 
 
+def test_registry_consistency_resolves_the_TEST_NAME_not_only_the_file(tmp_path):
+    """The file half alone was all this validated until 2026-12-27 -- exactly half of what it
+    appeared to validate.
+
+    `kaggle-run-ledger-checked-before-every-push` carried TWO node ids packed into one
+    161-character string joined by " + test:". The FILE half resolved, so the gate reported the
+    row enforced; pytest matched nothing, exited 4 (a USAGE error, not a failing rule), and that
+    voided the ENTIRE tier-1 run -- every node id shares one pytest call -- from the commit that
+    added it until the day it was found. Two real failures were hiding behind it.
+    """
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "t_real.py").write_text(
+        "def test_real():\n    pass\n\n\nclass TestBox:\n    def test_inner(self):\n        pass\n",
+        encoding="utf-8")
+
+    def _ok(node: str) -> bool:
+        reg = _registry(tmp_path, [dict(OK_ROW, tier="1", enforcement="test:" + node)])
+        return check_registry_consistency(tmp_path, registry=reg).ok
+
+    # the real historical defect, reproduced as a value rather than read out of git history
+    assert _ok("tests/t_real.py::test_real + test:tests/t_real.py::test_inner") is False, (
+        "two node ids packed into one enforcement string must fire")
+    assert _ok("tests/t_real.py::test_no_such_test") is False, (
+        "a name absent from a file that exists must fire")
+    # every legitimate shape must stay clean, or the guard would block real rows
+    assert _ok("tests/t_real.py") is True, "file-level enforcement is legitimate"
+    assert _ok("tests/t_real.py::test_real") is True
+    assert _ok("tests/t_real.py::test_real[param-1]") is True, "a parametrized id carries [params]"
+    assert _ok("tests/t_real.py::TestBox::test_inner") is True, "Class::method is a valid id"
+
+
 def test_registry_consistency_FIRES_on_an_enforcement_that_resolves_to_nothing(tmp_path):
     reg = _registry(tmp_path, [dict(OK_ROW, enforcement="check:does_not_exist")])
     assert check_registry_consistency(tmp_path, registry=reg).ok is False

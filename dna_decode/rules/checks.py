@@ -9,6 +9,7 @@ a failure. The harness enforces on itself the rule it exists to enforce.
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from dataclasses import dataclass, field
@@ -188,6 +189,38 @@ def check_wiki_json_parses(root: Path) -> CheckResult:
 # --------------------------------------------------------------------------------------------
 # R5 -- the registry must describe reality
 # --------------------------------------------------------------------------------------------
+def _node_id_violations(root: Path, rule_id: str, node: str) -> list[str]:
+    """Resolve BOTH halves of a `test:` node id -- the file AND the test name.
+
+    The file half alone was all this validated until 2026-12-27, and that is exactly half of
+    what it appeared to validate. `kaggle-run-ledger-checked-before-every-push` carried TWO
+    node ids packed into one 161-character string; the file half resolved, so the gate reported
+    the row enforced, while pytest matched nothing and exited 4 -- voiding the whole tier-1 run
+    (every id shares one pytest call) from the commit that added it until the day this was found.
+
+    Pure Python by design: `ast` reads the file without importing it, so a tier-0 check stays
+    pure and cannot be defeated by an import-time side effect in a test module.
+    """
+    f, sep, name = node.partition("::")
+    path = root / f
+    if not path.exists():
+        return [f"{rule_id}: enforcement names missing test file {f}"]
+    if not sep:
+        return []                      # file-level enforcement is legitimate; nothing more to resolve
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (SyntaxError, UnicodeDecodeError) as exc:
+        return [f"{rule_id}: enforcement names {f} which does not parse ({exc.__class__.__name__})"]
+    defined = {n.name for n in ast.walk(tree)
+               if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+    out: list[str] = []
+    for seg in name.split("::"):
+        bare = seg.split("[", 1)[0]    # a parametrized id carries [params] that is not in the source
+        if bare not in defined:
+            out.append(f"{rule_id}: enforcement names {bare!r} which is not defined in {f}")
+    return out
+
+
 def check_registry_consistency(root: Path, registry: Path | None = None) -> CheckResult:
     """Every registry row must resolve: a `check:` to a real callable, a `test:` to a real file.
 
@@ -202,9 +235,7 @@ def check_registry_consistency(root: Path, registry: Path | None = None) -> Chec
         if (name := r.check_name) and name not in TIER0_CHECKS:
             violations.append(f"{r.id}: enforcement names unknown check {name!r}")
         if node := r.node_id:
-            f = node.split("::", 1)[0]
-            if not (root / f).exists():
-                violations.append(f"{r.id}: enforcement names missing test file {f}")
+            violations.extend(_node_id_violations(root, r.id, node))
     return CheckResult("registry_consistency", not violations, len(rules),
                        f"{len(rules)} rule row(s)", violations)
 

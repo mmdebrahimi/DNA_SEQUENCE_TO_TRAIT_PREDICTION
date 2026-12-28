@@ -122,6 +122,15 @@ def run_tier1(rules, cwd: Path | None = None) -> tuple[bool, str]:
     # pytest exit 5 is "no tests ran" -- a selection that collects nothing must never read green.
     if proc.returncode == 5:
         return False, f"pytest collected NOTHING from {len(ids)} node id(s) (exit 5): {summary}"
+    # pytest exit 4 is a USAGE error, not a failing rule: a node id did not resolve. Every id shares
+    # ONE pytest call, so a single malformed id collects nothing and voids the whole tier -- which is
+    # what happened from commit dbf696aa until 2026-12-27 and read as "tier 1: VIOLATION" throughout.
+    # Tier 0's registry_consistency now resolves both halves of every node id, which closes the
+    # way this happened -- but NOT every way: an AST check cannot tell a wrong [param] from a right
+    # one, so exit 4 stays reachable. The message is what made the original diagnosable at all.
+    if proc.returncode == 4:
+        return False, (f"pytest USAGE error (exit 4) over {len(ids)} node id(s) -- an id did not "
+                       f"resolve, so NOTHING ran and no rail was verified: {summary}")
     if proc.returncode != 0:
         failed = [l for l in proc.stdout.split("\n") if l.startswith(("FAILED", "ERROR"))]
         return False, f"pytest exit {proc.returncode}: {summary}" + \
