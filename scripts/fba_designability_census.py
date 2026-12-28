@@ -12,17 +12,16 @@ import argparse, itertools, json, os, sys, time
 import cobra
 
 BIOMASS = "BIOMASS_Ec_iML1515_core_75p37M"
-COFACTORS = {
-    "h","h2o","co2","o2","pi","ppi","pppi","nh4","so4","atp","adp","amp",
-    "nad","nadh","nadp","nadph","coa","fad","fadh2","q8","q8h2",
-    # "accoa" is DELIBERATELY NOT a cofactor here. It is a 2-carbon ACYL CARRIER and the
-    # grand-precursor of every fatty-acid target, so excluding it prunes the whole CoA route:
-    # measured on hexanoate, including it gives 141 candidates with ACALD and PTAr ABSENT, and
-    # the search then returns only a weaker design (1.964642) instead of the recorded 3.91252.
-    # Removing it alone restores 596 candidates and both reactions. Free "coa" stays a cofactor.
-    "mql8","mqn8","gtp","gdp","gmp","utp","udp","ump","ctp","cdp","cmp",
-    "itp","idp","imp","datp","dadp","damp","dgtp","dgdp","dgmp","dctp",
-    "dcdp","dcmp","dttp","dtdp","dtmp","thmpp","fmn","fmnh2","nmn","na1","k",
+COFACTORS = {  # PINNED to dna_decode.fba.design.COFACTORS by tests/test_fba_cofactors_pinned.py.
+    # This file runs on a host without the package, so it carries a COPY. The test is what keeps
+    # the copy honest -- three divergent copies of this set is exactly how the accoa defect shipped.
+    "2dmmq8", "2dmmql8", "5mthf", "adp", "amp", "atp", "ca2", "cdp", "cl", "cmp", "co2", "coa",
+    "cobalt2", "ctp", "cu2", "dadp", "damp", "datp", "dcdp", "dcmp", "dctp", "dgdp", "dgmp",
+    "dgtp", "dtdp", "dtmp", "dttp", "fad", "fadh2", "fe2", "fe3", "fmn", "fmnh2", "gdp", "gmp",
+    "gtp", "h", "h2o", "h2s", "hco3", "idp", "imp", "itp", "k", "mg2", "mlthf", "mn2", "mobd",
+    "mql8", "mqn8", "na1", "nad", "nad_p", "nadh", "nadp", "nadph", "nh4", "ni2", "nmn", "no2",
+    "no3", "o2", "pheme", "pi", "ppi", "pppi", "q8", "q8h2", "so4", "thf", "thmpp", "udp", "ump",
+    "utp", "zn2",
 }
 
 def base(mid):

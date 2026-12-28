@@ -51,6 +51,34 @@ POSSIBLE = "POSSIBLE"       # max_flux > tol but min_flux ~ 0 -> can produce, ca
 INFEASIBLE = "INFEASIBLE"   # max_flux ~ 0 -> cannot produce at this growth floor at all
 
 
+
+# --- canonical currency-metabolite set -------------------------------------------------
+# ONE definition. It existed in THREE copies (two scripts declaring it, one importing), and the
+# copies DIVERGED into complementary defects measured 2026-12-29: they shared only 24 entries,
+# the older copy was missing the whole non-adenine NUCLEOTIDE pool (which let a carbon walk tunnel
+# the nucleotide-interconversion network and put two nucleotide kinases at the top of a capacity
+# ranking), while the newer copy was missing the METAL IONS and one-carbon FOLATES (which the walk
+# then traversed as if they carried the target's carbon).
+#
+# `accoa` and `accoa_x` are DELIBERATELY ABSENT. Acetyl-CoA is a 2-carbon ACYL CARRIER and the
+# grand-precursor of every fatty-acid target, so excluding it prunes the entire CoA route: measured
+# on hexanoate, including it gave 141 candidates with ACALD and PTAr absent and the search returned
+# only a weaker design (1.964642) instead of the recorded 3.91252. Free `coa` IS currency and stays.
+#
+# HONEST LIMIT: whether a metabolite is "currency" is TARGET-DEPENDENT. This set is correct for the
+# carbon-route targets measured so far; a sweep over heterogeneous products will be wrong for some
+# of them whatever single set it carries.
+COFACTORS = {
+    "2dmmq8", "2dmmql8", "5mthf", "adp", "amp", "atp", "ca2", "cdp", "cl", "cmp", "co2", "coa",
+    "cobalt2", "ctp", "cu2", "dadp", "damp", "datp", "dcdp", "dcmp", "dctp", "dgdp", "dgmp",
+    "dgtp", "dtdp", "dtmp", "dttp", "fad", "fadh2", "fe2", "fe3", "fmn", "fmnh2", "gdp", "gmp",
+    "gtp", "h", "h2o", "h2s", "hco3", "idp", "imp", "itp", "k", "mg2", "mlthf", "mn2", "mobd",
+    "mql8", "mqn8", "na1", "nad", "nad_p", "nadh", "nadp", "nadph", "nh4", "ni2", "nmn", "no2",
+    "no3", "o2", "pheme", "pi", "ppi", "pppi", "q8", "q8h2", "so4", "thf", "thmpp", "udp", "ump",
+    "utp", "zn2",
+}
+
+
 def classify_coupling(min_flux: float | None, max_flux: float | None, tol: float = FLUX_TOL) -> str:
     """PURE: (min,max) product flux at a growth floor -> the coupling verdict.
 

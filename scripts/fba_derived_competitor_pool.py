@@ -60,12 +60,10 @@ sys.path.insert(0, str(ROOT))
 
 # Cofactors / currency metabolites. Without this every reaction touching ATP or a proton joins the
 # neighbourhood and the "pool" becomes the model.
-COFACTORS = {
-    "h", "h2o", "nad", "nadh", "atp", "adp", "amp", "pi", "ppi", "nadp", "nadph", "co2", "coa",
-    "nh4", "o2", "q8", "q8h2", "mql8", "mqn8", "2dmmql8", "2dmmq8", "fad", "fadh2", "so4", "k",
-    "na1", "cl", "fe2", "fe3", "mg2", "ca2", "zn2", "mn2", "cu2", "cobalt2", "ni2", "mobd",
-    "pheme", "hco3", "no3", "no2", "nad_p", "thf", "mlthf", "5mthf", "h2s", "accoa_x",
-}
+# COFACTORS now lives in ONE place. This file used to declare its own copy, which drifted:
+# it was missing the non-adenine nucleotide pool, letting the carbon walk tunnel the nucleotide
+# network (measured 2026-12-29). Importing removes the drift surface entirely.
+from dna_decode.fba.design import COFACTORS
 POOL_CAP = 14                 # the working D-lactate pool's own size
 CLASSIFY_WIDTH = 40           # how many flux-ranked candidates get role-classified before the cap
 CONTROL = "lac__D"
