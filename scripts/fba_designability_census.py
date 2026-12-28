@@ -157,7 +157,11 @@ def search(m, ex_id, pool, floor, wt_guar):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=r"D:\fba_census\iML1515.xml.gz")
-    ap.add_argument("--targets", required=True, help="comma-separated EX_ ids")
+    ap.add_argument("--targets", default="", help="comma-separated EX_ ids")
+    ap.add_argument("--targets-file", default="",
+                    help="file with one EX_ id per line. Preferred over --targets for a shard: "
+                         "building a comma string over ssh means nested quoting, and a PowerShell "
+                         "command with nested escaped quotes returns a parser error rather than output.")
     ap.add_argument("--cap", type=int, default=48)
     ap.add_argument("--floor", type=float, default=0.90)
     ap.add_argument("--out", required=True)
@@ -166,6 +170,17 @@ def main():
                          "simulating a kill. Exercises the resume path, which is otherwise unreachable.")
     ap.add_argument("--pool", default="", help="comma-separated reaction ids; OVERRIDES capacity derivation. Used to self-test search() against a known control.")
     a = ap.parse_args()
+
+    if bool(a.targets) == bool(a.targets_file):
+        ap.error("give exactly one of --targets or --targets-file")
+    if a.targets_file:
+        with open(a.targets_file, encoding="utf-8") as fh:
+            target_list = [ln.strip() for ln in fh if ln.strip()]
+        if not target_list:
+            ap.error("--targets-file %s is empty" % a.targets_file)
+    else:
+        target_list = [t for t in a.targets.split(",") if t]
+    print("targets: %d" % len(target_list), flush=True)
 
     done = set()
     if os.path.exists(a.out):
@@ -184,7 +199,7 @@ def main():
     print("wt_growth %.6f  reactions %d" % (wt, len(m.reactions)), flush=True)
 
     n_written = 0
-    for ex_id in [t for t in a.targets.split(",") if t]:
+    for ex_id in target_list:
         if ex_id in done:
             print("skip %s (done)" % ex_id, flush=True)
             continue
@@ -200,21 +215,6 @@ def main():
             else:
                 cands = neighbourhood(m, met_id)
                 pool = capacity_rank(m, cands, a.cap)
-                if not pool:
-                    # NO POOL COULD BE DERIVED -- the search never ran. This is NOT "no design
-                    # exists"; reporting it as n_designs=0 would be a false negative, and
-                    # MEASURED 2026-12-29 it would have hit 6 of 85 targets (15 before the
-                    # producing-capability fix). The remaining 6 are metal chelates (fe3dcit,
-                    # feenter) and outer-membrane macromolecules (enlipa, eca4colipa) reached only
-                    # by ABC transporters, so a reader must be able to tell them apart from a
-                    # target that was searched and came back empty.
-                    rec.update({"n_candidates": len(cands), "pool_size": 0,
-                                "status": "no_pool_derivable", "n_designs": None, "best": None,
-                                "seconds": round(time.time() - t0, 1)})
-                    out.write(json.dumps(rec) + "\n"); out.flush()
-                    n_written += 1
-                    print(json.dumps(rec)[:220], flush=True)
-                    continue
             # the wild type's own guaranteed product -- a design must BEAT it
             tgt = m.reactions.get_by_id(ex_id)
             with m:
@@ -222,14 +222,25 @@ def main():
                 m.objective = tgt
                 m.objective_direction = "min"; wtg = m.slim_optimize()
             wtg = 0.0 if wtg != wtg else wtg
-            if a.crash_after >= 0 and n_written == a.crash_after:
-                print("CRASH_INJECTED mid-target %s after %d written" % (ex_id, n_written),
-                      flush=True)
-                os._exit(137)   # no cleanup, no except -- exactly what a kill does
-            n, best = search(m, ex_id, pool, a.floor, wtg)
-            rec.update(n_candidates=len(cands), pool_size=len(pool),
-                       wt_guaranteed=round(wtg, 6), n_designs=n, best=best,
-                       pool_source=("override" if a.pool else "capacity"), status="ok")
+            if not pool:
+                # NO POOL COULD BE DERIVED -- the search never ran. This is NOT "no design exists";
+                # writing it as n_designs=0 would be a false negative, and MEASURED 2026-12-29 it
+                # would have hit 6 of 85 targets (15 before the producing-capability fix). The six
+                # are metal chelates (fe3dcit, feenter) and outer-membrane macromolecules (enlipa,
+                # eca4colipa) reached only by ABC transporters, so a reader must be able to tell
+                # them apart from a target that WAS searched and came back empty.
+                rec.update(n_candidates=len(cands), pool_size=0, n_designs=None, best=None,
+                           pool_source=("override" if a.pool else "capacity"),
+                           status="no_pool_derivable")
+            else:
+                if a.crash_after >= 0 and n_written == a.crash_after:
+                    print("CRASH_INJECTED mid-target %s after %d written" % (ex_id, n_written),
+                          flush=True)
+                    os._exit(137)   # no cleanup, no except -- exactly what a kill does
+                n, best = search(m, ex_id, pool, a.floor, wtg)
+                rec.update(n_candidates=len(cands), pool_size=len(pool),
+                           wt_guaranteed=round(wtg, 6), n_designs=n, best=best,
+                           pool_source=("override" if a.pool else "capacity"), status="ok")
         except Exception as e:
             rec.update(status="error", error="%s: %s" % (type(e).__name__, e))
         rec["seconds"] = round(time.time() - t0, 1)

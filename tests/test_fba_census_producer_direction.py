@@ -70,8 +70,32 @@ def test_a_blocked_reaction_produces_nothing():
 
 
 def test_an_underivable_pool_is_reported_as_such_not_as_zero_designs():
-    """`n_designs: 0` means searched-and-found-nothing; an empty pool means never searched."""
+    """`n_designs: 0` means searched-and-found-nothing; an empty pool means never searched.
+
+    VERIFIED ON THE REAL SURFACE 2026-12-29 (server2, iML1515) -- the authoritative check, because a
+    first version of this guard passed every unit test and then died with `NameError: name 'out' is
+    not defined` on the real run: it wrote through a file handle the runner does not have (the
+    runner opens `--out` per record). Emitted record for EX_enlipa_e:
+        {"target": "EX_enlipa_e", "n_candidates": 0, "pool_size": 0, "n_designs": null,
+         "best": null, "status": "no_pool_derivable", "seconds": 0.1}
+
+    This test pins the source because a test cannot reach that host; it is a drift guard on an
+    already-verified behaviour, NOT the evidence that the behaviour is right.
+    """
     src = _SRC.read_text(encoding="utf-8")
-    assert '"status": "no_pool_derivable"' in src, "the no-pool status is gone"
-    assert '"n_designs": None' in src, (
+    assert 'status="no_pool_derivable"' in src, "the no-pool status is gone"
+    assert "n_designs=None" in src, (
         "a no-pool target must NOT carry a design count -- 0 would read as a measured negative")
+    assert "out.write" not in src, (
+        "the runner opens --out per record and has no long-lived `out` handle; a block writing "
+        "through one raises NameError at runtime while passing every unit test")
+
+
+def test_targets_file_and_targets_are_exclusive_and_one_is_required():
+    """A shard is launched from a file: building a comma string over ssh is the known quoting trap."""
+    src = _SRC.read_text(encoding="utf-8")
+    assert '--targets-file' in src, "the shard launch path is gone"
+    assert 'give exactly one of --targets or --targets-file' in src, (
+        "neither-or-both must be refused -- an empty --targets would silently census nothing")
+    assert 'required=True, help="comma-separated EX_ ids"' not in src, (
+        "--targets must no longer be required, or --targets-file can never be used alone")
