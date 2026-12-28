@@ -104,6 +104,9 @@ def main():
     ap.add_argument("--cap", type=int, default=48)
     ap.add_argument("--floor", type=float, default=0.90)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--crash-after", type=int, default=-1,
+                    help="TEST ONLY: hard-exit mid-target after N targets have been written, "
+                         "simulating a kill. Exercises the resume path, which is otherwise unreachable.")
     ap.add_argument("--pool", default="", help="comma-separated reaction ids; OVERRIDES capacity derivation. Used to self-test search() against a known control.")
     a = ap.parse_args()
 
@@ -123,6 +126,7 @@ def main():
     wt = m.slim_optimize()
     print("wt_growth %.6f  reactions %d" % (wt, len(m.reactions)), flush=True)
 
+    n_written = 0
     for ex_id in [t for t in a.targets.split(",") if t]:
         if ex_id in done:
             print("skip %s (done)" % ex_id, flush=True)
@@ -146,6 +150,10 @@ def main():
                 m.objective = tgt
                 m.objective_direction = "min"; wtg = m.slim_optimize()
             wtg = 0.0 if wtg != wtg else wtg
+            if a.crash_after >= 0 and n_written == a.crash_after:
+                print("CRASH_INJECTED mid-target %s after %d written" % (ex_id, n_written),
+                      flush=True)
+                os._exit(137)   # no cleanup, no except -- exactly what a kill does
             n, best = search(m, ex_id, pool, a.floor, wtg)
             rec.update(n_candidates=len(cands), pool_size=len(pool),
                        wt_guaranteed=round(wtg, 6), n_designs=n, best=best,
@@ -155,6 +163,7 @@ def main():
         rec["seconds"] = round(time.time() - t0, 1)
         with open(a.out, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
+        n_written += 1
         print(json.dumps(rec)[:220], flush=True)
 
 if __name__ == "__main__":

@@ -1,0 +1,53 @@
+{
+  "schema": "fba-census-resume-verified-v1",
+  "date": "2026-12-29",
+  "why": "row 733 recorded resume as implemented but NEVER EXERCISED -- nothing had been killed and restarted, so the skip path had never run. Committing ~11 h of server time to a job whose recovery path is unverified is the shape this project's own rules warn about, so the path was made to fire before the job was bought.",
+  "HOW_THE_KILL_WAS_MADE_DETERMINISTIC": "a blunt Stop-Process on the owner's server would have been both risky and non-reproducible, so the runner gained a TEST-ONLY `--crash-after N` that calls **os._exit(137)** mid-target -- after the pool is derived and before the result line is written -- with no cleanup and no exception handling, which is exactly what a kill does. A try/except or sys.exit would have tested a tidier failure than the one being guarded against.",
+  "PHASE_1_crash": {
+    "targets": "EX_hxa_e,EX_4abut_e,EX_12ppd__R_e",
+    "cap": 14,
+    "written_before_crash": [
+      {
+        "target": "EX_hxa_e",
+        "n_designs": 0,
+        "seconds": 25.6,
+        "n_candidates": 141
+      }
+    ],
+    "crash_point": "mid-target EX_4abut_e after 1 written",
+    "exit": "os._exit(137)"
+  },
+  "PHASE_2_restart": {
+    "reported": "resume: 1 target(s) already done",
+    "skipped": "EX_hxa_e",
+    "completed": [
+      {
+        "target": "EX_4abut_e",
+        "n_designs": 0,
+        "seconds": 70.7,
+        "n_candidates": 972
+      },
+      {
+        "target": "EX_12ppd__R_e",
+        "n_designs": 0,
+        "seconds": 14.7,
+        "n_candidates": 61
+      }
+    ]
+  },
+  "FILE_INTEGRITY": {
+    "lines": 3,
+    "distinct_targets": 3,
+    "duplicates": 0,
+    "partial_line_from_crash": "none",
+    "verdict": "RESUME_CLEAN"
+  },
+  "AN_UNPLANNED_FINDING_THAT_CHANGES_THE_COST_MODEL": "per-target time at cap 14 tracks the CANDIDATE COUNT, not the fixed 469-subset search: 61 candidates -> 14.7 s, 141 -> 25.6 s, 972 -> 70.7 s. So at cap 14 the **capacity ranking dominates** (2 LPs per candidate, a per-target cost that does NOT shrink with the cap) while the search is the smaller term. Decomposing those three points puts the ranking at roughly 0.054-0.136 s per candidate and the SEARCH at roughly **0.023 s per subset** -- about 2.7x faster than the 0.0619 s measured on lactate. The cause is the limit already named: a knockout that kills growth short-circuits two of the three LP solves, and these targets hit that more often. **This is a DECOMPOSITION, not a measurement** -- a direct cap-48 timing is running to replace it, because a two-point fit with an assumed intercept is exactly the kind of derived number this project keeps having to retract.",
+  "HONEST_LIMITS": [
+    "The crash was INJECTED at one point (mid-target, post-derivation). A kill during the append itself, or a torn write, was NOT simulated -- the write is a single short append under 'a' mode, which makes tearing unlikely but not impossible.",
+    "Three targets, one cap. Resume is verified for this shape, not for a 85-target run where the file is large.",
+    "All three targets returned 0 designs at cap 14, which is uninformative about designability and consistent with the measured fact that design members sit outside a top-14.",
+    "The per-candidate and per-subset splits are fitted from three points with an assumed linear form; they are indicative only.",
+    "`--crash-after` is test-only scaffolding now shipped in a production script; it defaults to -1 (off) but it IS reachable."
+  ]
+}
