@@ -2,7 +2,7 @@
   "schema": "fitted-combiner-result-v1",
   "date": "2026-12-28",
   "question": "Does a model FITTED on an assay's own seen positions beat a zero-shot scorer at PROPOSING edits at UNSEEN positions?",
-  "verdict": "FITTED_COMBINER_BEATS_ZERO_SHOT_AT_K20_TAIL_DRIVEN_AT_K1",
+  "verdict": "FITTED_COMBINER_IS_A_CONDITIONAL_RESCUE_WHERE_ZERO_SHOT_IS_WEAK",
   "why_this_arm": "wiki/headroom_blindspot_result_2026-12-28.json measured the incumbent capturing 0.1621 of achievable gain at k=1 against a LABEL-PEEKING ceiling of 0.7313, and wiki/best_proposer_result_2026-12-28.json measured that the per-assay scorer choice cannot be made label-free ACROSS proteins. A deployed user is not choosing across proteins: they have assayed SOME positions of THEIR protein and want edits at OTHERS. That is a WITHIN-assay POSITION-DISJOINT problem and no arm in this project had tested it -- every prior arm used zero-shot scorers, whose output does not change with any amount of local data.",
   "substrate": {
     "root": "D:/dna_decode_cache/proteingym/pg_zeroshot (server2)",
@@ -116,13 +116,36 @@
     "NOT a k=1 result. The k=1 CI spans zero. Quote k=20, or quote k=1 as tail-driven and unpowered.",
     "NOT free in deployment: the features ARE the 95 pre-computed scorers, so a deployed user must be able to run them on their protein. This measures whether local labels help COMBINE existing scorers, not whether they substitute for them.",
     "NOT a realistic assay budget. The split gives the model HALF the protein's positions. A user with a handful of assayed positions is a different and harder regime, unmeasured.",
-    "NOT a spatially honest split, and this is the sharpest limit. Parity of the sorted position list puts positions 100 and 101 on OPPOSITE sides, so if fitness is autocorrelated along the sequence the train half is informative about the test half in a way a real deployment (assay a contiguous region, predict elsewhere) would not be. A CONTIGUOUS-BLOCK split is the harder test and is the named next refinement.",
-    "NOT organism-level. This is the constructed-to-molecular regime, the one that already works; it says nothing about the organism-level wall."
+    "NOT organism-level. This is the constructed-to-molecular regime, the one that already works; it says nothing about the organism-level wall.",
+    "NOT a general improvement over zero-shot scoring. It is a RESCUE conditional on the incumbent being weak on that assay, and it is slightly NEGATIVE where the incumbent is already strong.",
+    "NOT robust to a contiguous-block split in both directions -- see CORRECTION_same_day. The parity figure is the optimistic bound, the contiguous figures bracket the realistic one."
   ],
   "artifacts": {
     "runner": "scripts/fitted_combiner.py",
     "control": "scripts/fitted_combiner_control.py",
     "per_assay": "wiki/fitted_combiner_2026-12-28.json",
     "control_result": "wiki/fitted_combiner_control_2026-12-28.json"
+  },
+  "CORRECTION_same_day": {
+    "what_changed": "The first write-up of this arm quoted the parity-split k=20 delta of +0.0950 as the headline and listed the contiguous-block split as a limit that was UNRUN. The contiguous split was then run, and it OVERTURNS that headline as a general claim.",
+    "contiguous_result": "first_half_train: fitted 0.6964 v incumbent 0.6277, delta +0.06874, CI95 [+0.02784,+0.11315], sign-p 0.0128 -- survives. second_half_train: fitted 0.6732 v incumbent 0.6687, delta +0.00453, CI95 [-0.04268,+0.05106], sign-p 0.728 -- GONE, and k=5 is NEGATIVE (-0.032).",
+    "not_averageable": "The two directions hold DIFFERENT held-out pools, so they are two different questions and not two estimates of one quantity. Both are deployment-realistic shapes, and one of them shows nothing.",
+    "artifact": "wiki/fitted_combiner_contiguous_2026-12-28.json; runner scripts/fitted_combiner_contiguous.py"
+  },
+  "measured_mechanism": {
+    "finding": "The fitted gain concentrates where the ZERO-SHOT INCUMBENT IS WEAK.",
+    "spearman_delta_vs_incumbent_own_score": {
+      "k1": -0.6236,
+      "k5": -0.4176,
+      "k20": -0.5744
+    },
+    "split_at_median_incumbent_k20": {
+      "incumbent_below_median_mean_delta": 0.1996,
+      "n_below": 46,
+      "incumbent_above_median_mean_delta": -0.012,
+      "n_above": 45
+    },
+    "why_it_matters": "It converts the contiguous-split asymmetry from an anomaly into a prediction: the direction where the gain vanished (second_half_train) is the direction where the incumbent is STRONGER (0.6687 v 0.6277). Measured, not inferred from the story.",
+    "cross_regime": "Reproduces this project's existing rule from the HIV one-hot work -- a modality adds where the incumbent representation is STARVED of signal, not where it is merely blind in principle."
   }
 }

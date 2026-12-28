@@ -1,0 +1,137 @@
+{
+  "schema": "fitted-combiner-contiguous-v1",
+  "date": "2026-12-28",
+  "scorers": 95,
+  "boot": 10000,
+  "seed": 20261228,
+  "directions": {
+    "first_half_train": {
+      "n_assays": 91,
+      "mean_captured_fraction": {
+        "1": {
+          "fitted": 0.29355,
+          "shuffled": -0.23996,
+          "incumbent": 0.26507,
+          "random": -0.12781
+        },
+        "5": {
+          "fitted": 0.553,
+          "shuffled": 0.14665,
+          "incumbent": 0.48759,
+          "random": 0.37873
+        },
+        "20": {
+          "fitted": 0.69643,
+          "shuffled": 0.4787,
+          "incumbent": 0.62769,
+          "random": 0.57655
+        }
+      },
+      "fitted_vs_incumbent": {
+        "1": {
+          "mean_delta": 0.02848,
+          "median_delta": 0.0,
+          "ci95": [
+            -0.06832,
+            0.12203
+          ],
+          "wins": 38,
+          "losses": 33,
+          "ties": 20,
+          "sign_p": 0.635308,
+          "shuffled_minus_incumbent": -0.50503
+        },
+        "5": {
+          "mean_delta": 0.06542,
+          "median_delta": 0.0,
+          "ci95": [
+            0.00543,
+            0.12939
+          ],
+          "wins": 45,
+          "losses": 28,
+          "ties": 18,
+          "sign_p": 0.06037,
+          "shuffled_minus_incumbent": -0.34093
+        },
+        "20": {
+          "mean_delta": 0.06874,
+          "median_delta": 0.00922,
+          "ci95": [
+            0.02784,
+            0.11315
+          ],
+          "wins": 47,
+          "losses": 25,
+          "ties": 19,
+          "sign_p": 0.012775,
+          "shuffled_minus_incumbent": -0.14899
+        }
+      }
+    },
+    "second_half_train": {
+      "n_assays": 91,
+      "mean_captured_fraction": {
+        "1": {
+          "fitted": 0.22597,
+          "shuffled": -0.20308,
+          "incumbent": 0.22012,
+          "random": -0.1296
+        },
+        "5": {
+          "fitted": 0.48462,
+          "shuffled": 0.19216,
+          "incumbent": 0.51681,
+          "random": 0.38593
+        },
+        "20": {
+          "fitted": 0.67322,
+          "shuffled": 0.46006,
+          "incumbent": 0.66869,
+          "random": 0.59247
+        }
+      },
+      "fitted_vs_incumbent": {
+        "1": {
+          "mean_delta": 0.00585,
+          "median_delta": 0.0,
+          "ci95": [
+            -0.08555,
+            0.09897
+          ],
+          "wins": 43,
+          "losses": 42,
+          "ties": 6,
+          "sign_p": 1.0,
+          "shuffled_minus_incumbent": -0.4232
+        },
+        "5": {
+          "mean_delta": -0.03218,
+          "median_delta": 0.0,
+          "ci95": [
+            -0.10636,
+            0.03858
+          ],
+          "wins": 37,
+          "losses": 42,
+          "ties": 12,
+          "sign_p": 0.652964,
+          "shuffled_minus_incumbent": -0.32464
+        },
+        "20": {
+          "mean_delta": 0.00453,
+          "median_delta": 0.0,
+          "ci95": [
+            -0.04268,
+            0.05106
+          ],
+          "wins": 39,
+          "losses": 35,
+          "ties": 17,
+          "sign_p": 0.727547,
+          "shuffled_minus_incumbent": -0.20862
+        }
+      }
+    }
+  }
+}
