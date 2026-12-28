@@ -49,5 +49,16 @@
     "The 2270.1 s figure is ONE target at cap 72. Per-target time is dominated by the subset search, which is fixed by the cap, so it should generalise -- but a target whose knockouts frequently kill growth short-circuits 2 of 3 LP solves and runs faster, which is exactly what made the hexanoate extrapolation 1.8x too high earlier.",
     "The 4-shard speedup is PREDICTED from the physical-core count, NOT measured. Shared L3 cache and memory bandwidth can make 4 concurrent LP processes slower than 4x.",
     "3.04 GB free is one reading at one moment on a machine whose other load is unknown and not mine to inspect."
-  ]
+  ],
+  "AMENDED_SAME_DAY__SERVER2_IS_A_SHARED_HOST_AND_4_SHARDS_WOULD_STARVE_IT": {
+    "measured": "read the command lines of every python process on server2: besides my own census run, TWO processes are `mafia_bot.cli run --instance Nougat32_1 --once` -- the owner's Mafia City bot project, started 13 minutes earlier, one of them burning 319 s of CPU over 13 minutes (~41% of one core).",
+    "why_it_changes_the_plan": "the 4-shard figure assumed exclusive use of 4 physical cores. It is not my machine and not my only tenant. Four census shards would consume every physical core and slow the owner's other project, which is a real cost to them and not mine to impose.",
+    "revised": {
+      "shards": 3,
+      "wall_hours": 17.9,
+      "rationale": "leaves roughly 0.6 of a core plus OS headroom for the bot and anything else that starts"
+    },
+    "how_I_found_it": "NOT by assuming. The process list showed four python PIDs where I expected one, so I read their command lines rather than inferring from CPU share. Two live server2 Remote Control sessions both report IDLE -- an idle session can still have launched a job, so session state would have told me nothing.",
+    "standing_consequence": "server2 free RAM and free cores are both SHARED and time-varying. Any future sizing there must read the live process list, not a recorded core count."
+  }
 }
