@@ -1,0 +1,68 @@
+{
+  "schema": "fba-derivation-reproduces-recorded-design-v1",
+  "date": "2026-12-29",
+  "headline": "with `accoa` demoted from the cofactor list, PURE capacity derivation -- nothing injected, no hand-named pool -- reproduces the recorded hexanoate design EXACTLY on all four quantities.",
+  "COMPARISON": {
+    "recorded_reach_sufficiency_run": {
+      "pool": "derived cap-14 PLUS LDH_D injected by hand",
+      "n_designs": 2,
+      "min_product": 3.91252,
+      "growth": 0.091548,
+      "knockouts": [
+        "ACALD",
+        "LDH_D",
+        "PTAr"
+      ]
+    },
+    "now_pure_derivation": {
+      "pool": "capacity-ranked top-48 of a 596-candidate depth-3 neighbourhood, nothing injected",
+      "n_designs": 2,
+      "min_product": 3.91252,
+      "growth": 0.091548,
+      "knockouts": [
+        "ACALD",
+        "LDH_D",
+        "PTAr"
+      ]
+    },
+    "matches": {
+      "n_designs": true,
+      "min_product": true,
+      "growth": true,
+      "knockout_set": true
+    },
+    "before_the_cofactor_fix": {
+      "n_candidates": 141,
+      "n_designs": 1,
+      "min_product": 1.964642,
+      "growth": 0.09213,
+      "knockouts": [
+        "ACKr",
+        "LDH_D",
+        "ALCD2x"
+      ],
+      "note": "the lower flux tier -- the best reachable under a pruned neighbourhood"
+    }
+  },
+  "WHAT_IT_SETTLES": "the open question since the pool-derivation work began was whether a target's competitor pool can be DERIVED rather than hand-assembled. For hexanoate the answer is now YES, end-to-end, against the only ground truth that exists for it -- and the thing that had been standing in the way was one wrongly-classified metabolite, not the ranking method.",
+  "MY_ROW_733_CLAIM_WAS_RIGHT_ABOUT_THE_DESTINATION_AND_WRONG_ABOUT_THE_CODE": "row 733 said the cap-48 outcome was 'entailed by two measurements'. Run against the committed runner it returned 1.964642, refuting that. Run against the CORRECTED runner it returns 3.91252 exactly as claimed. So the entailment held of the reachability argument and NOT of the code that was shipped -- which is the whole reason it had to be run rather than asserted.",
+  "MEASURED_COST_REPLACES_TWO_LAYERS_OF_EXTRAPOLATION": {
+    "measured_seconds_per_target": 641.2,
+    "composition": "18,472 subsets searched plus a 596-candidate capacity ranking (2 LPs each)",
+    "vs_extrapolated": "1,146 s (18,472 x the 0.0619 s/subset measured on lactate) -- the extrapolation was 1.8x too high",
+    "why": "a knockout that kills growth short-circuits two of the three LP solves, and this pool hits that more often than lactate's",
+    "full_85_target_census": {
+      "h_single_core": 15.1,
+      "h_on_8_cores": 1.89
+    },
+    "history_of_this_number": "61.1 h (laptop extrapolation) -> 27.0 h (server extrapolation) -> 91.0 h (cap 72, not 48) -> 15.1 h (measured at cap 48)"
+  },
+  "HONESTY_ON_THE_CAP": "row 733 argued a census must run at cap 72 because that is LACTATE's sufficient cap, not hexanoate's 48. That argument STANDS and is not retired by this result: 15.1 h is the cap-48 figure, and a census that wants to catch lactate-shaped targets still needs the larger pool. The measured per-subset improvement applies there too, so cap 72 should also be re-timed rather than re-extrapolated.",
+  "HONEST_LIMITS": [
+    "ONE target. 'Derivation works' is established for hexanoate against the only ground truth it has; nothing here shows it works for the other ~84, and the cofactor finding says the neighbourhood definition is target-dependent.",
+    "The 641.2 s is one timing of one target at one cap on an otherwise-idle host; CoA-route targets now carry ~596 candidates while others carried 61-972, so per-target cost varies several-fold.",
+    "The 8-core figure is STILL assumed linear and unmeasured -- 15.1 h single-core is the measured-input number.",
+    "Reproducing the recorded numbers confirms the SEARCH and the POOL agree with an earlier run of this project; it is not independent validation of the underlying FBA prediction, which remains a stoichiometric hypothesis for the bench.",
+    "Only `accoa` was demoted. The quinone variant (629 candidates) was never evaluated for design quality, so the cofactor list is corrected for one known failure, not audited."
+  ]
+}
