@@ -1,0 +1,53 @@
+{
+  "schema": "fba-generality-census-economics-v1",
+  "date": "2026-12-29",
+  "question": "The north star is name-a-trait -> get-the-edits. FBA is the one place that has been DONE, but only ever for single targets. For how many targets can it actually return edits? This prices the answer from measurements already in hand -- NO new compute was spent.",
+  "THE_POPULATION_WAS_ALREADY_MEASURED_AND_I_ALMOST_REBUILT_IT": "wiki/fba_target_coupling_screen_2026-12-29.json already screened **319 exchanges** in iML1515 anaerobic and found **88 POSSIBLE / 1 OBLIGATORY at growth floor 0.1** and **85 / 4 at floor 0.9**, with 0 solver errors. So the DESIGN-NEEDED population is ~85 targets. Found by searching the QUESTION rather than the name I would have given the artifact -- the standing prior-art rule, and it saved rebuilding a 319-exchange screen.",
+  "THE_PROBE_WAS_ALSO_ALREADY_PAID_FOR": {
+    "source": "wiki/fba_derived_competitor_pool_2026-12-29.json, re-read rather than recalled",
+    "cap_14_hit_rate": "1 of 7",
+    "detail": {
+      "lac__D": 29,
+      "acald": 0,
+      "pyr": 0,
+      "ala__L": 0,
+      "dha": 0,
+      "12ppd__R": 0,
+      "hxa": 0
+    },
+    "the_zero_that_is_KNOWN_FALSE": "hxa reports 0 at cap 14 and has 2 designs at cap 48 (min 3.91252, growth 0.091548). So the cap-14 false-negative rate is NONZERO and of unmeasured size -- at least 1 of the 6 zeros is wrong, which is already 17% of the zeros."
+  },
+  "THE_ECONOMICS__and_the_affordable_census_is_the_MISLEADING_one": {
+    "per_target_subsets": {
+      "cap14": 469,
+      "cap48": 18472,
+      "cap56": 29316,
+      "cap72": 62268,
+      "cap80": 85400
+    },
+    "full_census_85_targets_single_core_hours": {
+      "cap48": 61.1,
+      "cap56": 96.9,
+      "cap72": 205.8,
+      "cap80": 282.3
+    },
+    "full_census_85_targets_on_8_cores_hours": {
+      "cap48": 7.6,
+      "cap56": 12.1,
+      "cap72": 25.7,
+      "cap80": 35.3
+    },
+    "cap_14_full_census": "~1.6 h single-core, ~12 min on 8 cores -- cheap, and it would report roughly 12 of 85 while demonstrably missing real designs",
+    "reading": "the cap that is affordable at population scale is the one measurement has shown returns false zeros, and the cap that finds designs costs 7.6 h on 8 cores. So POOL SIZE is the binding constraint on GENERALITY, not merely an inconvenience for one target -- which reframes the pool-derivation work of the last four ticks as the critical path to generality rather than housekeeping."
+  },
+  "THE_RIGHT_MOVE_IS_TO_ESTIMATE_THE_PROPORTION_NOT_ENUMERATE_THE_POPULATION": "the question is 'what FRACTION of design-needed targets are designable', which is a proportion, and a proportion is estimated from a random SAMPLE with a confidence interval -- enumerating all 85 buys certainty about the exact count that nobody needs. **10-12 targets at cap 48 costs 7.2-8.6 h single-core or 0.9-1.1 h on 8 cores**, about one eighth of the full census, and yields a hit rate with real error bars. That is the named next move and its price.",
+  "HOST": "server2 is the compute-rule host for this (8 cores, D: 3,206 GB free, C: 44.5 GB free -- the machine-facts note recorded 3.6 GB on C:, which has since changed). **`cobra` is ABSENT there** (measured: python 3.11.5, numpy 1.26.4 and pandas 2.2.2 present; cobra and optlang missing), so the census needs a dependency install first. Disk is ample, so the Care resource pre-check passes.",
+  "CORRECTION_TO_wiki_fba_zero_margin_cap_2026-12-29_json": "that artifact and ledger row 730 quoted the +8 margin costs as '18,472 -> 28,840' and '62,268 -> 85,560'. **Both are arithmetic errors.** The true values are **29,316** (cap 56) and **85,400** (cap 80); cap 48's 18,472 and cap 72's 62,268 are correct. The conclusion is unaffected -- +8 still costs about +59% and +37% respectively -- but the figures are wrong as published and are corrected here.",
+  "HONEST_LIMITS": [
+    "The 0.14 s per subset was measured ON THIS LAPTOP. server2's per-subset time is UNMEASURED and its CPU differs, so every server2 hour figure here is an extrapolation from a laptop measurement, not a timing.",
+    "The 8-core speedup is ASSUMED LINEAR and not measured. This project's own recorded lesson is that a worker pool can run slower than its single-process timing, so treat /8 as a best case.",
+    "The 1-of-7 hit rate is n=7 with no interval, and one of its zeros is known false. It motivates a sampled census; it is NOT itself an estimate of the designable fraction.",
+    "85 is the floor-0.9 count; the population is floor-dependent (88 at floor 0.1), so the denominator is itself a choice.",
+    "Nothing here measures whether cap 48 is the right cap for targets OTHER than hexanoate -- it is the cap that worked for one."
+  ]
+}
