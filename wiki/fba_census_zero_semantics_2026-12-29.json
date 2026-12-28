@@ -1,5 +1,5 @@
 {
-  "schema": "fba-census-zero-semantics-v1",
+  "schema": "fba-census-zero-semantics-v1.1",
   "date": "2026-12-29",
   "QUESTION": "Before committing ~30 h to the census: can a reported zero ever mean IMPOSSIBLE rather than NOT-FOUND? Knockouts only SHRINK the feasible set, so max_product(knockouts) <= max_product(wild type); if the wild type cannot make a product at all at the growth floor, every knockout set gives zero and the census zero is a THEOREM, not a failed search.",
   "RELATION_TO_A_RECORDED_REFUTATION": "The record forbids re-proposing 'ranking or pre-screening census targets by the wild-type envelope (refuted 2 of 2)'. That refutation is about PREDICTING designability from envelope MAGNITUDE. This is a BINARY IMPLICATION about zero, which is logically necessary rather than correlational -- so it was TESTED rather than assumed, and the result below is what decides whether it ships.",
@@ -24,5 +24,20 @@
     "One model, one condition (anaerobic glucose), one growth floor (10%). A different floor or carbon source could in principle zero a target out; not measured.",
     "Inert HERE is not inert in general -- a wider target list could contain an unmakeable product, and then the implication would matter again.",
     "This says nothing about whether a zero is a DEPTH failure (needs 4+ knockouts) or a BREADTH failure (the needed reaction is below the cap). Those remain separate and unmeasured."
-  ]
+  ],
+  "CORRECTION_SAME_DAY_MINUTES_AFTER_COMMIT": {
+    "what_was_wrong": "The first pass measured at a growth floor of 0.10*wt_growth = 0.015754. The census uses --floor 0.90, applied as 0.90 * the STRAIN'S OWN max growth inside search() and as 0.90 * wt_growth = 0.141786 for the wild-type baseline. So the probe tested a constraint NINE TIMES LOOSER than the run it was supposed to bound.",
+    "why_it_matters_even_though_the_answer_held": "A higher floor is a TIGHTER constraint, so 'makeable at 10%' does NOT imply 'makeable at 90%'. The conclusion surviving is luck, not method, and a reader inheriting the wrong floor would re-derive from it.",
+    "re_measured_at_the_REAL_floor": {
+      "floor": 0.9,
+      "wt_floor_abs": 0.141786,
+      "impossible_at_0.90": 0,
+      "impossible_at_0.10": 0,
+      "how_many_moved": 0,
+      "min_nonzero_max_at_0.90": 0.000105
+    },
+    "verdict_after_correction": "UNCHANGED -- GUARD_IS_INERT_NOTHING_SHIPS, now established at the run's own floor",
+    "A_NEW_DATUM_THE_CORRECT_FLOOR_PRODUCED": "wild_type_ALREADY_GUARANTEES = 0 for all 85 targets at the 0.90 floor -- the wild type guarantees NONE of any product. This independently corroborates the `wt_guaranteed: 0.0` recorded in every census run, and it means every design's guaranteed minimum is a gain FROM ZERO rather than an improvement on a nonzero baseline. Worth stating in the report; the wrong-floor pass could not have established it for the run's own condition.",
+    "the_reusable_rule": "Pin the value the RUN used, not a value you chose or a default you half-remember. The census declares --floor 0.90 on line 166 and applies it on lines 135 and 221; reading those three lines first would have cost seconds."
+  }
 }
