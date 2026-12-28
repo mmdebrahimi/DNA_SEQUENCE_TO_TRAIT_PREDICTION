@@ -1,0 +1,50 @@
+{
+  "schema": "fba-shard-contention-measured-v1",
+  "date": "2026-12-29",
+  "headline": "sharding this box helps, but materially less than dividing by the shard count. Three concurrent processes cost 1.40x each, so 3 shards buy 2.14x throughput, not 3x.",
+  "METHOD": "an IDENTICAL deterministic 1350-subset LP workload (fixed 20-reaction pool, hard-coded so capacity jitter cannot change the work between conditions) run under each condition, one variable changed. This REPLACES a reconstruction from an overlap of two real runs.",
+  "MEASURED": {
+    "solo": {
+      "ms_per_subset": 78.476,
+      "x_solo": 1.0
+    },
+    "two_way": {
+      "ms_per_subset": 87.554,
+      "x_solo": 1.116
+    },
+    "three_way_a": {
+      "ms_per_subset": 109.181,
+      "x_solo": 1.391
+    },
+    "three_way_b": {
+      "ms_per_subset": 110.346,
+      "x_solo": 1.406
+    },
+    "internal_consistency": "the two three-way copies agree to 1.1%, so the condition is reproducible"
+  },
+  "THROUGHPUT": {
+    "1_shard": 1.0,
+    "2_shards": 1.79,
+    "3_shards": 2.15
+  },
+  "I_CORRECT_MY_OWN_EARLIER_NUMBER": {
+    "what_I_reconstructed": "1.52x for two concurrent processes, from an overlap of two real runs",
+    "what_is_measured": "1.116x",
+    "error": "the reconstruction overstated contention by ~36%",
+    "why_I_labelled_it_inferred": "it reconstructed an overlap from an estimated boundary and assumed a uniform work rate. Both assumptions are now shown to be load-bearing.",
+    "RESIDUAL_NOT_EXPLAINED": "even at the measured 1.116x, run A's expected time is ~2647 s against an actual 3038.5 s -- about 1.15x still unaccounted for. Candidates: the 2333.2 s baseline was itself taken under unknown load; cost may not be linear in subset count; the owner's bot load varied. NOT diagnosed, and recorded rather than absorbed into the contention figure."
+  },
+  "CENSUS_RE_PRICED_at_cap_80": {
+    "single_process_hours": 63.4,
+    "two_shards_hours": 35.4,
+    "three_shards_hours": 29.6,
+    "basis": "71 targets at the cap + 8 small (<100 candidates), 0.0375 s/subset from the completed run",
+    "verdict": "3 shards remains the best of the three, and the honest wall-clock figure is ~30 h, not 15.4"
+  },
+  "HONEST_LIMITS": [
+    "The benchmark's own per-subset cost is 78 ms against the census's 37.5 ms, so its LP mix is about 2x harder per solve. A cheaper, faster LP spends proportionally more time on memory traffic, so the census could be MORE contention-sensitive than this benchmark; the direction of that bias is reasoned, not measured.",
+    "The owner's bot was on the box in every condition, including 'solo', so these are differences between conditions rather than absolute figures for an idle machine.",
+    "4-way was not measured. 3 shards is chosen to leave a physical core for the owner, not because 4 was tested and rejected.",
+    "One box, one workload shape, one afternoon."
+  ]
+}
