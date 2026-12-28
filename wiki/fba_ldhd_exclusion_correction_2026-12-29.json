@@ -1,0 +1,55 @@
+{
+  "schema": "fba-ldhd-correction-v1",
+  "date": "2026-12-29",
+  "CORRECTS": "project_state row 748 and wiki/fba_fixed_cap_evicts_winners_2026-12-29.json",
+  "what_I_wrote": "LDH_D -- lactate dehydrogenase, on a LACTATE target -- now scores at or below the 1e-9 inclusion threshold and is absent from the ranking entirely, the known threshold-jitter residual landing on a conspicuously relevant reaction.",
+  "what_is_true": "LDH_D scores 20.0, nowhere near the threshold. It left the CANDIDATE SET, not the ranking, and it left because the producer-capability fix correctly identified it as a producer of the target -- and `neighbourhood()` excludes the target's own producers BY DESIGN.",
+  "MEASURED": {
+    "LDH_D_reaction": "lac__D_c + nad_c <=> h_c + nadh_c + pyr_c",
+    "coef_on_lac__D_c": -1,
+    "bounds": [
+      -1000,
+      1000
+    ],
+    "capacity_scored_on_a_pristine_model": 20.0,
+    "old_walk": {
+      "n_producers": 4,
+      "producers": [
+        "ACM6PH",
+        "D_LACt2pp",
+        "GLYOX",
+        "GLYOX3"
+      ],
+      "LDH_D_is_producer": false,
+      "LDH_D_is_candidate": true,
+      "n_candidates": 975
+    },
+    "fixed_walk": {
+      "n_producers": 5,
+      "producers": [
+        "ACM6PH",
+        "D_LACt2pp",
+        "GLYOX",
+        "GLYOX3",
+        "LDH_D"
+      ],
+      "LDH_D_is_producer": true,
+      "LDH_D_is_candidate": false,
+      "n_candidates": 1040
+    },
+    "exclusion_mechanism": "neighbourhood() returns `rx - {r.id for r in prod}`"
+  },
+  "WHY_THIS_IS_CORRECT_BEHAVIOUR": "D-lactate dehydrogenase is the enzyme that MAKES D-lactate. Proposing to knock it out on a D-lactate target would destroy the very production being designed for. Excluding the target's own producers is the right rule and the fix made it apply to a reaction the written-direction test had missed.",
+  "A_THIRD_CONFIRMATION_OF_THE_ORIGINAL_DEFECT": "LDH_D carries coefficient -1 on its own product while freely reversible -- the SAME pattern as PHETA1, TYRTA, ILETA and HSDy. So the written-direction test failed on the most on-the-nose case available: the enzyme named after the target.",
+  "THE_ERROR_WAS_MY_PROBE_LABEL": {
+    "what_it_printed": "\"ABSENT/zero-capacity\" for anything missing from the ranked list",
+    "why_that_is_wrong": "it merges TWO distinct causes -- not in the candidate set, versus scored below the inclusion threshold -- into one string, and I reported the second when the truth was the first. A label that merges two causes will eventually report the wrong one.",
+    "same_family_as": "the rollback_plan defect where two structurally identical return shapes meant opposite things, and the standing lesson that a degraded branch must name WHICH condition it hit.",
+    "fix_applied": "the probe now distinguishes the two; the conflated label is not reused."
+  },
+  "WHAT_IS_UNAFFECTED": "the ALCD2x eviction finding and the cap-80 decision stand untouched -- ALCD2x scores 20.0, remains a CANDIDATE, and sits at rank 77 against a cap of 72. That is a genuine cap-eviction and a different mechanism from LDH_D's exclusion. A separate probe also confirmed the scoring context does NOT leak: four reactions scored identically first and after 400 others, with the objective and both bounds restored, so the ranking is not an artefact of iteration position.",
+  "HONEST_LIMITS": [
+    "The no-leak check covers four reactions and one 400-reaction loop; it is strong evidence against a gross leak, not a proof of none.",
+    "Whether excluding ALL producers is right in general is not settled here -- a reaction that both makes the target and wastes it elsewhere would be excluded too. Not measured."
+  ]
+}
