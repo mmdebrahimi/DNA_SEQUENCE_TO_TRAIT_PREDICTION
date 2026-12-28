@@ -324,11 +324,11 @@
       "continue-l3-adapter-past-88287-steps": {
         "name": "continue-l3-adapter-past-88287-steps",
         "cost_tier": "large",
-        "status": "planned",
-        "metric": null,
-        "evidence": "DECLARED 2026-12-21 under R6. THE BAR NAMED THIS ARM ITSELF on 2026-12-13, before any of these numbers existed: DURATION_CLOSES_THE_GAP_TO_BASE's consequence reads 'the fine-tuning direction is LIVE. The next question is whether it exceeds base, which is a new arm and not this one.' WHAT IT IS: resume the saved l3 adapter (88,287 steps) and train further, asking whether the climb ever CROSSES base rather than landing at parity. WHY IT IS NOT BOUGHT NOW: it stays inside ONE trajectory, so its answer is uninterpretable at n=1 trajectories for exactly the reason retrain-variance-floor-seeded-replicates exists -- buying it first would produce another number that the replicate arm would then have to qualify. KILL CONDITION: none. It dies only on its own executed evidence, never because a sibling resolved.",
+        "status": "measured",
+        "metric": 10.2945,
+        "evidence": "EXECUTED, and under a DIFFERENT NAME than the arm carried -- which is why it sat 'planned' for 8 days after it ran. The arm asked to 'resume the saved l3 adapter (88,287 steps) and train further, asking whether the climb ever CROSSES base'. That is exactly what the duration curve's two l4 rungs ARE: wiki/glm_cds_duration_curve_complete_2026-12-27.json states 'the six points are ONE chain's sequential checkpoints, and trajectory identity was digest-verified for l1/l2/l3 in the stage0 record; l4's links were verified in their own runs', and its own A_LIVE_VERDICT_THIS_REFUTES reads 'the continuation it licensed was then run and scored. BOTH points past l3 came back lower'. ANSWER: continuing does NOT keep climbing. On that run's own scale, l3_88287 = 11.295784 -> l4_118786 = 10.2945 -> l4_265948 = 7.1512, i.e. it falls back toward and then through base_0 = 8.63. The recorded metric 10.2945 is the NEAR rung. SCALE CAVEAT, LOAD-BEARING: this number is on the DURATION-CURVE scoring run, whose base_0 is 8.63, NOT the 9.2172 that this ledger's base-arm-at-fresh-scoring-seeds carries. Same quantity (percent_closed, codon, n=23), different scoring run -- do NOT subtract it from a sibling metric here. INHERITED LIMIT the declaration itself predicted: the l4 rungs stay inside ONE trajectory, so this answer carries exactly the n=1-trajectory caveat the arm named as its reason for not being bought first. Its named prerequisite, retrain-variance-floor-seeded-replicates, has since measured (0.6329 sd).",
         "declared_at": "2026-12-21T20:48:04Z",
-        "resolved_at": ""
+        "resolved_at": "2026-12-28T13:09:44Z"
       }
     }
   },
