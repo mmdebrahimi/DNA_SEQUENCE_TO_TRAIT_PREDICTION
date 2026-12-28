@@ -1,0 +1,152 @@
+{
+  "schema": "fba-upstream-pool-probe-v1",
+  "date": "2026-12-29",
+  "target": "hxa",
+  "reaction_whose_absence_explained_the_zero": "LDH_D",
+  "repair_under_test": "a competitor pool must extend UPSTREAM from the precursor, not only around and forward of it",
+  "why_structural_not_a_search": "membership is answerable in seconds; the 469-subset LP search costs ~66 s and cannot change the answer for any pool that lacks LDH_D, because the known design is then unreachable",
+  "factorial_cells": [
+    {
+      "upstream": false,
+      "cap": 14,
+      "n_candidates": 54,
+      "LDH_D_in_candidate_set": false,
+      "LDH_D_rank_by_flux": null,
+      "LDH_D_in_pool": false,
+      "pool_head": [
+        "PFL",
+        "ACALD",
+        "ACKr",
+        "PTAr",
+        "CS",
+        "IPPS",
+        "ACACT2r",
+        "HACD3"
+      ]
+    },
+    {
+      "upstream": false,
+      "cap": 20,
+      "n_candidates": 54,
+      "LDH_D_in_candidate_set": false,
+      "LDH_D_rank_by_flux": null,
+      "LDH_D_in_pool": false,
+      "pool_head": [
+        "PFL",
+        "ACALD",
+        "ACKr",
+        "PTAr",
+        "CS",
+        "IPPS",
+        "ACACT2r",
+        "HACD3"
+      ]
+    },
+    {
+      "upstream": false,
+      "cap": 26,
+      "n_candidates": 54,
+      "LDH_D_in_candidate_set": false,
+      "LDH_D_rank_by_flux": null,
+      "LDH_D_in_pool": false,
+      "pool_head": [
+        "PFL",
+        "ACALD",
+        "ACKr",
+        "PTAr",
+        "CS",
+        "IPPS",
+        "ACACT2r",
+        "HACD3"
+      ]
+    },
+    {
+      "upstream": true,
+      "cap": 14,
+      "n_candidates": 54,
+      "LDH_D_in_candidate_set": false,
+      "LDH_D_rank_by_flux": null,
+      "LDH_D_in_pool": false,
+      "pool_head": [
+        "PFL",
+        "ACALD",
+        "ACKr",
+        "PTAr",
+        "CS",
+        "IPPS",
+        "ACACT2r",
+        "HACD3"
+      ]
+    },
+    {
+      "upstream": true,
+      "cap": 20,
+      "n_candidates": 54,
+      "LDH_D_in_candidate_set": false,
+      "LDH_D_rank_by_flux": null,
+      "LDH_D_in_pool": false,
+      "pool_head": [
+        "PFL",
+        "ACALD",
+        "ACKr",
+        "PTAr",
+        "CS",
+        "IPPS",
+        "ACACT2r",
+        "HACD3"
+      ]
+    },
+    {
+      "upstream": true,
+      "cap": 26,
+      "n_candidates": 54,
+      "LDH_D_in_candidate_set": false,
+      "LDH_D_rank_by_flux": null,
+      "LDH_D_in_pool": false,
+      "pool_head": [
+        "PFL",
+        "ACALD",
+        "ACKr",
+        "PTAr",
+        "CS",
+        "IPPS",
+        "ACACT2r",
+        "HACD3"
+      ]
+    }
+  ],
+  "derivation_diagnostics": {
+    "baseline": {
+      "n_producers": 2,
+      "precursors": [
+        "hxcoa"
+      ],
+      "grand_precursors": [],
+      "n_step1": 5,
+      "n_step2": 55,
+      "n_step_up": 0,
+      "n_candidates": 54
+    },
+    "upstream": {
+      "n_producers": 2,
+      "precursors": [
+        "hxcoa"
+      ],
+      "grand_precursors": [
+        "ac",
+        "accoa"
+      ],
+      "n_step1": 5,
+      "n_step2": 55,
+      "n_step_up": 52,
+      "n_candidates": 54
+    }
+  },
+  "verdict": "NO_CONFIGURATION_ADMITS_LDH_D__THE_UPSTREAM_REPAIR_DOES_NOT_REACH_IT",
+  "seconds": 65.0,
+  "LIMITS": [
+    "Membership is NECESSARY, not sufficient: a pool containing LDH_D may still return no design, because two sibling members must also be present and the subset must clear the growth floor. This probe gates the search; it does not predict its outcome.",
+    "One target, one reaction. It tests the diagnosis for hexanoate, not the general rule.",
+    "LDH_D carries exactly 0.0 wild-type flux, so its rank sits in the tie-block at the tail; its admission can therefore be sensitive to sort order among equal-flux candidates."
+  ]
+}

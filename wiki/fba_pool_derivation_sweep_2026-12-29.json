@@ -1,0 +1,40 @@
+{
+  "schema": "fba-pool-derivation-sweep-v1",
+  "date": "2026-12-29",
+  "question": "Can the hand-assembled D-lactate competitor pool be DERIVED, so the designer travels to new targets?",
+  "why_it_matters": "the FBA design line is the project's only demonstrated step-2 capability -- name a trait, get the genome edits -- and it currently works on 2 of 6 targets. Every failure traces to the pool, and the pool is hand-picked, so automating it is the whole generalisation question.",
+  "strategies_tested_and_their_exact_cause_of_death": [
+    {
+      "strategy": "reuse the D-lactate pool verbatim on new targets",
+      "result": "works for lac__D (63 designs) and hxa (4); zero on acald, pyr, ala__L, dha, 12ppd__R",
+      "cause": "the pool is the competitor set for D-LACTATE's carbon, so it travels only to targets competing for the same carbon by the same routes",
+      "artifact": "wiki/fba_design_second_target_2026-12-29.json + wiki/fba_matched_headroom_2026-12-29.json"
+    },
+    {
+      "strategy": "derive a two-step FORWARD carbon neighbourhood around the target's precursor, flux-ranked",
+      "result": "control reproduces (29 designs, recorded 13.42495 returned twice) and finds PPC, which the hand-picked pool lacked; zero on all six new targets INCLUDING hexanoate, which previously worked",
+      "cause": "for hexanoate the needed reaction LDH_D competes for pyruvate, three steps upstream of the target, so a forward neighbourhood cannot reach it",
+      "artifact": "wiki/fba_derived_competitor_pool_2026-12-29.json"
+    },
+    {
+      "strategy": "extend the neighbourhood ONE level upstream of the precursor",
+      "result": "REFUSED before any LP search: LDH_D is absent from the candidate set at every cap tested (14/20/26), with upstream on and off; candidate count is 54 either way",
+      "cause": "the distance was mis-sized because I had named acetyl-CoA as the precursor when it is hexanoyl-CoA; the true gap is three levels, and three levels approaches the whole model, which is the combinatorial wall a restricted pool exists to avoid",
+      "artifact": "wiki/fba_upstream_pool_probe_2026-12-29.json"
+    },
+    {
+      "strategy": "group by the model's SUBSYSTEM annotation, since the working pool is a FUNCTIONAL category (the mixed-acid fermentation routes) rather than a topological neighbourhood",
+      "result": "impossible with this model file",
+      "cause": "iML1515 as distributed at the BiGG URL this project downloads carries NO subsystem data: all 2712 reactions report an empty subsystem, and the string 'subsystem' occurs ZERO times in the 11,412,293-character raw SBML. Checked for unmapped data too -- reaction .notes is empty and there is no SBML groups extension.",
+      "artifact": "this file"
+    }
+  ],
+  "WHAT_THIS_CHARACTERISES": "The hand-picked pool encodes biological knowledge -- which reactions ARE the fermentation routes -- that is not recoverable from this model file's topology or its annotations. So automating pool selection is blocked, and the blocker is a MISSING ANNOTATION, not compute and not code: every probe here ran locally in seconds to about a minute.",
+  "THE_ONE_ROUTE_STILL_OPEN__A_HYPOTHESIS_NOT_A_RESULT": "Every reaction DOES carry external cross-references -- PFL for instance has kegg.reaction R00212, ec-code 2.3.1.54, biocyc META:PYRUVFORMLY-RXN, seed.reaction rxn00157, metanetx MNXR102514. A functional grouping is therefore obtainable from an EXTERNAL annotation source keyed on those identifiers (KEGG pathway membership being the obvious one). That is a FETCH with a named dependency, and it is untested: nothing here shows that KEGG pathway membership reproduces the working pool, only that the identifiers needed to ask the question are present.",
+  "COST_OF_THIS_SWEEP": "three strategies killed for 65 s plus two sub-minute probes, against the roughly 30 minutes of LP search a blind run of each would have cost",
+  "LIMITS": [
+    "Membership probes are NECESSARY-condition tests: a pool containing the needed reaction may still yield no design. They gate a search; they do not predict it.",
+    "All of this is one model, one carbon source, one anaerobic regime, one growth floor.",
+    "The subsystem finding is about THIS distributed file. Another iML1515 export, or the BiGG JSON rather than the SBML, may well carry subsystems -- that is unchecked here."
+  ]
+}
