@@ -1,0 +1,59 @@
+{
+  "schema": "fba-capacity-ranking-nondeterminism-v1",
+  "date": "2026-12-29",
+  "headline": "the capacity ranking is NOT reproducible, within a SINGLE process, at the precision it was being used at -- and a member of the best lactate design sits exactly on the boundary that flips.",
+  "HOW_IT_WAS_FOUND": "the canonical-cofactor re-check returned the same 591 designs and the same 15.63643 but named MDH where the first run named FUM. Chasing why, the two top-72 pools turned out to be IDENTICAL (72 of 72), which made the renaming inexplicable by pool content -- so the ORDER had to be the variable, and it was.",
+  "MEASURED__TWO_RANKINGS_ONE_PROCESS_SAME_INPUTS": {
+    "ranks_trial_1": {
+      "PFL": 26,
+      "FUM": 35,
+      "MDH": 34,
+      "ALCD2x": 73,
+      "PTAr": 47,
+      "ACALD": 50,
+      "LDH_D": 72
+    },
+    "ranks_trial_2": {
+      "PFL": 26,
+      "FUM": 38,
+      "MDH": 36,
+      "ALCD2x": 72,
+      "PTAr": 50,
+      "ACALD": 48,
+      "LDH_D": 73
+    },
+    "the_damaging_one": "ALCD2x and LDH_D SWAP across the 72/73 boundary. ALCD2x is a member of the best lactate design, so a hard top-72 cut can drop a winning candidate -- the census would miss a design non-deterministically, and nothing would say so.",
+    "scored_set_also_jitters": "717 vs 716 candidates cleared the >1e-9 inclusion threshold between the two scorings",
+    "drift_magnitude": {
+      "max_absolute": 3.4e-07,
+      "on": "reactions whose capacity is ~4e-06, i.e. essentially zero",
+      "why_it_matters_anyway": "capacities cluster so densely near the cap boundary that a 1e-7 perturbation reorders neighbours"
+    }
+  },
+  "THE_FIRST_FIX_WAS_WRONG_AND_MY_OWN_TEST_CAUGHT_IT": {
+    "attempt": "round the capacity to 6 dp in the sort key, so near-ties become exact ties the id tiebreak resolves",
+    "evidence_it_looked_right": "on the REAL data, rounding at 6/4/3/2/1 dp all gave an identical top-72 while the raw sort differed on ALCD2x and GAPD",
+    "why_it_is_insufficient": "rounding does not remove the discontinuity, it RELOCATES it. A capacity sitting on a rounding boundary still flips buckets under jitter. The real data happened not to straddle one; that is luck, not a guarantee.",
+    "how_it_surfaced": "a synthetic test built from the MEASURED drift failed against the rounded version. The fix was replaced rather than the test weakened."
+  },
+  "THE_FIX__TOLERANCE_EXTENDED_CUT_PLUS_A_DETERMINISTIC_REPRESENTATIVE": {
+    "cut": "keep every candidate within `_CUT_TOL` (1e-5) of the cap-th capacity instead of taking a hard top-N. Jitter of 3.4e-07 against a 1e-5 tolerance cannot move a candidate across the boundary, because anything that close to the cut is kept either way. The pool only GROWS, never shrinks.",
+    "representative": "on an EXACT tie the lexicographically smaller knockout tuple wins, so the reported design is deterministic. Without it the winner is whichever tied design the pool order reaches first.",
+    "also_fixed": "search() compared a RAW `lo` against a ROUNDED stored value, so a 1e-7 solver difference could read as a genuine improvement. Now compared like for like."
+  },
+  "WHAT_CANNOT_BE_FIXED_AND_IS_NOT_CLAIMED": "ORDER cannot be made stable. The measured drift (3.4e-07) EXCEEDS the spacing between adjacent capacities, so no rule can keep two near-equal candidates in a fixed order. What is guaranteed is MEMBERSHIP of the searched set and DETERMINISM of the reported representative -- two different properties, and the tests assert them separately rather than conflating them into 'stable'.",
+  "SIX_TESTS": [
+    "the searched SET is stable under the measured drift",
+    "NON-VACUITY: a hard top-N cut WOULD have dropped a member on the same input",
+    "_CUT_TOL sits well above the measured drift",
+    "the cut only ever GROWS the pool, and keeps a boundary tie whole",
+    "genuine capacity differences still order correctly",
+    "the reported best breaks exact ties deterministically"
+  ],
+  "HONEST_LIMITS": [
+    "The 3.4e-07 figure is the max over ONE pair of scorings of ONE target's 975 candidates. A different target or a larger model could drift more, which would make 1e-5 too tight -- the tolerance is calibrated to one measurement.",
+    "The inclusion threshold (>1e-9) still jitters, so the SCORED set membership is not stable at that threshold. Those candidates have essentially zero capacity and rank last, so it cannot affect the pool -- but it is unfixed, not absent.",
+    "End-to-end verification against the real target was LAUNCHED, not yet returned, when this was written.",
+    "Every earlier census number in this session was produced by the UNFIXED ranking. The two lactate runs happened to agree on 591 and 15.63643, but that agreement was luck at the boundary, not a property of the code."
+  ]
+}

@@ -12,6 +12,10 @@ import argparse, itertools, json, os, sys, time
 import cobra
 
 BIOMASS = "BIOMASS_Ec_iML1515_core_75p37M"
+
+# How close to the cap-th capacity a candidate may be and still be kept. Sits ~30x above the
+# MEASURED 3.4e-07 same-process solver drift, so jitter cannot decide pool membership.
+_CUT_TOL = 1e-5
 COFACTORS = {  # PINNED to dna_decode.fba.design.COFACTORS by tests/test_fba_cofactors_pinned.py.
     # This file runs on a host without the package, so it carries a COPY. The test is what keeps
     # the copy honest -- three divergent copies of this set is exactly how the accoa defect shipped.
@@ -76,8 +80,26 @@ def capacity_rank(m, cands, cap):
         c = max(abs(hi), abs(lo))
         if c > 1e-9:
             scored.append((c, rid))
-    scored.sort(key=lambda t: (-t[0], t[1]))   # deterministic tiebreak by id
-    return [rid for _, rid in scored[:cap]]
+    scored.sort(key=lambda t: (-t[0], t[1]))   # deterministic tiebreak by exact ties
+    if len(scored) <= cap:
+        return [rid for _, rid in scored]
+    # TOLERANCE-EXTENDED CUT, not a hard top-N.
+    #
+    # Measured 2026-12-29 on server2: scoring the SAME 975 candidates TWICE in ONE process gives
+    # different ranks -- max absolute drift 3.4e-07, but capacities cluster so densely near the
+    # boundary that this reorders neighbours. ALCD2x and LDH_D swapped across the 72/73 boundary,
+    # and ALCD2x is a member of the best lactate design, so a hard cut can silently drop a winning
+    # candidate and the census would miss a design NON-DETERMINISTICALLY.
+    #
+    # Rounding the sort key was tried first and is NOT sufficient: it does not remove the
+    # discontinuity, it relocates it, so a capacity sitting on a rounding boundary still flips.
+    # (A synthetic test built from the measured drift failed against that version.)
+    #
+    # A tolerance comparison is robust instead: keep everything within _CUT_TOL of the cap-th
+    # capacity. Jitter of 3.4e-07 against a tolerance of 1e-05 cannot move a candidate across the
+    # boundary, because anything that close to the cut is kept either way. The pool only GROWS.
+    cut = scored[cap - 1][0]
+    return [rid for c, rid in scored if c >= cut - _CUT_TOL]
 
 def search(m, ex_id, pool, floor, wt_guar):
     tgt = m.reactions.get_by_id(ex_id)
@@ -96,9 +118,20 @@ def search(m, ex_id, pool, floor, wt_guar):
                 if lo != lo or lo <= max(1e-6, wt_guar):
                     continue
                 n_designs += 1
-                if best is None or lo > best["min_product"]:
-                    best = {"knockouts": list(sub), "min_product": round(lo, 6),
-                            "growth": round(g, 6)}
+                # Compare LIKE FOR LIKE. The stored value is rounded, so comparing a RAW lo
+                # against it let a 1e-7 solver difference read as a genuine improvement, which is
+                # how two runs over an IDENTICAL pool reported different "best" designs.
+                lo_r = round(lo, 6)
+                # On an EXACT tie prefer the lexicographically smaller knockout tuple, so the
+                # reported representative is deterministic. Without this the winner is whichever
+                # tied design the pool ORDER reaches first, and pool order jitters: two real runs
+                # over an IDENTICAL 72-reaction pool reported PFL+FUM+ALCD2x and PFL+MDH+ALCD2x,
+                # both at exactly 15.63643, because FUM and MDH are consecutive steps on the same
+                # blocked branch and are interchangeable here.
+                cur = tuple(sorted(sub))
+                if best is None or (lo_r, ) > (best["min_product"], ) or (
+                        lo_r == best["min_product"] and cur < tuple(best["knockouts"])):
+                    best = {"knockouts": list(cur), "min_product": lo_r, "growth": round(g, 6)}
     return n_designs, best
 
 def main():
