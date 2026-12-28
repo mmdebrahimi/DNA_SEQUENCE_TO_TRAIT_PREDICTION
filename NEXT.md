@@ -1,3 +1,17 @@
+## THE CDS DURATION ARM IS DONE AND AT A PLATEAU 2026-12-28 — this file named Stage A as the frontier and said NOTHING about what followed
+
+**A fresh session reading the Stage A block below would restart a finished arm.** Stage A completed;
+the DURATION arm then ran and is **closed**. It peaks at **`l3_88287` = 11.295784 at 3.0000 epochs and
+FALLS on both longer rungs** — **non-monotone, so "longer is better" is falsified past three epochs; do
+not re-buy a longer rung.** Numbers: `wiki/glm_cds_duration_curve_complete_2026-12-27.json`, never
+prose. **Cost was ~19.5 h, NOT 11 GPU-hours.**
+
+**refseq is NOT missing** — it is on server2; `external_root.describe` probes LOCAL volumes, so
+`[ABSENT]` is a claim about this host, not about availability. That and two sibling host findings are
+written up in CLAUDE.md's D:-rule section.
+
+**ONE user item open: the corpus-breadth scope call.**
+
 ## BOTH REGULATORY-BAR AUTHORITY CALLS ANSWERED 2026-12-06 — the panel lost its binding threshold
 
 **Record: `wiki/regulatory_panel_threshold_kind_2026-12-06.md`.** Two decisions were put to the user
@@ -90,10 +104,6 @@ originating question needs a DIFFERENT bar, not a further amendment.** Honest li
 in the bar. The conditional MECHANISM stays in the scorer with no declared members plus a
 tripwire test, so a future conditional member cannot be silently waived; `--n-cell-types` is
 therefore no longer required. 138 regulatory tests pass.
-
-## PRUNED 2026-12-06 — the 2026-12-01 amendment, SUPERSEDED
-
-Superseded by the 2026-12-06 section at the top of this file and by `wiki/regulatory_panel_threshold_kind_2026-12-06.md`, which records that the binding threshold fell 0.2976 -> 0.2884.
 
 ## DECISIONS NEEDED 2026-11-28 — read `wiki/decisions_pending_2026-11-28.md`
 
@@ -194,10 +204,6 @@ re-litigate them:** the checkpoint-mount directory name
 (`ckpt_mount_probe3_CONFIRMED_2026-11-15.log.json`) and cross-session resume, proven in all three
 chained links by the reconciler AND independently by the kernel log — two routes sharing no code,
 insisted on because the reconciler has a recorded vacuous pass on exactly that measurement.
-
-## PRUNED 2026-12-06 — the 2026-11-01 suite-count correction, ABSORBED into CLAUDE.md
-
-CLAUDE.md now carries the measured figures and the live failure set directly, so this correction no longer has a reader.
 
 ## DECISION NEEDED 2026-11-01 — no ledger in this project has a machine-readable MVP bar, and on FOUR of them that reads as permission to write a new one
 
