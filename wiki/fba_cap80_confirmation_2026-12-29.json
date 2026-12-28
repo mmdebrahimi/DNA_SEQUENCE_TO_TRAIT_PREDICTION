@@ -1,0 +1,76 @@
+{
+  "schema": "fba-cap80-confirmation-v1",
+  "date": "2026-12-29",
+  "PRE_REGISTERED_BEFORE_THE_RUN": "recovers ALCD2x (rank 77 < 80) -> best triple regains it, guaranteed min returns to ~15.63643, designs rise above 403",
+  "RESULT": {
+    "target": "EX_lac__D_e",
+    "cap": 80,
+    "floor": 0.9,
+    "n_candidates": 1040,
+    "pool_size": 80,
+    "wt_guaranteed": 0.0,
+    "n_designs": 645,
+    "best": {
+      "knockouts": [
+        "ALCD2x",
+        "FUM",
+        "PFL"
+      ],
+      "min_product": 15.63643,
+      "growth": 0.115607
+    },
+    "seconds": 3825.9
+  },
+  "SCORED_AGAINST_THE_PREDICTION": {
+    "ALCD2x_recovered": "YES -- it is in best.knockouts",
+    "guaranteed_min_restored": "YES -- 15.63643 exactly, to the digit",
+    "designs_above_403": "YES -- 645",
+    "cap_bound": "pool_size == 80 exactly, so the cap bound and no tie extension was needed",
+    "verdict": "CONFIRMED ON EVERY POINT"
+  },
+  "THE_THREE_RUNS_NOW_TELL_ONE_STORY": {
+    "cap72_old_walk": {
+      "designs": 591,
+      "min": 15.63643,
+      "best": [
+        "ALCD2x",
+        "FUM",
+        "PFL"
+      ]
+    },
+    "cap72_fixed_walk": {
+      "designs": 403,
+      "min": 15.163118,
+      "best": [
+        "PDH",
+        "PFL",
+        "PGI"
+      ],
+      "why": "ALCD2x evicted from the top-72 by the 65 new candidates the producer fix admitted"
+    },
+    "cap80_fixed_walk": {
+      "designs": 645,
+      "min": 15.63643,
+      "best": [
+        "ALCD2x",
+        "FUM",
+        "PFL"
+      ],
+      "why": "rank 77 < cap 80, so the winner is retained AND the fix's extra candidates contribute"
+    },
+    "THE_POINT": "645 > 591: the corrected search at cap 80 finds MORE designs than the original at cap 72. So the producer fix is strictly better ONCE THE CAP ACCOMMODATES IT, and the apparent regression was entirely a cap artefact. Both halves had to be right -- the fix alone made it worse, and the cap alone would not have found the 65 extra candidates."
+  },
+  "COST_REVISION_AGAINST_MY_OWN_ESTIMATE": {
+    "measured_this_run": "3825.9 s / 85,400 subsets = 0.0448 s per subset",
+    "earlier_figure": "0.0375 s per subset, from the completed cap-72 run",
+    "caveat": "this run shared the host with five of my own probes, so 0.0448 includes contention the cap-72 figure did not",
+    "pass1_estimate": "~33 h on 3 shards, using 0.0375 s solo x the measured 1.40x three-way contention = 0.0525 s per subset, 26-27 targets per shard. Band 30-39 h. The earlier 29.6 h was the optimistic end and is superseded.",
+    "the_1.15x_residual_REPRODUCES": "expected 85,400 x 0.0375 = 3202 s solo, got 3825.9 s = 1.19x. Same unexplained factor recorded for run A. Still not explained; now seen twice."
+  },
+  "WHAT_THIS_LICENSES": "launching census pass 1 at cap 80 across 3 shards",
+  "HONEST_LIMITS": [
+    "Cap 80 is derived from ONE target's measured requirement (ALCD2x at rank 77). Another target could need a reaction at rank 200, which is what pass 2 exists for.",
+    "A target that DOES return designs at cap 80 could still have a better one above the cap, so each guaranteed minimum is itself a LOWER BOUND, not just the count.",
+    "Depth is <=3 knockouts. A target needing 4+ reports zero and pass 2 (a higher cap) will NOT fix that -- a depth failure and a breadth failure look identical in the output."
+  ]
+}
