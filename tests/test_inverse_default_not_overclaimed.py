@@ -63,3 +63,46 @@ def test_esm2_notes_do_not_carry_the_blosum_reassurance():
     src = inv.__doc__ or ""
     bad = PHRASE in src.lower() and not WITHDRAWAL.search(src)
     assert not bad, "module docstring asserts the withdrawn inference"
+
+
+# --- the FOURTH surface, found 2026-12-29 after "all three surfaces fixed" was reported ---
+#
+# The same withdrawn inference also lived in `dna-decode-inverse --help`, in an INVERTED form:
+# "the learned methods ... earn their keep on only 3/4 proteins". At scale the learned method wins
+# on 72.9% of 188 proteins against the shipped default's 13.5% of 200 -- 5.4x more often
+# (wiki/esm_at_scale_2026-07-17.md). So --help steered a user toward the weak default using a figure
+# that reversed the measured relationship. The cell's own CONTRACT was already correct, which is what
+# makes this a surface-coverage failure rather than an unknown result: the correction had reached the
+# registry and not the most-read surface.
+#
+# These render the REAL help through argparse rather than grepping the source, because the user reads
+# the rendered text and a source string can be right while the wiring that emits it is not.
+
+def _rendered_help():
+    import contextlib
+    import io as _io
+
+    from dna_decode.forward.inverse_cli import main
+    buf = _io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            main(["--help"])
+    except SystemExit:
+        pass
+    return buf.getvalue()
+
+
+def test_help_does_not_invert_the_learned_vs_default_comparison():
+    assert "3/4 proteins" not in _rendered_help(), (
+        "--help tells the user the learned methods barely earn their keep; at scale they win 5.4x "
+        "more often than the shipped default")
+
+
+def test_help_carries_the_at_scale_figures_with_their_denominators():
+    h = _rendered_help()
+    for figure in ("13.5", "200", "72.9", "188"):
+        assert figure in h, f"--help is missing {figure}; a rate without its denominator is not a measurement"
+
+
+def test_help_names_the_default_as_weak():
+    assert "WEAK" in _rendered_help(), "--help must not present the shipped default as adequate"
