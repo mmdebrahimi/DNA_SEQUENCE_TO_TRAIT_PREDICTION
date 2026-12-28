@@ -1,0 +1,93 @@
+{
+  "schema": "fba-fixed-cap-evicts-winners-v1",
+  "date": "2026-12-29",
+  "headline": "the producer-capability fix made the lactate answer WORSE, and the reason is not the fix -- it is that a FIXED-SIZE shortlist over a GROWING candidate set silently evicts members, one of which was part of the best design.",
+  "THE_TWO_RUNS": {
+    "old_written_direction_walk": {
+      "n_candidates": 975,
+      "pool_size": 74,
+      "n_designs": 591,
+      "best": [
+        "ALCD2x",
+        "FUM",
+        "PFL"
+      ],
+      "min_product": 15.63643,
+      "growth": 0.115607,
+      "seconds": 3038.5
+    },
+    "fixed_capability_walk": {
+      "n_candidates": 1040,
+      "pool_size": 73,
+      "n_designs": 403,
+      "best": [
+        "PDH",
+        "PFL",
+        "PGI"
+      ],
+      "min_product": 15.163118,
+      "growth": 0.093463,
+      "seconds": 3028.7
+    },
+    "delta": {
+      "designs": -188,
+      "guaranteed_min": -0.473312,
+      "growth": -0.022144,
+      "best_triple": "entirely different"
+    }
+  },
+  "MECHANISM__MEASURED_NOT_INFERRED": {
+    "method": "derived both pools from the same model in one process and diffed their membership",
+    "shared": "69 of 74",
+    "EVICTED_by_the_wider_candidate_set": [
+      "ALCD2x",
+      "G6PDH2r",
+      "GAPD",
+      "LDH_D",
+      "ME2"
+    ],
+    "ADMITTED": [
+      "ALCD19",
+      "HPYRRx",
+      "HPYRRy",
+      "PPM"
+    ],
+    "the_decisive_one": "ALCD2x is a member of the best known design and it was EVICTED. FUM, MDH and PFL all SURVIVED, so the triple's other members were never the problem -- without ALCD2x the design simply cannot be formed, which is exactly the 188 designs and the 0.47 mmol/gDW/h that were lost.",
+    "a_second_oddity_recorded_not_explained": "LDH_D -- lactate dehydrogenase, on a LACTATE target -- now scores at or below the 1e-9 inclusion threshold and is absent from the ranking entirely. That is the known inclusion-threshold jitter residual landing on a conspicuously relevant reaction. NOT diagnosed."
+  },
+  "THE_CAP_IS_MEASURED_NOW_NOT_INFERRED": {
+    "ranks_under_the_fixed_walk": {
+      "PFL": 28,
+      "PDH": 31,
+      "FUM": 32,
+      "MDH": 36,
+      "PGI": 59,
+      "G6PDH2r": 75,
+      "ME2": 76,
+      "ALCD2x": 77,
+      "GAPD": 79,
+      "LDH_D": "absent / zero-capacity"
+    },
+    "cap_needed_to_retain_the_known_best_design": 77,
+    "what_this_replaces": "the earlier evidence was that ALCD2x sat at rank 72-73 of a cap of 72, which SUGGESTED the cap binds. This MEASURES it: at the cap actually used, a reaction at rank 77 that forms the best verifiable design is excluded."
+  },
+  "THE_FIX_IS_STILL_CORRECT__IT_EXPOSED_A_DEFECT_RATHER_THAN_CAUSING_ONE": "the capability walk recovered 9 of 15 unsearchable targets and admits genuine biosynthetic routes the written-direction test skipped. Nothing about it is wrong. What changed is that its wider candidate set pushed the cap past its breaking point on this target -- so the fix did not break lactate, it revealed that the cap was already too tight and had been getting away with it.",
+  "DECISION__PASS_1_CAP_IS_80_NOT_72": {
+    "rationale": "measured rank 77 plus 3 of margin, rather than an asserted round number",
+    "cost": {
+      "subsets": 85400,
+      "multiple_vs_cap_72": 1.37,
+      "seconds_per_target": 3200,
+      "hours_79_targets_single_process": 70.2
+    },
+    "why_not_72": "choosing 72 would KNOWINGLY exclude a design this project has independently verified exists, on the one target where that can be checked. A census that excludes a known winner is not a lower bound, it is a wrong bound.",
+    "why_not_higher": "85 and 90 cost 1.64x and 1.95x and have no measured justification -- no winner is known to rank above 77. Pick margin, not maximum."
+  },
+  "THE_REUSABLE_RULE": "a fixed-size shortlist over a growing candidate set drops members, and the drop is INVISIBLE because the output still looks complete -- 403 designs and a plausible best triple, with nothing saying a winner had been removed from the search. Whenever a candidate set widens, re-derive whether the shortlist size still covers the members you already know matter. This is the same family as the pre-ranked-shortlist lesson: a shortlist cannot return what it does not contain.",
+  "HONEST_LIMITS": [
+    "Rank 77 is the cap needed for THIS target's known design. Other targets' winners may rank lower still, so cap 80 means 'retains the one design we can verify', NOT 'retains all designs'. The census stays a LOWER bound reported as 'at least N of 79'.",
+    "Both runs shared the box with other processes, so neither elapsed time is a clean solo measurement; the DESIGN counts and pool membership are unaffected by that.",
+    "The 403-design result is not WRONG -- it is a correct answer to a narrower search. Nothing here says the fixed walk mis-ranks; it says the window is too small for the set it now looks at.",
+    "LDH_D's disappearance from the ranking is recorded and NOT explained; it may or may not affect lactate designs."
+  ]
+}
