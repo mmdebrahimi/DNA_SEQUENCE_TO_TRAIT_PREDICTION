@@ -14,7 +14,12 @@ import cobra
 BIOMASS = "BIOMASS_Ec_iML1515_core_75p37M"
 COFACTORS = {
     "h","h2o","co2","o2","pi","ppi","pppi","nh4","so4","atp","adp","amp",
-    "nad","nadh","nadp","nadph","coa","accoa","fad","fadh2","q8","q8h2",
+    "nad","nadh","nadp","nadph","coa","fad","fadh2","q8","q8h2",
+    # "accoa" is DELIBERATELY NOT a cofactor here. It is a 2-carbon ACYL CARRIER and the
+    # grand-precursor of every fatty-acid target, so excluding it prunes the whole CoA route:
+    # measured on hexanoate, including it gives 141 candidates with ACALD and PTAr ABSENT, and
+    # the search then returns only a weaker design (1.964642) instead of the recorded 3.91252.
+    # Removing it alone restores 596 candidates and both reactions. Free "coa" stays a cofactor.
     "mql8","mqn8","gtp","gdp","gmp","utp","udp","ump","ctp","cdp","cmp",
     "itp","idp","imp","datp","dadp","damp","dgtp","dgdp","dgmp","dctp",
     "dcdp","dcmp","dttp","dtdp","dtmp","thmpp","fmn","fmnh2","nmn","na1","k",
