@@ -1,0 +1,69 @@
+{
+  "schema": "fitted-combiner-control-v1",
+  "date": "2026-12-28",
+  "n_assays": 91,
+  "scorers": 95,
+  "boot": 10000,
+  "seed": 20261228,
+  "mean_captured_fraction": {
+    "1": {
+      "fitted": 0.30432,
+      "shuffled_control": -0.34667,
+      "incumbent": 0.20472,
+      "random": -0.1462
+    },
+    "5": {
+      "fitted": 0.56257,
+      "shuffled_control": 0.09876,
+      "incumbent": 0.49783,
+      "random": 0.37094
+    },
+    "20": {
+      "fitted": 0.71039,
+      "shuffled_control": 0.43127,
+      "incumbent": 0.61543,
+      "random": 0.57482
+    }
+  },
+  "fitted_vs_incumbent": {
+    "1": {
+      "mean_delta": 0.0996,
+      "median_delta": 0.00429,
+      "ci95": [
+        -0.00367,
+        0.21386
+      ],
+      "wins": 46,
+      "losses": 35,
+      "ties": 10,
+      "sign_p": 0.266412,
+      "shuffled_control_mean_delta_vs_incumbent": -0.55139
+    },
+    "5": {
+      "mean_delta": 0.06474,
+      "median_delta": 0.01229,
+      "ci95": [
+        0.01356,
+        0.11765
+      ],
+      "wins": 48,
+      "losses": 31,
+      "ties": 12,
+      "sign_p": 0.071163,
+      "shuffled_control_mean_delta_vs_incumbent": -0.39907
+    },
+    "20": {
+      "mean_delta": 0.09496,
+      "median_delta": 0.03967,
+      "ci95": [
+        0.05211,
+        0.13885
+      ],
+      "wins": 53,
+      "losses": 20,
+      "ties": 18,
+      "sign_p": 0.000142,
+      "shuffled_control_mean_delta_vs_incumbent": -0.18416
+    }
+  }
+}
