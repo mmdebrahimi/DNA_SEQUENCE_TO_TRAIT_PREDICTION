@@ -1,0 +1,54 @@
+{
+  "schema": "fba-census-launch-plan-v1",
+  "date": "2026-12-29",
+  "CORRECTION_TO_MY_OWN_PRICING": {
+    "what_happened": "this session priced the census twice and the two figures disagreed by 1.65x. The first used 0.0619 s/subset from a 200-SUBSET TIMING PROBE; the second used the COMPLETED 62,268-subset lactate run, 2333.2 s = 0.0375 s/subset.",
+    "which_is_right": "the completed run. It IS the workload being priced -- same model, same cap, same solver, run to completion. The probe measures a cold 200-subset burst and does not amortise warm-up or the solver's basis reuse across structurally similar subsets.",
+    "the_reusable_rule": "do not price a long job from a short probe of it. A probe bounds the per-unit cost of a SHORT run, which is a different quantity -- here it was 65% too high, enough to make a 15 h job look like a 28 h one and change the design.",
+    "probe_s_per_subset": 0.0619,
+    "measured_s_per_subset": 0.0375,
+    "overstatement": 1.65
+  },
+  "WHY_THE_CAP_IS_A_REAL_DESIGN_QUESTION_AND_NOT_A_SETTING": {
+    "evidence_it_BINDS": "on the ONE target where the design members' ranks were measured, lactate, the triple is PFL rank 26, MDH rank 34-36, and ALCD2x rank 72-73 -- i.e. one of three members sits EXACTLY at a cap of 72. At cap 60 that design does not exist in the searched pool at all.",
+    "consequence": "the cap is not slack on lactate, so there is no reason to assume it is slack on the other 78 targets. A census at a fixed cap is a LOWER BOUND and must be reported as 'at least N of 79', never as a count.",
+    "what_cannot_be_concluded": "that a higher cap WOULD find more designs on other targets -- that is an inference from one target, and pass 2 below is what would measure it."
+  },
+  "THE_TWO_PASS_PLAN": {
+    "pass_1": {
+      "cap": 72,
+      "targets": 79,
+      "hours_per_shard": 15.4,
+      "rationale": "cheapest cap with measured evidence that it suffices on a real target"
+    },
+    "pass_2": {
+      "cap": 100,
+      "targets": "ONLY those returning 0 designs in pass 1",
+      "hours_per_shard": {
+        "5_zeros": 2.9,
+        "10_zeros": 5.8,
+        "20_zeros": 11.6,
+        "40_zeros": 23.1
+      },
+      "rationale": "spends the extra cost ONLY where it can change the answer. A target that already has a design does not need a wider pool; a target with none is exactly where the cap might be the binding constraint. This turns an unqualified zero into a measured one."
+    },
+    "versus_a_uniform_cap_100": {
+      "hours_per_shard": 41.2,
+      "verdict": "strictly worse -- 2.7x pass 1's cost, and most of it spent re-confirming designs already found"
+    },
+    "shards": 3,
+    "why_3_not_4": "server2 is a mobile QUAD (4 physical cores, 8 logical) SHARED with the owner's mafia_bot; a 4th shard would take the last physical core."
+  },
+  "WHAT_THE_CENSUS_OUTPUT_MUST_SAY": [
+    "each reported knockout triple is ONE REPRESENTATIVE of an equivalence class, not a unique prescription -- measured: FUM and MDH are interchangeable at identical guaranteed flux.",
+    "a zero means 'no design found in the searched pool at this cap', NEVER 'no design exists'.",
+    "`no_pool_derivable` (6 of 85) means the search never ran, and is not a measured zero.",
+    "every figure is a STOICHIOMETRIC prediction and a hypothesis for the bench, never a validated strain -- FBA models no regulation, kinetics, toxicity, burden or constructibility."
+  ],
+  "HONEST_LIMITS": [
+    "The 0.0375 s/subset rate comes from ONE completed target. Other targets may solve faster or slower; the per-shard hours are an estimate from a single run, not a distribution.",
+    "The 71-at-the-cap / 8-small split is inferred from the CANDIDATE count distribution, not from measuring each target's pool. A target with 600 candidates whose capacities mostly fall below the inclusion threshold would have a smaller pool and cost less.",
+    "Pass 2's cost depends on a number pass 1 has not produced yet, so its hours are a range, not a figure.",
+    "Nothing here has been launched; both verification runs were still in flight when this was written."
+  ]
+}
