@@ -1,0 +1,78 @@
+"""The census aggregator must refuse to overstate, and must not refuse everything."""
+import json, subprocess, sys, textwrap
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fba_census_report.py"
+
+def _rec(target, cap=80, pool=80, designs=5, mn=10.0, status="ok"):
+    return {"target": target, "cap": cap, "floor": 0.9, "n_candidates": 900, "pool_size": pool,
+            "wt_guaranteed": 0.0, "n_designs": designs, "status": status,
+            "best": ({"knockouts": ["A", "B", "C"], "min_product": mn, "growth": 0.1} if designs else None)}
+
+def _run(tmp, recs, cap=80, expected=None, ceilings=None):
+    p = tmp / "s.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    args = [sys.executable, str(SCRIPT), str(p), "--cap", str(cap),
+            "--expected", str(expected if expected is not None else len(recs))]
+    if ceilings:
+        cp = tmp / "c.json"; cp.write_text(json.dumps(ceilings)); args += ["--ceilings", str(cp)]
+    r = subprocess.run(args, capture_output=True, text=True)
+    return r.returncode, json.loads(r.stdout)
+
+def test_complete_single_cap_input_PRODUCES_a_headline(tmp_path):
+    """NON-VACUITY: a checker that only ever refuses is worthless."""
+    code, d = _run(tmp_path, [_rec("EX_a_e"), _rec("EX_b_e")])
+    assert code == 0 and d["headline"] and "at least 2 of 2" in d["headline"]
+
+def test_partial_input_REFUSES(tmp_path):
+    code, d = _run(tmp_path, [_rec("EX_a_e")], expected=85)
+    assert code == 3 and d["headline"] is None
+    assert any("INCOMPLETE" in x for x in d["REFUSED"])
+
+def test_duplicate_target_across_shards_REFUSES(tmp_path):
+    code, d = _run(tmp_path, [_rec("EX_a_e"), _rec("EX_a_e")], expected=2)
+    assert code == 3 and any("DUPLICATE" in x for x in d["REFUSED"])
+
+def test_mixed_caps_REFUSE_because_one_headline_cannot_cover_two_widths(tmp_path):
+    code, d = _run(tmp_path, [_rec("EX_a_e", cap=80), _rec("EX_b_e", cap=48)])
+    assert code == 3 and any("MIXED CAPS" in x for x in d["REFUSED"])
+    assert d["caps_seen_in_records"] == [48, 80]
+
+def test_the_record_s_OWN_cap_decides_exhaustive_vs_bound(tmp_path):
+    """THE DEFECT THIS PINS, found by running the tool on two real runs' records:
+
+    a record produced at cap 48 has pool_size 48. Classified against a COMMAND-LINE cap of 80 it reads
+    'pool below cap, so the search was exhaustive' when it was in fact cap-BOUND. That error runs in the
+    direction that OVERSTATES the claim, so the record's own cap must win.
+    """
+    code, d = _run(tmp_path, [_rec("EX_hxa_e", cap=48, pool=48)], cap=80, expected=1)
+    assert code == 0
+    assert d["cap_bound_count_is_a_lower_bound"] == 1, "pool 48 at its OWN cap 48 is BOUND, not exhaustive"
+    assert d["cap_did_NOT_bind_exhaustive_over_pool"] == 0
+    assert "bounded by its own cap 48" in d["designs"][0]["search_was"]
+
+def test_a_genuinely_short_pool_IS_reported_exhaustive(tmp_path):
+    """The other direction: pool strictly below its own cap really is exhaustive over the pool."""
+    code, d = _run(tmp_path, [_rec("EX_c_e", cap=80, pool=31)], expected=1)
+    assert code == 0 and d["cap_did_NOT_bind_exhaustive_over_pool"] == 1
+    assert "exhaustive over the scorable pool" in d["designs"][0]["search_was"]
+
+def test_zero_design_target_is_never_called_impossible(tmp_path):
+    code, d = _run(tmp_path, [_rec("EX_a_e", designs=5), _rec("EX_z_e", designs=0)])
+    assert d["zero_designs"] == 1
+    note = d["READING_RULES"]["a_zero_is_never_a_theorem"]
+    assert "never" in note and "cannot be forced" in note
+
+def test_no_pool_derivable_is_excluded_from_searchable(tmp_path):
+    recs = [_rec("EX_a_e"), dict(_rec("EX_n_e"), status="no_pool_derivable", n_designs=None, best=None)]
+    code, d = _run(tmp_path, recs)
+    assert d["searchable"] == 1 and d["no_pool_derivable"] == 1
+    assert "at least 1 of 1" in d["headline"]
+
+def test_minimum_is_reported_against_its_own_wild_type_ceiling(tmp_path):
+    code, d = _run(tmp_path, [_rec("EX_a_e", mn=15.0)], ceilings={"EX_a_e": 20.0})
+    assert d["designs"][0]["fraction_of_wt_ceiling"] == 0.75
+
+def test_a_meaningless_ceiling_is_flagged(tmp_path):
+    code, d = _run(tmp_path, [_rec("EX_dxylnt_e", mn=1e-5)], ceilings={"EX_dxylnt_e": 0.000105})
+    assert "PRACTICALLY_MEANINGLESS" in d["designs"][0]
