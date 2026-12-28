@@ -1,0 +1,106 @@
+{
+  "schema": "fba-derived-pool-beats-curated-v1",
+  "date": "2026-12-29",
+  "headline": "Pure capacity-DERIVED pool reproduces the lactate design task and finds a design the hand-curated pool STRUCTURALLY COULD NOT CONTAIN, 16.5% better on guaranteed product.",
+  "ALL_FOUR_PREREGISTERED_PREDICTIONS_HIT": {
+    "prereg": "wiki/fba_lactate_derivation_prereg_2026-12-29.json (written BEFORE the run)",
+    "P1_n_designs_gt_0": {
+      "predicted": ">0",
+      "observed": 591,
+      "verdict": "HIT"
+    },
+    "P2_best_min_product_ge_13.42495": {
+      "predicted": ">=13.42495",
+      "observed": 15.63643,
+      "verdict": "HIT",
+      "excess_pct": 16.5
+    },
+    "P3_count_differs_from_recorded_63": {
+      "predicted": "!=63",
+      "observed": 591,
+      "verdict": "HIT",
+      "factor": 9.38
+    },
+    "P4_runtime_25_to_80_min": {
+      "predicted": "25-80 min",
+      "observed_min": 37.8,
+      "verdict": "HIT"
+    },
+    "what_P1_was_guarding": "a zero would have meant the accoa cofactor fix was specific to the target it was diagnosed on. It generalises."
+  },
+  "run": {
+    "target": "EX_lac__D_e",
+    "cap": 72,
+    "floor": 0.9,
+    "n_candidates": 1014,
+    "n_designs": 591,
+    "best_knockouts": [
+      "PFL",
+      "FUM",
+      "ALCD2x"
+    ],
+    "best_min_product": 15.63643,
+    "best_growth": 0.115607,
+    "pool_source": "capacity",
+    "seconds": 2270.1,
+    "host": "server2"
+  },
+  "INDEPENDENTLY_VERIFIED_THROUGH_A_SECOND_CODE_PATH": {
+    "method": "re-evaluated both designs locally through the SHIPPED library (dna_decode.fba.design.product_range_at_growth + classify_coupling). The census runner does NOT call that function -- it carries its own inline implementation -- so this is a genuinely different path, not a re-read of the same code.",
+    "derived_PFL_FUM_ALCD2x": {
+      "guaranteed_min": 15.63643,
+      "max": 18.38801,
+      "growth": 0.115607,
+      "class": "OBLIGATORY",
+      "delta_vs_runner": 0.0
+    },
+    "recorded_PTAr_ACALD_PFL": {
+      "guaranteed_min": 13.42495,
+      "max": 18.46212,
+      "growth": 0.115583,
+      "class": "OBLIGATORY",
+      "delta_vs_record": 0.0
+    },
+    "reading": "both reproduce to the last digit, so the comparison is like-for-like on one model, one condition, one floor semantics"
+  },
+  "THE_STRUCTURAL_FINDING__FUM_IS_NOT_IN_THE_CURATED_POOL": {
+    "recorded_pool_verbatim": [
+      "PFL",
+      "ALCD2x",
+      "ACALD",
+      "FRD2",
+      "FRD3",
+      "ACKr",
+      "PTAr",
+      "PTA2",
+      "POX",
+      "MGSA",
+      "LDH_D2",
+      "L_LACD2",
+      "L_LACD3"
+    ],
+    "best_derived_design": [
+      "PFL",
+      "FUM",
+      "ALCD2x"
+    ],
+    "overlap": "PFL and ALCD2x ARE in the curated pool; FUM is NOT",
+    "consequence": "the 13-reaction exhaustive search could not have returned this design at any budget, because one of its three members was never a candidate. This is not a search-depth difference -- it is a membership difference.",
+    "the_curated_artifact_PREDICTED_THIS_ITSELF": "wiki/fba_design_restricted_pool_2026-11-19.json honest_limits says verbatim: 'Exhaustive over a 13-reaction pool that I selected on biological grounds, NOT over the model. A different pool could contain better designs, and a pool is a hypothesis too.' That limit is now DISCHARGED BY MEASUREMENT rather than restated.",
+    "pool_character": "the curated 13 are fermentation / mixed-acid reactions. FUM is fumarase, on the reductive branch. Naming the branch is a readable property of the membership list; the MECHANISM by which blocking it helps is NOT measured here and is not claimed."
+  },
+  "A_SECOND_OBSERVATION__THE_BETTER_DESIGN_COUPLES_TIGHTER": {
+    "derived_window": 2.75158,
+    "recorded_window": 5.03717,
+    "reading": "the derived design's product CEILING is slightly LOWER (18.388 vs 18.462) while its FLOOR is much higher, so the span between forced and maximum production is 2.752 against 5.037 -- a narrower window, i.e. less freedom for the cell to under-produce. Reported as an observation; no claim is made that window width predicts bench behaviour."
+  },
+  "WHAT_IS_PARTLY_JUST_SIZE__STATED_NOT_BURIED": "the derived pool is 72 reactions against 13, which is 62,268 subsets against 469. A larger search space finding more designs (591 vs 63) and a better best is PARTLY arithmetic, not insight. The part that is NOT arithmetic is that the 72 were DERIVED from the model's own stoichiometry with no expert input, so the better design required no biological judgement to reach -- and the curated pool could not have reached it with any amount of compute.",
+  "PROVENANCE_CAVEAT__THIS_RUN_USED_THE_OLD_COFACTOR_SET": "it ran under the 53-entry census set (accoa correctly removed, metal ions and folates absent), NOT the canonical 75-entry definition shipped the same day. 1014 candidates here against 975 under the owner's set plus nucleotides. A canonical-set re-check of this exact run is IN FLIGHT; until it returns, whether FUM survives into a canonical top-72 is UNMEASURED and the headline is provisional on that.",
+  "HONEST_LIMITS_CARRIED_FORWARD_UNCHANGED": [
+    "STOICHIOMETRIC prediction. FBA models no regulation, kinetics, toxicity, burden or constructibility. A coupled design is a HYPOTHESIS FOR THE BENCH, never a validated strain.",
+    "Reaction-level knockouts are not always realisable by deleting genes.",
+    "ONE target, ONE model (iML1515), ONE anaerobic condition, ONE growth floor.",
+    "15.63643 is at the 0.90 floor and coupling is FLOOR-DEPENDENT -- the recorded same-strain example moves from 0.0027 at a 10% floor to 12.28 at 99%.",
+    "A derived pool is still a pool. 72 reactions chosen by capacity is a different hypothesis from 13 chosen by biology, not an exhaustive search of the 2,712-reaction model."
+  ]
+}
