@@ -1,0 +1,37 @@
+{
+  "schema": "substrate-wall-rescoped-v1",
+  "date": "2026-12-28",
+  "HEADLINE": "The forward/inverse substrate is NOT absent and is NOT waiting on the user to attach a disk. It is COMPLETE and ID-PAIRED on server2.",
+  "supersedes": {
+    "artifact": "wiki/glm_cds_plateau_and_reaim_2026-12-27.json",
+    "field": "WALL_CLASSIFICATION_the_lane_is_EXTERNAL_not_code_closable",
+    "its_verdict": "blocked:substrate; what_is_needed_and_from_whom = 'the external disk attached, from the user'",
+    "why_it_was_wrong": "Its what_was_looked_for enumerates 'every resolving drive letter A-Z' -- a complete search of THIS HOST and not a claim about availability. The same instrument-scope error as refseq."
+  },
+  "measured_on_server2_2026-12-28": {
+    "D:\\dna_decode_cache\\proteingym": "EXISTS, 855 files, 8506.3 MB",
+    "D:\\dna_decode_cache\\proteingym\\pg_dms": "217 files, 1015.4 MB, PER-VARIANT, named by DMS_ID e.g. A0A140D2T1_ZIKV_Sourisseau_2019.csv",
+    "sibling_dirs": [
+      "assays",
+      "pg_msa",
+      "pg_weights",
+      "pg_zeroshot"
+    ],
+    "D:\\dna_decode_cache\\esm": "EXISTS, 204 files, 17.4 MB",
+    "esm_naming": "esm2_t33_650M_UR50D__A0A192B1T2_9HIV1_Haddox_2018.json -- matches the pinned esm2_t33_650M_UR50D__<DMS_ID>.json VERBATIM",
+    "pairing_confirmed": "the ESM file and the pg_dms CSV share DMS_ID A0A192B1T2_9HIV1_Haddox_2018, so scores pair with variants by construction"
+  },
+  "why_the_per_variant_property_is_decisive": "The superseded artifact's own objection was that the one local file (wiki/refs/proteingym_v1.3_DMS_level_Spearman.csv) is per-ASSAY Spearman summaries and NOT per-variant, so there was nothing to grade proposals against. pg_dms is per-variant. That objection is answered.",
+  "THIRD_INSTANCE_OF_ONE_PATTERN": {
+    "1_refseq": "[ABSENT] locally; 1,195 real genomes on server2 (measured 2026-12-27)",
+    "2_clonality_toolchain": "recorded as a BIOS+DB-download wall; server2 has Docker CLI 29.5.2 and both populated DBs (measured 2026-12-28)",
+    "3_this": "recorded as needing the user to attach a disk; 8.3 GB of paired substrate on server2",
+    "the_mechanism": "every one of these walls was written from a LOCAL-ONLY search, and the project has a second always-attached host holding the data. A wall's what_was_looked_for must name the HOSTS searched, not only the paths."
+  },
+  "NOT_claimed": [
+    "that the roundtrip RUNS on server2 -- its python env and repo checkout there are UNVERIFIED",
+    "that no GPU is needed -- likely true because ESM scores are pre-computed JSON, but UNMEASURED",
+    "that the local D: holds this -- it does NOT; D:/dna_decode_cache is absent locally and the one candidate lacks proteingym and esm"
+  ],
+  "next_step_named": "verify a python env + repo checkout on server2, then run scripts/forward_inverse_roundtrip.py there against D:\\dna_decode_cache. Host choice stated per the compute rule: server2, because the DATA is attached there and the work is CPU-only if the cached ESM JSONs remove the model run."
+}
