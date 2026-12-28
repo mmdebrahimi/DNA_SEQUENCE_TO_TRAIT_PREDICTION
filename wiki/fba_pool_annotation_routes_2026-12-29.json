@@ -1,0 +1,37 @@
+{
+  "schema": "fba-pool-annotation-routes-v1",
+  "date": "2026-12-29",
+  "question": "Can any ontology available for iML1515 reproduce the hand-assembled D-lactate competitor pool?",
+  "why_it_mattered": "wiki/fba_pool_derivation_sweep_2026-12-29.json closed four strategies and left ONE route open: an EXTERNAL functional grouping keyed on the cross-references every reaction does carry (kegg.reaction, ec-code, biocyc, seed, metanetx). This tests the two reachable ones.",
+  "ROUTE_1_EC_NUMBERS__CLOSED": {
+    "what_it_is": "EC codes are in the LOCAL annotations already -- no fetch needed",
+    "three_independent_reasons_it_fails": {
+      "1_the_pool_is_EC_SCATTERED": "7 distinct sub-subclasses across THREE top-level classes -- oxidoreductases (1.1.1 x3, 1.2.1, 1.3.99, 1.1.2), transferases (2.3.1 x3, 2.7.2 x2) and a lyase (4.2.3). There is no shared EC signature to group on.",
+      "2_three_of_fourteen_carry_NO_ec_code": "FRD2, POX and LDH_D2 are EC-invisible, so a perfect EC grouping still misses 21% of the working pool",
+      "3_the_grouping_BLOWS_UP": "taking every model reaction that shares a pool EC sub-subclass gives **212 reactions against the working 14**, a 15x blowup dominated by fatty-acid synthesis (3HAD*, 3OAR*, 2AGPEAT*) -- chemically similar, functionally irrelevant to fermentation competition."
+    },
+    "coverage_caveat": "only 1096 of 2712 model reactions carry any ec-code at all (40%)"
+  },
+  "ROUTE_2_KEGG_PATHWAY__CLOSED": {
+    "what_it_is": "the pathway ontology, fetched in TWO requests: rest.kegg.jp/link/pathway/rn (20,072 reaction-pathway links, 481,728 bytes) and rest.kegg.jp/list/pathway (588 names). Joined locally against the model's own kegg.reaction annotations.",
+    "best_single_pathway": {
+      "id": "map00620",
+      "name": "Pyruvate metabolism",
+      "F1": 0.3,
+      "precision": 0.231,
+      "recall": 0.429,
+      "size_in_model": 26,
+      "reading": "recovers 6 of the 14 and brings 20 irrelevant reactions with them"
+    },
+    "the_two_pathways_with_HIGHER_coverage_are_global_maps": "map01100 Metabolic pathways covers 8/14 but is **649 model reactions**, and map01120 covers 7/14 at 147 -- too broad to be a pool, the same uninformative-grouping trap as a too-wide EC class.",
+    "annotation_coverage_is_ALSO_a_factor_and_is_reported_SEPARATELY": "only **8 of 14** pool members carry any kegg.reaction mapping, so 6 are KEGG-invisible. Among the 8 that ARE annotated, map00620 recall is 6/8 = 0.75 while precision stays 6/26 = 0.23. BOTH factors are real: partial annotation AND genuine grouping mismatch. Quoting only the 0.429 overall recall would blame coverage alone."
+  },
+  "THE_MECHANISM_THE_TWO_FAILURES_SHARE": "Every ontology tested is CONDITION-INDEPENDENT. EC classifies the chemistry (which bond is made or broken); KEGG classifies the pathway a reaction is canonically drawn in; a subsystem would classify its module. But the working pool's defining property is 'competes for THIS carbon under THIS condition', which is a property of the FLUX STATE, not of any static label. That is why all four annotation routes miss in the same direction -- they group reactions that are alike in general rather than reactions that are rivals here.",
+  "WHAT_THIS_LEAVES_STANDING__AND_IT_IS_CORROBORATED_NOT_SPECULATIVE": "The one derivation that PARTIALLY worked is the flux-based one: a two-step carbon neighbourhood ranked by wild-type flux reproduced the recorded control design, and found PPC -- a competitor the hand-picked pool never contained. It failed only on REACH (hexanoate's rival sits three steps away). So the live question is no longer WHICH ONTOLOGY but HOW FAR a flux-based neighbourhood must reach, and whether reach can be made adaptive rather than fixed at two steps. That is a different question from the five already killed, and it is untested.",
+  "HONEST_LIMITS": [
+    "This bounds what reproduces the D-LACTATE pool, n=1 pool. A different target's hand-picked pool might sit inside one pathway.",
+    "KEGG membership was joined through the MODEL's kegg.reaction ids; a different identifier namespace (MetaNetX, SEED, BioCyc) might map more of the 14, and those are untested.",
+    "F1 against a 14-reaction reference is a crude score; it is used to rank candidate pathways, not to make a claim about KEGG's quality.",
+    "The condition-dependence mechanism is an INFERENCE from four same-direction failures plus one partial flux-based success. It is consistent with everything measured and is NOT itself a measured result."
+  ]
+}
