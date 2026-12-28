@@ -10199,5 +10199,13 @@
     ],
     "headroom_equalities_are_stoichiometric_not_errors": "D-lactate and ethanol both show headroom exactly 7.2560, and succinate and acetaldehyde both exactly 3.6280. These are ceilings set by the shared glucose uptake and carbon balance, not duplicated rows.",
     "NOT_CLAIMED": "that a design exists for any of these. Headroom is an UPPER BOUND on what a design could add. Running one is a separate arm, and at 0.373 s per LP an exhaustive triple search over a 13-reaction pool is minutes, which the standing compute rule sends off-box."
+  },
+  "CORRECTION_2026-12-29__HEADROOM_IS_NOT_AN_UPPER_BOUND": {
+    "what_this_artifact_claimed": "headroom is an UPPER BOUND on what any design could add",
+    "that_is_FALSE": "Knockouts REDIRECT carbon, so a design's guaranteed minimum routinely EXCEEDS the wild type's maximum. Measured: D-lactate wild-type max 7.2560 at the 0.90 floor against a design minimum of 13.42495 (1.85x); hexanoate wild-type max 1.8140 against a design minimum of 3.91252 (2.16x).",
+    "it_was_refutable_when_written": "the D-lactate figure 13.42495 was already recorded in wiki/fba_design_restricted_pool_2026-11-19.json and quoted in this project's own orientation when this artifact was written. The refutation needed no new measurement.",
+    "what_headroom_actually_measures": "the slack the WILD TYPE has between what it is forced to secrete and what it can secrete, at a given growth floor. It ranks targets by how unconstrained the wild type leaves them. It bounds NOTHING about a knockout strain.",
+    "what_still_stands": "the baseline minimum (the bar a design must beat) and the POSSIBLE/OBLIGATORY classes are unaffected -- those are wild-type properties and were measured as such.",
+    "evidence": "wiki/fba_design_second_target_2026-12-29.json"
   }
 }
