@@ -1,0 +1,2608 @@
+{
+  "schema": "crossprotein-combiner-v1",
+  "date": "2026-12-29",
+  "question": "does a combiner fitted on OTHER proteins' labels, applied with ZERO target-assay labels, beat the zero-shot incumbent at PROPOSING?",
+  "metric": "captured_fraction (same as arms 4-7; NOT the saturating percentile readout)",
+  "split": "leave-one-PROTEIN-out; protein_of() is pure, so no protein can sit on both sides",
+  "n_proteins": 80,
+  "n_assays_scored": 95,
+  "n_features": 95,
+  "incumbent": "ESM2_650M",
+  "row_cap_per_assay": 1500,
+  "by_budget": {
+    "1": {
+      "fitted": 0.24203,
+      "incumbent": 0.15917,
+      "shuffled_train_control": -0.19415,
+      "delta": 0.08286,
+      "ci95": [
+        -0.01642,
+        0.19313
+      ],
+      "wins": 48,
+      "losses": 41,
+      "ties": 6,
+      "picks_differ_frac": 0.9368
+    },
+    "5": {
+      "fitted": 0.50516,
+      "incumbent": 0.49235,
+      "shuffled_train_control": 0.28733,
+      "delta": 0.01282,
+      "ci95": [
+        -0.02859,
+        0.05524
+      ],
+      "wins": 45,
+      "losses": 46,
+      "ties": 4,
+      "picks_differ_frac": 1.0
+    },
+    "20": {
+      "fitted": 0.61427,
+      "incumbent": 0.60231,
+      "shuffled_train_control": 0.52575,
+      "delta": 0.01196,
+      "ci95": [
+        -0.01944,
+        0.04633
+      ],
+      "wins": 41,
+      "losses": 39,
+      "ties": 15,
+      "picks_differ_frac": 1.0
+    }
+  },
+  "per_assay": [
+    {
+      "assay": "A4_HUMAN_Seuma_2022",
+      "protein": "A4_HUMAN",
+      "n": 796,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": -0.12890368573992594,
+          "incumbent": -0.5647633144165582,
+          "shuffled": -0.6744140285526947,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.2829770816979025,
+          "incumbent": 0.36394809643190434,
+          "shuffled": 0.2167902123171761,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.3902015353334759,
+          "incumbent": 0.41673458146611225,
+          "shuffled": 0.5204800619802571,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "ACE2_HUMAN_Chan_2020",
+      "protein": "ACE2_HUMAN",
+      "n": 2223,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.7866740247109341,
+          "incumbent": 0.16676248720740824,
+          "shuffled": 0.06715294330233182,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7866740247109341,
+          "incumbent": 0.16676248720740824,
+          "shuffled": 0.06715294330233182,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7866740247109341,
+          "incumbent": 0.9436449488720059,
+          "shuffled": 0.17285108050265882,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "ADRB2_HUMAN_Jones_2020",
+      "protein": "ADRB2_HUMAN",
+      "n": 7800,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.12623061513732614,
+          "incumbent": 0.14925075958136552,
+          "shuffled": 0.425657421728746,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.1567129999685398,
+          "incumbent": 0.21749396392858286,
+          "shuffled": 0.425657421728746,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.44556571110804266,
+          "incumbent": 0.27142333246658495,
+          "shuffled": 0.425657421728746,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "AICDA_HUMAN_Gajula_2014_3cycles",
+      "protein": "AICDA_HUMAN",
+      "n": 209,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.07341857586848964,
+          "incumbent": 0.35532369240295236,
+          "shuffled": -0.0023783671166017688,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 1.0,
+          "incumbent": 0.35532369240295236,
+          "shuffled": 0.04163612571537173,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 0.35532369240295236,
+          "shuffled": 0.3608306069401217,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+      "protein": "AMFR_HUMAN",
+      "n": 820,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.4491486212677347,
+          "incumbent": 0.350641929901419,
+          "shuffled": -0.5035988675730029,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.8988598699439329,
+          "incumbent": 0.4491486212677347,
+          "shuffled": -0.302401419267484,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8988598699439329,
+          "incumbent": 0.8988598699439329,
+          "shuffled": 0.39118278428716474,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+      "protein": "B2L11_HUMAN",
+      "n": 170,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5216715971782775,
+          "incumbent": 0.23692479748222836,
+          "shuffled": -0.10275950448292784,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7965414623812694,
+          "incumbent": 0.6157923241071552,
+          "shuffled": 0.17298037922613244,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 0.7965414623812694,
+          "shuffled": 1.0,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "BRCA1_HUMAN_Findlay_2018",
+      "protein": "BRCA1_HUMAN",
+      "n": 1837,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.32764512546703467,
+          "incumbent": 0.31215635174816087,
+          "shuffled": 0.10587767735122244,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3995748227058212,
+          "incumbent": 0.31215635174816087,
+          "shuffled": 0.24285001258961397,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4030140758112837,
+          "incumbent": 0.323115875664451,
+          "shuffled": 0.2962981895797823,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "BRCA2_HUMAN_Erwood_2022_HEK293T",
+      "protein": "BRCA2_HUMAN",
+      "n": 265,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.030441949196883825,
+          "incumbent": 0.30798913832904395,
+          "shuffled": 0.0,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.30798913832904395,
+          "incumbent": 0.30798913832904395,
+          "shuffled": 1.0,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.32256970746857483,
+          "incumbent": 0.5358340355264146,
+          "shuffled": 1.0,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CALM1_HUMAN_Weile_2017",
+      "protein": "CALM1_HUMAN",
+      "n": 1813,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": -2.0042208716209373,
+          "incumbent": -0.2787207232007742,
+          "shuffled": -1.2398859327748188,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5597890409143153,
+          "incumbent": 0.7887607398851618,
+          "shuffled": 0.43914360123618434,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5597890409143153,
+          "incumbent": 0.7887607398851618,
+          "shuffled": 0.6741751455781859,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CAR11_HUMAN_Meitlis_2020_gof",
+      "protein": "CAR11_HUMAN",
+      "n": 2374,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.07902297576516777,
+          "incumbent": 0.03870677390964329,
+          "shuffled": 0.03418698881480019,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.07902297576516777,
+          "incumbent": 0.27932176196581227,
+          "shuffled": 0.07232535943005006,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.17734488081344543,
+          "incumbent": 0.27932176196581227,
+          "shuffled": 0.1301050812427303,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CAR11_HUMAN_Meitlis_2020_lof",
+      "protein": "CAR11_HUMAN",
+      "n": 2395,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.1732714927508521,
+          "incumbent": -0.05883294369746295,
+          "shuffled": 0.14027425817004058,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.25648050933873795,
+          "incumbent": 0.44599182443964486,
+          "shuffled": 0.2565114259037674,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.2711316534984143,
+          "incumbent": 0.5503356745440117,
+          "shuffled": 0.2565114259037674,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CASP3_HUMAN_Roychowdhury_2020",
+      "protein": "CASP3_HUMAN",
+      "n": 1567,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.21371170285613145,
+          "incumbent": 0.13064954298711148,
+          "shuffled": 0.05264396496133785,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6674865637037355,
+          "incumbent": 0.21371170285613145,
+          "shuffled": 0.35533143756078406,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6674865637037355,
+          "incumbent": 0.5898215130144157,
+          "shuffled": 0.7419738636844362,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CASP7_HUMAN_Roychowdhury_2020",
+      "protein": "CASP7_HUMAN",
+      "n": 1680,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.17061367197680252,
+          "incumbent": 0.23734699434870798,
+          "shuffled": 0.15366655917828467,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.22713271488688921,
+          "incumbent": 0.23734699434870798,
+          "shuffled": 0.23437704497923606,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.2528213769537269,
+          "incumbent": 0.241613248934546,
+          "shuffled": 0.23437704497923606,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+      "protein": "CBPA2_HUMAN",
+      "n": 1357,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.4800106692716365,
+          "incumbent": -0.8368851005942686,
+          "shuffled": 0.17067488182783527,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5024422358111917,
+          "incumbent": 0.6338849860013087,
+          "shuffled": 0.4461376985254157,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7129957677113543,
+          "incumbent": 0.727965842118806,
+          "shuffled": 0.6053392771741489,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CBS_HUMAN_Sun_2020",
+      "protein": "CBS_HUMAN",
+      "n": 7217,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": -0.03088955042058991,
+          "incumbent": -0.11923466954960694,
+          "shuffled": 0.01820992796604449,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.4964867338224804,
+          "incumbent": 0.5738320280505386,
+          "shuffled": 0.19262386954009092,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4964867338224804,
+          "incumbent": 0.5738320280505386,
+          "shuffled": 0.27724510067882474,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CBX4_HUMAN_Tsuboyama_2023_2K28",
+      "protein": "CBX4_HUMAN",
+      "n": 917,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5117909150841915,
+          "incumbent": 0.5666211633527704,
+          "shuffled": -0.6447335096475079,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5872522699900777,
+          "incumbent": 0.6737286396875778,
+          "shuffled": 0.17142707561525145,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6737286396875778,
+          "incumbent": 0.6737286396875778,
+          "shuffled": 0.31878874839002097,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CCR5_HUMAN_Gill_2023",
+      "protein": "CCR5_HUMAN",
+      "n": 6137,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.0979591836734694,
+          "incumbent": -0.1489795918367347,
+          "shuffled": -0.018367346938775512,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.19591836734693882,
+          "incumbent": -0.022448979591836733,
+          "shuffled": 0.05816326530612245,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6234693877551022,
+          "incumbent": 0.17959183673469392,
+          "shuffled": 0.05816326530612245,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CD19_HUMAN_Klesmith_2019_FMC_singles",
+      "protein": "CD19_HUMAN",
+      "n": 3761,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.7569404062819709,
+          "incumbent": -0.1315503685622476,
+          "shuffled": 0.0035071180474097784,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7569404062819709,
+          "incumbent": 0.7721193729956903,
+          "shuffled": 0.15054957267049515,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7569404062819709,
+          "incumbent": 0.7721193729956903,
+          "shuffled": 0.7488953213892822,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CP2C9_HUMAN_Amorosi_2021_abundance",
+      "protein": "CP2C9_HUMAN",
+      "n": 6370,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.11418657349991433,
+          "incumbent": 0.22652165423376686,
+          "shuffled": -0.3785787764938245,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6008329783592323,
+          "incumbent": 0.4387747398257032,
+          "shuffled": 0.4506834969185091,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6008329783592323,
+          "incumbent": 0.49026136624482664,
+          "shuffled": 0.4506834969185091,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "CP2C9_HUMAN_Amorosi_2021_activity",
+      "protein": "CP2C9_HUMAN",
+      "n": 6142,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.6581576247199011,
+          "incumbent": 0.8331790944141712,
+          "shuffled": -0.5165047636101738,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7493658230383191,
+          "incumbent": 0.8580507885640222,
+          "shuffled": -0.5011001126720327,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.939332855394956,
+          "incumbent": 0.9458278251153109,
+          "shuffled": 0.5548842740771308,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "DLG4_HUMAN_Faure_2021",
+      "protein": "DLG4_HUMAN",
+      "n": 1280,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.11787621275491365,
+          "incumbent": 0.7425544886667719,
+          "shuffled": -0.3356318707587264,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.49324348253290967,
+          "incumbent": 0.7425544886667719,
+          "shuffled": 0.1881190579437573,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7589499435729835,
+          "incumbent": 0.7425544886667719,
+          "shuffled": 0.5397628140165707,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+      "protein": "DNJA1_HUMAN",
+      "n": 1216,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5630692945569629,
+          "incumbent": 0.4057109275192644,
+          "shuffled": -1.4050006287117844,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5630692945569629,
+          "incumbent": 0.9711923324840167,
+          "shuffled": 0.3307680772189358,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6178628362510574,
+          "incumbent": 0.9711923324840167,
+          "shuffled": 0.3307680772189358,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "EPHB2_HUMAN_Tsuboyama_2023_1F0M",
+      "protein": "EPHB2_HUMAN",
+      "n": 1239,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.4070109426711861,
+          "incumbent": 0.8439630010104743,
+          "shuffled": -2.855596206071696,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.8439630010104743,
+          "incumbent": 0.8640815818494537,
+          "shuffled": -0.005929527364268605,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8439630010104743,
+          "incumbent": 0.8992914068654501,
+          "shuffled": 0.42365149534229835,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "ERBB2_HUMAN_Elazar_2016",
+      "protein": "ERBB2_HUMAN",
+      "n": 326,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.4109907564645127,
+          "incumbent": 0.549783477872284,
+          "shuffled": 0.12276455635725746,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.4109907564645127,
+          "incumbent": 0.549783477872284,
+          "shuffled": 0.12276455635725746,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 0.8746832978033756,
+          "shuffled": 0.48379052101355224,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "FKBP3_HUMAN_Tsuboyama_2023_2KFV",
+      "protein": "FKBP3_HUMAN",
+      "n": 1237,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.06321157035913814,
+          "incumbent": 0.12081284901140839,
+          "shuffled": 0.011280737443505023,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3781618779554187,
+          "incumbent": 0.35001762931004476,
+          "shuffled": 0.3154340524864305,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5617994434337159,
+          "incumbent": 0.35001762931004476,
+          "shuffled": 0.3154340524864305,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "GDIA_HUMAN_Silverstein_2021",
+      "protein": "GDIA_HUMAN",
+      "n": 1154,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.07431744426935086,
+          "incumbent": 0.07431744426935086,
+          "shuffled": 0.007497739160532584,
+          "picks_differ": false
+        },
+        "5": {
+          "fitted": 0.7164667098262814,
+          "incumbent": 0.8048357368450201,
+          "shuffled": 0.6769176287009566,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.9483678135935314,
+          "incumbent": 0.8263028056744405,
+          "shuffled": 0.9669949869254878,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "GLPA_HUMAN_Elazar_2016",
+      "protein": "GLPA_HUMAN",
+      "n": 245,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.7525048113818114,
+          "incumbent": 0.7525048113818114,
+          "shuffled": -0.8874081700283404,
+          "picks_differ": false
+        },
+        "5": {
+          "fitted": 0.8625417079020328,
+          "incumbent": 0.7525048113818114,
+          "shuffled": 0.45992795077200016,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.9874485394676045,
+          "incumbent": 0.9874485394676045,
+          "shuffled": 0.9457930284411333,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "GRB2_HUMAN_Faure_2021",
+      "protein": "GRB2_HUMAN",
+      "n": 1034,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.47544655507708605,
+          "incumbent": 0.6209729132820834,
+          "shuffled": -1.269323278649084,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7181305368452117,
+          "incumbent": 0.7636556768632139,
+          "shuffled": 0.5084715031082431,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 1.0,
+          "shuffled": 0.6982972616894599,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+      "protein": "HECD1_HUMAN",
+      "n": 1244,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.6893132573717075,
+          "incumbent": 0.6000632414219841,
+          "shuffled": -0.6887983226705243,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 1.0,
+          "incumbent": 0.9872036850226318,
+          "shuffled": -0.3053054885447165,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 0.9872036850226318,
+          "shuffled": 0.19156061161884422,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "HEM3_HUMAN_Loggerenberg_2023",
+      "protein": "HEM3_HUMAN",
+      "n": 5689,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5325687740870891,
+          "incumbent": 0.3934452558161251,
+          "shuffled": 0.29392885361901594,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5325687740870891,
+          "incumbent": 0.3934452558161251,
+          "shuffled": 0.4040545458159221,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5725152677590261,
+          "incumbent": 0.42442925098630874,
+          "shuffled": 0.6566596241358453,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "HMDH_HUMAN_Jiang_2019",
+      "protein": "HMDH_HUMAN",
+      "n": 16853,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.49232585596221945,
+          "incumbent": -0.43152302243211343,
+          "shuffled": 0.20484061393152309,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.9447068083431721,
+          "incumbent": 0.9423455332546241,
+          "shuffled": 0.5127902400629674,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.9447068083431721,
+          "incumbent": 0.965564738292011,
+          "shuffled": 0.9769775678866588,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "HXK4_HUMAN_Gersing_2022_activity",
+      "protein": "HXK4_HUMAN",
+      "n": 8570,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.009790927774314883,
+          "incumbent": 0.8341684087739369,
+          "shuffled": 0.07233608829305443,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.09902263183773906,
+          "incumbent": 0.8341684087739369,
+          "shuffled": 0.32733574170402074,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4036405015053294,
+          "incumbent": 0.8341684087739369,
+          "shuffled": 0.32733574170402074,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "HXK4_HUMAN_Gersing_2023_abundance",
+      "protein": "HXK4_HUMAN",
+      "n": 8396,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": -0.16556604563930544,
+          "incumbent": 0.6121919872079907,
+          "shuffled": 0.5580119559091021,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.44137971209762766,
+          "incumbent": 0.6121919872079907,
+          "shuffled": 0.5580119559091021,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.44443897545885197,
+          "incumbent": 0.6121919872079907,
+          "shuffled": 0.5580119559091021,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "ILF3_HUMAN_Tsuboyama_2023_2L33",
+      "protein": "ILF3_HUMAN",
+      "n": 1329,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": -0.012379541594761428,
+          "incumbent": -0.23944431915708722,
+          "shuffled": -0.15090031323907374,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.35833424312628054,
+          "incumbent": 0.40728519388516865,
+          "shuffled": 0.13025268313212604,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.35833424312628054,
+          "incumbent": 0.40728519388516865,
+          "shuffled": 0.26020210220848444,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "KCNE1_HUMAN_Muhammad_2023_expression",
+      "protein": "KCNE1_HUMAN",
+      "n": 2339,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.050981226669478394,
+          "incumbent": -0.038575735006584164,
+          "shuffled": 0.2603310175237524,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.10740816337882007,
+          "incumbent": 0.08089385622736481,
+          "shuffled": 0.2928072016578203,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.3155983022286827,
+          "incumbent": 0.27480644278277133,
+          "shuffled": 0.5797332197387801,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "KCNE1_HUMAN_Muhammad_2023_function",
+      "protein": "KCNE1_HUMAN",
+      "n": 2315,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5325524116189126,
+          "incumbent": 0.49129840017527265,
+          "shuffled": 0.1273148931911168,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5471224711297291,
+          "incumbent": 0.5087021345268508,
+          "shuffled": 0.5136617093149725,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6190359737844889,
+          "incumbent": 0.5087021345268508,
+          "shuffled": 0.7603268257212754,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "KCNH2_HUMAN_Kozek_2020",
+      "protein": "KCNH2_HUMAN",
+      "n": 200,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.18061235748434676,
+          "incumbent": 0.261119956643213,
+          "shuffled": -0.6186634384964091,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.47125585065199693,
+          "incumbent": 0.43109097911876987,
+          "shuffled": 0.68835160564547,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7802634044950802,
+          "incumbent": 0.4387952748735151,
+          "shuffled": 1.0,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "LYAM1_HUMAN_Elazar_2016",
+      "protein": "LYAM1_HUMAN",
+      "n": 359,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.6558593415284878,
+          "incumbent": -0.4839441395223569,
+          "shuffled": -0.512565172698311,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.8183089320154588,
+          "incumbent": 0.5157717990898738,
+          "shuffled": 0.26276594700680705,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8183089320154588,
+          "incumbent": 0.7088673910054004,
+          "shuffled": 0.39645413865881024,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "MET_HUMAN_Estevam_2023",
+      "protein": "MET_HUMAN",
+      "n": 5393,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.177712192502723,
+          "incumbent": 0.3081011771632538,
+          "shuffled": 0.19035445761700726,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.45329730967865567,
+          "incumbent": 0.5880837918820729,
+          "shuffled": 0.4833022532393911,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6230169894574429,
+          "incumbent": 0.9814436626657932,
+          "shuffled": 0.5716588056191233,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "MK01_HUMAN_Brenan_2016",
+      "protein": "MK01_HUMAN",
+      "n": 6809,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.1260306460977533,
+          "incumbent": 0.017364072715102284,
+          "shuffled": 0.27322851263126585,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.17944379878520045,
+          "incumbent": 0.2116599059313593,
+          "shuffled": 0.27322851263126585,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.21649441651011447,
+          "incumbent": 0.28303415879388855,
+          "shuffled": 0.3069080946378355,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "MSH2_HUMAN_Jia_2020",
+      "protein": "MSH2_HUMAN",
+      "n": 16749,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.020833333333333297,
+          "incumbent": 0.03703703703703707,
+          "shuffled": 0.1874999999999999,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7337962962962963,
+          "incumbent": 0.3379629629629629,
+          "shuffled": 0.1874999999999999,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7337962962962963,
+          "incumbent": 0.49074074074074076,
+          "shuffled": 0.4120370370370371,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "MTHR_HUMAN_Weile_2021",
+      "protein": "MTHR_HUMAN",
+      "n": 12464,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.9238670694864047,
+          "incumbent": 0.8473313192346423,
+          "shuffled": -0.5146022155085594,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.9705941591137962,
+          "incumbent": 0.8473313192346423,
+          "shuffled": 0.43685800604229613,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.9705941591137962,
+          "incumbent": 0.9379657603222555,
+          "shuffled": 0.8485397784491437,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "NKX31_HUMAN_Tsuboyama_2023_2L9R",
+      "protein": "NKX31_HUMAN",
+      "n": 1149,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.13987408386423597,
+          "incumbent": 0.20860521199894932,
+          "shuffled": 0.028390498545599472,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.19669998910959585,
+          "incumbent": 0.4037909548045806,
+          "shuffled": 0.14628769811318587,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.2603051636079921,
+          "incumbent": 0.4037909548045806,
+          "shuffled": 0.14628769811318587,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "NPC1_HUMAN_Erwood_2022_HEK293T",
+      "protein": "NPC1_HUMAN",
+      "n": 637,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.8158200675360991,
+          "incumbent": 0.9016907936526981,
+          "shuffled": 0.8676215774346334,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.8676215774346334,
+          "incumbent": 0.9016907936526981,
+          "shuffled": 0.8676215774346334,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.9023449571955817,
+          "incumbent": 0.9612482912518531,
+          "shuffled": 0.9023449571955817,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "NPC1_HUMAN_Erwood_2022_RPE1",
+      "protein": "NPC1_HUMAN",
+      "n": 63,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5592174930216416,
+          "incumbent": -2.4755737806474,
+          "shuffled": 0.5592174930216416,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 1.0,
+          "incumbent": 1.0,
+          "shuffled": 0.5592174930216416,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 1.0,
+          "shuffled": 0.6162255952891179,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "NUD15_HUMAN_Suiter_2020",
+      "protein": "NUD15_HUMAN",
+      "n": 2844,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5634005903052566,
+          "incumbent": 0.5739237768612183,
+          "shuffled": -0.04383803737066217,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.708565879392444,
+          "incumbent": 0.6158494743551381,
+          "shuffled": 0.9631108586221747,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.708565879392444,
+          "incumbent": 0.6768669378293017,
+          "shuffled": 0.9631108586221747,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+      "protein": "OBSCN_HUMAN",
+      "n": 1213,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.6793919913863435,
+          "incumbent": 0.11250533522666278,
+          "shuffled": 0.03814864041513863,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6793919913863435,
+          "incumbent": 0.5433889482596271,
+          "shuffled": 0.4532538351758134,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7752255382308891,
+          "incumbent": 0.6371951583550983,
+          "shuffled": 0.4990826952055897,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "OPSD_HUMAN_Wan_2019",
+      "protein": "OPSD_HUMAN",
+      "n": 165,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.2982103698300272,
+          "incumbent": 0.34818891850275235,
+          "shuffled": -0.09894648047919619,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.9000463799128242,
+          "incumbent": 0.7230775163842275,
+          "shuffled": 0.3398065146062345,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 1.0,
+          "shuffled": 0.7960491864181718,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "OTC_HUMAN_Lo_2023",
+      "protein": "OTC_HUMAN",
+      "n": 1570,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.44932079414838033,
+          "incumbent": 0.7659352142110761,
+          "shuffled": -0.44200626959247646,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7596656217345871,
+          "incumbent": 0.7659352142110761,
+          "shuffled": 0.49843260188087773,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8652037617554859,
+          "incumbent": 0.812957157784744,
+          "shuffled": 0.9049111807732495,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "OTU7A_HUMAN_Tsuboyama_2023_2L2D",
+      "protein": "OTU7A_HUMAN",
+      "n": 635,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.31699529726747516,
+          "incumbent": -0.1677345282531605,
+          "shuffled": -1.0384451039494,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6552370555464465,
+          "incumbent": 0.5650480894430223,
+          "shuffled": 0.2543200565634315,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7195089478267448,
+          "incumbent": 0.7195089478267448,
+          "shuffled": 1.0,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+      "protein": "P53_HUMAN",
+      "n": 7467,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": -0.0234888457712742,
+          "incumbent": -0.016175173193928673,
+          "shuffled": 0.08968517236766052,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.18329244938503156,
+          "incumbent": 0.2588618720773232,
+          "shuffled": 0.25366251755485186,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.3103777421392246,
+          "incumbent": 0.3172738619311705,
+          "shuffled": 0.25366251755485186,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+      "protein": "P53_HUMAN",
+      "n": 7467,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": -0.06494559768133067,
+          "incumbent": 0.10280158921490788,
+          "shuffled": -0.19342934178203322,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.17869166748778784,
+          "incumbent": 0.22484790748985872,
+          "shuffled": 0.010125751154919142,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.17869166748778784,
+          "incumbent": 0.22484790748985872,
+          "shuffled": 0.21683691477748818,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+      "protein": "P53_HUMAN",
+      "n": 7467,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.14807314571985133,
+          "incumbent": 0.011906371583439592,
+          "shuffled": -0.1835911022382896,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.22320698321841206,
+          "incumbent": 0.10128794883019951,
+          "shuffled": -0.1835911022382896,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.2943348641239213,
+          "incumbent": 0.11212302527149304,
+          "shuffled": 0.19109680465370285,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Kotler_2018",
+      "protein": "P53_HUMAN",
+      "n": 1048,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.4664260886656151,
+          "incumbent": -0.08299210748643167,
+          "shuffled": -0.7881636573946411,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7899000624675453,
+          "incumbent": 0.7676976358986893,
+          "shuffled": -0.0466714391764229,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8583402469145439,
+          "incumbent": 0.8387144975076242,
+          "shuffled": 0.45594225200129956,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PAI1_HUMAN_Huttinger_2021",
+      "protein": "PAI1_HUMAN",
+      "n": 5345,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.36699367614803813,
+          "incumbent": 0.09451462082551253,
+          "shuffled": 0.29784294723481064,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5799043295102421,
+          "incumbent": 0.4624754857769083,
+          "shuffled": 0.3215792295149723,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8274342835472772,
+          "incumbent": 0.5799043295102421,
+          "shuffled": 0.5307290859428528,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PIN1_HUMAN_Tsuboyama_2023_1I6C",
+      "protein": "PIN1_HUMAN",
+      "n": 686,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.28106658324532546,
+          "incumbent": 0.6081643777389684,
+          "shuffled": 0.07455721310283285,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3286876949616092,
+          "incumbent": 0.6117633974410347,
+          "shuffled": 0.5627113875692633,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6273698324283561,
+          "incumbent": 0.8330108527138147,
+          "shuffled": 0.5627113875692633,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PITX2_HUMAN_Tsuboyama_2023_2L7M",
+      "protein": "PITX2_HUMAN",
+      "n": 938,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.8892105774994596,
+          "incumbent": 0.9436692464873478,
+          "shuffled": -1.2499432038655507,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 1.0,
+          "incumbent": 0.9436692464873478,
+          "shuffled": 0.3924444256615614,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 0.9581555635365784,
+          "shuffled": 0.9581555635365784,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PKN1_HUMAN_Tsuboyama_2023_1URF",
+      "protein": "PKN1_HUMAN",
+      "n": 1301,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.12858119851487623,
+          "incumbent": 0.22126015755504566,
+          "shuffled": 0.2280868382671283,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3633649915034255,
+          "incumbent": 0.22126015755504566,
+          "shuffled": 0.2918979432699498,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.814159794466161,
+          "incumbent": 0.4653473978741016,
+          "shuffled": 0.829556747879406,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PPARG_HUMAN_Majithia_2016",
+      "protein": "PPARG_HUMAN",
+      "n": 9576,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.03883015512301156,
+          "incumbent": -0.5972729967394526,
+          "shuffled": -0.03764450153146922,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.48680960379409144,
+          "incumbent": 0.31745874913546085,
+          "shuffled": 0.3949214504495603,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6543819780654085,
+          "incumbent": 0.4820669894279221,
+          "shuffled": 0.7359944669499061,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PPM1D_HUMAN_Miller_2022",
+      "protein": "PPM1D_HUMAN",
+      "n": 7889,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.1131324616259238,
+          "incumbent": 0.29505400795906767,
+          "shuffled": 0.16927231381466742,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.48550312677657753,
+          "incumbent": 0.38388288800454806,
+          "shuffled": 0.16927231381466742,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.48550312677657753,
+          "incumbent": 0.3959636156907333,
+          "shuffled": 0.6951392836839113,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PR40A_HUMAN_Tsuboyama_2023_1UZC",
+      "protein": "PR40A_HUMAN",
+      "n": 1163,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.06792909337856012,
+          "incumbent": 0.27773854410562276,
+          "shuffled": 0.11459926557832444,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6219996105560405,
+          "incumbent": 0.6219996105560405,
+          "shuffled": 0.5628100975770126,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6219996105560405,
+          "incumbent": 0.6219996105560405,
+          "shuffled": 0.6875674130633291,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PRKN_HUMAN_Clausen_2023",
+      "protein": "PRKN_HUMAN",
+      "n": 8756,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.26451989303975415,
+          "incumbent": -1.0245073613790723,
+          "shuffled": -1.7152966199946398,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.48118377053214045,
+          "incumbent": 0.9321254496615278,
+          "shuffled": 0.4801992978682124,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.9455660664335684,
+          "incumbent": 0.9971373021839375,
+          "shuffled": 0.49070785082994595,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PTEN_HUMAN_Matreyek_2021",
+      "protein": "PTEN_HUMAN",
+      "n": 5083,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.845837598562741,
+          "incumbent": 0.6369043254696309,
+          "shuffled": -0.018737613091436272,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.845837598562741,
+          "incumbent": 0.6369043254696309,
+          "shuffled": 0.2567640643850696,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.845837598562741,
+          "incumbent": 0.845837598562741,
+          "shuffled": 0.6416538310919881,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "PTEN_HUMAN_Mighell_2018",
+      "protein": "PTEN_HUMAN",
+      "n": 7260,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": -0.021657316402659048,
+          "incumbent": 0.09174543989763763,
+          "shuffled": -0.12779224230908523,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.16963890453499797,
+          "incumbent": 0.343381695139291,
+          "shuffled": 0.1014213840784954,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.2629651080527394,
+          "incumbent": 0.343381695139291,
+          "shuffled": 0.20953772637032766,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR",
+      "protein": "Q53Z42_HUMAN",
+      "n": 3344,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.24584323040380052,
+          "incumbent": 0.25415676959619954,
+          "shuffled": -0.2577197149643705,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3800475059382423,
+          "incumbent": 0.5,
+          "shuffled": 0.08788598574821854,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4465558194774348,
+          "incumbent": 0.5938242280285037,
+          "shuffled": 0.6460807600950119,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "Q53Z42_HUMAN_McShan_2019_expression",
+      "protein": "Q53Z42_HUMAN",
+      "n": 3344,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5491329479768786,
+          "incumbent": 0.44673823286540054,
+          "shuffled": 0.04872006606110652,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5491329479768786,
+          "incumbent": 0.7605284888521884,
+          "shuffled": 0.04872006606110652,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5697770437654831,
+          "incumbent": 0.7605284888521884,
+          "shuffled": 0.7597027250206441,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "RAF1_HUMAN_Zinkus-Boltz_2019",
+      "protein": "RAF1_HUMAN",
+      "n": 297,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.0766875413115043,
+          "incumbent": -0.005724591623575702,
+          "shuffled": -0.005724591623575702,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.2884309944528693,
+          "incumbent": 0.411962921068116,
+          "shuffled": 0.08270366032350045,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.49713770418821207,
+          "incumbent": 0.629407789383283,
+          "shuffled": 0.44909867091314515,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "RASH_HUMAN_Bandaru_2017",
+      "protein": "RASH_HUMAN",
+      "n": 3134,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": -0.00490729300891271,
+          "incumbent": 0.0177866455482111,
+          "shuffled": 0.03873125318657676,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.09121381751068962,
+          "incumbent": 0.05958362407857666,
+          "shuffled": 0.03873125318657676,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.10989490586222501,
+          "incumbent": 0.25501717380868083,
+          "shuffled": 0.1452618259008768,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "RASK_HUMAN_Weng_2022_abundance",
+      "protein": "RASK_HUMAN",
+      "n": 3066,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.5662155923276336,
+          "incumbent": -0.06415475156586467,
+          "shuffled": 0.06212213168269916,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5662155923276336,
+          "incumbent": 0.1409623944867809,
+          "shuffled": 0.1608237504893066,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5662155923276336,
+          "incumbent": 0.35345514283687396,
+          "shuffled": 0.3996464878029962,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+      "protein": "RASK_HUMAN",
+      "n": 3084,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.4494914783533533,
+          "incumbent": 0.3193329662620455,
+          "shuffled": -3.5998778990016307,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.49047139579002846,
+          "incumbent": 0.3193329662620455,
+          "shuffled": 0.5301783447579992,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5069216619856302,
+          "incumbent": 0.48469811748607033,
+          "shuffled": 0.7195716395090254,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "RBP1_HUMAN_Tsuboyama_2023_2KWH",
+      "protein": "RBP1_HUMAN",
+      "n": 975,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.10462577323539131,
+          "incumbent": 0.10462577323539131,
+          "shuffled": -0.10604904954374254,
+          "picks_differ": false
+        },
+        "5": {
+          "fitted": 0.334581798081164,
+          "incumbent": 0.42862503608253877,
+          "shuffled": 0.1404489429350067,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4685372962579081,
+          "incumbent": 0.4685372962579081,
+          "shuffled": 0.6789298471500019,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "RD23A_HUMAN_Tsuboyama_2023_1IFY",
+      "protein": "RD23A_HUMAN",
+      "n": 798,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.3583350355004353,
+          "incumbent": 0.6435526104839748,
+          "shuffled": -0.2777926510772906,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3976649164645335,
+          "incumbent": 0.6435526104839748,
+          "shuffled": 0.675255246825847,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6435526104839748,
+          "incumbent": 0.7292451196030928,
+          "shuffled": 0.675255246825847,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "S22A1_HUMAN_Yee_2023_abundance",
+      "protein": "S22A1_HUMAN",
+      "n": 9803,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.39635089239585314,
+          "incumbent": 0.3131103464786039,
+          "shuffled": -0.06497655655930189,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3991992035038006,
+          "incumbent": 0.41675136351157793,
+          "shuffled": 0.16457232617646084,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5710489493055612,
+          "incumbent": 0.7696490412267915,
+          "shuffled": 0.3246670436685162,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "S22A1_HUMAN_Yee_2023_activity",
+      "protein": "S22A1_HUMAN",
+      "n": 10094,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.1901409513861291,
+          "incumbent": 0.3511498497072504,
+          "shuffled": -0.11934807581231009,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.4243646408206891,
+          "incumbent": 0.4079636976773911,
+          "shuffled": 0.371848291222934,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6588071604576989,
+          "incumbent": 0.459500336730778,
+          "shuffled": 0.5921642454790191,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SC6A4_HUMAN_Young_2021",
+      "protein": "SC6A4_HUMAN",
+      "n": 11576,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.175810231000651,
+          "incumbent": 0.1987785426747625,
+          "shuffled": 0.12889755856801105,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.4782824385263404,
+          "incumbent": 0.24447327874974795,
+          "shuffled": 0.22219429109749994,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4782824385263404,
+          "incumbent": 0.35171083009594634,
+          "shuffled": 0.22219429109749994,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SCN5A_HUMAN_Glazer_2019",
+      "protein": "SCN5A_HUMAN",
+      "n": 224,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": -0.3887127457197211,
+          "incumbent": 0.4622701331642359,
+          "shuffled": -1.437539632213063,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.3849080532656943,
+          "incumbent": 0.4622701331642359,
+          "shuffled": 0.46861128725428025,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6284083703233989,
+          "incumbent": 0.6284083703233989,
+          "shuffled": 0.46861128725428025,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SERC_HUMAN_Xie_2023",
+      "protein": "SERC_HUMAN",
+      "n": 1914,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.6307554143597295,
+          "incumbent": 0.24271831887956585,
+          "shuffled": -0.08201255340976925,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6307554143597295,
+          "incumbent": 0.6117857804616212,
+          "shuffled": 0.25330899972869647,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6307554143597295,
+          "incumbent": 0.6307554143597295,
+          "shuffled": 0.4485162043721794,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SHOC2_HUMAN_Kwon_2022",
+      "protein": "SHOC2_HUMAN",
+      "n": 10972,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.04920795684000287,
+          "incumbent": 0.04920795684000287,
+          "shuffled": 0.058547115573289246,
+          "picks_differ": false
+        },
+        "5": {
+          "fitted": 0.15288642754966908,
+          "incumbent": 0.1212116498734095,
+          "shuffled": 0.098334799047792,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.15288642754966908,
+          "incumbent": 0.22058897619886492,
+          "shuffled": 0.18178166309725083,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SOX30_HUMAN_Tsuboyama_2023_7JJK",
+      "protein": "SOX30_HUMAN",
+      "n": 1010,
+      "alpha": 1000.0,
+      "cap": {
+        "1": {
+          "fitted": 0.05138078405076615,
+          "incumbent": 0.31051042091138387,
+          "shuffled": -0.13576000467851332,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.29427650490907853,
+          "incumbent": 0.4180271353085699,
+          "shuffled": 0.3813530784146258,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6079599684026745,
+          "incumbent": 0.6808110706069807,
+          "shuffled": 0.4110900663916362,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SRBS1_HUMAN_Tsuboyama_2023_2O2W",
+      "protein": "SRBS1_HUMAN",
+      "n": 1211,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.3541550174211127,
+          "incumbent": 0.23885349757751154,
+          "shuffled": 0.8121785992677657,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.6236141575352064,
+          "incumbent": 0.5200849411866777,
+          "shuffled": 0.8121785992677657,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.6236141575352064,
+          "incumbent": 0.5200849411866777,
+          "shuffled": 0.8121785992677657,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Ahler_2019",
+      "protein": "SRC_HUMAN",
+      "n": 3372,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.08541836996236912,
+          "incumbent": -0.1535453438201034,
+          "shuffled": -0.17458289950562292,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.1829113251055998,
+          "incumbent": 0.29262139622482525,
+          "shuffled": 0.2276095089757721,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.29262139622482525,
+          "incumbent": 0.4395691592651824,
+          "shuffled": 0.3181242714643663,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM",
+      "protein": "SRC_HUMAN",
+      "n": 3637,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": -0.004365367940367068,
+          "incumbent": -0.035514593856747406,
+          "shuffled": -0.14600462552875826,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.31933522134211884,
+          "incumbent": 0.1814905251421634,
+          "shuffled": -0.05647267696588176,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.3386644456239218,
+          "incumbent": 0.34280215799601793,
+          "shuffled": 0.18885254094996504,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Nguyen_2022",
+      "protein": "SRC_HUMAN",
+      "n": 3366,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.013080837048287478,
+          "incumbent": -0.16005464936569638,
+          "shuffled": -0.13653299471203836,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.21754549822979682,
+          "incumbent": 0.2627381616135548,
+          "shuffled": -0.023352853815689977,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.2627381616135548,
+          "incumbent": 0.525903397825856,
+          "shuffled": 0.34863185374858696,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SUMO1_HUMAN_Weile_2017",
+      "protein": "SUMO1_HUMAN",
+      "n": 1700,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.1657773553346982,
+          "incumbent": 0.2569915812567088,
+          "shuffled": -0.10879482749226366,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.35041672218129705,
+          "incumbent": 0.32460023826928097,
+          "shuffled": 0.3003416330086184,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4144254893800378,
+          "incumbent": 0.43567646341123867,
+          "shuffled": 0.39183586934700476,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "SYUA_HUMAN_Newberry_2020",
+      "protein": "SYUA_HUMAN",
+      "n": 2497,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": -0.219818701267373,
+          "incumbent": -0.26507676134040997,
+          "shuffled": -1.0515796844157388,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.20951153120983781,
+          "incumbent": 0.2247698174788784,
+          "shuffled": 0.213415947359408,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.27622446320683336,
+          "incumbent": 0.2247698174788784,
+          "shuffled": 0.24429862116483603,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "TADBP_HUMAN_Bolognesi_2019",
+      "protein": "TADBP_HUMAN",
+      "n": 1196,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.0485006961541357,
+          "incumbent": -0.06032276352538429,
+          "shuffled": -0.006634168116788858,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.11300296619519705,
+          "incumbent": -0.06032276352538429,
+          "shuffled": 0.28730148550258117,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.11300296619519705,
+          "incumbent": 0.14116990010376007,
+          "shuffled": 0.4521323896573125,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+      "protein": "TNKS2_HUMAN",
+      "n": 1118,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.25875921842784855,
+          "incumbent": 0.25875921842784855,
+          "shuffled": 0.9138613306131819,
+          "picks_differ": false
+        },
+        "5": {
+          "fitted": 0.7370608656448728,
+          "incumbent": 0.8002860014130777,
+          "shuffled": 0.9138613306131819,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.8386884969412882,
+          "incumbent": 0.8002860014130777,
+          "shuffled": 0.9138613306131819,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "TPK1_HUMAN_Weile_2017",
+      "protein": "TPK1_HUMAN",
+      "n": 3181,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.12599082861062527,
+          "incumbent": -0.08136256995854668,
+          "shuffled": 0.6414199998864261,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.22396030558165778,
+          "incumbent": 0.3129198083600815,
+          "shuffled": 0.6414199998864261,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.4308027980368032,
+          "incumbent": 0.38673596207722855,
+          "shuffled": 0.6414199998864261,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "TPMT_HUMAN_Matreyek_2018",
+      "protein": "TPMT_HUMAN",
+      "n": 3648,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": -0.16720705926708415,
+          "incumbent": -0.2470565168496249,
+          "shuffled": 0.1303098297055286,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.22827476151900683,
+          "incumbent": 0.11876522448558599,
+          "shuffled": 0.30735851105053325,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.512091169296619,
+          "incumbent": 0.36272000790087733,
+          "shuffled": 0.30735851105053325,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "TPOR_HUMAN_Bridgford_2020",
+      "protein": "TPOR_HUMAN",
+      "n": 562,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": -0.15630108927630149,
+          "incumbent": -0.15630108927630149,
+          "shuffled": 0.32448587855091227,
+          "picks_differ": false
+        },
+        "5": {
+          "fitted": 0.878836414839017,
+          "incumbent": 0.9167380919983181,
+          "shuffled": 0.40942067765636136,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 1.0,
+          "incumbent": 1.0,
+          "shuffled": 0.6785371862752777,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "UBC9_HUMAN_Weile_2017",
+      "protein": "UBC9_HUMAN",
+      "n": 2563,
+      "alpha": 1.0,
+      "cap": {
+        "1": {
+          "fitted": 0.1665175855509505,
+          "incumbent": 0.11621464915878935,
+          "shuffled": 0.3111545529280715,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5135049860233347,
+          "incumbent": 0.11621464915878935,
+          "shuffled": 0.3111545529280715,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5135049860233347,
+          "incumbent": 0.2424657578598656,
+          "shuffled": 0.3111545529280715,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "UBE4B_HUMAN_Tsuboyama_2023_3L1X",
+      "protein": "UBE4B_HUMAN",
+      "n": 1118,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": 0.46599495412092035,
+          "incumbent": 0.7519236827968305,
+          "shuffled": 0.251470966176503,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.7519236827968305,
+          "incumbent": 0.7519236827968305,
+          "shuffled": 0.26470623055012765,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7519236827968305,
+          "incumbent": 0.7519236827968305,
+          "shuffled": 0.4853917687077131,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "UBR5_HUMAN_Tsuboyama_2023_1I2T",
+      "protein": "UBR5_HUMAN",
+      "n": 1094,
+      "alpha": 10.0,
+      "cap": {
+        "1": {
+          "fitted": -0.22417445749319934,
+          "incumbent": -0.027096814697099195,
+          "shuffled": 0.156540187689709,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.22795934858499078,
+          "incumbent": 0.29119304124438633,
+          "shuffled": 0.7785509976709082,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.5507466531621259,
+          "incumbent": 0.5507466531621259,
+          "shuffled": 0.7785509976709082,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "VKOR1_HUMAN_Chiasson_2020_abundance",
+      "protein": "VKOR1_HUMAN",
+      "n": 2695,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.2807861154434272,
+          "incumbent": 0.08203328086550137,
+          "shuffled": 0.743762054587116,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.5512933626286147,
+          "incumbent": 0.4443732628624718,
+          "shuffled": 0.743762054587116,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.7958819443075299,
+          "incumbent": 0.587692200275545,
+          "shuffled": 0.7620248994202258,
+          "picks_differ": true
+        }
+      }
+    },
+    {
+      "assay": "VKOR1_HUMAN_Chiasson_2020_activity",
+      "protein": "VKOR1_HUMAN",
+      "n": 697,
+      "alpha": 100.0,
+      "cap": {
+        "1": {
+          "fitted": 0.541195206430791,
+          "incumbent": 0.035979990696768174,
+          "shuffled": -2.0470328118981347,
+          "picks_differ": true
+        },
+        "5": {
+          "fitted": 0.541195206430791,
+          "incumbent": 0.802503429825499,
+          "shuffled": -1.76262688124878,
+          "picks_differ": true
+        },
+        "20": {
+          "fitted": 0.647426208798405,
+          "incumbent": 0.802503429825499,
+          "shuffled": 0.13225695409353724,
+          "picks_differ": true
+        }
+      }
+    }
+  ],
+  "how_to_read": [
+    "A delta whose ci95 spans zero is NOT a win, however the mean reads.",
+    "picks_differ_frac near 0 means the combiner is reproducing the incumbent -- then any delta is noise about one estimator, not evidence about two.",
+    "If fitted does not clearly exceed shuffled_train_control, the pipeline is fitting noise."
+  ],
+  "WHAT_THIS_SETTLES": {
+    "the_last_unmeasured_cell_of_the_proposing_ARC_is_now_MEASURED_and_NEGATIVE": "wiki/arcs/proposing_arc_2026-12-28.md measured seven arms split into LABEL-FREE-AND-FIXED (all fail) and LABEL-FITTED-ON-THE-TARGET (works, but has no deployable gate because it needs the target's own labels). On 2026-12-29 CLAUDE.md was scoped to say exactly one cell remained open -- fitted on OTHER proteins, applied with ZERO target labels, the deployable form of the working arm. This run measures it, and it does NOT beat the incumbent at any budget.",
+    "verdict": "NO_WIN_AT_ANY_BUDGET__EVERY_DELTA_CI_SPANS_ZERO",
+    "numbers": {
+      "1": {
+        "fitted": 0.24203,
+        "incumbent": 0.15917,
+        "delta": 0.08286,
+        "ci95": [
+          -0.01642,
+          0.19313
+        ],
+        "win_loss_tie": [
+          48,
+          41,
+          6
+        ]
+      },
+      "5": {
+        "fitted": 0.50516,
+        "incumbent": 0.49235,
+        "delta": 0.01282,
+        "ci95": [
+          -0.02859,
+          0.05524
+        ],
+        "win_loss_tie": [
+          45,
+          46,
+          4
+        ]
+      },
+      "20": {
+        "fitted": 0.61427,
+        "incumbent": 0.60231,
+        "delta": 0.01196,
+        "ci95": [
+          -0.01944,
+          0.04633
+        ],
+        "win_loss_tie": [
+          41,
+          39,
+          15
+        ]
+      }
+    },
+    "the_most_suggestive_and_still_NOT_a_win": "k=1 carries the largest delta (+0.08286) and the most favourable record (48 wins / 41 losses), but its CI95 [-0.01642, +0.19313] spans zero. Read it as SUGGESTIVE AND UNPOWERED, never as a win -- the artifact's own how_to_read rail says a delta whose CI spans zero is not a win however the mean reads."
+  },
+  "WHY_THIS_IS_A_REAL_NEGATIVE_AND_NOT_A_PLUMBING_FAILURE": {
+    "the_fit_is_genuinely_learning": {
+      "fitted_minus_shuffled_train_control": {
+        "1": 0.43618,
+        "5": 0.21783,
+        "20": 0.08852
+      },
+      "reading": "the shuffled-train control refits on permuted training labels, and the real fit beats it by +0.436 / +0.218 / +0.089 at k=1/5/20. So the pipeline IS extracting real structure from the training proteins; it simply extracts nothing the incumbent does not already carry."
+    },
+    "it_is_NOT_silently_reproducing_the_incumbent": {
+      "picks_differ_frac": {
+        "1": 0.9368,
+        "5": 1.0,
+        "20": 1.0
+      },
+      "reading": "0.9368 at k=1 and 1.0000 at k=5 and k=20 -- the combiner proposes genuinely DIFFERENT variants and lands at the same captured fraction. That is the informative shape: a different equally-good set, not a copy. Had differ been near 0, any delta would have been noise about one estimator rather than evidence about two."
+    },
+    "the_negative_shuffled_value_is_a_sanity_check": "shuffled_train_control at k=1 is -0.19415. captured_fraction is NOT zero-centred -- a below-median pick scores negative -- so a random-weight combiner picking worse than the median variant is exactly what a destroyed fit should look like."
+  },
+  "THE_GENERALISABLE_LESSON": "A model that clearly beats its own shuffled control but not the incumbent is learning REAL structure that the incumbent ALREADY HAS. Those two comparisons answer different questions and only the second one is about deployment: 'is the fit real?' and 'does the fit ADD anything?' are independent, and passing the first is routinely mistaken for passing the second.",
+  "HONEST_LIMITS": [
+    "ONE incumbent (ESM2-650M), ONE metric (captured_fraction), ONE feature family (per-assay RANKS of the 95 pre-computed scorer columns), ONE estimator (ridge). A different feature encoding or a non-linear combiner is not tested here -- though the arc already measured pairwise and non-linear variants losing.",
+    "95 assays over 80 proteins, capped at 1500 rows per assay. The cap bounds the per-assay candidate pool and is not a property of the method.",
+    "Leave-one-PROTEIN-out is the right split and is enforced by construction, but two DIFFERENT proteins can still be homologous, so this bounds generalisation across proteins rather than across folds of sequence space.",
+    "k=1 is suggestive and unpowered; nothing here rules out a real but small k=1 effect."
+  ]
+}
