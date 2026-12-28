@@ -1,0 +1,43 @@
+{
+  "schema": "fba-lactate-derivation-prereg-v1",
+  "date": "2026-12-29",
+  "status": "PRE-REGISTERED BEFORE THE RUN",
+  "question": "derivation is validated on exactly ONE target (hexanoate). Does it reproduce the ORIGINAL D-lactate result under PURE capacity derivation, with nothing hand-named? Lactate is the right second target: its design members sit at capacity ranks 26-72, so it is also the case that forced the cap-72 argument, and timing it closes row 736's open item.",
+  "run": {
+    "target": "EX_lac__D_e",
+    "cap": 72,
+    "floor": 0.9,
+    "subsets": 62268,
+    "cofactors": "accoa DEMOTED (the fix from this tick); free coa still a cofactor"
+  },
+  "WHY_LACTATE_IS_EXPOSED_TO_THE_SAME_DEFECT": "the recorded lactate design knocks out PTAr, ACALD and PFL. PTAr is phosphotransacetylase (accoa -> actp) and ACALD is acetaldehyde dehydrogenase (accoa -> acald), so TWO of the three sit directly on acetyl-CoA. With accoa classed as a cofactor they would be pruned from lactate's neighbourhood exactly as they were from hexanoate's -- so this run also tests whether the fix generalises beyond the target it was diagnosed on.",
+  "PREDICTIONS__falsifiable": [
+    {
+      "id": "P1",
+      "claim": "n_designs > 0",
+      "falsified_by": "zero designs, which would mean the fix does not generalise to lactate"
+    },
+    {
+      "id": "P2",
+      "claim": "best min_product >= 13.42495 (the recorded headline's guaranteed flux)",
+      "note": "the runner ranks best by MAXIMUM guaranteed product while the recorded headline is PTAr+ACALD+PFL at 13.42495, so a DIFFERENT and HIGHER subset is expected rather than an exact match -- the 12-reaction control already returned PFL+ALCD2x+PPC at 14.771882. An exact 13.42495 would also satisfy this."
+    },
+    {
+      "id": "P3",
+      "claim": "design count differs from the recorded 63",
+      "note": "the recorded 63 came from a 13-reaction hand-picked pool; a 72-reaction derived pool is a different search space, so equality would be a coincidence, not a reproduction"
+    },
+    {
+      "id": "P4",
+      "claim": "runtime between 25 and 80 minutes",
+      "basis": "62,268 subsets at the 0.0619 s/subset measured on lactate's own pool is ~64 min, plus a ~1,000-candidate ranking; hexanoate's effective rate was ~0.031 s/subset, which would put it near 32 min"
+    }
+  ],
+  "WHAT_A_NEGATIVE_WOULD_MEAN": "if P1 fails, the hexanoate success is target-specific and the cofactor fix is not the general repair it currently looks like. That is a real possible outcome and is the reason this is written down before the run rather than after.",
+  "HONEST_LIMITS": [
+    "Two targets is still two. Neither this nor the hexanoate result says anything about the other ~83.",
+    "Both targets have recorded ground truth BECAUSE earlier runs found designs for them, so they are a biased sample of the population -- the targets that already worked.",
+    "P2 compares a max-guaranteed-product ranking against a headline selected by an unknown criterion; it is a floor check, not a like-for-like reproduction.",
+    "The runtime band is wide on purpose because the per-subset rate is known to vary several-fold with how often knockouts kill growth."
+  ]
+}
