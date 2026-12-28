@@ -1,0 +1,53 @@
+{
+  "schema": "fba-census-sizing-v1",
+  "date": "2026-12-29",
+  "purpose": "size the 85-target census before spending core-hours on it, and check what the host can actually run in parallel",
+  "CORRECTION_TO_MY_OWN_EARLIER_FIGURE": {
+    "what_row_736_said": "15.1 h single-core / 1.89 h on 8 cores",
+    "why_the_second_half_was_wrong": "server2 reports 8 LOGICAL processors, and I divided by 8. Measured on the machine: Intel Core i7-4710HQ, **physical_cores=4, logical=8** -- a mobile quad with hyperthreading. LP solving is CPU-bound, so hyperthread siblings add roughly 20-30%, not 100%.",
+    "corrected": "15.1 h single-core / ~3.8 h on 4 physical cores (not 1.89 h)",
+    "scope": "this corrects a THROUGHPUT estimate only. Every measured per-target time in this session (641.2 s hexanoate cap 48, 2270.1 s lactate cap 72) was single-process and is unaffected."
+  },
+  "HOST_MEASURED": {
+    "cpu": "Intel(R) Core(TM) i7-4710HQ CPU @ 2.50GHz",
+    "physical_cores": 4,
+    "logical": 8,
+    "total_ram_gb": 15.93,
+    "free_ram_gb": 3.04,
+    "note": "~12.9 GB is already committed to something else, so free RAM is the binding figure, not total"
+  },
+  "MEMORY_PER_SHARD_MEASURED": {
+    "rss_mib_total": 259,
+    "model_object_mib": 235,
+    "baseline_mib": 14,
+    "method": "loaded iML1515 through the shipped loader locally and read RSS at four points",
+    "consequence": {
+      "4_shards_mib": 1036,
+      "8_shards_mib": 2072,
+      "verdict": "4 shards fit comfortably in 3.04 GB free; 8 would take two thirds of it on a box that already has only 3 GB spare, and would not deliver 8x anyway on 4 physical cores"
+    }
+  },
+  "CENSUS_PRICE_AT_MEASURED_RATES": {
+    "targets": 85,
+    "cap": 72,
+    "seconds_per_target": 2270.1,
+    "sequential_hours": 53.6,
+    "four_shard_hours": 13.4,
+    "eight_shard_hours_if_cores_were_real": 6.7,
+    "chosen": "4 shards, ~13.4 h wall, ~1 GB RAM"
+  },
+  "THE_CAP_CANNOT_BE_SET_CORRECTLY_IN_ADVANCE__AND_THIS_BOUNDS_HOW_THE_CENSUS_READS": {
+    "measured": "hexanoate's sufficient cap was exactly 48 -- its worst design member ranked 48 of 556. Lactate's was exactly 72 -- ALCD2x ranked 72 of 975. In BOTH cases the sufficient cap EQUALS the worst member's rank, which is the zero-margin property already recorded this session.",
+    "consequence": "there is no principled cap. A third target could need 90 or 200, and the only way to learn the needed cap is to find the design. So a census at ANY fixed cap is a LOWER BOUND.",
+    "how_a_zero_must_be_read": "a target reporting 0 designs at cap 72 means NO DESIGN WAS FOUND WITHIN THE TOP 72 BY CAPACITY -- it does NOT mean no design exists. Any headline of the form 'N of 85 targets are designable' must carry the cap, and the honest claim is 'at least N of 85'.",
+    "alternatives_considered_and_rejected": [
+      "ESCALATING cap (try 48, then 72, then 96): finds more, but each escalation re-searches the smaller subsets unless the runner tracks which combinations are new -- it does not, so this is a code change, not a flag.",
+      "NO cap (all 1014 candidates): C(1014,3) is about 173 MILLION subsets for one target. Infeasible by three orders of magnitude."
+    ]
+  },
+  "HONEST_LIMITS": [
+    "The 2270.1 s figure is ONE target at cap 72. Per-target time is dominated by the subset search, which is fixed by the cap, so it should generalise -- but a target whose knockouts frequently kill growth short-circuits 2 of 3 LP solves and runs faster, which is exactly what made the hexanoate extrapolation 1.8x too high earlier.",
+    "The 4-shard speedup is PREDICTED from the physical-core count, NOT measured. Shared L3 cache and memory bandwidth can make 4 concurrent LP processes slower than 4x.",
+    "3.04 GB free is one reading at one moment on a machine whose other load is unknown and not mine to inspect."
+  ]
+}
