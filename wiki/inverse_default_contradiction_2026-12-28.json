@@ -1,0 +1,54 @@
+{
+  "schema": "inverse-default-contradiction-v1",
+  "date": "2026-12-28",
+  "found_by": "Frame check after six arms on one substrate: every arm had produced a wiki artifact and none had touched the SHIPPED decoder. Asked which cell owns the proposing question, read dna_decode/forward/inverse.py, then RENDERED its notes rather than inferring from source.",
+  "verdict": "LIVE_USER_FACING_CONTRADICTION_IN_SHIPPED_NOTES_FIXED",
+  "the_defect": {
+    "where": "dna_decode/forward/inverse.py::propose_edits, notes[] -- BOTH emitted in the SAME call",
+    "note_4": "NOT GATED FOR YOUR PROTEIN + this is the WEAK default: at scale (N=200 ProteinGym) the blosum62 rank inverse beats a random pick MATERIALLY on only 13.5% of proteins and is often WORSE than guessing.",
+    "note_6_before_fix": "method=blosum62 (deterministic, no model). Measured: the learned oracle earns its keep on only 3/4 proteins, so this is often the right answer rather than a fallback",
+    "precise_diagnosis": "The NUMBERS do not contradict -- they are different comparisons (ESM-vs-blosum62 on 4 proteins; blosum62-vs-random on 200). The CONCLUSIONS cannot both hold: nothing is simultaneously 'often the right answer' and 'often worse than guessing'. The contradiction is in the INFERENCE, not the statistics, which is why it survived review.",
+    "severity": "The note that REASSURES the user carried 50x less evidence than the note that WARNS them, and a user reading top-to-bottom hits the reassurance last."
+  },
+  "three_surfaces_carried_it": {
+    "count": 3,
+    "list": [
+      "dna_decode/forward/inverse.py module docstring",
+      "the shipped notes[] entry",
+      "CLAUDE.md rail (2) of the dna-decode inverse bullet"
+    ],
+    "reading": "The at-scale correction (N=200) had reached exactly ONE place, and it was added as an EXTRA note sitting BESIDE the claim it refutes rather than replacing it. This is the measured instance of the standing rule that a correction must reach every surface that restates the claim.",
+    "all_three_now_fixed": true
+  },
+  "independent_corroboration": {
+    "source": "wiki/orthogonality_proposing_k5_2026-12-28.json (this session, arm 1)",
+    "substrate": "94 ProteinGym assays, 322,085 variants",
+    "readout": "percentile of the best-of-5 proposals within the assay's own measured DMS distribution -- the SAME percentile readout family the inverse cell is graded on",
+    "blosum62": 0.84736,
+    "random_at_percentile": 0.83429,
+    "esm2_650m": 0.91072,
+    "blosum62_minus_random": 0.01307,
+    "esm2_minus_random": 0.07643,
+    "ratio": "the learned oracle's edge over random is ~5.8x blosum62's",
+    "reading": "Independent of the N=200 measurement that produced note 4, on a different arm run for a different purpose, and agreeing in direction. blosum62 is barely distinguishable from random at proposing."
+  },
+  "fix": {
+    "docstring": "the withdrawn inference is marked WITHDRAWN with the refuting figures, and the default is re-justified on its REAL advantage (instant, wheel-only, GPU-free) rather than on accuracy",
+    "shipped_note": "rewritten to state the only advantage, carry the corroboration with its denominator, and name the withdrawal",
+    "claude_md": "rail (2) rewritten in place",
+    "retracted_wording_KEPT_visible": "The old phrase is preserved inside an explicit withdrawal rather than deleted. A reader who remembers the old guidance needs to see it retracted; a silent deletion leaves them carrying it."
+  },
+  "guard": {
+    "file": "tests/test_inverse_default_not_overclaimed.py",
+    "tests": 5,
+    "rule": "the phrase is banned AS AN ASSERTION, not as a string -- every occurrence must sit in a note that also marks it withdrawn",
+    "why_not_a_substring_ban": "The first version of this check FAILED on its own withdrawal text, because the retraction quotes the phrase it retracts. A naive substring ban would forbid the correction itself -- the self-referential-predicate trap, caught by running the check rather than reading it.",
+    "non_vacuity": "test_the_check_is_not_vacuous_it_rejects_the_real_pre_fix_note asserts the EXACT shipped-before-fix string fails the rule."
+  },
+  "what_this_does_NOT_change": [
+    "The inverse cell's SCOPE is unchanged -- it is still label-free, rank-only, Regime B.",
+    "The fitted-combiner finding is NOT a new method for this cell: that cell is explicitly scoped label-free and the combiner consults local labels. Different regime (semi-supervised), not a gap.",
+    "No frozen file touched: inverse.py is not among the five pinned in prospective_lock_manifest_2026-08-31.json (verified).",
+    "The maximizing task my arms measure and the TARGET-PERCENTILE task this cell performs are not identical; the corroboration is directional and uses the same readout family, not the same question."
+  ]
+}

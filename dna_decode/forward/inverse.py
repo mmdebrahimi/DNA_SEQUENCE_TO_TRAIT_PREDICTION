@@ -25,8 +25,12 @@ MEASURED (wiki/forward_inverse_{roundtrip,sweep,deployable}_2026-07-1{6,7}):
   * the rank inverse beats an exact no-oracle null on **4/4** usable proteins (E. coli, human, yeast,
     Arabidopsis), ~2-5 percentile points of error with 5 proposals;
   * graded non-circularly against MEASURED wet-lab DMS, never against the model's own re-score;
-  * **the learned oracle earns its keep over plain BLOSUM62 on only 3/4** -- so `method="blosum62"` (the
-    default: instant, wheel-only, no GPU) is often the RIGHT answer, not a fallback;
+  * the learned oracle earned its keep over plain BLOSUM62 on only 3/4 of those proteins -- but **the
+    inference once drawn from that ("blosum62 is often the RIGHT answer, not a fallback") is WITHDRAWN**,
+    because it rests on n=4 and is refuted at scale: blosum62 beats a random pick materially on only 13.5%
+    of 200 proteins, and on 94 assays under the same percentile readout it sits at 0.8474 against random
+    0.8343 while ESM2 reaches 0.9107. `method="blosum62"` stays the DEFAULT only because it is instant,
+    wheel-only and GPU-free -- it is a cheap first pass, NOT a validated ranking;
   * **utility does NOT track forward rank** (PTEN 0.5185 earns its keep; RL40A 0.5190 does not) -- so a
     good leaderboard Spearman does NOT license skipping the per-protein check.
 
@@ -252,8 +256,14 @@ def propose_edits(protein_seq: str, target_percentile: float, *, top_k: int = 5,
         "best-of-5 -- the loop assumes you can measure what it proposes",
     ]
     if method == "blosum62":
-        notes.append("method=blosum62 (deterministic, no model). Measured: the learned oracle earns its keep "
-                     "on only 3/4 proteins, so this is often the right answer rather than a fallback")
+        notes.append(
+            "method=blosum62 is deterministic, needs no model and no GPU -- that is its ONLY advantage. It is "
+            "NOT competitive at proposing: independently corroborated 2026-12-28 on 94 ProteinGym assays "
+            "using this same percentile readout, blosum62 reaches 0.8474 against a random-pick baseline of "
+            "0.8343 (+0.013) while ESM2 reaches 0.9107 (+0.076), so the learned oracle's edge over random is "
+            "~5.8x blosum62's. The former 'often the right answer rather than a fallback' line is WITHDRAWN: "
+            "it inferred that from 4 proteins, and it contradicted the at-scale note above in the same output "
+            "(wiki/orthogonality_proposing_k5_2026-12-28.json; wiki/inverse_default_contradiction_2026-12-28.json)")
     if cds is None:
         notes.append("no CDS supplied -> candidates are ALL substitutions (protein design). Pass a CDS to "
                      "restrict to single-nt-reachable edits (real genome editing)")
