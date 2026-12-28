@@ -165,3 +165,20 @@ def test_the_transient_store_stays_transient(path: str):
     words = _words((ROOT / path).read_text(encoding="utf-8"))
     assert words <= 9_000, (
         f"{path} is {words:,} words. It is declared transient; prune resolved items rather than growing it.")
+
+
+def test_the_ceilings_live_in_the_package_and_agree_with_this_test():
+    """The tier-0 check owns these numbers; this test enforces them. Drift between the two would mean
+    the push-time guard and the suite disagree about what "over" is, so pin equality rather than
+    restating the constants in two places and hoping.
+
+    They live in the PACKAGE and not here because the package ships on PyPI and tests/ does not -- a
+    check that imported its ceiling from a test file would break in an installed wheel.
+    """
+    from dna_decode.rules.checks import CLAUDE_MD_WORD_CEILING, NEXT_MD_WORD_CEILING
+    assert CLAUDE_MD_WORD_CEILING == WORD_CEILING, (
+        f"the tier-0 check enforces {CLAUDE_MD_WORD_CEILING:,} for CLAUDE.md while this test enforces "
+        f"{WORD_CEILING:,}. One of them moved; the push-time guard is the one that fires, so reconcile "
+        f"deliberately rather than letting the suite and the gate disagree.")
+    assert NEXT_MD_WORD_CEILING == 9_000, (
+        f"the tier-0 check enforces {NEXT_MD_WORD_CEILING:,} for NEXT.md; this test's assert uses 9,000.")

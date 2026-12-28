@@ -234,12 +234,62 @@ def memory_coverage(root: Path, memory_dir: Path | None = None) -> CheckResult:
                        f"registry row (advisory)")
 
 
+# --------------------------------------------------------------------------------------------
+# R6 -- the orientation files stay under their word ceilings
+#
+# WHY THIS IS TIER 0 AND NOT TIER 1. It was tier 1 until 2026-12-27, enforced only by
+# tests/test_claude_md_growth_ceiling.py, which runs on demand. On that day CLAUDE.md crossed its
+# ceiling and the pre-push gate reported RULES CLEAN six times while the same output said
+# "tier 1: clean (not run)". The check is a word count on two files -- milliseconds of pure Python --
+# so there was never a cost reason for it to sit in the tier that does not fire. The rationale for
+# the NUMBERS, and the record of a previous raise-and-revert, stay in that test's comment block.
+#
+# The ceilings live HERE, in the package, because the package ships on PyPI and tests/ does not;
+# the test imports these and asserts agreement, so a drifted constant fails loudly.
+# --------------------------------------------------------------------------------------------
+CLAUDE_MD_WORD_CEILING = 34_000
+NEXT_MD_WORD_CEILING = 9_000
+
+
+def check_orientation_size(root: Path) -> CheckResult:
+    """CLAUDE.md and NEXT.md stay under their word ceilings.
+
+    Counts with str.split(), which is what the test enforces and what the loader pays for. Note that
+    `wc -w` DISAGREES on these files -- CLAUDE.md carries several hundred non-breaking spaces, which
+    wc joins into their neighbours and split() separates, a measured 738-word gap on 2026-12-27. Do
+    not cross-check this number with a shell word count and conclude the file is inside the ceiling.
+    """
+    pairs = (("CLAUDE.md", CLAUDE_MD_WORD_CEILING), ("NEXT.md", NEXT_MD_WORD_CEILING))
+    seen, over = 0, []
+    for name, ceiling in pairs:
+        f = root / name
+        if not f.exists():
+            continue
+        seen += 1
+        words = len(f.read_text(encoding="utf-8").split())
+        if words > ceiling:
+            over.append(f"{name} {words:,} > {ceiling:,}")
+    if not seen:
+        return CheckResult("orientation_size", True, 0, "no orientation file present")
+    if over:
+        return CheckResult(
+            "orientation_size", False, seen,
+            "OVER CEILING: " + "; ".join(over)
+            + " -- do NOT raise the ceiling (a prior raise was reverted); run "
+              "scripts/claude_md_weight.py and compress a bullet that is stored elsewhere to a pointer")
+    sizes = ", ".join(
+        f"{n} {len((root / n).read_text(encoding='utf-8').split()):,}/{c:,}"
+        for n, c in pairs if (root / n).exists())
+    return CheckResult("orientation_size", True, seen, sizes)
+
+
 TIER0_CHECKS: dict[str, Callable[[Path], CheckResult]] = {
     "frozen_surface": check_frozen_surface,
     "artifact_currency": check_artifact_currency,
     "answered_questions": check_answered_questions,
     "wiki_json_parses": check_wiki_json_parses,
     "registry_consistency": check_registry_consistency,
+    "orientation_size": check_orientation_size,
 }
 
 

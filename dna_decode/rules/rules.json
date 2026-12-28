@@ -75,9 +75,9 @@
     {
       "id": "orientation-stays-bounded",
       "statement": "CLAUDE.md and the transient NEXT.md stay under their word ceilings; NEXT.md is pruned, not grown.",
-      "source": "this repo; NEXT.md breached its 9,000-word ceiling on 2026-12-06 and was pruned to 8,762",
-      "tier": "1",
-      "enforcement": "test:tests/test_claude_md_growth_ceiling.py"
+      "source": "this repo; NEXT.md breached its 9,000-word ceiling on 2026-12-06 and was pruned to 8,762. MOVED FROM TIER 1 TO TIER 0 on 2026-12-27: as a tier-1 pytest node it ran on demand only, so CLAUDE.md crossed its ceiling that day while the pre-push gate reported RULES CLEAN six times with 'tier 1: clean (not run)' in the same output. The check is a word count on two files, so nothing but placement kept it from firing. tests/test_claude_md_growth_ceiling.py still runs in the suite and now asserts the package ceilings are the ones it enforces.",
+      "tier": "0",
+      "enforcement": "check:orientation_size"
     },
     {
       "id": "advertised-commands-run",
