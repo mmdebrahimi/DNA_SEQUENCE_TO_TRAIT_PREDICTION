@@ -225,7 +225,8 @@
         "class": "intermediate"
       }
     ],
-    "falsifier": "Run the designer on the highest-headroom TERMINAL product not yet tried. The hypothesis predicts a non-empty design set. A zero there falsifies it, and a non-zero on an INTERMEDIATE falsifies it the other way."
+    "falsifier": "Run the designer on the highest-headroom TERMINAL product not yet tried. The hypothesis predicts a non-empty design set. A zero there falsifies it, and a non-zero on an INTERMEDIATE falsifies it the other way.",
+    "STATUS_2026-12-29__FALSIFIED_SAME_DAY": "Tested on a matched-headroom pair and KILLED. Both untried TERMINAL products (dha, 12ppd__R) returned ZERO coupled designs, which this hypothesis predicted would be non-empty. Do not re-propose active-consumer count as a pre-screen for designability. Result: wiki/fba_matched_headroom_2026-12-29.json. The 45/38 terminal/intermediate split over 83 products is still a correct description of the model; it just does not predict design outcomes."
   },
   "seconds": 10.3,
   "LIMITS": [
