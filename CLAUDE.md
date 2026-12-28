@@ -193,18 +193,23 @@ check. The project's own guard gets this right rather than silently substituting
 `discovered candidates : none on any resolving drive`. Read the 2026-12-06 block below as a record of
 what was attached THEN; it is not current state.
 
-**RE-MEASURED 2026-12-27 and the line above is SUPERSEDED: `D:` IS ATTACHED (931.5 GB, 755.7 GB free)
-and `E:` is now ABSENT** -- the same physical disk under a new letter, the THIRD recorded letter change,
-so treat the letter as a variable and never as an identity. **The guard still refuses it, correctly:**
-`D:/dna_decode_cache` is `[ABSENT]` and the one discovered candidate `D:/PythonProjects/dna_decode_cache`
-is `[UNFIT]` -- it holds `amr_portal`, `mpra`, `mpra_human`, `promcalc`, `promoteratlas_positional` and is
-**MISSING `refseq`**. So the regulatory/MPRA substrate IS reachable again while the refseq disk is STILL
-absent; do not read "D: is back" as either one. **`D:/hf_cache` and `D:/dna_decode_xfer/raw` exist as
-EMPTY names** -- a right NAME is still not evidence of the right CONTENTS, and a script trusting either
-path finds nothing. **C: is now 15.6 GB free, up from ~0**, because a peer session moved the owner's
-Downloads (1,007 files / 12.26 GB) from `C:\Users\Laptop Portable\Downloads` to `D:\Downloads`; that
-profile's Downloads is empty. The `C:/Users/Farshad/Downloads` paths elsewhere in this file are a
-DIFFERENT, already-historical profile and are unaffected.
+**DO NOT RECORD AN ATTACHMENT STATE HERE IN THE PRESENT TENSE -- IT FLIPPED TWICE INSIDE ONE HOUR ON
+2026-12-27 AND AN EARLIER VERSION OF THIS VERY PARAGRAPH ASSERTED THE WRONG ONE.** Measured at ~00:05:
+`D:` attached, 931.5 GB with 755.7 GB free, `E:` gone -- the same physical disk re-lettered, the third
+recorded change. Re-measured at ~00:35 the SAME NIGHT: `D:` **ABSENT**, every `D:` path returning
+`FileNotFoundError` rather than reading as empty. Nothing was unplugged by a session. So an attachment
+figure written here has a shelf life of MINUTES, and the only correct instruction is the one this project
+already had: **run `external_root.describe(..., required=('refseq',))` and believe its answer, never a
+recorded one.** What IS stable and worth keeping: while attached, the one discovered candidate was
+`D:/PythonProjects/dna_decode_cache` holding `amr_portal`, `mpra`, `mpra_human`, `promcalc`,
+`promoteratlas_positional` and **MISSING `refseq`**, so that disk is the regulatory/MPRA substrate and is
+**NOT** the refseq disk -- a return of the letter never implies the refseq data. `D:/hf_cache` and
+`D:/dna_decode_xfer/raw` were EMPTY NAMES even while mounted: a right NAME is not evidence of the right
+CONTENTS. **C: is ~15.5 GB free, up from ~0**, because a peer session moved the owner's Downloads (1,007
+files / 12.26 GB) to `D:\Downloads`; `C:\Users\Laptop Portable\Downloads` is now an EMPTY PLAIN FOLDER
+with no junction, so while the disk is detached those files are unreachable and the folder reads as empty
+rather than erroring. The `C:/Users/Farshad/Downloads` paths elsewhere in this file are a DIFFERENT,
+already-historical profile and are unaffected.
 
 **STATE HERE — THE DRIVE LETTER IS NOT RELIABLE, and the junction is GONE. RE-MEASURED 2026-12-06:
 `D:` IS MOUNTED (834 GB free of 1 TB) and `D:/dna_decode_cache` EXISTS, holding `amr_portal`, `mpra`,
