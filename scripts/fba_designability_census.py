@@ -34,10 +34,30 @@ def base(mid):
             return mid[:-2]
     return mid
 
+def _can_produce(r, tgt):
+    """Can this reaction make `tgt`, in EITHER direction its bounds allow?
+
+    The obvious test -- `r.metabolites[tgt] > 0` -- reads the direction the MODEL HAPPENS TO WRITE
+    the reaction in, which is a convention, not a capability. MEASURED 2026-12-29: iML1515 writes
+    the amino-acid transaminases DEGRADATIVELY, so the genuine biosynthetic producer carries a
+    NEGATIVE coefficient on its own product --
+        PHETA1  akg_c + phe__L_c <=> glu__L_c + phpyr_c   coef -1, bounds (-1000, 1000)
+        TYRTA   akg_c + tyr__L_c <=> 34hpp_c + glu__L_c   coef -1, bounds (-1000, 1000)
+        ILETA   akg_c + ile__L_c <=> 3mop_c  + glu__L_c   coef -1, bounds (-1000, 1000)
+        HSDy    hom__L_c + nadp_c <=> aspsa_c + h_c + nadph_c  coef -1, bounds (-1000, 1000)
+    -- and the written-direction test therefore skipped the reaction by which E. coli MAKES
+    phenylalanine, tyrosine, isoleucine and homoserine. Those four landed in a set of 15 of 85
+    census targets whose candidate pool came out EMPTY, which the runner would have written as a
+    clean "0 designs" -- a false negative on a fifth of the census, for a reason that is a
+    bookkeeping convention rather than biology.
+    """
+    coef = r.metabolites[tgt]
+    return (coef > 0 and r.upper_bound > 0) or (coef < 0 and r.lower_bound < 0)
+
 def neighbourhood(m, met_id, depth=3):
     tgt = m.metabolites.get_by_id(met_id)
     prod = [r for r in tgt.reactions
-            if not r.id.startswith("EX_") and r.metabolites[tgt] > 0]
+            if not r.id.startswith("EX_") and _can_produce(r, tgt)]
     tb = base(met_id)
     carbon = lambda r: [x for x in r.metabolites
                         if base(x.id) not in COFACTORS and base(x.id) != tb]
@@ -180,6 +200,21 @@ def main():
             else:
                 cands = neighbourhood(m, met_id)
                 pool = capacity_rank(m, cands, a.cap)
+                if not pool:
+                    # NO POOL COULD BE DERIVED -- the search never ran. This is NOT "no design
+                    # exists"; reporting it as n_designs=0 would be a false negative, and
+                    # MEASURED 2026-12-29 it would have hit 6 of 85 targets (15 before the
+                    # producing-capability fix). The remaining 6 are metal chelates (fe3dcit,
+                    # feenter) and outer-membrane macromolecules (enlipa, eca4colipa) reached only
+                    # by ABC transporters, so a reader must be able to tell them apart from a
+                    # target that was searched and came back empty.
+                    rec.update({"n_candidates": len(cands), "pool_size": 0,
+                                "status": "no_pool_derivable", "n_designs": None, "best": None,
+                                "seconds": round(time.time() - t0, 1)})
+                    out.write(json.dumps(rec) + "\n"); out.flush()
+                    n_written += 1
+                    print(json.dumps(rec)[:220], flush=True)
+                    continue
             # the wild type's own guaranteed product -- a design must BEAT it
             tgt = m.reactions.get_by_id(ex_id)
             with m:
