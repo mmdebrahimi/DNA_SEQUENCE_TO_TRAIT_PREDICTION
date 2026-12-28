@@ -1,0 +1,147 @@
+{
+  "schema": "fba-zero-target-diagnosis-v1",
+  "date": "2026-12-29",
+  "question": "Did acetaldehyde and pyruvate return zero coupled designs because the 14-route pool could not express the answer, or because the target is not growth-couplable under this model and regime?",
+  "method": "Enumerate every reaction carrying each target's cytosolic metabolite, classify it as producer/consumer/inactive at the wild-type anaerobic flux distribution, and report which active consumers the pool contained. No subsets are evaluated.",
+  "wild_type_growth": 0.15754,
+  "pool_used_by_the_second_target_run": [
+    "PFL",
+    "ALCD2x",
+    "ACALD",
+    "FRD2",
+    "FRD3",
+    "ACKr",
+    "PTAr",
+    "PTA2",
+    "POX",
+    "MGSA",
+    "LDH_D2",
+    "L_LACD2",
+    "L_LACD3",
+    "LDH_D"
+  ],
+  "verdict": "POOL_INCOMPLETE__ZERO_IS_NOT_YET_A_STATEMENT_ABOUT_THE_TARGET",
+  "zero_targets_missing_consumers": {
+    "acald": [],
+    "pyr": [
+      "ACLS",
+      "VPAMTr",
+      "DHDPS",
+      "ACHBS",
+      "POR5",
+      "TRPAS2",
+      "DXPS"
+    ]
+  },
+  "per_target": [
+    {
+      "target": "acald",
+      "metabolite": "acald_c",
+      "n_reactions_touching": 11,
+      "n_active_consumers": 1,
+      "active_consumers": [
+        {
+          "rxn": "ALCD2x",
+          "flux": -8.745756,
+          "in_pool": true
+        }
+      ],
+      "active_consumers_in_pool": [
+        "ALCD2x"
+      ],
+      "active_consumers_MISSING_from_pool": [],
+      "n_inactive_reactions": 9,
+      "pool_covers_every_active_consumer": true
+    },
+    {
+      "target": "pyr",
+      "metabolite": "pyr_c",
+      "n_reactions_touching": 70,
+      "n_active_consumers": 8,
+      "active_consumers": [
+        {
+          "rxn": "PFL",
+          "flux": 18.244798,
+          "in_pool": true
+        },
+        {
+          "rxn": "ACLS",
+          "flux": 0.137748,
+          "in_pool": false
+        },
+        {
+          "rxn": "VPAMTr",
+          "flux": -0.091664,
+          "in_pool": false
+        },
+        {
+          "rxn": "DHDPS",
+          "flux": 0.058439,
+          "in_pool": false
+        },
+        {
+          "rxn": "ACHBS",
+          "flux": 0.04577,
+          "in_pool": false
+        },
+        {
+          "rxn": "POR5",
+          "flux": 0.017133,
+          "in_pool": false
+        },
+        {
+          "rxn": "TRPAS2",
+          "flux": -0.008955,
+          "in_pool": false
+        },
+        {
+          "rxn": "DXPS",
+          "flux": 0.000447,
+          "in_pool": false
+        }
+      ],
+      "active_consumers_in_pool": [
+        "PFL"
+      ],
+      "active_consumers_MISSING_from_pool": [
+        "ACLS",
+        "VPAMTr",
+        "DHDPS",
+        "ACHBS",
+        "POR5",
+        "TRPAS2",
+        "DXPS"
+      ],
+      "n_inactive_reactions": 55,
+      "pool_covers_every_active_consumer": false
+    },
+    {
+      "target": "lac__D",
+      "metabolite": "lac__D_c",
+      "n_reactions_touching": 6,
+      "n_active_consumers": 0,
+      "active_consumers": [],
+      "active_consumers_in_pool": [],
+      "active_consumers_MISSING_from_pool": [],
+      "n_inactive_reactions": 6,
+      "pool_covers_every_active_consumer": true
+    },
+    {
+      "target": "hxa",
+      "metabolite": "hxa_c",
+      "n_reactions_touching": 3,
+      "n_active_consumers": 0,
+      "active_consumers": [],
+      "active_consumers_in_pool": [],
+      "active_consumers_MISSING_from_pool": [],
+      "n_inactive_reactions": 3,
+      "pool_covers_every_active_consumer": true
+    }
+  ],
+  "seconds": 12.9,
+  "LIMITS": [
+    "Consumer/producer is classified AT ONE flux distribution (wild-type anaerobic). A reaction inactive in the wild type can carry flux in a knockout strain, so 'inactive' here is not 'irrelevant to any design' -- it is 'not competing in the unperturbed cell'.",
+    "A pool containing every active consumer still does not guarantee a design exists; it only removes the pool as the explanation. Feasibility, redox balance and the growth floor are separate constraints this diagnosis does not test.",
+    "Cytosolic metabolite only. A target whose secretion is limited by TRANSPORT rather than by cytosolic disposal would not be diagnosed correctly by this script."
+  ]
+}

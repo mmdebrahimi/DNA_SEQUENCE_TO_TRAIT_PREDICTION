@@ -1,0 +1,24 @@
+{
+  "schema": "fba-matched-headroom-prediction-v1",
+  "date": "2026-12-29",
+  "registered": "BEFORE the run, so the outcome can falsify it rather than be fitted to it",
+  "the_confound_this_tests": "L-lactate and hexanoate, the two targets that yielded designs, were ALREADY the top two POSSIBLE products by headroom. So their success is explained equally well by 'high headroom' and by 'terminal product'. Ranking cannot separate the two explanations; a matched-headroom pair can.",
+  "the_natural_control": {
+    "EX_hxa_e": {"class": "terminal", "active_consumers": 0, "headroom_at_0.90": 1.814, "outcome": "ALREADY MEASURED: 4 coupled designs, best min 3.91252 at growth 0.091548"},
+    "EX_ala__L_e": {"class": "intermediate", "active_consumers": 4, "headroom_at_0.90": 1.814, "outcome": "UNMEASURED -- this run"}
+  },
+  "predictions": {
+    "ala__L": "ZERO coupled designs. Identical headroom to a known success, opposite class.",
+    "dha": "AT LEAST ONE coupled design. Terminal, untried, headroom 1.4512.",
+    "12ppd__R": "AT LEAST ONE coupled design. Terminal, untried, headroom 1.4512."
+  },
+  "falsifiers": [
+    "ala__L returns >=1 design -> the terminal/intermediate split does not predict, and headroom was carrying the signal.",
+    "BOTH dha and 12ppd__R return zero -> the split does not predict in the other direction either, and lac__D/hxa were explained by something neither variable captures.",
+    "The control target lac__D failing to reproduce 13.42495 -> the whole run is void regardless of the new numbers."
+  ],
+  "what_a_confirmation_would_and_would_not_buy": {
+    "would": "A cheap pre-screen: count active consumers at the wild-type flux distribution and skip intermediates before spending a 65 s design search per target.",
+    "would_NOT": "Any claim about realisability at the bench. Every limit of the D-lactate artifact still applies: no regulation, no kinetics, no toxicity, no burden, no constructibility, one model, one condition, one growth floor."
+  }
+}

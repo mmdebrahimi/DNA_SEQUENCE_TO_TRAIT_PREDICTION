@@ -95,6 +95,9 @@ def search(model, D, target: str, growth_frac: float, max_ko: int = MAX_KO) -> d
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="wiki/fba_design_second_target_2026-12-29.json")
+    ap.add_argument("--targets", default=",".join(NEW_TARGETS),
+                    help="comma-separated target metabolites; the CONTROL GATE is unaffected, so a "
+                         "run on different targets is still only reportable if lac__D reproduces")
     a = ap.parse_args(argv)
 
     from dna_decode.fba import design as D
@@ -148,10 +151,11 @@ def main(argv=None) -> int:
         print(json.dumps(out, indent=2)[:2600])
         return 3
 
-    out["new_targets"] = [search(model, D, t, used_floor) for t in NEW_TARGETS]
+    targets = [s for s in a.targets.split(",") if s]
+    out["new_targets"] = [search(model, D, t, used_floor) for t in targets]
     found = [r for r in out["new_targets"] if r.get("n_coupled_designs_beating_baseline", 0) > 0]
     out["verdict"] = ("GENERALISES__%d_of_%d_new_targets_yield_a_coupled_design"
-                      % (len(found), len(NEW_TARGETS)) if found
+                      % (len(found), len(targets)) if found
                       else "NO_DESIGN_FOUND_FOR_ANY_NEW_TARGET_OVER_THIS_POOL")
     out["seconds"] = round(time.time() - t0, 1)
     out["HONEST_LIMITS"] = [
