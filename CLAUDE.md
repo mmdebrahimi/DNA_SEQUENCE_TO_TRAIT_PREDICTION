@@ -203,9 +203,17 @@ already had: **run `external_root.describe(..., required=('refseq',))` and belie
 recorded one.** What IS stable and worth keeping: while attached, the one discovered candidate was
 `D:/PythonProjects/dna_decode_cache` holding `amr_portal`, `mpra`, `mpra_human`, `promcalc`,
 `promoteratlas_positional` and **MISSING `refseq`**, so that disk is the regulatory/MPRA substrate and is
-**NOT** the refseq disk -- a return of the letter never implies the refseq data. `D:/hf_cache` and
-`D:/dna_decode_xfer/raw` were EMPTY NAMES even while mounted: a right NAME is not evidence of the right
-CONTENTS. **C: is ~15.5 GB free, up from ~0**, because a peer session moved the owner's Downloads (1,007
+**NOT** the refseq disk -- a return of the letter never implies the refseq data. **CORRECTED 2026-12-28: an earlier version of this paragraph said `D:/hf_cache` and
+`D:/dna_decode_xfer/raw` were EMPTY NAMES even while mounted. THAT READING WAS AN ARTIFACT OF THE FAILING
+DISK, NOT A FACT ABOUT THE DISK.** Re-measured with D: healthy: `D:/hf_cache` holds the GENERator model
+(`models--GenerTeam--GENERator-v2-prokaryote-1.2b-base`, plus `hub`, `modules`, `xet`) and
+`D:/dna_decode_xfer/raw` holds **all 10 provdisjoint cohorts** (campylobacter cipro; E. coli/Shigella
+ceftriaxone, cipro, gentamicin, tetracycline; klebsiella ceftriaxone, cipro, gentamicin, meropenem,
+tetracycline). The empty reading was taken inside the window the System log records as disk 51 plus exFAT
+141 'Delayed Write Failed'. **So the real trap is the opposite of the one recorded: a DEGRADED disk lists a
+populated directory as EMPTY rather than raising, and empty reads as a fact while an error reads as a
+problem.** Treat a zero-entry listing on a flaky volume as UNKNOWN and re-read once the volume is healthy;
+`FileNotFoundError` (what a truly detached D: gives) is the trustworthy signal, a silent empty is not. **C: is ~15.5 GB free, up from ~0**, because a peer session moved the owner's Downloads (1,007
 files / 12.26 GB) to `D:\Downloads`; `C:\Users\Laptop Portable\Downloads` is now an EMPTY PLAIN FOLDER
 with no junction, so while the disk is detached those files are unreachable and the folder reads as empty
 rather than erroring. The `C:/Users/Farshad/Downloads` paths elsewhere in this file are a DIFFERENT,
