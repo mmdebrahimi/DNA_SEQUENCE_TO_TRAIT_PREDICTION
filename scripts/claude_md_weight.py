@@ -43,7 +43,14 @@ CITATION = re.compile(r"`?((?:wiki|plans|features|executed_plans)/[A-Za-z0-9_./*
 
 
 def bullets(text: str) -> list[str]:
-    return [b for b in re.split(r"\n(?=- \*\*)", text) if b.startswith("- ")]
+    # Split on EVERY item start, not only "- **". A following paragraph that begins with "**" at
+    # column 0 (e.g. the report-card entry) was being ABSORBED into the preceding bullet, so that
+    # bullet was priced as the sum of itself and its neighbours. Measured 2026-12-28: the
+    # orthogonality bullet reported 1,010 words and is 565. The failure direction is the dangerous
+    # one -- a reader compressing a span this report over-prices DELETES the neighbours folded into
+    # it, which is caught here only because an assertion on the expected length fired first.
+    return [b for b in re.split(r"\n(?=- \*\*|\*\*[A-Z])", text)
+            if b.startswith("- ") or b.startswith("**")]
 
 
 def expand_braces(path: str) -> list[str]:
