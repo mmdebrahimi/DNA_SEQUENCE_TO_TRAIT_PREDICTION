@@ -1,0 +1,124 @@
+{
+  "schema": "best-proposer-v1",
+  "date": "2026-12-28",
+  "k": 1,
+  "verdict": "SELECTION_DID_NOT_REPLICATE_CI_SPANS_ZERO",
+  "n_assays": 94,
+  "n_proteins": 79,
+  "split": {
+    "rule": "protein-level, alternating over the sorted protein list, fixed before any utility was read",
+    "selection_assays": 50,
+    "heldout_assays": 44,
+    "selection_proteins": 40,
+    "heldout_proteins": 39
+  },
+  "gates_removed": {
+    "degenerate": 1
+  },
+  "scorers_competing": 95,
+  "scorers_excluded_for_coverage": "see excluded_examples; a scorer must cover >=90% of EVERY usable assay",
+  "selection_top10": [
+    {
+      "scorer": "ESM3",
+      "mean_utility_selection": 0.76663
+    },
+    {
+      "scorer": "xTrimoPGLM-100B-int4",
+      "mean_utility_selection": 0.74741
+    },
+    {
+      "scorer": "SiteRM",
+      "mean_utility_selection": 0.74372
+    },
+    {
+      "scorer": "EVmutation",
+      "mean_utility_selection": 0.74016
+    },
+    {
+      "scorer": "ESM2_15B",
+      "mean_utility_selection": 0.73613
+    },
+    {
+      "scorer": "ProtSSN_k10_h512",
+      "mean_utility_selection": 0.73354
+    },
+    {
+      "scorer": "GEMME",
+      "mean_utility_selection": 0.73327
+    },
+    {
+      "scorer": "ProtSSN_k30_h1280",
+      "mean_utility_selection": 0.73251
+    },
+    {
+      "scorer": "MSA_Transformer_ensemble",
+      "mean_utility_selection": 0.73141
+    },
+    {
+      "scorer": "Progen2_xlarge",
+      "mean_utility_selection": 0.7273
+    }
+  ],
+  "incumbent_ESM2_650M": {
+    "selection_rank": 48,
+    "mean_utility_selection": 0.67657
+  },
+  "random_control": {
+    "mean_utility_selection": 0.50172,
+    "mean_utility_heldout": 0.50017
+  },
+  "HELD_OUT_selected_vs_incumbent": {
+    "selected": "ESM3",
+    "incumbent": "ESM2_650M",
+    "wins": 18,
+    "losses": 20,
+    "ties": 6,
+    "mean_delta": 0.00963,
+    "median_delta": 0.0,
+    "ci95": [
+      -0.06937,
+      0.08509
+    ],
+    "sign_test_p": 0.871,
+    "selected_mean_heldout": 0.67959,
+    "incumbent_mean_heldout": 0.66996
+  },
+  "HELD_OUT_top3_each_vs_incumbent": {
+    "ESM3": {
+      "wins": 18,
+      "losses": 20,
+      "ties": 6,
+      "mean_delta": 0.00963,
+      "median_delta": 0.0,
+      "ci95": [
+        -0.0694,
+        0.08495
+      ],
+      "sign_test_p": 0.871
+    },
+    "xTrimoPGLM-100B-int4": {
+      "wins": 19,
+      "losses": 24,
+      "ties": 1,
+      "mean_delta": 0.01545,
+      "median_delta": -0.01214,
+      "ci95": [
+        -0.07665,
+        0.11084
+      ],
+      "sign_test_p": 0.542
+    },
+    "SiteRM": {
+      "wins": 20,
+      "losses": 24,
+      "ties": 0,
+      "mean_delta": 0.06085,
+      "median_delta": -0.00581,
+      "ci95": [
+        -0.0214,
+        0.14863
+      ],
+      "sign_test_p": 0.652
+    }
+  }
+}
