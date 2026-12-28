@@ -17,6 +17,9 @@ from pathlib import Path
 import pytest
 
 from dna_decode.rules.checks import (
+    CLAUDE_MD_WORD_CEILING,
+    NEXT_MD_WORD_CEILING,
+    check_orientation_size,
     TIER0_CHECKS,
     CheckResult,
     check_answered_questions,
@@ -167,10 +170,38 @@ def test_registry_consistency_FIRES_on_an_enforcement_that_resolves_to_nothing(t
     assert check_registry_consistency(tmp_path, registry=reg2).ok is False
 
 
+def test_orientation_size_FIRES_on_a_file_over_its_ceiling(tmp_path):
+    """Proven in BOTH directions, because a guard only ever seen passing has not been seen working.
+
+    The live instance this encodes: on 2026-12-27 CLAUDE.md stood at 34,408 words against its 34,000
+    ceiling while the pre-push gate reported RULES CLEAN six times, because this check was tier 1 and
+    tier 1 runs on demand. It was moved to tier 0 that day; this is the test that it fires.
+    """
+    (tmp_path / "CLAUDE.md").write_text("w " * (CLAUDE_MD_WORD_CEILING + 1), encoding="utf-8")
+    over = check_orientation_size(tmp_path)
+    assert over.ok is False and over.n_examined == 1
+    assert "OVER CEILING" in over.detail and "34,001" in over.detail
+
+    (tmp_path / "CLAUDE.md").write_text("w " * 10, encoding="utf-8")
+    (tmp_path / "NEXT.md").write_text("w " * (NEXT_MD_WORD_CEILING + 1), encoding="utf-8")
+    assert check_orientation_size(tmp_path).ok is False, "the NEXT.md ceiling must bind too"
+
+    (tmp_path / "NEXT.md").write_text("w " * 10, encoding="utf-8")
+    under = check_orientation_size(tmp_path)
+    assert under.ok is True and under.n_examined == 2
+
+
+def test_orientation_size_reports_VACUOUS_when_no_orientation_file_exists(tmp_path):
+    """Examining nothing is not a pass. If CLAUDE.md vanished, the gate should say so rather than
+    print a clean line, which is the repo's standing vacuity rule applied to this check."""
+    r = check_orientation_size(tmp_path)
+    assert r.ok is True and r.n_examined == 0 and r.vacuous is True and r.verdict == "VACUOUS"
+
+
 def test_every_tier0_check_is_exercised_by_a_non_vacuity_test():
     """Guards the guards: a check added without a firing test would otherwise ship unproven."""
     proven = {"frozen_surface", "artifact_currency", "answered_questions",
-              "wiki_json_parses", "registry_consistency"}
+              "wiki_json_parses", "registry_consistency", "orientation_size"}
     assert set(TIER0_CHECKS) == proven, (
         f"a tier-0 check has no non-vacuity test: {set(TIER0_CHECKS) ^ proven}")
 
