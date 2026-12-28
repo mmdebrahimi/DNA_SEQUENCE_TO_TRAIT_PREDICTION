@@ -1,0 +1,76 @@
+{
+  "schema": "crossprotein-combiner-ready-v1",
+  "date": "2026-12-29",
+  "status": "BUILT_AND_DRY_DRIVEN_LOCALLY__REAL_RUN_PARKED",
+  "VERDICT_IS_NOT_A_RESULT": "No real-substrate number exists. The self-test runs on SYNTHETIC data and proves PLUMBING only.",
+  "the_cell_this_fills": {
+    "measured_arms_sit_in_two_boxes": {
+      "label_free_and_FIXED": [
+        "rank-average",
+        "best-single-of-95",
+        "diverse portfolio",
+        "shortlist depth",
+        "scorer choice"
+      ],
+      "label_fitted_ON_THE_TARGET": [
+        "per-assay ridge (works, reaches variants outside every scorer's top-20)",
+        "rescue selector (no deployable gate)"
+      ]
+    },
+    "never_tested": "label-fitted but TARGET-BLIND -- weights from OTHER proteins, ZERO labels from the held-out protein",
+    "why_it_matters": "That is the DEPLOYABLE form. Arm 4 works and has no gate PRECISELY because it needs the target's own labels."
+  },
+  "the_rail_was_under_scoped_and_self_contradictory": {
+    "as_written": "do NOT propose another combination strategy over these modalities",
+    "defect": "All three tested strategies are FIXED and consult ZERO labels; rail (4) of the SAME bullet reports a FITTED ridge DOES reach the blind spot. Read literally the prohibition forbids the arm the same record calls working.",
+    "measured_discriminator": "FITTED vs FIXED, not combination vs single",
+    "fixed_on": [
+      "CLAUDE.md rail (1)",
+      "wiki/arcs/proposing_arc_2026-12-28.md (own section)"
+    ],
+    "class": "R7 -- say what was TESTED, never what is impossible. One day old, my own writing."
+  },
+  "zero_label_argument": "Features are per-assay RANKS of each scorer column. A rank uses only that assay's own scorer VALUES, which a deployed user computes without assaying anything. No label of the held-out protein enters the features, the standardisation, the weights or the alpha choice.",
+  "leakage_rails_by_construction": [
+    "split by PROTEIN via a pure protein_of(); no code path places one protein on both sides",
+    "alpha chosen on an INNER split of TRAINING proteins only",
+    "per-assay standardisation is within-assay, importing nothing across the split"
+  ],
+  "controls": {
+    "shuffled_train": "refit on permuted training labels",
+    "incumbent": "ESM2_650M, identical held-out assays / metric / budget",
+    "non_vacuity": "picks_differ_frac -- a combiner silently reproducing the incumbent would post an identical score and mean nothing"
+  },
+  "metric": "captured_fraction, the same one arms 4-7 used. NOT the percentile readout, whose k>=5 saturation rail does not apply here.",
+  "DEFECT_FOUND_IN_MY_OWN_CHECK_BY_RUNNING_IT": {
+    "what": "The first pass criterion was 'fitted must not exceed the shuffled arm by >0.15' and it flagged a LEAK on a null substrate where there is none.",
+    "why_wrong": "captured_fraction is NOT zero-centred -- a below-median pick scores NEGATIVE, so at k=1 the shuffled arm sits at -0.2141 while fitted reads +0.0484. Comparing the two means compares quantities on different footings. Arm 4 measured the same thing (shuffled -0.3467 vs random -0.1462).",
+    "fix": "the governing rule is the CI on the DELTA; on the null substrate every budget correctly spans zero",
+    "now_pinned": "tests/test_crossprotein_combiner.py::test_captured_fraction_is_not_zero_centred"
+  },
+  "dry_run_local": {
+    "signal_substrate": "CI excludes zero at k=1/5/20 (delta +0.3227 / +0.1688 / +0.0395)",
+    "null_substrate": "CI spans zero at k=1/5/20 -- the guard REFUSES",
+    "picks_differ_frac": "0.81-1.00, so the non-vacuity check is alive",
+    "tests": "5 passed in 2.20s"
+  },
+  "BLOCKER_stated_as_a_property_of_the_search": {
+    "substrate": "D:\\\\dna_decode_cache\\\\proteingym\\\\pg_zeroshot -- 95 per-assay CSVs, 963.3 MB, ONLY on server2",
+    "searched_locally": [
+      "data/proteingym",
+      "data/pg_zeroshot",
+      "D:/dna_decode_cache/proteingym",
+      ".ortho_work/pg_zeroshot",
+      "recursive find (returns scripts only, no data)"
+    ],
+    "server2_state": "UP -- ping 2/2 packets, 0% loss. SSH REFUSED -- 'connect to host 192.168.2.53 port 22: Connection timed out', retried twice.",
+    "DO_NOT_SAY": "'server2 is offline' -- that sends the owner to press a power button on a running machine. The MACHINE is up and the SERVICE is not.",
+    "laptop_cannot_substitute": "parsing 963 MB across 95 assays is heavy work the standing compute rule sends off-box regardless of where the data sit"
+  },
+  "to_run_when_ssh_returns": "python scripts/crossprotein_combiner.py --root D:\\\\dna_decode_cache\\\\proteingym\\\\pg_zeroshot --out wiki/crossprotein_combiner_2026-12-29.json",
+  "how_to_read_the_real_result": [
+    "a delta whose ci95 spans zero is NOT a win, however the mean reads",
+    "picks_differ_frac near 0 means the combiner is reproducing the incumbent -- then any delta is noise about one estimator",
+    "if fitted does not clearly exceed shuffled_train_control the pipeline is fitting noise"
+  ]
+}
