@@ -1,0 +1,75 @@
+{
+  "schema": "fba-capacity-ranking-works-weakly-v1",
+  "date": "2026-12-29",
+  "status": "CORRECTS wiki/fba_no_per_reaction_ranking_2026-12-29.json, PUBLISHED ONE TICK EARLIER",
+  "what_was_claimed": "that no per-reaction score can order candidates by their worth inside a SET, because a design's value is combinatorial. Three rankings were said to fail: wild-type flux, capacity, and solo-deletion effect.",
+  "the_check_that_refuted_it": "before buying the ~1 h cap-54 search I applied this project's own rule -- gate an expensive search behind a cheap necessary-condition check -- and asked whether every member of a KNOWN-GOOD design sits inside the capacity ranking at all. It is a membership question and costs only the ranking already computed.",
+  "RESULT__capacity_retains_every_design_member": {
+    "hexanoate_556_candidates": {
+      "PTAr": {
+        "capacity": 33.14,
+        "rank": 35
+      },
+      "ACALD": {
+        "capacity": 33.14,
+        "rank": 36
+      },
+      "ACKr": {
+        "capacity": 33.14,
+        "rank": 38
+      },
+      "LDH_D": {
+        "capacity": 20.0,
+        "rank": 48
+      },
+      "smallest_cap_containing_every_member": 48,
+      "subsets": 18472,
+      "minutes_at_0.14s": 43
+    },
+    "d_lactate_975_candidates": {
+      "PFL": {
+        "capacity": 61.024,
+        "rank": 26
+      },
+      "PTAr": {
+        "capacity": 33.14,
+        "rank": 47
+      },
+      "ACALD": {
+        "capacity": 33.14,
+        "rank": 48
+      },
+      "ACKr": {
+        "capacity": 33.14,
+        "rank": 50
+      },
+      "PPC": {
+        "capacity": 23.14,
+        "rank": 63
+      },
+      "ALCD2x": {
+        "capacity": 20.0,
+        "rank": 72
+      },
+      "smallest_cap_containing_every_member": 72,
+      "subsets": 62268,
+      "minutes_at_0.14s": 145
+    }
+  },
+  "THE_LOAD_BEARING_NUMBER_IS_PFL_AT_26_OF_975": "PFL is this project's canonical example of a member that a pre-ranked shortlist cannot find: it scores EXACTLY 0.0 under solo deletion and sits in every top D-lactate design. Capacity ranks it **26 of 975, the top 2.7%, and the HIGHEST capacity of any design member at 61.024**. So the recorded lesson is a fact about SOLO-DELETION ranking specifically, NOT about per-reaction ranking in general -- and capacity is precisely the score that is blind to solo effect while remaining sensitive to combinatorial relevance, because it asks what a reaction CAN carry rather than what removing it alone achieves.",
+  "SO_THE_CORRECTED_CLAIM": "capacity ranking is a WORKING BUT WEAK filter, not a failed one. It compresses 556 candidates to 48 and 975 to 72 -- a 12x to 14x reduction -- while retaining EVERY known design member on BOTH targets. Worst member sits at the 8.6th percentile (hexanoate LDH_D) and the 7.4th (lactate ALCD2x). What it cannot do is reach a pool of 14; what it CAN do is turn an intractable 2.57-million-subset search into 18,472 or 62,268.",
+  "WHAT_STILL_STANDS_FROM_THE_RETRACTED_ENTRY": [
+    "wild-type FLUX ranking still fails, and for an unchanged reason: LDH_D carries exactly 0.0 and ties with 429 of 607, so its rank is an artifact of set-iteration order (measured at 470 and 575 on two runs of the same quantity).",
+    "SOLO-DELETION ranking is still ruled out, on this project's recorded PFL mechanism -- and this result SHARPENS that rule rather than weakening it, by showing a score that evades it.",
+    "the cofactor-list bug and its fix are unaffected (ADK3/NDPK1 entered via gtp/gdp; 607 -> 556).",
+    "capacity's top-14 is still not the answer, so the original row-727 complaint about contamination in the top-14 was aimed at the right place."
+  ],
+  "WHAT_THIS_MAKES_RUNNABLE": "a cap-48 derivation for hexanoate is now gated by a PASSED necessary condition rather than a guess: all three members of the recorded design (ACALD, LDH_D, PTAr) are inside it, and the reach-sufficiency falsifier already showed the design returns once LDH_D is in the pool. 18,472 subsets at ~43 min -- which under this project's standing compute rule belongs on server2, not this laptop.",
+  "HONEST_LIMITS": [
+    "This checks DESIGN MEMBERS only. It does NOT show the hand-assembled 13-reaction pool is a subset of the capacity top-72 -- that was not measured.",
+    "TWO targets. 'Capacity retains every design member' is a statement about these two, not a property of the method.",
+    "A passed necessary condition is NOT a sufficient one: membership does not prove build_candidate_pool keeps them (its product-essential / absent / lethal filters run afterwards).",
+    "The minute figures are arithmetic from a measured 0.14 s per subset, not timed runs.",
+    "Capacity is computed on the UNPERTURBED model, so it inherits the same objection that retired flux ranking -- it just happens to survive it empirically here, which is a weaker thing than being immune."
+  ]
+}

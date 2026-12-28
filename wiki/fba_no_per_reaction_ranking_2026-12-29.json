@@ -3,6 +3,7 @@
   "date": "2026-12-29",
   "question": "Row 727 named a CARBON-RIVALRY FILTER over capacity ranking as the next fix. Does fixing the contamination rescue the ranking?",
   "VERDICT": "NO__AND_THE_THREE_CANDIDATE_RANKINGS_ARE_NOW_ALL_CLOSED",
+  "SUPERSEDED_2026-12-29": "The CAPACITY third of this verdict is WRONG and is corrected by wiki/fba_capacity_ranking_works_weakly_2026-12-29.json. Capacity retains EVERY known design member on both targets -- PFL, the canonical solo-score-0.0 member, ranks 26 of 975 -- so capacity is a working-but-weak filter (12-14x compression) rather than a failed ranking. The FLUX and SOLO-DELETION halves still stand.",
   "the_contamination_was_REAL_and_is_FIXED": {
     "diagnosis": "ADK3 is `amp_c + gtp_c <=> adp_c + gdp_c` and NDPK1 is `atp_c + gdp_c <=> adp_c + gtp_c`. Both entered the neighbourhood ENTIRELY via gtp_c/gdp_c, because the cofactor list covered only the ADENINE series (atp/adp/amp in; gtp/gdp/utp/udp/ctp/cdp/gmp/ump/cmp all out). The walk therefore tunnelled through the whole nucleotide-interconversion network.",
     "fix": "added the non-adenine nucleotide pool (plus ppi/nadp/fmn-type currency) to the cofactor set",
