@@ -1,0 +1,235 @@
+{
+  "schema": "fba-reach-sufficiency-v1",
+  "date": "2026-12-29",
+  "floor": 0.9,
+  "prediction": "wiki/fba_reach_sufficiency_prediction_2026-12-29.json",
+  "control": {
+    "target": "lac__D",
+    "pool_size": 14,
+    "pool": [
+      "ENO",
+      "PFL",
+      "GLCptspp",
+      "FBA",
+      "TPI",
+      "ACALD",
+      "ACKr",
+      "PTAr",
+      "PYK",
+      "GLUDy",
+      "PPC",
+      "ASPTA",
+      "PSP_L",
+      "PSERT"
+    ],
+    "n_subsets_evaluated": 469,
+    "baseline_min_flux": 0.0,
+    "n_designs": 29,
+    "top_designs": [
+      {
+        "knockouts": [
+          "PFL",
+          "ACALD",
+          "PPC"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 14.049414,
+        "max_product_flux": 17.729857,
+        "growth_per_h": 0.083647,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.0836 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "ACALD",
+          "ACKr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 13.42495,
+        "max_product_flux": 18.462119,
+        "growth_per_h": 0.115583,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1156 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "ACALD",
+          "PTAr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 13.42495,
+        "max_product_flux": 18.462119,
+        "growth_per_h": 0.115583,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1156 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "GLCptspp",
+          "ACALD"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 11.981509,
+        "max_product_flux": 18.751517,
+        "growth_per_h": 0.093832,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.0938 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "GLCptspp",
+          "ACALD",
+          "PTAr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 11.525798,
+        "max_product_flux": 18.726483,
+        "growth_per_h": 0.095714,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.0957 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "GLCptspp",
+          "ACALD",
+          "ACKr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 11.525798,
+        "max_product_flux": 18.726483,
+        "growth_per_h": 0.095714,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.0957 /h)"
+        ]
+      }
+    ],
+    "reproduces_recorded_design": true
+  },
+  "hxa_derived_pool_as_is": {
+    "target": "hxa",
+    "pool_size": 14,
+    "pool": [
+      "PFL",
+      "ACALD",
+      "PTAr",
+      "ACKr",
+      "CS",
+      "IPPS",
+      "ACACT2r",
+      "ACACT5r",
+      "ACACT3r",
+      "ECOAH2",
+      "ACACT4r",
+      "HACD3",
+      "ACOAD2f",
+      "ACACT1r"
+    ],
+    "n_subsets_evaluated": 469,
+    "baseline_min_flux": 0.0,
+    "n_designs": 0,
+    "top_designs": []
+  },
+  "hxa_derived_pool_plus_LDH_D": {
+    "target": "hxa",
+    "pool_size": 15,
+    "pool": [
+      "PFL",
+      "ACALD",
+      "PTAr",
+      "ACKr",
+      "CS",
+      "IPPS",
+      "ACACT2r",
+      "ACACT5r",
+      "ACACT3r",
+      "ECOAH2",
+      "ACACT4r",
+      "HACD3",
+      "ACOAD2f",
+      "ACACT1r",
+      "LDH_D"
+    ],
+    "n_subsets_evaluated": 575,
+    "baseline_min_flux": 0.0,
+    "n_designs": 2,
+    "top_designs": [
+      {
+        "knockouts": [
+          "ACALD",
+          "PTAr",
+          "LDH_D"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 3.91252,
+        "max_product_flux": 6.315198,
+        "growth_per_h": 0.091548,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.0915 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "ACALD",
+          "ACKr",
+          "LDH_D"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 3.91252,
+        "max_product_flux": 6.315198,
+        "growth_per_h": 0.091548,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.0915 /h)"
+        ]
+      }
+    ]
+  },
+  "recorded_design_returns": true,
+  "MISSING_was_actually_added": true,
+  "verdict": "REACH_IS_SUFFICIENT__RECORDED_DESIGN_RETURNS",
+  "seconds": 285.7,
+  "SCOPE__WHAT_SURVIVED_AND_WHAT_DID_NOT": {
+    "survived": "the claim 'it failed only on REACH' survived a falsification attempt: adding the single unreachable reaction restored the RECORDED design at min_product_flux 3.91252 and growth 0.091548, matching the recorded figures to every decimal, in two knockout spellings of the same acetate branch.",
+    "did_NOT_survive_unqualified": "The lactate pool gave hexanoate 4 designs; the augmented derived pool gives 2. Stated as a bare count that reads like a 50% loss, and it is not: the designs split into TWO FLUX TIERS. Both designs at the TOP tier (min 3.91252 -- ACALD+ACKr+LDH_D and ACALD+LDH_D+PTAr, the two spellings of the acetate branch) come back; the two that do NOT are both at min **1.964642**, strictly worse, and both require ALCD2x, which the derived pool never contained. So the recovery is 2 of 2 at the top tier and 0 of 2 at the lower tier. The precise claim is 'reach was sufficient for every BEST design', which is stronger than 'sufficient for the recorded design' and still not 'recovers everything'.",
+    "pool_members_missing_from_derived": [
+      "ALCD2x",
+      "FRD2",
+      "FRD3",
+      "LDH_D2",
+      "L_LACD2",
+      "L_LACD3",
+      "MGSA",
+      "POX",
+      "PTA2"
+    ],
+    "what_this_licenses": "building ADAPTIVE REACH as the next derivation attempt. It does NOT show adaptive reach is achievable without circularity -- expanding until the pool contains the rivals requires knowing the rivals, which is the original problem restated. That was registered in advance, not added after.",
+    "flux_tiers": {
+      "top_tier_min_3.91252": {
+        "lactate_pool": 2,
+        "derived_plus_LDH_D": 2,
+        "recovered": "2 of 2"
+      },
+      "lower_tier_min_1.964642": {
+        "lactate_pool": 2,
+        "derived_plus_LDH_D": 0,
+        "recovered": "0 of 2",
+        "blocked_by": "ALCD2x absent from the derived pool"
+      }
+    }
+  }
+}

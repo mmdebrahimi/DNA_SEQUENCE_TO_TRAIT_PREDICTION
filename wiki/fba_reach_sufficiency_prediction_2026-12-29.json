@@ -1,0 +1,15 @@
+{
+  "schema": "fba-reach-sufficiency-prediction-v1",
+  "date": "2026-12-29",
+  "registered_BEFORE_the_run": true,
+  "claim_under_test": "the derived flux neighbourhood lost hexanoate ONLY on REACH -- published in commit for row 725 and in wiki/fba_pool_annotation_routes_2026-12-29.json as 'it failed only on REACH'",
+  "why_this_is_the_right_falsifier": "If reach is the sole gap, then handing the two-step derived pool the ONE reaction it could not reach -- LDH_D, hexanoate's rival three steps upstream -- must restore the design. This does not DERIVE anything; it isolates whether reach is sufficient or merely necessary.",
+  "the_test": "hexanoate, derived two-step flux-ranked pool (14) PLUS LDH_D = 15 candidates, same 0.90 growth floor, same reaction-level knockouts, subsets up to 3.",
+  "PREDICTION": ">=1 growth-coupled design returns, and the recorded design ACALD+ACKr+LDH_D at min_product_flux 3.91252 / growth 0.091548 is among them",
+  "FALSIFIERS_named_in_advance": [
+    "ZERO designs with LDH_D added -> reach is NOT the sole gap and the published claim is too strong; something else also broke and must be found before any adaptive-reach work.",
+    "Designs return but NOT the recorded 3.91252 one -> reach is part of it but the pool is still missing a member of the recorded design, so 'only reach' is still wrong.",
+    "The control (lac__D) stops reproducing -> the harness changed and no hexanoate number here is reportable."
+  ],
+  "what_a_PASS_would_and_would_not_license": "A pass licenses building ADAPTIVE REACH as the next derivation attempt. It does NOT show adaptive reach is achievable without circularity -- expanding until the pool contains the rivals requires knowing the rivals, which is the original problem restated."
+}
