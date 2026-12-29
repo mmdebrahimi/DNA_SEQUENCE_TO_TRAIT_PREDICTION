@@ -1,0 +1,246 @@
+{
+  "schema": "fba-hxa-gene-cost-v1",
+  "date": "2026-12-29",
+  "target": "hxa (EX_hxa_e)",
+  "source_artifact": "wiki/fba_design_second_target_2026-12-29.json",
+  "why": "The second-trait artifact stops at REACTION knockouts; the north-star deliverable is GENES.",
+  "n_stored_designs": 4,
+  "n_coupled_reported": 4,
+  "designs": [
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "LDH_D"
+      ],
+      "n_knockouts": 3,
+      "min_product_flux": 3.91252,
+      "max_product_flux": 6.315198,
+      "growth_per_h": 0.091548,
+      "coupling": "OBLIGATORY",
+      "notes": [
+        "floor = 90% of this strain's own max growth (0.0915 /h)"
+      ],
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1380",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "LDH_D": [
+          "b1380"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "LDH_D": 1
+      },
+      "gene_names": {
+        "b0351": "mhpF",
+        "b1241": "adhE",
+        "b1380": "ldhA",
+        "b1849": "purT",
+        "b2296": "ackA",
+        "b3115": "tdcD"
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "LDH_D"
+      ],
+      "n_knockouts": 3,
+      "min_product_flux": 3.91252,
+      "max_product_flux": 6.315198,
+      "growth_per_h": 0.091548,
+      "coupling": "OBLIGATORY",
+      "notes": [
+        "floor = 90% of this strain's own max growth (0.0915 /h)"
+      ],
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1380",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "LDH_D": [
+          "b1380"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "LDH_D": 1
+      },
+      "gene_names": {
+        "b0351": "mhpF",
+        "b1241": "adhE",
+        "b1380": "ldhA",
+        "b2297": "pta",
+        "b2458": "eutD"
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "LDH_D"
+      ],
+      "n_knockouts": 3,
+      "min_product_flux": 1.964642,
+      "max_product_flux": 6.314246,
+      "growth_per_h": 0.09213,
+      "coupling": "OBLIGATORY",
+      "notes": [
+        "floor = 90% of this strain's own max growth (0.0921 /h)"
+      ],
+      "genes": [
+        "b1241",
+        "b1380",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "LDH_D": [
+          "b1380"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "LDH_D": 1
+      },
+      "gene_names": {
+        "b1241": "adhE",
+        "b1380": "ldhA",
+        "b1478": "adhP",
+        "b1849": "purT",
+        "b2296": "ackA",
+        "b3115": "tdcD"
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "LDH_D"
+      ],
+      "n_knockouts": 3,
+      "min_product_flux": 1.964642,
+      "max_product_flux": 6.314246,
+      "growth_per_h": 0.09213,
+      "coupling": "OBLIGATORY",
+      "notes": [
+        "floor = 90% of this strain's own max growth (0.0921 /h)"
+      ],
+      "genes": [
+        "b1241",
+        "b1380",
+        "b1478",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "LDH_D": [
+          "b1380"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "LDH_D": 1
+      },
+      "gene_names": {
+        "b1241": "adhE",
+        "b1380": "ldhA",
+        "b1478": "adhP",
+        "b2297": "pta",
+        "b2458": "eutD"
+      }
+    }
+  ],
+  "honest_limits": [
+    "Coverage is COMPLETE for hexanoate (4 reported == 4 stored == 4 measured). This is NOT a claim about other targets: acetaldehyde and pyruvate yielded ZERO coupled designs over the same pool, so 1 of 3 new targets generalised.",
+    "Gene costs are a UNION of per-reaction minimal closers: additive only where closers are DISJOINT.",
+    "A minimal closer is NOT unique; n_equivalent_choices ships per reaction so a bench user can pick the easiest gene.",
+    "MAX_CLOSER=3 bounds the closure search to <=3 of a reaction's own genes; a reaction needing 4+ reports NOT closable.",
+    "STOICHIOMETRIC, one model / one target / one anaerobic condition / one 0.90 floor. A hypothesis for the bench, never a validated strain."
+  ],
+  "THE_ANSWER": {
+    "trait": "secrete hexanoate (a C6 fatty acid)",
+    "knockouts": [
+      "ACALD",
+      "PTAr",
+      "LDH_D"
+    ],
+    "genes_to_delete": [
+      "b0351",
+      "b1241",
+      "b1380",
+      "b2297",
+      "b2458"
+    ],
+    "gene_names": {
+      "b0351": "mhpF",
+      "b1241": "adhE",
+      "b1380": "ldhA",
+      "b2297": "pta",
+      "b2458": "eutD"
+    },
+    "gene_cost": 5,
+    "guaranteed_flux_mmol_gDW_h": 3.91252,
+    "growth_per_h": 0.091548,
+    "coupling": "OBLIGATORY -- the cell cannot grow without making the product",
+    "theoretical_max_at_this_strain": 6.315198,
+    "wildtype_baseline_min_flux": 0.0
+  },
+  "CONTRAST_WITH_D_LACTATE": "OPPOSITE SHAPE, and that is the finding. For D-lactate the 63 designs reduce to a TWO-POINT frontier (4 genes -> 10.09747, 6 -> 13.42495) so a bench user faces a real trade, and 4 of the 8 designs the committed record stored are strictly dominated. For hexanoate ONE design wins on BOTH axes -- `ACALD+PTAr+LDH_D` has the highest guaranteed flux (3.91252) AND the lowest gene cost (5) -- the frontier is a SINGLE point and ZERO stored designs are subset-dominated. So there is no decision to make here: gene cost is not a universal second axis, it is a per-target question.",
+  "coverage": "COMPLETE for this target: the artifact reports 4 coupled designs beating baseline and stores 4, so every coupled hexanoate design is measured -- unlike D-lactate, where 63 were reported and 8 stored."
+}
