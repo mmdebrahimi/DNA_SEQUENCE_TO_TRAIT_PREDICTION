@@ -187,12 +187,21 @@ def test_host_fingerprint_with_gpu():
 
 
 def test_ep_profiles_pinned():
-    """Pin the 5 EPs so accidental edits show up in code review."""
+    """Pin the EPs so accidental edits show up in code review.
+
+    Kept as an EXACT-set pin, deliberately: loosening it to a subset check would destroy
+    the drift detection this exists for. Updated 2026-12-29 from 5 to 7 -- the four v0-era
+    (May 2026) profiles described no work this project is currently attempting, so two of
+    today's actually-blocked lanes were added. The FBA designability census is deliberately
+    NOT a profile: its blocker is the compute-placement policy, not a host capability.
+    """
     from scripts.preflight_runnable import EP_PROFILES
     assert set(EP_PROFILES.keys()) == {
         "EP_1A_genome_input",
         "EP_1B_external_benchmark",
         "EP_1_5_architecture_poc",
         "cef_slice",
+        "prospective_lock_scoring",
+        "ecoff_tiering_remaining_drugs",
         "post_push_checklist",
     }

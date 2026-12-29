@@ -1,0 +1,42 @@
+{
+  "schema": "preflight-runnable-revival-v1",
+  "date": "2026-12-29",
+  "headline": "The tool that answers 'what can this host run?' ALREADY EXISTED, was answering a seven-month-old question, and carried a defect that reported an EXISTING file as missing.",
+  "R21_PAID_OFF": {
+    "what_I_was_about_to_do": "build a host-runnability map, having measured that 84 scripts name a data path whose top-level target is absent here, and that wiki/data_inventory.md (dated 2026-11-26) inventories what exists CONCEPTUALLY with exactly one presence/absence mention.",
+    "what_the_prior_art_check_found": "scripts/preflight_runnable.py, built 2026-05-26, does exactly this -- per-EP RUNNABLE / NOT_RUNNABLE / PARTIAL with a missing-capabilities list, read-only, no model loads.",
+    "the_vocabulary_lesson_AGAIN": "I searched for 'host capability map' / 'runnability'. The owner is named `preflight_runnable`. Searching the vocabulary of the thing being BUILT nearly produced a second one; `prior_art.py --touching data/raw` is what surfaced it. Second recorded instance in this repo.",
+    "note_on_the_84": "that raw count is INFLATED -- the regex catches f-string templates like `data/raw/{a.cohort}_*` which are not real paths. Quote it as 'a real class, not an edge case', never as 84 broken scripts."
+  },
+  "WHAT_THE_TOOL_SAYS_ON_THIS_HOST": {
+    "capabilities": "python OK, git OK, pytest OK; gpu MISSING, docker MISSING, amrfinder_db MISSING, refseq_cache MISSING",
+    "gpu_reading_CHECKED_not_trusted": "the 'CPU-only (no CUDA-capable GPU detected)' headline is CORRECT -- verified independently: torch 2.7.1+cu118, cuda.is_available() False, device_count 0. Not a tool defect.",
+    "runnable_today": "1 of 7 -- post_push_checklist only"
+  },
+  "DEFECT_1_cosmetic_but_meaning_inverting": {
+    "symptom": "the one RUNNABLE row printed `caps_missing=<replacement char>` and `files_missing=<replacement char>`",
+    "cause": "an em-dash used for an EMPTY list, printed to a cp1252 console",
+    "why_it_matters": "on the single row where NOTHING is missing, corruption-looking output inverts the meaning -- it reads as broken rather than clean",
+    "fix": "the two STDOUT lines now emit 'none'. The markdown/JSON writers pass encoding='utf-8', so render_markdown's em-dashes are correct IN THE FILE and were deliberately left alone -- checked before editing rather than changing both."
+  },
+  "DEFECT_2_the_real_one_and_PRE_EXISTING": {
+    "symptom": "a profile naming any file outside two hand-written lists was reported MISSING even when the file EXISTED. Surfaced the moment I added a profile citing wiki/prospective_cohort_2026-12-29.tsv (73,361 bytes, committed in f21a110e) -- reported missing.",
+    "cause": "file_checks was seeded ONLY from nt_cache_files + cohort_files; evaluate_ep looks a path up in that dict, and an absent KEY is indistinguishable from an absent FILE.",
+    "why_it_hid": "the four v0-era profiles happened to name only files already in those lists.",
+    "FAILURE_DIRECTION_IS_THE_DANGEROUS_ONE": "a lane that IS runnable reads as BLOCKED -- the opposite of a fail-open. On a host where almost everything is genuinely blocked, a false 'blocked' is invisible.",
+    "fix": "the seed is now DERIVED from every profile's own requires_files, so adding a profile automatically gets its files checked.",
+    "pattern": "SIXTH instance in this repo of a hand-enumerated list beside the data that defines it. Here it is an INCLUSION list rather than an exclusion list -- same mechanism.",
+    "VERIFIED_BOTH_WAYS": {
+      "fixed": "prospective_lock_scoring now reports files_missing=none, with its real blockers honestly named (docker, amrfinder_db)",
+      "not_a_blanket_pass": "ecoff_tiering_remaining_drugs STILL reports both data/raw/oxford files missing -- they genuinely are. The fix sees real absence; it did not mark everything present."
+    }
+  },
+  "PROFILES_ADDED": {
+    "prospective_lock_scoring": "docker + amrfinder_db + the 2026-12-29 cohort TSV",
+    "ecoff_tiering_remaining_drugs": "no capability at all -- ONLY the two Oxford files. Makes visible that three SOURCED-but-never-evaluated drugs need no new ECOFF values and no GPU/Docker.",
+    "DELIBERATELY_ABSENT": "the FBA designability census. Its blocker is the standing COMPUTE-PLACEMENT policy (a ~3.9-day CPU job must not run on this laptop), NOT a missing capability -- cobra and the cached iML1515 are both present here. A policy wall modelled as a capability wall would read as 'this host cannot', which is false, and would invite someone to 'fix' it by running the job locally."
+  },
+  "A_PIN_TEST_CAUGHT_THE_CHANGE": "tests/test_preflight_runnable.py::test_ep_profiles_pinned failed on the added profiles -- its stated purpose is 'so accidental edits show up in code review'. Mine were deliberate, so the pin was updated 5 -> 7 and kept as an EXACT-set pin; loosening it to a subset check would have destroyed the drift detection it exists for. 13/13 pass.",
+  "honest_limits": "the four v0-era profiles were NOT re-validated or retired -- they still describe May-2026 work and still render. reports/ is gitignored, so the generated report is not committed; re-run the tool rather than citing a stale copy.",
+  "host_state_NOT_durable": {"server2": "unreachable, 17th consecutive reading", "docker": "absent"}
+}

@@ -104,6 +104,31 @@ EP_PROFILES: dict[str, dict[str, Any]] = {
         "requires_files": [Path("data/processed/gate_b_mini_cef_cohort.parquet")],
         "note": "Cef cached-strain v0.1 slice. Needs GPU for cef classifier training + Docker for cef mechanism audit.",
     },
+    # --- 2026-12-29: today's actually-blocked lanes. The four profiles above are v0-era
+    # (May 2026) and none of them describes work this project is currently trying to do,
+    # so the tool answered a seven-month-old question. These two use ONLY existing
+    # capability tokens -- no new vocabulary.
+    #
+    # DELIBERATELY ABSENT: the FBA designability census. Its blocker is the standing
+    # COMPUTE-PLACEMENT policy (a ~3.9-day CPU job must not run on this laptop), not a
+    # missing host capability -- cobra and the cached iML1515 are both present here. A
+    # policy wall modelled as a capability wall would read as "this host cannot", which
+    # is false and would invite someone to "fix" it by running the job locally.
+    "prospective_lock_scoring": {
+        "doc_anchor": "wiki/prospective_accrual_sweep_2026-12-29.json",
+        "requires_capabilities": ["docker", "amrfinder_db"],
+        "requires_files": [Path("wiki/prospective_cohort_2026-12-29.tsv")],
+        "note": "Score the 2026-12-29 prospective accrual against the active lock. Docker+AMRFinder are needed per isolate (data/amrfinder_runs is empty, so there are no cache hits). EXPECT source_concentrated on all nine cells -- that is measured, not a fault.",
+    },
+    "ecoff_tiering_remaining_drugs": {
+        "doc_anchor": "wiki/ecoff_cohort_wall_2026-12-29.json",
+        "requires_capabilities": [],
+        "requires_files": [
+            Path("data/raw/oxford/main_data.csv"),
+            Path("data/raw/oxford/amrfinder.tsv"),
+        ],
+        "note": "Run ecoff_tiering_evaluate for ciprofloxacin / ceftriaxone / tetracycline -- SOURCED in the catalog but never evaluated, against gentamicin's lone n=25 stratum. Needs no new ECOFF values and no GPU/Docker: the only blocker is the Oxford deposit, which lives on server2.",
+    },
     "post_push_checklist": {
         "doc_anchor": "wiki/post_codex_push_checklist_2026-05-26.md",
         "requires_capabilities": ["git", "pytest"],
@@ -452,6 +477,19 @@ def main(argv: list[str] | None = None) -> int:
         file_checks[Path(nt).as_posix()] = check_path_exists(nt)
     for c in cohort_files:
         file_checks[Path(c).as_posix()] = check_path_exists(c)
+    # DERIVE the rest from the profiles themselves (2026-12-29). Before this, file_checks was
+    # seeded ONLY from the two hand-written lists above, so a profile naming any OTHER file was
+    # reported MISSING **even when the file existed** -- evaluate_ep looks the path up in this
+    # dict and an absent KEY is indistinguishable from an absent FILE. The four v0-era profiles
+    # happened to name only files already in those lists, so the defect never showed; it
+    # surfaced the moment a profile cited an artifact elsewhere in the tree. That failure
+    # direction is the dangerous one: a lane that IS runnable reads as blocked. Deriving the
+    # seed from the data that defines it is the standing fix for a hand-enumerated list.
+    for _prof in EP_PROFILES.values():
+        for _f in _prof.get("requires_files", []):
+            _k = Path(_f).as_posix()
+            if _k not in file_checks:
+                file_checks[_k] = check_path_exists(Path(_f))
     caps["file_checks"] = file_checks
 
     model_pickle_map: dict[str, dict] = {}
@@ -490,8 +528,13 @@ def main(argv: list[str] | None = None) -> int:
     any_not_runnable = False
     for ep in ep_results:
         verdict = "YES" if ep["runnable"] else "no"
-        miss_caps = ", ".join(ep["missing_capabilities"]) or "—"
-        miss_files = ", ".join(ep["missing_files"]) or "—"
+        # ASCII on the STDOUT path: cp1252 consoles render an em-dash as a replacement
+        # char, so an EMPTY list printed as "-" read as CORRUPTION rather than "nothing
+        # missing" -- which inverts the meaning of the one RUNNABLE row. The markdown and
+        # JSON writers at the bottom of main() pass encoding="utf-8", so their em-dashes
+        # (render_markdown) are correct and deliberately left alone.
+        miss_caps = ", ".join(ep["missing_capabilities"]) or "none"
+        miss_files = ", ".join(ep["missing_files"]) or "none"
         print(f"  {ep['ep_name']:>32s}: runnable={verdict}  caps_missing={miss_caps}  files_missing={miss_files}")
         if not ep["runnable"]:
             any_not_runnable = True
