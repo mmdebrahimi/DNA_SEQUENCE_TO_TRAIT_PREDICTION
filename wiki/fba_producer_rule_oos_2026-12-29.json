@@ -1,0 +1,132 @@
+{
+  "schema": "fba-derived-pool-search-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "regime": "anaerobic",
+  "growth_floor": 0.9,
+  "wildtype_growth": 0.15754,
+  "control": {
+    "best_guaranteed": 13.42495,
+    "committed": 13.42495,
+    "reconciles": true,
+    "n_coupled": 63
+  },
+  "targets": {
+    "lac__L": {
+      "exchange": "EX_lac__L_e",
+      "pool_size": 16,
+      "pool": [
+        "ACALD",
+        "ACKr",
+        "ALCD2x",
+        "FRD2",
+        "FRD3",
+        "LCADi",
+        "LDH_D",
+        "LDH_D2",
+        "L_LACD2",
+        "L_LACD3",
+        "L_LACt2rpp",
+        "MGSA",
+        "PFL",
+        "POX",
+        "PTA2",
+        "PTAr"
+      ],
+      "n_subsets_evaluated": 696,
+      "exhaustive_over_the_pool": true,
+      "n_coupled": 0,
+      "designs": [],
+      "novel_vs_routes": [
+        "LCADi",
+        "L_LACt2rpp"
+      ]
+    },
+    "12ppd__R": {
+      "exchange": "EX_12ppd__R_e",
+      "pool_size": 17,
+      "pool": [
+        "12PPDRtpp",
+        "ACALD",
+        "ACKr",
+        "ALCD2x",
+        "ALR4x",
+        "FRD2",
+        "FRD3",
+        "LDH_D",
+        "LDH_D2",
+        "L_LACD2",
+        "L_LACD3",
+        "MGSA",
+        "PFL",
+        "POX",
+        "PPDOy",
+        "PTA2",
+        "PTAr"
+      ],
+      "n_subsets_evaluated": 833,
+      "exhaustive_over_the_pool": true,
+      "n_coupled": 0,
+      "designs": [],
+      "novel_vs_routes": [
+        "12PPDRtpp",
+        "ALR4x",
+        "PPDOy"
+      ]
+    }
+  },
+  "PRE_REGISTERED_OUTCOME": {
+    "file": ".s2probe/oos_prediction.txt (written BEFORE the run)",
+    "predicted": "designs exist for BOTH lac__L (2 producers) and 12ppd__R (3 producers)",
+    "observed": "ZERO for both",
+    "branch_taken": "BOTH fail -> the rule is REFUTED as a sufficient condition; a low producer count does not predict couplability, and the 4-point pattern was coincidence or confounded with something else.",
+    "note": "the branch and its interpretation were fixed in writing before the result, so this is a refutation rather than a reinterpretation."
+  },
+  "THE_RULE_IS_REFUTED": {
+    "rule": "a target is couplable by <=3 knockouts when FEW reactions PRODUCE its cytosolic metabolite",
+    "status": "REFUTED as a sufficient condition",
+    "all_six_points": [
+      {
+        "target": "hxa",
+        "producers": 2,
+        "designs": 4
+      },
+      {
+        "target": "lac__L",
+        "producers": 2,
+        "designs": 0
+      },
+      {
+        "target": "12ppd__R",
+        "producers": 3,
+        "designs": 0
+      },
+      {
+        "target": "lac__D",
+        "producers": 5,
+        "designs": 63
+      },
+      {
+        "target": "acald",
+        "producers": 10,
+        "designs": 0
+      },
+      {
+        "target": "pyr",
+        "producers": 62,
+        "designs": 0
+      }
+    ],
+    "why_it_is_dead_as_a_predictor": "at 2 producers there is now ONE SUCCESS (hxa, 4 designs) and ONE FAILURE (lac__L, 0). The count has no discriminating power at the low end, which is the only end that would have been useful.",
+    "what_is_NOT_refuted": "the converse -- MANY producers -> NOT couplable -- remains consistent with all six points (10 and 62 both failed, nothing above 5 has ever succeeded). But that direction only says what NOT to try and was never the useful claim.",
+    "retrospective_effect_on_row_793": "row 793's acald 'confirmation' is now WEAK evidence, exactly as that row's own honest_limits said: acald was ALREADY at zero when its producer count was measured, so it was out-of-sample for the POOL question but NOT for the rule's own fit. The limit I stated at the time is the one that bit."
+  },
+  "NO_REPLACEMENT_HYPOTHESIS_IS_OFFERED": "What actually separates lac__D and hxa (designs) from lac__L and 12ppd__R (none) is OPEN. Two obvious candidates are already ruled out by the same table: producer count (above) and headroom -- hxa worked at a wild-type max of 1.814 while 12ppd__R failed at 1.4512 and lac__L at 0.659636, so headroom does not separate them either. Naming a replacement mechanism without testing it would repeat precisely the error this pre-registration caught, so none is named.",
+  "harness_is_sound": "The D-lactate control reconciled EXACTLY in the same run (377 subsets, 63 coupled, best 13.42495 == committed), so both zeros are results about the targets, not a broken search.",
+  "honest_limits": [
+    "Each pool is reactions touching the target's cytosolic form UNION the 14 mixed-acid routes -- lac__L added only 2 novel reactions and 12ppd__R only 3. A null bounds THAT pool, not the target, and these pools are thin.",
+    "Exhaustive to depth 3 only. A 4-knockout design would be invisible.",
+    "ONE model, ONE carbon source, ONE anaerobic regime, ONE 0.90 growth floor.",
+    "n=6 targets total. The refutation of sufficiency rests on a single counterexample pair at 2-3 producers, which is enough to kill a sufficient-condition claim but not enough to characterise what does separate them."
+  ]
+}
