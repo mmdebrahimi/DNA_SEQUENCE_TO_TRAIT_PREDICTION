@@ -1,0 +1,66 @@
+{
+  "schema": "ecoff-tiering-result-v1",
+  "date": "2026-12-29",
+  "drug": "ceftriaxone",
+  "bar": "wiki/ecoff_tiering_acceptance_bar.json",
+  "cohort": "Oxford E. coli bacteraemia deposit",
+  "ecoff_mg_L": 0.125,
+  "ecoff_source_url": "https://mic.eucast.org/search/diagram/4605",
+  "ecoff_is_tentative": true,
+  "clsi_susceptible": 1.0,
+  "clsi_resistant": 4.0,
+  "n_joined": 2870,
+  "n_determinant_carriers": 994,
+  "determinant_rule": {
+    "threshold": 1,
+    "subclass_any": [
+      "CARBAPENEM",
+      "CEPHALOSPORIN"
+    ]
+  },
+  "strata": {
+    "clinically_S_and_NWT": {
+      "n": 2626,
+      "carriage_rate": 0.29131759329779133
+    },
+    "clinically_S_and_WT": {
+      "n": 0,
+      "carriage_rate": null
+    },
+    "clinically_R": {
+      "n": 238,
+      "carriage_rate": 0.9453781512605042
+    }
+  },
+  "permutation": null,
+  "error_rates_vs_clinical_anchor": {
+    "tp": 225,
+    "fp": 769,
+    "tn": 1863,
+    "fn": 13,
+    "vme": 0.0546218487394958,
+    "vme_n": 238,
+    "me": 0.29217325227963525,
+    "me_n": 2632
+  },
+  "error_rates_vs_ecoff_anchor": {
+    "tp": 994,
+    "fp": 0,
+    "tn": 0,
+    "fn": 1876,
+    "vme": 0.6536585365853659,
+    "vme_n": 2870,
+    "me": null,
+    "me_n": 0
+  },
+  "verdict": "INDETERMINATE",
+  "verdict_is_mechanical": "verdict_from_bar applied to the frozen rule; not authored",
+  "honest_limits": [
+    "One organism, one UK region, 2008-2018, one collapsed MIC panel. Oxford is single-source (trips G7, n/a on G2) -- wiki/oxford_gate_screen_2026-09-11.md.",
+    "The discriminating stratum is small. A FALSIFIED or WEAK_DIRECTIONAL verdict at this size is weak evidence against the claim, not a refutation.",
+    "This compares CARRIAGE, not accuracy: which anchor the genotype agrees with better. It does not establish that either anchor predicts clinical outcome.",
+    "A SUPPORTED verdict is NOT grounds to edit mic_tiers.py -- that is sha256-pinned in the v2 prospective lock and changing it restarts the prospective clock. User-authority call.",
+    "The v2 rmt/npmA rescue is INERT on this cohort (zero rmt rows), so it cannot have influenced the result in either direction."
+  ],
+  "NOT_EVALUABLE_READ_THIS_FIRST": "This INDETERMINATE is NOT 'evaluated and inconclusive'. It was produced by running Step 5 (the scorer) BEFORE Step 2 (feasibility), which is an invocation-order mistake, not a result. The authoritative verdict is DEGENERATE_ECOFF_BELOW_PANEL in wiki/ecoff_tiering_feasibility_2026-12-29.json: the ECOFF (0.125 mg/L) lies BELOW this cohort's lowest reported dilution (0.5 mg/L), so EVERY isolate is non-wild-type, the wild-type stratum is empty (n=0) and the anchor can discriminate nothing. No amount of extra data from this cohort fixes it -- the assay's dynamic range does not reach the cut-off."
+}
