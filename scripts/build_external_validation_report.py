@@ -100,6 +100,75 @@ def cluster_weighted_with_ci(preds: dict[str, str], labels: dict[str, object],
     return conf
 
 
+class UnrenderableArtifact(ValueError):
+    """An artifact this roll-up cannot render as a cell -- REFUSED, never blank-filled."""
+
+
+def expand_multidrug(artifact: dict) -> list[dict]:
+    """One artifact -> one-or-more SINGLE-drug artifacts, or REFUSE.
+
+    TWO shapes share the `external-validation-v1` schema string AND the
+    `wiki/external_validation_*.json` namespace:
+
+      * SINGLE-cell -- a top-level `drug` with top-level strict/relaxed/binary. This is
+        what the TMP-SMX scorer emits and what `build_cell` was written against.
+      * MULTI-drug  -- NO top-level `drug`, instead a `drugs` dict of
+        {drug: {strict, relaxed, binary, ...}}. This is what `scripts/oxford_score.py`
+        emits, and `wiki/external_validation_oxford_2026-06-15.json` is one.
+
+    `build_cell` reads a SINGLE top-level `drug`, so the multi-drug shape rendered as ONE
+    cell with `drug=None`, `strict={}`, `binary=None` -- a blank row indistinguishable
+    from a scored external cell, written with exit 0 and a "1 cells" success line. The
+    project's three largest external validations (ciprofloxacin / ceftriaxone /
+    gentamicin, ~2,870 isolates each) were therefore unrenderable on their own standing
+    trust surface. Measured, not inferred: run with `--artifacts <that file>` before this
+    change and the card carries exactly that blank cell.
+
+    REFUSALS, both deliberate: an artifact with NEITHER key cannot be rendered and is
+    refused rather than blank-filled; an artifact with BOTH is ambiguous and is refused
+    rather than silently preferring one. Order is the producer's own `drugs` insertion
+    order, which json preserves, so the card diffs stably.
+
+    CONSIDERED AND REJECTED: rendering an unrenderable artifact as a visible cell carrying a
+    `status: unrenderable` field. That is the disclosure-layer pattern and is arguably more
+    informative, but it adds a new cell state to a trust-surface schema; a refusal naming the
+    producer-side fix is the smaller change, and loud beats half-rendered.
+    """
+    has_one, has_many = artifact.get("drug") is not None, isinstance(artifact.get("drugs"), dict)
+    path = artifact.get("_path", "<artifact>")
+    if has_one and has_many:
+        raise UnrenderableArtifact(
+            f"{path}: carries BOTH a top-level 'drug' and a 'drugs' dict -- ambiguous. "
+            "Refusing rather than silently preferring one shape."
+        )
+    if has_one:
+        return [artifact]
+    if has_many:
+        shared = {k: v for k, v in artifact.items() if k != "drugs"}
+        out = []
+        for name, blk in artifact["drugs"].items():
+            if not isinstance(blk, dict):
+                raise UnrenderableArtifact(f"{path}: drugs[{name!r}] is not a dict")
+            if not any(k in blk for k in ("strict", "relaxed", "binary")):
+                raise UnrenderableArtifact(
+                    f"{path}: drugs[{name!r}] is UNTIERED -- it carries metrics "
+                    f"({', '.join(sorted(k for k in ('n_scored', 'sens', 'spec') if k in blk))}) "
+                    "directly, with no strict/relaxed/binary key and no top-level "
+                    "'primary_metric' naming which tier they are. Refusing rather than filing "
+                    "them under a tier the artifact never claimed: on this card strict-vs-binary "
+                    "is load-bearing (strict over-excludes gold-standard labels), so a guessed "
+                    "tier is a mislabel on a trust surface. FIX IS PRODUCER-SIDE: emit the metrics "
+                    "under their tier, or declare 'primary_metric'."
+                )
+            out.append({**shared, "drug": name, "strict": blk.get("strict", {}),
+                        "relaxed": blk.get("relaxed", {}), "binary": blk.get("binary")})
+        return out
+    raise UnrenderableArtifact(
+        f"{path}: has neither a top-level 'drug' nor a 'drugs' dict, so it cannot be "
+        "rendered as a cell. Refusing rather than emitting a blank cell that looks scored."
+    )
+
+
 def build_cell(artifact: dict, lineage: dict | None) -> dict:
     """One report-card cell from an artifact + an optional clonality block.
 
@@ -245,8 +314,9 @@ def main() -> int:
         allow_unscoped_glob=a.allow_unscoped_glob, allow_degraded=a.allow_degraded)
     cells = []
     for art in artifacts:
-        lineage = None if a.no_clonality else compute_lineage_for_cohort(art, threshold=a.threshold)
-        cells.append(build_cell(art, lineage))
+        for one in expand_multidrug(art):          # refuse-or-expand; never a blank cell
+            lineage = None if a.no_clonality else compute_lineage_for_cohort(one, threshold=a.threshold)
+            cells.append(build_cell(one, lineage))
 
     out_json = Path(a.wiki_dir) / f"{OUR_REPORT_CARD}.json"
     out_md = Path(a.wiki_dir) / f"{OUR_REPORT_CARD}.md"
