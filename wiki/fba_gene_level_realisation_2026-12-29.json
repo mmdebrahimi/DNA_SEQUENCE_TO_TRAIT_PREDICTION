@@ -1,0 +1,316 @@
+{
+  "schema": "fba-gene-level-realisation-v1",
+  "date": "2026-12-29",
+  "question": "The census and the 2026-11-19 lactate result both knock out REACTIONS. The north star asks for GENOME edits. Do the published designs survive translation into gene deletions?",
+  "verdict": "ALL_EIGHT_SURVIVE_AND_TWO_GET_STRONGER",
+  "why_this_was_worth_measuring": "dna_decode/fba/design.py line 198 records 'GENE level is strictly weaker than REACTION level, and not by a little', citing that knocking out b0903 (pflB) leaves PFL fully open. PFL sits in all 8 top designs, so the flagship result looked at risk.",
+  "THE_WARNING_STANDS_AND_IS_NOT_WHAT_WAS_TESTED": "that note is about NAIVE one-gene-per-reaction substitution, and it is correct -- b0903 alone does NOT close PFL (the measured closer is b3952+b0902). This probe asked a DIFFERENT question: does the design survive when each reaction is closed by its MINIMAL SUFFICIENT gene set? Do not read this as overturning the note.",
+  "minimal_gene_set_that_actually_closes_each_reaction": {
+    "ACALD": [
+      "b1241",
+      "b0351"
+    ],
+    "ACKr": [
+      "b3115",
+      "b1849",
+      "b2296"
+    ],
+    "ALCD2x": [
+      "b1241",
+      "b1478"
+    ],
+    "FRD2": [
+      "b4152"
+    ],
+    "LDH_D2": [
+      "b2133"
+    ],
+    "PFL": [
+      "b0902",
+      "b3951"
+    ],
+    "POX": [
+      "b0871"
+    ],
+    "PTAr": [
+      "b2458",
+      "b2297"
+    ]
+  },
+  "isozymes_are_the_whole_story": {
+    "ACKr": "3 genes (b3115+b2296+b1849) -- three isozymes, all must go",
+    "ACALD": "2",
+    "ALCD2x": "2",
+    "PTAr": "2",
+    "PFL": "2 (b3952+b0902), NOT b0903",
+    "FRD2": "1 (b4154) -- an AND rule, so any subunit suffices",
+    "LDH_D2": "1",
+    "POX": "1"
+  },
+  "the_flagship_design_at_genome_level": {
+    "reaction_form": [
+      "PTAr",
+      "ACALD",
+      "PFL"
+    ],
+    "gene_form": [
+      "b0351",
+      "b0902",
+      "b1241",
+      "b2297",
+      "b2458",
+      "b3952"
+    ],
+    "n_reactions": 3,
+    "n_genes": 6,
+    "reading": "a 3-knockout design is SIX gene deletions. Quoting '3 knockouts' understates the genetic footprint by 2x."
+  },
+  "per_design": [
+    {
+      "reaction_design": [
+        "PTAr",
+        "ACALD",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b2297",
+        "b2458",
+        "b3951"
+      ],
+      "n_genes": 6,
+      "rxn_min_product": 13.42495,
+      "gene_min_product": 13.424949997808532,
+      "rxn_growth": 0.115583,
+      "gene_growth": 0.11558267669931609,
+      "collateral_reactions_also_closed": [
+        "OBTFL",
+        "PTA2"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "ACKr",
+        "ALCD2x",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3951"
+      ],
+      "n_genes": 7,
+      "rxn_min_product": 13.42495,
+      "gene_min_product": 13.424949997806467,
+      "rxn_growth": 0.115583,
+      "gene_growth": 0.11558267669931792,
+      "collateral_reactions_also_closed": [
+        "ALCD19",
+        "GART",
+        "OBTFL",
+        "PPAKr"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "PTAr",
+        "ALCD2x",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458",
+        "b3951"
+      ],
+      "n_genes": 6,
+      "rxn_min_product": 13.42495,
+      "gene_min_product": 13.424949997806136,
+      "rxn_growth": 0.115583,
+      "gene_growth": 0.1155826766993116,
+      "collateral_reactions_also_closed": [
+        "ALCD19",
+        "OBTFL",
+        "PTA2"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "ACKr",
+        "ACALD",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3951"
+      ],
+      "n_genes": 7,
+      "rxn_min_product": 13.42495,
+      "gene_min_product": 13.424949997810117,
+      "rxn_growth": 0.115583,
+      "gene_growth": 0.11558267669931467,
+      "collateral_reactions_also_closed": [
+        "GART",
+        "OBTFL",
+        "PPAKr"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "FRD2",
+        "ACALD",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b3951",
+        "b4152"
+      ],
+      "n_genes": 5,
+      "rxn_min_product": 10.097466,
+      "gene_min_product": 14.973881753415377,
+      "rxn_growth": 0.115879,
+      "gene_growth": 0.11554660922627835,
+      "collateral_reactions_also_closed": [
+        "FRD3",
+        "OBTFL"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "POX",
+        "ACALD",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0351",
+        "b0871",
+        "b0902",
+        "b1241",
+        "b3951"
+      ],
+      "n_genes": 5,
+      "rxn_min_product": 10.097466,
+      "gene_min_product": 10.09746564544211,
+      "rxn_growth": 0.115879,
+      "gene_growth": 0.11587930028984945,
+      "collateral_reactions_also_closed": [
+        "OBTFL"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "FRD2",
+        "ALCD2x",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3951",
+        "b4152"
+      ],
+      "n_genes": 5,
+      "rxn_min_product": 10.097466,
+      "gene_min_product": 15.698786970445303,
+      "rxn_growth": 0.115879,
+      "gene_growth": 0.11554660922629428,
+      "collateral_reactions_also_closed": [
+        "ALCD19",
+        "FRD3",
+        "OBTFL"
+      ],
+      "verdict": "PRESERVED"
+    },
+    {
+      "reaction_design": [
+        "LDH_D2",
+        "ALCD2x",
+        "PFL"
+      ],
+      "n_reactions": 3,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b2133",
+        "b3951"
+      ],
+      "n_genes": 5,
+      "rxn_min_product": 10.097466,
+      "gene_min_product": 10.097465645438819,
+      "rxn_growth": 0.115879,
+      "gene_growth": 0.11587930028984395,
+      "collateral_reactions_also_closed": [
+        "ALCD19",
+        "OBTFL"
+      ],
+      "verdict": "PRESERVED"
+    }
+  ],
+  "two_designs_get_STRONGER_and_the_mechanism_is_MEASURED": {
+    "FRD2+ACALD+PFL": {
+      "rxn_min": 10.0975,
+      "gene_min": 14.9739,
+      "collateral": [
+        "FRD3",
+        "OBTFL"
+      ]
+    },
+    "FRD2+ALCD2x+PFL": {
+      "rxn_min": 10.0975,
+      "gene_min": 15.6988,
+      "collateral": [
+        "ALCD19",
+        "FRD3",
+        "OBTFL"
+      ]
+    },
+    "mechanism": "b4154 closes FRD2 AND its sibling FRD3. The reaction-level design left FRD3 open as an ESCAPE ROUTE; the gene-level realisation closes it too, so the guaranteed floor rises. Diffed by closed-reaction set, not inferred.",
+    "EVERY design also closes OBTFL": "PFL's closing genes (b3952+b0902) serve OBTFL too, so all 8 designs close >=1 reaction beyond those named."
+  },
+  "the_tradeoff_is_visible_not_hidden": "the two stronger designs grow slightly LESS (0.1159 -> 0.1155 /h). More product, marginally less growth, and a larger genetic footprint.",
+  "honest_limits": [
+    "EIGHT designs, ONE target (D-lactate), ONE condition (anaerobic, glucose), ONE model. Not a general claim about gene-level realisability.",
+    "'PRESERVED' for 6 of 8 means min_product matched within 1e-3: 13.4250 -> 13.4249 is solver tolerance, NOT a measured change.",
+    "STRONGER IS NOT AUTOMATICALLY BETTER -- closing more reactions means a bigger genetic footprint and more unmodelled burden. FBA models no regulation, kinetics, toxicity or burden, so this remains a HYPOTHESIS FOR THE BENCH.",
+    "Gene closers were searched over <=3 of each reaction's OWN genes. All were closable, so the bound never bound -- but a reaction needing 4+ would have been reported as not closable.",
+    "The CENSUS NOW RUNNING is reaction-level. Its eventual headline is about REACTION designs; this probe shows translation is favourable for ONE target and does NOT license assuming it for the other 78."
+  ],
+  "consequence_for_the_census_headline": "the aggregator's reading rules now state the search is reaction-level and that a genome-level realisation needs the minimal closing gene set per reaction, which is typically LARGER than the knockout count.",
+  "reproduce": "uv run python scripts/fba_gene_level_realisation.py --out <path>",
+  "collateral_range": {
+    "min": 1,
+    "max": 4,
+    "note": "every design closes OBTFL at minimum (PFL's genes serve it); the ACKr designs also close GART and PPAKr. So a '3-knockout' design closes 4 to 7 reactions at genome level."
+  }
+}

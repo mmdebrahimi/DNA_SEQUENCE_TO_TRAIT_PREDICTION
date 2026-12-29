@@ -199,6 +199,15 @@ def main():
                                   "zero at a wider cap reproduces a known answer")}
 
     rep["READING_RULES"] = {
+        "the_search_is_REACTION_level_not_GENE_level": (
+            "every knockout here is a REACTION knockout. A GENOME edit is a GENE deletion, and "
+            "closing one reaction usually needs SEVERAL gene deletions because of isozymes -- "
+            "measured 2026-12-29 on the published D-lactate designs, a 3-reaction design is SIX "
+            "gene deletions (wiki/fba_gene_level_realisation_2026-12-29.json). Translation was "
+            "FAVOURABLE for that one target (all 8 designs survived, 2 got stronger because a gene "
+            "also closes a sibling reaction the reaction-level design left open) -- but that is ONE "
+            "target, and nothing here licenses assuming it for the others. Never quote a knockout "
+            "count as a genome-edit count."),
         "a_zero_is_never_a_theorem": ("0 of 85 targets are impossible by construction at the run's 0.90 "
             "floor, so a zero means NO DESIGN FOUND IN THE SEARCHED POOL AT DEPTH <=3 under this one "
             "condition and floor -- never 'this product cannot be forced'"),
