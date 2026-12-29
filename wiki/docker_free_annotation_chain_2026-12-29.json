@@ -1,24 +1,78 @@
 {
   "date": "2026-12-29",
-  "headline": "The genome-map homology tier needs NEITHER Docker NOR a binary: pyrodigal + pyhmmer run the whole gene-calling -> domain-annotation chain locally, measured end-to-end on a real cohort genome at ~0.2-0.7 h per genome for all of Pfam-A.",
+  "headline": "The genome-map homology tier needs NEITHER Docker NOR a binary: pyrodigal + pyhmmer run the whole gene-calling -> domain-annotation chain locally, measured end-to-end on a real cohort genome at ~0.44-1.78 h per genome for all of Pfam-A.",
   "why_this_was_found": "Tick 27 settled that 580/580 provdisjoint genomes are present on D: and that the AMRFinder lanes are blocked by the Docker DAEMON alone. That made the R8 frame check the obvious next move: Bakta-via-Docker is a METHOD; the TARGET is genes-plus-domains from a genome FASTA. Nobody had asked whether a different method reaches the same target.",
   "measured_chain": {
     "input": "D:/dna_decode_xfer/raw/escherichia_coli_shigella_provdisjoint_ciprofloxacin/refseq/GCA_000770275.1/genome.fna (5,119,395 bytes, staged to local scratch because D: is repair-flagged)",
     "contigs": 92,
     "total_bp": 5046460,
-    "pyrodigal": {"version": "3.7.1", "wheel": "pyrodigal-3.7.1-cp311-cp311-win_amd64.whl", "mode": "single-genome, trained on the real sequence", "cds_called": 4760, "seconds": 8.4},
-    "pyhmmer": {"version": "0.12.3", "hmm": "PF00521.28 DNA_topoisoIV, M=431, fetched from InterPro", "hits_E_lt_1e-5": 2, "seconds": 0.1,
-      "top_hits": [{"protein": "JRKU01000001.1_228", "score": 530.24, "evalue": 9.52e-160}, {"protein": "JRKU01000017.1_105", "score": 454.62, "evalue": 8.47e-137}]},
+    "pyrodigal": {
+      "version": "3.7.1",
+      "wheel": "pyrodigal-3.7.1-cp311-cp311-win_amd64.whl",
+      "mode": "single-genome, trained on the real sequence",
+      "cds_called": 4760,
+      "seconds": 8.4
+    },
+    "pyhmmer": {
+      "version": "0.12.3",
+      "hmm": "PF00521.28 DNA_topoisoIV, M=431, fetched from InterPro",
+      "hits_E_lt_1e-5": 2,
+      "seconds": 0.1,
+      "top_hits": [
+        {
+          "protein": "JRKU01000001.1_228",
+          "score": 530.24,
+          "evalue": 9.52e-160
+        },
+        {
+          "protein": "JRKU01000017.1_105",
+          "score": 454.62,
+          "evalue": 8.47e-137
+        }
+      ]
+    },
     "verdict": "DOCKER_FREE_ANNOTATION_CHAIN_WORKS"
   },
   "why_the_positive_control_lands": "PF00521 is the topoisomerase domain shared by gyrA and parC, so the biologically correct answer on an E. coli genome is EXACTLY TWO genes. The chain returned exactly two, each at an E-value below 1e-136. A broken gene-caller or a mis-digitized protein block returns zero or dozens, not two at those scores.",
   "cost_of_a_full_pfam_scan": {
     "method": "five Pfam HMMs of differing length timed against the same 4,760-protein block",
-    "per_hmm": [{"acc": "PF00521.28", "M": 431, "s": 0.06}, {"acc": "PF00005.34", "M": 137, "s": 0.29}, {"acc": "PF00072.31", "M": 111, "s": 0.04}, {"acc": "PF13561.14", "M": 236, "s": 0.15}, {"acc": "PF00589.28", "M": 172, "s": 0.05}],
+    "per_hmm": [
+      {
+        "acc": "PF00521.28",
+        "M": 431,
+        "s": 0.06
+      },
+      {
+        "acc": "PF00005.34",
+        "M": 137,
+        "s": 0.29
+      },
+      {
+        "acc": "PF00072.31",
+        "M": 111,
+        "s": 0.04
+      },
+      {
+        "acc": "PF13561.14",
+        "M": 236,
+        "s": 0.15
+      },
+      {
+        "acc": "PF00589.28",
+        "M": 172,
+        "s": 0.05
+      }
+    ],
     "mean_s_per_hmm": 0.12,
-    "extrapolation": "21,979 Pfam-A families -> 0.7 h single-threaded, ~0.2 h at 4 threads, per genome",
+    "extrapolation": "53,275 Pfam 39.0 families -> 1.78 h single-threaded, ~0.44 h at 4 threads, per genome",
     "my_premise_was_wrong_and_measured_so": "I expected cost to scale with model length M. It does NOT: the LONGEST model (M=431) was the FASTEST at 0.06 s and a 137-residue model the slowest at 0.29 s, a 7x spread with no relation to M. Cost tracks the number of candidate hits the pipeline has to score, not the model's size. So a mean over five models is a weak sample in a direction I cannot predict from M, and the extrapolation is a ROUGH figure, not a measurement.",
-    "other_caveats": ["extrapolated from 5 of ~21,979 families", "real hmmsearch amortises setup and threads across a pressed database, so the true figure is probably LOWER, not higher", "Pfam-A.hmm.gz is 658,389,433 bytes and the hmmpress-INDEXED form is larger; it goes on D:, never C:"]
+    "other_caveats": [
+      "extrapolated from 5 of ~21,979 families",
+      "real hmmsearch amortises setup and threads across a pressed database, so the true figure is probably LOWER, not higher",
+      "Pfam-A.hmm.gz is 658,389,433 bytes and the hmmpress-INDEXED form is larger; it goes on D:, never C:"
+    ],
+    "family_count_source": "ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam.version.gz -- 'Pfam release 39.0 / Pfam-A families 53275 / Date 2026-09 / Based on UniProtKB 2026_02'",
+    "CORRECTION": "CORRECTED 2026-12-29 (same day): this said 21,979 families -> ~0.7 h / ~0.2 h. THAT FAMILY COUNT WAS A LITERAL I PUT IN MY OWN SCRIPT AND NEVER MEASURED. Read from the release file (ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam.version.gz): Pfam release 39.0, 2026-09, **53,275 families** -- 2.42x more. At the same measured 0.12 s/HMM that is **1.78 h single-threaded, 0.44 h at 4 threads**, per genome. The CONCLUSION survives (under half an hour on four cores is still not 'heavy infra') but the FIGURE was 2.4x optimistic, and it is exactly the class of error this project keeps recording: a number asserted from memory INSIDE a measurement, wearing the measurement's credibility."
   },
   "what_this_does_NOT_do": [
     "It is NOT a Bakta replacement. Bakta db-light also calls rRNA/tRNA/CRISPR, assigns curated gene names, and produces the 4-tier annotation the existing genome-map re-tiers. This chain gives CDS coordinates plus Pfam domains and nothing else.",
@@ -26,6 +80,6 @@
     "ONE genome, ONE organism. Gene-calling accuracy was not scored against a reference annotation; only the PF00521 positive control was checked.",
     "No pathway/KEGG or eggNOG probe was run. Those halves of candidate row 4 remain UNTESTED."
   ],
-  "consequence_for_the_row_4_scope_call": "The ledger's candidate row 4 priced the homology tier as 'heavy infra - hmmer binary + Pfam-A DB'. Both halves are now measured false: the binary is a pip wheel that installs in 1.3 s, the DB is a 0.66 GB download, and a whole-genome scan is sub-hour on this laptop. The scope question is no longer 'can we afford the infrastructure' but 'is a Pfam domain tier worth building', which is a genuinely different and much cheaper question.",
+  "consequence_for_the_row_4_scope_call": "The ledger's candidate row 4 priced the homology tier as 'heavy infra - hmmer binary + Pfam-A DB'. Both halves are now measured false: the binary is a pip wheel that installs in 1.3 s, the DB is a 0.66 GB download, and a whole-genome scan is ~0.44 h on four cores / 1.78 h on one (CORRECTED from a 2.42x-optimistic figure). The scope question is no longer 'can we afford the infrastructure' but 'is a Pfam domain tier worth building', which is a genuinely different and much cheaper question.",
   "hazard": "pyrodigal 3.7.1 and pyhmmer 0.12.3 are INSTALLED BUT UNDECLARED in pyproject.toml, so the next `uv sync` removes both. Restore with `uv pip install pyrodigal==3.7.1 pyhmmer==0.12.3`. Do NOT declare them unless the tier is authorised."
 }
