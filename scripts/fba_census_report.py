@@ -70,6 +70,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("shards", nargs="+")
     ap.add_argument("--cap", type=int, required=True)
+    ap.add_argument("--unrealisable",
+                    help="JSON from scripts/fba_unrealisable_reactions.py. FLAGS any design whose "
+                         "knockouts include a reaction that cannot be a genome edit (no gene rule, "
+                         "or a biomass pseudo-reaction). It FLAGS, never drops -- the reaction-level "
+                         "result stays a valid answer to the reaction-level question.")
     ap.add_argument("--interim", action="store_true",
                     help="read a RUNNING census: re-denominate the headline over the records that "
                          "exist instead of refusing. The claim becomes 'of the N measured so far', "
@@ -157,6 +162,35 @@ def main():
                 row["PRACTICALLY_MEANINGLESS"] = ("wild-type ceiling is %g -- a design here is "
                                                   "arithmetically real and practically meaningless" % cap_t)
         best.append(row)
+    # Flag designs that cannot be realised as a GENOME edit. The census filters candidates on
+    # graph topology and capacity but NOT on "could you actually delete this in a cell" -- a filter
+    # design.py has at two sites ("A strain design must be a GENETIC edit"). Measured 2026-12-29:
+    # capacity ranking incidentally removes MOST orphans (8 candidates -> 1 pool member on one
+    # target, 0 biomass survivors on two), so the impact is far below the candidate rate.
+    if a.unrealisable:
+        with open(a.unrealisable) as f:
+            unreal = set(json.load(f)["unrealisable_union"])
+        n_flagged = 0
+        for row in best:
+            bad = sorted(set(row.get("knockouts") or []) & unreal)
+            if bad:
+                n_flagged += 1
+                row["NOT_A_GENOME_EDIT"] = (
+                    "knockout(s) %s cannot be realised by any gene deletion (no gene rule, or a "
+                    "biomass pseudo-reaction), so this representative is not a strain design"
+                    % ", ".join(bad))
+                row["unrealisable_knockouts"] = bad
+        rep["genome_realisability"] = {
+            "source": a.unrealisable, "n_unrealisable_reactions": len(unreal),
+            "n_designs_flagged": n_flagged, "n_designs_checked": len(best),
+            "THIS_FLAGS_THE_REPRESENTATIVE_ONLY": (
+                "each row is ONE representative of an equivalence class; a target whose "
+                "representative is flagged may still have a realisable sibling design that this "
+                "census did not record. A flag is therefore NOT a zero."),
+            "direction_of_the_defect": (
+                "the missing filter can only ADD candidates, so it can only OVER-count "
+                "designability -- the dangerous direction, which is why this flag exists"),
+        }
     rep["designs"] = best
 
     # (f) SPLIT THE ZEROS. A bare zero count is uninterpretable: a zero whose cap did NOT bind is

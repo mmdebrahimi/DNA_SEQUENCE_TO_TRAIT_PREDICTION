@@ -189,3 +189,73 @@ def test_interim_on_a_COMPLETE_run_is_a_no_op(tmp_path):
     assert code_i == 0 and code_s == 0
     assert "INTERIM" not in di
     assert di["headline"] == ds["headline"]
+
+
+# ---- --unrealisable: a design can couple and still not be a genome edit ----
+
+def _design_rec(target, knockouts):
+    r = _rec(target)
+    r["n_designs"] = 1
+    r["best"] = {"knockouts": list(knockouts), "min_product": 5.0, "growth": 0.1,
+                 "max_product": 9.0}
+    return r
+
+
+def _unreal_file(tmp, ids):
+    p = tmp / "u.json"
+    p.write_text(json.dumps({"unrealisable_union": list(ids)}))
+    return p
+
+
+def _run_u(tmp, recs, unreal_ids, expected=None):
+    p = tmp / "s.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    r = subprocess.run([sys.executable, str(SCRIPT), str(p), "--cap", "80",
+                        "--expected", str(expected if expected is not None else len(recs)),
+                        "--unrealisable", str(_unreal_file(tmp, unreal_ids))],
+                       capture_output=True, text=True)
+    return r.returncode, json.loads(r.stdout)
+
+
+def test_a_design_containing_an_unrealisable_reaction_is_FLAGGED(tmp_path):
+    """LALDO3 has no gene rule and was MEASURED surviving capacity ranking into a real pool."""
+    code, d = _run_u(tmp_path, [_design_rec("EX_a_e", ["PTAr", "LALDO3", "PFL"])], ["LALDO3"])
+    assert code == 0
+    row = d["designs"][0]
+    assert row["unrealisable_knockouts"] == ["LALDO3"]
+    assert "NOT_A_GENOME_EDIT" in row
+    assert d["genome_realisability"]["n_designs_flagged"] == 1
+
+
+def test_a_gene_closable_design_is_NOT_flagged(tmp_path):
+    """Non-vacuity in the other direction -- a flag that fires on everything says nothing."""
+    code, d = _run_u(tmp_path, [_design_rec("EX_a_e", ["PTAr", "ACALD", "PFL"])], ["LALDO3"])
+    row = d["designs"][0]
+    assert "NOT_A_GENOME_EDIT" not in row and "unrealisable_knockouts" not in row
+    assert d["genome_realisability"]["n_designs_flagged"] == 0
+
+
+def test_the_flag_DOES_NOT_DROP_the_record_or_change_the_headline(tmp_path):
+    """Load-bearing: the reaction-level result is still a valid answer to the reaction-level
+    question. Flagging must not silently delete it, or the headline would move."""
+    recs = [_design_rec("EX_a_e", ["PTAr", "LALDO3", "PFL"])]
+    _, flagged = _run_u(tmp_path, recs, ["LALDO3"])
+    _, plain = _run(tmp_path, recs)
+    assert flagged["headline"] == plain["headline"]
+    assert len(flagged["designs"]) == len(plain["designs"]) == 1
+    assert flagged["designs"][0]["min_product"] == plain["designs"][0]["min_product"]
+
+
+def test_without_the_flag_there_is_NO_realisability_block(tmp_path):
+    """Opt-in: the default report is byte-comparable to before this feature existed."""
+    _, d = _run(tmp_path, [_design_rec("EX_a_e", ["PTAr", "LALDO3", "PFL"])])
+    assert "genome_realisability" not in d
+    assert "NOT_A_GENOME_EDIT" not in d["designs"][0]
+
+
+def test_a_zero_design_record_reports_CHECKED_ZERO_not_a_clean_bill(tmp_path):
+    """The real 4-record run checked 0 designs. That must read as 'examined nothing', never
+    as 'nothing wrong' -- the passed-while-checking-nothing trap."""
+    _, d = _run_u(tmp_path, [_rec("EX_a_e", designs=0)], ["LALDO3"])
+    g = d["genome_realisability"]
+    assert g["n_designs_checked"] == 0 and g["n_designs_flagged"] == 0
