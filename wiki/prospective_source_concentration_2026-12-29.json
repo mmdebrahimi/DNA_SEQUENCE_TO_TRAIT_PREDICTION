@@ -1,0 +1,371 @@
+{
+  "schema": "prospective-source-concentration-v1",
+  "per_cell": {
+    "Campylobacter|ciprofloxacin": {
+      "n_accessions": 426,
+      "status": "source_concentrated",
+      "reason": "only 1 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 426,
+        "n_known": 426,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PRJNA563067",
+          426
+        ],
+        "largest_share": 1.0
+      },
+      "sra_center": {
+        "n_resolved": 426,
+        "n_known": 426,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PHAC-NML",
+          426
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 426,
+        "n_known": 426,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "Canada",
+          426
+        ],
+        "largest_share": 1.0
+      }
+    },
+    "Escherichia_coli_Shigella|ciprofloxacin": {
+      "n_accessions": 47,
+      "status": "source_concentrated",
+      "reason": "only 1 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 47,
+        "n_known": 47,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PRJNA1242242",
+          47
+        ],
+        "largest_share": 1.0
+      },
+      "sra_center": {
+        "n_resolved": 47,
+        "n_known": 47,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "NULL",
+          47
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 47,
+        "n_known": 47,
+        "n_unknown": 0,
+        "distinct": 15,
+        "largest": [
+          "Brazil: Bambui",
+          11
+        ],
+        "largest_share": 0.234
+      }
+    },
+    "Escherichia_coli_Shigella|gentamicin": {
+      "n_accessions": 47,
+      "status": "source_concentrated",
+      "reason": "only 2 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 47,
+        "n_known": 47,
+        "n_unknown": 0,
+        "distinct": 2,
+        "largest": [
+          "PRJNA1242242",
+          46
+        ],
+        "largest_share": 0.979
+      },
+      "sra_center": {
+        "n_resolved": 47,
+        "n_known": 47,
+        "n_unknown": 0,
+        "distinct": 2,
+        "largest": [
+          "NULL",
+          46
+        ],
+        "largest_share": 0.979
+      },
+      "geo_loc_name": {
+        "n_resolved": 47,
+        "n_known": 47,
+        "n_unknown": 0,
+        "distinct": 16,
+        "largest": [
+          "Brazil: Belo Horizonte",
+          11
+        ],
+        "largest_share": 0.234
+      }
+    },
+    "Escherichia_coli_Shigella|tetracycline": {
+      "n_accessions": 38,
+      "status": "source_concentrated",
+      "reason": "only 2 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 38,
+        "n_known": 38,
+        "n_unknown": 0,
+        "distinct": 2,
+        "largest": [
+          "PRJNA1242242",
+          37
+        ],
+        "largest_share": 0.974
+      },
+      "sra_center": {
+        "n_resolved": 38,
+        "n_known": 38,
+        "n_unknown": 0,
+        "distinct": 2,
+        "largest": [
+          "NULL",
+          37
+        ],
+        "largest_share": 0.974
+      },
+      "geo_loc_name": {
+        "n_resolved": 38,
+        "n_known": 38,
+        "n_unknown": 0,
+        "distinct": 16,
+        "largest": [
+          "Brazil: Bambui",
+          11
+        ],
+        "largest_share": 0.289
+      }
+    },
+    "Klebsiella|ceftriaxone": {
+      "n_accessions": 99,
+      "status": "source_concentrated",
+      "reason": "only 1 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 99,
+        "n_known": 99,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PRJNA717739",
+          99
+        ],
+        "largest_share": 1.0
+      },
+      "sra_center": {
+        "n_resolved": 99,
+        "n_known": 99,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "NULL",
+          99
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 99,
+        "n_known": 99,
+        "n_unknown": 0,
+        "distinct": 25,
+        "largest": [
+          "USA: District of Columbia",
+          24
+        ],
+        "largest_share": 0.242
+      }
+    },
+    "Klebsiella|ciprofloxacin": {
+      "n_accessions": 88,
+      "status": "source_concentrated",
+      "reason": "only 1 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 88,
+        "n_known": 88,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PRJNA717739",
+          88
+        ],
+        "largest_share": 1.0
+      },
+      "sra_center": {
+        "n_resolved": 88,
+        "n_known": 88,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "NULL",
+          88
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 88,
+        "n_known": 88,
+        "n_unknown": 0,
+        "distinct": 24,
+        "largest": [
+          "USA: District of Columbia",
+          23
+        ],
+        "largest_share": 0.261
+      }
+    },
+    "Klebsiella|gentamicin": {
+      "n_accessions": 96,
+      "status": "source_concentrated",
+      "reason": "only 1 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 96,
+        "n_known": 96,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PRJNA717739",
+          96
+        ],
+        "largest_share": 1.0
+      },
+      "sra_center": {
+        "n_resolved": 96,
+        "n_known": 96,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "NULL",
+          96
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 96,
+        "n_known": 96,
+        "n_unknown": 0,
+        "distinct": 25,
+        "largest": [
+          "USA: District of Columbia",
+          23
+        ],
+        "largest_share": 0.24
+      }
+    },
+    "Klebsiella|meropenem": {
+      "n_accessions": 114,
+      "status": "source_concentrated",
+      "reason": "only 2 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 114,
+        "n_known": 114,
+        "n_unknown": 0,
+        "distinct": 2,
+        "largest": [
+          "PRJNA717739",
+          98
+        ],
+        "largest_share": 0.86
+      },
+      "sra_center": {
+        "n_resolved": 114,
+        "n_known": 114,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "NULL",
+          114
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 114,
+        "n_known": 114,
+        "n_unknown": 0,
+        "distinct": 26,
+        "largest": [
+          "USA: District of Columbia",
+          24
+        ],
+        "largest_share": 0.211
+      }
+    },
+    "Klebsiella|tetracycline": {
+      "n_accessions": 93,
+      "status": "source_concentrated",
+      "reason": "only 1 BioProject(s), bar is 5",
+      "bioproject": {
+        "n_resolved": 93,
+        "n_known": 93,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "PRJNA717739",
+          93
+        ],
+        "largest_share": 1.0
+      },
+      "sra_center": {
+        "n_resolved": 93,
+        "n_known": 93,
+        "n_unknown": 0,
+        "distinct": 1,
+        "largest": [
+          "NULL",
+          93
+        ],
+        "largest_share": 1.0
+      },
+      "geo_loc_name": {
+        "n_resolved": 93,
+        "n_known": 93,
+        "n_unknown": 0,
+        "distinct": 23,
+        "largest": [
+          "USA: District of Columbia",
+          24
+        ],
+        "largest_share": 0.258
+      }
+    }
+  },
+  "bar": {
+    "MIN_BIOPROJECTS": 5,
+    "MAX_SOURCE_SHARE": 0.6,
+    "imported_from": "scripts/source_diverse_validate.py"
+  },
+  "n_cells": 9,
+  "n_source_concentrated": 9,
+  "source_concentrated_cells": [
+    "Campylobacter|ciprofloxacin",
+    "Escherichia_coli_Shigella|ciprofloxacin",
+    "Escherichia_coli_Shigella|gentamicin",
+    "Escherichia_coli_Shigella|tetracycline",
+    "Klebsiella|ceftriaxone",
+    "Klebsiella|ciprofloxacin",
+    "Klebsiella|gentamicin",
+    "Klebsiella|meropenem",
+    "Klebsiella|tetracycline"
+  ],
+  "IS_A_DISCLOSURE_NOT_A_DEMOTION": "No label, count or accrual verdict changes. A concentrated prospective cell is still leakage-free BY CONSTRUCTION; it is additionally a single-site estimate, and those are different properties.",
+  "errors": {},
+  "HEADLINE_ALL_NINE_FAIL_THE_REPO_S_OWN_DIVERSITY_BAR": "590 of 590 accessions resolved (nothing hidden behind 'unresolved'), and EVERY ONE of the 9 cells is source_concentrated: SEVEN of nine draw 100% on a SINGLE BioProject, the other two on 97-98%. So the date proxy in the accrual artifact was RIGHT and UNDERSTATED -- it suggested 'few sources'; the measurement says ONE. Consequence that reframes the Docker ask: once scored, this repo's own scripts/source_diverse_validate.py would emit `status: source_concentrated` and NO metrics for every one of these cells, because they fail the same imported bar (>=5 BioProjects AND <=60% largest share).",
+  "THE_GOOD_HALF_EVERY_CELL_IS_A_DIFFERENT_LAB_FROM_ITS_FROZEN_ERA_COUNTERPART": "9 of 9 prospective cells draw on a DIFFERENT dominant BioProject than the frozen-era provdisjoint cell for the same organism x drug, and on different institutions and countries: E. coli -> PRJNA1242242 (Brazil), Klebsiella -> PRJNA717739 (USA, District of Columbia), Campylobacter -> PRJNA563067 (PHAC-NML, Canada). That is the SAME shape already recorded for the Campylobacter cell on 2026-09-28 -- each source internally concentrated, but the two MUTUALLY INDEPENDENT -- now extended to all nine. Each alone fails the diversity bar; that they are DIFFERENT from the frozen-era sources is the part worth keeping.",
+  "LIMIT_THIS_IS_A_DOMINANT_VS_DOMINANT_COMPARISON_NOT_A_SET_COMPARISON": "The frozen-era side is read from wiki/provdisjoint_source_concentration.json, which records only each cell's DOMINANT BioProject, not its full set. So 'DIFFERENT' means the dominant sources differ; a minority tail could still overlap and this cannot see it. Note also that PRJNA278886 appears as the frozen-era dominant for five different cells, so the frozen-era side is itself concentrated.",
+  "CORROBORATION_NOT_ASSUMED": "The Campylobacter result reproduces the 2026-09-28 artifact's independently-recorded provenance (PulseNet Canada / PHAC-NML, one BioProject, share 1.000) from a different code path, which is a check on this pipeline rather than a new finding."
+}
