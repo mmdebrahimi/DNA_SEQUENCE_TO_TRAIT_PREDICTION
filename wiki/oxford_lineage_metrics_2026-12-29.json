@@ -1,0 +1,236 @@
+{
+  "_schema": "oxford-lineage-metrics-v1",
+  "date": "2026-12-29",
+  "cohort": "oxford_lipworth_ecoli_mic_arg",
+  "organism_flag_used": "Escherichia_coli_Shigella",
+  "augments": "wiki/external_validation_oxford_2026-06-15.json",
+  "augment_only": "The committed artifact is neither edited nor re-scored.",
+  "lineage_unit": "MLST sequence type (Achtman 7-locus) from the cohort's own mlst.tsv",
+  "why_mlst_not_mash": "Mash needs Docker (absent). MLST is the canonical interpretable E. coli lineage unit and this repo measured that its STs recover real clonal structure (mlst_serotype_purity_2026-09-05).",
+  "species_composition_all_mic_rows": {
+    "ecoli": 2848,
+    "cfreundii": 28,
+    "-": 8,
+    "senterica": 6,
+    "(no mlst row)": 3,
+    "cronobacter": 2,
+    "kpneumoniae": 2
+  },
+  "prior_art_that_scopes_the_ceftriaxone_result": {
+    "found_by": "grep for the RESOURCE (blaEC), not the capability -- R21",
+    "already_diagnosed": "2026-06: of 765 cef false positives, 649 (85%) are driven by blaEC-5, the chromosomal AmpC near-universal in E. coli and ceftriaxone-SUSCEPTIBLE, which the cohort's own AMRFinder files under Subclass=CEPHALOSPORIN -- a subclass the deployed rule counts.",
+    "already_CLOSED_and_correctly_scoped": "A later ledger row SUPERSEDED that as a fix target: the deployed DB (v4.2.7) files blaEC under BETA-LACTAM, which the cef {CEPHALOSPORIN,CARBAPENEM} refinement ALREADY excludes. So Oxford's cef 0.709 is a genotype-CALLER-VERSION confound, NOT a deployed-decoder gap. The frozen rule was deliberately left untouched (no blaEC denylist).",
+    "NOT_re-verified_here": "data/amrfinder_db is EMPTY and 0 cached frozen-pipeline runs exist on this host, so the June check against fam.tsv could not be reproduced. It stands on the ledger's own record, not on anything measured in this run.",
+    "consequence_for_this_artifact": "The ceftriaxone weighted-spec RISE is arithmetically real but must NOT be read as 'the deployed rule is better than published'. The lineage weighting is partly cancelling a KNOWN CALLER-VERSION ARTIFACT that happens to concentrate in one clone (ST73), not a biological clonality effect. Ciprofloxacin and gentamicin key on different subclasses and are NOT affected, so THEIR weighted numbers are clean lineage corrections."
+  },
+  "what_is_new_here": "The June artifact carries NO lineage block. This is the first clonality-corrected view of the Oxford external validation, and the first time the cohort's own MLST table has been used at all.",
+  "drugs": {
+    "ciprofloxacin": {
+      "isolate_level_reproduced": {
+        "n_scored": 2841,
+        "tp": 346,
+        "fp": 91,
+        "tn": 2380,
+        "fn": 24,
+        "sens": 0.935,
+        "spec": 0.963
+      },
+      "reconcile": "MATCHES the committed artifact exactly on tp/fp/tn/fn/n_scored",
+      "n_scored_isolates": 2841,
+      "n_without_a_sequence_type": 94,
+      "n_distinct_sequence_types": 301,
+      "lineage_weighted": {
+        "n_scored": 273,
+        "tp": 18,
+        "fp": 11,
+        "tn": 242,
+        "fn": 2,
+        "n_clusters_R": 20,
+        "n_clusters_S": 254,
+        "n_discordant": 27,
+        "n_cluster_abstain": 1,
+        "sens": 0.9,
+        "spec": 0.957
+      },
+      "lineage_weighted_sens_ci95": [
+        0.699,
+        0.972
+      ],
+      "lineage_weighted_spec_ci95": [
+        0.924,
+        0.976
+      ],
+      "species_restricted_ecoli_only_isolate_level": {
+        "n_scored": 2792,
+        "tp": 345,
+        "fp": 90,
+        "tn": 2334,
+        "fn": 23,
+        "sens": 0.938,
+        "spec": 0.963
+      },
+      "n_errors_in_typed_isolates": 108,
+      "error_concentration_top5_sequence_types": [
+        [
+          "131",
+          58
+        ],
+        [
+          "69",
+          5
+        ],
+        [
+          "73",
+          5
+        ],
+        [
+          "1193",
+          3
+        ],
+        [
+          "10",
+          2
+        ]
+      ],
+      "error_share_in_top5_sequence_types": 0.6759
+    },
+    "ceftriaxone": {
+      "isolate_level_reproduced": {
+        "n_scored": 2868,
+        "tp": 225,
+        "fp": 765,
+        "tn": 1865,
+        "fn": 13,
+        "sens": 0.945,
+        "spec": 0.709
+      },
+      "reconcile": "MATCHES the committed artifact exactly on tp/fp/tn/fn/n_scored",
+      "n_scored_isolates": 2868,
+      "n_without_a_sequence_type": 94,
+      "n_distinct_sequence_types": 301,
+      "lineage_weighted": {
+        "n_scored": 263,
+        "tp": 13,
+        "fp": 31,
+        "tn": 217,
+        "fn": 2,
+        "n_clusters_R": 15,
+        "n_clusters_S": 255,
+        "n_discordant": 31,
+        "n_cluster_abstain": 7,
+        "sens": 0.867,
+        "spec": 0.875
+      },
+      "lineage_weighted_sens_ci95": [
+        0.621,
+        0.963
+      ],
+      "lineage_weighted_spec_ci95": [
+        0.828,
+        0.911
+      ],
+      "species_restricted_ecoli_only_isolate_level": {
+        "n_scored": 2819,
+        "tp": 225,
+        "fp": 736,
+        "tn": 1845,
+        "fn": 13,
+        "sens": 0.945,
+        "spec": 0.715
+      },
+      "n_errors_in_typed_isolates": 766,
+      "error_concentration_top5_sequence_types": [
+        [
+          "73",
+          442
+        ],
+        [
+          "404",
+          41
+        ],
+        [
+          "80",
+          33
+        ],
+        [
+          "1193",
+          30
+        ],
+        [
+          "131",
+          29
+        ]
+      ],
+      "error_share_in_top5_sequence_types": 0.7507
+    },
+    "gentamicin": {
+      "isolate_level_reproduced": {
+        "n_scored": 2873,
+        "tp": 177,
+        "fp": 14,
+        "tn": 2667,
+        "fn": 15,
+        "sens": 0.922,
+        "spec": 0.995
+      },
+      "reconcile": "MATCHES the committed artifact exactly on tp/fp/tn/fn/n_scored",
+      "n_scored_isolates": 2873,
+      "n_without_a_sequence_type": 95,
+      "n_distinct_sequence_types": 302,
+      "lineage_weighted": {
+        "n_scored": 276,
+        "tp": 5,
+        "fp": 2,
+        "tn": 267,
+        "fn": 2,
+        "n_clusters_R": 7,
+        "n_clusters_S": 269,
+        "n_discordant": 26,
+        "n_cluster_abstain": 0,
+        "sens": 0.714,
+        "spec": 0.993
+      },
+      "lineage_weighted_sens_ci95": [
+        0.359,
+        0.918
+      ],
+      "lineage_weighted_spec_ci95": [
+        0.973,
+        0.998
+      ],
+      "species_restricted_ecoli_only_isolate_level": {
+        "n_scored": 2824,
+        "tp": 177,
+        "fp": 13,
+        "tn": 2619,
+        "fn": 15,
+        "sens": 0.922,
+        "spec": 0.995
+      },
+      "n_errors_in_typed_isolates": 26,
+      "error_concentration_top5_sequence_types": [
+        [
+          "131",
+          8
+        ],
+        [
+          "69",
+          2
+        ],
+        [
+          "73",
+          2
+        ],
+        [
+          "10",
+          1
+        ],
+        [
+          "1193",
+          1
+        ]
+      ],
+      "error_share_in_top5_sequence_types": 0.5385
+    }
+  }
+}
