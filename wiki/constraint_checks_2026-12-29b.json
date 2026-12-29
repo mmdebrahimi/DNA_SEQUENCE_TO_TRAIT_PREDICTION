@@ -1,0 +1,63 @@
+{
+  "schema": "constraint-mechanical-checks-v1",
+  "date": "2026-12-29",
+  "context": "Both compute arms externally blocked (server2 unreachable a 14th reading; docker absent). Tick 21 found that 7 of 9 constraints filed `manual` carry a MECHANICAL action nobody had written. This runs the two highest-payoff ones.",
+
+  "CHECK_1_align_benchmark_zenodo": {
+    "cid": "align-foundation-benchmark-is-a-proposal",
+    "why_highest_payoff": "it is the one candidate that would clear the source-diversity gate BY CONSTRUCTION rather than by luck -- a purpose-built globally-representative paired WGS + quantitative-MIC benchmark, ~5,000 E. coli + ~5,000 K. pneumoniae from ten countries, standardised broth microdilution. Every validated cell in this project currently FAILS that gate.",
+    "verdict": "STILL BINDING -- no data release",
+    "measured": {
+      "api": "GET https://zenodo.org/api/records/21456142 -> HTTP 200, 7,273 bytes",
+      "resource_type": "Proposal",
+      "publication_date": "2026-07-20",
+      "version_relation": "index 0, is_last true",
+      "files": "ONE: 'Predicting Quantitative MIC.pdf', 404,286 bytes. No sequence files, no MIC files.",
+      "authoritative_confirmation": "GET /api/records/21456142/versions -> hits.total = 1. Confirmed against the versions endpoint rather than inferred from is_last.",
+      "downloads": 100
+    },
+    "non_vacuity": {
+      "control": "the same parse against a known multi-version record (zenodo 1215979) returns hits.total = 4",
+      "so": "a new version WOULD be detected; total=1 is a real measurement, not a parser that always says one"
+    },
+    "privacy": "read-only GET with a generic User-Agent (dna_decode-constraint-check/1.0). No account identifier, no email, no API token sent.",
+    "recorded_where": "folded into the constraint's `rationale`, because ConstraintRegister.check() does NOT persist last_checked for a `manual` kind -- it returns needs-human and leaves last_checked at 2026-11-25. A check that WAS run would otherwise leave no trace.",
+    "next_check": "~2027-06 (the record's own suggested ~6-month cadence). Do NOT re-fetch before then without a reason."
+  },
+
+  "CHECK_2_amr_portal_genome_tree_coverage": {
+    "cid": "cabbage-genomes-tree-coverage-uncensused",
+    "status": "FIRST PASS COMPLETE, RESOLVING RUN STILL IN FLIGHT at write time",
+    "method": "random sample of 240 distinct assembly_IDs (seed 20261229) from phenotype.parquet, URLs built by the EXISTING dna_decode.data.amr_portal.genome_url (which already encodes the three-three accession split), HEAD-requested",
+    "first_pass_raw": {
+      "concurrency": "12 workers, 25 s timeout",
+      "status_codes": {"200": 212, "404": 10, "ERR_URLError": 18},
+      "naive_rate": 0.8833
+    },
+    "THE_CONFOUND_AND_WHY_THE_NAIVE_RATE_IS_WRONG": {
+      "problem": "18 of the 28 non-200s are TRANSPORT errors, not 404s. A URLError means 'could not tell', not 'not there'. Counting them as absent understates coverage.",
+      "bounds_from_the_first_pass_alone": "between 212/240 = 0.8833 (every URLError absent) and 230/240 = 0.9583 (every URLError present); excluding the unknowns, 212/222 = 0.9550",
+      "resolution": "a SEQUENTIAL re-probe of the SAME 240 (same seed) at 40 s, with a 60 s retry on any non-integer status, to separate transport noise from real absence. Running at write time; its result lands in .s2probe/coverage_resolved.json and supersedes the naive figure.",
+      "do_not_quote": "0.8833 as the coverage rate -- it is a LOWER BOUND that charges transport noise to the dataset"
+    },
+    "per_organism_first_pass_at_n_ge_4": {
+      "Salmonella enterica": "66/79", "Escherichia coli": "37/38", "Klebsiella pneumoniae": "27/28",
+      "Streptococcus pneumoniae": "21/23", "Neisseria gonorrhoeae": "12/13", "Campylobacter jejuni": "11/11",
+      "Staphylococcus aureus": "8/9", "Acinetobacter baumannii": "5/8", "Shigella sonnei": "6/6",
+      "Mycobacterium tuberculosis": "6/6", "Enterococcus faecium": "3/5", "Pseudomonas aeruginosa": "3/4",
+      "Enterobacter cloacae": "3/4",
+      "caveat": "these per-organism cells carry the SAME transport confound and most have single-digit denominators -- they are not powered per-organism estimates"
+    },
+    "A_SEPARATE_FINDING_WORTH_MORE_THAN_THE_HIT_RATE": {
+      "measured": "569,209 of 1,714,486 phenotype rows (33.19%) carry NO assembly_ID at all; distinct assembly_IDs number 103,710",
+      "why_it_matters": "a third of the portal's phenotype rows cannot be linked to ANY genome, which is an attrition term that sits UPSTREAM of whatever the genome-tree hit rate turns out to be. The hit rate bounds coverage of the rows that HAVE an accession; it says nothing about the third that do not.",
+      "unaddressable_by_the_helper": "0 of 240 -- every sampled accession parsed as GCA_ or ERZ, so genome_url's accession-shape assumption holds on this sample"
+    }
+  },
+
+  "host_state_at_this_moment_NOT_durable": {
+    "server2": "unreachable, 14th consecutive reading (ssh timeout, no ARP entry)",
+    "docker": "absent",
+    "D_drive": "attached during this run; the project's own rule is that this flips in minutes -- never inherit it"
+  }
+}
