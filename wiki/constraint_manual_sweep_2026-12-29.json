@@ -1,0 +1,68 @@
+{
+  "schema": "constraint-manual-sweep-v1",
+  "date": "2026-12-29",
+  "why": "Both compute arms externally blocked (server2 unreachable a 13th reading, docker absent). Tick 19 found an EXPIRED constraint in the test-exit-0 deferral bucket; this sweeps the 9 unresolved `manual` ones, which check_all() reports as needs-human.",
+  "HEADLINE_most_manual_constraints_are_not_actually_human": {
+    "genuinely_requires_a_person": [
+      "atlas-pfizer-vivli-request-gated -- its ask is literally 'a user decision to submit a Vivli data request'",
+      "mvp-test-exit-0-criteria-parked-on-uv-run-prefix -- its ask opens 'LIFTS WHEN the user rules on which side to change'; an acceptance-bar surface"
+    ],
+    "mechanical_but_nobody_wrote_the_check": [
+      "align-foundation-benchmark-is-a-proposal -- 'Re-check zenodo.org/records/21456142 for a NEW VERSION' is an HTTP GET on a versioned public record",
+      "cabbage-genomes-tree-coverage-uncensused -- 'HEAD-request the genomes/ tree for >=200 assembly_IDs', using the EXISTING helper amr_portal.genome_url",
+      "ecoff-values-still-unsourced -- 'READ AMRgen's get_eucast_mic_distribution() implementation' is reading a public repo",
+      "f5-etd-route-retired-with-remainder -- querying DART-Europe / institutional repositories",
+      "kaggle-dataset-upload-ceiling-unmeasured -- a staged upload (costs quota) OR a doc with source_url + verbatim quote",
+      "cabbage-clonality-g8-blocked-no-mash -- options (a)/(b) need Docker or a binary, but option (c) is a LOCAL parquet column read and ANY ONE unblocks it"
+    ],
+    "the_point": "`manual` in this register has come to mean 'nobody wrote the check', not 'a person is required'. 7 of 9 carry a mechanical action. That matters because check_all() renders all 9 identically as needs-human, so the two that genuinely need the owner are buried among seven that do not."
+  },
+  "measured_this_run": {
+    "cabbage_option_c": {
+      "question": "does a later AMR Portal release add an MLST/ST column to phenotype.parquet? (any one of a/b/c unblocks G8 clonality correction, and c needs no Docker)",
+      "verdict": "NEGATIVE -- route CLOSED",
+      "measurement": "D:/PythonProjects/dna_decode_cache/amr_portal/phenotype.parquet -- 1,714,486 rows, 34 columns, NO sequence-type / lineage / clade / cgMLST field",
+      "columns": "BioSample_ID, SRA_accession, assembly_ID, collection_year, ISO_country_code, host, host_age, host_sex, isolate, isolation_source, isolation_source_category, isolation_latitude, isolation_longitude, genus, organism, AMR_associated_publications, Updated_phenotype_CLSI, Updated_phenotype_EUCAST, used_ECOFF, database, antibiotic_name, ast_standard, laboratory_typing_method, measurement, measurement_sign, measurement_units, platform, resistance_phenotype, species, antibiotic_ontology, antibiotic_ontology_link, country, geographical_region, geographical_subregion",
+      "a_trap_in_my_own_first_pass": "a substring screen for 'st' reported host_age / host_sex / ast_standard as ST-ish hits -- all three are artifacts of matching 'st_' inside 'host_' and 'ast_'. Read the column list, not the grep.",
+      "consequence": "G8 clonality correction stays blocked on Mash via Docker or a native binary. Do NOT re-check option (c) against this release."
+    },
+    "used_ECOFF_column": {
+      "question": "the portal carries a column literally named used_ECOFF -- does it supply the cut-offs the ecoff_catalog is starved of?",
+      "verdict": "NEGATIVE -- it is a FLAG, not a value",
+      "measurement": "dtype object; exactly TWO distinct values, 'yes' and 'no'; 959,667 non-null of 1,714,486. It records WHETHER an ECOFF was applied to call the phenotype, never the number.",
+      "why_this_is_worth_recording": "the column NAME invites exactly the wrong inference. A future session grepping 'ECOFF' lands here first and could report that the portal publishes ECOFFs. It does not. Instance of [[feedback_a_components_name_is_a_hypothesis_about_its_behaviour]].",
+      "the_residual_lead_it_DOES_give": "959,667 rows were ECOFF-called, so the portal demonstrably HOLDS cut-offs internally even though it does not publish them in this table. That is a pointer to a portal-side methods source, NOT a value, and populating the catalog from it would still breach the catalog's source_url + verbatim_quote rail."
+    }
+  },
+  "a_defect_found_by_trying_to_use_the_register": {
+    "symptom": "ConstraintRegister.resolve('base-arm-at-fresh-scoring-seeds-quota-deferred-2026-12-15') raises TypeError: Constraint.__init__() got an unexpected keyword argument 'status'",
+    "cause": "a prior session hand-added three non-schema keys to that row (status, expired_on, expiry_note). The dataclass constructor rejects them, so the register's OWN write path crashes on the row.",
+    "so_it_was_not_bookkeeping_laziness": "the row reads unresolved because resolving it was IMPOSSIBLE through the supported API, not because nobody tried.",
+    "same_class_as_a_known_hazard": "arms_ledger.measure_arm raises TypeError on arms carrying hand-added keys -- now confirmed in constraint_expiry too. A hand-added key is not inert; it breaks the constructor.",
+    "fix_is_DATA_side_not_code_side": "constraint_expiry.py lives in C:/my_skills and is not this repo's file to patch. The three keys were folded VERBATIM into `rationale` (a schema field) and removed, after which resolve() and check_all() both work. Verified no information lost: every dropped value is still present in the file.",
+    "check_all_active_count": "12 -> 10 after resolving this row and the python-3.15 row"
+  },
+  "MY_OWN_OPENING_FRAMING_WAS_WRONG_AND_IS_RETRACTED": {
+    "what_I_was_about_to_publish": "that the base arm had been purchasable for 10 days with nobody noticing, because `uv run kaggle quota` reports GPU remaining 5.72 h against its 4.0 h bar and its 2026-12-19 trigger date had passed",
+    "wrong_on_three_counts": [
+      "the constraint was already LIFTED on 2026-12-16, the day after it was written, and said so in its own text",
+      "the arm is already MEASURED in the arms ledger -- `base-arm-at-fresh-scoring-seeds`, metric 9.2172 -- so the work is DONE, not merely affordable",
+      "the 2026-12-19 refresh it keyed on never happened: `kaggle quota` reports refreshAt 2027-01-02. The lift came from re-measurement (block B reclassified necessary -> optional), not from the dated test."
+    ],
+    "caught_before_publishing": true,
+    "also_wrong_last_tick_and_corrected_here": "I reported the arms ledger ABSENT after looking for soraya_runs/arms.json. The real filename is soraya_runs/arms-ledger.json and it holds 3 ceiling criteria with 28 arms. Guessing a filename is not checking for a file."
+  },
+  "arms_ledger_state_read_this_run": {
+    "path": "soraya_runs/arms-ledger.json",
+    "ceilings": 3,
+    "all_MET": true,
+    "detail": "promoter-activity ceiling 15 measured + 1 killed (best finetuned-promoteratlas-encoder-150bp 0.6405); GENERator-vs-Markov ceiling 9 measured + 1 killed (best cds-conditioning-matched-full-duration-arm-B 12.5921); masked-diffusion ceiling 2 measured (best 0.6898). blocking() = [] -- NO arm is still `planned`, so R6 is currently protecting nothing because there is nothing left untried."
+  },
+  "kaggle_quota_read_2026-12-29": {"gpu_used_h": 24.28, "gpu_remaining_h": 5.72, "gpu_total_h": 30.0, "refresh_at": "2027-01-02T00:00:00+00:00", "tpu_remaining_h": 20.0},
+  "host_state_at_this_moment_NOT_a_durable_fact": {
+    "D_drive": "ATTACHED at the time of this run -- D:/PythonProjects/dna_decode_cache/amr_portal resolved and phenotype.parquet read in full",
+    "standing_rule": "this project's own record says an attachment figure has a shelf life of MINUTES and flipped twice inside one hour on 2026-12-27. Do NOT read this as current; run external_root.describe(..., required=('refseq',)) and believe its answer.",
+    "server2": "unreachable, 13th consecutive reading (ssh timeout, no ARP entry)",
+    "docker": "absent"
+  }
+}
