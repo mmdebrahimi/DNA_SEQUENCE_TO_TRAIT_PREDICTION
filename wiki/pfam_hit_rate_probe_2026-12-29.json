@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-29",
+  "pfam_release": "39.0 (2026-09, 53,275 families, UniProtKB 2026_02)",
+  "families_in_file": 53275,
+  "families_scanned": 2019,
+  "sample_seed": 7,
+  "sampling_fraction": 0.0379,
+  "proteins": {
+    "hypothetical": 600,
+    "named_control": 600,
+    "duf": 300
+  },
+  "hits": {
+    "hypothetical": 2,
+    "named_control": 51,
+    "duf": 12
+  },
+  "rates": {
+    "hypothetical": 0.0033333333333333335,
+    "named_control": 0.085,
+    "duf": 0.04
+  },
+  "controls_pass": false,
+  "scan_seconds": 421.0,
+  "evalue_cut": 1e-05,
+  "bound": "STRICT LOWER BOUND: a subset's hits are a subset of the full database's hits.",
+  "read_the_ratio_not_the_levels": "Both classes are bounded by the SAME sampling fraction, so the hypothetical-vs-named RATIO is the interpretable quantity; the absolute rates are not.",
+  "families_seen_in_stream": null,
+  "memory_note": "The first implementation held all 2,000 HMMs in a list and was KILLED by the harness for low system memory (4.29 GB free of 15.86 GB); its on-disk cache was left TRUNCATED at 49,152 bytes and was deleted rather than trusted. This version streams the gz once with a seeded Bernoulli accept, holding ONE model at a time -- no list, no cache.",
+  "sampling": "seeded Bernoulli accept at p = 2000/53275, seed 7 -- the realised count is families_scanned, not exactly 2000",
+  "VERDICT_SUPERSEDED_SAME_DAY": "The script printed 'CONTROLS FAIL / VERDICT WITHHELD' against a 0.30 bar. THAT BAR WAS ASSERTED BY ME, NOT DERIVED, and is UNREACHABLE BY CONSTRUCTION at a 3.79% sampling fraction: even a protein carrying three relevant families can only reach 1-(1-0.0379)^3 = 0.109. The controls did NOT fail in the sense that matters -- the scan is demonstrably working -- so the withheld verdict is itself the artifact of a bad threshold. Second asserted-threshold error in this chain.",
+  "why_the_scan_is_demonstrably_working": "THE DUF CONTROL IS THE DECISIVE CALIBRATION AND IT LANDS ON ITS OWN THEORETICAL PREDICTION. A DUF-named protein carries EXACTLY ONE named Pfam family by construction, so at sampling fraction f it must hit at ~f. Predicted 0.0379, measured 0.0400 (12/300) -- ratio 1.06. Nothing about a broken pipeline reproduces that.",
+  "derived_control_bars": {
+    "sampling_fraction": 0.0379,
+    "expected_hit_rate_if_protein_carries_d_relevant_families": {
+      "d=1": 0.0379,
+      "d=2": 0.0744,
+      "d=3": 0.1094
+    },
+    "note": "These are what the bar should have been written against."
+  },
+  "wilson_95_ci": {
+    "hypothetical": [
+      0.0009,
+      0.0121
+    ],
+    "named_control": [
+      0.0652,
+      0.11
+    ],
+    "duf": [
+      0.023,
+      0.0686
+    ],
+    "note": "hypothetical and named_control CIs do NOT overlap -- the ~26x gap is real at this sample."
+  },
+  "extrapolation_to_full_database": {
+    "model": "Poisson: observed p = 1-exp(-lambda*f); full-database coverage = 1-exp(-lambda). ASSUMES families are hit independently and uniformly, which is a real simplification.",
+    "hypothetical": {
+      "lambda": 0.088,
+      "full_db_coverage": 0.084,
+      "ci": [
+        0.024,
+        0.274
+      ]
+    },
+    "named_control": {
+      "lambda": 2.344,
+      "full_db_coverage": 0.904,
+      "ci": [
+        0.831,
+        0.954
+      ]
+    },
+    "duf": {
+      "lambda": 1.077,
+      "full_db_coverage": 0.659,
+      "ci": [
+        0.459,
+        0.847
+      ]
+    },
+    "EXTERNAL_SANITY_CHECK": "The named-protein extrapolation of 90.4% is what bacterial proteomes are known to show for Pfam coverage. An independent agreement the arithmetic was not tuned to produce.",
+    "duf_undershoots": "DUF should extrapolate to ~100% and point-estimates 65.9%; its CI reaches 84.7% on 12 events. Reported, not explained away."
+  },
+  "THE_DECISION_NUMBER": {
+    "target_from_the_sibling_probe": "13% of CDS are bare 'hypothetical protein' (wiki/homology_tier_prize_size_2026-12-29.json)",
+    "yield_on_that_target": "8.4% (CI 2.4-27.4%)",
+    "expected_label_gain": "0.13 x 0.084 = 1.10% of ALL CDS would gain a domain label (CI 0.31% to 3.56%)",
+    "reading": "The TARGET is 13% of genes; the YIELD on that target is ~8%; the PRODUCT is about one percent of all genes. That is a materially smaller prize than '13% of CDS' reads as, and it is the number the scope call should be made on."
+  },
+  "cost_correction_this_run_forces": {
+    "measured_here": "2,019 families x 1,500 proteins in 421 s = 0.2085 s/family = 1.390e-04 s per protein-family",
+    "the_5_model_sample": "0.12 s/family at 4,760 proteins = 2.521e-05 s per protein-family",
+    "factor": "the 5-model sample was 5.5x OPTIMISTIC per protein-family",
+    "corrected_full_scan": "53,275 families x 4,760 proteins -> 9.79 h single-threaded, 2.45 h at 4 threads, PER GENOME",
+    "history": "tick 28 said 0.2-0.7 h (wrong family count AND wrong per-family cost); tick 30 corrected the family count to give 0.44-1.78 h; THIS run corrects the per-family cost to give 2.45-9.79 h. Two corrections, both in the same direction, both because a cost was extrapolated from five samples."
+  }
+}
