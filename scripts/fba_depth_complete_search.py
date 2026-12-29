@@ -16,7 +16,7 @@ from dna_decode.fba.design import evaluate_knockouts, set_anaerobic, resolve_tar
 
 MODEL = pathlib.Path.home() / ".cache/dna_decode/fba/iML1515.xml.gz"
 TARGET = "EX_lac__D_e"
-FLOOR = 0.90
+FLOOR = 0.90          # default; --floor overrides the SEARCH floor, never the control
 # Classification measured in row 800 against the Orth 2011 glucose_anaerobic screen.
 DELETABLE   = ["FRD2", "FRD3", "POX", "MGSA", "LDH_D2"]          # every closing gene dispensable
 UNSCREENED  = ["PTAr", "PTA2", "L_LACD2", "L_LACD3"]             # gene not covered by the screen
@@ -24,19 +24,21 @@ BLOCKED     = ["PFL", "ALCD2x", "ACALD", "ACKr"]                 # a closing gen
 CONTROL_N, CONTROL_BEST = 63, 13.42495
 
 
-def search_all_depths(model, target_rxn, pool, wt):
+def search_all_depths(model, target_rxn, pool, wt, floor=FLOOR, baseline=0.0):
     """Every non-empty subset, to the pool's full size."""
     best, n_coupled, n_tested = 0.0, 0, 0
     best_set = None
     for k in range(1, len(pool) + 1):
         for combo in itertools.combinations(pool, k):
             n_tested += 1
-            d = evaluate_knockouts(model, target_rxn, list(combo), FLOOR, wt, "reaction")
-            if d.min_product > 1e-9 and d.growth > 1e-9:
+            d = evaluate_knockouts(model, target_rxn, list(combo), floor, wt, "reaction")
+            # must BEAT the wild-type guarantee at this floor, not merely inherit it
+            if d.min_product > baseline + 1e-9 and d.growth > 1e-9:
                 n_coupled += 1
                 if d.min_product > best:
                     best, best_set = d.min_product, list(combo)
     return {"pool": pool, "pool_size": len(pool), "max_depth": len(pool),
+            "floor": floor, "wild_type_baseline_at_floor": baseline,
             "n_subsets_tested": n_tested, "n_coupled": n_coupled,
             "best_min_product": best, "best_knockouts": best_set}
 
@@ -45,6 +47,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="wiki/fba_depth_complete_2026-12-29.json")
+    ap.add_argument("--floor", type=float, default=FLOOR,
+                    help="growth floor for the SEARCH. The control stays pinned at 0.90 so the "
+                         "instrument check against row 800 survives any floor choice. Because "
+                         "guaranteed product is monotonic non-decreasing in the floor, a zero at "
+                         "a high floor implies a zero at every lower one.")
     a = ap.parse_args()
     t0 = time.time()
     model = cobra.io.read_sbml_model(str(MODEL))
@@ -67,8 +74,12 @@ def main() -> int:
         if not ok:
             print("REFUSING a verdict: the instrument drifted.")
             return 3
-        strict = search_all_depths(model, target_rxn, DELETABLE, wt)
-        perm   = search_all_depths(model, target_rxn, DELETABLE + UNSCREENED, wt)
+        # The wild type may itself guarantee product at a high floor; a design must BEAT it.
+        base = evaluate_knockouts(model, target_rxn, [], a.floor, wt, "reaction").min_product
+        print(f"WILD-TYPE guarantee at floor {a.floor}: {base:.5f} "
+              f"(a design must EXCEED this, not inherit it)")
+        strict = search_all_depths(model, target_rxn, DELETABLE, wt, a.floor, base)
+        perm   = search_all_depths(model, target_rxn, DELETABLE + UNSCREENED, wt, a.floor, base)
     for nm, r in (("STRICT", strict), ("PERMISSIVE", perm)):
         print(f"{nm:11s} pool={r['pool_size']} ALL depths 1..{r['max_depth']} "
               f"({r['n_subsets_tested']} subsets): n_coupled={r['n_coupled']} "
@@ -79,7 +90,8 @@ def main() -> int:
         verdict = "A_DEEPER_CONSTRUCTIBLE_DESIGN_EXISTS"
     print(f"VERDICT: {verdict}")
     rec = {"schema": "fba-depth-complete-v1", "date": "2026-12-29", "target": TARGET,
-           "condition": "glucose_anaerobic", "growth_frac": FLOOR,
+           "condition": "glucose_anaerobic", "growth_frac": a.floor,
+           "wild_type_guarantee_at_floor": base,
            "wild_type_growth": wt, "verdict": verdict,
            "control": {"n": cn, "best": cbest, "matches_row_800": ok},
            "strict": strict, "permissive": perm,

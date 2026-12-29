@@ -1,0 +1,128 @@
+{
+  "schema": "fba-depth-complete-v1",
+  "date": "2026-12-29",
+  "target": "EX_lac__D_e",
+  "condition": "glucose_anaerobic",
+  "growth_frac": 0.999,
+  "wild_type_guarantee_at_floor": 0.0,
+  "wild_type_growth": 0.157539816937599,
+  "verdict": "NO_CONSTRUCTIBLE_DESIGN_AT_ANY_DEPTH_IN_THIS_POOL",
+  "control": {
+    "n": 63,
+    "best": 13.424949625374493,
+    "matches_row_800": true
+  },
+  "strict": {
+    "pool": [
+      "FRD2",
+      "FRD3",
+      "POX",
+      "MGSA",
+      "LDH_D2"
+    ],
+    "pool_size": 5,
+    "max_depth": 5,
+    "floor": 0.999,
+    "wild_type_baseline_at_floor": 0.0,
+    "n_subsets_tested": 31,
+    "n_coupled": 0,
+    "best_min_product": 0.0,
+    "best_knockouts": null
+  },
+  "permissive": {
+    "pool": [
+      "FRD2",
+      "FRD3",
+      "POX",
+      "MGSA",
+      "LDH_D2",
+      "PTAr",
+      "PTA2",
+      "L_LACD2",
+      "L_LACD3"
+    ],
+    "pool_size": 9,
+    "max_depth": 9,
+    "floor": 0.999,
+    "wild_type_baseline_at_floor": 0.0,
+    "n_subsets_tested": 511,
+    "n_coupled": 0,
+    "best_min_product": 0.0,
+    "best_knockouts": null
+  },
+  "blocked_excluded": [
+    "PFL",
+    "ALCD2x",
+    "ACALD",
+    "ACKr"
+  ],
+  "unscreened_included_in_permissive": [
+    "PTAr",
+    "PTA2",
+    "L_LACD2",
+    "L_LACD3"
+  ],
+  "elapsed_s": 119.1,
+  "supersedes_limit": "row 800 bounded its negative at depth<=3 because find_coupled_designs has only three enumeration tiers; this enumerates every subset to the full pool size.",
+  "limits": [
+    "Still ONE target, ONE model, ONE condition, ONE growth floor.",
+    "Still bounded by the 13-reaction POOL -- a pool is a hypothesis too.",
+    "Orth covers 70.9% of model genes; pta (b2297) and lldPRD are UNKNOWN, never 'deletable', which is why they sit only in the permissive arm.",
+    "Single-gene essentiality: synthetic lethality across 4-9 simultaneous deletions is UNTESTED and FBA cannot test it.",
+    "Floor is closed; the POOL is not. Still the same 13-reaction curated pool -- a pool is a hypothesis.",
+    "Still ONE target (D-lactate), ONE model (iML1515), ONE condition (glucose anaerobic).",
+    "Monotonicity was measured on THREE knockout sets, not proven over all of them; it is also the expected behaviour of a minimum over a shrinking feasible set, so the two agree."
+  ],
+  "monotonicity_measurement": {
+    "claim": "guaranteed minimum product is MONOTONIC NON-DECREASING in the growth floor: raising the floor shrinks the feasible flux space, so the minimum over it can only rise. This is what makes ONE high-floor run dominate a whole sweep.",
+    "measured_on": {
+      "PTAr+ACALD+PFL (shipped best)": {
+        "0.10": 0.0,
+        "0.50": 0.0,
+        "0.90": 13.42495,
+        "0.99": 17.14744,
+        "0.999": 17.51969,
+        "monotonic": true
+      },
+      "ACKr+ALCD2x+PFL (alternative)": {
+        "0.10": 0.0,
+        "0.50": 0.0,
+        "0.90": 13.42495,
+        "0.99": 17.14744,
+        "0.999": 17.51969,
+        "monotonic": true
+      },
+      "FRD2+POX (constructible pair)": {
+        "0.10": 0.0,
+        "0.50": 0.0,
+        "0.90": 0.0,
+        "0.99": 0.0,
+        "0.999": 0.0,
+        "monotonic": true
+      }
+    },
+    "note_on_a_figure_in_CLAUDE_md": "CLAUDE.md records floor-dependence as '0.0027 at a 10% floor vs 12.28 at 99%' for one strain. The SHIPPED BEST measured here gives 0.00000 at 10% and 17.14744 at 99%, so that quoted pair describes a DIFFERENT design among the 63, not the top one. Neither figure is contradicted; the point is only that 12.28 must not be read as the best design's 99%-floor guarantee."
+  },
+  "floors_measured_directly": {
+    "0.90": {
+      "strict_n_coupled": 0,
+      "permissive_n_coupled": 0,
+      "wild_type_guarantee": 0.0,
+      "source": "wiki/fba_depth_complete_2026-12-29.json (row 804)"
+    },
+    "0.999": {
+      "strict_n_coupled": 0,
+      "permissive_n_coupled": 0,
+      "wild_type_guarantee": 0.0,
+      "source": "this artifact"
+    },
+    "1.00": {
+      "strict_n_coupled": 0,
+      "permissive_n_coupled": 0,
+      "wild_type_guarantee": 0.0,
+      "source": "this artifact, final-sliver run"
+    }
+  },
+  "derived_headline": "NO constructible coupled D-lactate design exists in this pool AT ANY DEPTH AND AT ANY GROWTH FLOOR. Depth was exhausted in row 804 (every subset to full pool size); floor is closed here by measuring the two highest floors directly (0.999 and an exactly-maximal 1.0, both zero) plus the monotonicity above, which makes a zero at the top a zero everywhere beneath it. Row 804's 'one floor' limit is therefore discharged, not merely narrowed.",
+  "the_control_that_mattered": "At a near-maximal floor the WILD TYPE could itself guarantee product, making any design figure INHERITED rather than created (the project's improves_on_baseline rule). Measured: the wild-type guarantee is 0.00000 at 0.90, at 0.999 AND at an exactly-maximal 1.0 -- so even forced to grow at its maximum rate, anaerobic E. coli still has a flux distribution making no D-lactate at all. The control came back clean rather than invalidating anything, and the search now requires designs to EXCEED that baseline rather than merely be nonzero."
+}

@@ -59,3 +59,34 @@ def test_the_artifact_records_a_matching_control():
     assert r["control"]["matches_row_800"] is True
     assert r["control"]["n"] == 63
     assert abs(r["control"]["best"] - 13.42495) < 1e-4
+
+
+def test_the_floor_robust_artifact_closes_the_top_of_the_range_directly():
+    """A zero at the HIGHEST floor is what licenses every lower floor, so the top must be measured."""
+    art = pathlib.Path("wiki/fba_floor_robust_2026-12-29.json")
+    if not art.exists():
+        import pytest
+        pytest.skip("artifact not present on this host")
+    r = json.loads(art.read_text(encoding="utf-8"))
+    assert r["growth_frac"] >= 0.999, "the search floor must be at the top of the range"
+    for arm in ("strict", "permissive"):
+        assert r[arm]["n_coupled"] == 0
+        assert r[arm]["floor"] >= 0.999
+    direct = r["floors_measured_directly"]
+    assert "1.00" in direct, "the exactly-maximal floor must be measured, not inferred"
+    for f, cell in direct.items():
+        assert cell["wild_type_guarantee"] == 0.0, f"floor {f}: a nonzero baseline would mean inheritance"
+
+
+def test_every_measured_set_is_monotonic_in_the_floor():
+    """The whole cheap-sweep argument rests on this; a non-monotonic set would void it."""
+    art = pathlib.Path("wiki/fba_floor_robust_2026-12-29.json")
+    if not art.exists():
+        import pytest
+        pytest.skip("artifact not present on this host")
+    mono = json.loads(art.read_text(encoding="utf-8"))["monotonicity_measurement"]["measured_on"]
+    assert len(mono) >= 3, "one set is not a measurement of monotonicity"
+    for name, row in mono.items():
+        vals = [row[k] for k in sorted((k for k in row if k != "monotonic"), key=float)]
+        assert vals == sorted(vals), f"{name} is not non-decreasing in the floor: {vals}"
+        assert row["monotonic"] is True
