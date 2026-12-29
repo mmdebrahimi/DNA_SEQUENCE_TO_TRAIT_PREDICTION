@@ -1,0 +1,45 @@
+{
+  "_schema": "prospective-cohort-fetch-status-v1",
+  "lock_date": "2026-08-31",
+  "lock_provenance": {
+    "resolution": "derived_from_active_manifest",
+    "manifest_path": "prospective_lock_manifest_2026-08-31.json",
+    "manifest_schema": "prospective-lock-manifest-v1",
+    "frozen_commit": "edb4c5e",
+    "lock_commit": "edb4c5e",
+    "surface_sha256": {
+      "dna_decode/eval/amr_rules.py": "8007129fe9c617ed0a943061bc661c977c93792ba2ea7c71853cac704cf40b90",
+      "dna_decode/data/calibrated_amr_rules.json": "0435b0e44b4a991830c770400f0f3677ab3521a0379f2e2caa37b1b11fb84428",
+      "dna_decode/data/mic_tiers.py": "47d6c70103673736580c510cf1484b09917665981c6f8594c3b8521e850bc283",
+      "dna_decode/data/shipped_decoder_surface.py": "9a10b198afdf6b9016f57d94ccbbed8a94badfe552b18dfe7274a8cd43569f52",
+      "dna_decode/eval/cohort_manifest.py": "74a3459402ecdebd45c80a4eb7468cbf8bc72d38fe6c5b76b426bb41a44a8005"
+    }
+  },
+  "source": "ncbi_pd",
+  "row_cap": null,
+  "overall_status": "OK",
+  "taxon_status": {
+    "Campylobacter": "ok",
+    "Escherichia_coli_Shigella": "ok",
+    "Klebsiella": "ok"
+  },
+  "taxon_filter_used": {
+    "Campylobacter": "ncbi_pd_metadata",
+    "Escherichia_coli_Shigella": "ncbi_pd_metadata",
+    "Klebsiella": "ncbi_pd_metadata"
+  },
+  "funnel": {
+    "pd_rows": 968281,
+    "with_ast_and_asm": 14378,
+    "sra_pre_lock_skipped": 9796,
+    "sra_post_lock": 427,
+    "sra_undatable_resolved_by_assembly": 4155,
+    "resolved": 4582,
+    "eligible": 590,
+    "excluded_pre_or_undatable": 3992
+  },
+  "n_eligible_rows": 1048,
+  "cohort_tsv_written": true,
+  "coverage_caveat": "taxon_id_only filters MISS strain-level taxids (measured offline: 95.4% of 85,099 BV-BRC E. coli genomes carry taxon_id 562; the other 4.6% sit under strain taxids incl. the O157:H7 lineages). Where taxon_filter_used == 'taxon_id_only' the cohort is an UNDER-COUNT.",
+  "honesty": "A cohort TSV is written ONLY when overall_status == OK. '0 eligible' is a meaningful ACCRUING signal exclusively under OK \u2014 a dead/degraded source must never be reportable as a real zero."
+}
