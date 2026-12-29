@@ -1,0 +1,80 @@
+{
+  "schema": "fba-census-duration-model-v1",
+  "date": "2026-12-29",
+  "WHAT_THIS_REPLACES": "my earlier ~3.7-day figure, which interpolated between TWO measured points and implicitly assumed the untested targets resembled them",
+  "first_confirmed_prediction": {
+    "target": "EX_15dap_e",
+    "predicted_pool": 118,
+    "measured_pool": 118,
+    "predicted_subsets": 273937,
+    "measured_subsets": 273937,
+    "predicted_minutes": 246.7,
+    "measured_minutes": 232.2,
+    "error_pct": -5.9,
+    "note": "first out-of-sample prediction this session that held, and the first that came in UNDER after four that ran over. The pool was measured locally BEFORE the record landed, so this is a genuine prediction, not a fit."
+  },
+  "measured_pairs_candidates_to_pool": [
+    [
+      25,
+      14
+    ],
+    [
+      61,
+      28
+    ],
+    [
+      451,
+      89
+    ],
+    [
+      909,
+      118
+    ]
+  ],
+  "pool_fit": {
+    "form": "pool ~ 2.256 * candidates^0.591",
+    "n_points": 4,
+    "WEAKNESS": "largest MEASURED candidate count is 909; 29 targets sit above it, up to 1223, so those are extrapolation by up to 1.35x"
+  },
+  "rate_ms_per_subset": {
+    "value": 50.86,
+    "source": "the 232-min record, under live 3-way contention",
+    "siblings": [
+      54.03,
+      44.8
+    ],
+    "note": "44.80 was solo, 54.03 contended; 50.86 sits between"
+  },
+  "candidate_distribution_all_85": {
+    "zero_unsearchable": 6,
+    "1_to_99": 6,
+    "100_to_499": 21,
+    "500_to_999": 23,
+    "1000_plus": 29,
+    "max": 1223
+  },
+  "A_FRAMING_ERROR_I_PUBLISHED_AND_CORRECTED": "one message earlier I wrote 'a handful of giants, the median target finishes fast', from FOUR records of which two happened to be small. The measured distribution says 52 of 85 targets sit at 500+ candidates and 35 of the 81 remaining are at >=900 -- the giants ARE the median. Reading a distribution off the first few members of an unordered list is the error.",
+  "per_target_sum": {
+    "targets_remaining": 75,
+    "targets_over_an_hour_each": 57,
+    "total_search_hours": 283,
+    "wall_hours_over_3_shards": 94.5,
+    "wall_days": 3.9,
+    "note": "the corrected reasoning landed within 5% of the figure it replaced -- two errors cancelled. The number is worth more at the same value because it now rests on a per-target sum against a measured distribution plus one confirmed prediction."
+  },
+  "shard_balance_CHECKED_AND_REJECTED": {
+    "shard_hours": [
+      98.1,
+      84.7,
+      99.3
+    ],
+    "imbalance": 1.17,
+    "wall_is_the_MAX_not_the_mean": 99.3,
+    "perfectly_balanced_would_be": 94.0,
+    "saving": 5.2,
+    "saving_pct": 5,
+    "verdict": "DO NOT REBALANCE",
+    "why": "5% of wall time against ~4h of in-flight giants lost to a restart, plus restart risk. The arbitrary 29/28/28 split balanced itself because when nearly every target is a giant, any split of 28 giants resembles any other.",
+    "reordering_also_rejected": "cheap-first would improve the records-vs-time curve but needs the same restart, and the census is ALREADY resumable, so a crash costs one target either way. Ordering only pays if the run is ABANDONED mid-way."
+  }
+}

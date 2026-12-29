@@ -130,3 +130,62 @@ def test_all_settled_reports_zero_truncated_so_the_split_can_come_out_either_way
     _, rep = _run(tmp_path, [_zero_rec("EX_a_e", 61, 28), _zero_rec("EX_c_e", 70, 30)], expected=2)
     assert rep["zero_split"]["truncated_weak_evidence"] == 0
     assert rep["zero_split"]["settled_complete_search"] == 2
+
+
+# ---- --interim: read a RUNNING census without letting it read as the finished one ----
+
+def _run_i(tmp, recs, cap=80, expected=85):
+    p = tmp / "s.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    r = subprocess.run([sys.executable, str(SCRIPT), str(p), "--cap", str(cap),
+                        "--expected", str(expected), "--interim"], capture_output=True, text=True)
+    return r.returncode, json.loads(r.stdout)
+
+
+def test_without_interim_a_partial_run_still_REFUSES(tmp_path):
+    """The default must be unchanged -- interim is opt-in, never the fallback."""
+    code, d = _run(tmp_path, [_rec("EX_a_e")], expected=85)
+    assert code == 3 and d["headline"] is None
+    assert any("INCOMPLETE" in x for x in d["REFUSED"])
+
+
+def test_interim_redenominates_the_headline_over_what_was_MEASURED(tmp_path):
+    """The claim must say 'of 2', never 'of 85' -- the denominator is the measured set."""
+    code, d = _run_i(tmp_path, [_rec("EX_a_e"), _rec("EX_b_e")], expected=85)
+    assert code == 0 and d["headline"]
+    assert "of 2" in d["headline"] and "of 85" not in d["headline"]
+    assert d["INTERIM"]["n_measured"] == 2 and d["INTERIM"]["n_not_yet_measured"] == 83
+
+
+def test_interim_does_NOT_lift_the_duplicate_refusal(tmp_path):
+    """A duplicate is a DEFECT, not incompleteness -- interim must not be a way past it."""
+    code, d = _run_i(tmp_path, [_rec("EX_a_e"), _rec("EX_a_e")], expected=85)
+    assert code == 3 and d["headline"] is None
+    assert any("DUPLICATE" in x for x in d["REFUSED"])
+
+
+def test_interim_does_NOT_lift_the_mixed_cap_refusal(tmp_path):
+    a, b = _rec("EX_a_e"), _rec("EX_b_e")
+    b["cap"] = 48
+    code, d = _run_i(tmp_path, [a, b], expected=85)
+    assert code == 3 and d["headline"] is None
+    assert any("MIXED CAPS" in x for x in d["REFUSED"])
+
+
+def test_a_refusal_under_interim_names_only_the_REAL_cause(tmp_path):
+    """Incompleteness is not why it refused, so listing it states a true fact as a false
+    reason. Pins the degraded-branch-must-name-its-condition rule at this surface."""
+    code, d = _run_i(tmp_path, [_rec("EX_a_e"), _rec("EX_a_e")], expected=85)
+    assert not any("INCOMPLETE" in x for x in d["REFUSED"])
+    assert "INTERIM" in d   # the data IS incomplete and still says so, in its own block
+
+
+def test_interim_on_a_COMPLETE_run_is_a_no_op(tmp_path):
+    """Passing --interim when nothing is missing must change nothing -- no INTERIM block,
+    no altered headline. Otherwise the flag would taint a finished census."""
+    recs = [_rec("EX_a_e"), _rec("EX_b_e")]
+    code_i, di = _run_i(tmp_path, recs, expected=2)
+    code_s, ds = _run(tmp_path, recs, expected=2)
+    assert code_i == 0 and code_s == 0
+    assert "INTERIM" not in di
+    assert di["headline"] == ds["headline"]

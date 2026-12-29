@@ -70,6 +70,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("shards", nargs="+")
     ap.add_argument("--cap", type=int, required=True)
+    ap.add_argument("--interim", action="store_true",
+                    help="read a RUNNING census: re-denominate the headline over the records that "
+                         "exist instead of refusing. The claim becomes 'of the N measured so far', "
+                         "never 'of 85'. Does NOT lift the duplicate / status / mixed-cap refusals, "
+                         "which are defects rather than incompleteness. Stamps NOT_THE_CENSUS.")
     ap.add_argument("--expected", type=int, required=True,
                     help="how many targets the run was launched over; a shortfall REFUSES the headline")
     ap.add_argument("--ceilings", default="", help="JSON {target: wt_max_at_floor} for rule (d)")
@@ -94,10 +99,31 @@ def main():
     }
 
     # (a) the headline, and WHICH claim it supports
-    if len(rows) < a.expected or dupes or c["error"] or c["mixed_cap"]:
+    incomplete = len(rows) < a.expected
+    if a.interim and incomplete:
+        # Re-denominate rather than refuse. The headline must never imply the full census:
+        # it names the measured count as its own denominator and carries a loud marker.
+        rep["INTERIM"] = {
+            "NOT_THE_CENSUS": ("this is a RUNNING census read mid-flight -- %d of %d targets have "
+                               "finished. Every figure below is denominated over those %d, never "
+                               "over %d, and a target still running may yet admit a design."
+                               % (len(rows), a.expected, len(rows), a.expected)),
+            "n_measured": len(rows), "n_expected": a.expected,
+            "n_not_yet_measured": a.expected - len(rows),
+            "the_remainder_is_not_a_zero": ("an unmeasured target is NOT a zero-design target -- it "
+                                            "is unmeasured. Do not add the two."),
+            "cheap_targets_finish_first_is_FALSE_here": ("targets are not ordered by cost, so the "
+                                                         "measured set is NOT a cheap-biased sample "
+                                                         "and NOT a random one either -- it is "
+                                                         "whatever the shard order reached."),
+        }
+    if (incomplete and not a.interim) or dupes or c["error"] or c["mixed_cap"]:
         rep["headline"] = None
         rep["REFUSED"] = []
-        if len(rows) < a.expected:
+        # Under --interim incompleteness is NOT a refusal reason -- the refusal came from a
+        # DEFECT (duplicate / bad status / mixed cap). Listing it anyway states a true fact
+        # about the data as a false reason for the verdict.
+        if incomplete and not a.interim:
             rep["REFUSED"].append("INCOMPLETE: %d of %d records -- a partial run is not the census"
                                   % (len(rows), a.expected))
         if dupes:
