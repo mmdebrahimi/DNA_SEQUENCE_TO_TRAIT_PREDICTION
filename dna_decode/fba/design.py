@@ -569,7 +569,23 @@ def find_coupled_designs(
       2. Exhaustive SINGLE knockouts over every gene that leaves the cell viable at the growth floor.
       3. PAIRS over the top `pair_pool` singles, ranked by guaranteed product. This is a bounded
          heuristic, NOT an exhaustive double search — the returned dict says so in `search`.
+      4. TRIPLES over the top `triple_pool` of those, the same bounded shape.
+
+    The enumeration has exactly THREE tiers and `max_knockouts` is HARD-CAPPED at 3. Passing more
+    used to be SILENTLY IGNORED: 3, 4 and 7 returned byte-identical results, the record carries no
+    `max_knockouts` key, and the `search` string never mentioned a cap, so a caller who asked for
+    quadruples got triples with no way to tell. The CLI is protected by `choices=[1, 2, 3]`;
+    LIBRARY callers were not. It now REFUSES rather than truncating, because a depth a caller
+    BELIEVES they searched is worse than one they were denied. For deeper sets use
+    `find_coupled_designs_milp`, whose `max_cost` is handed to the solver and does handle >3.
     """
+    if max_knockouts > 3:
+        raise ValueError(
+            f"find_coupled_designs enumerates at most 3 knockouts (singles, pairs, triples); "
+            f"max_knockouts={max_knockouts} would be SILENTLY truncated to 3. Use "
+            f"find_coupled_designs_milp(..., max_knockouts={max_knockouts}), whose max_cost goes "
+            f"to the solver, or lower max_knockouts to 3."
+        )
     target_rxn = resolve_target(model, target)
     # The whole search runs inside ONE context so a condition change (anaerobic) applies to every
     # knockout evaluation and is unwound exactly once, on exit.
