@@ -26,6 +26,27 @@ def _resolve_gene(model, token: str):
     return None
 
 
+
+def _render_constructibility(block) -> None:
+    """Print the constructibility disclosure. Silent only when there is genuinely nothing to say."""
+    if not block:
+        return
+    if block.get("state") == "not-assessable":
+        print(f"  CONSTRUCTIBILITY [not assessable]: {block['reason']}")
+        return
+    hits = block.get("reactions_touching_an_essential_gene") or {}
+    if hits:
+        print(f"  CONSTRUCTIBILITY [blocked]: in {block['condition']} these knockouts touch an "
+              f"EXPERIMENTALLY ESSENTIAL gene, so the strain may not be buildable by deletion:")
+        for rid, genes in hits.items():
+            print(f"    {rid} <- {', '.join(genes)}")
+        print(f"    {block['reading']}")
+        print(f"    evidence: {', '.join(block['artifacts'])}")
+    else:
+        print(f"  CONSTRUCTIBILITY [no known blocker] in {block['condition']} "
+              f"({block['n_essential_in_condition']} essential genes screened; {block['coverage']}). "
+              f"{block['reading']}")
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="dna-fba", description=__doc__)
     src = ap.add_mutually_exclusive_group(required=True)
@@ -153,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     # --- DESIGN mode: which knockouts make producing the target NECESSARY for growth? ---
     if a.design_target:
         from .design import find_coupled_designs
+        from .design import constructibility_disclosure
 
         cand = [c.strip() for c in a.candidates.split(",")] if a.candidates else None
         if a.milp:
@@ -165,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
             except (ValueError, ImportError) as e:
                 print(f"ERROR: {e}", file=sys.stderr)
                 return 2
+            mrec["constructibility"] = constructibility_disclosure(
+                model, mrec.get("designs"), anaerobic=a.anaerobic)
             mrec.update({"model": loaded_id, "organism": loaded_organism})
             if a.json:
                 print(json.dumps(mrec, indent=2))
@@ -181,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("  no design found. If status is 'infeasible', the growth floor may be UNREACHABLE "
                       "for any knockout set -- try a lower --milp-floor (a design that slows the cell "
                       "cannot preserve a wild-type-level floor).")
+            _render_constructibility(mrec.get("constructibility"))
             print(f"  scope: {mrec['scope']}")
             return 0
 
@@ -193,12 +218,15 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as e:  # unresolvable / ambiguous target
             print(f"ERROR: {e}", file=sys.stderr)
             return 2
+        drec["constructibility"] = constructibility_disclosure(
+            model, drec.get("designs"), anaerobic=a.anaerobic)
         drec.update({"record": "fba-strain-design-v1", "model": loaded_id, "organism": loaded_organism})
         if a.json:
             print(json.dumps(drec, indent=2))
             return 0
         print(f"{loaded_id} strain design ({loaded_organism})  |  target {drec['target_reaction']}"
-              f"  |  growth floor {drec['growth_floor_per_h']} /h ({a.growth_frac:.0%} of WT {wt:.4f})")
+              f"  |  growth floor {drec['growth_floor_per_h']} /h "
+              f"({a.growth_frac:.0%} of the wild-type growth IN THIS CONDITION)")
         print(f"  wild type: min {drec['baseline']['min_product_flux']} / max "
               f"{drec['baseline']['max_product_flux']} -> {drec['baseline']['coupling']}")
         print(f"  {drec['search']}")
@@ -213,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             for d in drec["best_uncoupled"][:5]:
                 print(f"    KO {','.join(d['knockouts']) or '(none)'}  min {d['min_product_flux']}"
                       f"  max {d['max_product_flux']}  growth {d['growth_per_h']} /h  [{d['coupling']}]")
+        _render_constructibility(drec.get("constructibility"))
         print(f"  scope: {drec['scope']}")
         return 0
 

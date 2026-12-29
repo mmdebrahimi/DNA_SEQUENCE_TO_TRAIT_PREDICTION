@@ -717,3 +717,76 @@ def find_coupled_designs(
             "whether the knockout strain is constructible."
         ),
     }
+
+
+# --- constructibility disclosure (added 2026-12-29, rows 796/797) --------------------------------
+# The `scope` string above says FBA "does not see whether the knockout strain is actually
+# constructible". That was an EPISTEMIC statement -- unknown. It is now ANSWERED for the measured
+# targets: every shipped anaerobic design requires deleting a gene that is experimentally essential
+# in exactly the regime the design is computed in, with no essential-free alternative at any size
+# (wiki/fba_edit_constructibility_2026-12-29.json, wiki/fba_regime_sweep_2026-12-29.json).
+#
+# This is a DISCLOSURE, never a block: the call, the designs and every number are unchanged. It
+# reports only what is cheap and TRUE for an arbitrary target -- that a knocked-out reaction's gene
+# rule contains an experimentally essential gene -- and cites the artifact for the stronger
+# exhaustive claim rather than restating it as if it had been re-derived here.
+_CONSTRUCTIBILITY_ARTIFACTS = (
+    "wiki/fba_edit_constructibility_2026-12-29.json",
+    "wiki/fba_regime_sweep_2026-12-29.json",
+)
+
+
+def constructibility_disclosure(model, designs, *, anaerobic: bool, carbon: str = "glucose") -> dict:
+    """Which proposed knockouts touch an EXPERIMENTALLY essential gene in the regime in force?
+
+    Three states, never collapsed (the doubt-layer discipline): `not-assessable` when no measured
+    condition matches the regime, `assessed` with hits, `assessed` clean. Reporting "no blocker" for
+    an unmatched condition would be a false clean bill.
+    """
+    cond = f"{carbon}_{'anaerobic' if anaerobic else 'aerobic'}"
+    try:
+        from dna_decode.fba.conditional_essentiality import load_labels, CONDITIONS
+    except Exception as exc:                                    # fail-soft: a disclosure never breaks a call
+        return {"state": "not-assessable", "reason": f"essentiality labels unavailable ({exc})",
+                "condition": cond, "artifacts": list(_CONSTRUCTIBILITY_ARTIFACTS)}
+    if cond not in CONDITIONS:
+        return {"state": "not-assessable",
+                "reason": (f"no experimental essentiality set for '{cond}'; measured conditions are "
+                           f"{sorted(CONDITIONS)}. Absence of a hit here is NOT a clean bill."),
+                "condition": cond, "artifacts": list(_CONSTRUCTIBILITY_ARTIFACTS)}
+    if not designs:
+        # Nothing was proposed, so nothing was assessed. Reporting "no known blocker" here would be a
+        # clean bill for a search that examined zero knockouts -- the same false-clean shape as a
+        # universal quantifier over an empty set.
+        return {"state": "not-assessable", "reason": "no designs to assess",
+                "condition": cond, "artifacts": list(_CONSTRUCTIBILITY_ARTIFACTS)}
+    recs = load_labels()
+    ess = {r.gene_id: r.gene for r in recs if r.experimental.get(cond)}
+    covered = {r.gene_id for r in recs}
+    hits, uncovered = {}, set()
+    for d in designs or []:
+        for rid in d.get("knockouts", []):
+            try:
+                genes = {g.id for g in model.reactions.get_by_id(rid).genes}
+            except Exception:
+                continue
+            for g in sorted(genes & set(ess)):
+                # DEDUPE: several designs share a reaction, so appending per design repeated
+                # "b1241 (adhE)" nine times on the real CLI -- which reads as nine distinct genes.
+                label = f"{g} ({ess[g]})"
+                if label not in hits.setdefault(rid, []):
+                    hits[rid].append(label)
+            uncovered |= (genes - covered)
+    return {"state": "assessed", "condition": cond,
+            "n_essential_in_condition": len(ess),
+            "coverage": f"{len(covered)} of {len(model.genes)} model genes measured",
+            "reactions_touching_an_essential_gene": hits,
+            "genes_not_covered_by_the_screen": sorted(uncovered)[:12],
+            "reading": ("a hit means the reaction's gene rule CONTAINS an experimentally essential gene; "
+                        "whether EVERY minimal gene set must include one was measured separately and, for "
+                        "the shipped anaerobic designs, the answer was yes at every size"
+                        if hits else
+                        "no knocked-out reaction's gene rule contains an experimentally essential gene in "
+                        "this condition -- single-gene only, so a combination of individually-deletable "
+                        "genes could still be lethal"),
+            "artifacts": list(_CONSTRUCTIBILITY_ARTIFACTS)}
