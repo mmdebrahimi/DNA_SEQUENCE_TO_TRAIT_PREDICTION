@@ -1,0 +1,93 @@
+{
+  "schema": "fba-gene-translation-general-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "question": "Tick 13 found the gene-level DESIGN SEARCH blocked by the 3-knockout cap. But translating a WINNING reaction set into gene deletions is deterministic, not a search -- so was the real gap that the two halves were never connected?",
+  "FINDING_1_THE_TRANSLATOR_WAS_WELDED_TO_ONE_TARGET": {
+    "before": "scripts/fba_gene_level_realisation.py hardcoded DESIGNS (the committed 2026-11-19 D-lactate artifact), TGT and FLOOR, exposing only --out. design.py has NO gene-translation function at all (only apply_knockout).",
+    "after": "it takes --design-record and reads target_reaction, growth_floor_frac and condition FROM the record, so it translates ANY target `dna-fba --design-target X --json` can design for. Both record shapes are accepted; the old default path is unchanged.",
+    "north_star_path_now_connected_end_to_end": "uv run dna-fba --design-target <EX_...> --anaerobic --max-knockouts 3 --level reaction --candidates <pool> --json > rec.json  ->  uv run python scripts/fba_gene_level_realisation.py --design-record rec.json --out <artifact>",
+    "exercised_on_the_CLI_record": {
+      "n_designs_translated": 20,
+      "vs_the_committed_artifact": 8,
+      "all_verdicts": [
+        "PRESERVED"
+      ],
+      "provenance_block": {
+        "source_schema": "fba-strain-design-v1",
+        "n_designs_in_record": 20,
+        "n_coupled_designs_reported": 63,
+        "TRUNCATED_BY_THE_PRODUCER": true,
+        "truncation_note": "the producer reports 63 coupled designs and ships 20; design.py truncates to coupled[:20]. Gene cost does NOT track guaranteed flux, so these are not a cost-representative sample."
+      }
+    }
+  },
+  "FINDING_2_A_REAL_REPRODUCIBILITY_DEFECT_IN_A_SHIPPED_SCRIPT": {
+    "symptom": "the regression against the committed artifact differed on GENE IDENTITY (b4152 vs b4154) for the FRD2 designs while every COUNT, FLUX and VERDICT was identical.",
+    "diagnosis_measured_not_guessed": "FRD2's rule is `b4152 and b4151 and b4153 and b4154` -- pure AND -- and EACH of the four subunits closes it ALONE (tested individually, 4 of 4 True). So the minimal closer is NOT UNIQUE, and `.genes` is a SET, so the one reported depended on the process's string-hash order.",
+    "NON_VACUITY_proven_by_varying_the_cause": {
+      "method": "ran the selection at PYTHONHASHSEED=1 and PYTHONHASHSEED=12345, unsorted vs sorted",
+      "unsorted_FRD2": [
+        [
+          "b4153"
+        ],
+        [
+          "b4154"
+        ]
+      ],
+      "unsorted_PFL": [
+        [
+          "b0902",
+          "b3952"
+        ],
+        [
+          "b3952",
+          "b0902"
+        ]
+      ],
+      "sorted_FRD2": [
+        [
+          "b4151"
+        ],
+        [
+          "b4151"
+        ]
+      ],
+      "sorted_PFL": [
+        [
+          "b0902",
+          "b3951"
+        ],
+        [
+          "b0902",
+          "b3951"
+        ]
+      ],
+      "verdict": "UNSORTED differs between seeds for FRD2 and PFL; SORTED differs for nothing. The sort is LOAD-BEARING."
+    },
+    "fix": "gene ids are SORTED before the combination search, so a run is reproducible. Verified by running twice in separate processes: minimal_closers identical.",
+    "DISCLOSURE_not_just_determinism": {
+      "field": "n_equivalent_minimal_closers",
+      "why": "determinism alone would hide that the choice was arbitrary. The count says how much freedom it had, so a bench user can delete whichever member is easiest.",
+      "measured": {
+        "FRD2": 4,
+        "PFL": 2,
+        "ACALD": 1
+      },
+      "the_reported_set_is": "the lexicographically first sufficient set -- chosen for REPRODUCIBILITY, on no biological grounds whatever."
+    }
+  },
+  "A_CORRECTION_TO_MY_OWN_EARLIER_RECORD": {
+    "what_I_published": "rows 764 and 767 state PFL closes via `b3952 + b0902`.",
+    "what_is_true": "that is ONE of 2 equally-valid two-gene closers; the stable answer under the sort is ['b0902', 'b3951'].",
+    "what_was_never_wrong": "the COUNT. PFL costs 2 gene deletions in every run; only the identity was arbitrary, which is exactly why the gene-closure COST work (row 767) is unaffected.",
+    "also_my_fault": "my first regression check reported a missing `minimal_closers` key -- the committed artifact names it `minimal_gene_set_that_actually_closes_each_reaction`. The comparison was wrong, not the data."
+  },
+  "HONEST_LIMITS": [
+    "A RUN is still scoped to ONE condition and ONE model. The translator is target-general; a translation is not a claim about any other target.",
+    "The closer search is depth 3, so a reaction needing 4+ of its own genes reports NOT CLOSABLE rather than a number.",
+    "n_equivalent counts alternatives AT THE REPORTED SIZE only -- it does not enumerate larger sufficient sets, of which there are many.",
+    "The CLI record carries 20 of 63 coupled designs (design.py:712 truncates), and the provenance block now says so in the output -- but the translation therefore covers the top set, not all 63.",
+    "Costs are additive across a design only when the closers are DISJOINT. Two designs here get STRONGER because a chosen gene also closes a sibling reaction (FRD2's closer also closes FRD3), which is collateral, not addition."
+  ]
+}
