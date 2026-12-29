@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-29",
+  "headline": "R2 pre-bar check on candidate row 4, measured on 476 locally-cached REAL NCBI annotations rather than argued: the domain tier's TARGET is ~13% of CDS, not the 16.4% that reads as unknown -- because one in five unknown-named genes ALREADY carries a Pfam DUF family, where a domain is assigned and the function is still unknown.",
+  "why_this_before_a_plan": "Ticks 27-28 proved the tier is cheap to RUN (pyrodigal+pyhmmer, no Docker, ~0.2-0.7 h/genome). Nothing had asked whether it has anything to FIND. Writing a technical plan first would have frozen a bar on an unmeasured premise, which is the exact R2 failure this project has recorded repeatedly.",
+  "substrate": "data/refseq_cache holds 696 dirs, 481 with genome.fna, 476 with annotations.gff3, 482 with annotations.gbk -- real NCBI annotations already on this laptop, no Docker and no download. 60 sampled at seed 0.",
+  "measured": {
+    "genomes_sampled": 60,
+    "cds_total": 138488,
+    "unknown_named_cds": 22665,
+    "pooled_unknown_fraction": 0.1637,
+    "per_genome_fraction": {"min": 0.088, "median": 0.140, "max": 0.405, "n": 60},
+    "cds_rows_with_no_product_attribute": 0,
+    "median_genome_unknown_cds_count": 322,
+    "extremes_are_informative": "The highest unknown fractions are NOT E. coli: GCF_000006765.1 at 0.405 and GCF_000195955.2 at 0.269, against 0.088-0.107 for the lowest. The prize is largest exactly where the genome-map's own honesty metric is worst, which generalises its Gemmata obscuriglobus demonstration (67.9% unknown) rather than contradicting it."
+  },
+  "the_split_that_decides_it": {
+    "unknown_named_cds": 22665,
+    "already_a_pfam_DUF_family": {"n": 4511, "share": 0.19903, "meaning": "DUF = Domain of Unknown Function, which IS a Pfam family. For these, Pfam has ALREADY been applied and the answer is still 'unknown'. A domain tier adds a domain NAME and no function."},
+    "bare_hypothetical": {"n": 18153, "share": 0.80093, "meaning": "no domain named at all -- the genuine target"},
+    "other_unknown_wording": {"n": 1, "share": 0.00004},
+    "addressable_target": 18154,
+    "consequence": "The honest value proposition is 'add a domain-evidence label to roughly 13% of CDS' (80% of 16.4%), NOT 'resolve 16% of the genome'. And an unknown share of even that 13% will come back as DUFs -- a domain label without a function -- which is consistent with the genome-map's existing design: it reports evidence tiers and an unknown rate, and never claims function."
+  },
+  "what_is_NOT_measured_here_and_it_is_the_other_half": "This sizes the TARGET, not the YIELD. What fraction of the 18,153 bare hypotheticals a full Pfam-A scan would actually hit is UNMEASURED -- answering it needs the 0.66 GB Pfam-A download, which is the decision the owner holds. Do NOT quote 13% as a rescue rate; it is a ceiling on what could be labelled, before any hit rate is applied.",
+  "other_limits": [
+    "60 of 476 genomes, seed 0; the pooled fraction is cohort-weighted toward whatever organisms the cache holds, which is AMR-cohort leftovers and therefore enriched for Enterobacteriaceae.",
+    "'unknown' here is NCBI's product naming, matched by regex. Bakta db-light -- which the genome-map actually re-tiers -- uses a different annotator and a different unknown definition, and reported 6.1% on E. coli ST131 against 8.8-14% here. These are different tools, not a contradiction, but the tier's real denominator is Bakta's, not NCBI's, and that was not measurable without Docker.",
+    "DUF detection is by product-name regex; a protein carrying a non-DUF Pfam domain but named 'hypothetical protein' would count as bare, which makes the 80% an UPPER bound on the genuine target."
+  ],
+  "net_effect_on_the_row_4_scope_call": "Three ticks have now priced it end to end: the infrastructure is a pip wheel plus a 0.66 GB file (tick 27-28), the runtime is sub-hour per genome (tick 28), and the target is ~13% of CDS with a measured caveat that a fifth of the apparent mass is already-Pfam-and-still-unknown (this tick). The remaining unknown is the hit rate, and that is one download away. The decision is better informed than it was, and it is still the owner's."
+}
