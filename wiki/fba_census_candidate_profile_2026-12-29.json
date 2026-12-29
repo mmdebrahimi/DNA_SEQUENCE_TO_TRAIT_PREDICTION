@@ -1,0 +1,517 @@
+{
+ "schema": "fba-census-candidate-profile-v1",
+ "n_targets": 85,
+ "NOT_A_POOL_SIZE": "pool = capacity-ranked top-cap of the SCORABLE subset; needs one LP per candidate",
+ "rows": [
+  {
+   "target": "EX_12ppd__R_e",
+   "met_id": "12ppd__R_c",
+   "n_producers": 3,
+   "n_candidates": 61
+  },
+  {
+   "target": "EX_12ppd__S_e",
+   "met_id": "12ppd__S_c",
+   "n_producers": 3,
+   "n_candidates": 451
+  },
+  {
+   "target": "EX_15dap_e",
+   "met_id": "15dap_c",
+   "n_producers": 1,
+   "n_candidates": 909
+  },
+  {
+   "target": "EX_4abut_e",
+   "met_id": "4abut_c",
+   "n_producers": 5,
+   "n_candidates": 1003
+  },
+  {
+   "target": "EX_4abzglu_e",
+   "met_id": "4abzglu_c",
+   "n_producers": 2,
+   "n_candidates": 1004
+  },
+  {
+   "target": "EX_5dglcn_e",
+   "met_id": "5dglcn_c",
+   "n_producers": 5,
+   "n_candidates": 25
+  },
+  {
+   "target": "EX_5mtr_e",
+   "met_id": "5mtr_c",
+   "n_producers": 1,
+   "n_candidates": 448
+  },
+  {
+   "target": "EX_LalaDgluMdapDala_e",
+   "met_id": "LalaDgluMdapDala_c",
+   "n_producers": 3,
+   "n_candidates": 140
+  },
+  {
+   "target": "EX_LalaDgluMdap_e",
+   "met_id": "LalaDgluMdap_c",
+   "n_producers": 4,
+   "n_candidates": 633
+  },
+  {
+   "target": "EX_acald_e",
+   "met_id": "acald_c",
+   "n_producers": 10,
+   "n_candidates": 1223
+  },
+  {
+   "target": "EX_acser_e",
+   "met_id": "acser_c",
+   "n_producers": 1,
+   "n_candidates": 1141
+  },
+  {
+   "target": "EX_ade_e",
+   "met_id": "ade_c",
+   "n_producers": 10,
+   "n_candidates": 717
+  },
+  {
+   "target": "EX_adn_e",
+   "met_id": "adn_c",
+   "n_producers": 4,
+   "n_candidates": 242
+  },
+  {
+   "target": "EX_agm_e",
+   "met_id": "agm_c",
+   "n_producers": 2,
+   "n_candidates": 891
+  },
+  {
+   "target": "EX_akg_e",
+   "met_id": "akg_c",
+   "n_producers": 20,
+   "n_candidates": 1160
+  },
+  {
+   "target": "EX_ala__D_e",
+   "met_id": "ala__D_c",
+   "n_producers": 8,
+   "n_candidates": 1037
+  },
+  {
+   "target": "EX_ala__L_e",
+   "met_id": "ala__L_c",
+   "n_producers": 10,
+   "n_candidates": 1074
+  },
+  {
+   "target": "EX_alaala_e",
+   "met_id": "alaala_c",
+   "n_producers": 2,
+   "n_candidates": 634
+  },
+  {
+   "target": "EX_anhgm_e",
+   "met_id": "anhgm_c",
+   "n_producers": 3,
+   "n_candidates": 140
+  },
+  {
+   "target": "EX_arg__L_e",
+   "met_id": "arg__L_c",
+   "n_producers": 4,
+   "n_candidates": 509
+  },
+  {
+   "target": "EX_asn__L_e",
+   "met_id": "asn__L_c",
+   "n_producers": 3,
+   "n_candidates": 1006
+  },
+  {
+   "target": "EX_asp__L_e",
+   "met_id": "asp__L_c",
+   "n_producers": 9,
+   "n_candidates": 1014
+  },
+  {
+   "target": "EX_cgly_e",
+   "met_id": "cgly_c",
+   "n_producers": 1,
+   "n_candidates": 0
+  },
+  {
+   "target": "EX_cit_e",
+   "met_id": "cit_c",
+   "n_producers": 5,
+   "n_candidates": 1115
+  },
+  {
+   "target": "EX_cys__L_e",
+   "met_id": "cys__L_c",
+   "n_producers": 3,
+   "n_candidates": 954
+  },
+  {
+   "target": "EX_cytd_e",
+   "met_id": "cytd_c",
+   "n_producers": 3,
+   "n_candidates": 0
+  },
+  {
+   "target": "EX_dha_e",
+   "met_id": "dha_c",
+   "n_producers": 4,
+   "n_candidates": 1011
+  },
+  {
+   "target": "EX_dxylnt_e",
+   "met_id": "dxylnt_c",
+   "n_producers": 2,
+   "n_candidates": 393
+  },
+  {
+   "target": "EX_eca4colipa_e",
+   "met_id": "eca4colipa_e",
+   "n_producers": 1,
+   "n_candidates": 0
+  },
+  {
+   "target": "EX_enlipa_e",
+   "met_id": "enlipa_e",
+   "n_producers": 1,
+   "n_candidates": 0
+  },
+  {
+   "target": "EX_enter_e",
+   "met_id": "enter_c",
+   "n_producers": 5,
+   "n_candidates": 887
+  },
+  {
+   "target": "EX_etha_e",
+   "met_id": "etha_c",
+   "n_producers": 2,
+   "n_candidates": 761
+  },
+  {
+   "target": "EX_fad_e",
+   "met_id": "fad_c",
+   "n_producers": 22,
+   "n_candidates": 1008
+  },
+  {
+   "target": "EX_fe3dcit_e",
+   "met_id": "fe3dcit_c",
+   "n_producers": 0,
+   "n_candidates": 0
+  },
+  {
+   "target": "EX_feenter_e",
+   "met_id": "feenter_c",
+   "n_producers": 1,
+   "n_candidates": 0
+  },
+  {
+   "target": "EX_fmn_e",
+   "met_id": "fmn_c",
+   "n_producers": 12,
+   "n_candidates": 1000
+  },
+  {
+   "target": "EX_fum_e",
+   "met_id": "fum_c",
+   "n_producers": 11,
+   "n_candidates": 949
+  },
+  {
+   "target": "EX_g3pe_e",
+   "met_id": "g3pe_c",
+   "n_producers": 15,
+   "n_candidates": 690
+  },
+  {
+   "target": "EX_g3pg_e",
+   "met_id": "g3pg_c",
+   "n_producers": 15,
+   "n_candidates": 690
+  },
+  {
+   "target": "EX_glcn_e",
+   "met_id": "glcn_c",
+   "n_producers": 6,
+   "n_candidates": 136
+  },
+  {
+   "target": "EX_glu__L_e",
+   "met_id": "glu__L_c",
+   "n_producers": 37,
+   "n_candidates": 1157
+  },
+  {
+   "target": "EX_gly_e",
+   "met_id": "gly_c",
+   "n_producers": 12,
+   "n_candidates": 1182
+  },
+  {
+   "target": "EX_glyald_e",
+   "met_id": "glyald_c",
+   "n_producers": 3,
+   "n_candidates": 878
+  },
+  {
+   "target": "EX_glyc3p_e",
+   "met_id": "glyc3p_c",
+   "n_producers": 16,
+   "n_candidates": 1148
+  },
+  {
+   "target": "EX_glyc__R_e",
+   "met_id": "glyc__R_c",
+   "n_producers": 5,
+   "n_candidates": 420
+  },
+  {
+   "target": "EX_glyc_e",
+   "met_id": "glyc_c",
+   "n_producers": 6,
+   "n_candidates": 794
+  },
+  {
+   "target": "EX_glyclt_e",
+   "met_id": "glyclt_c",
+   "n_producers": 6,
+   "n_candidates": 723
+  },
+  {
+   "target": "EX_gsn_e",
+   "met_id": "gsn_c",
+   "n_producers": 4,
+   "n_candidates": 173
+  },
+  {
+   "target": "EX_gthrd_e",
+   "met_id": "gthrd_c",
+   "n_producers": 9,
+   "n_candidates": 980
+  },
+  {
+   "target": "EX_gua_e",
+   "met_id": "gua_c",
+   "n_producers": 4,
+   "n_candidates": 132
+  },
+  {
+   "target": "EX_h2s_e",
+   "met_id": "h2s_c",
+   "n_producers": 3,
+   "n_candidates": 1043
+  },
+  {
+   "target": "EX_his__L_e",
+   "met_id": "his__L_c",
+   "n_producers": 3,
+   "n_candidates": 57
+  },
+  {
+   "target": "EX_hom__L_e",
+   "met_id": "hom__L_c",
+   "n_producers": 1,
+   "n_candidates": 387
+  },
+  {
+   "target": "EX_hxa_e",
+   "met_id": "hxa_c",
+   "n_producers": 2,
+   "n_candidates": 556
+  },
+  {
+   "target": "EX_hxan_e",
+   "met_id": "hxan_c",
+   "n_producers": 5,
+   "n_candidates": 256
+  },
+  {
+   "target": "EX_idon__L_e",
+   "met_id": "idon__L_c",
+   "n_producers": 5,
+   "n_candidates": 13
+  },
+  {
+   "target": "EX_ile__L_e",
+   "met_id": "ile__L_c",
+   "n_producers": 3,
+   "n_candidates": 1007
+  },
+  {
+   "target": "EX_indole_e",
+   "met_id": "indole_c",
+   "n_producers": 3,
+   "n_candidates": 1066
+  },
+  {
+   "target": "EX_ins_e",
+   "met_id": "ins_c",
+   "n_producers": 4,
+   "n_candidates": 177
+  },
+  {
+   "target": "EX_lac__D_e",
+   "met_id": "lac__D_c",
+   "n_producers": 5,
+   "n_candidates": 1040
+  },
+  {
+   "target": "EX_lac__L_e",
+   "met_id": "lac__L_c",
+   "n_producers": 2,
+   "n_candidates": 452
+  },
+  {
+   "target": "EX_leu__L_e",
+   "met_id": "leu__L_c",
+   "n_producers": 3,
+   "n_candidates": 1008
+  },
+  {
+   "target": "EX_lys__L_e",
+   "met_id": "lys__L_c",
+   "n_producers": 6,
+   "n_candidates": 507
+  },
+  {
+   "target": "EX_mal__L_e",
+   "met_id": "mal__L_c",
+   "n_producers": 6,
+   "n_candidates": 1124
+  },
+  {
+   "target": "EX_met__L_e",
+   "met_id": "met__L_c",
+   "n_producers": 11,
+   "n_candidates": 1156
+  },
+  {
+   "target": "EX_mththf_e",
+   "met_id": "mththf_c",
+   "n_producers": 2,
+   "n_candidates": 9
+  },
+  {
+   "target": "EX_orn_e",
+   "met_id": "orn_c",
+   "n_producers": 5,
+   "n_candidates": 960
+  },
+  {
+   "target": "EX_phe__L_e",
+   "met_id": "phe__L_c",
+   "n_producers": 2,
+   "n_candidates": 1007
+  },
+  {
+   "target": "EX_pheme_e",
+   "met_id": "pheme_c",
+   "n_producers": 1,
+   "n_candidates": 255
+  },
+  {
+   "target": "EX_pro__L_e",
+   "met_id": "pro__L_c",
+   "n_producers": 5,
+   "n_candidates": 902
+  },
+  {
+   "target": "EX_ptrc_e",
+   "met_id": "ptrc_c",
+   "n_producers": 5,
+   "n_candidates": 424
+  },
+  {
+   "target": "EX_pyr_e",
+   "met_id": "pyr_c",
+   "n_producers": 62,
+   "n_candidates": 1211
+  },
+  {
+   "target": "EX_ser__L_e",
+   "met_id": "ser__L_c",
+   "n_producers": 9,
+   "n_candidates": 1167
+  },
+  {
+   "target": "EX_spmd_e",
+   "met_id": "spmd_c",
+   "n_producers": 3,
+   "n_candidates": 951
+  },
+  {
+   "target": "EX_thr__L_e",
+   "met_id": "thr__L_c",
+   "n_producers": 4,
+   "n_candidates": 15
+  },
+  {
+   "target": "EX_thym_e",
+   "met_id": "thym_c",
+   "n_producers": 1,
+   "n_candidates": 111
+  },
+  {
+   "target": "EX_thymd_e",
+   "met_id": "thymd_c",
+   "n_producers": 4,
+   "n_candidates": 111
+  },
+  {
+   "target": "EX_trp__L_e",
+   "met_id": "trp__L_c",
+   "n_producers": 5,
+   "n_candidates": 1155
+  },
+  {
+   "target": "EX_tyr__L_e",
+   "met_id": "tyr__L_c",
+   "n_producers": 2,
+   "n_candidates": 1006
+  },
+  {
+   "target": "EX_ura_e",
+   "met_id": "ura_c",
+   "n_producers": 7,
+   "n_candidates": 323
+  },
+  {
+   "target": "EX_urea_e",
+   "met_id": "urea_c",
+   "n_producers": 2,
+   "n_candidates": 897
+  },
+  {
+   "target": "EX_uri_e",
+   "met_id": "uri_c",
+   "n_producers": 5,
+   "n_candidates": 179
+  },
+  {
+   "target": "EX_val__L_e",
+   "met_id": "val__L_c",
+   "n_producers": 4,
+   "n_candidates": 1168
+  },
+  {
+   "target": "EX_xan_e",
+   "met_id": "xan_c",
+   "n_producers": 6,
+   "n_candidates": 174
+  },
+  {
+   "target": "EX_xtsn_e",
+   "met_id": "xtsn_c",
+   "n_producers": 3,
+   "n_candidates": 550
+  }
+ ]
+}
