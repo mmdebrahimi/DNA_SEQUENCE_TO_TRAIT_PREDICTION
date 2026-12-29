@@ -1,0 +1,1463 @@
+{
+  "schema": "fba-producer-count-screen-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "regime": "anaerobic",
+  "growth_floor": 0.9,
+  "wildtype_growth": 0.15754,
+  "why": "out-of-sample test of row 793's producer-count rule: screen by count ALONE, then search an unsearched 2-5 target.",
+  "n_exchanges_screened": 331,
+  "n_with_2to5_producers": 150,
+  "candidate_filter": "producers in [2,5] AND wt_min < 1e-6 (currently uncoupled) AND wt_max > 0.5 (real headroom) AND not already searched",
+  "n_candidates": 10,
+  "candidates": [
+    {
+      "target": "12ppd__R",
+      "exchange": "EX_12ppd__R_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 1.4512,
+      "already_searched": false
+    },
+    {
+      "target": "dha",
+      "exchange": "EX_dha_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 1.4512,
+      "already_searched": false
+    },
+    {
+      "target": "12ppd__S",
+      "exchange": "EX_12ppd__S_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 1.036571,
+      "already_searched": false
+    },
+    {
+      "target": "glyc__R",
+      "exchange": "EX_glyc__R_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 1.036571,
+      "already_searched": false
+    },
+    {
+      "target": "val__L",
+      "exchange": "EX_val__L_e",
+      "producers": 4,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.907,
+      "already_searched": false
+    },
+    {
+      "target": "glyald",
+      "exchange": "EX_glyald_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.806222,
+      "already_searched": false
+    },
+    {
+      "target": "lac__L",
+      "exchange": "EX_lac__L_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.659636,
+      "already_searched": false
+    },
+    {
+      "target": "4abut",
+      "exchange": "EX_4abut_e",
+      "producers": 5,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.659636,
+      "already_searched": false
+    },
+    {
+      "target": "leu__L",
+      "exchange": "EX_leu__L_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.518286,
+      "already_searched": false
+    },
+    {
+      "target": "idon__L",
+      "exchange": "EX_idon__L_e",
+      "producers": 5,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.518286,
+      "already_searched": false
+    }
+  ],
+  "all_2to5_rows": [
+    {
+      "target": "metsox_S__L",
+      "exchange": "EX_metsox_S__L_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "acgam",
+      "exchange": "EX_acgam_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "hxan",
+      "exchange": "EX_hxan_e",
+      "producers": 5,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.13437,
+      "already_searched": false
+    },
+    {
+      "target": "ile__L",
+      "exchange": "EX_ile__L_e",
+      "producers": 3,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.3628,
+      "already_searched": false
+    },
+    {
+      "target": "chol",
+      "exchange": "EX_chol_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "fe3",
+      "exchange": "EX_fe3_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": -1.452541,
+      "wt_max": -0.001107,
+      "already_searched": false
+    },
+    {
+      "target": "lac__L",
+      "exchange": "EX_lac__L_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.659636,
+      "already_searched": false
+    },
+    {
+      "target": "leu__L",
+      "exchange": "EX_leu__L_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.518286,
+      "already_searched": false
+    },
+    {
+      "target": "no3",
+      "exchange": "EX_no3_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": -0.0,
+      "already_searched": false
+    },
+    {
+      "target": "orn",
+      "exchange": "EX_orn_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.345524,
+      "already_searched": false
+    },
+    {
+      "target": "gln__L",
+      "exchange": "EX_gln__L_e",
+      "producers": 2,
+      "drains": 14,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "pro__L",
+      "exchange": "EX_pro__L_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.483733,
+      "already_searched": false
+    },
+    {
+      "target": "man",
+      "exchange": "EX_man_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "mn2",
+      "exchange": "EX_mn2_e",
+      "producers": 2,
+      "drains": 4,
+      "wt_min": -0.000109,
+      "wt_max": -9.8e-05,
+      "already_searched": false
+    },
+    {
+      "target": "4abut",
+      "exchange": "EX_4abut_e",
+      "producers": 5,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.659636,
+      "already_searched": false
+    },
+    {
+      "target": "arg__L",
+      "exchange": "EX_arg__L_e",
+      "producers": 4,
+      "drains": 8,
+      "wt_min": 0.0,
+      "wt_max": 0.196108,
+      "already_searched": false
+    },
+    {
+      "target": "thymd",
+      "exchange": "EX_thymd_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.147081,
+      "already_searched": false
+    },
+    {
+      "target": "tyr__L",
+      "exchange": "EX_tyr__L_e",
+      "producers": 2,
+      "drains": 6,
+      "wt_min": 0.0,
+      "wt_max": 0.236609,
+      "already_searched": false
+    },
+    {
+      "target": "cytd",
+      "exchange": "EX_cytd_e",
+      "producers": 3,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.150124,
+      "already_searched": false
+    },
+    {
+      "target": "dcyt",
+      "exchange": "EX_dcyt_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "gua",
+      "exchange": "EX_gua_e",
+      "producers": 4,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.111859,
+      "already_searched": false
+    },
+    {
+      "target": "btn",
+      "exchange": "EX_btn_e",
+      "producers": 4,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ptrc",
+      "exchange": "EX_ptrc_e",
+      "producers": 5,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.3628,
+      "already_searched": false
+    },
+    {
+      "target": "spmd",
+      "exchange": "EX_spmd_e",
+      "producers": 3,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.08604,
+      "already_searched": false
+    },
+    {
+      "target": "xtsn",
+      "exchange": "EX_xtsn_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.107762,
+      "already_searched": false
+    },
+    {
+      "target": "alltn",
+      "exchange": "EX_alltn_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "val__L",
+      "exchange": "EX_val__L_e",
+      "producers": 4,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.907,
+      "already_searched": false
+    },
+    {
+      "target": "dgsn",
+      "exchange": "EX_dgsn_e",
+      "producers": 4,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "arab__L",
+      "exchange": "EX_arab__L_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "fru",
+      "exchange": "EX_fru_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "gal",
+      "exchange": "EX_gal_e",
+      "producers": 5,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "xyl__D",
+      "exchange": "EX_xyl__D_e",
+      "producers": 4,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "duri",
+      "exchange": "EX_duri_e",
+      "producers": 4,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "trp__L",
+      "exchange": "EX_trp__L_e",
+      "producers": 5,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.161244,
+      "already_searched": false
+    },
+    {
+      "target": "din",
+      "exchange": "EX_din_e",
+      "producers": 4,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "zn2",
+      "exchange": "EX_zn2_e",
+      "producers": 2,
+      "drains": 4,
+      "wt_min": -5.4e-05,
+      "wt_max": -4.8e-05,
+      "already_searched": false
+    },
+    {
+      "target": "lac__D",
+      "exchange": "EX_lac__D_e",
+      "producers": 5,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 7.256,
+      "already_searched": true
+    },
+    {
+      "target": "h2s",
+      "exchange": "EX_h2s_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.483733,
+      "already_searched": false
+    },
+    {
+      "target": "26dap__M",
+      "exchange": "EX_26dap__M_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "dha",
+      "exchange": "EX_dha_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 1.4512,
+      "already_searched": false
+    },
+    {
+      "target": "fuc__L",
+      "exchange": "EX_fuc__L_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "maltpt",
+      "exchange": "EX_maltpt_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "glyald",
+      "exchange": "EX_glyald_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.806222,
+      "already_searched": false
+    },
+    {
+      "target": "glcur",
+      "exchange": "EX_glcur_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "nmn",
+      "exchange": "EX_nmn_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "urea",
+      "exchange": "EX_urea_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.201556,
+      "already_searched": false
+    },
+    {
+      "target": "rmn",
+      "exchange": "EX_rmn_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "2ddglcn",
+      "exchange": "EX_2ddglcn_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "idon__L",
+      "exchange": "EX_idon__L_e",
+      "producers": 5,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.518286,
+      "already_searched": false
+    },
+    {
+      "target": "indole",
+      "exchange": "EX_indole_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.176976,
+      "already_searched": false
+    },
+    {
+      "target": "galur",
+      "exchange": "EX_galur_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "adn",
+      "exchange": "EX_adn_e",
+      "producers": 4,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.100527,
+      "already_searched": false
+    },
+    {
+      "target": "ins",
+      "exchange": "EX_ins_e",
+      "producers": 4,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.107762,
+      "already_searched": false
+    },
+    {
+      "target": "mg2",
+      "exchange": "EX_mg2_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": -0.001367,
+      "wt_max": -0.00123,
+      "already_searched": false
+    },
+    {
+      "target": "but",
+      "exchange": "EX_but_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ocdca",
+      "exchange": "EX_ocdca_e",
+      "producers": 5,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "cbl1",
+      "exchange": "EX_cbl1_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "nac",
+      "exchange": "EX_nac_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "dad_2",
+      "exchange": "EX_dad_2_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ser__D",
+      "exchange": "EX_ser__D_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "gam6p",
+      "exchange": "EX_gam6p_e",
+      "producers": 5,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ocdcea",
+      "exchange": "EX_ocdcea_e",
+      "producers": 5,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "glyb",
+      "exchange": "EX_glyb_e",
+      "producers": 4,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ala_B",
+      "exchange": "EX_ala_B_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "agm",
+      "exchange": "EX_agm_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.201556,
+      "already_searched": false
+    },
+    {
+      "target": "hxa",
+      "exchange": "EX_hxa_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 1.814,
+      "already_searched": true
+    },
+    {
+      "target": "dca",
+      "exchange": "EX_dca_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "octa",
+      "exchange": "EX_octa_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "xylu__L",
+      "exchange": "EX_xylu__L_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "gtp",
+      "exchange": "EX_gtp_e",
+      "producers": 4,
+      "drains": 25,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "tma",
+      "exchange": "EX_tma_e",
+      "producers": 2,
+      "drains": 0,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "fruur",
+      "exchange": "EX_fruur_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "malttr",
+      "exchange": "EX_malttr_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "cbi",
+      "exchange": "EX_cbi_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "adocbl",
+      "exchange": "EX_adocbl_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ppa",
+      "exchange": "EX_ppa_e",
+      "producers": 4,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "ni2",
+      "exchange": "EX_ni2_e",
+      "producers": 2,
+      "drains": 4,
+      "wt_min": -5.1e-05,
+      "wt_max": -4.6e-05,
+      "already_searched": false
+    },
+    {
+      "target": "meoh",
+      "exchange": "EX_meoh_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "cu2",
+      "exchange": "EX_cu2_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": -0.000112,
+      "wt_max": -0.000101,
+      "already_searched": false
+    },
+    {
+      "target": "glyc__R",
+      "exchange": "EX_glyc__R_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 1.036571,
+      "already_searched": false
+    },
+    {
+      "target": "imp",
+      "exchange": "EX_imp_e",
+      "producers": 5,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "fe3hox_un",
+      "exchange": "EX_fe3hox_un_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "enter",
+      "exchange": "EX_enter_e",
+      "producers": 5,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.044515,
+      "already_searched": false
+    },
+    {
+      "target": "fecrm_un",
+      "exchange": "EX_fecrm_un_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "pydam",
+      "exchange": "EX_pydam_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "frulys",
+      "exchange": "EX_frulys_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "etha",
+      "exchange": "EX_etha_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.136906,
+      "already_searched": false
+    },
+    {
+      "target": "malt",
+      "exchange": "EX_malt_e",
+      "producers": 3,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "pnto__R",
+      "exchange": "EX_pnto__R_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "asn__L",
+      "exchange": "EX_asn__L_e",
+      "producers": 3,
+      "drains": 4,
+      "wt_min": 0.0,
+      "wt_max": 0.4535,
+      "already_searched": false
+    },
+    {
+      "target": "cit",
+      "exchange": "EX_cit_e",
+      "producers": 5,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.483733,
+      "already_searched": false
+    },
+    {
+      "target": "no2",
+      "exchange": "EX_no2_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "inost",
+      "exchange": "EX_inost_e",
+      "producers": 4,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "so4",
+      "exchange": "EX_so4_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": -0.519438,
+      "wt_max": -0.035705,
+      "already_searched": false
+    },
+    {
+      "target": "phe__L",
+      "exchange": "EX_phe__L_e",
+      "producers": 2,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.253116,
+      "already_searched": false
+    },
+    {
+      "target": "thr__L",
+      "exchange": "EX_thr__L_e",
+      "producers": 4,
+      "drains": 6,
+      "wt_min": 0.0,
+      "wt_max": 0.426824,
+      "already_searched": false
+    },
+    {
+      "target": "uri",
+      "exchange": "EX_uri_e",
+      "producers": 5,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.184475,
+      "already_searched": false
+    },
+    {
+      "target": "csn",
+      "exchange": "EX_csn_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "etoh",
+      "exchange": "EX_etoh_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 5.243181,
+      "wt_max": 12.499181,
+      "already_searched": true
+    },
+    {
+      "target": "pacald",
+      "exchange": "EX_pacald_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "his__L",
+      "exchange": "EX_his__L_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.153296,
+      "already_searched": false
+    },
+    {
+      "target": "k",
+      "exchange": "EX_k_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": -0.030751,
+      "wt_max": -0.027676,
+      "already_searched": false
+    },
+    {
+      "target": "12ppd__S",
+      "exchange": "EX_12ppd__S_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 1.036571,
+      "already_searched": false
+    },
+    {
+      "target": "fald",
+      "exchange": "EX_fald_e",
+      "producers": 5,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "pydxn",
+      "exchange": "EX_pydxn_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "so2",
+      "exchange": "EX_so2_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "dms",
+      "exchange": "EX_dms_e",
+      "producers": 2,
+      "drains": 0,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "uacgam",
+      "exchange": "EX_uacgam_e",
+      "producers": 4,
+      "drains": 6,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "udpg",
+      "exchange": "EX_udpg_e",
+      "producers": 4,
+      "drains": 11,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "udpgal",
+      "exchange": "EX_udpgal_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "xmp",
+      "exchange": "EX_xmp_e",
+      "producers": 3,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "damp",
+      "exchange": "EX_damp_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "tcynt",
+      "exchange": "EX_tcynt_e",
+      "producers": 2,
+      "drains": 0,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "feoxam_un",
+      "exchange": "EX_feoxam_un_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "cys__L",
+      "exchange": "EX_cys__L_e",
+      "producers": 3,
+      "drains": 11,
+      "wt_min": 0.0,
+      "wt_max": 0.250207,
+      "already_searched": false
+    },
+    {
+      "target": "gsn",
+      "exchange": "EX_gsn_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.092819,
+      "already_searched": false
+    },
+    {
+      "target": "orot",
+      "exchange": "EX_orot_e",
+      "producers": 5,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "metsox_R__L",
+      "exchange": "EX_metsox_R__L_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "cl",
+      "exchange": "EX_cl_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": -0.00082,
+      "wt_max": -0.000738,
+      "already_searched": false
+    },
+    {
+      "target": "dgmp",
+      "exchange": "EX_dgmp_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "n2o",
+      "exchange": "EX_n2o_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "maltttr",
+      "exchange": "EX_maltttr_e",
+      "producers": 4,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "alaala",
+      "exchange": "EX_alaala_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.131927,
+      "already_searched": false
+    },
+    {
+      "target": "dtmp",
+      "exchange": "EX_dtmp_e",
+      "producers": 4,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "pydx",
+      "exchange": "EX_pydx_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "o2",
+      "exchange": "EX_o2_e",
+      "producers": 4,
+      "drains": 39,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "dump",
+      "exchange": "EX_dump_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "12ppd__R",
+      "exchange": "EX_12ppd__R_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 1.4512,
+      "already_searched": false
+    },
+    {
+      "target": "o2s",
+      "exchange": "EX_o2s_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "gal1p",
+      "exchange": "EX_gal1p_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "dcmp",
+      "exchange": "EX_dcmp_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "urate",
+      "exchange": "EX_urate_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "skm",
+      "exchange": "EX_skm_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "cpgn_un",
+      "exchange": "EX_cpgn_un_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "arbtn",
+      "exchange": "EX_arbtn_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "tartr__D",
+      "exchange": "EX_tartr__D_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "crn__D",
+      "exchange": "EX_crn__D_e",
+      "producers": 2,
+      "drains": 3,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "LalaDgluMdapDala",
+      "exchange": "EX_LalaDgluMdapDala_e",
+      "producers": 3,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.074804,
+      "already_searched": false
+    },
+    {
+      "target": "5dglcn",
+      "exchange": "EX_5dglcn_e",
+      "producers": 5,
+      "drains": 5,
+      "wt_min": 0.0,
+      "wt_max": 0.4535,
+      "already_searched": false
+    },
+    {
+      "target": "LalaDgluMdap",
+      "exchange": "EX_LalaDgluMdap_e",
+      "producers": 4,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.07887,
+      "already_searched": false
+    },
+    {
+      "target": "psclys",
+      "exchange": "EX_psclys_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "anhgm",
+      "exchange": "EX_anhgm_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.088488,
+      "already_searched": false
+    },
+    {
+      "target": "slnt",
+      "exchange": "EX_slnt_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "LalaDglu",
+      "exchange": "EX_LalaDglu_e",
+      "producers": 3,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "LalaLglu",
+      "exchange": "EX_LalaLglu_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "dxylnt",
+      "exchange": "EX_dxylnt_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.000105,
+      "already_searched": false
+    },
+    {
+      "target": "mththf",
+      "exchange": "EX_mththf_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.298232,
+      "already_searched": false
+    },
+    {
+      "target": "sq",
+      "exchange": "EX_sq_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    },
+    {
+      "target": "4abzglu",
+      "exchange": "EX_4abzglu_e",
+      "producers": 2,
+      "drains": 2,
+      "wt_min": 0.0,
+      "wt_max": 0.166168,
+      "already_searched": false
+    },
+    {
+      "target": "3hpp",
+      "exchange": "EX_3hpp_e",
+      "producers": 2,
+      "drains": 1,
+      "wt_min": 0.0,
+      "wt_max": 0.0,
+      "already_searched": false
+    }
+  ],
+  "honest_limits": [
+    "A producer count is a STATIC graph property at wild-type bounds, not a flux-carrying count.",
+    "Headroom (wt_max) says the product is REACHABLE; row 793 measured that reachable is NOT couplable.",
+    "Exchanges whose metabolite has no cytosolic form are skipped, so periplasm-only products are out of scope.",
+    "The 2-5 band is read off 4 points. It is the rule under test, not an established threshold."
+  ]
+}
