@@ -1,0 +1,91 @@
+{
+  "schema": "fba-census-interruption-v1",
+  "date": "2026-12-29",
+  "what_happened": "server2 went off the LAN mid-run. Pass 1 was at 4 of 85. Last successful contact was the previous supervision tick (~30 min earlier), which showed 3 census processes alive and 4 records written, so the outage began inside that window.",
+  "MEASURED_not_inferred": {
+    "ssh": "exit 255, connect to 192.168.2.53 port 22: Connection timed out",
+    "ports_probed": {
+      "22": "timeout",
+      "445": "timeout",
+      "3389": "timeout",
+      "5985": "timeout"
+    },
+    "arp_entry": "NONE -- no layer-2 presence",
+    "gateway_192.168.2.1": "replies in 6 ms, so the laptop's own LAN is fine"
+  },
+  "THE_PING_TRAP_I_FELL_INTO_AND_CAUGHT": {
+    "summary_line_said": "Packets: Sent = 2, Received = 2, Lost = 0 (0% loss) -- which reads as a HEALTHY host",
+    "the_actual_reply_lines_said": "Reply from 192.168.2.25: Destination host unreachable.",
+    "mechanism": "Windows ping counts an ICMP 'destination host unreachable' sent by ANOTHER host as a RECEIVED packet with 0% loss. The summary is therefore actively misleading for exactly the case you are testing for.",
+    "rule": "never read a ping summary; read the reply LINES and check the source address is the host you asked about. Corroborate with ARP (layer-2 presence) and a port probe.",
+    "cost_if_missed": "I would have reported server2 as up with a broken sshd, and looked for a service fault that does not exist."
+  },
+  "WHY_THIS_IS_NOT_A_DATA_LOSS": [
+    "The census appends ONE JSON line per finished target, so every completed record was already durable on server2's D: before the outage.",
+    "All 4 are additionally held locally (this artifact), so there are two copies.",
+    "The census SKIPS any target already present in its output file, so relaunching resumes rather than restarting. The only loss is the work in flight on the 3 giants -- which, per the measured per-target cost, is up to ~4 h each."
+  ],
+  "preserved_records": [
+    {
+      "target": "EX_12ppd__R_e",
+      "cap": 80,
+      "floor": 0.9,
+      "n_candidates": 61,
+      "pool_size": 28,
+      "wt_guaranteed": 0.0,
+      "n_designs": 0,
+      "best": null,
+      "pool_source": "capacity",
+      "status": "ok",
+      "seconds": 203.1
+    },
+    {
+      "target": "EX_12ppd__S_e",
+      "cap": 80,
+      "floor": 0.9,
+      "n_candidates": 451,
+      "pool_size": 89,
+      "wt_guaranteed": 0.0,
+      "n_designs": 0,
+      "best": null,
+      "pool_source": "capacity",
+      "status": "ok",
+      "seconds": 6352.0
+    },
+    {
+      "target": "EX_15dap_e",
+      "cap": 80,
+      "floor": 0.9,
+      "n_candidates": 909,
+      "pool_size": 118,
+      "wt_guaranteed": 0.0,
+      "n_designs": 0,
+      "best": null,
+      "pool_source": "capacity",
+      "status": "ok",
+      "seconds": 13933.3
+    },
+    {
+      "target": "EX_5dglcn_e",
+      "cap": 80,
+      "floor": 0.9,
+      "n_candidates": 25,
+      "pool_size": 14,
+      "wt_guaranteed": 0.0,
+      "n_designs": 0,
+      "best": null,
+      "pool_source": "capacity",
+      "status": "ok",
+      "seconds": 16.3
+    }
+  ],
+  "n_preserved": 4,
+  "WALL_CLASSIFICATION": "EXTERNAL, not code-closable. Nothing I can build reaches a machine that is off the network. Powering it on / reconnecting it is a physical action at that machine.",
+  "second_occurrence": "machine-facts.md records the SAME signature on 2026-12-28 07:08-07:13 (no ping reply at .53, port 22 closed, no ARP entry, gateway answering). That one resolved on its own by 07:39. So this is occurrence TWO of a recurring pattern, not a novel fault.",
+  "DO_NOT": [
+    "do not relaunch blindly when it returns without first checking whether census processes are already running -- a second set would double-load a 4-physical-core box",
+    "do not treat 'at least 0 of 4' as a census result; it is 4 of 85 measured, and the aggregator stamps NOT_THE_CENSUS",
+    "do not re-estimate the duration: the 3.9-day figure stands and the clock simply pauses while the host is down"
+  ],
+  "RELAUNCH_WHEN_IT_RETURNS": "for N in 1 2 3: nohup timeout 172800 ssh server2 \"python D:/fba_census/census2.py --targets-file D:/fba_census/shardN.txt --cap 80 --out D:/fba_census/pass1_shardN.jsonl\" > .s2probe/pass1_sN.log 2>&1 &"
+}
