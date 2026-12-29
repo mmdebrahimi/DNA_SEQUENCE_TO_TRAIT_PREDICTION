@@ -84,6 +84,54 @@ def build(rows: list[dict], prov: dict) -> dict:
               "different properties."}
 
 
+FROZEN_DIR = ROOT / "data" / "raw"
+ORG_DIR = {"Campylobacter": "campylobacter", "Escherichia_coli_Shigella": "escherichia_coli_shigella",
+           "Klebsiella": "klebsiella"}
+
+
+def frozen_accessions(organism: str, drug: str) -> set[str]:
+    """The frozen-era provdisjoint cohort's accessions, from its own selected.tsv."""
+    sel = FROZEN_DIR / f"{ORG_DIR.get(organism, organism.lower())}_provdisjoint_{drug}" / "selected.tsv"
+    if not sel.exists():
+        return set()
+    out = set()
+    for line in sel.read_text(encoding="utf-8", errors="replace").splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 2 and parts[1].strip().upper() in ("R", "S"):
+            out.add(parts[0].strip())
+    return out
+
+
+def compare_sets(new_prov: dict, frozen_prov: dict, rows: list[dict]) -> dict:
+    """FULL SET comparison, closing the dominant-vs-dominant limit stated on 2026-12-29.
+
+    A dominant-vs-dominant check says the top source differs; it CANNOT see a minority tail that
+    overlaps. This compares the whole BioProject SET per cell, so 'independent' is a claim about every
+    source, not just the biggest one.
+    """
+    cells = defaultdict(set)
+    for r in rows:
+        cells[(r["organism"], r["drug"])].add(r["gca"])
+    out = {}
+    for (org, drug), accs in sorted(cells.items()):
+        fa = frozen_accessions(org, drug)
+        if not fa:
+            out[f"{org}|{drug}"] = {"status": "no_frozen_counterpart"}
+            continue
+        new_set = {(new_prov[a]["bioproject_acc"] or "").strip()
+                   for a in accs if a in new_prov}
+        old_set = {(frozen_prov[a]["bioproject_acc"] or "").strip()
+                   for a in fa if a in frozen_prov}
+        new_set.discard(""); old_set.discard("")
+        shared = sorted(new_set & old_set)
+        out[f"{org}|{drug}"] = {
+            "n_frozen_accessions": len(fa), "n_frozen_resolved": sum(1 for a in fa if a in frozen_prov),
+            "prospective_bioprojects": sorted(new_set), "frozen_bioprojects": sorted(old_set),
+            "shared_bioprojects": shared,
+            "verdict": "DISJOINT_SOURCES" if not shared else "SHARES_A_SOURCE"}
+    return out
+
+
 def self_check() -> int:
     """Exercise the PURE path with no network, and show the verdict can come out BOTH ways."""
     rows = ([{"organism": "X", "drug": "d", "gca": f"GCA_{i}"} for i in range(10)] +
@@ -109,6 +157,8 @@ def main() -> int:
     ap.add_argument("--cohort", default=str(DEFAULT_COHORT))
     ap.add_argument("--out", default=str(ROOT / "wiki" / "prospective_source_concentration_2026-12-29.json"))
     ap.add_argument("--self-check", action="store_true")
+    ap.add_argument("--frozen-sets", action="store_true",
+                    help="also resolve the frozen-era provdisjoint cohorts and compare BioProject SETS")
     a = ap.parse_args()
     if a.self_check:
         return self_check()
@@ -132,6 +182,25 @@ def main() -> int:
             print(f"  {group}: FAILED ({errors[group]})", flush=True)
 
     rep = build(rows, prov)
+    if a.frozen_sets:
+        fwant = defaultdict(set)
+        for r in rows:
+            fwant[r["organism"]] |= frozen_accessions(r["organism"], r["drug"])
+        fprov = {}
+        for group, accs in fwant.items():
+            if not accs:
+                continue
+            print(f"  [frozen] streaming {group} ({len(accs)} wanted) ...", flush=True)
+            try:
+                got = fetch_provenance(group, accs)
+                fprov.update(got)
+                print(f"  [frozen] {group}: resolved {len(got)}/{len(accs)}", flush=True)
+            except Exception as exc:
+                errors[f"frozen:{group}"] = f"{type(exc).__name__}: {exc}"
+        rep["frozen_set_comparison"] = compare_sets(prov, fprov, rows)
+        shares = [k for k, v in rep["frozen_set_comparison"].items() if v.get("verdict") == "SHARES_A_SOURCE"]
+        rep["n_cells_sharing_a_source_with_frozen_era"] = len(shares)
+        rep["cells_sharing_a_source"] = shares
     rep["errors"] = errors
     if errors:
         rep["INCOMPLETE"] = ("at least one metadata table failed, so an 'unresolved' cell below may be a "

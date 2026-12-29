@@ -363,9 +363,217 @@
     "Klebsiella|tetracycline"
   ],
   "IS_A_DISCLOSURE_NOT_A_DEMOTION": "No label, count or accrual verdict changes. A concentrated prospective cell is still leakage-free BY CONSTRUCTION; it is additionally a single-site estimate, and those are different properties.",
+  "frozen_set_comparison": {
+    "Campylobacter|ciprofloxacin": {
+      "n_frozen_accessions": 40,
+      "n_frozen_resolved": 40,
+      "prospective_bioprojects": [
+        "PRJNA563067"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA560409"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Escherichia_coli_Shigella|ciprofloxacin": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 60,
+      "prospective_bioprojects": [
+        "PRJNA1242242"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA261723",
+        "PRJNA278886"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Escherichia_coli_Shigella|gentamicin": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 60,
+      "prospective_bioprojects": [
+        "PRJNA1242242",
+        "PRJNA1507251"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA278886",
+        "PRJNA322664",
+        "PRJNA383781",
+        "PRJNA394656"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Escherichia_coli_Shigella|tetracycline": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 60,
+      "prospective_bioprojects": [
+        "PRJNA1242242",
+        "PRJNA1507251"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA278886",
+        "PRJNA360013",
+        "PRJNA360014",
+        "PRJNA511007",
+        "PRJNA541219",
+        "PRJNA662792"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Klebsiella|ceftriaxone": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 60,
+      "prospective_bioprojects": [
+        "PRJNA717739"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA278886",
+        "PRJNA396774"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Klebsiella|ciprofloxacin": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 60,
+      "prospective_bioprojects": [
+        "PRJNA717739"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA187279",
+        "PRJNA187282",
+        "PRJNA187288",
+        "PRJNA187293",
+        "PRJNA187309",
+        "PRJNA187311",
+        "PRJNA187313",
+        "PRJNA187314",
+        "PRJNA187316",
+        "PRJNA187317",
+        "PRJNA187318",
+        "PRJNA187319",
+        "PRJNA187320",
+        "PRJNA187321",
+        "PRJNA187322",
+        "PRJNA187323",
+        "PRJNA187324",
+        "PRJNA193164",
+        "PRJNA193165",
+        "PRJNA193167",
+        "PRJNA193168",
+        "PRJNA193169",
+        "PRJNA219271",
+        "PRJNA219272",
+        "PRJNA219275",
+        "PRJNA219283",
+        "PRJNA219287",
+        "PRJNA219289",
+        "PRJNA219293",
+        "PRJNA219295",
+        "PRJNA278886",
+        "PRJNA279669",
+        "PRJNA279675",
+        "PRJNA529587",
+        "PRJNA556398",
+        "PRJNA587095"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Klebsiella|gentamicin": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 60,
+      "prospective_bioprojects": [
+        "PRJNA717739"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA187279",
+        "PRJNA187282",
+        "PRJNA187288",
+        "PRJNA187293",
+        "PRJNA187309",
+        "PRJNA187311",
+        "PRJNA187313",
+        "PRJNA187314",
+        "PRJNA187316",
+        "PRJNA187317",
+        "PRJNA187318",
+        "PRJNA187319",
+        "PRJNA187320",
+        "PRJNA187321",
+        "PRJNA187322",
+        "PRJNA187323",
+        "PRJNA187324",
+        "PRJNA193164",
+        "PRJNA193165",
+        "PRJNA193167",
+        "PRJNA193168",
+        "PRJNA219267",
+        "PRJNA219269",
+        "PRJNA219271",
+        "PRJNA219272",
+        "PRJNA219275",
+        "PRJNA219287",
+        "PRJNA219289",
+        "PRJNA219293",
+        "PRJNA219295",
+        "PRJNA232458",
+        "PRJNA278886"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Klebsiella|meropenem": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 49,
+      "prospective_bioprojects": [
+        "PRJNA1427745",
+        "PRJNA717739"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA202001",
+        "PRJNA202026",
+        "PRJNA202047",
+        "PRJNA219261",
+        "PRJNA234117",
+        "PRJNA234258",
+        "PRJNA374958",
+        "PRJNA401330",
+        "PRJNA430813",
+        "PRJNA504784",
+        "PRJNA529587",
+        "PRJNA556398",
+        "PRJNA726009",
+        "PRJNA754843"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    },
+    "Klebsiella|tetracycline": {
+      "n_frozen_accessions": 60,
+      "n_frozen_resolved": 30,
+      "prospective_bioprojects": [
+        "PRJNA717739"
+      ],
+      "frozen_bioprojects": [
+        "PRJNA278886"
+      ],
+      "shared_bioprojects": [],
+      "verdict": "DISJOINT_SOURCES"
+    }
+  },
+  "n_cells_sharing_a_source_with_frozen_era": 0,
+  "cells_sharing_a_source": [],
   "errors": {},
   "HEADLINE_ALL_NINE_FAIL_THE_REPO_S_OWN_DIVERSITY_BAR": "590 of 590 accessions resolved (nothing hidden behind 'unresolved'), and EVERY ONE of the 9 cells is source_concentrated: SEVEN of nine draw 100% on a SINGLE BioProject, the other two on 97-98%. So the date proxy in the accrual artifact was RIGHT and UNDERSTATED -- it suggested 'few sources'; the measurement says ONE. Consequence that reframes the Docker ask: once scored, this repo's own scripts/source_diverse_validate.py would emit `status: source_concentrated` and NO metrics for every one of these cells, because they fail the same imported bar (>=5 BioProjects AND <=60% largest share).",
   "THE_GOOD_HALF_EVERY_CELL_IS_A_DIFFERENT_LAB_FROM_ITS_FROZEN_ERA_COUNTERPART": "9 of 9 prospective cells draw on a DIFFERENT dominant BioProject than the frozen-era provdisjoint cell for the same organism x drug, and on different institutions and countries: E. coli -> PRJNA1242242 (Brazil), Klebsiella -> PRJNA717739 (USA, District of Columbia), Campylobacter -> PRJNA563067 (PHAC-NML, Canada). That is the SAME shape already recorded for the Campylobacter cell on 2026-09-28 -- each source internally concentrated, but the two MUTUALLY INDEPENDENT -- now extended to all nine. Each alone fails the diversity bar; that they are DIFFERENT from the frozen-era sources is the part worth keeping.",
   "LIMIT_THIS_IS_A_DOMINANT_VS_DOMINANT_COMPARISON_NOT_A_SET_COMPARISON": "The frozen-era side is read from wiki/provdisjoint_source_concentration.json, which records only each cell's DOMINANT BioProject, not its full set. So 'DIFFERENT' means the dominant sources differ; a minority tail could still overlap and this cannot see it. Note also that PRJNA278886 appears as the frozen-era dominant for five different cells, so the frozen-era side is itself concentrated.",
-  "CORROBORATION_NOT_ASSUMED": "The Campylobacter result reproduces the 2026-09-28 artifact's independently-recorded provenance (PulseNet Canada / PHAC-NML, one BioProject, share 1.000) from a different code path, which is a check on this pipeline rather than a new finding."
+  "CORROBORATION_NOT_ASSUMED": "The Campylobacter result reproduces the 2026-09-28 artifact's independently-recorded provenance (PulseNet Canada / PHAC-NML, one BioProject, share 1.000) from a different code path, which is a check on this pipeline rather than a new finding.",
+  "CORRECTION_THE_FROZEN_ERA_SIDE_IS_NOT_UNIFORMLY_CONCENTRATED": "My 2026-12-29 note said 'the frozen-era side is itself concentrated', inferred from PRJNA278886 being the DOMINANT project for five cells. The SET data refutes that as a general statement: Klebsiella x ciprofloxacin draws on 36 BioProjects and Klebsiella x gentamicin on 32, which are genuinely diverse. It holds only for the narrow cells -- Campylobacter cipro (1), Klebsiella tetracycline (1), E. coli cipro (2). A dominant-source figure cannot support a claim about a set, which is the same error the limit below was written to flag, made one sentence later in the other direction.",
+  "SET_COMPARISON_CLOSES_THE_DOMINANT_VS_DOMINANT_LIMIT_IN_THE_FAVOURABLE_DIRECTION": "MEASURED 2026-12-29 by resolving BioProject for the frozen-era provdisjoint cohorts too (580 accessions from their own selected.tsv files) and comparing WHOLE SETS, not dominants: **0 of 9 cells share ANY BioProject with their frozen-era counterpart.** So the independence claim survives at set level, not just at the biggest source -- a minority tail could have overlapped and does not.",
+  "RESIDUAL_TWO_CELLS_HAVE_PARTIAL_FROZEN_SIDE_RESOLUTION": "The frozen side resolved 100% for SEVEN cells, but Klebsiella meropenem resolved 49/60 and Klebsiella tetracycline 30/60 (Klebsiella overall 169/210). An UNRESOLVED frozen accession could carry a shared BioProject this comparison cannot see, so 'DISJOINT_SOURCES' is FULLY established for seven cells and PARTIALLY for those two. Reported rather than averaged into a clean 9-of-9.",
+  "HOW_THIS_ARTIFACT_WAS_NEARLY_LOST": "The --frozen-sets run wrote to this same path and SILENTLY DISCARDED the four hand-written amendment keys above; they were restored verbatim from the committed copy at 445ba6b2. The only reason they were recoverable is that they had been committed BEFORE the re-run. Do not point a fresh run's --out at an artifact carrying hand-written analysis unless that analysis is already committed."
 }
