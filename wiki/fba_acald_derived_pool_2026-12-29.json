@@ -1,0 +1,119 @@
+{
+  "schema": "fba-acald-derived-pool-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "regime": "anaerobic",
+  "growth_floor": 0.9,
+  "wildtype_growth": 0.15754,
+  "question": "acetaldehyde returned 0 coupled designs over the 14 mixed-acid routes -- TARGET or POOL?",
+  "control": {
+    "target": "lac__D",
+    "best_guaranteed": 13.42495,
+    "committed": 13.42495,
+    "reconciles": true,
+    "n_coupled": 63,
+    "n_subsets": 377
+  },
+  "acald": {
+    "exchange": "EX_acald_e",
+    "pool": [
+      "ACALD",
+      "ACALDtpp",
+      "ACKr",
+      "ALCD2x",
+      "ALDD2y",
+      "CPH4S",
+      "DRPA",
+      "ETHAAL",
+      "FDMO3",
+      "FRD2",
+      "FRD3",
+      "HOPNTAL",
+      "LDH_D",
+      "LDH_D2",
+      "L_LACD2",
+      "L_LACD3",
+      "MGSA",
+      "PFL",
+      "POX",
+      "PTA2",
+      "PTAr",
+      "THRA",
+      "THRA2"
+    ],
+    "pool_size": 23,
+    "n_subsets_evaluated": 2047,
+    "exhaustive_over_the_pool": true,
+    "n_coupled": 0,
+    "designs": []
+  },
+  "wildtype_acald_baseline": {
+    "min": 0.0,
+    "max": 3.6279999999980608
+  },
+  "novel_reactions_vs_prior_pool": [
+    "ACALDtpp",
+    "ALDD2y",
+    "CPH4S",
+    "DRPA",
+    "ETHAAL",
+    "FDMO3",
+    "HOPNTAL",
+    "THRA",
+    "THRA2"
+  ],
+  "verdict": "NO_DESIGN_EVEN_OVER_THE_DERIVED_POOL__THE_ZERO_IS_NOT_A_POOL_ARTEFACT",
+  "honest_limits": [
+    "Exhaustive over THIS pool, never over the model. A derived pool is still a hypothesis.",
+    "Producers of the target were deliberately NOT excluded; improves_on_baseline/the >1e-6 floor is what filters them. That cannot create a false positive but does spend search budget.",
+    "The pool is derived from reactions touching acald_c ONLY -- it does not follow the metabolite two steps back, so a competitor that drains the precursor is out of scope.",
+    "ONE model, ONE carbon source, ONE anaerobic regime, ONE 0.90 growth floor -- the same four limits every FBA artifact here carries.",
+    "STOICHIOMETRIC prediction and a hypothesis for the bench, never a validated strain."
+  ],
+  "PRE_REGISTERED_PREDICTION": {
+    "when": "written to .s2probe/acald_prediction.txt BEFORE the run returned",
+    "prediction": "NO_DESIGN_EVEN_OVER_THE_DERIVED_POOL__THE_ZERO_IS_NOT_A_POOL_ARTEFACT",
+    "basis": "producer count: hxa 2 -> 4 designs, lac__D 5 -> 63, acald 10 -> 0, pyr 62 -> 0. The only boundary the data shows sits between 5 and 10; acetaldehyde at 10 falls on the failure side.",
+    "outcome": "CONFIRMED -- 0 coupled over 2047 exhaustive subsets of a 23-reaction derived pool.",
+    "what_a_wrong_prediction_would_have_meant": "that producer count is NOT the discriminator and the pool was the bound after all, which would have made a derived pool worth buying for pyruvate too."
+  },
+  "THE_DISCRIMINATOR": {
+    "rule": "a target is couplable by <=3 knockouts when FEW reactions produce its cytosolic metabolite",
+    "measured": [
+      {
+        "target": "hxa",
+        "producers": 2,
+        "drains": 2,
+        "coupled_designs": 4
+      },
+      {
+        "target": "lac__D",
+        "producers": 5,
+        "drains": 3,
+        "coupled_designs": 63
+      },
+      {
+        "target": "acald",
+        "producers": 10,
+        "drains": 4,
+        "coupled_designs": 0
+      },
+      {
+        "target": "pyr",
+        "producers": 62,
+        "drains": 18,
+        "coupled_designs": 0
+      }
+    ],
+    "status": "SUGGESTIVE, n=4 with ONE successful out-of-sample prediction. NOT established.",
+    "why_it_is_mechanistically_plausible": "forcing excretion means closing every other route that consumes the product while leaving it makeable; a metabolite with many producers also sits on many routes, so <=3 deletions cannot corner it.",
+    "honest_limits": [
+      "n=4.",
+      "'producers' is a STATIC graph property counted by stoichiometric sign and reversibility at wild-type bounds -- NOT a flux-carrying count.",
+      "Confounded with how central the metabolite is in the network.",
+      "Only ONE prediction has been tested, and it was the target the rule was partly derived from -- acald was already at 0 before the count was measured, so this is out-of-sample for the POOL question but NOT for the rule's own fit."
+    ]
+  },
+  "REACHABLE_IS_NOT_COUPLABLE": "The wild-type acetaldehyde range at the 0.90 floor is min 0.0 / max 3.628, so the cell CAN make it -- up to 3.628 mmol/gDW/h. What no <=3-knockout subset of this pool achieves is raising the GUARANTEED minimum above zero. Reachability and growth-coupling are different properties, and the zero here is about the second.",
+  "WHAT_THIS_DOES_NOT_CLOSE": "The pool is derived from reactions touching acald_c ONLY. It does NOT follow the metabolite upstream, so a competitor that drains acetaldehyde's PRECURSOR is out of scope. A zero over THIS pool bounds this pool, not the target -- the honest claim is that the obvious pool widening does not rescue acetaldehyde, never that no pool can."
+}
