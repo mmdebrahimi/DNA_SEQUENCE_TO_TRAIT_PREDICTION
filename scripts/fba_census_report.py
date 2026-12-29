@@ -133,6 +133,45 @@ def main():
         best.append(row)
     rep["designs"] = best
 
+    # (f) SPLIT THE ZEROS. A bare zero count is uninterpretable: a zero whose cap did NOT bind is
+    # a COMPLETE search over the scorable set and is as settled as this instrument can make it,
+    # while a zero whose cap BOUND left candidates unreached and is weak evidence. Reported as the
+    # EXACT count of candidates never reached, NOT as a coverage percentage -- the percentage needs
+    # a scorable denominator nobody measured, and against n_candidates it reads 9.7% for a target
+    # whose search was in fact COMPLETE, i.e. it understates exactly the case we are sure about.
+    zdet, settled, unsearched = [], 0, 0
+    for r in sorted(c["zero"], key=lambda x: -(x.get("n_candidates") or 0)):
+        rc = r.get("cap", a.cap)
+        ps, nc = r.get("pool_size") or 0, r.get("n_candidates")
+        is_settled = ps < rc
+        zdet.append({"target": r["target"], "n_candidates": nc, "pool_size": ps,
+                     "cap_used_for_this_record": r.get("cap"),
+                     # n_candidates - pool_size means DIFFERENT things on the two branches, and
+                     # one field for both would imply the settled search missed something:
+                     #   settled  -> the excluded ones are UNSCORABLE (capacity <= 1e-9). Correctly
+                     #               excluded, not missed. Nothing scorable went unreached.
+                     #   cap-bound-> the excluded set MIXES unscorable with scorable-but-evicted, so
+                     #               the count is an UPPER bound on what the cap actually cost.
+                     ("candidates_excluded_as_unscorable" if is_settled
+                      else "candidates_not_in_pool_UPPER_bound_on_cap_eviction"):
+                         (nc - ps) if nc is not None else None,
+                     "scorable_candidates_never_reached": 0 if is_settled else "unmeasured -- the "
+                         "scorable count is not recorded for a cap-bound target",
+                     "SETTLED_complete_search_over_the_scorable_set": is_settled,
+                     "reading": ("the cap did NOT bind, so every scorable candidate was searched -- "
+                                 "no design exists at <=3 knockouts in this pool, under this floor "
+                                 "and condition")
+                                if is_settled else
+                                ("the cap BOUND, so %s candidate(s) were never reached -- this zero "
+                                 "is WEAK evidence and is a pass-2 candidate"
+                                 % ((nc - ps) if nc is not None else "an unrecorded number of"))})
+        settled += 1 if is_settled else 0
+        unsearched += 0 if is_settled else 1
+    rep["zero_designs_detail"] = zdet
+    rep["zero_split"] = {"settled_complete_search": settled, "truncated_weak_evidence": unsearched,
+                         "note": ("only the TRUNCATED zeros are pass-2 candidates; re-running a settled "
+                                  "zero at a wider cap reproduces a known answer")}
+
     rep["READING_RULES"] = {
         "a_zero_is_never_a_theorem": ("0 of 85 targets are impossible by construction at the run's 0.90 "
             "floor, so a zero means NO DESIGN FOUND IN THE SEARCHED POOL AT DEPTH <=3 under this one "

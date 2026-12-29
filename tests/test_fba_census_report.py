@@ -76,3 +76,57 @@ def test_minimum_is_reported_against_its_own_wild_type_ceiling(tmp_path):
 def test_a_meaningless_ceiling_is_flagged(tmp_path):
     code, d = _run(tmp_path, [_rec("EX_dxylnt_e", mn=1e-5)], ceilings={"EX_dxylnt_e": 0.000105})
     assert "PRACTICALLY_MEANINGLESS" in d["designs"][0]
+
+
+# ---- the zero split: a bare zero count cannot distinguish settled from unsearched ----
+
+def _zero_rec(target, n_cand, pool, cap=80):
+    return {"target": target, "cap": cap, "floor": 0.9, "n_candidates": n_cand,
+            "pool_size": pool, "wt_guaranteed": 0.0, "n_designs": 0, "best": None,
+            "pool_source": "capacity", "status": "ok", "seconds": 1.0}
+
+
+def test_a_settled_zero_reports_no_scorable_candidate_unreached(tmp_path):
+    """Cap did NOT bind -> the pool IS the scorable set, so nothing scorable went unsearched.
+
+    The excluded candidates are UNSCORABLE and must not be reported under a name that implies
+    the search missed them -- that was the live defect this test pins.
+    """
+    _, rep = _run(tmp_path, [_zero_rec("EX_a_e", 61, 28)], expected=1)
+    z = rep["zero_designs_detail"][0]
+    assert z["SETTLED_complete_search_over_the_scorable_set"] is True
+    assert z["scorable_candidates_never_reached"] == 0
+    assert z["candidates_excluded_as_unscorable"] == 33
+    assert "candidates_not_in_pool_UPPER_bound_on_cap_eviction" not in z
+
+
+def test_a_cap_bound_zero_reports_an_upper_bound_and_refuses_a_scorable_count(tmp_path):
+    """Cap BOUND -> the excluded set mixes unscorable with evicted, so the count is an UPPER
+    bound, and the scorable-unreached figure is honestly unmeasured rather than guessed."""
+    _, rep = _run(tmp_path, [_zero_rec("EX_b_e", 451, 89)], expected=1)
+    z = rep["zero_designs_detail"][0]
+    assert z["SETTLED_complete_search_over_the_scorable_set"] is False
+    assert z["candidates_not_in_pool_UPPER_bound_on_cap_eviction"] == 362
+    assert isinstance(z["scorable_candidates_never_reached"], str)
+    assert "candidates_excluded_as_unscorable" not in z
+
+
+def test_pool_may_EXCEED_the_cap_and_still_classify_as_cap_bound(tmp_path):
+    """Measured on real data: the tolerance-extended cut gave pool 118 against cap 80. A rule
+    written as `pool_size == cap` would have mis-classified it as exhaustive."""
+    _, rep = _run(tmp_path, [_zero_rec("EX_c_e", 909, 118)], expected=1)
+    z = rep["zero_designs_detail"][0]
+    assert z["SETTLED_complete_search_over_the_scorable_set"] is False
+
+
+def test_zero_split_counts_both_kinds_and_is_not_vacuous(tmp_path):
+    _, rep = _run(tmp_path, [_zero_rec("EX_a_e", 61, 28), _zero_rec("EX_b_e", 451, 89),
+                             _zero_rec("EX_c_e", 70, 30)], expected=3)
+    assert rep["zero_split"]["settled_complete_search"] == 2
+    assert rep["zero_split"]["truncated_weak_evidence"] == 1
+
+
+def test_all_settled_reports_zero_truncated_so_the_split_can_come_out_either_way(tmp_path):
+    _, rep = _run(tmp_path, [_zero_rec("EX_a_e", 61, 28), _zero_rec("EX_c_e", 70, 30)], expected=2)
+    assert rep["zero_split"]["truncated_weak_evidence"] == 0
+    assert rep["zero_split"]["settled_complete_search"] == 2
