@@ -414,6 +414,22 @@
       "status": "COMPLETE",
       "produces": "wiki/oracle_decay_substrate_feasibility_2026-11-19.json = not-measurable-the-axis-saturates-at-the-far-end; all 250 designs 84-96 bases from nearest tile of 150, ONE bin",
       "DO_NOT_RERUN": "the axis is degenerate at BOTH ends. Revival needs a substrate whose designs span a real distance range, not another attempt on these two."
+    },
+    {
+      "host": "this laptop (local, bounded by design)",
+      "date": "2026-12-29",
+      "ref": "pfam-a-39.0-download-and-bounded-hit-rate",
+      "did": "Downloaded Pfam-A.hmm.gz release 39.0 (658,389,433 bytes) to D:/pfam and ran a BOUNDED single-threaded domain scan over 1,500 real proteins (600 bare-hypothetical / 600 named-control / 300 already-DUF) extracted from NCBI GenBank translations, to measure the last open row-4 number: what fraction of 'hypothetical protein' CDS a domain tier would actually label.",
+      "status": "download COMPLETE and VERIFIED (exact byte count + `gzip -t` full-stream); scan in flight at time of writing",
+      "produces": "wiki/pfam_hit_rate_probe_2026-12-29.json",
+      "DO_NOT_REDOWNLOAD": "Pfam-A.hmm.gz 39.0 is ALREADY at D:/pfam/Pfam-A.hmm.gz, verified. Re-check with `wc -c` (expect 658,389,433) and `gzip -t` before refetching. It is re-creatable so it legitimately lives on D:, but a refetch costs ~16 min at the ~0.7 MB/s measured from EBI.",
+      "traps_measured_here": [
+        "The FIRST fetch DIED at 89,399,746 bytes with 'schannel: server closed abruptly (missing close_notify)'. `--retry` does NOT resume a partial file; `-C -` does.",
+        "A list-of-2000-HMMs implementation was KILLED by the harness for low system memory (4.29 GB free of 15.86) and left a TRUNCATED 49,152-byte cache that parses its opening content fine. Stream one HMM at a time instead; never trust a cache written by a killed process.",
+        "pyhmmer 0.12.3 returns hit.name as str, not bytes -- an index keyed on bytes raises KeyError on the first hit.",
+        "A `| tail` pipe made a crashed run report exit code 0. Read the output, never the piped status."
+      ],
+      "compute_placement_note": "A FULL 53,275-family scan is heavy compute and must go to a server or Kaggle. Only the SEEDED SUBSET, single-threaded, is admissible locally -- and even that needed the streaming rewrite to fit in RAM."
     }
   ],
   "HOW_TO_USE_THIS_BEFORE_A_RUN_2026-12-27": "Check BOTH sections, and then check wiki/ itself. This ledger is a convenience index, not the authority -- the artifact directory is. A candidate's absence here means nobody recorded it, never that nobody ran it."
