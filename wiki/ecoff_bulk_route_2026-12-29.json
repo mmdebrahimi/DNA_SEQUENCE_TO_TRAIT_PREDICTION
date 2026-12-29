@@ -1,0 +1,46 @@
+{
+  "schema": "ecoff-bulk-route-v1",
+  "date": "2026-12-29",
+  "cid": "ecoff-values-still-unsourced",
+  "verdict": "THE BULK ROUTE EXISTS AND WORKS. The constraint's stated action is DISCHARGED.",
+  "what_the_constraint_asked": "READ AMRgen's get_eucast_mic_distribution() implementation and port its URL/query construction",
+  "found": {
+    "repo": "github.com/AMRverse/AMRgen (NOT interpretAMR, which 301-redirects)",
+    "file": "R/eucast_distributions.R, 13,093 bytes",
+    "actual_function_name": "get_eucast_amr_distribution -- the constraint named it get_eucast_mic_distribution; close but not the live name",
+    "two_steps": [
+      "1. antibiotic index list: GET https://mic.eucast.org/search/?search[method]=mic, parse the <select id='search_antibiotic'> options. MEASURED: 175 antibiotics. Ciprofloxacin = 60, gentamicin = 106, ceftriaxone = 19.",
+      "2. per-drug table: GET https://mic.eucast.org/search/?search[method]=mic&search[antibiotic]=<index>&search[limit]=999, parse <table id='search-results-table'>. The ECOFF is the column headed '(T)ECOFF'."
+    ],
+    "THE_KEY_INSIGHT": "the query dimension is the ANTIBIOTIC, not the species. One request returns a row PER ORGANISM -- measured 107 data rows for ciprofloxacin -- so 175 requests cover every (organism, drug) pair EUCAST publishes. That is the bulk route the catalog was starved for.",
+    "why_the_earlier_six_routes_failed": "they queried `search[species]=...`. The working parameter is `search[antibiotic]=...`. Reinforces the recorded lesson that 'six routes failed' is evidence about six routes, not a property of the source.",
+    "no_html_library_needed": "lxml and bs4 are both ABSENT from this env; plain `re` over the HTML reads both the select and the table. pandas 2.3.3 is present but unnecessary."
+  },
+  "INDEPENDENT_CORROBORATION_OF_THE_COMMITTED_CATALOG": {
+    "why_it_counts": "the 4 committed entries cite `https://mic.eucast.org/search/diagram/<id>` -- a PER-RESULT url. This route is the TABLE query, a different URL shape reaching the same database by a different path, so agreement is a genuine cross-check rather than a re-read of the same page.",
+    "result": "4 of 4 AGREE on the number",
+    "per_drug": {
+      "ciprofloxacin": {"table_raw": "0.06", "committed": 0.06, "observations": 15667},
+      "gentamicin": {"table_raw": "2", "committed": 2.0, "observations": 78136},
+      "ceftriaxone": {"table_raw": "(0.125)", "committed": 0.125, "observations": 908},
+      "tetracycline": {"table_raw": "8", "committed": 8.0, "observations": 18917}
+    },
+    "all_four_are_Escherichia_coli": true
+  },
+  "THE_FINDING_WORTH_MORE_THAN_THE_ROUTE": {
+    "observation": "ceftriaxone's cell is `(0.125)`, in PARENTHESES. The other three are bare.",
+    "legend_verbatim_from_the_page": "(T)ECOFF for the species/agent* on aggregated distributions: | - = less than 3 distributions; | ID = insufficient data; | ( ) = TECOFF (3-4 distributions); | (( )) forced ECOFF for fewer than 3 distributions",
+    "so": "a parenthesised value is a TENTATIVE ECOFF resting on only 3-4 distributions; double parentheses mean a FORCED ECOFF on fewer than three. The column header '(T)ECOFF' is itself '(Tentative) ECOFF'.",
+    "not_asserted_from_memory": "the tentative reading was my first guess, and it was then CONFIRMED from the page's own legend before being written down. The guess is not the evidence.",
+    "THE_DEFECT": "`EcoffEntry` stores `value: Optional[float]`, so `(0.125)` was committed as the bare float 0.125 and the TENTATIVE marker was DROPPED. Downstream, a cut-off resting on 3-4 distributions and 908 observations is indistinguishable from gentamicin's, which rests on 78,136. Any WT/NWT rate computed over the ceftriaxone cell silently carries the stronger claim.",
+    "corroborating_quantity": "the one parenthesised entry is also by far the thinnest -- 908 observations against 15,667 / 18,917 / 78,136 -- so the marker and the evidence volume agree.",
+    "fix_shape": "`EcoffEntry` needs a status field carrying the raw cell (`0.06` vs `(0.125)` vs `((x))` vs `-` vs `ID`), or at minimum a boolean `tentative`, plus the observation count. NOT applied in this run -- banked as the named next step so the measurement is durable first."
+  },
+  "A_QUESTION_MEASURED_AND_STILL_OPEN": {
+    "which_EUCAST_release": "UNANSWERABLE FROM THIS SURFACE, measured not assumed: the page carries NO version or release marker (the only date string in 263,210 bytes is today's), and the HTTP response carries NO Last-Modified and NO ETag -- only `Date`. So the table is 'live current' with nothing to pin.",
+    "consequence": "a catalog entry sourced this way cannot state a release. Pinning one remains the user-authority call the record already names; it is not resolvable by fetching harder."
+  },
+  "privacy": "all requests read-only GET with User-Agent dna_decode-constraint-check/1.0. No account identifier, no email, no token.",
+  "frozen_surface": "untouched -- ecoff_catalog.py is deliberately OUTSIDE the prospective-lock surface, and nothing was written to it in this run.",
+  "host_state_NOT_durable": {"server2": "unreachable, 15th reading", "docker": "absent"}
+}
