@@ -1,0 +1,157 @@
+{
+  "schema": "fba-upstream-pool-search-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "regime": "anaerobic",
+  "growth_floor": 0.9,
+  "wildtype_growth": 0.15754,
+  "what_this_closes": "the stated limit of ledger rows 793 and 794: every prior pool followed the target's OWN metabolite only, so each zero was scoped to that pool rather than to the target.",
+  "upstream_rule": "pool = the 14 mixed-acid routes UNION reactions touching <target>_c UNION reactions touching every non-cofactor cytosolic SUBSTRATE of <target>'s producing reactions (one hop).",
+  "cofactors_excluded": [
+    "adp",
+    "atp",
+    "co2",
+    "coa",
+    "fad",
+    "fadh2",
+    "h",
+    "h2o",
+    "mql8",
+    "mqn8",
+    "nad",
+    "nadh",
+    "nadp",
+    "nadph",
+    "nh4",
+    "pi",
+    "q8",
+    "q8h2"
+  ],
+  "control": {
+    "n_coupled": 63,
+    "best_guaranteed": 13.42495,
+    "committed": 13.42495,
+    "reconciles": true
+  },
+  "targets": {
+    "lac__L": {
+      "exchange": "EX_lac__L_e",
+      "pool_size": 22,
+      "pool": [
+        "ACALD",
+        "ACKr",
+        "ALCD2x",
+        "FCLPA",
+        "FRD2",
+        "FRD3",
+        "LALDO3",
+        "LCADi",
+        "LCARS",
+        "LCARSyi",
+        "LDH_D",
+        "LDH_D2",
+        "LKDRA",
+        "L_LACD2",
+        "L_LACD3",
+        "L_LACt2rpp",
+        "MGSA",
+        "PFL",
+        "POX",
+        "PTA2",
+        "PTAr",
+        "RMPA"
+      ],
+      "n_subsets_evaluated": 1793,
+      "exhaustive_over_the_pool": true,
+      "n_coupled": 0,
+      "designs": [],
+      "precursors": [
+        "lald__L"
+      ],
+      "n_own": 4,
+      "n_upstream_added": 7,
+      "novel_vs_routes": [
+        "FCLPA",
+        "LALDO3",
+        "LCADi",
+        "LCARS",
+        "LCARSyi",
+        "LKDRA",
+        "L_LACt2rpp",
+        "RMPA"
+      ]
+    },
+    "12ppd__R": {
+      "exchange": "EX_12ppd__R_e",
+      "pool_size": 20,
+      "pool": [
+        "12PPDRtpp",
+        "ACALD",
+        "ACKr",
+        "ALCD2x",
+        "ALR2",
+        "ALR2x",
+        "ALR4x",
+        "FRD2",
+        "FRD3",
+        "LALDO2x",
+        "LDH_D",
+        "LDH_D2",
+        "L_LACD2",
+        "L_LACD3",
+        "MGSA",
+        "PFL",
+        "POX",
+        "PPDOy",
+        "PTA2",
+        "PTAr"
+      ],
+      "n_subsets_evaluated": 1350,
+      "exhaustive_over_the_pool": true,
+      "n_coupled": 0,
+      "designs": [],
+      "precursors": [
+        "acetol",
+        "lald__D"
+      ],
+      "n_own": 3,
+      "n_upstream_added": 5,
+      "novel_vs_routes": [
+        "12PPDRtpp",
+        "ALR2",
+        "ALR2x",
+        "ALR4x",
+        "LALDO2x",
+        "PPDOy"
+      ]
+    }
+  },
+  "PRE_REGISTERED_OUTCOME": {
+    "file": ".s2probe/upstream_prediction.txt (written BEFORE the run)",
+    "predicted": "BOTH lac__L and 12ppd__R still return ZERO over the one-hop precursor-widened pool",
+    "observed": "ZERO for both (1,793 and 1,350 subsets, exhaustive)",
+    "branch_taken": "BOTH zero",
+    "registered_meaning": "the zeros are about the TARGETS, not the pools; rows 793/794 keep their verdicts and their stated limit is DISCHARGED rather than merely acknowledged."
+  },
+  "THE_LIMIT_THIS_DISCHARGES": {
+    "the_limit_as_written": "rows 793 and 794 each reported a zero and each carried the same caveat: the pool follows the target's own metabolite and never goes upstream, so a competitor draining the PRECURSOR is out of scope and a null bounds THAT POOL, not the target.",
+    "status": "DISCHARGED for these two targets at one hop",
+    "what_widening_added": {
+      "lac__L": "4 own + 7 upstream via lald__L -> pool 22 (+57% subsets)",
+      "12ppd__R": "3 own + 5 upstream via acetol, lald__D -> pool 20"
+    },
+    "why_it_mattered": "had EITHER been rescued, every strain-design zero in this project would have become pool-scoped, and the producer-count rule refuted in row 794 would have been refuted on thin pools. That is the outcome the 7 minutes bought."
+  },
+  "TWO_PROCESS_FINDINGS_FROM_THIS_RUN": {
+    "near_duplicate_caught_late": "scripts/fba_upstream_pool_probe.py and wiki/fba_upstream_pool_probe_2026-12-29.json ALREADY EXISTED from earlier the same day. The prior-art check was run AFTER this script was written rather than before. It asks a DIFFERENT question (whether an upstream repair makes LDH_D admissible; verdict NO_CONFIGURATION_ADMITS_LDH_D), so this is not a duplicate -- but the names were close enough to mislead, and this script + artifact were RENAMED from 'upstream' to 'precursor' to keep them distinct.",
+    "cofactor_defect_repeated_same_day": "wiki/fba_cofactors_single_definition_2026-12-29.json exists because a fresh hand-written cofactor list shipped instead of the owned one; it consolidated THREE divergent copies into a canonical 75-entry COFACTORS in dna_decode/fba/design.py. This script then hand-wrote an 18-entry list instead of importing it -- the same defect, hours later.",
+    "measured_consequence": "NONE HERE, and it was right by LUCK not construction: both pools are byte-identical under the 18-entry and the canonical 75-entry sets (22 and 20 reactions, same precursors), because a MISSING cofactor inflates the pool rather than shrinking it, which is the safe direction for a does-widening-rescue-it test. On a different target it would not be safe. The script now IMPORTS the canonical set."
+  },
+  "honest_limits": [
+    "ONE hop only. A competitor two steps upstream is still out of scope, so BOTH-zero does not prove no pool exists -- it proves the FIRST widening anyone would try does not rescue these targets.",
+    "Precursors are the non-cofactor cytosolic SUBSTRATES of the target's producing reactions, identified by stoichiometric sign at WILD-TYPE anaerobic bounds -- so the precursor set is bound-dependent. Notably pyruvate is NOT a precursor of lac__L here; that is a fact about those bounds, not about lactate biochemistry.",
+    "Exhaustive to depth 3 only. A 4-knockout design would be invisible.",
+    "ONE model, ONE carbon source, ONE anaerobic regime, ONE 0.90 growth floor.",
+    "The canonical cofactor set is itself a UNION minus two acyl carriers and is NOT an audit -- no entry was checked against the model's stoichiometry."
+  ]
+}
