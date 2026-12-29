@@ -1,0 +1,80 @@
+{
+  "schema": "fba-gene-closure-cost-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "question": "A census design is k REACTION knockouts. The north star asks for GENOME EDITS. How many gene deletions does a reaction knockout actually cost, across the WHOLE model, independent of which census targets finish?",
+  "method": "For every gene-bearing reaction, search the smallest subset of ITS OWN genes (<=3) whose deletion actually closes it -- measured through cobra's GPR propagation, never read off the rule string. Reuses the committed scripts/fba_gene_level_realisation.py::minimal_closers. No LP; 2,266 reactions in 15.5 s.",
+  "reproduce": "uv run python scripts/fba_gene_closure_cost.py --out <path>",
+  "HEADLINE": {
+    "n_gene_bearing_reactions": 2266,
+    "closable_at_or_below_3_genes": 1930,
+    "needs_more_than_3_gene_deletions": 336,
+    "cost_histogram_genes_to_close_one_reaction": {
+      "1": 1573,
+      "2": 309,
+      "3": 48,
+      "unclosable_at_<=3": 336
+    },
+    "mean_genes_per_CLOSABLE_reaction": 1.2098,
+    "median_genes_per_CLOSABLE_reaction": 1.0
+  },
+  "THE_336_ARE_FORCED_BY_THE_GENE_RULE_NOT_BY_MY_SEARCH_DEPTH": {
+    "prediction_made_before_looking": "they are isozyme-rich OR-rules where every alternative must go, so gene count exceeds 3",
+    "verdict": "SURVIVES",
+    "decisive_evidence": "ZERO reactions with <=3 genes are unclosable (0), so no reaction fails for want of depth; and ALL 336 are PURE-OR rules (an 'or' with no 'and').",
+    "gene_counts_of_the_unclosable": {
+      "4": 306,
+      "5": 14,
+      "7": 6,
+      "8": 5,
+      "6": 5
+    },
+    "consequence": "An isozyme family is a REAL genome-edit cost, not a modelling artefact: closing such a reaction means deleting every isozyme."
+  },
+  "THE_MEAN_IS_CONDITIONAL_AND_SAYING_IT_PLAINLY_IS_THE_POINT": {
+    "trap": "1.21 genes per reaction is computed over CLOSABLE reactions only, which excludes exactly the expensive ones -- a selection effect biasing it DOWN.",
+    "uniform_draw_estimate": {
+      "frac_closable": 0.8517,
+      "p_all_members_closable_by_design_size": {
+        "1": 0.8517,
+        "2": 0.7254,
+        "3": 0.6179
+      },
+      "reading": "under UNIFORM draws, 38.2%% of 3-reaction designs contain at least one reaction needing >3 gene deletions, and for those the cost is NOT 3.6 -- it is unbounded by this measurement."
+    }
+  },
+  "BUT_THE_UNIFORM_FIGURE_DOES_NOT_TRANSFER_AND_IT_ERRS_PESSIMISTIC": {
+    "why_it_was_tested": "a census pool is CAPACITY-RANKED, not uniform, so the model-wide rate is an assumption about pools rather than a measurement of them.",
+    "model_wide_closable_rate": 0.8517,
+    "per_pool_measured": {
+      "EX_12ppd__R_e": {
+        "pool_size": 28,
+        "n_closable_le3": 25,
+        "n_needs_gt3": 3,
+        "n_orphan_no_gene_rule": 1,
+        "pool_closable_rate": 0.8929,
+        "mean_genes_per_closable": 1.04,
+        "p_all_three_realisable": 0.7118
+      },
+      "EX_5dglcn_e": {
+        "pool_size": 14,
+        "n_closable_le3": 14,
+        "n_needs_gt3": 0,
+        "n_orphan_no_gene_rule": 0,
+        "pool_closable_rate": 1.0,
+        "mean_genes_per_closable": 1.2857,
+        "p_all_three_realisable": 1.0
+      }
+    },
+    "finding": "Both real pools sit ABOVE the model-wide rate (0.8929 and 1.0000 vs 0.8517), so P(all three members realisable) is 0.712 and 1.000 rather than 0.618. Capacity ranking happens to favour gene-closable reactions, the same incidental filtering that removes most orphans.",
+    "so_do_NOT_quote": "38.2%% as the rate for census designs -- it is a UNIFORM-draw figure and is pessimistic for real pools.",
+    "n_pools_measured": 2,
+    "mechanism_NOT_established": "why capacity ranking favours closable reactions is unexplained; 2 pools is a check, not an explanation."
+  },
+  "HONEST_LIMITS": [
+    "Search depth is 3 GENES per reaction, so '>3' is a floor, not a cost -- the actual number for those 336 is unmeasured.",
+    "A minimal closer is the smallest set that closes the reaction IN THE MODEL; it says nothing about whether those deletions are constructible, or what else they break (the committed realisation script measures collateral closure separately, and found a '3-knockout' design closes 4-7 reactions).",
+    "Costs are additive across a design only if the closers are DISJOINT; a shared gene would make a design cheaper and is not accounted for here.",
+    "Orphan reactions (446, no gene rule) are excluded from the denominator entirely -- they are not expensive, they are IMPOSSIBLE, and the aggregator's --unrealisable flag covers them."
+  ]
+}
