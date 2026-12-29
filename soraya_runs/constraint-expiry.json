@@ -277,6 +277,17 @@
       "last_checked": "",
       "last_verdict": "expired",
       "resolved": true
+    },
+    "genome-map-homology-tier-needs-heavy-hmmer-pfam-infra": {
+      "cid": "genome-map-homology-tier-needs-heavy-hmmer-pfam-infra",
+      "blocked": "The genome-map v1 pathway/KEGG + hmmer/Pfam/eggNOG homology tiers (candidate-actions row 4), deferred 2026-08-23 as 'heavy infra: hmmer binary + Pfam-A DB'.",
+      "rationale": "Recorded 2026-08-23 in the candidate table as heavy infrastructure. On a Windows host with no Docker and no WSL (Virtual Machine Platform refused in BIOS), an external HMMER binary looked like the same wall that blocks Mash and AMRFinder -- all of which genuinely need Docker or WSL here. The DB half was treated as a further cost on a chronically-full C:. || EXPIRED, MEASURED 2026-12-29, and it was never a Docker-class wall -- BOTH halves fall. (1) BINARY HALF DISSOLVED: pyhmmer 0.12.3 ships a cp311-win_amd64 wheel and this venv is Python 3.11.17; `uv pip install pyhmmer==0.12.3` took 1.3 s -- no external binary, no Docker, no WSL. REAL-SURFACE PROOF, not an import check: a real Pfam HMM (PF00521.28 `DNA_topoisoIV`, M=431, fetched from InterPro) was PARSED and SEARCHED against real E. coli GyrA -> hit score 296.22, evalue 4.209e-92, while an unrelated control was correctly REJECTED. The negative control is what makes it a test rather than 'it imported'. (2) DB HALF IS DISK PLACEMENT, NOT INFRA: Pfam-A.hmm.gz is 658,389,433 bytes = 0.66 GB, MEASURED by HTTP HEAD against the EBI FTP -- I was about to assume ~1.5 GB. D: is attached with 754 GB free and the owner authorised writing to it; C: is the wrong home at 13 GB free / 98% full. UNBLOCKED IS NOT AUTHORISED -- the tier is a days-scale write-plan -> edit-local-code item and wants a plan. HAZARD: pyhmmer is INSTALLED BUT UNDECLARED, so the next `uv sync` removes it. Artifact: wiki/hmmer_pfam_wall_expired_2026-12-29.json",
+      "expiry_kind": "test-exit-0",
+      "expiry_arg": "python -c \"import pyhmmer\"",
+      "registered_at": "2026-12-29T11:41:31Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": true
     }
   }
 }
