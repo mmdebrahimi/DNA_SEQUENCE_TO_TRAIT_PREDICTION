@@ -27,7 +27,7 @@
     "observed_best": 13.42495,
     "verdict": "MATCH"
   },
-  "why_this_run_exists": "find_coupled_designs returns coupled[:20] while reporting 63, and the committed artifact stored 8 -- so 55 designs had never been seen and no gene cost had been measured across the full set.",
+  "why_this_run_exists": "The committed artifact stored 8 of 63 coupled designs and no gene cost had ever been measured across the full set, though the north star is genome edits. The run's original premise -- that `coupled[:20]` was the cause -- was refuted by this same run; see RETRACTION_SAME_DAY__MECHANISM_WAS_WRONG.",
   "designs": [
     {
       "knockouts": [
@@ -2345,7 +2345,7 @@
       }
     }
   ],
-  "THE_FINDING": "4 of the 8 designs the committed artifact stored are STRICTLY DOMINATED by designs the coupled[:20] truncation hid: each is a 3-knockout design whose PROPER SUBSET (a 2-knockout design) guarantees the IDENTICAL 10.09747 mmol/gDW/h of D-lactate at 1 FEWER gene deletion (4 vs 5). Domination is by subset, so the third knockout is not a trade -- it buys nothing and costs a gene.",
+  "THE_FINDING": "4 of the 8 designs the committed artifact stored are STRICTLY DOMINATED by designs absent from the stored record (mechanism UNKNOWN -- see the retraction field; it is NOT the truncation): each is a 3-knockout design whose PROPER SUBSET (a 2-knockout design) guarantees the IDENTICAL 10.09747 mmol/gDW/h of D-lactate at 1 FEWER gene deletion (4 vs 5). Domination is by subset, so the third knockout is not a trade -- it buys nothing and costs a gene.",
   "pareto_frontier": [
     {
       "gene_cost": 4,
@@ -2398,5 +2398,54 @@
     "A minimal closer is NOT unique; n_equivalent_choices per reaction ships so a bench user can pick the easiest gene to delete. The named gene is one valid choice, not the required one.",
     "This is a STOICHIOMETRIC prediction under one model, one target, one anaerobic condition and one growth floor (0.90). FBA models no regulation, kinetics, toxicity, burden or constructibility. A coupled design is a hypothesis for the bench, never a validated strain.",
     "The re-enumeration reproduced the committed artifact's n=63 and best 13.42495 exactly, which gates the search -- it does NOT independently validate the committed artifact's biology."
-  ]
+  ],
+  "RETRACTION_SAME_DAY__MECHANISM_WAS_WRONG": "THIS RUN'S ORIGINAL ATTRIBUTION IS WITHDRAWN. It said the 55 unseen designs were hidden by `find_coupled_designs` returning `coupled[:20]`. MEASURED AND REFUTED: applying the library's OWN `rank_designs` (key `(-min_product, -growth, len(knockouts))`) to all 63 puts the two cheapest designs `PFL+ALCD2x` and `PFL+ACALD` at RANKS 5 AND 6 -- inside a cut at 20 AND inside a cut at 8. A truncation they survive cannot be what hid them. The library's third sort key is knockout COUNT ASCENDING, so it already prefers a subset over its superset at equal product and growth; `design.py` is NOT the defect and a patch to its ranking would have fixed a component that works. CORROBORATED INDEPENDENTLY, AND THE REPO ALREADY SAID SO: `scripts/fba_design_second_target.py:144` records that 'The producing script for wiki/fba_design_restricted_pool_2026-11-19.json is absent from the repo' -- so the stored 8 did not necessarily come from that code path at all. Confirmed by set comparison: the stored 8 are NOT the library-ranked top 8 in EITHER direction (3 stored designs fall outside it; 3 of its members are absent from the stored set). The true mechanism is UNKNOWN and lives in a producer that is not in the repo.",
+  "WHAT_STILL_STANDS": [
+    "All 63 enumerated; the reconcile gate MATCHED the committed n=63 and best 13.42495 exactly.",
+    "Gene costs measured for all 63; all 63 closable (0 unclosable).",
+    "4 of the 8 STORED designs are STRICTLY DOMINATED by their own proper subsets -- identical on product AND growth (checked on both axes, not just product), at one fewer gene deletion. Across all 63, ZERO supersets trade a gene for more growth, so no superset here has a legitimate reason to outrank its subset.",
+    "Minimum gene cost: stored 8 = 5, all 63 = 4.",
+    "The 63 reduce to a TWO-POINT Pareto frontier: 4 genes -> 10.09747, 6 genes -> 13.42495."
+  ],
+  "THE_LIVE_CONSEQUENCE": "The practical harm is in the ARTIFACT, not the library. `scripts/fba_gene_level_realisation.py` reads `wiki/fba_design_restricted_pool_2026-11-19.json` as its DESIGNS input, so anyone acting on the committed record is handed designs that are strictly dominated and never sees the 4-gene option at all. That is a defect in a committed artifact produced by a script that is absent -- it cannot be fixed by editing code, only by re-deriving the shortlist, which is what this run's artifact now provides.",
+  "library_rank_check": {
+    "key": "(-min_product, -growth, len(knockouts))",
+    "rank_of_PFL+ALCD2x": 5,
+    "rank_of_PFL+ACALD": 6,
+    "survives_cut_at_20": true,
+    "survives_cut_at_8": true,
+    "stored_8_equals_library_top_8": false,
+    "in_library_top8_not_stored": [
+      [
+        "ACALD",
+        "PFL"
+      ],
+      [
+        "ACALD",
+        "ALCD2x",
+        "PFL"
+      ],
+      [
+        "ALCD2x",
+        "PFL"
+      ]
+    ],
+    "stored_not_in_library_top8": [
+      [
+        "ALCD2x",
+        "LDH_D2",
+        "PFL"
+      ],
+      [
+        "ACALD",
+        "FRD2",
+        "PFL"
+      ],
+      [
+        "ACALD",
+        "PFL",
+        "POX"
+      ]
+    ]
+  }
 }
