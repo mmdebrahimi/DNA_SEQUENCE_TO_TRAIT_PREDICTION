@@ -1,0 +1,98 @@
+{
+  "schema": "fba-north-star-path-reachability-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "question": "The north star is: name a trait, get the genome edits. Is that capability REACHABLE from the shipped CLI, and does it reproduce the project's one measured trait-to-edits result?",
+  "WHY_THIS_WAS_CHECKED": "Two standing records pointed here: the script that produced the flagship design artifact NO LONGER EXISTS in the repo (a recorded reproducibility gap), and 'a shipped capability can be CLI-unreachable' is a documented recurring failure class in this project (HCMV, TB, the forward genome-edit path).",
+  "FINDING_1_THE_REPRODUCIBILITY_GAP_IS_CLOSED": {
+    "my_hypothesis_was_WRONG": "I expected the capability might be unreachable. `--design-target` ships on `dna-fba`, with `--growth-frac`, `--max-knockouts`, `--anaerobic`, `--candidates` (a restricted pool) and `--level reaction|gene`.",
+    "command": "uv run dna-fba --design-target EX_lac__D_e --anaerobic --max-knockouts 3 --level reaction --candidates 'PFL,ALCD2x,ACALD,FRD2,FRD3,ACKr,PTAr,PTA2,POX,MGSA,LDH_D2,L_LACD2,L_LACD3' --json",
+    "reproduces_the_committed_artifact_EXACTLY": {
+      "n_coupled_designs": [
+        63,
+        63
+      ],
+      "n_singles_evaluated": [
+        13,
+        13
+      ],
+      "n_pairs_evaluated": [
+        78,
+        78
+      ],
+      "n_triples_evaluated": [
+        286,
+        286
+      ],
+      "wildtype_growth_per_h": [
+        0.15754,
+        0.15754
+      ],
+      "best_design": [
+        [
+          "PTAr",
+          "ACALD",
+          "PFL"
+        ],
+        [
+          "PTAr",
+          "ACALD",
+          "PFL"
+        ]
+      ],
+      "best_guaranteed": [
+        13.42495,
+        13.42495
+      ],
+      "best_growth": [
+        0.115583,
+        0.115583
+      ]
+    },
+    "consequence": "The lost script was never needed -- the flagship generative result is reproducible in ONE command from the shipped CLI. The recorded reproducibility gap is CLOSED.",
+    "floor_convention_confirmed": {
+      "growth_floor_basis": "fraction of EACH strain's OWN maximum growth (standard coupling definition)",
+      "growth_floor_per_h": 0.141786,
+      "matches_the_census": "0.90 x each strain's OWN maximum, the same convention the designability census uses"
+    }
+  },
+  "FINDING_2_THE_PATH_IS_CAPPED_AT_THE_GENE_LEVEL": {
+    "the_contrast": "SAME trait, SAME pool, SAME condition: 63 coupled designs at --level reaction, and ZERO at --level gene.",
+    "gene_run": {
+      "candidates": 25,
+      "singles": 25,
+      "pairs": 300,
+      "triples": 816,
+      "n_coupled_designs": 0,
+      "n_nonviable_at_floor": 0,
+      "candidate_set": "all 25 genes of the 13-reaction pool"
+    },
+    "KILL_TESTED_not_asserted": {
+      "claim": "the gene-level search returns nothing BECAUSE every coupled design costs more than 3 gene deletions, which --max-knockouts forbids",
+      "kill_condition": "ANY coupled design costing <=3 gene deletions would kill it",
+      "gene_cost_histogram_over_the_returned_designs": {
+        "4": 1,
+        "5": 10,
+        "6": 7,
+        "7": 2
+      },
+      "true_min_over_the_returned_set": 4,
+      "cap": 3,
+      "verdict": "SURVIVES -- the cheapest returned design needs 4 gene deletions against a cap of 3",
+      "structural_reason": "PFL is in EVERY returned design (True) and costs 2 gene deletions on its own (b3952 + b0902), so no design can be cheap; the only 2-reaction designs pair it with ACALD or ALCD2x, each also 2 genes, giving 4."
+    },
+    "so_the_north_star_path_is": "COMPLETE at reaction level and BLOCKED at gene level -- the tool can name the reactions to cut but cannot return the genome edits for its own best answer, because its knockout cap is below the gene cost of every design it finds."
+  },
+  "HONEST_LIMITS": [
+    "THE VERDICT IS SCOPED TO THE RETURNED SET, NOT ALL 63. `dna_decode/fba/design.py:712` hard-truncates to `coupled[:20]` while `n_coupled_designs` reports the full count, and the LIBRARY truncates too, not just the CLI -- so the other 43 are counted and never materialised. Gene cost does NOT track guaranteed flux, so the top-20 is not a gene-cost-representative sample and the true minimum over all 63 is UNMEASURED.",
+    "Gene costs come from the depth-3 closure sweep (wiki/fba_gene_closure_cost_2026-12-29.json), so a member needing >3 genes contributes an unknown, not a number. None of the 20 returned designs has such a member.",
+    "ONE target, ONE model, ONE anaerobic condition, ONE pool. The pool itself is a hypothesis (13 reactions chosen on biological grounds).",
+    "Raising --max-knockouts is NOT proposed here: at gene level the subset count grows as C(n,k) and a 4-deletion search over 25 genes is 12,650 subsets, while over the whole model it is astronomically larger. Whether to raise it, and for which level, is a design decision with a measured cost -- not a one-line change."
+  ],
+  "AN_OPERATIONAL_FAULT_OF_MINE_RECORDED": {
+    "what": "I ran a bare `python` instead of `uv run python`, so cobra was missing, so the candidate-gene file was never written, so the gene-level run launched with an EMPTY --candidates -- an unbounded search over all 1,516 genes (~580 million subsets at <=3) as a heavy job ON THIS LAPTOP, against the standing compute-placement rule.",
+    "how_it_was_caught": "the command exceeded its foreground timeout and backgrounded; I read that as the signal and killed it.",
+    "the_kill_needed_TWO_steps": "TaskStop stopped the wrapper but the child `dna-fba.exe` SURVIVED it and was still listed; an explicit `taskkill /IM dna-fba.exe` was required, confirmed by re-listing processes.",
+    "reusable": "a bare `python` in this repo is not a slower path, it is a DIFFERENT interpreter with no project dependencies -- and its failure can silently empty an argument rather than stop the run."
+  }
+}
