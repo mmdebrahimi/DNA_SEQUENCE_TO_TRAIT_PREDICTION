@@ -1,0 +1,31 @@
+{
+  "schema": "ecoff-cohort-wall-v1",
+  "date": "2026-12-29",
+  "headline": "The ECOFF bottleneck is the COHORT, not the values -- which REVISES this session's own previous next-step.",
+  "WHAT_I_GOT_WRONG_LAST_TICK": {
+    "banked": "'ECOFF BULK HARVEST is now UNBLOCKED but NOT RUN and is a SCOPE call' -- offered as the live next step once the 175-antibiotic bulk route was found.",
+    "why_it_is_misleading": "Harvesting more ECOFF values feeds `scripts/ecoff_tiering_evaluate.py`, whose cohort input `data/raw/oxford/{main_data.csv,amrfinder.tsv}` is ABSENT on this laptop. So the supply side is unblocked and the DEMAND side is not. More values would sit unevaluated.",
+    "reusable": "A route being unblocked does not make it valuable. I unblocked the supply side and named it the next step without checking the consumer's own inputs. Check BOTH ends of the chain before calling an unblocking a next step."
+  },
+  "MEASURED": {
+    "consumers_of_the_catalog": ["dna_decode/eval/wildtype_tiering.py", "scripts/ecoff_tiering_evaluate.py", "scripts/ecoff_tiering_feasibility.py", "dna_decode/constraints/registry.py", "tests/test_ecoff_catalog.py"],
+    "drugs_SOURCED_in_the_catalog": 4,
+    "drugs_ever_EVALUATED": 1,
+    "the_one": "gentamicin, wiki/ecoff_tiering_result_2026-09-12.json -- n_joined 2869 Oxford isolates, ecoff 2.0 mg/L, ecoff_is_tentative false, clinically-S-and-NWT n=25 carriage 0.08 vs S-and-WT n=2652 carriage 0.0045",
+    "so_the_gap": "ciprofloxacin, ceftriaxone and tetracycline are SOURCED but NEVER EVALUATED. Extending an n=1 WEAK_DIRECTIONAL finding to four drugs is exactly how one tells a directional signal from noise -- and it needs ZERO new values, only the cohort.",
+    "blocked_by": "data/raw/oxford ABSENT (verified with `test -d`, not a piped ls). Confirmed ON THE REAL SURFACE: running the evaluator for ciprofloxacin dies with FileNotFoundError on main_data.csv.",
+    "ALSO_a_field_that_settles_yesterdays_retraction": "the gentamicin artifact carries `ecoff_is_tentative: false` -- so the tentative marker is not merely stored in the catalog, it is READ by the evaluator and stamped into results. Third independent confirmation that today's earlier 'the marker was dropped' claim was false."
+  },
+  "FIX_SHIPPED": {
+    "defect": "an absent cohort crashed with a raw pandas FileNotFoundError traceback -- a reader scanning a log cannot distinguish 'the data is on another machine' from 'the evaluator is broken'.",
+    "change": "scripts/ecoff_tiering_evaluate.py gains a PREFLIGHT before any read: missing main_data.csv / amrfinder.tsv prints COHORT_ABSENT naming the directory, the missing files, the requested drug, and that the cache lives on server2 at D:\\dna_decode_cache, then returns exit 4 with no artifact.",
+    "idiom": "the project's own established pattern -- external_root.describe's [ABSENT], the TB zero-call VCF refusal, the census REFUSING when nothing was called. An absence should say what it is.",
+    "VERIFIED_BOTH_WAYS": {
+      "fires": "absent cohort -> COHORT_ABSENT, exit 4, no artifact written",
+      "does_NOT_fire": "with two stub files present the guard lets execution THROUGH and it fails LATER on KeyError 'Class' (an amrfinder column) -- proving the guard is not a blanket refusal"
+    },
+    "HONEST_LIMIT": "the happy path CANNOT be re-proven here, because the real cohort is absent. The guard is purely additive and sits before any read, and the non-vacuity test shows it does not block a present cohort -- that is the whole bound. It was NOT re-validated against the 2026-09-12 gentamicin reproduction."
+  },
+  "WHAT_TO_DO_WHEN_SERVER2_RETURNS": "fetch data/raw/oxford, then run the evaluator for ciprofloxacin / ceftriaxone / tetracycline (--drug X --column X). Quote ceftriaxone's result WITH its tentative marker: its ECOFF rests on 3-4 distributions and 908 observations.",
+  "host_state_NOT_durable": {"server2": "unreachable, 16th consecutive reading", "docker": "absent"}
+}
