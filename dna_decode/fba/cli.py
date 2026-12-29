@@ -5,6 +5,16 @@
     dna-fba --wildtype                   # wild-type growth on the current medium
     dna-fba --gene gltA                  # gene NAME also accepted (resolved to b-number)
 
+  Strain DESIGN -- which knockouts make producing a target NECESSARY for growth:
+
+    dna-fba --design-target lac__D_e --anaerobic --candidates PFL,ALCD2x,ACALD,FRD2,FRD3,ACKr,PTAr,PTA2,POX,MGSA,LDH_D2,L_LACD2,L_LACD3
+
+  --candidates is NOT optional in practice. Searched unrestricted, the same command scans
+  all 2266 reactions and reports NO coupled design; a 13-reaction biologically-motivated
+  pool returns 63. A pre-ranked shortlist cannot find a combination whose members are
+  individually unremarkable (PFL alone scores exactly 0.0 and is in every top design).
+  Designs are STOICHIOMETRIC hypotheses; see the CONSTRUCTIBILITY line in the output.
+
 Mechanistic (constraint-based), deterministic, no learned model. Scope: METABOLIC traits only.
 """
 from __future__ import annotations
@@ -48,7 +58,8 @@ def _render_constructibility(block) -> None:
               f"{block['reading']}")
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="dna-fba", description=__doc__)
+    ap = argparse.ArgumentParser(prog="dna-fba", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--gene", help="single gene to knock out (b-number or gene name)")
     src.add_argument("--knockout", help="comma-separated genes to knock out together")
@@ -238,6 +249,11 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("  NO growth-coupled design found (closest candidates stay uncoupled -- the cell can "
                   "still avoid producing):")
+            if not a.candidates:
+                print("  NOTE: searched UNRESTRICTED over every candidate. A restricted, biologically "
+                      "motivated --candidates pool can find designs this search cannot: a pre-ranked "
+                      "shortlist misses combinations whose members are individually unremarkable. "
+                      "See `dna-fba --help` for a worked example.")
             for d in drec["best_uncoupled"][:5]:
                 print(f"    KO {','.join(d['knockouts']) or '(none)'}  min {d['min_product_flux']}"
                       f"  max {d['max_product_flux']}  growth {d['growth_per_h']} /h  [{d['coupling']}]")

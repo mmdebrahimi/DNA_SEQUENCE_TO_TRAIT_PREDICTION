@@ -33,7 +33,8 @@ def _feature_table_symbols(path: str) -> set[str]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="dna-motility", description=__doc__)
+    ap = argparse.ArgumentParser(prog="dna-motility", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--genes", help="comma-separated PRESENT gene symbols (e.g. flhD,flhC,fliC,motA,motB)")
     src.add_argument("--feature-table", help="NCBI feature_table.txt(.gz): read present symbols genome-wide")
