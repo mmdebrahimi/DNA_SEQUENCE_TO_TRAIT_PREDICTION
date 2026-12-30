@@ -19,7 +19,7 @@
       "expiry_kind": "manual",
       "expiry_arg": "READ AMRgen's get_eucast_mic_distribution() implementation and port its URL/query construction, then populate ecoff_catalog with source_url + verbatim_quote per value. DO NOT fill the catalog from memory or from a search paraphrase -- a wrong cut-off yields a fully self-consistent evaluation that is entirely wrong and that nothing downstream can catch.",
       "registered_at": "2026-10-10T12:52:49Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
       "resolved": false
     },
@@ -30,7 +30,7 @@
       "expiry_kind": "manual",
       "expiry_arg": "Query DART-Europe and ProQuest Dissertations & Theses DIRECTLY (not via web search), plus the institutional repositories that host AMR-genomics theses with linked Zenodo/figshare MIC datasets: Cambridge Apollo, Oxford ORA, Edinburgh ERA, Wageningen, DTU Orbit. Also still unsearched: figshare specifically.",
       "registered_at": "2026-10-10T12:52:49Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
       "resolved": false
     },
@@ -41,7 +41,7 @@
       "expiry_kind": "manual",
       "expiry_arg": "A user decision to submit a Vivli data request. On receipt, screen it through scripts/screen_candidate_gates.py at L1_AMR_RS -- expect the genotype side to be the binding question, not the phenotype side.",
       "registered_at": "2026-10-10T12:52:49Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
       "resolved": false
     },
@@ -52,7 +52,7 @@
       "expiry_kind": "manual",
       "expiry_arg": "Re-check zenodo.org/records/21456142 for a NEW VERSION carrying actual sequence and MIC files (the record is CC-BY and versioned, so a data release would appear there). Backers include CARB-X, Oxford, Bristol, Monash, LSHTM and ATCC, so a release is plausible rather than speculative. Suggested cadence: every ~6 months.",
       "registered_at": "2026-10-10T12:52:49Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
       "resolved": false
     },
@@ -63,9 +63,9 @@
       "expiry_kind": "manual",
       "expiry_arg": "HEAD-request the genomes/ tree for a random sample of >=200 assembly_IDs drawn from phenotype.parquet and record the hit rate per organism. Use dna_decode.data.amr_portal.genome_url to build the URLs -- it already encodes the three-three accession split.",
       "registered_at": "2026-10-10T12:52:49Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
-      "resolved": false
+      "resolved": true
     },
     "cabbage-clonality-g8-blocked-no-mash": {
       "cid": "cabbage-clonality-g8-blocked-no-mash",
@@ -74,7 +74,7 @@
       "expiry_kind": "manual",
       "expiry_arg": "Either (a) start Docker Desktop and run the Mash route, or (b) install a native mash binary, or (c) check whether a later AMR Portal release adds an MLST/ST column to phenotype.parquet -- any one unblocks it. Re-check when Docker is next up on this host.",
       "registered_at": "2026-10-10T22:47:53Z",
-      "last_checked": "2026-11-25T00:46:33Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
       "resolved": false
     },
@@ -118,8 +118,8 @@
       "expiry_kind": "manual",
       "expiry_arg": "THE RUNNER IS `scripts/glm_genomewide_oracle.py` (measured 2026-12-29 -- do NOT go looking for it again; it was re-derived as 'missing' once already). The ladder is its `--limit` flag; the full rung is `--limit 321123` or higher. The substrate is LOCAL: load_fragments('data/mpra', which='LB') returns all 321,123 fragments on the laptop, so no transfer and no server2 are involved. TWO BLOCKERS, NOT ONE. (1) RAM, but NOT at the figure the rationale cites: that 9.8 GB assumes float64 and `_fit` line 76 builds FLOAT32, so one matrix is 4.90 GB; against that, `_fit` makes four such arrays (Xtr, Xte, and StandardScaler's fit+transform outputs), so the peak is a multiple of one matrix. Those are two separate errors in OPPOSITE directions and must not be netted. server1's 47.9 GB still clears it; this laptop (4.89 GB available at probe) does not. (2) **sklearn is NOT INSTALLED** in this environment, so the script cannot run here at ANY --limit including its 20k default -- solving the RAM wall alone leaves this one standing. A SPARSE ROUTE EXISTS AND IS NOT FREE: k=6 density is 5.52% (226 nonzeros of 4096 per row, measured), so the same matrix is 0.54 GB as CSR float32 -- 18x smaller and well under the laptop's own RAM. BUT `_fit` line 80 centers via StandardScaler(with_mean=True), and sklearn refuses to center sparse input, so sparsity needs with_mean=False -- a BEHAVIOUR change that makes a full rung non-comparable to the 20k/50k/150k rungs already measured WITH centering. Choosing it means re-running the lower rungs uncentered, or declaring the comparison broken. That is a scope decision, not a bug fix. LIFTS WHEN a rho for the full 321k rung exists. Detail: wiki/kmer6_rung_memory_probe_2026-12-29.json. PRIOR TEXT (superseded 2026-12-29, kept so the change is auditable): CHECK SERVER1, NOT THIS HOST. Run the full-size kmer6 rung (321,123 rows x 4096 features) on server1, whose 47.9 GB RAM is the only figure in the fleet that clears the 24 GB this arm needs (server2 is 15.93 GB, the same as the laptop). LIFTS WHEN that rung has produced a rho for the full 321k. WHY THE TEST CHANGED (2026-12-29): the previous expiry test was LOCAL-SCOPED and could NEVER fire -- it was `python -c \"import psutil,sys; sys.exit(0 if psutil.virtual_memory().available > 24*1024**3 else 1)\"`, i.e. it asked whether THIS machine had >24 GB available, and this machine's measured TOTAL is 15.86 GB, so the bar is unreachable here by construction, not merely unmet. It had reported `needs-runner` since 2026-11-25, which reads as 'a runner could settle this' when no runner on this host ever can. This constraint's own `blocked` text already named server1, so the lifter was known at registration and the test simply looked at the wrong machine -- the same shape as the R9 case where the compute that arrived was CLOUD, not a new local card. The module's register() is idempotent-as-NO-OP (measured in a sandbox), so an expiry test cannot be corrected through the sanctioned API; this is a data-side correction. `blocked`, `rationale` and `registered_at` are untouched.",
       "registered_at": "2026-10-18T21:50:06Z",
-      "last_checked": "2026-11-25T00:46:33Z",
-      "last_verdict": "needs-runner",
+      "last_checked": "2026-12-30T03:42:37Z",
+      "last_verdict": "needs-human",
       "resolved": false
     },
     "glm-tile-chain-promcalc-substrate-absent": {
@@ -206,8 +206,8 @@
       "expiry_kind": "file-exists",
       "expiry_arg": "wiki/glm_likelihood_activity_gate.json",
       "registered_at": "2026-11-26T02:35:23Z",
-      "last_checked": "",
-      "last_verdict": "",
+      "last_checked": "2026-12-30T03:42:37Z",
+      "last_verdict": "still-binding",
       "resolved": false
     },
     "glm-frame-aligned-cds-capacity-probe-deferred": {
@@ -239,8 +239,8 @@
       "expiry_kind": "manual",
       "expiry_arg": "Measure the ceiling rather than look it up, the way the storage limits themselves were measured: attempt a staged upload of increasing size through the Kaggle API and record where it refuses, or find the per-dataset limit stated in Kaggle documentation WITH a source_url and a verbatim quote. Do NOT fill this from memory or from a search paraphrase -- a wrong ceiling yields a self-consistent feasibility verdict that is entirely wrong, the same failure the ECOFF catalog refuses. NEVER re-push an existing Kaggle slug while probing: pushing to a slug destroys retrieved output, and a wrong constraint once pointed a reader at exactly that move.",
       "registered_at": "2026-11-29T03:09:19Z",
-      "last_checked": "",
-      "last_verdict": "",
+      "last_checked": "2026-12-30T03:42:37Z",
+      "last_verdict": "needs-human",
       "resolved": false
     },
     "mvp-criterion4-needs-section-scoped-match-in-evaluate": {
@@ -262,7 +262,7 @@
       "expiry_kind": "manual",
       "expiry_arg": "LIFTS WHEN the user rules on which side to change: drop `uv run` from the five ledgers' criterion-2 commands, or add a `uv run` prefix to _SAFE_PREFIXES in mvp_criteria. Either is a one-line change; both are acceptance-bar / shared-contract surfaces, which is why neither was taken. Prefer changing the ledgers if the runner's allowlist is meant to stay conservative.",
       "registered_at": "2026-12-08T02:28:19Z",
-      "last_checked": "2026-12-09T13:44:37Z",
+      "last_checked": "2026-12-30T03:42:37Z",
       "last_verdict": "needs-human",
       "resolved": false,
       "resolution_note": "STILL OPEN 2026-12-09, but now with a PRECEDENT rather than a blank choice. This constraint asks which side to change. dna_decode answered it for ONE ledger on explicit user request (glm-generator-finetune Action Log row 22): DROP the `uv run ` prefix, after which the command classifies safe and the bar genuinely runs -- verified 2026-12-09, 12 tests passed through make_gated_runner. `_SAFE_PREFIXES` was deliberately NOT widened: that would quietly override this precedent for every project on the machine. The other four GLM ledgers still carry `uv run` and remain silently parked; untouched per the standing do-not-bulk-fix rule. Resolving this needs a ruling for those four, not for this one."
@@ -296,8 +296,8 @@
       "expiry_kind": "manual",
       "expiry_arg": "LIFTS WHEN a per-isolate MIC cohort arrives whose panel measures BELOW 0.125 mg/L (so the cipro and ceftriaxone cut-offs sit INSIDE the measured range rather than under its floor), OR whose deposit carries a tetracycline MIC column. That is NEW DATA -- not a code change, and specifically NOT more ECOFF values: porting further values does nothing for this cohort, because the binding constraint is the panel, not the catalog. Before assuming a new deposit helps, read its lowest measured dilution per drug and compare it against the ECOFF. Do NOT re-run the evaluator on Oxford -- that is done and closed.",
       "registered_at": "2026-12-30T01:18:25Z",
-      "last_checked": "",
-      "last_verdict": "",
+      "last_checked": "2026-12-30T03:42:37Z",
+      "last_verdict": "needs-human",
       "resolved": false
     }
   }
