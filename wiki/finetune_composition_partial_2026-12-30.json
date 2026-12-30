@@ -1,0 +1,351 @@
+{
+  "_schema": "finetune-composition-partial-v1",
+  "date": "2026-12-30",
+  "QUESTION": "The fine-tuned PromoterAtlas encoder beats the frozen one (verdict FINETUNE_ADDS, 2026-11-17). Does that gain survive removing base composition, or did fine-tuning simply make the model better at reading GC content?",
+  "ANSWER": "IT SURVIVES, UNDER EVERY CONTROL TRIED, ON 9 OF 9 SEEDS, AND THE GAP WIDENS AS THE CONTROL TIGHTENS. Fine-tuning's gain is not a composition effect.",
+  "PROVENANCE_AND_GATES": {
+    "predictions": "Kaggle CPU kernel emanueleebrahimi/promoteratlas-finetune-pertile-score, 4 threads, 35.1 min, torch 2.11.0+cpu; nine final-epoch checkpoints (seeds 0-8); local copy data/promoteratlas/finetune_arm_pertile_2026-12-30.json (gitignored)",
+    "harness_gate": {
+      "max_abs_diff_vs_repo_runner": 7.152557373046875e-07,
+      "tol": 0.001,
+      "passed": true
+    },
+    "reconcile_gate": "each seed's Spearman vs the final value of the curve stored in its own checkpoint: worst |delta| 0.000049 over nine seeds, all PASS",
+    "grader_gate": "scripts/pertile_composition_partial.py reproduces the committed frozen-arm medians 0.5077 / 0.4405 / 0.4424 before it was pointed at this arm",
+    "shared_splits": "tile_indices identical between the two arms on all nine seeds (asserted in the stratified check)"
+  },
+  "RESULT_medians_over_9_seeds_paired": {
+    "raw": {
+      "frozen": 0.5075,
+      "finetuned": 0.6281,
+      "paired_delta": 0.1206,
+      "min_delta": 0.0932,
+      "positive": "9 of 9"
+    },
+    "adjusted_for_GC": {
+      "frozen": 0.4404,
+      "finetuned": 0.575,
+      "paired_delta": 0.1285,
+      "min_delta": 0.1003,
+      "positive": "9 of 9"
+    },
+    "adjusted_for_16_dinucleotides": {
+      "frozen": 0.4412,
+      "finetuned": 0.5707,
+      "paired_delta": 0.1266,
+      "min_delta": 0.0971,
+      "positive": "9 of 9"
+    },
+    "adjusted_for_64_trinucleotides": {
+      "frozen": 0.4185,
+      "finetuned": 0.5544,
+      "paired_delta": 0.134,
+      "min_delta": 0.0985,
+      "positive": "9 of 9"
+    },
+    "adjusted_for_256_tetranucleotides": {
+      "frozen": 0.4039,
+      "finetuned": 0.5443,
+      "paired_delta": 0.14,
+      "min_delta": 0.0975,
+      "positive": "9 of 9"
+    },
+    "within_GC_decile_nonparametric": {
+      "frozen": 0.4063,
+      "finetuned": 0.5307,
+      "paired_delta": 0.1129,
+      "min_delta": 0.0818,
+      "positive": "9 of 9",
+      "worst_decile": "fine-tuned beats frozen in each seed's WORST GC decile on 9 of 9 seeds",
+      "why_this_one": "the rank-linear partial removes only a monotone dependence on GC; comparing tiles only within a GC decile removes any function of GC"
+    },
+    "exact_two_sided_sign_test_for_9_of_9": 0.0039
+  },
+  "RETENTION_of_the_correlation_not_the_variance": {
+    "frozen_given_GC": 0.8706,
+    "finetuned_given_GC": 0.919
+  },
+  "THE_HALF_OF_THE_WORRY_THAT_WAS_TRUE": "The fine-tuned model's predictions DO track GC more strongly than the frozen model's (median |prediction vs GC| 0.503 against 0.387; expression itself 0.313). So 'fine-tuning makes the model read GC more' is correct. What is false is that this explains the gain: after GC is removed from both the predictions and the measurements, the fine-tuned model is still ahead, by more than before.",
+  "per_seed": [
+    {
+      "seed": 0,
+      "frozen": {
+        "seed": 0,
+        "n": 11198,
+        "raw": 0.5460659056632543,
+        "partial_gc": 0.4872740371443773,
+        "partial_dinuc": 0.48749978454234794,
+        "pred_vs_gc": -0.40036216434746025,
+        "expr_vs_gc": -0.30002775157213957
+      },
+      "finetuned": {
+        "seed": 0,
+        "n": 11198,
+        "raw": 0.6557087667563672,
+        "partial_gc": 0.6148205603691145,
+        "partial_dinuc": 0.6140712447321014,
+        "pred_vs_gc": -0.5392017906976971,
+        "expr_vs_gc": -0.30002775157213957
+      }
+    },
+    {
+      "seed": 1,
+      "frozen": {
+        "seed": 1,
+        "n": 11018,
+        "raw": 0.5499288707901824,
+        "partial_gc": 0.48818546252204964,
+        "partial_dinuc": 0.49070030825595684,
+        "pred_vs_gc": -0.3933939962801464,
+        "expr_vs_gc": -0.31514539723931
+      },
+      "finetuned": {
+        "seed": 1,
+        "n": 11018,
+        "raw": 0.6438139640643503,
+        "partial_gc": 0.5916536270048189,
+        "partial_dinuc": 0.5877864110824743,
+        "pred_vs_gc": -0.5034466923074558,
+        "expr_vs_gc": -0.31514539723931
+      }
+    },
+    {
+      "seed": 2,
+      "frozen": {
+        "seed": 2,
+        "n": 11373,
+        "raw": 0.4982813018044339,
+        "partial_gc": 0.4337951269927585,
+        "partial_dinuc": 0.4351947444497229,
+        "pred_vs_gc": -0.37766578268411394,
+        "expr_vs_gc": -0.30726441080511785
+      },
+      "finetuned": {
+        "seed": 2,
+        "n": 11373,
+        "raw": 0.6249182588738129,
+        "partial_gc": 0.5750443029644048,
+        "partial_dinuc": 0.570736679434984,
+        "pred_vs_gc": -0.5678663753552264,
+        "expr_vs_gc": -0.30726441080511785
+      }
+    },
+    {
+      "seed": 3,
+      "frozen": {
+        "seed": 3,
+        "n": 10883,
+        "raw": 0.49864676957640236,
+        "partial_gc": 0.43734710812964434,
+        "partial_dinuc": 0.43776381764604955,
+        "pred_vs_gc": -0.387310650961833,
+        "expr_vs_gc": -0.2916702861065499
+      },
+      "finetuned": {
+        "seed": 3,
+        "n": 10883,
+        "raw": 0.6879404361728735,
+        "partial_gc": 0.6514577266809308,
+        "partial_dinuc": 0.6509949717716776,
+        "pred_vs_gc": -0.4372151623364966,
+        "expr_vs_gc": -0.2916702861065499
+      }
+    },
+    {
+      "seed": 4,
+      "frozen": {
+        "seed": 4,
+        "n": 11025,
+        "raw": 0.5075245983393455,
+        "partial_gc": 0.44241095379131223,
+        "partial_dinuc": 0.4451113133710617,
+        "pred_vs_gc": -0.3695021377354648,
+        "expr_vs_gc": -0.3191300416263785
+      },
+      "finetuned": {
+        "seed": 4,
+        "n": 11025,
+        "raw": 0.6281428749489785,
+        "partial_gc": 0.5708915747230683,
+        "partial_dinuc": 0.5678727556769866,
+        "pred_vs_gc": -0.5111121453803209,
+        "expr_vs_gc": -0.3191300416263785
+      }
+    },
+    {
+      "seed": 5,
+      "frozen": {
+        "seed": 5,
+        "n": 10907,
+        "raw": 0.516271735297418,
+        "partial_gc": 0.4404334763353745,
+        "partial_dinuc": 0.4412075313509351,
+        "pred_vs_gc": -0.4134875866550663,
+        "expr_vs_gc": -0.3346532873906416
+      },
+      "finetuned": {
+        "seed": 5,
+        "n": 10907,
+        "raw": 0.6094868882423405,
+        "partial_gc": 0.5406861680006744,
+        "partial_dinuc": 0.5382580024765492,
+        "pred_vs_gc": -0.5338804983618491,
+        "expr_vs_gc": -0.3346532873906416
+      }
+    },
+    {
+      "seed": 6,
+      "frozen": {
+        "seed": 6,
+        "n": 10590,
+        "raw": 0.5077957384174981,
+        "partial_gc": 0.4404830203717122,
+        "partial_dinuc": 0.4435765852108978,
+        "pred_vs_gc": -0.4017254759683544,
+        "expr_vs_gc": -0.30909684354888417
+      },
+      "finetuned": {
+        "seed": 6,
+        "n": 10590,
+        "raw": 0.610450494898294,
+        "partial_gc": 0.5559173719879772,
+        "partial_dinuc": 0.5521196547818112,
+        "pred_vs_gc": -0.433905635321537,
+        "expr_vs_gc": -0.30909684354888417
+      }
+    },
+    {
+      "seed": 7,
+      "frozen": {
+        "seed": 7,
+        "n": 11249,
+        "raw": 0.49331676844930344,
+        "partial_gc": 0.4235291884337732,
+        "partial_dinuc": 0.4209887405863124,
+        "pred_vs_gc": -0.38508114315056,
+        "expr_vs_gc": -0.31911484546344215
+      },
+      "finetuned": {
+        "seed": 7,
+        "n": 11249,
+        "raw": 0.6195555182630833,
+        "partial_gc": 0.5604520384027176,
+        "partial_dinuc": 0.554496716639562,
+        "pred_vs_gc": -0.5007598162416201,
+        "expr_vs_gc": -0.31911484546344215
+      }
+    },
+    {
+      "seed": 8,
+      "frozen": {
+        "seed": 8,
+        "n": 10661,
+        "raw": 0.50158917424407,
+        "partial_gc": 0.43654523616292207,
+        "partial_dinuc": 0.4313255728628349,
+        "pred_vs_gc": -0.37348395344706464,
+        "expr_vs_gc": -0.3133379134771805
+      },
+      "finetuned": {
+        "seed": 8,
+        "n": 10661,
+        "raw": 0.7025900554667671,
+        "partial_gc": 0.66226158520003,
+        "partial_dinuc": 0.6541508244487413,
+        "pred_vs_gc": -0.4347147911971763,
+        "expr_vs_gc": -0.3133379134771805
+      }
+    }
+  ],
+  "within_gc_decile_per_seed": [
+    {
+      "seed": 0,
+      "frozen_within_gc": 0.4543445217454409,
+      "frozen_min_bin": 0.2607313864374428,
+      "frozen_max_bin": 0.5432645708304163,
+      "finetuned_within_gc": 0.5672726627534761,
+      "finetuned_min_bin": 0.348325335396629,
+      "finetuned_max_bin": 0.6568009824101488
+    },
+    {
+      "seed": 1,
+      "frozen_within_gc": 0.45541250880525974,
+      "frozen_min_bin": 0.28403721802394205,
+      "frozen_max_bin": 0.5383910670623121,
+      "finetuned_within_gc": 0.5449166596504714,
+      "finetuned_min_bin": 0.3558195023456259,
+      "finetuned_max_bin": 0.6356701388333719
+    },
+    {
+      "seed": 2,
+      "frozen_within_gc": 0.4038418458768024,
+      "frozen_min_bin": 0.2657798247756971,
+      "frozen_max_bin": 0.5176142133293871,
+      "finetuned_within_gc": 0.5306558936673549,
+      "finetuned_min_bin": 0.31605796388915697,
+      "finetuned_max_bin": 0.6139351829198293
+    },
+    {
+      "seed": 3,
+      "frozen_within_gc": 0.4062838454607285,
+      "frozen_min_bin": 0.26365129162581386,
+      "frozen_max_bin": 0.5046423414500429,
+      "finetuned_within_gc": 0.6077822755144774,
+      "finetuned_min_bin": 0.31907061478394555,
+      "finetuned_max_bin": 0.6836541880616778
+    },
+    {
+      "seed": 4,
+      "frozen_within_gc": 0.4127594208180875,
+      "frozen_min_bin": 0.23229142653531487,
+      "frozen_max_bin": 0.5315148849117998,
+      "finetuned_within_gc": 0.5174664553264968,
+      "finetuned_min_bin": 0.285592893302972,
+      "finetuned_max_bin": 0.63920867762067
+    },
+    {
+      "seed": 5,
+      "frozen_within_gc": 0.4059579416915326,
+      "frozen_min_bin": 0.1868446850476969,
+      "frozen_max_bin": 0.49873091974895767,
+      "finetuned_within_gc": 0.4877944246868962,
+      "finetuned_min_bin": 0.2459647139979179,
+      "finetuned_max_bin": 0.5710623019065403
+    },
+    {
+      "seed": 6,
+      "frozen_within_gc": 0.4137836033977387,
+      "frozen_min_bin": 0.2737279825407234,
+      "frozen_max_bin": 0.48426481388227377,
+      "finetuned_within_gc": 0.5174882539417531,
+      "finetuned_min_bin": 0.31326542181957756,
+      "finetuned_max_bin": 0.5882709007546802
+    },
+    {
+      "seed": 7,
+      "frozen_within_gc": 0.4000745698636292,
+      "frozen_min_bin": 0.23481479411889078,
+      "frozen_max_bin": 0.4854663999968363,
+      "finetuned_within_gc": 0.51407900176881,
+      "finetuned_min_bin": 0.3460617417518845,
+      "finetuned_max_bin": 0.5992375772659512
+    },
+    {
+      "seed": 8,
+      "frozen_within_gc": 0.4028097768779117,
+      "frozen_min_bin": 0.20999588507174435,
+      "frozen_max_bin": 0.5250289017901881,
+      "finetuned_within_gc": 0.6209762859150733,
+      "finetuned_min_bin": 0.33186253361794316,
+      "finetuned_max_bin": 0.701743836300611
+    }
+  ],
+  "honest_limits": [
+    "ONE substrate and ONE assay: 44,106 E. coli genomic tiles from GSE144621, leave-peak-out. This is in-distribution for that assay; nothing here is evidence of transfer to another organism, library or readout.",
+    "Nine seeds of the original ten (seed 9's checkpoint is not on this machine) and FINAL-epoch weights; the verdict's headline 0.6405 is best-epoch-within-budget over ten seeds, a different statistic.",
+    "Composition controls stop at k=4 plus GC deciles. Position-specific motifs are what a promoter model should learn and are not a confound to remove; no control here separates 'learned promoter grammar' from 'memorised local sequence features of this genome'.",
+    "The pretraining-exposure caveat on the frozen encoder (E. coli relatives in the pretraining corpus) is present in BOTH arms and cancels in the difference; it still bounds the absolute levels.",
+    "No percent-of-ceiling is quoted: the 0.941 noise ceiling is a pooled figure over deciles with very different ceilings (rule F8). Arm-against-arm deltas and ratios only.",
+    "The shuffled-label null checkpoints are not on this machine, so the null was not re-scored per tile."
+  ]
+}

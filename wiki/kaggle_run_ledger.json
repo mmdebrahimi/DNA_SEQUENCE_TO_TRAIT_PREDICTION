@@ -285,9 +285,9 @@
       "slug": "promoteratlas-finetune-pertile-score",
       "date": "2026-12-30",
       "kernel": "scripts/kaggle/finetune_pertile_score_kernel.py",
-      "did": "CPU-only: per-tile held-out predictions for the nine fine-tuned PromoterAtlas checkpoints (seeds 0-8, epoch 6), so the fine-tune arm can be composition-adjusted; trains nothing; two built-in gates (harness vs the repo runner on 512 tiles, per-seed reconcile vs each checkpoint's own curve). Input dataset promoteratlas-finetune-score-inputs (private, 72 MB)",
-      "status": "RUNNING",
-      "produces": "data/promoteratlas/finetune_arm_pertile_2026-12-30.json"
+      "did": "CPU-only: per-tile held-out predictions for the nine fine-tuned PromoterAtlas checkpoints (seeds 0-8, epoch 6), so the fine-tune arm can be composition-adjusted; trains nothing; two built-in gates (harness vs the repo runner on 512 tiles, per-seed reconcile vs each checkpoint's own curve). Input dataset promoteratlas-finetune-score-inputs (private, 72 MB) | COMPLETE 2026-12-30: 9 seeds in 35.1 min on 4 CPU threads, harness gate 7.2e-07, reconcile gate all PASS (worst 4.9e-05); graded in wiki/finetune_composition_partial_2026-12-30.json -- the fine-tune gain SURVIVES composition adjustment, 9 of 9",
+      "status": "COMPLETE",
+      "produces": "wiki/finetune_composition_partial_2026-12-30.json"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {

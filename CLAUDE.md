@@ -116,6 +116,13 @@ dinucleotides -- **86.7-87.8% across three pooling rungs**, so the compositional
 of the embedding, not of the rung. Squared, the retained share is ~0.75 not ~0.87.
 `wiki/atlas_gc_partial_2026-12-30.json` + `atlas_composition_partial_2026-12-30.json` +
 `atlas_vs_fixed_features_2026-12-30.json` + `composition_retention_across_rungs_2026-12-30.json`.
+**FINE-TUNING THIS ENCODER IS ALREADY MEASURED AND IT WORKS -- do NOT re-derive it as new** (verdict
+`FINETUNE_ADDS`, `wiki/finetune_arm_verdict_2026-11-17.json`: 0.6405 vs 0.5076, ten seeds, shared
+splits). The gain is the ENCODER update, not the read-out (three read-outs on the frozen encoder
+span 0.5068-0.5075) and it is NOT composition: nine-seed paired delta **+0.1206 raw, +0.1285 given
+GC, +0.1400 given all 256 tetranucleotides, +0.1129 within GC deciles, 9 of 9 each**. One substrate,
+in-distribution. `wiki/finetune_composition_partial_2026-12-30.json` +
+`finetune_head_control_and_corrections_2026-12-30.json`.
 Note the CDS duration arm scores with
 a DISTINGUISHABILITY classifier, a THIRD instrument that connects to neither -- do not treat its numbers as
 evidence about the oracle. self-distillation is **DEGENERATE on a
