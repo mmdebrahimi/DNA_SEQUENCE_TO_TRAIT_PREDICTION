@@ -222,5 +222,53 @@
       "The partial is a rank-based LINEAR partial computed from Spearman coefficients. A near-zero value bounds the linear-in-ranks component; it is NOT a full conditional-independence test.",
       "Rule F8 unchanged: the rung ceiling is 0.941 POOLED over deciles 0.5013-0.9823, never a scalar."
     ]
+  },
+  "PAIRED_AGAINST_COMMITTED_SCORERS_2026-12-30": {
+    "split_identity": "PROVEN, not claimed: compared my held-out sets against data/promcalc/tile_predictions by TILE INDEX. Seeds 0/1/2 -> tile_indices IDENTICAL, n_test 11198/11018/11373, held_out_peaks 608 each. The manifest's own gc reconcile anchor (seed 0, 0.30 +/- 0.01) matches my -0.3000.",
+    "table_median_over_3_seeds": {
+      "conv": {
+        "raw_spearman": 0.3293,
+        "partial_given_gc": 0.2268,
+        "corr_with_gc": -0.4415
+      },
+      "decomposition": {
+        "raw_spearman": 0.395,
+        "partial_given_gc": 0.2728,
+        "corr_with_gc": -0.6079
+      },
+      "gc": {
+        "raw_spearman": 0.3073,
+        "partial_given_gc": 0.0,
+        "corr_with_gc": -1.0
+      },
+      "max_tx": {
+        "raw_spearman": 0.3973,
+        "partial_given_gc": 0.2813,
+        "corr_with_gc": -0.5502
+      },
+      "_gcfeature": {
+        "raw_spearman": -0.3073,
+        "partial_given_gc": 0.0,
+        "corr_with_gc": -1.0
+      }
+    },
+    "chain_for_comparison": {
+      "k4": {
+        "raw_spearman": 0.1423,
+        "partial_given_gc": -0.036,
+        "corr_with_gc": -0.5463
+      },
+      "k0": {
+        "raw_spearman": 0.307,
+        "partial_given_gc": 0.0048,
+        "corr_with_gc": -0.9982
+      }
+    },
+    "VERDICT": "CHAIN_UNIQUELY_GC_BOUND_SUBSTRATE_IS_SOUND",
+    "the_controlled_contrast": "chain_k4 and max_tx have essentially the SAME correlation with GC (-0.5463 vs -0.5502), yet max_tx keeps +0.2813 after conditioning and the chain keeps -0.0360. So this is NOT 'the chain is more GC-like'; at MATCHED GC-correlation the chain has no residual signal and the biophysical model has a lot.",
+    "sanity_check": "the gc scorer returns exactly 0.0000 partial and -1.0000 corr-with-gc, the arithmetic identity",
+    "reading": "The SUBSTRATE is sound -- three scorers recover 0.23-0.28 of non-GC signal from this readout. What cannot see past composition is the UNSUPERVISED per-sequence likelihood.",
+    "asymmetry_that_bounds_the_claim": "conv / max_tx / decomposition are FITTED on log1p(expression) per the manifest; a chain likelihood never sees the target. A supervised predictor retaining non-GC signal is EXPECTED. The finding is that the UNSUPERVISED likelihood retains none -- and the generator's likelihood is unsupervised too, so the chain is its right comparison class while the supervised scorers establish that non-GC signal EXISTS to be found.",
+    "design_requirement_for_the_generator_half": "Report the generator likelihood's PARTIAL GIVEN GC, not its raw correlation. A raw ~0.30 is indistinguishable from GC; only the partial separates 'learned regulatory structure' from 'learned base composition'."
   }
 }
