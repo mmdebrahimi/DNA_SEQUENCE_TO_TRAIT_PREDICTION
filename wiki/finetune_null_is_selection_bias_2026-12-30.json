@@ -1,0 +1,80 @@
+{
+  "_schema": "finetune-null-is-selection-bias-v1",
+  "date": "2026-12-30",
+  "host": "laptop (read-only, no inference)",
+  "question": "Yesterday I flagged the fine-tune's 0.1997 shuffled-label null as this arm's largest unexplained number, 31% of the headline, and proposed GC as the mechanism. Is that reading right?",
+  "verdict": "NO -- THE NULL IS MAX-OVER-EPOCH SELECTION ON A ZERO-CENTRED SERIES, AND MY GC HYPOTHESIS IS UNNECESSARY",
+  "the_measurement": {
+    "null_curves": {
+      "null_0": [
+        -0.1991,
+        -0.1326,
+        -0.181,
+        0.1372,
+        -0.1075,
+        0.1799,
+        -0.0424
+      ],
+      "null_1": [
+        0.0378,
+        -0.2575,
+        -0.1117,
+        -0.2454,
+        0.0168,
+        -0.1076,
+        0.1997
+      ],
+      "null_2": [
+        0.0639,
+        0.1725,
+        -0.0029,
+        0.1175,
+        -0.1884,
+        -0.1607,
+        0.0403
+      ]
+    },
+    "every_reported_null_IS_its_own_curve_max": "0.1799/0.1997/0.1725 == max(null_0)/max(null_1)/max(null_2), exact",
+    "the_curves_oscillate_in_BOTH_directions": "minima -0.1991 / -0.2575 / -0.1884 -- this is not a signal that grows, it is noise around zero",
+    "null_curve_mean_across_replicates": -0.0367,
+    "null_curve_sd": 0.1391,
+    "expected_max_of_7_draws_at_that_mean_and_sd": 0.1514,
+    "observed_median_max": 0.1799,
+    "quantitative_agreement": "CLOSE BUT APPROXIMATE -- E[max of 7] assumes iid normal draws and epoch values are autocorrelated through training, so treat 0.1514 as an order-of-magnitude account, not an exact prediction"
+  },
+  "THE_ARMS_OWN_TEST_SAYS_BENIGN": {
+    "its_rule_verbatim": "a null that merely matches the untrained baseline is the second, benign case and says nothing about the fine-tune",
+    "null_curve_mean": -0.0367,
+    "untrained_baseline_mean": -0.1045,
+    "both_within_one_curve_sd_of_each_other_and_of_zero": true,
+    "so": "the arm's own criterion classifies this as the benign case, and the arm already recorded scope_limit '3 replicates ... NOT enough to estimate a null distribution'"
+  },
+  "THE_REUSABLE_RULE_AND_IT_IS_THE_POINT": {
+    "rule": "THE SAME SELECTION RULE APPLIED TO A SIGNAL ARM AND A NOISE ARM IS NOT SYMMETRIC. Best-of-N barely touches a monotone climb and MANUFACTURES a large positive number from a flat series.",
+    "measured_here": {
+      "real_seeds_max_minus_own_curve_mean": 0.0483,
+      "nulls_max_minus_own_curve_mean": 0.2208,
+      "headline_effect_real": "0.6316 -> 0.6405, +0.0089",
+      "headline_effect_null": "-0.0367 -> 0.1799, +0.2166",
+      "asymmetry": "24x"
+    },
+    "why_it_fooled_me": "I compared a max-selected null against a max-selected signal and read the ratio as retained signal. Holding the rule constant FEELS like the fair comparison and is exactly what is unfair when one arm has a trend and the other does not.",
+    "the_honest_comparisons": [
+      "max vs max, stating that the null's max is nearly all selection",
+      "mean vs mean: -0.0367 against ~0.61 -- the fit collapses COMPLETELY when the labels are destroyed"
+    ],
+    "where_to_apply_it_next": "any arm that reports a best-of-N statistic for BOTH a signal and a null; NOT swept for across this repo yet"
+  },
+  "what_this_changes": {
+    "direction": "IN THE ARM'S FAVOUR -- it discharges the open question I raised and strengthens rather than weakens the FINETUNE_ADDS verdict",
+    "my_row_874_framing_is_WITHDRAWN": "'31% of the headline / the largest unexplained number in this arm' is not a valid reading of a max-selected null",
+    "the_GC_hypothesis": "UNNECESSARY here, not disproven as a mechanism in general -- a simpler account is sufficient and roughly matches the magnitude. It should NOT be carried forward as an open item for this arm.",
+    "unchanged": "the pairing hazard from row 872 stands: the local checkpoints hold the FINAL epoch, so a partial must pair against median(final)=0.6316"
+  },
+  "limits": [
+    "No inference ran; this is arithmetic over committed curves.",
+    "Three replicates. The arm itself says that is not enough to estimate a null distribution, and this analysis does not change that.",
+    "The max-of-7 expectation assumes iid normal draws; training epochs are autocorrelated, so the 0.1514 is indicative only.",
+    "This says the null is consistent with selection on noise. It does not prove no mechanism contributes -- it removes the NEED for one."
+  ]
+}
