@@ -1,0 +1,148 @@
+{
+  "_schema": "glm-chain-likelihood-activity-baseline-v1",
+  "date": "2026-12-30",
+  "what": "Per-sequence log-likelihood of a fitted order-4 Markov chain vs MEASURED expression on the GSE144621 peak-tile rung. This is the CHAIN HALF of the readout-validity gate's baseline set; the generator-likelihood half is NOT measured here.",
+  "substrate": {
+    "loader": "dna_decode.glm.genomewide.load_peak_tiles('data/mpra', allow_download=False)",
+    "n_tiles_loaded": 46713,
+    "n_scored": 45512,
+    "filter": "length==150 AND numeric expression",
+    "tile_bp": 150,
+    "split": "dna_decode.glm.genomewide.leave_peak_out(frac=0.25, seed=0..9) -- the BAR'S OWN split, not a fresh one",
+    "peaks_held_per_seed": 725
+  },
+  "method": {
+    "fit": "baselines.MarkovGenerator(order=4).fit(train seqs) -- the EXISTING owner's fit, reused rather than duplicated; add-one smoothing is its own",
+    "score": "mean log P(base | preceding 4-mer) over positions 4..149, per tile",
+    "note": "scoring reads MarkovGenerator._counts (private). Duplicating the fit was the alternative and is exactly what R21 warns against; recorded rather than hidden."
+  },
+  "result_median_over_10_seeds": {
+    "chain_k4": 0.12319017457871222,
+    "gc": -0.32099960838536923,
+    "chain_shuffled_null": 0.001519753869811343
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "n_train": 33095,
+      "n_test": 12417,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1698170285822623,
+      "gc": -0.3231714457174391,
+      "chain_shuffled_null": -0.0020097998325985817
+    },
+    {
+      "seed": 1,
+      "n_train": 34205,
+      "n_test": 11307,
+      "n_peaks_held": 725,
+      "chain_k4": 0.12462614201384781,
+      "gc": -0.30680042113971023,
+      "chain_shuffled_null": -0.023275833845822106
+    },
+    {
+      "seed": 2,
+      "n_train": 34072,
+      "n_test": 11440,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1133602459082158,
+      "gc": -0.30565460473304673,
+      "chain_shuffled_null": -0.00161043687002567
+    },
+    {
+      "seed": 3,
+      "n_train": 33208,
+      "n_test": 12304,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1746554863927379,
+      "gc": -0.33198389774714215,
+      "chain_shuffled_null": -0.0006659539277114084
+    },
+    {
+      "seed": 4,
+      "n_train": 34713,
+      "n_test": 10799,
+      "n_peaks_held": 725,
+      "chain_k4": 0.12175420714357663,
+      "gc": -0.2952081169556981,
+      "chain_shuffled_null": 0.011502926080616965
+    },
+    {
+      "seed": 5,
+      "n_train": 34167,
+      "n_test": 11345,
+      "n_peaks_held": 725,
+      "chain_k4": 0.11345063263722018,
+      "gc": -0.3250463109946244,
+      "chain_shuffled_null": -0.01469822780727721
+    },
+    {
+      "seed": 6,
+      "n_train": 34659,
+      "n_test": 10853,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1566488240795879,
+      "gc": -0.3475178434117761,
+      "chain_shuffled_null": 0.00643371254562691
+    },
+    {
+      "seed": 7,
+      "n_train": 34292,
+      "n_test": 11220,
+      "n_peaks_held": 725,
+      "chain_k4": 0.12023931421349274,
+      "gc": -0.3188277710532994,
+      "chain_shuffled_null": 0.015948616628932204
+    },
+    {
+      "seed": 8,
+      "n_train": 34576,
+      "n_test": 10936,
+      "n_peaks_held": 725,
+      "chain_k4": 0.11659376902284634,
+      "gc": -0.3044331651915569,
+      "chain_shuffled_null": 0.007527655587728145
+    },
+    {
+      "seed": 9,
+      "n_train": 34481,
+      "n_test": 11031,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1371678291323951,
+      "gc": -0.32493920170150153,
+      "chain_shuffled_null": 0.0037054616673340944
+    }
+  ],
+  "order_sweep_seed0_context_only": {
+    "k1": 0.2695,
+    "k2": 0.2186,
+    "k3": 0.1909,
+    "k4": 0.1698,
+    "k5": 0.1624,
+    "k6": 0.1602
+  },
+  "direction": "HIGHER chain likelihood -> HIGHER expression (positive). HIGHER GC -> LOWER expression (negative).",
+  "pipeline_anchor": {
+    "my_gc_median_abs": 0.32099960838536923,
+    "committed_gc_single_feature_arm": 0.3112,
+    "delta": 0.0098,
+    "reading": "reproduces the committed GC arm within 0.01 on the bar's own splits, which is what validates the split + scoring pipeline before any chain number is trusted"
+  },
+  "controls": {
+    "shuffled_expression_null_median": 0.001519753869811343,
+    "reading": "~0, so the chain correlation is not an artifact of the split or the scorer"
+  },
+  "what_this_bounds": "A generator's per-sequence likelihood must substantially EXCEED +0.1232 to carry any information beyond an order-4 chain, and must exceed |0.3210| to beat GC alone. A generator landing near 0.12 would be chain-level and would mean nothing.",
+  "honest_limits": [
+    "This is the BASELINE half only. wiki/glm_likelihood_activity_gate.json is deliberately NOT written -- writing it would make the gate read as done while the generator half is unmeasured.",
+    "n_scored 45,512 is the length-150 numeric-expression subset, NOT the 44,106 the arm set uses; the GC anchor agreeing within 0.01 is what makes the subsets comparable, not an identity claim.",
+    "The order sweep is CONTEXT, not model selection -- k=4 is the order the bar names. Selecting an order by its correlation with the target would be tuning on the answer.",
+    "Ceiling framing per rule F8: the rung ceiling is 0.941 POOLED over deciles running 0.5013 to 0.9823; it is not a scalar and nothing here should be read as a percent of it."
+  ],
+  "order_sweep_reading": {
+    "pattern": "MONOTONE DECLINE in |spearman| as chain order rises: k1 +0.2695, k2 +0.2186, k3 +0.1909, k4 +0.1698, k5 +0.1624, k6 +0.1602 (seed 0).",
+    "interpretation": "A chain's per-sequence likelihood tracks expression only insofar as it tracks COMPOSITION. k=1 IS mononucleotide composition, and it is the strongest of the family; every added order of context WEAKENS the association. So the local dependency structure a higher-order chain captures is LESS related to activity than plain base composition is.",
+    "corroborates": "GC alone reaches |0.3210| on the same splits -- ABOVE every chain order. The chain family tops out below GC, which is consistent with composition carrying the signal and context diluting it.",
+    "consequence_for_the_gate": "The first question for any generator likelihood is whether it beats GC, not whether it beats the order-4 chain -- because the whole chain family sits BELOW GC here. A likelihood that merely beats 0.1232 has cleared the weakest comparator in the set."
+  }
+}
