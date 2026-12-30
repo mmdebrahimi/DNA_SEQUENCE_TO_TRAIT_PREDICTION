@@ -118,5 +118,24 @@
     ],
     "record_check": "A grep for prose on a uniform/null collapse across wiki/*.md, the grader, the power audit and falsifier.py returned only unrelated hits (cipro uniform-error nulls, a dog masked-reconstruct table). So this reading is not recorded. Absence-of-prose from one grep, not proof nobody knew.",
     "honest_limit": "This is one more reading of the same committed cells, not a new measurement. No frame-aware null was built or scored, so 'the null would be informative if it were frame-aware' remains an untested hypothesis -- naming it, not claiming it."
+  },
+  "FINDING_5_THE_BAR_DEFICIT_BELONGS_TO_THE_BASE_GENERATOR_AND_FINE_TUNING_DOES_NOT_WORSEN_IT_ON_CDS": {
+    "added": "2026-12-30, tick 85. This is the CLOSING reading of this thread -- it separates the two hypotheses FINDING 3 left open and then stops.",
+    "the_question": "FINDING 3 showed the duration arms sit at ~0.90 against a 0.6679 bar. That is consistent with two different things: the GENERATOR is bad at the bar mode, or FINE-TUNING made it bad. The untrained base arm answers it, and it was already scored.",
+    "reconcile_gate_passed_again": "base codon percent_closed over the same 23 seeds through the grader's own functions = 8.6288; the committed curve records base_0 = 8.63.",
+    "both_mode_model_medians_over_the_23_shared_seeds": {
+      "base_UNTRAINED": 0.9235,
+      "l3_88287": 0.9016,
+      "l4_118786": 0.9111,
+      "l4_265948": 0.9173,
+      "bar": 0.6679,
+      "null": 0.5899,
+      "ceiling": 0.546
+    },
+    "ANSWER_1_THE_DEFICIT_IS_THE_BASE_GENERATOR_S": "The UNTRAINED base already sits at 0.9235 at the bar's mode -- far above 0.6679 before any adapter exists. So the bar deficit on the CDS substrate is a property of the base generator, NOT something fine-tuning caused.",
+    "ANSWER_2_AND_IT_CORRECTS_HOW_MY_OWN_TICK_83_WORDING_READS": "Fine-tuning does NOT make the bar-mode figure worse on CDS -- it makes it slightly BETTER. Paired on the same 23 seeds (lower is better): l3_88287 median -0.0191, better on 19/23, two-sided exact sign p = 0.0026. The other two arms do NOT clear a sign test: l4_118786 -0.0177 at 16/23 (p = 0.0931) and l4_265948 -0.0216 at 15/23 (p = 0.2100).",
+    "SO_SAME_VERDICT_OPPOSITE_DIRECTION_AND_THIS_IS_THE_PART_THAT_WOULD_GET_CONFLATED": "Tick 83 said the duration runs 'point the SAME WAY as the 2026-10-31 C_NO_IMPROVEMENT verdict'. That is right about the VERDICT -- the bar is unmet on both substrates -- and WRONG if read as the same directional effect. The promoter verdict recorded fine-tuning making it WORSE (0.7787 -> 0.8058, delta_both +0.0271). On CDS the best arm makes it slightly BETTER (-0.0191). Quote it as 'the bar is unmet on both substrates', never as 'fine-tuning made it worse on both'.",
+    "MAGNITUDE_IS_SMALL_AND_SAID_SO_PLAINLY": "The deltas (~0.018 to 0.022) sit well inside the ceiling's own spread of 0.0818 in this mode. The paired design controls much of that and the SIGN is robust for l3_88287, but this is a DIRECTION, not a meaningful move toward a bar 0.23 AUROC away. Nothing here suggests more training closes it.",
+    "THREAD_CLOSED": "Ticks 83-85 read the same committed grids three times. This reading answers the last question those grids can answer without new compute, so the metric-audit thread stops here. A further reading of these cells would be motion, not signal."
   }
 }
