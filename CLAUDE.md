@@ -104,7 +104,19 @@ sequence, and "the generator is the bottleneck" is NOT established for the genom
 artifact's own conclusion is **"Generator and oracle must be validated on the same distribution, and right
 now they are not."** Quote the 79% as GRID-SPECIFIC, never as a general statement about which half is
 limiting. It also RAISES the value of a learned representation rather than lowering it (fixed features
-demonstrably fail to transfer; ceiling 0.941, crude baseline 0.300). Note the CDS duration arm scores with
+demonstrably fail to transfer; ceiling 0.941, crude baseline 0.300). **BUT 0.941 CANNOT CARRY A
+PERCENT-OF-CEILING FIGURE, AND THE 29% ABOVE IS ONE (found 2026-12-30).** 0.941 is the worked
+example of this project's OWN F8 rule (`dna_decode/eval/preregistration.py`): *a pooled average over
+deciles whose own ceilings run 0.5013 to 0.9823*. A SINGLE fraction of it is denominator-dependent,
+so quote the 29% as indicative only. What survives untouched is the ARM-VS-ARM half -- the oracle
+LOSES TO GC CONTENT -- because a shared denominator cancels in a ratio. Measured on this same
+44,106-tile cohort: the PromoterAtlas embedding scores **0.5077** raw against the best fixed
+feature's **0.3112**, and **~87% of that correlation survives** adjusting for GC or for the 16
+dinucleotides -- **86.7-87.8% across three pooling rungs**, so the compositional split is a property
+of the embedding, not of the rung. Squared, the retained share is ~0.75 not ~0.87.
+`wiki/atlas_gc_partial_2026-12-30.json` + `atlas_composition_partial_2026-12-30.json` +
+`atlas_vs_fixed_features_2026-12-30.json` + `composition_retention_across_rungs_2026-12-30.json`.
+Note the CDS duration arm scores with
 a DISTINGUISHABILITY classifier, a THIRD instrument that connects to neither -- do not treat its numbers as
 evidence about the oracle. self-distillation is **DEGENERATE on a
 linear oracle** (student–teacher agreement **1.0000**) → **forbidden until a learned representation lands**,
