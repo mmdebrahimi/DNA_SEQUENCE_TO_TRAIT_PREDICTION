@@ -1,7 +1,7 @@
 # The regulatory arm's substrate, and the row definition that made it unscorable
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-13 -->
+<!-- recheck-after: 2027-02-10 -->
 record: regulatory-substrate-measurement-2026-11-29
 amended: 2026-11-30
 
@@ -56,6 +56,39 @@ of both inert panel members all stand. The bar's pins held and the frozen five w
 one more acquisition would unblock the arm. The blocker was the ROW DEFINITION, which is ours and
 costs nothing to change. Everything below this block is the 2026-11-29 text, kept as written.
 
+
+## RECHECK DISCHARGED 2026-12-30 -- both claims HOLD, and the interval is deliberately LENGTHENED
+
+Due 2026-12-13 and run 17 days late, because this document declared its header as BARE front-matter
+and `doc_validity`'s patterns require the `<!-- ... -->` wrapper, so the overdue detector could not
+see it at all (fixed 2026-12-29, commit 556c4389; it was one of EIGHT, SEVEN of them overdue).
+
+**Both load-bearing claims re-verified, each against a different kind of evidence:**
+
+1. **The structural claim reproduces LIVE.** On this memo's own 60-loci x 30-rows shape,
+   `regulatory_metric.regulatory_association(signal, predicted, loci)` returns
+   `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` with NO number for a sequence-only predictor (one value per
+   locus, repeated) and `SCORED` with a within-locus figure for a tissue-aware one. Only whether the
+   prediction varies inside a locus differs, exactly as written.
+2. **The data claim is confirmed by a downstream artifact AND by the bytes.**
+   `wiki/regulatory_arm_first_score_2026-11-30.json` independently records
+   `n_elements_with_activity_joined: 98332` and `n_loci: 1251` at `selected_bin_bp: 500000`, matching
+   this memo's 98,332 and its "at 500 kb, 1,251 loci hold >=30 elements". Its `workbook_sha256`
+   `cc5164f6...` still matches `data/mpra_human/Table S3 - large-scale lib design.xlsx` byte-for-byte
+   (56,198,290 B), so the substrate under both has not moved.
+
+**Why the next interval is ~6 weeks and not the 14 days its siblings use.** A recheck exists to catch
+claim decay, and here both decay routes are already closed by machinery rather than by a human date:
+the data cannot drift (it is sha256-pinned to an immutable workbook) and the mechanism cannot drift
+silently (it is pinned by a PASSING test -- `tests/test_regulatory_arm_first_score.py:172`, with two
+sibling files also asserting the status; 56 passed, 1 xfailed on 2026-12-30). A fortnightly human
+re-read of a hash-pinned fact is theatre, and theatre in this channel is what trains a reader to
+ignore it. **The residual it still covers is the one thing neither pin catches: the TEST itself being
+removed or weakened.** That is a real risk and is why the date is lengthened rather than dropped.
+
+**Nothing in the text below is edited.** The 2026-11-30 CORRECTION block stands as written, including
+its retraction of the "substrate was the blocker" framing -- re-verifying a claim is not licence to
+restate it, and that correction is the most valuable thing in the file.
 ---
 
 The one unmeasured fact that gated every other decision in this arm is now measured. The frozen bar
