@@ -1,0 +1,85 @@
+{
+  "_schema": "finetune-beats-frozen-on-shared-splits-v1",
+  "date": "2026-12-30",
+  "WHAT_THIS_COSTS": "ZERO forward passes. Tick 95 noted that every checkpoint embeds its own per-epoch `curve` and an `untrained_val_spearman`, then did not act on it. The arm's LEVELS were readable from nine files the whole time while I reported the arm as unreadable and host-blocked for seven ticks.",
+  "THE_COMPARISON_IS_LEGAL_AND_THAT_WAS_CHECKED_FIRST": {
+    "why_it_had_to_be_checked": "0.6281 and 0.5077 are produced by different code paths, so comparing them is only meaningful if they are scored on the SAME held-out tiles.",
+    "measured": "`leave_peak_out_indices(tiles, frac=0.25, seed=s)` returns indices BIT-IDENTICAL to the committed frozen tile arm's `tile_indices` on ALL NINE seeds (n = 11198 / 11018 / 11373 for seeds 0-2). Shared denominator, so the ratio survives the F8 objection exactly as the tick-91 comparison did.",
+    "also_verified": "All nine checkpoints load (tick 95 exercised only seed 0 and ASSUMED the other eight)."
+  },
+  "RESULT_paired_over_9_seeds": {
+    "frozen_encoder_plus_ridge_median": 0.5075,
+    "finetuned_encoder_plus_linear_head_median_FINAL": 0.6281,
+    "finetuned_median_BEST_epoch": 0.6442,
+    "paired_delta_FINAL": 0.1206,
+    "paired_delta_BEST": 0.1263,
+    "seeds_improving": "9 of 9 (smallest delta +0.0932, largest +0.2010)",
+    "sign_test_two_sided_exact": 0.0039,
+    "ratio_final_over_frozen": 1.238,
+    "per_seed": [
+      {
+        "seed": 0,
+        "frozen": 0.5461,
+        "finetuned_final": 0.6557,
+        "finetuned_best": 0.6557
+      },
+      {
+        "seed": 1,
+        "frozen": 0.5499,
+        "finetuned_final": 0.6438,
+        "finetuned_best": 0.6453
+      },
+      {
+        "seed": 2,
+        "frozen": 0.4983,
+        "finetuned_final": 0.6249,
+        "finetuned_best": 0.6307
+      },
+      {
+        "seed": 3,
+        "frozen": 0.4986,
+        "finetuned_final": 0.6879,
+        "finetuned_best": 0.6879
+      },
+      {
+        "seed": 4,
+        "frozen": 0.5075,
+        "finetuned_final": 0.6281,
+        "finetuned_best": 0.6442
+      },
+      {
+        "seed": 5,
+        "frozen": 0.5163,
+        "finetuned_final": 0.6095,
+        "finetuned_best": 0.6102
+      },
+      {
+        "seed": 6,
+        "frozen": 0.5078,
+        "finetuned_final": 0.6105,
+        "finetuned_best": 0.6214
+      },
+      {
+        "seed": 7,
+        "frozen": 0.4933,
+        "finetuned_final": 0.6196,
+        "finetuned_best": 0.6196
+      },
+      {
+        "seed": 8,
+        "frozen": 0.5016,
+        "finetuned_final": 0.7026,
+        "finetuned_best": 0.707
+      }
+    ]
+  },
+  "THE_TRAP_I_WAS_ONE_STEP_FROM_PUBLISHING": "`untrained_val_spearman` has a median of **-0.1123** (range -0.1910 to +0.0968) -- it is a RANDOMLY-INITIALISED encoder, i.e. NOISE. Pairing the final curve against it gives a '+0.7680 gain, 9/9, p=0.0039' that looks like a headline and measures the model against nothing at all. **It is a plumbing sanity check that the training loop learns, NOT a baseline**, and it says nothing about whether fine-tuning beats the FROZEN pretrained encoder. The real incumbent is the frozen arm at 0.5075, which is what the result above uses. Do NOT quote +0.7680.",
+  "A_FREE_CONFIGURATION_FINDING": "The 7-epoch horizon OVERSHOOTS: argmax epochs are [6,5,5,6,4,5,5,6,4], so only **3 of 9** seeds peak at the last epoch and the stored `final` sits past the peak for two thirds of them (median BEST 0.6442 vs FINAL 0.6281, +0.0161). **But BEST is a winner's curse** -- a max over 7 epochs selected on the same validation split -- so BEST is optimistic and FINAL is unbiased-but-late; the truth is between. The headline is robust either way (+0.1206 vs +0.1263, 9/9 under both).",
+  "WHAT_THIS_DOES_NOT_SETTLE": [
+    "TWO THINGS CHANGED AT ONCE: the encoder is fine-tuned AND the head changed (closed-form ridge -> SGD linear). The lift belongs to the PAIR. Neither crossed arm (frozen+SGD-head, finetuned+ridge) is measured, so the decomposition is UNMEASURED.",
+    "NOT composition-adjusted. The frozen arm retains ~87% of its correlation after GC/dinucleotide adjustment; whether the fine-tune does is the 46-minute per-tile pass that is PARKED on compute placement. A fine-tuned model could simply be better at reading GC, so this RAISES the value of that pass rather than settling it.",
+    "Quoting a percent-of-ceiling against 0.941 is forbidden (F8, its own worked example). Arm-vs-arm delta and ratio only.",
+    "seed_9 and the three null checkpoints are ABSENT, so this is nine seeds, not the planned ten plus nulls.",
+    "A self-correction: my running checkpoint carried median(final) = 0.6316; re-derived from the nine files on disk it is 0.6281. Use 0.6281."
+  ]
+}
