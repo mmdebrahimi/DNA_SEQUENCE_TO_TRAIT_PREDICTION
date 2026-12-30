@@ -1,4 +1,5 @@
 {
+  "CORRECTED_2026-12-30_READ_THIS_FIRST": "Three statements in this file are corrected by `wiki/finetune_head_control_and_corrections_2026-12-30.json`: (1) the result is a RE-DERIVATION of the 2026-11-17 verdict FINETUNE_ADDS, not a new finding; (2) `untrained_val_spearman` is the PRETRAINED encoder read through a RANDOM HEAD, not a randomly-initialised encoder; (3) 0.6316 (ten seeds) and 0.6281 (nine local seeds) are both correct for their seed sets. The 'two things changed at once' limit below is DISCHARGED there: the read-out contributes nothing on the frozen encoder.",
   "_schema": "finetune-beats-frozen-on-shared-splits-v1",
   "date": "2026-12-30",
   "WHAT_THIS_COSTS": "ZERO forward passes. Tick 95 noted that every checkpoint embeds its own per-epoch `curve` and an `untrained_val_spearman`, then did not act on it. The arm's LEVELS were readable from nine files the whole time while I reported the arm as unreadable and host-blocked for seven ticks.",

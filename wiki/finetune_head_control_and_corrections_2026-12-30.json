@@ -1,0 +1,108 @@
+{
+  "_schema": "finetune-head-control-and-corrections-v1",
+  "date": "2026-12-30",
+  "CORRECTION_1_THE_RESULT_WAS_NOT_NEW": "Tick 96 reported 'the fine-tuned encoder beats the frozen one, 9 of 9' to the owner as the first evidence that a learned representation beats the fixed one here. It was a RE-DERIVATION. The arm was measured and given the verdict FINETUNE_ADDS in `wiki/finetune_arm_verdict_2026-11-17.json` (headline 0.6405 against 0.5076, ten seeds, byte-identical splits, three shuffled-label nulls), and this same session had already re-read its curves in ledger rows 871-873 (row 873 states 'final 0.6281 (+0.1204)' and 'six of nine seeds peak before the horizon'). 'The curve analysis (873)' sat on my own do-not-re-run list. What tick 96 added is a per-seed PAIRED table with an exact sign test; the direction, the size and the split identity were all already on file.",
+  "CORRECTION_2_WHAT_UNTRAINED_MEANS": "Tick 96 called `untrained_val_spearman` 'a RANDOMLY-INITIALISED encoder'. WRONG. `train_one_seed` calls `build()` = `_build_trainable`, which loads the PRETRAINED PromoterAtlas encoder and attaches a RANDOMLY-INITIALISED `nn.Linear(128, 1)` head; the figure is taken before any gradient step. So it is the pretrained representation read through a RANDOM READ-OUT, which is why its sign is arbitrary (-0.1910 to +0.0968). The conclusion stands -- it is not the incumbent and +0.7680 must not be quoted -- but the mechanism was misdescribed in the tick-96 artifact, ledger row 943, a commit message and the report to the owner.",
+  "CORRECTION_3_TWO_MEDIANS_BOTH_RIGHT": "Tick 96 'corrected' median(final) from 0.6316 to 0.6281. Both are right for their seed sets: 0.6316 is the verdict's TEN-seed median, 0.6281 is the median over the NINE checkpoints on this machine (seed 9 is absent locally). Use 0.6281 only for nine-seed paired comparisons against the frozen arm's 0.5075.",
+  "THE_NEW_MEASUREMENT_the_read_out_control": {
+    "question": "The fine-tune changed two things against the incumbent: the encoder was trained AND the read-out changed from closed-form ridge to a trained linear head. No declared arm isolates the read-out.",
+    "method": "On the FROZEN encoder's embeddings already on disk (`data/promoteratlas/tile_embeddings_native150_n44106.npy`), same nine splits: (a) the committed ridge, (b) the SAME recipe the fine-tune uses for its head -- Linear(128,1), Adam 1e-3, batch 128, seven epochs, log1p targets, the run's own per-epoch permutation seeds -- and (c) unregularised least squares, the best any linear head can do on the training set.",
+    "reconcile_gate": "ridge recomputed now vs the committed per-seed list: worst absolute difference 0.000046 over nine seeds.",
+    "medians": {
+      "frozen_plus_ridge": 0.5075,
+      "frozen_plus_trained_linear_head_epoch7": 0.5068,
+      "frozen_plus_least_squares": 0.5075,
+      "finetuned_encoder_epoch7": 0.6281
+    },
+    "finding": "With the encoder frozen, the read-out is worth nothing: three read-outs span 0.5068 to 0.5075. Fine-tuned minus the BEST frozen read-out per seed: median +0.1206, minimum +0.0932, positive on 9 of 9. With the head held to the trained linear head on both sides, frozen 0.5068 against fine-tuned 0.6281 is a single-variable contrast, so the gain is attributable to UPDATING THE ENCODER.",
+    "per_seed": [
+      {
+        "seed": 0,
+        "ridge_now": 0.5460657361400463,
+        "ridge_committed": 0.5461,
+        "frozen_sgd_head_e7": 0.5373133953053669,
+        "frozen_sgd_head_best_of_7": 0.5382894316366752,
+        "frozen_ols": 0.5460383046738718,
+        "finetuned_e7": 0.6557
+      },
+      {
+        "seed": 1,
+        "ridge_now": 0.5499279507550243,
+        "ridge_committed": 0.5499,
+        "frozen_sgd_head_e7": 0.5484998471557883,
+        "frozen_sgd_head_best_of_7": 0.5484998471557883,
+        "frozen_ols": 0.5499066808493607,
+        "finetuned_e7": 0.6438
+      },
+      {
+        "seed": 2,
+        "ridge_now": 0.4982807326398178,
+        "ridge_committed": 0.4983,
+        "frozen_sgd_head_e7": 0.5013091660739195,
+        "frozen_sgd_head_best_of_7": 0.5027670991211405,
+        "frozen_ols": 0.4982364886203547,
+        "finetuned_e7": 0.6249
+      },
+      {
+        "seed": 3,
+        "ridge_now": 0.4986461932076777,
+        "ridge_committed": 0.4986,
+        "frozen_sgd_head_e7": 0.49363394749120404,
+        "frozen_sgd_head_best_of_7": 0.4964398953745351,
+        "frozen_ols": 0.49862155814808135,
+        "finetuned_e7": 0.6879
+      },
+      {
+        "seed": 4,
+        "ridge_now": 0.5075244190159562,
+        "ridge_committed": 0.5075,
+        "frozen_sgd_head_e7": 0.5067685039089224,
+        "frozen_sgd_head_best_of_7": 0.5116780416714946,
+        "frozen_ols": 0.5074758379260957,
+        "finetuned_e7": 0.6281
+      },
+      {
+        "seed": 5,
+        "ridge_now": 0.516270961129862,
+        "ridge_committed": 0.5163,
+        "frozen_sgd_head_e7": 0.5111053689805979,
+        "frozen_sgd_head_best_of_7": 0.5182127741946992,
+        "frozen_ols": 0.5162328461661668,
+        "finetuned_e7": 0.6095
+      },
+      {
+        "seed": 6,
+        "ridge_now": 0.5077961681266422,
+        "ridge_committed": 0.5078,
+        "frozen_sgd_head_e7": 0.5027903602490784,
+        "frozen_sgd_head_best_of_7": 0.5040265360855152,
+        "frozen_ols": 0.5077635894458251,
+        "finetuned_e7": 0.6105
+      },
+      {
+        "seed": 7,
+        "ridge_now": 0.4933161285704569,
+        "ridge_committed": 0.4933,
+        "frozen_sgd_head_e7": 0.49275210480841647,
+        "frozen_sgd_head_best_of_7": 0.49275210480841647,
+        "frozen_ols": 0.4932708741426572,
+        "finetuned_e7": 0.6196
+      },
+      {
+        "seed": 8,
+        "ridge_now": 0.5015891389626566,
+        "ridge_committed": 0.5016,
+        "frozen_sgd_head_e7": 0.5213465376629481,
+        "frozen_sgd_head_best_of_7": 0.5213465376629481,
+        "frozen_ols": 0.5015207363516307,
+        "finetuned_e7": 0.7026
+      }
+    ]
+  },
+  "honest_limits": [
+    "The crossed arm 'fine-tuned encoder + ridge' is still unmeasured; it is no longer needed for the attribution above.",
+    "Nine local seeds, final-epoch weights; the verdict's headline statistic is best-epoch-within-budget over ten seeds.",
+    "Still NOT composition-adjusted: the Kaggle per-tile pass (slug promoteratlas-finetune-pertile-score) was RUNNING when this was written.",
+    "The trained head's seed-0 initialisation here follows torch.manual_seed(seed) directly, not after an encoder build, so it is the same recipe but not the same initial draw as the fine-tune's head."
+  ]
+}
