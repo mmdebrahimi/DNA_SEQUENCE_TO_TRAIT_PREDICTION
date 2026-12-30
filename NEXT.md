@@ -593,6 +593,42 @@ record.
 
 All four were answered and the record is in `wiki/decisions-log.md`. Removed here because NEXT.md is transient.
 
+## RECOMMENDATION AWAITING RATIFICATION 2026-12-29 -- do NOT buy the full-size kmer6 fragment rung
+
+Three ticks went into the RAM wall on `glm-fragment-rung-kmer6-full-size-ram-bound` before anyone read
+whether that arm already had a number. It does, on BOTH rungs, and it LOSES
+(`wiki/glm_genomewide_oracle_2026-10-07.json`):
+
+| rung | gc (1 feat) | kmer4 (256) | kmer6 (4096) | ceiling |
+|---|---|---|---|---|
+| fragments | 0.1023 | **0.1313** | 0.0919 | 0.6285 |
+| peak tiles | **0.3000** | 0.2769 | 0.2022 | 0.8855 |
+
+kmer6 is the WORST arm on both, and on the tile rung a single GC number beats everything including onehot.
+The constraint frames the open question as "whether rho keeps CLIMBING to the full 321k" -- presupposing a
+climb from a position the arm never held. The 20k/50k/150k ladder it says was measured DOES NOT EXIST: the
+record carries two training sizes only (24,006 and 32,908), and a kill test found no artifact pairing kmer6
+with 150k.
+
+MEASURED 2026-12-29 through the oracle's OWN `_fit` and split, reconciling EXACTLY with the committed
+numbers at 30k: kmer6 goes 0.0979 -> 0.0920 -> 0.0919, i.e. -0.0059 then -0.0001. FLAT, not climbing. The
+kmer6-minus-kmer4 gap does close (-0.0559 -> -0.0546 -> -0.0394) but ONLY because kmer4 falls (-0.0153);
+a gap that narrows because the COMPARATOR degrades is not the expensive arm winning. Detail:
+`wiki/kmer6_slope_probe_2026-12-29.json` and `wiki/kmer6_rung_memory_probe_2026-12-29.json`.
+
+THE AUTHORITY CALL: buying the full rung means either server1 hours (dense float32 is 4.90 GB per matrix and
+`_fit` builds four of them) or accepting `with_mean=False` to go sparse (0.54 GB), which CHANGES THE METHOD
+and makes a full-size result incomparable to the smaller rungs already measured with centring. My
+recommendation is to buy NEITHER.
+
+THE HONEST ARGUMENT AGAINST ME, stated because it is the strongest one: a 4096-feature ridge at 8k-24k rows
+is plausibly variance-limited, and "worse than a one-feature model when small, better when large" is the
+textbook signature of exactly that. So the rung is a BET THAT A CROSSOVER EXISTS -- not absurd, merely not
+the continuation of any observed climb. If it is ever revisited, the cheap decisive pre-test is a
+learning curve against a FIXED held-out set with the TEST SET capped near 6,000 -- NOT by blocking the full
+321,123-fragment library, which makes a ~64,000-row test set and about 1 GB per fit. I started that version
+and stopped it on the compute-placement rule; the sizing error was mine.
+
 ## PRUNED 2026-12-29 -- five CLOSED, CHILDLESS sections removed to reclaim headroom
 
 NEXT.md stood at 8,997 of its 9,000-word ceiling, i.e. three words, so this file could not accept a
