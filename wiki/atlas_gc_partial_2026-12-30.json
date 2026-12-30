@@ -1,0 +1,176 @@
+{
+  "_schema": "atlas-gc-partial-v1",
+  "date": "2026-12-30",
+  "WHAT_THIS_IS": "The FROZEN PromoterAtlas-embedding + ridge arm's rank association with MPRA expression, ADJUSTED FOR GC CONTENT as a continuous covariate, per seed over the committed per-tile predictions. The project had only ever scored the atlas and GC as COMPETING predictors (glm_encoder_gate.py); nobody had asked how much of the atlas's association SURVIVES removing GC. No model inference was needed -- the per-tile predictions for all 10 seeds were already committed, so this cost seconds.",
+  "THIS_IS_NOT_THE_FINE_TUNE_ARM": "Load-bearing. These predictions come from the TILE-ARM kernel (scripts/kaggle/promoteratlas_tile_arm_kernel.py) and reconcile to atlas_median 0.5076 -- the FROZEN embedding arm. The fine-tune's own figures are median(final) 0.6316 and the headline 0.6405, a DIFFERENT quantity. Do NOT quote any number here as the fine-tune's GC-adjusted result. The fine-tune's own partial still needs its 9 checkpoints scored.",
+  "RECONCILE_GATE_PASSED_BEFORE_ANY_READING": {
+    "what": "Recomputed each seed's RAW atlas Spearman from the tiles and the committed predictions and required it to match the committed atlas_per_seed. load_arm_cohort's own docstring names the hazard: the cache is indexed POSITIONALLY, so an off-by-one cohort pairs every row with the wrong embedding and still scores.",
+    "worst_delta": 4.676957640237234e-05,
+    "n_seeds": 10,
+    "verdict": "PASS",
+    "per_seed": {
+      "0": {
+        "mine": 0.5460659056632543,
+        "committed": 0.5461,
+        "delta": 3.409433674572693e-05
+      },
+      "1": {
+        "mine": 0.5499288707901825,
+        "committed": 0.5499,
+        "delta": 2.887079018243366e-05
+      },
+      "2": {
+        "mine": 0.4982813018044339,
+        "committed": 0.4983,
+        "delta": 1.8698195566102527e-05
+      },
+      "3": {
+        "mine": 0.49864676957640236,
+        "committed": 0.4986,
+        "delta": 4.676957640237234e-05
+      },
+      "4": {
+        "mine": 0.5075245983393456,
+        "committed": 0.5075,
+        "delta": 2.4598339345649478e-05
+      },
+      "5": {
+        "mine": 0.516271735297418,
+        "committed": 0.5163,
+        "delta": 2.826470258199265e-05
+      },
+      "6": {
+        "mine": 0.5077957384174981,
+        "committed": 0.5078,
+        "delta": 4.261582501885464e-06
+      },
+      "7": {
+        "mine": 0.4933167684493035,
+        "committed": 0.4933,
+        "delta": 1.6768449303483646e-05
+      },
+      "8": {
+        "mine": 0.50158917424407,
+        "committed": 0.5016,
+        "delta": 1.0825755930032877e-05
+      },
+      "9": {
+        "mine": 0.5209878367490232,
+        "committed": 0.521,
+        "delta": 1.2163250976859885e-05
+      }
+    }
+  },
+  "SECOND_INDEPENDENT_ANCHOR": "The measured abs(expr~GC) median is 0.3112 against the committed GC-ridge median 0.3112, and every per-seed value matches to 4 dp -- so this GC computation agrees exactly with the one the committed arm used. A 1-feature GC ridge is monotone in GC, so its Spearman equals abs(spearman(expr, gc)) up to sign; that identity is what makes the match a check and not a coincidence.",
+  "RESULT_medians_over_10_seeds": {
+    "raw": 0.5076601683784219,
+    "partial_given_gc": 0.44045824835354336,
+    "retained_correlation_ratio": 0.871143131370663,
+    "retained_range_over_seeds": [
+      0.8531039881190591,
+      0.8987439435916035
+    ],
+    "expr_vs_gc": -0.31121737851303233,
+    "pred_vs_gc": -0.3861958970561965
+  },
+  "FINDING": "THE ATLAS EMBEDDING TRACKS GC MORE STRONGLY THAN EXPRESSION DOES, YET ITS ASSOCIATION WITH EXPRESSION IS MOSTLY NOT GC. pred~GC runs -0.3695 to -0.4135 while expr~GC runs only -0.2747 to -0.3347, so the representation is partly a GC detector. Even so the partial holds 0.4405 of a raw 0.5077 -- a median 87.1 percent of the correlation retained, range 85.3 to 89.9 percent across 10 seeds. Both correlations are NEGATIVE: higher GC goes with lower measured expression in this assay.",
+  "honest_limits": [
+    "RATIO OF CORRELATIONS, NOT OF SIGNAL. The retained figure is partial/raw on the Spearman scale. Squared it is 75.3 percent, so do not say '87 percent of the signal survives'.",
+    "ONE COVARIATE. Adjusting for GC does not adjust for other compositional confounds (k-mer content, repeats, length-correlated effects). A surviving partial bounds the GC explanation ONLY.",
+    "LINEAR-ON-RANKS. The adjustment removes a monotone-linear dependence on rank(GC); a strongly nonlinear GC relationship would be only partly removed, leaving the partial biased UPWARD.",
+    "NOT a claim that the atlas is a GOOD predictor -- 0.5077 is the incumbent frozen-arm number, measured here only for how much of it is composition.",
+    "The 10 seeds share ONE tile cohort and differ only by split, so they bound SPLIT variance, never cohort or assay variance."
+  ],
+  "per_seed": {
+    "0": {
+      "n": 11198,
+      "raw": 0.5460659056632543,
+      "partial": 0.4872740371443773,
+      "y_vs_z": -0.30002775157213957,
+      "x_vs_z": -0.40036216434746025,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8923355809085569
+    },
+    "1": {
+      "n": 11018,
+      "raw": 0.5499288707901824,
+      "partial": 0.48818546252204964,
+      "y_vs_z": -0.31514539723931,
+      "x_vs_z": -0.3933939962801464,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8877247376021288
+    },
+    "2": {
+      "n": 11373,
+      "raw": 0.4982813018044339,
+      "partial": 0.4337951269927585,
+      "y_vs_z": -0.30726441080511785,
+      "x_vs_z": -0.37766578268411394,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8705827921333781
+    },
+    "3": {
+      "n": 10883,
+      "raw": 0.49864676957640236,
+      "partial": 0.43734710812964434,
+      "y_vs_z": -0.2916702861065499,
+      "x_vs_z": -0.387310650961833,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8770679663705999
+    },
+    "4": {
+      "n": 11025,
+      "raw": 0.5075245983393455,
+      "partial": 0.44241095379131223,
+      "y_vs_z": -0.3191300416263785,
+      "x_vs_z": -0.3695021377354648,
+      "status": "ok",
+      "retained_correlation_ratio": 0.871703470607948
+    },
+    "5": {
+      "n": 10907,
+      "raw": 0.516271735297418,
+      "partial": 0.4404334763353745,
+      "y_vs_z": -0.3346532873906416,
+      "x_vs_z": -0.4134875866550663,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8531039881190591
+    },
+    "6": {
+      "n": 10590,
+      "raw": 0.5077957384174981,
+      "partial": 0.4404830203717122,
+      "y_vs_z": -0.30909684354888417,
+      "x_vs_z": -0.4017254759683544,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8674413490440857
+    },
+    "7": {
+      "n": 11249,
+      "raw": 0.49331676844930344,
+      "partial": 0.4235291884337732,
+      "y_vs_z": -0.31911484546344215,
+      "x_vs_z": -0.38508114315056,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8585339390856281
+    },
+    "8": {
+      "n": 10661,
+      "raw": 0.50158917424407,
+      "partial": 0.43654523616292207,
+      "y_vs_z": -0.3133379134771805,
+      "x_vs_z": -0.37348395344706464,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8703242784711738
+    },
+    "9": {
+      "n": 10690,
+      "raw": 0.5209878367490232,
+      "partial": 0.4682346629630756,
+      "y_vs_z": -0.27468168521787867,
+      "x_vs_z": -0.3817661147743957,
+      "status": "ok",
+      "retained_correlation_ratio": 0.8987439435916035
+    }
+  }
+}
