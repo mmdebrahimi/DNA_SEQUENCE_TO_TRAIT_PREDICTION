@@ -45,7 +45,15 @@ EVERY cold read, is the most expensive, and is numbered 0 because it mis-frames 
 
 **THE GOAL IS GENERATIVE — name a trait, get the genome edits (user, 2026-10-04).** (1) identify the organism
 — *SHIPPED as `dna-identify`* -> (2) which sections jointly make a phenotype -> (3) act in bacteria -> (4)
-climb to animals. **AMR was substrate #1, NOT the subject.** Status: `memory/project_dna_decode_north_star.md`.
+climb to animals. **AMR was substrate #1, NOT the subject.** Status: `memory/project_dna_decode_north_star.md`. **Step 2 is DONE once, deterministically -- see `STEP 2 OF THE NORTH STAR HAS BEEN DONE ONCE, DETERMINISTICALLY` immediately below; do NOT propose it as novel (that is orientation error 3).**
+
+## STEP 2 OF THE NORTH STAR HAS BEEN DONE ONCE, DETERMINISTICALLY
+
+Moved out of `## READ THIS FIRST` on 2026-12-29, VERBATIM, because that block had grown to 62 lines
+against its own 45-line bar (`tests/test_project_orientation.py::test_orientation_stays_short_enough_to_actually_be_read`,
+whose docstring prescribes exactly this: "If it grows, move detail into the body below."). Nothing is
+rewritten -- the paragraph is byte-identical to what stood in the orientation block, and the orientation
+now carries a one-clause pointer to it rather than the whole result.
 
 **STEP 2 HAS BEEN DONE ONCE, DETERMINISTICALLY, AND THIS FILE DID NOT RECORD IT UNTIL 2026-12-27.**
 `wiki/fba_design_restricted_pool_2026-11-19.json` names a trait (secrete D-lactate) and returns the GENOME
