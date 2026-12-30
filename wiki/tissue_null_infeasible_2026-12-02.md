@@ -1,7 +1,7 @@
 # The tissue-label-shuffled control and the pinned locus definition are MUTUALLY EXCLUSIVE — measured
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-15 -->
+<!-- recheck-after: 2027-01-13 -->
 record: tissue-null-infeasible-2026-12-02
 authority: delegated user authority, 2026-12-02 (verbatim: "all technical challenges needs to be
 decided based on your best judgmenet")
@@ -11,6 +11,33 @@ made conditional. The amendment was authored 2026-12-01 and this correction 2026
 working session either side of midnight
 reproduce: the synthetic probe is self-contained and reads no real substrate; its four measurements
 are quoted in full below
+
+## RECHECK 2026-12-30 -- CLAIMS HOLD; ONE ILLUSTRATIVE CITATION WAS LATER REFINED
+
+Due 2026-12-15, run 15 days late (bare front-matter the detector could not read; fixed 556c4389).
+
+**This memo's own contribution is LIVE.** `tissue_label_shuffled` is in `RETIRED_PANEL_MEMBERS`
+together with `mean_profile`, exactly as argued here, and the live `panel_order` is
+`['gc_content', 'kmer_ridge']`.
+
+**One citation aged, and the refinement is worth stating because it sharpens this memo's own rule.**
+The paragraph below argues that a null "only has to perturb something the metric already consumes,
+which is what `locus_label_shuffled_null` does with the locus vector". That member was RETIRED on
+2026-12-06 as not a correctly-shaped null -- it permutes the GROUPING and leaves the predictor alone,
+so its conditioned figure converges on the pooled statistic. **The statement about it is still
+factually true; what changed is that perturbing something the metric consumes turns out to be
+NECESSARY BUT NOT SUFFICIENT -- the perturbation has to hit the PREDICTOR, not the grouping.**
+
+**That refinement does not touch this memo's measurement, because its measured example already
+satisfies the stricter rule.** The +0.9929 -> -0.0098 collapse quoted below is a null that permutes
+the *predictor* within a locus, which is the shape that survived 12-06 -- not the grouping-permuting
+one that did not. The argument was built on the right example and the weaker wording around it was
+the only thing that needed tightening.
+
+Scope unchanged and restated because it bounds everything here: the mechanism is SYNTHETIC
+(6 loci x 50 tissues, reading no real substrate), as this memo already says of itself.
+
+Original text below, unedited.
 
 ## WHAT THIS CHANGES
 
