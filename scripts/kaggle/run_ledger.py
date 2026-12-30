@@ -148,6 +148,52 @@ def save_ledger(obj, path=LEDGER):
     io.open(path, "w", encoding="utf-8").write(json.dumps(obj, indent=2) + "\n")
 
 
+# --- status/product consistency audit (NOT part of --check; a push must never fail on bookkeeping) --
+#: Every row that NAMES a wiki/ product makes a checkable promise: the product exists iff the status
+#: is terminal. A push-time status with no completion-time writer goes stale silently (see this
+#: ledger's own STATUS_STALENESS note, which records two instances), and this is the cheap detector
+#: for BOTH directions -- a terminal status whose product is missing, and a non-terminal status whose
+#: product is already there. Deliberately NOT wired into check(): that gates every push, and a stale
+#: bookkeeping row is not a reason to refuse a run.
+TERMINAL = ("COMPLETE", "FAILED", "SUPERSEDED", "VERIFIED")
+
+
+def _is_terminal(status):
+    s = str(status or "").strip().upper()
+    return any(s.startswith(t) for t in TERMINAL)
+
+
+def _named_products(row):
+    """Product paths a row names unambiguously. Brace-expansion and prose are SKIPPED rather than
+    guessed at -- expanding `{json,md}` would invent absences, which is the one failure direction a
+    staleness detector must not have."""
+    out = []
+    for tok in re.split(r"[\s,;]+", str(row.get("produces", "") or "")):
+        tok = tok.strip().rstrip(".")
+        if not (tok.startswith("wiki/") or tok.startswith("project_state/")):
+            continue
+        if any(ch in tok for ch in "{}*"):
+            continue
+        out.append(tok)
+    return out
+
+
+def status_audit(ledger_path=LEDGER, root="."):
+    """Returns (violations, checked); a violation is (section, ref, terminal, path, exists)."""
+    obj = load_ledger(ledger_path)
+    violations, checked = [], 0
+    for section in ("runs", "non_kaggle_runs"):
+        for row in obj.get(section, []) or []:
+            term = _is_terminal(row.get("status"))
+            for rel in _named_products(row):
+                checked += 1
+                exists = os.path.exists(os.path.join(root, rel))
+                if term != exists:
+                    violations.append((section, row.get("ref") or row.get("slug") or "?",
+                                       term, rel, exists))
+    return violations, checked
+
+
 def add_run(slug, date, did, status, kernel="", produces="", path=LEDGER):
     obj = load_ledger(path)
     if any(r["slug"] == slug for r in obj["runs"]):
@@ -357,6 +403,8 @@ def main(argv=None):
     ap.add_argument("--check", metavar="KERNEL.py")
     ap.add_argument("--slug", default=None)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--status-audit", action="store_true",
+                    help="report rows whose named wiki/ product and status disagree; NOT part of --check")
     ap.add_argument("--add", nargs=4, metavar=("SLUG", "DATE", "DID", "STATUS"))
     ap.add_argument("--kernel", default="")
     ap.add_argument("--produces", default="")
@@ -374,6 +422,13 @@ def main(argv=None):
         update_run_status(a.update_status[0], a.update_status[1], did=a.add[2] if a.add else None)
         print("updated %s -> %s" % tuple(a.update_status))
         return 0
+    if a.status_audit:
+        v, n = status_audit()
+        print("status-audit: %d product claim(s) checked, %d violation(s)" % (n, len(v)))
+        for sec, ref, term, rel, ex in v:
+            print("  %-15s %-40s status_terminal=%-5s product_exists=%-5s %s"
+                  % (sec, str(ref)[:40], term, ex, rel))
+        return 1 if v else 0
     if a.list:
         led = load_ledger()
         print("%-40s %-10s %-9s %s" % ("SLUG", "DATE", "STATUS", "WHAT IT DID"))
