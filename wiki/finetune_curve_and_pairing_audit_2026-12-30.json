@@ -1,0 +1,101 @@
+{
+  "_schema": "finetune-curve-and-pairing-audit-v1",
+  "date": "2026-12-30",
+  "host": "laptop (read-only, no inference)",
+  "question": "Before buying a fine-tune partial-given-GC run, establish WHICH quantity the local checkpoints can measure and what it must be paired against.",
+  "verdict": "LOCAL_CHECKPOINTS_MEASURE_THE_FINAL_EPOCH_NOT_THE_HEADLINE",
+  "headline_provenance_RESOLVED": {
+    "value": 0.6405,
+    "statistic": "MEDIAN over 10 seeds of BEST-EPOCH-WITHIN-THE-FROZEN-7-EPOCH-BUDGET",
+    "reproduced_exactly": "median of the 10 per-seed maxima = 0.64055",
+    "commensurable_with_atlas": "YES -- the atlas base 0.5076 is also a 10-seed MEDIAN, so the 0.5076->0.6405 pairing mixes no statistics",
+    "eligibility_is_declared_not_ad_hoc": "the arm's own per-seed block carries best_inside_budget and marks the beyond-budget tail eligible_as_the_arms_result=false"
+  },
+  "THE_PAIRING_HAZARD": {
+    "fact": "every local seed_N.pt stores epoch=6 (zero-indexed) = the FINAL epoch; 7 of 10 seeds peak EARLIER (e5 or e6 of 7)",
+    "consequence": "a partial-given-GC computed from these checkpoints describes the FINAL-EPOCH model",
+    "pair_against": 0.6316,
+    "do_NOT_pair_against": 0.6405,
+    "why_it_matters": "median(final)=0.63160 vs median(best)=0.64055; quoting a retention fraction against 0.6405 while scoring final-epoch weights overstates the base by 0.0090 and is the 'verify against the file the consumer reads' failure",
+    "not_a_defect_in_the_arm": "best-inside-budget was the declared eligible statistic; the mismatch is between that statistic and what the CHECKPOINTS happen to hold"
+  },
+  "where_the_gain_ARRIVES": {
+    "frozen_base_median": 0.5077,
+    "median_epoch_1": 0.5204,
+    "median_epoch_7": 0.6281,
+    "share_of_total_gain_delivered_by_epoch_1": 0.105,
+    "per_seed_epoch_of_max_9_local": [
+      7,
+      6,
+      6,
+      7,
+      5,
+      6,
+      6,
+      7,
+      5
+    ],
+    "seeds_still_climbing_at_the_horizon": "3 of 9",
+    "median_of_last_three_epochs": [
+      0.6439,
+      0.6416,
+      0.6281
+    ],
+    "spread": 0.0158,
+    "bearing_on_the_arms_own_biggest_limit": "the 7-vs-38-epoch horizon deviation is WEAKENED by the arm's own curves: 6 of 9 seeds peak before the horizon and the last three epochs span 0.0158. This bounds WITHIN-horizon behaviour only -- it is not evidence about a 38-epoch schedule, which was never run.",
+    "my_own_error_corrected_here": "I first quoted epoch 1 as 0.5995 'already above the frozen base'. That is SEED 0, the best of the nine at that epoch (seed 5 is 0.2826). The median is 0.5204, +0.0127. A single seed restated as the general case -- same class as the checkpoint-count error one tick earlier."
+  },
+  "THE_NULL_IS_THE_LARGEST_UNEXPLAINED_NUMBER_IN_THIS_ARM": {
+    "shuffled_label_nulls": [
+      0.1799,
+      0.1997,
+      0.1725
+    ],
+    "max_abs": 0.1997,
+    "as_a_fraction_of_the_headline": 0.31,
+    "untrained_readout_mean_over_10_seeds": -0.0588,
+    "so": "a label-shuffled fine-tune reaches ~0.18 where an UNTRAINED readout sits at -0.059, so fine-tuning itself injects rank signal the labels cannot justify",
+    "the_arm_says_the_two_causes_are_indistinguishable_in_the_number": "its how_to_read_a_HIGH_null field names both causes and says they 'look identical in the number'",
+    "GC_IS_A_TESTABLE_CANDIDATE": "|r(GC,expression)| = 0.3112 on this exact cohort. A shuffled-label run cannot learn expression but an encoder CAN drift toward GC, which is a property of the sequence and available with any labels. 0.18 sitting just under 0.31 is consistent with a GC-shaped null.",
+    "status": "HYPOTHESIS, unfalsified -- testing it needs the NULL checkpoints, which are NOT on disk (only seed_0..seed_8)",
+    "does_NOT_overturn_the_verdict": "0.1997 << 0.6405 and the arm declared FINETUNE_ADDS with five gates confirmed; what is unexplained is the null's MECHANISM, not the arm's direction"
+  },
+  "corrections_to_my_own_tick_77_framing": [
+    "WRONG: 'zero nulls, and the arm says that makes a figure unreadable.' The null VERDICT was measured and passed in November (3/3). What is absent locally is the null CHECKPOINTS. The leakage question was discharged a month ago; a partial-given-GC conditions an already-validated raw correlation and does not re-open it.",
+    "So a 9-seed local partial is a LEGITIMATE measurement, not a crippled one -- provided it is paired against median(final)=0.6316."
+  ],
+  "compute_placement": {
+    "decision": "NOT RUN THIS TICK",
+    "measured_cost": "57.5 seq/s CPU over ~11,198 held-out tiles = ~195 s/seed; 9 seeds ~29 min",
+    "rule": "'anything already measured in minutes' goes out; one seed at 3.3 min is already minutes",
+    "server2": "OFFLINE, 70th consecutive reading",
+    "kaggle": "5.72 GPU-h remaining, expiring 2027-01-02 -- a user money/authority call, and a slug spent on CPU-feasible work is waste",
+    "what_this_tick_bought_instead": "the run is now correctly SPECIFIED -- pair against 0.6316, score the final-epoch weights the checkpoints actually hold, and report retention the way the atlas arm did"
+  },
+  "limits": [
+    "No inference ran. Nothing here measures the fine-tuned model's correlation with anything.",
+    "The curve values are VALIDATION Spearman on held-out peaks, the arm's own selection statistic -- not an independent readout.",
+    "The epoch-of-max tally is over the 9 LOCAL seeds; seed_9 is absent from disk though its curve is in the artifact.",
+    "The GC account of the null is a hypothesis with no executed kill-test; the null checkpoints needed to test it are not on disk."
+  ],
+  "local_checkpoints": {
+    "seeds_present": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "bytes_each": 22305931,
+    "missing": [
+      "seed_9",
+      "null_0",
+      "null_1",
+      "null_2"
+    ]
+  }
+}
