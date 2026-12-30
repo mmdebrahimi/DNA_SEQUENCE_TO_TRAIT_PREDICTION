@@ -1,10 +1,49 @@
 # The regulatory arm's first number says its conditioning is nearly inert
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-14 -->
+<!-- recheck-after: 2027-01-13 -->
 record: regulatory-arm-first-score-2026-11-30
 artifact: `wiki/regulatory_arm_first_score_2026-11-30.json`
 rebuild: `uv run python scripts/regulatory_arm_first_score.py --out wiki/regulatory_arm_first_score_2026-11-30.json --reuse-panel-cache` (seconds, from the committed panel cache)
+
+## RECHECK 2026-12-30 -- THE TITLE CLAIM STANDS, THE HEADLINE MECHANISM IS SUPERSEDED
+
+Due 2026-12-14 and run 16 days late, because this document's header was BARE front-matter the
+overdue detector could not read (fixed 2026-12-29, commit 556c4389).
+
+**The panel table below lists five members. The LIVE panel has TWO:** `PANEL_MEMBERS =
+('gc_content', 'kmer_ridge')`. `locus_label_shuffled`, `mean_profile` and `tissue_label_shuffled`
+are all in `RETIRED_PANEL_MEMBERS` as of 2026-12-06 -- six days AFTER this was written -- and **this
+document records that retirement zero times.**
+
+**Only ONE of the three retirements is outcome-determinative, and it is the one carrying the
+headline.** `mean_profile` was already `UNSCORABLE_ZERO_VARIANCE_PREDICTOR` here and
+`tissue_label_shuffled` already `ABSENT_NO_SUBSTRATE`, so removing either changes no number. But
+`locus_label_shuffled` was the table's **highest scored member at 0.29757**, and the section below
+concludes from exactly that figure that the best baseline "sits below" the null and so routes to
+`NO_CONDITIONED_SIGNAL`. **With it retired, the highest scored member of the live panel is
+`kmer_ridge` at 0.28838 -- which IS the best baseline -- so that comparison no longer exists.**
+
+**The retirement is corroborated by this document's own artifact.** In
+`wiki/regulatory_arm_first_score_2026-11-30.json`, `locus_label_shuffled`'s pooled value is
+**bit-identical** to `kmer_ridge`'s (both 0.2957587329344478) -- which is precisely the recorded
+reason it was retired: it permutes the GROUPING and leaves the predictor alone, so its conditioned
+figure converges on the pooled statistic and `primary_decision` was comparing a CONDITIONED primary
+against an effectively POOLED threshold. The evidence that it was the wrong KIND of quantity was
+sitting in this file's own sidecar from the day it was written.
+
+**What the arm returns NOW is a different blocker, measured 2026-12-29:**
+`scripts/regulatory_arm_grade_from_cache.py` returns `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE` -- the
+designated primary `kmer_ridge` is itself a panel member it would have to exceed. That is a PRODUCER
+defect (supply a learned primary), not a bar defect, and it needs no threshold edit.
+
+**WHAT STANDS, and it is this document's title.** The substantive result is independent of the
+retired member: de-confounding moves `kmer_ridge` from pooled 0.2957587329344478 to within-locus
+0.2883829383056572, a change of **-0.0074**, re-derived from the artifact today. The conditioning is
+nearly inert at this grouping, and the "do not over-read the ordering" caution below was right --
+more right than it knew, since the 0.0092 gap it warned about has since been deleted outright.
+
+Everything below is the 2026-11-30 text, unedited.
 
 ## THE DECISION THIS CHANGES — the parked amendment is NECESSARY BUT NOT SUFFICIENT
 
