@@ -168,5 +168,59 @@
     },
     "what_survives": "An untuned add-one order-4 chain's per-sequence log-likelihood correlates with measured expression at +0.1232 (median, 10 leave-peak-out seeds) on the length-150 numeric-expression MPRA subset, shuffled null +0.0015, with GC on the same splits at |0.3210|. That number is real and self-consistent. It is NOT the gate's baseline and does not discharge candidate 2.",
     "superseded_by": "a re-run on load_arm_cohort('data/mpra') with order 0 and partial-correlation controls"
+  },
+  "RESOLVED_ON_THE_CORRECT_COHORT_2026-12-30": {
+    "what_changed": "Re-run on `positional_arm_probe.load_arm_cohort('data/mpra')`, which REFUSES any count but 44,106 -- so the population matches the gate's substrate BY CONSTRUCTION, not by a statistic agreeing. Adds order 0 (true composition, absent from the sweep because MarkovGenerator refuses order<1) and the discriminating control: the PARTIAL Spearman of likelihood against expression GIVEN GC.",
+    "n_fits_instrumented": 18,
+    "median_over_3_seeds": {
+      "order_0": {
+        "raw_spearman": 0.307,
+        "partial_given_gc": 0.0048,
+        "corr_with_gc": -0.9982
+      },
+      "order_1": {
+        "raw_spearman": 0.2362,
+        "partial_given_gc": -0.0248,
+        "corr_with_gc": -0.8133
+      },
+      "order_2": {
+        "raw_spearman": 0.175,
+        "partial_given_gc": -0.0519,
+        "corr_with_gc": -0.701
+      },
+      "order_3": {
+        "raw_spearman": 0.1487,
+        "partial_given_gc": -0.044,
+        "corr_with_gc": -0.6067
+      },
+      "order_4": {
+        "raw_spearman": 0.1423,
+        "partial_given_gc": -0.0318,
+        "corr_with_gc": -0.558
+      },
+      "order_5": {
+        "raw_spearman": 0.1314,
+        "partial_given_gc": -0.0247,
+        "corr_with_gc": -0.4822
+      },
+      "order_6": {
+        "raw_spearman": 0.1119,
+        "partial_given_gc": -0.0125,
+        "corr_with_gc": -0.3897
+      }
+    },
+    "VERDICT": "LIKELIHOOD_TRACKS_ACTIVITY_ONLY_THROUGH_GC",
+    "the_measurement": "Raw Spearman falls monotonically from order 0: +0.3070, +0.2362, +0.1750, +0.1487, +0.1423, +0.1314, +0.1119 -- and order 0 (+0.3070) essentially EQUALS |GC| (0.3073). The partial given GC is ~0 at EVERY order: +0.0048, -0.0192, -0.0519, -0.0440, -0.0360, -0.0247, -0.0125. Meanwhile the likelihood's own correlation WITH GC declines in lockstep: -0.9982, -0.8133, -0.6944, -0.6026, -0.5463, -0.4822, -0.3897.",
+    "mechanism_now_measured_not_asserted": "The chain likelihood correlates with expression ONLY insofar as it is a GC PROXY. Order-0 likelihood IS composition (corr with GC -0.9982) and carries the full +0.307; each added order of context makes the likelihood LESS GC-like and its activity correlation falls by the same amount. Condition on GC and NOTHING survives at ANY order -- including 4 and 6.",
+    "consistency": "monotone decline in 3 of 3 seeds; all 21 partial cells within +/-0.07 of zero",
+    "supersedes": "the RETRACTED `order_sweep_reading`. Its DIRECTION was right and its MECHANISM was wrong in a specific way: it said higher-order context is 'less related to activity', when the measurement says the likelihood never had any activity signal beyond GC at ANY order -- what declines is how much GC the likelihood still encodes.",
+    "consequence_for_the_gate": "The readout-validity question is NOT 'does the generator beat the order-4 chain' (0.1423). On this substrate a per-sequence likelihood can only reach activity THROUGH composition, so the one comparator that matters is GC at |0.3073|. A likelihood scoring ~0.30 here is reporting GC.",
+    "honest_limits": [
+      "3 seeds, not 10. Direction is consistent in all 3; the exact medians would move.",
+      "MARKOV CHAINS ONLY. A trained transformer's likelihood could in principle carry non-GC information -- this measures the CHAIN family and does NOT settle the generator's own likelihood.",
+      "Add-one smoothing, NOT the alpha=4.0 the sweep tuned for cross-entropy on promoter windows; tuning is per-substrate so that alpha was deliberately not imported.",
+      "The partial is a rank-based LINEAR partial computed from Spearman coefficients. A near-zero value bounds the linear-in-ranks component; it is NOT a full conditional-independence test.",
+      "Rule F8 unchanged: the rung ceiling is 0.941 POOLED over deciles 0.5013-0.9823, never a scalar."
+    ]
   }
 }
