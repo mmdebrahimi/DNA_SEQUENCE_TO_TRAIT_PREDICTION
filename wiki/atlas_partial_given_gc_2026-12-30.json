@@ -1,0 +1,125 @@
+{
+  "_schema": "atlas-partial-given-gc-v1",
+  "date": "2026-12-30",
+  "question": "Does the frozen PromoterAtlas representation's margin survive conditioning on GC, or is the ranking a composition ranking?",
+  "substrate": "GEO GSE144621 peak tiles, category=='tile' and len(seq)==150, n=44,106 (loader refusal gate)",
+  "predictions": "data/promoteratlas/per_tile_predictions_2026-11-01.json (committed, 10 seeds, leave_peak_out frac=0.25)",
+  "reconcile": "EXACT -- all 10 seeds match committed atlas_per_seed within 5e-4; r(GC,expression) median -0.3112 matches committed gc_median 0.3112. The run REFUSES a verdict on any mismatch.",
+  "median": {
+    "raw": 0.5076601683784219,
+    "partial_given_gc": 0.4404582483535435,
+    "r_pred_gc": -0.3861958970561965,
+    "r_gc_expr": -0.31121737851303233
+  },
+  "per_seed": [
+    [
+      "0",
+      11198,
+      0.5460659056632543,
+      0.5461,
+      0.4872740371443772,
+      -0.40036216434746025,
+      -0.30002775157213957
+    ],
+    [
+      "1",
+      11018,
+      0.5499288707901824,
+      0.5499,
+      0.48818546252204936,
+      -0.3933939962801463,
+      -0.31514539723931
+    ],
+    [
+      "2",
+      11373,
+      0.4982813018044339,
+      0.4983,
+      0.4337951269927586,
+      -0.37766578268411394,
+      -0.30726441080511785
+    ],
+    [
+      "3",
+      10883,
+      0.49864676957640236,
+      0.4986,
+      0.4373471081296443,
+      -0.387310650961833,
+      -0.2916702861065499
+    ],
+    [
+      "4",
+      11025,
+      0.5075245983393455,
+      0.5075,
+      0.44241095379131223,
+      -0.36950213773546486,
+      -0.3191300416263785
+    ],
+    [
+      "5",
+      10907,
+      0.516271735297418,
+      0.5163,
+      0.44043347633537455,
+      -0.41348758665506624,
+      -0.3346532873906416
+    ],
+    [
+      "6",
+      10590,
+      0.5077957384174981,
+      0.5078,
+      0.44048302037171244,
+      -0.4017254759683544,
+      -0.30909684354888417
+    ],
+    [
+      "7",
+      11249,
+      0.49331676844930344,
+      0.4933,
+      0.42352918843377313,
+      -0.38508114315056,
+      -0.31911484546344215
+    ],
+    [
+      "8",
+      10661,
+      0.50158917424407,
+      0.5016,
+      0.4365452361629223,
+      -0.3734839534470647,
+      -0.3133379134771805
+    ],
+    [
+      "9",
+      10690,
+      0.5209878367490232,
+      0.521,
+      0.4682346629630756,
+      -0.38176611477439576,
+      -0.27468168521787867
+    ]
+  ],
+  "VERDICT": "ATLAS_MARGIN_SURVIVES_GC_CONDITIONING",
+  "headline": "raw 0.5077 -> partial given GC 0.4405; retained fraction 0.868; per-seed partials 0.4235-0.4882",
+  "composed_ordering_by_non_gc_signal": {
+    "atlas": 0.4405,
+    "max_tx": 0.2813,
+    "decomposition": 0.2728,
+    "conv": 0.2268,
+    "chain_likelihood_orders_0_to_6": "~0 at every order"
+  },
+  "lead_grows_under_conditioning": {
+    "raw_ratio_vs_max_tx": 1.28,
+    "partial_ratio_vs_max_tx": 1.57
+  },
+  "limits": [
+    "FROZEN BASE arm only (0.5077), NOT the fine-tune (0.6405) -- separate predictions, off-repo checkpoints",
+    "GC conditioning and corpus-WINDOW absorption are DIFFERENT conditionings and BOTH apply; row 865's bounded window finding is untouched",
+    "rank-based LINEAR partial: bounds the linear-in-ranks component, does not prove conditional independence; nonlinear GC dependence survives it",
+    "predictions are a ridge head FITTED on train -- shares the supervised asymmetry of max_tx/conv/decomposition, NOT comparable to the unsupervised chain on that axis"
+  ]
+}
