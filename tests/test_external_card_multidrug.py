@@ -75,3 +75,50 @@ def test_the_real_oxford_artifact_expands_to_its_three_drugs_with_real_numbers()
     assert [c["drug"] for c in cells] == ["ciprofloxacin", "ceftriaxone", "gentamicin"]
     assert all(c["binary"] and c["binary"].get("n_scored", 0) > 2800 for c in cells)
     assert cells[0]["binary"]["sens"] == 0.935      # the committed figure, not a placeholder
+
+
+# --------------------------------------------------------------------------- #
+# A FLAT per-drug block renders only when the artifact DECLARES its tier.
+# --------------------------------------------------------------------------- #
+from scripts.build_external_validation_report import _declared_tier  # noqa: E402
+
+SCI234 = pathlib.Path("wiki/external_validation_sci234_2026-06-16.json")
+FLAT = {"cipro": {"n_scored": 231, "sens": 1.0, "spec": 0.984}}
+
+
+def test_declared_tier_reads_the_first_token_of_primary_metric():
+    assert _declared_tier({"primary_metric":
+                           "binary (clean measured MIC; strict/relaxed over-exclude)"}) == "binary"
+    assert _declared_tier({"primary_metric": "strict"}) == "strict"
+
+
+def test_an_unrecognised_declaration_is_not_a_licence():
+    """Non-vacuity: only the closed enum licenses rendering."""
+    for pm in ("accuracy (whatever)", "", "  ", "BINARY-ISH", None, 7, {"a": 1}):
+        assert _declared_tier({"primary_metric": pm}) is None, pm
+    assert _declared_tier({}) is None
+
+
+def test_flat_blocks_render_into_the_DECLARED_tier():
+    got = expand_multidrug({"cohort": "sci", "primary_metric": "binary (...)", "drugs": FLAT})
+    assert len(got) == 1 and got[0]["drug"] == "cipro"
+    assert got[0]["binary"] == FLAT["cipro"]          # landed in the declared tier
+    assert got[0]["strict"] == {} and got[0]["relaxed"] == {}
+
+
+def test_flat_blocks_WITHOUT_a_declaration_still_refuse():
+    """Regression guard: the declaration is the only route, not a bypass."""
+    with pytest.raises(UnrenderableArtifact, match="UNTIERED"):
+        expand_multidrug({"cohort": "sci", "drugs": FLAT, "_path": "x.json"})
+    with pytest.raises(UnrenderableArtifact, match="UNTIERED"):
+        expand_multidrug({"cohort": "sci", "primary_metric": "accuracy",
+                          "drugs": FLAT, "_path": "y.json"})
+
+
+@pytest.mark.skipif(not SCI234.exists(), reason="sci234 artifact absent")
+def test_the_real_sci234_artifact_now_renders_its_three_drugs():
+    art = json.loads(SCI234.read_text(encoding="utf-8"))
+    assert _declared_tier(art) == "binary", "the derived declaration must be present"
+    cells = [build_cell(a, None) for a in expand_multidrug(art)]
+    assert [c["drug"] for c in cells] == ["ciprofloxacin", "gentamicin", "ceftriaxone"]
+    assert cells[0]["binary"]["n_scored"] == 231 and cells[0]["binary"]["sens"] == 1.0

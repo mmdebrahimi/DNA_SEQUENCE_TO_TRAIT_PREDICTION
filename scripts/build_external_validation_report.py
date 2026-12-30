@@ -100,6 +100,26 @@ def cluster_weighted_with_ci(preds: dict[str, str], labels: dict[str, object],
     return conf
 
 
+_TIERS = ("strict", "relaxed", "binary")
+
+
+def _declared_tier(artifact: dict) -> str | None:
+    """The tier an artifact DECLARES its untiered metrics belong to, or None.
+
+    Read from a top-level `primary_metric` whose FIRST token names one of strict / relaxed
+    / binary -- Oxford's is "binary (clean measured MIC; strict/relaxed tiers over-exclude
+    gold-standard labels)". A declaration is the ONLY thing that makes a flat per-drug block
+    renderable: without it the tier would be GUESSED, and on this card the tier changes what
+    the number means, so a guess is a mislabel. Anything the enum does not name returns None
+    and the caller refuses -- an unrecognised declaration is not a licence.
+    """
+    pm = artifact.get("primary_metric")
+    if not isinstance(pm, str):
+        return None
+    head = pm.strip().split()[0].lower().rstrip(":,;") if pm.strip() else ""
+    return head if head in _TIERS else None
+
+
 class UnrenderableArtifact(ValueError):
     """An artifact this roll-up cannot render as a cell -- REFUSED, never blank-filled."""
 
@@ -150,6 +170,11 @@ def expand_multidrug(artifact: dict) -> list[dict]:
             if not isinstance(blk, dict):
                 raise UnrenderableArtifact(f"{path}: drugs[{name!r}] is not a dict")
             if not any(k in blk for k in ("strict", "relaxed", "binary")):
+                tier = _declared_tier(artifact)
+                if tier is not None:
+                    out.append({**shared, "drug": name, "strict": {}, "relaxed": {},
+                                "binary": None, tier: blk})
+                    continue
                 raise UnrenderableArtifact(
                     f"{path}: drugs[{name!r}] is UNTIERED -- it carries metrics "
                     f"({', '.join(sorted(k for k in ('n_scored', 'sens', 'spec') if k in blk))}) "
