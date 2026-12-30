@@ -1,0 +1,71 @@
+{
+  "_schema": "null-max-selection-sweep-and-prior-art-v1",
+  "date": "2026-12-30",
+  "host": "laptop (read-only, no inference)",
+  "question": "Tick 79 produced a rule (best-of-N inflates a flat null far more than a climbing signal) and an unswept check (does any OTHER arm here do it?). Sweep it, and check the rule is actually new.",
+  "verdict": "THE_FINE_TUNE_IS_THE_ONLY_PROVENANCE_LINKED_INSTANCE -- AND THE RULE WAS ALREADY RECORDED HERE ON 2026-11-17",
+  "A_the_sweep": {
+    "surface": "all wiki/*.json under 4 MB; 204 carry a null-shaped key, 27 also carry a curve-shaped key",
+    "first_scan_was_VACUOUS_and_I_checked_before_believing_it": {
+      "what_it_did": "compared a reported null SCALAR against a per-epoch SERIES within the SAME file; returned 0 matches",
+      "why_that_proved_nothing": "the fine-tune's reported nulls live in finetune_arm_verdict_2026-11-17.json while its null CURVES live in separate per-replicate files, so the scan could not see the one case I already knew existed",
+      "lesson": "a scan that cannot detect the known positive has not measured anything -- check non-vacuity BEFORE reporting a zero"
+    },
+    "cross_file_scan": {
+      "candidate_series": 848,
+      "reported_null_figures": 3361,
+      "raw_matches": 94,
+      "NON_VACUITY_DEMONSTRATED": "the fine-tune triple appears among the matches, so the scan does detect the known positive",
+      "but_the_false_positive_rate_is_~95%": "90 of 94 are COINCIDENTAL VALUE COLLISIONS across unrelated arms -- e.g. layer1_decode_beat_null = 7 matching an unrelated integer 7, and dozens of near-0.5 AUROC cells colliding at 4 decimals",
+      "this_is_the_repo_s_OWN_documented_limitation": "matching a VALUE without checking it is the same QUANTITY -- named in CLAUDE.md for the contract-number audit; cross-file value matching cannot answer this question"
+    },
+    "provenance_linked_subset_the_only_one_that_counts": {
+      "finetune_arm": "MAX OVER TRAINING EPOCHS of a null arm -- the defect, and the only instance",
+      "fragment_null_ext_summary": "a list's own max over per-SEED independent replicates -- trivial self-match, not the defect",
+      "glm_generator_paired_sweep_verdict": "a list's own max -- trivial self-match",
+      "glm_spread_vs_sampling_noise": "a list's own max -- trivial self-match",
+      "regulatory_control_direction": "max of a PERMUTATION DISTRIBUTION, labelled distribution.max -- CONSERVATIVE and correct; a permutation max makes a bar HARDER to pass"
+    },
+    "the_distinction_that_decides_it": "max over independent permutation DRAWS used as a bar is conservative and right; max over a null arm's own TRAINING TRAJECTORY inflates the null. Only the second is a defect, and only one arm does it."
+  },
+  "B_the_rule_is_NOT_NEW_and_the_project_had_a_better_instrument": {
+    "where": "wiki/glm_active_frame_regrade_2026-11-17.json, six weeks before my tick-79 'discovery'",
+    "its_three_independent_mis_specifications_verbatim": [
+      "it bounds a MAX of 10 absolute values against a threshold set as though for a single draw",
+      "abs() makes it two-sided against a hazard (leakage) that can only push a null UPWARD",
+      "the 3,822-row test set is a few hundred independent units, not a few thousand"
+    ],
+    "the_first_of_those_IS_my_rule": "stated more precisely than I stated it, and it also separates observed_max_POSITIVE_null 0.0287 from observed_max_ABS_null 0.0674 -- a distinction I did not make",
+    "and_its_instrument_is_better_than_mine": {
+      "mine": "E[max of 7 draws] = mu + sigma*1.3522 -- an expectation",
+      "theirs": "frozen_bar_clean_failure_rate = 0.9043 -- how often a CLEAN pipeline fails the bar, which is the operational question",
+      "their_load_bearing_sentence": "a CLEAN pipeline fails the frozen 0.05 bar 90% of the time, so the original INDETERMINATE verdict carried almost no information about leakage"
+    },
+    "a_fourth_sophistication_I_had_not_credited": "the fine-tune bar's own why_the_heads_arm_needed_a_DIFFERENT_null records a null that is VACUOUS BY CONSTRUCTION -- a one-feature predictor through StandardScaler+Ridge can only scale and sign-flip, so shuffling training labels returns plus-or-minus the entire signal, MEASURED at +-0.8814 against a real 0.8814, ratio 1.00 -- and that arm switched to a predictor-side null"
+  },
+  "C_applying_their_instrument_to_the_fine_tune_EXONERATES_BOTH_the_value_and_the_bar": {
+    "clean_failure_rate_of_a_max_of_7_at_mean_-0.0367_sd_0.1391": {
+      "0.05": 0.885,
+      "0.10": 0.717,
+      "0.15": 0.491,
+      "0.1997": 0.273,
+      "0.25": 0.129
+    },
+    "so_0.1997_is_an_ORDINARY_draw": "27.3% of clean pipelines land that high or higher -- not an outlier needing a mechanism",
+    "AND_THE_BAR_WAS_SPECIFIED_CORRECTLY": {
+      "gate_verbatim": "max|null| must fall below 0.50 x the arm's own measured signal",
+      "threshold": 0.3203,
+      "observed": 0.1997,
+      "passes_with_room": true,
+      "why_it_was_never_vulnerable": "it is SCALE-FREE -- a fraction of the arm's own signal -- which is exactly the specification the active-frame arm's fixed 0.05 lacked. At 0.05 a clean max-of-7 here would fail 88.5% of the time; at 0.3203 it rarely does.",
+      "and_it_is_IMPORTED_not_restated": "NULL_SIGNAL_RATIO comes from scripts.freeze_expression_heads_bar so the two arms cannot silently drift"
+    },
+    "so_both_halves_of_my_row_874_framing_were_wrong": "the VALUE is ordinary for its statistic AND the BAR that judges it is well specified"
+  },
+  "limits": [
+    "No inference ran; arithmetic and record-reading only.",
+    "The clean-failure rates assume gaussian iid draws; epoch values are autocorrelated through training, so they are indicative, not exact.",
+    "The sweep covers wiki/*.json under 4 MB. A null reported only in a Kaggle log, a notebook, or a non-JSON artifact is invisible to it.",
+    "Provenance-linking was done BY FILENAME FAMILY, by hand over five pairs -- not a general mechanism."
+  ]
+}
