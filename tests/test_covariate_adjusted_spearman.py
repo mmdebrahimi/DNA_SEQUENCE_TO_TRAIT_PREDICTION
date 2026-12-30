@@ -98,3 +98,47 @@ def test_a_heavily_tied_covariate_does_not_crash_or_impose_an_ordering():
     tied = f(y, x, np.round(z))
     assert tied["status"] == "ok", tied
     assert abs(tied["raw"] - tied["partial"]) < 0.05, tied
+
+
+def test_a_covariate_BLOCK_is_accepted_and_n_is_not_squared():
+    """The finite-mask broadcast bug: once z is 2-D, a bare `& np.isfinite(z)` broadcasts (n,) against
+    (n,1) into an (n,n) mask, so `n = ok.sum()` silently becomes n squared. Pinned because the
+    IndexError that exposed it fires only on the slice one line later -- a different shape would have
+    returned a confident wrong n instead of raising."""
+    rng = _draw(5)
+    n = 300
+    s = rng.normal(size=n)
+    x = s + 0.2 * rng.normal(size=n)
+    y = s + 0.2 * rng.normal(size=n)
+    Z = rng.normal(size=(n, 16))
+    r = f(y, x, Z)
+    assert r["n"] == n, r["n"]
+    assert r["n_covariates"] == 16, r
+    assert r["status"] == "ok", r
+
+
+def test_a_block_has_no_sign_so_the_signed_field_is_None():
+    """A signed correlation is undefined for a block. Reusing `y_vs_z` for a multiple R would make one
+    field mean two things -- the exact trap this repo keeps paying for."""
+    rng = _draw(5)
+    n = 200
+    x = rng.normal(size=n)
+    y = x + 0.1 * rng.normal(size=n)
+    blk = f(y, x, rng.normal(size=(n, 8)))
+    assert blk["y_vs_z"] is None and blk["x_vs_z"] is None, blk
+    assert blk["y_vs_z_multiple_r"] == blk["y_vs_z_multiple_r"], blk  # not nan
+    one = f(y, x, rng.normal(size=n))
+    assert one["y_vs_z"] is not None, one
+    assert abs(abs(one["y_vs_z"]) - one["y_vs_z_multiple_r"]) < 1e-9, one
+
+
+def test_random_covariates_do_not_eat_real_signal_by_dimensionality():
+    """The control the composition sweep depends on: many covariates with no real relationship must
+    leave the association essentially untouched."""
+    rng = _draw(9)
+    n = 400
+    s = rng.normal(size=n)
+    x = s + 0.2 * rng.normal(size=n)
+    y = s + 0.2 * rng.normal(size=n)
+    r = f(y, x, rng.normal(size=(n, 32)))
+    assert abs(r["partial"] - r["raw"]) < 0.02, r
