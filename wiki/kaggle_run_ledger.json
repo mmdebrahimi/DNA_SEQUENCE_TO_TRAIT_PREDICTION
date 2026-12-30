@@ -280,6 +280,14 @@
       "did": "score the finished chain's final adapter (step 265948) against the reconcile anchor across 23 seeds | COMPLETE 2026-12-27: 47 cells, reconcile PASSED, no truncation; result mean -1.4775 CI95 [-3.8913,+0.9362] n=23 INDETERMINATE_UNDERPOWERED",
       "status": "COMPLETE",
       "produces": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json"
+    },
+    {
+      "slug": "promoteratlas-finetune-pertile-score",
+      "date": "2026-12-30",
+      "kernel": "scripts/kaggle/finetune_pertile_score_kernel.py",
+      "did": "CPU-only: per-tile held-out predictions for the nine fine-tuned PromoterAtlas checkpoints (seeds 0-8, epoch 6), so the fine-tune arm can be composition-adjusted; trains nothing; two built-in gates (harness vs the repo runner on 512 tiles, per-seed reconcile vs each checkpoint's own curve). Input dataset promoteratlas-finetune-score-inputs (private, 72 MB)",
+      "status": "RUNNING",
+      "produces": "data/promoteratlas/finetune_arm_pertile_2026-12-30.json"
     }
   ],
   "KAGGLE_KERNELS_NOT_IN_THIS_LEDGER_2026_12_25": {
