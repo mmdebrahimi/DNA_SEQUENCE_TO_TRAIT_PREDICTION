@@ -1,7 +1,7 @@
 # Both acquisitions landed; the domain avenue is CLOSED at ~2%, and I withdrew a verdict of my own
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-15 -->
+<!-- recheck-after: 2027-02-10 -->
 record: regulatory-grouping-acquisition-2026-12-01
 artifacts: `wiki/regulatory_grouping_substrates_2026-12-01.json` (manifest, md5/size-verified) ·
 `wiki/regulatory_domain_grouping_2026-12-01.json` (the measurement) ·
@@ -10,6 +10,27 @@ artifacts: `wiki/regulatory_grouping_substrates_2026-12-01.json` (manifest, md5/
 rebuild: `uv run python scripts/fetch_regulatory_grouping_substrates.py --select all` then
 `uv run python scripts/regulatory_domain_grouping_probe.py --out wiki/regulatory_domain_grouping_2026-12-01.json`
 (~12 min; every script has `--self-check`)
+
+## RECHECK DISCHARGED 2026-12-30 -- ALL 55 MANIFEST ENTRIES VERIFY ON DISK
+
+Due 2026-12-15, run 15 days late (bare front-matter the detector could not read; fixed 556c4389).
+
+**The acquisition claim is verified at the bytes.** `wiki/regulatory_grouping_substrates_2026-12-01.json`
+carries **55 md5-bearing entries**; re-hashing every one against the file on disk today gives
+**55 verified, 0 mismatched, 0 missing.** "Both acquisitions landed" is therefore not a recollection,
+it is a checksum result.
+
+**The ~2% closure it reports is corroborated by a SECOND, unrelated assay** rather than being this
+memo's own number repeated: `wiki/encode_tiled_confound_2026-12-01.json` records
+`lentimpra_excess_at_100kb` 0.0208 against `encode_region_excess` 0.021432, a **ratio of 1.03**. Two
+different substrates landing within 3% of each other is why the domain avenue is closed rather than
+merely unpromising.
+
+**Next interval ~6 weeks:** every file this memo depends on is md5-pinned in its own manifest, so the
+data cannot drift undetected. The date survives only to catch a manifest entry whose file is later
+removed.
+
+Original text below, unedited.
 
 ## DECISION YOU STILL OWN — SETTLED 2026-12-01 under option C; the text below predates that
 

@@ -1,10 +1,31 @@
 # The locus confound is ~2% of variance at EVERY scale — so last night's "tension" was not the problem
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-15 -->
+<!-- recheck-after: 2027-02-10 -->
 record: regulatory-locus-confound-curve-2026-12-01
 artifact: `wiki/regulatory_locus_confound_curve_2026-12-01.json`
 rebuild: `uv run python scripts/regulatory_locus_confound_curve.py --out wiki/regulatory_locus_confound_curve_2026-12-01.json` (about a minute, no network, no GPU)
+
+## RECHECK DISCHARGED 2026-12-30 -- RE-RAN THE PROBE; THE ARTIFACT REPRODUCES EXACTLY
+
+Due 2026-12-15, run 15 days late (bare front-matter the detector could not read; fixed 556c4389).
+
+**This is the strongest kind of discharge available: the claim was re-MEASURED, not merely re-read.**
+The rebuild command in this memo's own header ran to completion today (about a minute, no network, no
+GPU, written to a scratch path so the committed artifact was never overwritten). Comparing the two:
+**16 keys in each, identical key set, and ZERO fields differing once the `date` field is excluded.**
+
+So both the probe and the substrate under it are unchanged, and the scale conclusion it reports still
+holds verbatim -- the scales clearing both the confound-above-null-max and the >50%-substrate
+conditions are still 500 kb, 1 Mb and 5 Mb.
+
+**Next interval ~6 weeks rather than the fortnight, for a measured reason:** this probe is cheap,
+deterministic and reproduced bit-for-bit, so its decay route is a change in the underlying substrate --
+and that substrate was just shown stable. A fortnightly re-read of a figure that re-derives in a
+minute on demand is theatre; the date is kept at all because a substrate change is the one thing the
+reproduction cannot anticipate.
+
+Original text below, unedited.
 
 ## CORRECTION TO MY OWN 2026-11-30 FRAMING — read this first
 

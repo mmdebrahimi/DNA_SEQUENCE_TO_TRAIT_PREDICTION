@@ -1,10 +1,35 @@
 # The locus confound is ~2% on BOTH substrates — so this is a finding about the bar
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-15 -->
+<!-- recheck-after: 2027-01-13 -->
 record: encode-tiled-confound-2026-12-01
 artifact: `wiki/encode_tiled_confound_2026-12-01.json`
 rebuild: `uv run python scripts/encode_tiled_confound_probe.py --regions-per-chrom 30 --out wiki/encode_tiled_confound_2026-12-01.json` (resumes from `wiki/.encode_tiled_checkpoint.jsonl`; ~2 h from cold)
+
+## RECHECK 2026-12-30 -- ARTIFACT AND PROSE AGREE; THE PROBE WAS DELIBERATELY *NOT* RE-RUN
+
+Due 2026-12-15, run 15 days late (bare front-matter the detector could not read; fixed 556c4389).
+
+**What was checked.** `wiki/encode_tiled_confound_2026-12-01.json` is present (3,064 B) and its stored
+numbers match this memo's prose: verdict `REGION_CONFOUND_COMPARABLE_TO_LENTIMPRA`,
+`lentimpra_excess_at_100kb` **0.0208**, `encode_region_excess` **0.021432**, `ratio_to_lentimpra`
+**1.03**. So "~2% on BOTH substrates" is exactly what the artifact says, and the two figures come from
+two unrelated assays rather than one number quoted twice.
+
+**What was NOT checked, stated plainly.** This memo's own rebuild line says the probe takes **~2 h from
+cold**, which is heavy work that does not belong on this laptop under the standing compute rule. It was
+not re-run, so this discharge rests on ARTIFACT PRESENCE plus INTERNAL CONSISTENCY -- strictly weaker
+than the sibling `regulatory_locus_confound_curve_2026-12-01`, whose one-minute probe was genuinely
+re-executed today and reproduced bit-for-bit.
+
+**That is why this interval is a fortnight and its siblings' are six weeks.** The interval tracks how
+strongly the claim was verified, not how much anyone trusts it. A full re-measurement belongs on a
+server or a Kaggle session, not here.
+
+One limit of the artifact worth keeping in view, in its own words: the bands measure **materiality, not
+detectability** -- "detectability is near-automatic at this n".
+
+Original text below, unedited.
 
 ## THE RESULT: two unrelated assays, the same ~2% confound
 
