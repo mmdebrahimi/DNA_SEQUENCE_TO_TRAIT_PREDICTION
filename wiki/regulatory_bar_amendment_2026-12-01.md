@@ -1,7 +1,7 @@
 # The regulatory acceptance bar is AMENDED and RATIFIED — it can now return a graded verdict
 
 <!-- doc-status: active -->
-<!-- recheck-after: 2026-12-15 -->
+<!-- recheck-after: 2027-01-13 -->
 record: regulatory-bar-amendment-2026-12-01
 authority: delegated user authority, 2026-12-01 (verbatim: "Author and ratify the three-item
 amendment. but use your best judgement.")
@@ -10,6 +10,51 @@ artifacts: `wiki/regulatory_activity_acceptance_bar.json` (amended; pre `5ea5e8e
 `scripts/amend_regulatory_activity_bar_2026-12-01.py` (the writer, which refuses to run twice)
 supersedes: the hold recorded in `wiki/regulatory_arm_c_decision_2026-12-01.md` — its trigger was
 an authorisation event, and the authorisation came the same day
+
+## RECHECK 2026-12-30 -- THE CHAIN BELOW STOPS ONE AMENDMENT SHORT, AND THE HEADLINE IS NOW WRONG
+
+Due 2026-12-15, run 15 days late because this header was BARE front-matter the overdue detector
+could not read (fixed 2026-12-29, commit 556c4389).
+
+**This memo already corrects itself once, for the 2026-12-02 reversal. There was a THIRD amendment on
+2026-12-06 and this memo records it zero times.** Measured today:
+
+| state | bar sha256 | `panel_order` |
+|---|---|---|
+| pre-amendment | `5ea5e8ed` | (as recorded below) |
+| this memo's post-state (12-01) | `325dafca` | 5 members |
+| the 12-02 reversal it corrects to | `a62c1af9` | 5 members |
+| **LIVE, measured 2026-12-30** | **`6e60e1de`** | **`['gc_content', 'kmer_ridge']`** |
+
+The live file carries `amended: 2026-12-06`. So the chain below is **two states stale**, not one.
+
+**THE TITLE IS THE PART THAT IS WRONG.** It reads "it can now return a graded verdict". The 12-06
+amendment (`scripts/amend_regulatory_activity_bar_2026-12-06.py`) retired `locus_label_shuffled` from
+`panel_order` and says in its own docstring: *"IT DOES NOT MAKE THE ARM GRADE. `kmer_ridge` stays in
+`panel_order` and is still the hardcoded"* primary. Confirmed by running the grader on 2026-12-29:
+`scripts/regulatory_arm_grade_from_cache.py` returns `REFUSED_PRIMARY_IS_ITS_OWN_BASELINE`. **The arm
+has never graded anything and still cannot**; the blocker is a PRODUCER defect (supply a learned
+primary), not a bar defect, and needs no further threshold edit.
+
+**The threshold moved, and it moved DOWN.** Retiring `locus_label_shuffled` drops the binding threshold
+from 0.2976 to 0.2884 -- the 12-06 script names this a LOWERING outright, and the reason is that the
+retired member was the wrong KIND of quantity: it permutes the GROUPING rather than the predictor, so
+its conditioned figure converges on the pooled statistic. Every `0.2976` below describes a threshold
+that is no longer binding.
+
+**Its cited reachability artifact is superseded too, and the probe PROVED it is not inert.** Comparing
+all five satisfiability artifacts with the date field excluded: 12-01 and 12-02 are byte-identical in
+content (`ada21b4f`), 12-14 and 12-29 are byte-identical to each other (`ad7916f8`), and the two groups
+DIFFER. So the probe did not notice the 12-02 reversal (correctly -- it changed no reachable outcome)
+and DID register the 12-06 amendment. `wiki/regulatory_bar_satisfiability_2026-12-01.json`, named at the
+top of this memo, therefore describes a PRE-12-06 bar.
+
+**WHAT STANDS.** The amendment this memo authored and ratified did happen, under the delegated authority
+quoted in its header, and the 12-06 change is a CORRECTIVE amendment on top of it rather than a
+repudiation of it. The reachability conclusion still holds on the live bar -- re-probed 2026-12-29, all
+16 fields identical to 2026-12-14. What does not survive is the title and every `0.2976`.
+
+Everything below is the original text plus its 2026-12-02 correction, unedited.
 
 ## HALF OF ITEM (b) WAS REVERSED THE NEXT DAY — read this first
 
