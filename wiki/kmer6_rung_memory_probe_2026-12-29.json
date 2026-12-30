@@ -1,0 +1,55 @@
+{
+  "schema": "kmer6-rung-memory-probe-v1",
+  "date": "2026-12-29",
+  "headline": "The kmer6 full-size fragment rung HAS a runner, and its RAM figure is wrong in BOTH directions. A second, unrecorded blocker (sklearn absent) stops it on this host regardless.",
+  "WHAT_LAST_TICK_GOT_WRONG": {
+    "claim": "Row 812 and its commit recorded: 'no script in the tree matches the ladder the entry describes, so the run has no located runner'.",
+    "status": "FALSE -- withdrawn.",
+    "the_runner": "scripts/glm_genomewide_oracle.py",
+    "evidence": "It loads the exact substrate (load_fragments on GSE144621, 321,123 LB fragments), its FEATURES dict carries kmer6 (line 68), it fits arms ('gc','kmer4','kmer6') on the fragment arm (line 131), and --limit defaults to 20000 with help text reading verbatim 'subsample size for the MODEL arms (memory: 6-mers are 4096 features)' -- naming the very memory problem. The 20k/50k/150k ladder is --limit on this script; the full rung is --limit >= 321123.",
+    "why_i_missed_it": "I searched the vocabulary of the thing being BUILT ('size ladder', 'rungs', 'kmer6 runner') instead of the RESOURCE being touched. Grepping load_fragments / GSE144621 surfaced the owner immediately. Third R21 instance in two ticks.",
+    "how_it_was_caught": "The pre-publish falsification rail. I was about to publish 'nothing pairs kmer6 with the fragment rung' as fact; the kill test -- does any kmer6 file reference the fragment substrate -- returned 5 hits in glm_genomewide_oracle.py and KILLED the claim before it was written down."
+  },
+  "MEASURED_ON_REAL_DATA": {
+    "substrate_is_local": "load_fragments('data/mpra', which='LB') returns all 321,123 fragments on THIS host, lengths 48-499. No transfer and no server2 needed.",
+    "density_k6": {
+      "rows_sampled": 2000,
+      "shape": [
+        2000,
+        4096
+      ],
+      "nonzero": 452516,
+      "density": "5.5239%",
+      "mean_nonzeros_per_row": 226.3,
+      "note": "measured, not assumed; a 297 bp fragment holds at most 292 6-mers of 4096"
+    },
+    "full_rung_matrix_321123x4096": {
+      "dense_float64_GB": 9.8,
+      "dense_float32_GB": 4.9,
+      "sparse_csr_float32_GB": 0.54,
+      "host_available_GB_at_probe": 4.89
+    }
+  },
+  "TWO_CORRECTIONS_TO_THE_CONSTRAINT_RATIONALE": {
+    "cid": "glm-fragment-rung-kmer6-full-size-ram-bound",
+    "it_says": "'the kmer6 design matrix alone is 321123 x 4096 float64 = 9.8 GB before any ridge copy'",
+    "correction_1_too_pessimistic": "The arithmetic is EXACTLY right for float64 (reproduced: 9.80 GB) but the runner does not use float64. _fit line 76 builds np.asarray(..., dtype=np.float32), so the real single-matrix footprint is 4.90 GB -- half the cited figure, and within a hair of this host's 4.89 GB available rather than 2x over it.",
+    "correction_2_too_optimistic": "'before any ridge copy' understates it: _fit builds BOTH Xtr and Xte, then StandardScaler().fit() and .transform() each return further arrays. So the live peak is several multiples of one matrix, not one matrix plus a little. The two errors do NOT cancel and should not be netted -- one is about dtype, the other about copy count.",
+    "net": "The full dense rung still does not fit here. But the cited 9.8 GB is not the reason, and a reader sizing a host from it would size for the wrong quantity."
+  },
+  "THE_SPARSE_ROUTE_IS_AN_OPTION_WITH_A_COST_NOT_A_FREE_WIN": {
+    "why_it_looks_free": "0.54 GB sparse vs 4.90 GB dense is an 18x reduction on the same matrix.",
+    "why_it_is_not": "_fit line 80 calls StandardScaler().fit(Xtr) with default with_mean=True, which CENTERS. sklearn refuses to center sparse input, so sparsity requires with_mean=False (scale only). That is a BEHAVIOUR CHANGE to the arm, not a representation swap, and it would make the full rung non-comparable to the 20k/50k/150k rungs already measured with centering. Anyone taking this route must either re-run the lower rungs uncentered too, or declare the comparison broken.",
+    "status": "NAMED OPTION, NOT TAKEN. No code changed."
+  },
+  "AN_UNRECORDED_SECOND_BLOCKER": {
+    "fact": "sklearn is NOT installed in this project's environment (ModuleNotFoundError on import).",
+    "consequence": "scripts/glm_genomewide_oracle.py cannot run on this host at ANY --limit, including the 20k default, regardless of RAM. The registered constraint names only the RAM wall, so a reader who solved the RAM wall would still hit this.",
+    "not_installed_here": "Deliberately. It is a dep-install on a host whose C: free space is the standing hazard, and it is not needed to establish any figure in this artifact."
+  },
+  "honest_limits": [
+    "Density was measured on the FIRST 2,000 fragments, not a random sample, and lengths range 48-499; a longer fragment carries more distinct 6-mers, so density is a floor-ish estimate, not a bound.",
+    "No ridge fit was run. sklearn's absence blocked the end-to-end check, so the sparse route is sized, not demonstrated.",
+    "The 4.89 GB 'available' is one reading on a shared desktop and moves minute to minute."
+  ]
+}
