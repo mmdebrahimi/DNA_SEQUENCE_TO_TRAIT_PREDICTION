@@ -1,0 +1,34 @@
+{
+  "_schema": "finetune-arm-is-not-host-blocked-v1",
+  "date": "2026-12-30",
+  "WHAT_THIS_RETRACTS": "For SEVEN ticks I reported the fine-tune arm as 'the one genuinely host-blocked sequel ... ~195 s/seed, heavy, goes out; server2 OFFLINE'. Two of those three claims are FALSE and the third was never measured. I had repeated the figure from my own checkpoint without ever running the path.",
+  "FINDING_1_IT_IS_NOT_BLOCKED": {
+    "what_I_hit_first": "`_build_trainable()` -> `load_atlas()` raised `AtlasEmbedError: PromoterAtlas clone incomplete`, because `atlas_embed.DEFAULT_PA_REPO` defaults to a TEMP directory (`.../AppData/Local/Temp/pa_probe/PromoterAtlas`) that the OS has since cleared.",
+    "what_was_actually_there": "A DURABLE MIRROR has existed since 2026-11-03 at `data/pa_clone_durable` (84 MB, `src/promoter_atlas/models/dna_transformer.py` present), built by `scripts/durable_clone.py` for EXACTLY this failure -- its docstring names the temp path and says a reboot or sweep deletes it.",
+    "why_I_nearly_missed_it_twice": "R21, twice in one tick. First I searched for a directory named `PromoterAtlas` and found none -- the mirror is named `pa_clone_durable`, the VOCABULARY trap. Then I pointed PA_REPO at `data/pa_clone_durable/PromoterAtlas`, one level too deep, and got the SAME 'clone incomplete' error -- which reads exactly like absence.",
+    "verdict": "`PA_REPO=data/pa_clone_durable` -> `load_atlas` OK in 0.3 s, `_build_trainable` OK in 0.1 s, `seed_0.pt` loads (epoch 6, curve length 7, final 0.6557). NO missing data, NO missing clone, NO network, NO GPU. The arm was never blocked on a host."
+  },
+  "FINDING_2_THE_COST_IS_WORSE_THAN_EITHER_FIGURE": {
+    "measured_here": "512 val tiles: one-hot 1.96 s + forward 12.06 s = 42.5 seq/s on CPU. Extrapolated over the seed-0 held-out set of 11,198 tiles: **307 s per seed, 2,760 s = 46.0 min for nine**.",
+    "my_repeated_figure": "~195 s/seed (~29 min for nine) -- UNSOURCED, and 0.64x the measured cost.",
+    "the_derived_figure_was_WORSE_and_tempting": "`atlas_embed`'s own docstring carries a MEASURED 1,847,428 params / 8 threads / batch 64 -> 117.6 seq/s, which gives 95 s/seed and 14.3 min for nine. That is **3.2x optimistic** against what this path actually does, because it was measured at BATCH 64 while `predict_in_chunks` runs at chunk 512 and the one-hot step is not in it. A throughput measured under one batching is not the throughput of a different call shape.",
+    "honest_limit": "The 307 s is a LINEAR extrapolation from 512 tiles to 11,198 -- a 21.9x reach. Per-call overhead amortises, so the true figure could be lower; it is not a full-pass timing."
+  },
+  "FINDING_3_THE_REAL_REMAINING_BLOCKER_IS_COMPUTE_PLACEMENT_AND_IT_IS_THE_USERS": {
+    "why": "46 min of CPU-saturating torch inference is squarely 'anything already measured in minutes' under the standing compute-placement rule, whose stated reason is CONCURRENCY with a peer session that this session cannot see, on a host documented to have crashed under sustained load.",
+    "so_I_did_not_run_it": "Deliberately. The rule's local allowance is 'any check in the seconds range'; the 512-tile probe above is that, the 46-minute pass is not.",
+    "the_options_are_named_rather_than_chosen": [
+      "server2 -- OFFLINE for 85 consecutive readings, so not available now.",
+      "Kaggle -- ~5.72 GPU-h remain and expire 2027-01-02, but a push burns a fresh slug (33 already burned) and this path needs NO GPU, so a GPU slug would be spent on a CPU job.",
+      "this laptop -- 46 min, technically possible and explicitly against the standing rule.",
+      "not at all -- the arm's HEADLINE numbers are already readable without any forward pass, because every checkpoint carries its own per-epoch `curve` (seed 0 final 0.6557)."
+    ]
+  },
+  "WHAT_IS_ALREADY_FREE_WITHOUT_RUNNING_ANYTHING": "The nine checkpoints each embed `curve` (per-epoch validation Spearman) and `untrained_val_spearman`. So the fine-tune arm's LEVELS need no scoring at all. What needs the 46-minute pass is only the PER-TILE PREDICTIONS, which is what a composition partial requires -- the levels and the partial are different asks and I had been conflating their cost.",
+  "honest_limits": [
+    "One seed's load path was exercised (seed 0); the other eight are assumed loadable from identical shape.",
+    "No composition partial was computed for this arm -- nothing about its retention is claimed here.",
+    "`PA_REPO` was passed per-command; `DEFAULT_PA_REPO` still points at the temp path and is NOT edited here.",
+    "C: measured at 13 GB free / 98% used during this tick -- noted as a Care surface, nothing was written to it."
+  ]
+}
