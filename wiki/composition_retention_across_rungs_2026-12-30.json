@@ -1,0 +1,55 @@
+{
+  "_schema": "composition-retention-across-rungs-v1",
+  "date": "2026-12-30",
+  "WHAT_THIS_IS": "A ROBUSTNESS check on wiki/atlas_gc_partial_2026-12-30.json and atlas_composition_partial_2026-12-30.json, not a new discovery. Those measured ONE pooling rung; a single-arm 87% could have been a quirk of that rung. THREE rungs have committed per-tile predictions on disk for all 10 seeds, so the same measurement was free for all of them.",
+  "HOW_IT_BECAME_FREE": "R21 again: I recorded that only one per-tile prediction file existed and was about to treat the other rungs as needing re-scoring. Listing the directory found THREE (per_tile_predictions_2026-11-01.json, asgiven_arm_pertile_2026-11-02.json, positional_arm_pertile_2026-11-01.json), each with all 10 seeds. Zero model inference was run.",
+  "F9_SPLIT_IDENTITY_VERIFIED_NOT_ASSUMED": {
+    "why_it_mattered": "Three files written by three scripts on two dates could easily hold different held-out splits, and comparing retention across different splits would be the F9 failure.",
+    "check": "tile_indices compared element-wise across all three arms for each of the 10 seeds",
+    "result": "BIT-IDENTICAL on all 10 seeds (sizes 11198 / 11018 / 11373 ... identical lists)",
+    "verdict": "PASS"
+  },
+  "RECONCILE_GATE_PER_ARM": {
+    "tile": "PASS per-seed, worst delta 0.000047 vs committed gates.parity.spearman_level.per_seed",
+    "asgiven": "PASS per-seed, worst delta 0.000049 vs committed rung.per_seed[].spearman",
+    "oriented": "MEDIAN-LEVEL ONLY -- no committed per-seed list exists for this rung; derived median 0.4894 matches the committed forecast_recorded_in_bar.comparison_point.oriented_primary_median 0.4893 to 1e-4. Weaker gate than the other two, stated rather than glossed.",
+    "note": "The atlas median derives as 0.5077 and is committed as 0.5076 -- a 5th-digit rounding, not a divergence."
+  },
+  "RESULT_medians_over_10_seeds": {
+    "tile": {
+      "raw": 0.5077,
+      "partial_given_GC_1feat": 0.4405,
+      "retained_vs_GC_pct": 86.8,
+      "partial_given_dinuc_16feat": 0.4424,
+      "retained_vs_dinuc_pct": 87.1
+    },
+    "asgiven": {
+      "raw": 0.5085,
+      "partial_given_GC_1feat": 0.4465,
+      "retained_vs_GC_pct": 87.8,
+      "partial_given_dinuc_16feat": 0.4424,
+      "retained_vs_dinuc_pct": 87.0
+    },
+    "oriented": {
+      "raw": 0.4894,
+      "partial_given_GC_1feat": 0.4254,
+      "retained_vs_GC_pct": 86.9,
+      "partial_given_dinuc_16feat": 0.4244,
+      "retained_vs_dinuc_pct": 86.7
+    }
+  },
+  "FINDING": "THE NON-COMPOSITIONAL FRACTION IS A PROPERTY OF THE EMBEDDING, NOT OF THE POOLING RUNG. The three rungs differ in RAW performance by 0.0191 (asgiven 0.5085, tile 0.5077, oriented 0.4894 -- a ~4% spread) yet their composition-retained fraction sits in a 1.1-point band: 86.8 / 87.8 / 86.9 percent against GC and 87.1 / 87.0 / 86.7 percent against dinucleotides. So changing the pooling treatment changes HOW MUCH signal you recover but not WHAT KIND -- the compositional/non-compositional split is invariant across the rungs measured. The GC-vs-dinucleotide ordering also FLIPS between arms (tile 86.8 then 87.1; asgiven 87.8 then 87.0), which independently corroborates the earlier finding that dinucleotide composition adds nothing beyond GC: a real effect would not change sign.",
+  "WHAT_IT_DOES_AND_DOES_NOT_BUY": [
+    "BUYS: the single-arm 87% is not a rung artifact. That was the live alternative explanation and it is now measured rather than argued.",
+    "DOES NOT BUY: three rungs of ONE embedding model, scored on ONE cohort. The arms are highly CORRELATED by construction -- same model, same tiles, same splits -- so this is a robustness check, NOT three independent tests, and it says nothing about other representations.",
+    "DOES NOT BUY: anything about the FINE-TUNE arm, which still has no committed per-tile predictions and still needs scoring before it can be measured this way."
+  ],
+  "honest_limits": [
+    "k=2 only for the two new arms; the k=3/k=4 extension was measured for the tile arm alone.",
+    "The shuffled-block dimensionality control was run for the tile arm and is NOT re-run here; its conclusion (a 16-feature block removes nothing by dimension alone) is imported, not re-measured.",
+    "The oriented arm's reconcile is median-level, not per-seed.",
+    "Medians over 10 splits of one cohort: split variance only, not cohort or assay variance.",
+    "Retention is of the CORRELATION; squared, the retained share is roughly 0.75 not 0.87.",
+    "A ~1-point spread across three arms is not a formal invariance test; no interval is claimed for it."
+  ]
+}
