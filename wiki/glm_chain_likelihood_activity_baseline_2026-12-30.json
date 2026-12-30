@@ -143,6 +143,30 @@
     "pattern": "MONOTONE DECLINE in |spearman| as chain order rises: k1 +0.2695, k2 +0.2186, k3 +0.1909, k4 +0.1698, k5 +0.1624, k6 +0.1602 (seed 0).",
     "interpretation": "A chain's per-sequence likelihood tracks expression only insofar as it tracks COMPOSITION. k=1 IS mononucleotide composition, and it is the strongest of the family; every added order of context WEAKENS the association. So the local dependency structure a higher-order chain captures is LESS related to activity than plain base composition is.",
     "corroborates": "GC alone reaches |0.3210| on the same splits -- ABOVE every chain order. The chain family tops out below GC, which is consistent with composition carrying the signal and context diluting it.",
-    "consequence_for_the_gate": "The first question for any generator likelihood is whether it beats GC, not whether it beats the order-4 chain -- because the whole chain family sits BELOW GC here. A likelihood that merely beats 0.1232 has cleared the weakest comparator in the set."
+    "consequence_for_the_gate": "The first question for any generator likelihood is whether it beats GC, not whether it beats the order-4 chain -- because the whole chain family sits BELOW GC here. A likelihood that merely beats 0.1232 has cleared the weakest comparator in the set.",
+    "RETRACTED": "See CORRECTIONS_2026-12-30 c3 and c4: the composition premise named an unmeasured point (order 0) and mislabelled order 1, and the ordering rests on one seed. The GC-above-every-order observation stands on its own and does not depend on either."
+  },
+  "CORRECTIONS_2026-12-30": {
+    "status": "THIS ARTIFACT IS NOT THE GATE'S NAMED BASELINE. Three claims in it are wrong; the numbers are internally valid but describe a different instrument on a different population.",
+    "c1_tuned_chain_has_an_owner": {
+      "wrong": "This run was presented as the gate's missing 'tuned order-4 chain' baseline.",
+      "right": "`scripts/glm_markov_order_sweep.py` ALREADY OWNS the tuned chain: smoothing tuned PER ORDER on a disjoint TUNE split, never on the scored split, with a frozen two-sided bar (WEAK_NULL / AT_PLATEAU at 0.0100 nats). It scores CROSS-ENTROPY IN NATS on rebuilt 150bp promoter windows -- a different readout on a different substrate from a Spearman against MPRA expression. What I ran is an UNTUNED add-one chain fitted on tiles.",
+      "how_i_missed_it": "MY OWN SEARCH TRUNCATED THE OWNER OUT. The prior-art grep was `grep -rln 'markov|Markov' --include=*.py dna_decode scripts | head -8` and all eight surviving lines were dna_decode/*; the scripts/ hits were CUT BY `head -8`. The owner was in the result set and the pipe removed it, so the search read as 'no scorer exists'. REUSABLE: a head/limit on a prior-art search can discard the owner and leave a clean-looking negative. Sort or count before truncating, and never conclude absence from a truncated list."
+    },
+    "c2_wrong_population": {
+      "wrong": "Described as the bar's own split on the gate's substrate.",
+      "right": "The gate names **44,106** tiles (`glm-umbrella-2026-10-07.md` candidate 2). I scored 45,512. The cohort contract is `positional_arm_probe.load_arm_cohort`, whose filter is `category == 'tile' AND len(seq) == 150` -- I filtered on NUMERIC EXPRESSION instead, a different predicate that admits 1,406 extra tiles. `leave_peak_out` shuffles the sorted peak list, so a different peak set makes EVERY seed's held-out set different.",
+      "why_the_gc_anchor_did_not_catch_it": "Per-seed GC ran 0.2952 to 0.3475, so agreeing with the committed 0.3112 within 0.0098 would happen on ANY peak split. The anchor shows the scorer works; it CANNOT show the population matches. A verification that cannot fail is not a verification."
+    },
+    "c3_order_1_is_not_composition": {
+      "wrong": "'k=1 IS mononucleotide composition and it is the STRONGEST of the family'.",
+      "right": "order=1 conditions on ONE preceding base -- it is DINUCLEOTIDE TRANSITIONS. `MarkovGenerator` refuses order < 1, so order 0 (true composition) was never in the sweep. The composition claim therefore rested on a point that was not measured."
+    },
+    "c4_seed0_only": {
+      "wrong": "The sweep was reported beside a ten-seed median without saying it is seed 0 alone.",
+      "right": "k4 at seed 0 is +0.1698 against a +0.1232 ten-seed median -- the second highest of ten. The k4/k5/k6 gaps (0.1698/0.1624/0.1602) are FAR INSIDE the seed spread, so the monotone tail is not established at one seed."
+    },
+    "what_survives": "An untuned add-one order-4 chain's per-sequence log-likelihood correlates with measured expression at +0.1232 (median, 10 leave-peak-out seeds) on the length-150 numeric-expression MPRA subset, shuffled null +0.0015, with GC on the same splits at |0.3210|. That number is real and self-consistent. It is NOT the gate's baseline and does not discharge candidate 2.",
+    "superseded_by": "a re-run on load_arm_cohort('data/mpra') with order 0 and partial-correlation controls"
   }
 }
