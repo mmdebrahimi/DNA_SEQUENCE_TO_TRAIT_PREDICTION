@@ -8,7 +8,13 @@
     "reusable": "A route being unblocked does not make it valuable. I unblocked the supply side and named it the next step without checking the consumer's own inputs. Check BOTH ends of the chain before calling an unblocking a next step."
   },
   "MEASURED": {
-    "consumers_of_the_catalog": ["dna_decode/eval/wildtype_tiering.py", "scripts/ecoff_tiering_evaluate.py", "scripts/ecoff_tiering_feasibility.py", "dna_decode/constraints/registry.py", "tests/test_ecoff_catalog.py"],
+    "consumers_of_the_catalog": [
+      "dna_decode/eval/wildtype_tiering.py",
+      "scripts/ecoff_tiering_evaluate.py",
+      "scripts/ecoff_tiering_feasibility.py",
+      "dna_decode/constraints/registry.py",
+      "tests/test_ecoff_catalog.py"
+    ],
     "drugs_SOURCED_in_the_catalog": 4,
     "drugs_ever_EVALUATED": 1,
     "the_one": "gentamicin, wiki/ecoff_tiering_result_2026-09-12.json -- n_joined 2869 Oxford isolates, ecoff 2.0 mg/L, ecoff_is_tentative false, clinically-S-and-NWT n=25 carriage 0.08 vs S-and-WT n=2652 carriage 0.0045",
@@ -27,5 +33,15 @@
     "HONEST_LIMIT": "the happy path CANNOT be re-proven here, because the real cohort is absent. The guard is purely additive and sits before any read, and the non-vacuity test shows it does not block a present cohort -- that is the whole bound. It was NOT re-validated against the 2026-09-12 gentamicin reproduction."
   },
   "WHAT_TO_DO_WHEN_SERVER2_RETURNS": "fetch data/raw/oxford, then run the evaluator for ciprofloxacin / ceftriaxone / tetracycline (--drug X --column X). Quote ceftriaxone's result WITH its tentative marker: its ECOFF rests on 3-4 distributions and 908 observations.",
-  "host_state_NOT_durable": {"server2": "unreachable, 16th consecutive reading", "docker": "absent"}
+  "host_state_NOT_durable": {
+    "server2": "unreachable, 16th consecutive reading",
+    "docker": "absent"
+  },
+  "SUPERSEDED_2026-12-29_LATER_THE_SAME_DAY": {
+    "what_is_superseded": "WHAT_TO_DO_WHEN_SERVER2_RETURNS, and the host_state_NOT_durable reading beside it.",
+    "why": "That instruction said to fetch data/raw/oxford from server2 and then run the evaluator for ciprofloxacin / ceftriaxone / tetracycline. The deposit was instead fetched from its PUBLIC GitHub source (github.com/samlipworth/ecoli_mic_arg, MIT) with server2 still unreachable, and the evaluator then RAN on all three. So the named blocker never had to lift, and waiting on server2 would have been waiting for nothing.",
+    "what_was_measured": "scoreable_drugs ['gentamicin']; cipro + ceftriaxone DEGENERATE_ECOFF_BELOW_PANEL; tetracycline NOT_IN_COHORT. Artifacts: wiki/ecoff_tiering_feasibility_2026-12-29.json and wiki/ecoff_tiering_result_{ciprofloxacin,ceftriaxone}_2026-12-29.json.",
+    "where_the_closure_now_lives": "soraya_runs/constraint-expiry.json, cid ecoff-tiering-cohort-panel-floor, which also names what would RE-OPEN it (a cohort whose panel measures below 0.125 mg/L, or one carrying a tetracycline MIC column).",
+    "this_file_is_not_rewritten": "The headline above -- 'the bottleneck is the COHORT, not the values' -- was CORRECT and is what the later run confirmed. Only the server2-shaped instruction is superseded."
+  }
 }

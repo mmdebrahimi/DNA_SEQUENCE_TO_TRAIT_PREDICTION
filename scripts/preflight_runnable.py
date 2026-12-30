@@ -25,6 +25,7 @@ Per-EP profiles (from plans/Post_V0_EP_Ladder_Plan.md + EP plans):
   - EP-1B external benchmark: GPU + Docker + AMRFinder + model + refseq
   - EP-1.5 architecture POC: GPU + Docker + cache + cipro mini cohort + cef mini cohort + tet mini cohort
   - cef slice: GPU + Docker + cef cohort + cache subset for cef strains
+  - prospective_lock_scoring: Docker + AMRFinder per isolate (no cache hits)
   - post_push_checklist: sync diagnostic + pytest (always runnable here)
 
 Output:
@@ -120,15 +121,26 @@ EP_PROFILES: dict[str, dict[str, Any]] = {
         "requires_files": [Path("wiki/prospective_cohort_2026-12-29.tsv")],
         "note": "Score the 2026-12-29 prospective accrual against the active lock. Docker+AMRFinder are needed per isolate (data/amrfinder_runs is empty, so there are no cache hits). EXPECT source_concentrated on all nine cells -- that is measured, not a fault.",
     },
-    "ecoff_tiering_remaining_drugs": {
-        "doc_anchor": "wiki/ecoff_cohort_wall_2026-12-29.json",
-        "requires_capabilities": [],
-        "requires_files": [
-            Path("data/raw/oxford/main_data.csv"),
-            Path("data/raw/oxford/amrfinder.tsv"),
-        ],
-        "note": "Run ecoff_tiering_evaluate for ciprofloxacin / ceftriaxone / tetracycline -- SOURCED in the catalog but never evaluated, against gentamicin's lone n=25 stratum. Needs no new ECOFF values and no GPU/Docker: the only blocker is the Oxford deposit, which lives on server2.",
-    },
+    # DELIBERATELY ABSENT (2026-12-29): ecoff_tiering_remaining_drugs. The lane RAN and is
+    # CLOSED -- wiki/ecoff_tiering_feasibility_2026-12-29.json screens cipro + ceftriaxone
+    # DEGENERATE_ECOFF_BELOW_PANEL and tetracycline NOT_IN_COHORT, leaving scoreable_drugs
+    # ['gentamicin'], and wiki/ecoff_tiering_result_{ciprofloxacin,ceftriaxone}_2026-12-29.json
+    # carry the INDETERMINATE verdicts. Its profile named data/raw/oxford as the only blocker
+    # and "the Oxford deposit, which lives on server2" -- that deposit was fetched from its
+    # public GitHub source instead, so the blocker is gone AND the work is done.
+    #
+    # WHY A PROFILE WAS REMOVED RATHER THAN MARKED DONE: `runnable` is a bool feeding the
+    # table, stdout, the JSON report and the exit code, so a third state would break every
+    # reader written before it for exactly one closed lane. A finished lane is not this
+    # tool's subject. The CLOSURE plus what would RE-OPEN it is registered instead, in
+    # soraya_runs/constraint-expiry.json (cid ecoff-tiering-cohort-panel-floor) -- a bare
+    # "closed" here would read as "ECOFF is dead", which is not what was measured.
+    #
+    # THE COST THIS AVOIDS, measured not argued: this profile asserted the three drugs were
+    # "never evaluated". True of the EVALUATOR (September covered gentamicin only), but
+    # September's FEASIBILITY gate had already returned those same three unscoreable, and its
+    # artifact differs from December's in 1 of 9 fields -- the date. So the feasibility half
+    # was re-derived 3.5 months later off this note. The evaluator half is genuinely new.
     "post_push_checklist": {
         "doc_anchor": "wiki/post_codex_push_checklist_2026-05-26.md",
         "requires_capabilities": ["git", "pytest"],

@@ -288,6 +288,17 @@
       "last_checked": "",
       "last_verdict": "",
       "resolved": true
+    },
+    "ecoff-tiering-cohort-panel-floor": {
+      "cid": "ecoff-tiering-cohort-panel-floor",
+      "blocked": "ECOFF-anchored WT/NWT tiering for CIPROFLOXACIN, CEFTRIAXONE and TETRACYCLINE. Giving up: a determinant-carriage comparison across the wild-type / non-wild-type split for 3 of the 4 drugs whose ECOFF is sourced. Only GENTAMICIN is scoreable on the one per-isolate MIC cohort this project has (Oxford, 2,897 isolates), and its result is already in hand (wiki/ecoff_tiering_result_2026-09-12.json, WEAK_DIRECTIONAL).",
+      "rationale": "Measured 2026-12-29 on the real deposit, not assumed. Cipro (0.06 mg/L) and ceftriaxone (0.125 mg/L, a TECOFF on 4 sources / 908 observations) both fall BELOW the cohort's measured panel floor, so every isolate lands on one side of the cut and the comparison has a single stratum -- DEGENERATE_ECOFF_BELOW_PANEL. Tetracycline has NO MIC column in the deposit at all -- NOT_IN_COHORT. scoreable_drugs = ['gentamicin']. THIS IS NOT A VALUES PROBLEM: all four ECOFFs are sourced with a per-result URL and a verbatim quote, and the seam (dna_decode/data/ecoff_catalog.py + eval/wildtype_tiering.py) is built and tested. September's feasibility gate reached the same verdict; the December artifact differs from it in 1 of 9 fields, the date.",
+      "expiry_kind": "manual",
+      "expiry_arg": "LIFTS WHEN a per-isolate MIC cohort arrives whose panel measures BELOW 0.125 mg/L (so the cipro and ceftriaxone cut-offs sit INSIDE the measured range rather than under its floor), OR whose deposit carries a tetracycline MIC column. That is NEW DATA -- not a code change, and specifically NOT more ECOFF values: porting further values does nothing for this cohort, because the binding constraint is the panel, not the catalog. Before assuming a new deposit helps, read its lowest measured dilution per drug and compare it against the ECOFF. Do NOT re-run the evaluator on Oxford -- that is done and closed.",
+      "registered_at": "2026-12-30T01:18:25Z",
+      "last_checked": "",
+      "last_verdict": "",
+      "resolved": false
     }
   }
 }
