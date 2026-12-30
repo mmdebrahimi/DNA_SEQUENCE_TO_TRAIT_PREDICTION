@@ -163,18 +163,39 @@ def _is_terminal(status):
     return any(s.startswith(t) for t in TERMINAL)
 
 
+def _expand_braces(tok):
+    """Expand ONE shell-style `{a,b}` group, e.g. `wiki/x_2026.{json,md}` -> two paths.
+    Deterministic, so this is EXPANSION, not guessing. A token with nested or multiple groups
+    is returned unexpanded-and-dropped rather than half-expanded: a partially-expanded path
+    would be a fabricated absence, which is the one failure direction this must not have."""
+    if "{" not in tok and "}" not in tok:
+        return [tok]
+    if tok.count("{") != 1 or tok.count("}") != 1 or tok.index("{") > tok.index("}"):
+        return []
+    head, rest = tok.split("{", 1)
+    body, tail = rest.split("}", 1)
+    if not body:
+        return []
+    return [head + alt.strip() + tail for alt in body.split(",") if alt.strip()]
+
+
 def _named_products(row):
     """Product paths a row names unambiguously. Brace-expansion and prose are SKIPPED rather than
     guessed at -- expanding `{json,md}` would invent absences, which is the one failure direction a
     staleness detector must not have."""
     out = []
-    for tok in re.split(r"[\s,;]+", str(row.get("produces", "") or "")):
+    # Split on whitespace/semicolon ONLY -- a comma is never a path separator in this field
+    # (measured: every comma in it sits inside a `{a,b}` group), and splitting on it first
+    # tore brace groups apart so _expand_braces could never see one. A direct unit call on the
+    # expander passed while the live count did not move: the test bypassed the tokenizer.
+    for tok in re.split(r"[\s;]+", str(row.get("produces", "") or "")):
+        tok = tok.strip().strip(",")
         tok = tok.strip().rstrip(".")
         if not (tok.startswith("wiki/") or tok.startswith("project_state/")):
             continue
-        if any(ch in tok for ch in "{}*"):
+        if "*" in tok:
             continue
-        out.append(tok)
+        out.extend(_expand_braces(tok))
     return out
 
 
