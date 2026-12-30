@@ -196,13 +196,13 @@ progress-proxy refresh, not the table cosmetics.
 
 | # | Action | Class | Status | Journal |
 |---|---|---|---|---|
-| 1 | Fix the 48-475/280 vs 48-499/359 artifact self-contradiction | edit-local-code | **done** | `[done:52c5f50e]` |
-| 2 | Linear-headroom diagnostic (GC + dinucleotide + positional-GC on tiles) | run-tests | **done** | `[done:f8023500]` |
-| 3 | Implement `glm/encoder.py` (conv + pool + linear head) | edit-local-code | **done** | `[done:d79c6971]` |
-| 4 | Gate script emitting a verdict artifact either way | edit-local-code | **done** | `[done:405ce40b]` |
-| 5 | Run tiles + grid, commit artifact, record verdict | run-tests | **done** | `[done:f960fd53]` |
-| 6 | Nonlinear detection bound: fit a nonlinear control-vs-tile probe and test whether the atlas gain survives removing what it finds. This is the NAMED unexcluded residual -- every intervention so far was linear, so a nonlinear detection signal survives all of it. Cost: medium. | run-tests | **done** | `[done:2c893c9b]` |
-| 7 | CDS-frame conditioning on SEQUENCE-LOCATED coordinates (5 of 200 tiles match at the stated `start`; 150 of 150 locate by direct sequence search, offsets in families +1977/+1978/+1979 and +777/+778, so the stated columns must never be read). Now pointed: the corpus window is KNOWN to be 200 bp upstream of CDS start, so ask whether handing that frame to the baseline absorbs the atlas gain. Cost: medium. | run-tests | **done** | `[done:50b5dc64]` |
+| 1 | DONE -- Fix the 48-475/280 vs 48-499/359 artifact self-contradiction | edit-local-code | **done** | `[done:52c5f50e]` |
+| 2 | DONE -- Linear-headroom diagnostic (GC + dinucleotide + positional-GC on tiles) | run-tests | **done** | `[done:f8023500]` |
+| 3 | DONE -- Implement `glm/encoder.py` (conv + pool + linear head) | edit-local-code | **done** | `[done:d79c6971]` |
+| 4 | DONE -- Gate script emitting a verdict artifact either way | edit-local-code | **done** | `[done:405ce40b]` |
+| 5 | DONE -- Run tiles + grid, commit artifact, record verdict | run-tests | **done** | `[done:f960fd53]` |
+| 6 | DONE -- Nonlinear detection bound: fit a nonlinear control-vs-tile probe and test whether the atlas gain survives removing what it finds. This is the NAMED unexcluded residual -- every intervention so far was linear, so a nonlinear detection signal survives all of it. Cost: medium. | run-tests | **done** | `[done:2c893c9b]` |
+| 7 | DONE -- CDS-frame conditioning on SEQUENCE-LOCATED coordinates (5 of 200 tiles match at the stated `start`; 150 of 150 locate by direct sequence search, offsets in families +1977/+1978/+1979 and +777/+778, so the stated columns must never be read). Now pointed: the corpus window is KNOWN to be 200 bp upstream of CDS start, so ask whether handing that frame to the baseline absorbs the atlas gain. Cost: medium. | run-tests | **done** | `[done:50b5dc64]` |
 | 8 | DONE 2026-11-02 (journaled 2026-11-14). ~~Positional (non-mean-pooled) PromoterAtlas variant -- a NEW ARM under R6, never a re-read of the measured one. The arm's own limit says a 128-dim mean-pool is the WEAKEST reasonable use of this encoder, because mean-pooling discards the -35/-10 spacing promoter biology turns on. Cost: large.~~ **DELIVERED 2026-11-01/02, journaled 2026-11-14.** Ran as arm `positional-non-mean-pooled-promoteratlas-150bp`: verdict POSITIONAL_NO_GAIN, primary 0.4893 against the frozen incumbent 0.5076, evidence `wiki/positional_arm_result_2026-11-01.json` + `.md`, arms-ledger status `measured` (resolved 2026-11-02T15:35:06Z). **Journaled late, and the gap is the finding:** the arms ledger carried `measured` while this row still read `pending`, so `advance_ranker` kept pointing at finished work -- the ledger-vs-arms divergence nothing detects. Its own orientation diagnostic (as-given 0.5086 beating oriented 0.4893) then motivated the successor arm `asgiven-position-resolved-promoteratlas-150bp` under R6. | edit-local-code | **done** | `[done:b81692be]` |
 <!-- project-state:end:candidate-actions -->
 
