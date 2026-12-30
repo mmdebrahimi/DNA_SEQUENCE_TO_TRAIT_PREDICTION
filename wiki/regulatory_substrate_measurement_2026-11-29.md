@@ -1,7 +1,7 @@
 # The regulatory arm's substrate, and the row definition that made it unscorable
 
-doc-status: active
-recheck-after: 2026-12-13
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-13 -->
 record: regulatory-substrate-measurement-2026-11-29
 amended: 2026-11-30
 

@@ -1,7 +1,7 @@
 # The regulatory arm's first number says its conditioning is nearly inert
 
-doc-status: active
-recheck-after: 2026-12-14
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-14 -->
 record: regulatory-arm-first-score-2026-11-30
 artifact: `wiki/regulatory_arm_first_score_2026-11-30.json`
 rebuild: `uv run python scripts/regulatory_arm_first_score.py --out wiki/regulatory_arm_first_score_2026-11-30.json --reuse-panel-cache` (seconds, from the committed panel cache)

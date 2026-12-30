@@ -1,7 +1,7 @@
 # The locus confound is ~2% on BOTH substrates — so this is a finding about the bar
 
-doc-status: active
-recheck-after: 2026-12-15
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-15 -->
 record: encode-tiled-confound-2026-12-01
 artifact: `wiki/encode_tiled_confound_2026-12-01.json`
 rebuild: `uv run python scripts/encode_tiled_confound_probe.py --regions-per-chrom 30 --out wiki/encode_tiled_confound_2026-12-01.json` (resumes from `wiki/.encode_tiled_checkpoint.jsonl`; ~2 h from cold)

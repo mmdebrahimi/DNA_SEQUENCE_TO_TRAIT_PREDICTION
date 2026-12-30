@@ -1,7 +1,7 @@
 # The locus confound is ~2% of variance at EVERY scale — so last night's "tension" was not the problem
 
-doc-status: active
-recheck-after: 2026-12-15
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-15 -->
 record: regulatory-locus-confound-curve-2026-12-01
 artifact: `wiki/regulatory_locus_confound_curve_2026-12-01.json`
 rebuild: `uv run python scripts/regulatory_locus_confound_curve.py --out wiki/regulatory_locus_confound_curve_2026-12-01.json` (about a minute, no network, no GPU)

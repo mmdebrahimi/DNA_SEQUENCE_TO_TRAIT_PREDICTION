@@ -1,7 +1,7 @@
 # Both acquisitions landed; the domain avenue is CLOSED at ~2%, and I withdrew a verdict of my own
 
-doc-status: active
-recheck-after: 2026-12-15
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-15 -->
 record: regulatory-grouping-acquisition-2026-12-01
 artifacts: `wiki/regulatory_grouping_substrates_2026-12-01.json` (manifest, md5/size-verified) ·
 `wiki/regulatory_domain_grouping_2026-12-01.json` (the measurement) ·

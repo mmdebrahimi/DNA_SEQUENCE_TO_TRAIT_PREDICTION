@@ -1,7 +1,7 @@
 # The regulatory acceptance bar is AMENDED and RATIFIED — it can now return a graded verdict
 
-doc-status: active
-recheck-after: 2026-12-15
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-15 -->
 record: regulatory-bar-amendment-2026-12-01
 authority: delegated user authority, 2026-12-01 (verbatim: "Author and ratify the three-item
 amendment. but use your best judgement.")

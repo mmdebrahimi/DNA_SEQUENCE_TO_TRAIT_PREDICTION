@@ -1,7 +1,7 @@
 # The tissue-label-shuffled control and the pinned locus definition are MUTUALLY EXCLUSIVE — measured
 
-doc-status: active
-recheck-after: 2026-12-15
+<!-- doc-status: active -->
+<!-- recheck-after: 2026-12-15 -->
 record: tissue-null-infeasible-2026-12-02
 authority: delegated user authority, 2026-12-02 (verbatim: "all technical challenges needs to be
 decided based on your best judgmenet")

@@ -1,7 +1,7 @@
 # The regulatory arm HOLDS at INDETERMINATE_PANEL_INCOMPLETE — option C, with the trigger written down
 
-doc-status: superseded
-recheck-after: 2026-12-15
+<!-- doc-status: superseded -->
+<!-- recheck-after: 2026-12-15 -->
 record: regulatory-arm-c-decision-2026-12-01
 superseded-by: `wiki/regulatory_bar_amendment_2026-12-01.md` (same day) — the amendment this
 memo deferred was authored and ratified within the hour, so every statement below that nothing
