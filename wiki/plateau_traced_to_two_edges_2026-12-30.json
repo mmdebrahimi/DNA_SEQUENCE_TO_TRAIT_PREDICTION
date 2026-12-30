@@ -1,0 +1,37 @@
+{
+  "_schema": "plateau-traced-to-its-two-edges-v1",
+  "date": "2026-12-30",
+  "WHAT_PROMPTED_IT": "For many ticks I reported 'three eligible families, none parsing a live candidate' as a strategic fork. I had never distinguished EMPTY TABLE from FAILED PARSE -- the R18 error class, where a populated section parsing to zero reads exactly like a clean 'nothing to do'. If the parse were failing, the plateau would be a tooling artifact and the project would have live candidates nobody could see.",
+  "MY_SUSPICION_WAS_REFUTED_BY_MEASUREMENT": {
+    "the_tables_are_populated": "4, 9 and 8 data rows, in THREE DIFFERENT header schemas (a plausible parse-failure cause)",
+    "but_the_parse_works": "Every row is read and individually skipped by `replay_status(...).certain`, and each family emits `NO PENDING CANDIDATE -- all N row(s) in this family's table are already done`. The rows are deterministically done, not invisible.",
+    "verdict": "PLATEAU IS REAL. The strategic fork I have been surfacing is genuine, not a parser artifact."
+  },
+  "WHAT_THE_REFUTATION_SURFACED_INSTEAD_A_GAP_IN_MY_OWN_PROTOCOL": {
+    "measured": "40 family-level warnings versus 2 top-level warnings on the same run.",
+    "what_I_was_doing": "My per-tick protocol printed `report.warnings` (top-level) only. The actionable channel -- `SKIPPED an already-done candidate`, `NO PENDING CANDIDATE ... the family is finished and should be marked terminal-met`, and the JOURNALED-done advisories -- is attached to the FAMILY reports.",
+    "so": "I ran the ranker every tick and read 2 of 42 warnings, about 5 percent, while reporting its verdict.",
+    "fix": "The per-tick protocol now prints family-level warnings. Recorded in the resume checkpoint, not just here."
+  },
+  "THE_TWO_BLOCKED_FAMILIES_CARRY_A_PENDING_CANDIDATE_AND_IT_IS_A_WAIT": "G-E parses `WAIT on G-A + G-D` and G-B parses `WAIT on G-A (no code)`. Both are WAIT rows -- instructions to wait on a predecessor, not work. So even counting them, NO actionable candidate exists anywhere in the portfolio. This STRENGTHENS the genuine-plateau reading rather than weakening it.",
+  "THE_PLATEAU_TRACES_TO_EXACTLY_TWO_EDGES_AND_THEY_ARE_THE_TWO_ITEMS_ALREADY_USER_HELD": {
+    "G-E_distribution_alignment": {
+      "ranker_reason": "predecessor(s) not terminal-met: glm-generator-finetune-2026-10-07 [never-measured:proxy-has-no-fraction]",
+      "reading": "G-A is ALREADY treated as terminal-met -- the reason string names ONLY G-D. So G-E has ONE remaining blocker, and it is that G-D's progress proxy carries no fraction, which makes G-D's done-ness not machine-checkable, which the fail-closed rule turns into a block on G-E.",
+      "class": "BOOKKEEPING, not science. G-D's own candidate table is 9-of-9 DELIVERED and its annotation records C_NO_IMPROVEMENT / GD-H1 FALSIFIED. CAREFUL: that is NOT the same as terminal-met in the MVP-criteria sense, and this artifact does NOT assert G-D is terminal-met -- the ranker is fail-closed and CORRECT to block on an unverifiable proxy. What is missing is a machine-checkable statement, not a result."
+    },
+    "G-B_self_distillation": {
+      "ranker_reason": "predecessor(s) not terminal-met: a learned representation lands (g-a terminal-met is not sufficient)",
+      "reading": "The blocker is a FREE-TEXT PREDICATE, not a slug. It can never be satisfied by bookkeeping, which is exactly what it was written to do.",
+      "class": "SUBSTANTIVE and deliberate. Do not tidy it."
+    },
+    "the_asymmetry_is_the_finding": "G-B's block is substantive and self-protecting; G-E's is a missing fraction. Tick 82 surfaced 'give G-E's edge the same free-text predicate G-B has' from the other direction -- this measures why that proposal exists."
+  },
+  "WHY_RE_ANNOTATING_IS_NOT_THE_FIX_AND_WAS_ALREADY_TRIED": "The condition-conditioning ledger records, in its own words, `MEASURED AFTER THIS ANNOTATION: it does NOT clear the ranker's advisory, and that is the useful result.` The warnings key on a row BEING PRESENT, so prose above the table cannot clear them. Clearing requires EDITING the candidate table -- and three prior sessions each declined that deliberately, since `/project-state` v0.4 has no candidate-table op and the Action-Log markers were chosen as the sanctioned route. Reversing three deliberate decisions is not mine.",
+  "honest_limits": [
+    "Read-only. Nothing was edited; no family state changed.",
+    "`replay_status(...).certain` is the DETERMINISTIC marker path; the separate `looks already-done (N% term match)` advisories are explicitly non-monotone in doneness and were NOT used to conclude anything.",
+    "That the parse works here does not mean it works on every ledger -- this checked 5 families on one umbrella.",
+    "G-D being 9-of-9 delivered is read from its table's own DELIVERED annotations, not re-verified per row."
+  ]
+}
