@@ -593,6 +593,38 @@ record.
 
 All four were answered and the record is in `wiki/decisions-log.md`. Removed here because NEXT.md is transient.
 
+## PERISHABLE ASSET, OWNER'S CALL 2026-12-29 -- ~5.7 Kaggle GPU hours expire 2027-01-02 and NO ARM IS DECLARED
+
+`ArmsLedger.blocking()` returns `[]`, so nothing declared-but-unrun is waiting on GPU. The weekly quota read
+24.28 h used / 5.72 h remaining / 30.00 h total, refreshAt 2027-01-02 (measured 2026-12-29). Unused hours are
+NOT banked. Either an arm gets declared or the hours lapse -- recorded here rather than left to lapse silently.
+
+THE ONE MEASURED CANDIDATE, and the arithmetic is the project's OWN
+(`uv run python scripts/glm_cds_duration_power_audit.py`, read-only, offline, seconds):
+
+- The duration contrast's realised sd is **6.763 pts against a 2.0685 pilot -- 3.27x** -- so MDE at n=5 is
+  **8.396 against the bar's 3.00 bound**, and the bound was frozen with a cushion that tolerated only a 1.17x
+  pilot error. **Seeds needed for MDE <= 3.00 at the observed sd: 22.**
+- Decomposed: the Hanley-McNeil sampling floor is 1.88 pts/cell and 2.66 pts on a difference of two cells,
+  i.e. **15% of the VARIANCE and 39% of the sd**. The rest is generation sampling (120 drawn sequences/cell)
+  plus discriminator fit.
+- **THE DECISIVE SENTENCE, verbatim from that audit: "BOTH shrink with sequences per cell and with more
+  scoring seeds; NEITHER shrinks with more training."**
+
+So if the hours are spent, they should buy **MORE SCORING on adapters that already exist** -- more seeds, or
+more sequences per cell -- NOT another training run. Training more cannot reduce the quantity that made the
+last duration verdict INDETERMINATE_UNDERPOWERED after a 4.69 h paid run.
+
+WHY I AM NOT LAUNCHING IT MYSELF: it would be a NEW declared arm at the tail of a weekly quota, and a sizing
+probe already burned FOUR submissions at 30-70 min each for ONE measurement. It also needs a local dry-run
+first (`scripts/kaggle/dryrun_kernel.py`, 22-38 s) per the standing rail, and a fresh slug -- 33 are burned
+and must never be re-pushed (`wiki/kaggle_run_ledger.json`).
+
+DO NOT read this as re-opening "fine-tuning helps". That claim is RETRACTED and stays retracted; the live
+question is narrower -- whether the curve's 3-epoch peak sits genuinely above base at all, which is
+unanswerable while the noise floor is this wide. Curve, from its artifact: base 8.63 / l1 6.18132 /
+l2 5.701422 / **l3 11.295784 (peak)** / l4_118786 10.2945 / l4_265948 7.1512.
+
 ## RECOMMENDATION AWAITING RATIFICATION 2026-12-29 -- do NOT buy the full-size kmer6 fragment rung
 
 Three ticks went into the RAM wall on `glm-fragment-rung-kmer6-full-size-ram-bound` before anyone read
