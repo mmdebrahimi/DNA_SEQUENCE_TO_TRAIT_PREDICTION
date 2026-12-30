@@ -38,6 +38,7 @@ Read-only. Imports the shipped modules, writes nothing but its own report to --o
 from __future__ import annotations
 
 import argparse
+from datetime import date as _date
 import json
 import sys
 from pathlib import Path
@@ -143,7 +144,9 @@ def main(argv=None) -> int:
 
     report = {
         "record": "regulatory-bar-satisfiability-v1",
-        "date": "2026-11-29",
+        "date": _date.today().isoformat(),   # RUN date, not the authoring date -- this probe is
+        # re-runnable and has produced artifacts on 5 distinct dates, every one of which
+        # previously claimed 2026-11-29 (fixed 2026-12-29).
         "question": "can the frozen bar's check_order reach any outcome other than INDETERMINATE?",
         "bar_panel_order": list(bar["panel_order"]),
         "members": members,

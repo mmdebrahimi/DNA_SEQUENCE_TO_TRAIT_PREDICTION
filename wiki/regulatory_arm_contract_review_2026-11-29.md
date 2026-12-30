@@ -1,6 +1,6 @@
 <!-- doc-status: active -->
 <!-- measured-on: 2026-12-14 -->
-<!-- recheck-after: 2026-12-28 -->
+<!-- recheck-after: 2027-01-12 -->
 
 # The regulatory arm's contracts, reviewed — the bar's pins are intact, and its "unsatisfiable" half is DISCHARGED
 
@@ -35,6 +35,24 @@
 > **Why the title was edited rather than the doc marked `superseded`:** everything else here — the
 > contract inventory, the corrections, the settled decisions — still stands and was re-verified as
 > standing. Marking the whole document superseded would have discarded live content to retire one claim.
+
+> **RECHECK DISCHARGED 2026-12-29 -- NOTHING CHANGED, and that is the result.** `advance_ranker` surfaced
+> `recheck-after: 2026-12-28` as one day overdue, exactly as it did on 2026-12-14. This time the re-run
+> found the claims INTACT rather than dead. Re-ran this document's own probe
+> (`scripts/regulatory_bar_satisfiability_probe.py --out wiki/regulatory_bar_satisfiability_2026-12-29.json`):
+> **every one of its 16 fields is identical to the 2026-12-14 artifact** -- `bar_panel_order`
+> `['gc_content','kmer_ridge']`, 2 of 2 scorable, `unreachable_outcomes` EMPTY, `satisfiable_as_written: True`.
+> The downstream claim was checked too and ALSO stands: `scripts/regulatory_arm_grade_from_cache.py` still
+> REFUSES, naming `kmer_ridge` as both the designated primary and a member of the panel it is compared
+> against, so the arm still returns no verdict and supplying a learned primary is still the open move.
+> **A defect the re-run exposed, in the probe rather than the bar:** the artifact's `date` field was
+> HARDCODED at the authoring date, so all five artifacts -- 2026-11-29 / 12-01 / 12-02 / 12-14 / 12-29 --
+> claimed `date: 2026-11-29`, four of them wrong by up to 30 days. The two artifacts 15 days apart were
+> BYTE-IDENTICAL (sha256 `0b7a088eb49aee3a`, 3,205 bytes), which is how it surfaced. Fixed to derive the run
+> date; the four historical artifacts are left untouched because rewriting them would falsify what was
+> written -- read their FILENAME, not their `date` field. Scoped before fixing: 95 scripts here hardcode a
+> record date, but 3 are one-shot scripts named for that same date and only this one is PROVEN re-run with
+> artifacts on multiple distinct dates, so exactly one was changed.
 
 A review pass over everything built in the regulatory-metric arm between 2026-11-26 and 2026-11-29:
 the frozen acceptance bar, the scorer built to grade it, the three scorer defects closed, and the
