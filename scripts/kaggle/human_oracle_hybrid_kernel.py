@@ -149,14 +149,40 @@ def _classify(ci_lo: float, ci_hi: float) -> tuple:
             "it retires the hybrid question on this rung and leaves the deployed oracle justified")
 
 
+FLANK = 15  # the lentiMPRA 15 nt adaptors; MEASURED constant, verified before any strip
+
+
+def _strip_flanks(seqs: list) -> tuple:
+    """Strip the constant 15 nt adaptors -> the design bar's PRIMARY 200 nt geometry.
+
+    REFUSES unless the flanks really are constant. The whole justification for stripping is that
+    they carry zero natural variability (one distinct value, share 1.0000, identical in both cells,
+    re-verified 2026-12-30); stripping a VARIABLE flank would delete real sequence instead of a
+    library-construction artefact, so the precondition is checked rather than trusted.
+    """
+    from collections import Counter
+    c5 = Counter(x[:FLANK] for x in seqs)
+    c3 = Counter(x[-FLANK:] for x in seqs)
+    if len(c5) != 1 or len(c3) != 1:
+        raise SystemExit("harness: refusing to strip -- flanks are NOT constant (5' distinct=%d, "
+                         "3' distinct=%d)" % (len(c5), len(c3)))
+    return ([x[FLANK:-FLANK] for x in seqs],
+            {"flank_nt": FLANK, "flank5": c5.most_common(1)[0][0], "flank3": c3.most_common(1)[0][0],
+             "flank5_distinct": 1, "flank3_distinct": 1, "stripped_length": len(seqs[0]) - 2 * FLANK})
+
+
 def run_cell(cell: str, d: dict, *, folds, limit: int, out_path: Path, rec: dict) -> dict:
     sys.path.insert(0, str(_MODS))
     from glm.encoder import fit_encoder
     from glm.expression import fit_predict_ridge
 
     off = float(d["activity_offset"])
+    seqs = list(d["seqs"])
+    strip_info = None
+    if _STRIP:
+        seqs, strip_info = _strip_flanks(seqs)
     rows_all = [Row(name="e%d" % i, seq=s, expression=a + off, fold=f)
-                for i, (s, a, f) in enumerate(zip(d["seqs"], d["activity"], d["fold"]))]
+                for i, (s, a, f) in enumerate(zip(seqs, d["activity"], d["fold"]))]
     if limit:
         rows_all = rows_all[:limit]
     assert min(r.expression for r in rows_all) > 0.0, "shift failed; log1p would produce NaN"
@@ -207,13 +233,31 @@ def run_cell(cell: str, d: dict, *, folds, limit: int, out_path: Path, rec: dict
     med = {k: round(st.median([r[k] for r in per_fold]), 4)
            for k in ("gc", "kmer6", "conv", "hybrid", "hybrid_minus_kmer6")}
     anchor = d["reconcile_anchor"]
-    rc_delta = round(med["conv"] - float(anchor["conv_median"]), 4)
-    reconcile = {"conv_median_here": med["conv"], "conv_median_committed": anchor["conv_median"],
-                 "delta": rc_delta, "tol": RECONCILE_TOL,
-                 "pass": abs(rc_delta) <= RECONCILE_TOL, "source": anchor["source"],
-                 "gc_median_here": med["gc"], "gc_median_committed": anchor["gc_median"]}
-    return {"status": "SCORED", "per_fold": per_fold, "medians": med,
-            "bootstrap": _bootstrap(deltas), "reconcile": reconcile}
+    if _STRIP:
+        # NOT APPLICABLE BY CONSTRUCTION: every committed conv number on this panel is a 230 nt
+        # measurement, so there is no 200 nt incumbent to reconcile against. Scoring this as a
+        # reconcile FAILURE would report a provenance defect where none exists; the 230 nt anchor
+        # is carried through for reference only and explicitly does not gate.
+        reconcile = {"applicable": False,
+                     "reason": "no_incumbent_at_this_geometry",
+                     "detail": ("every committed conv median on this panel (HepG2 0.4853 / K562 "
+                                "0.5237) is 230 nt; no 200 nt incumbent exists"),
+                     "conv_median_here": med["conv"], "gc_median_here": med["gc"],
+                     "conv_median_committed_230nt_for_reference_only": anchor["conv_median"],
+                     "pass": True, "source": anchor["source"]}
+    else:
+        rc_delta = round(med["conv"] - float(anchor["conv_median"]), 4)
+        reconcile = {"applicable": True, "conv_median_here": med["conv"],
+                     "conv_median_committed": anchor["conv_median"],
+                     "delta": rc_delta, "tol": RECONCILE_TOL,
+                     "pass": abs(rc_delta) <= RECONCILE_TOL, "source": anchor["source"],
+                     "gc_median_here": med["gc"], "gc_median_committed": anchor["gc_median"]}
+    out = {"status": "SCORED", "per_fold": per_fold, "medians": med,
+           "bootstrap": _bootstrap(deltas), "reconcile": reconcile,
+           "geometry": "element_200nt_adaptors_stripped" if _STRIP else "full_230nt_as_shipped"}
+    if strip_info:
+        out["strip"] = strip_info
+    return out
 
 
 def _write(p: Path, obj: dict) -> None:
@@ -223,20 +267,24 @@ def _write(p: Path, obj: dict) -> None:
 
 
 _MODS = Path(".")
+_STRIP = False
 
 
 def main(argv=None) -> int:
-    global _MODS
+    global _MODS, _STRIP
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--cells", default="HepG2,K562")
     ap.add_argument("--folds", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--strip-flanks", action="store_true",
+                    help="strip the constant 15 nt adaptors -> the design bar PRIMARY 200 nt geometry")
     ap.add_argument("--out", default="")
     a = ap.parse_args(argv)
 
     inp = _find_input()
     _MODS = inp
+    _STRIP = bool(a.strip_flanks)
     sub = json.loads((inp / "human_rows.json").read_text(encoding="utf-8"))
     outdir = Path(os.environ.get("HH_OUT", "/kaggle/working"))
     outdir.mkdir(parents=True, exist_ok=True)
@@ -249,6 +297,7 @@ def main(argv=None) -> int:
     rec = {"schema": "human-oracle-hybrid-result-v1", "date": time.strftime("%Y-%m-%d"),
            "bar": "wiki/human_oracle_hybrid_acceptance_bar.json",
            "seed": SEED, "widths": list(WIDTHS), "module_sha256": mods,
+           "geometry": "element_200nt_adaptors_stripped" if _STRIP else "full_230nt_as_shipped",
            "input_sha256": _sha256(inp / "human_rows.json"),
            "dry_run": bool(a.limit), "cells": {}, "failed_gates": []}
     if a.limit:
