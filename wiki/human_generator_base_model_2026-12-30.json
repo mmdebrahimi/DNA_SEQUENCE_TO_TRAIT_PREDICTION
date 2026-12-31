@@ -1,0 +1,60 @@
+{
+  "schema": "human-generator-base-model-availability-v1",
+  "date": "2026-12-30",
+  "verdict": "DROP_IN_CHECKPOINT_EXISTS_BLOCKER_PREMISE_WEAKENED",
+  "question": "The human activity-conditioned design bar (wiki/human_design_bar_2026-11-22.json) is FROZEN with its oracle cleared and its nulls measured, and the only missing piece is a generator. Its predecessor records the blocker as needing a NEW BASE MODEL. Does one exist?",
+  "why_this_was_open_and_is_not_prior_art": {
+    "the_existing_screen_is_bacterially_scoped": "wiki/external_generator_routes_screened_2026-10-21.md closes AlphaProtein Novo and the AlphaGenome Atlas and says verbatim 'Do not re-propose either as a generator route for BACTERIAL regulatory sequence'. Neither is a human generator route and neither was screened as one.",
+    "the_repo_had_zero_mentions": "grep over wiki/, scripts/, dna_decode/, NEXT.md and CLAUDE.md for GENERator-eukaryote / eukaryote-1.2b returned nothing. The eukaryote sibling had never been named here."
+  },
+  "the_recorded_blocker_verbatim": {
+    "source": "wiki/human_falsifier_bar_2026-11-21.json -> what_this_design_does_NOT_bound",
+    "text": "Whether a neural generator would do better on human. NO generator is run; this characterises the OPPONENT only. Adding one would need a new base model, since the current generator is GENERator-v2-prokaryote-1.2b-base, and would confound substrate with model family."
+  },
+  "MEASURED_2026-12-30": {
+    "method": "Hugging Face public model API plus raw source-file fetches. No credentials, no account identifier, generic User-Agent. NO WEIGHTS WERE DOWNLOADED and nothing was loaded or executed.",
+    "family_listing": "GenerTeam publishes 10 models; the eukaryote line includes GENERator-eukaryote-1.2b-base, GENERator-eukaryote-3b-base, GENERator-v2-eukaryote-1.2b-base and GENERator-v2-eukaryote-3b-base.",
+    "the_sibling": "GenerTeam/GENERator-v2-eukaryote-1.2b-base -- SAME family, SAME version (v2), SAME size (1.2b) as the prokaryote checkpoint already in use.",
+    "config_fields_compared": {
+      "architectures": "GENERatorForCausalLM (both)",
+      "model_type": "llama (both)",
+      "hidden_size": "2048 (both)",
+      "num_hidden_layers": "26 (both)",
+      "num_attention_heads": "32 (both)",
+      "max_position_embeddings": "16384 (both)",
+      "vocab_size": "4128 (both)",
+      "torch_dtype": "float32 (both)",
+      "license": "mit (both)"
+    },
+    "source_files_sha256_IDENTICAL": {
+      "why_this_check_and_not_just_vocab_size": "A matching vocab_size is NOT a matching vocabulary -- the token-to-id MAP could differ and a mismatched map produces plausible garbage rather than an error. So the files themselves were hashed.",
+      "tokenizer_config.json": "e3545bbe1896de15 (1311 bytes, both)",
+      "special_tokens_map.json": "4844a00974957de4 (122 bytes, both)",
+      "tokenizer.py": "211b26c254b87267 (5898 bytes, both)",
+      "modeling_generator.py": "c605e5d3b201a93a (9927 bytes, both)",
+      "tokenizer_class": "DNAKmerTokenizer -- a DETERMINISTIC k-mer tokenizer, so its vocabulary is generated from k rather than learned, which is why the files can be identical across checkpoints"
+    }
+  },
+  "WHAT_THIS_CHANGES_ABOUT_THE_BLOCKER": {
+    "it_needs_a_new_CHECKPOINT_not_a_new_FAMILY": "Family, version, parameter count, architecture, context length, tokenizer implementation and licence are all held CONSTANT. The only thing that differs is the substrate the weights were pretrained on.",
+    "so_the_model_family_confound_is_dissolved_FOR_THIS_ROUTE": "Swapping prokaryote -> v2-eukaryote changes exactly one variable, which is the controlled comparison the blocker was worried about losing, not a confound.",
+    "and_the_existing_machinery_should_transfer": "Identical modeling code and tokenizer mean the LoRA / kernel / tokenizer handling built for the prokaryote checkpoint should move on a model-id change rather than a rebuild. SHOULD -- this is an inference from identical source files, NOT an executed test.",
+    "the_frozen_bar_is_NOT_edited": "That sentence lives in a frozen artifact. This is a separate note, exactly as the geometry correction was."
+  },
+  "THIS_DOES_NOT_LICENSE_SPENDING_THE_EXPIRING_GPU_HOURS": {
+    "the_prior_analysis_stands_and_was_not_re_derived": "NEXT.md (2026-12-29) already settled how the remaining ~5.72 h should be used if at all, from the project's own power audit: the duration contrast's realised sd is 6.763 pts against a 2.0685 pilot (3.27x), MDE at n=5 is 8.396 against a 3.00 bound, 22 seeds would be needed -- and verbatim, 'BOTH shrink with sequences per cell and with more scoring seeds; NEITHER shrinks with more training.'",
+    "the_arithmetic_that_settles_it_for_THIS_arm": "The bacterial generator training chain consumed SIX chunks at a 240-minute budget each = ~24 GPU-hours for the training alone (glm-cds-chain-l4-chunk-a..f in wiki/kaggle_run_ledger.json). 5.72 h cannot buy a comparable run, so launching a human generator now would spend the remainder on a fragment that cannot reach the frozen bar.",
+    "conclusion": "The arm is UNBLOCKED, not LAUNCHABLE-NOW. It becomes launchable against a fresh weekly quota (refreshAt 2027-01-02). Use-it-or-lose-it pressure must not drive a doomed launch -- that is how a sizing probe already burned four submissions for one measurement."
+  },
+  "honest_limits": [
+    "NOTHING WAS DOWNLOADED, LOADED OR RUN. This is a metadata and source-file comparison. Identical source files do not prove the weights load, generate sensibly, or fit in memory.",
+    "VRAM and throughput for the eukaryote checkpoint are UNMEASURED. The prokaryote 1.2b measured 4.65 GB allocated in fp32 on the GTX 1070 -- but that is a FORWARD LOAD ONLY and the standing machine record forbids quoting it as a training footprint.",
+    "trust_remote_code executes tokenizer.py on load and that file is recorded as UNAUDITED. It is byte-identical to the one already in use, so this adds NO NEW exposure -- but the exposure is pre-existing, not absent.",
+    "The design bar conditions a generator on a SCALAR target activity. Whether that conditioning is implementable on a causal LM of this shape, and how, is a separate design question this note does not answer.",
+    "The 10-model family listing and the download/like counts are a point-in-time read of a public API and will drift."
+  ],
+  "provenance": {
+    "fetched_by": "this session, directly",
+    "not_relayed": "unlike wiki/external_generator_routes_screened_2026-10-21.md, which is explicitly a relayed screen, every fact here was fetched and hashed in this repo and can be re-derived with two curls."
+  }
+}
