@@ -171,7 +171,8 @@ def _strip_flanks(seqs: list) -> tuple:
              "flank5_distinct": 1, "flank3_distinct": 1, "stripped_length": len(seqs[0]) - 2 * FLANK})
 
 
-def run_cell(cell: str, d: dict, *, folds, limit: int, out_path: Path, rec: dict) -> dict:
+def run_cell(cell: str, d: dict, *, folds, limit: int, out_path: Path, rec: dict,
+             preds: dict) -> dict:
     sys.path.insert(0, str(_MODS))
     from glm.encoder import fit_encoder
     from glm.expression import fit_predict_ridge
@@ -223,6 +224,19 @@ def run_cell(cell: str, d: dict, *, folds, limit: int, out_path: Path, rec: dict
                                     if k in ("epochs_run", "n_train", "n_val", "widths",
                                              "channels", "device", "early_stopped")}
         per_fold.append(row)
+        # PERSIST THE PREDICTIONS. The incumbent arm dropped them
+        # (`scripts/eukaryotic_arm_run.py:111`: `conv.pop("predictions", None)  # ... never
+        # serialised`) and that is exactly why this arm had to RETRAIN the conv to ask a new
+        # question of the same folds. v1 of this kernel repeated the mistake: its rows carried only
+        # scalars, so the FITTED-combiner follow-up THIS ARM'S OWN FROZEN BAR names -- a fixed
+        # rank-average bounds naive combination only -- would have cost another ~3 h of CPU. They go
+        # in a SEPARATE sidecar, never in the wiki artifact, so the committed result stays scalar.
+        preds.setdefault(cell, {})[str(f)] = {
+            "conv": [round(float(v), 6) for v in cp],
+            "kmer6": [round(float(v), 6) for v in k6["pred"]],
+            "measured": [round(float(v), 6) for v in measured],
+            "name": [r.name for r in test],
+        }
         print("  %-6s fold %-2d gc %.4f kmer6 %.4f conv %.4f hybrid %.4f delta %+.4f (%.0fs)"
               % (cell, f, row["gc"], row["kmer6"], row["conv"], row["hybrid"], delta, row["seconds"]),
               flush=True)
@@ -306,6 +320,7 @@ def main(argv=None) -> int:
 
     folds = ([int(x) for x in a.folds.split(",") if x]
              if a.folds else sorted({int(f) for f in sub["cells"][a.cells.split(",")[0]]["fold"]}))
+    preds: dict = {}
     t0 = time.time()
     for cell in [c for c in a.cells.split(",") if c]:
         d = sub["cells"][cell]
@@ -316,7 +331,8 @@ def main(argv=None) -> int:
             rec["failed_gates"].append("DEGENERACY:%s" % cell)
             continue
         print("%s: %d rows, folds %s" % (cell, len(d["seqs"]), folds), flush=True)
-        res = run_cell(cell, d, folds=folds, limit=a.limit, out_path=out_path, rec=rec)
+        res = run_cell(cell, d, folds=folds, limit=a.limit, out_path=out_path, rec=rec,
+                       preds=preds)
         if res["status"] == "SCORED":
             if not res["reconcile"]["pass"] and not a.limit:
                 res["verdict"] = "INDETERMINATE_NOT_ANCHORED"
@@ -336,6 +352,13 @@ def main(argv=None) -> int:
         _write(out_path, rec)
 
     rec["wall_seconds"] = round(time.time() - t0, 1)
+    if preds:
+        side = out_path.with_name(out_path.stem + "_predictions.json")
+        _write(side, {"schema": "human-oracle-hybrid-predictions-v1",
+                      "geometry": rec["geometry"], "seed": SEED,
+                      "input_sha256": rec["input_sha256"], "cells": preds})
+        rec["predictions_sidecar"] = side.name
+        rec["predictions_sidecar_bytes"] = side.stat().st_size
     _write(out_path, rec)
     print("wrote %s | failed_gates=%s" % (out_path, rec["failed_gates"]), flush=True)
     return 3 if rec["failed_gates"] else 0
