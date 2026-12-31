@@ -1,0 +1,47 @@
+{
+ "schema": "generator-tokenization-frame-v1",
+ "question": "The tokenizer emits non-overlapping 6-mers and 200 %% 6 == 2, so a 200 nt element yields 33 clean tokens plus an OUT-OF-VOCAB 2-base fragment. Does dropping those 2 bases change what the deployed oracle says?",
+ "truncation_bp": 198,
+ "element_bp": 200,
+ "oracle": "kmer6 ridge fitted on folds 7+8, exactly as deployed; NOT refitted on truncated input",
+ "cells": {
+  "K562": {
+   "n_held_out": 19668,
+   "oracle_spearman_vs_measured_at_200bp": 0.5086,
+   "oracle_spearman_vs_measured_at_198bp": 0.5087,
+   "delta_spearman": 0.0001,
+   "pearson_between_the_two_score_vectors": 0.962049,
+   "spearman_between_the_two_score_vectors": 0.95309,
+   "mean_abs_score_shift": 0.157284,
+   "score_sd_at_200bp": 0.768327,
+   "shift_as_fraction_of_score_sd": 0.2047
+  },
+  "HepG2": {
+   "n_held_out": 12295,
+   "oracle_spearman_vs_measured_at_200bp": 0.4598,
+   "oracle_spearman_vs_measured_at_198bp": 0.4607,
+   "delta_spearman": 0.0009,
+   "pearson_between_the_two_score_vectors": 0.94327,
+   "spearman_between_the_two_score_vectors": 0.935915,
+   "mean_abs_score_shift": 0.213197,
+   "score_sd_at_200bp": 0.834859,
+   "shift_as_fraction_of_score_sd": 0.2554
+  }
+ },
+ "verdict": "PER_ELEMENT_SCORES_MOVE_AGGREGATE_RANKING_DOES_NOT",
+ "what_this_does_NOT_settle": "Only whether the ORACLE's reading moves. It says nothing about whether 198 nt is the right geometry for the frozen bar, which names element_200nt_adaptors_stripped, nor about generation quality. A declared 2-base truncation is still a declared deviation.",
+ "verdict_as_first_computed": "TRUNCATION_CHANGES_THE_ORACLE_USE_ANOTHER_FRAME",
+ "MY_PRE_SET_THRESHOLD_JUDGED_THE_WRONG_QUANTITY": {
+  "what_happened": "I fixed the verdict ladder on the CORRELATION BETWEEN THE TWO SCORE VECTORS before running it, and it returned TRUNCATION_CHANGES_THE_ORACLE_USE_ANOTHER_FRAME because pearson is 0.962/0.943 rather than >=0.999. But the quantity the frozen bar actually turns on is target MONOTONICITY -- an aggregate ranking statistic -- and that is untouched: the oracle's Spearman against measured activity moves by +0.0001 (K562) and +0.0009 (HepG2).",
+  "so_the_ladder_was_not_wrong_it_was_aimed_elsewhere": "A per-element interchangeability bar is the right bar for a per-element claim. It is the wrong bar for this decision. Both readings are now reported and the verdict names which is which.",
+  "this_is_the_project_s_own_recurring_lesson": "'Name which variance component the estimate uses, and confirm it is the same one the contrast varies.' I set a threshold on per-element noise while the contrast varies an aggregate rank. Same error class, caught this time before it was published."
+ },
+ "WHY_PER_ELEMENT_SCORES_MOVE_SO_MUCH_mechanism": "A 200 bp element has ~195 overlapping 6-mer windows against a 4096-wide vocabulary, so the feature vector is extremely sparse -- roughly 195 nonzeros, each about 1/195. Dropping 2 bases removes 2 windows, which can zero two WHOLE features. If those carry large ridge coefficients the score moves materially even though only ~1% of the mass changed. That is a property of high-dimensional ridge on sparse normalised counts, not a defect.",
+ "THE_DESIGN_DECISION_THIS_SETTLES": {
+  "the_real_hazard_is_MISMATCH_not_truncation": "If the generated arm were scored at 198 bp while the frozen null and the real-sequence ceiling stay at 200 bp, the generator would be judged on a systematically different input geometry -- the same class of error as the 230-vs-200 geometry fight this project already had. The frame is free if applied uniformly and corrupting if applied to one arm.",
+  "CHOSEN_train_on_33_tokens_generate_34_trim_to_200": "Train the loss on the 33 complete 6-mers (198 bp) of each element, but GENERATE 34 tokens (204 bp) and trim to 200. The generated sequence is then exactly 200 bp and EVERY frozen comparator applies unchanged -- no committed artifact is touched and no goalpost moves. Cost: the 34th token contributes only 2 of its 6 bases, and it is one step beyond the training length.",
+  "rejected_keep_the_200bp_and_let_the_tail_be_oov": "No benefit. The model would learn to emit <oov> after 33 tokens and detokenising still yields 198 bp, so it buys the same truncation plus a pathology.",
+  "rejected_score_everything_at_198": "Workable and apples-to-apples, but it requires re-deriving the null and the ceiling at a new geometry, and comparing against a recomputed rather than the frozen comparator reads as moving the goalposts even when it is not.",
+  "rejected_pad_to_204_with_adaptor_bases": "Bases 201-204 of the shipped read ARE the 3' adaptor (CATT...), which is MEASURED constant -- exactly the zero-variability positions the frozen bar excludes because a generator can be scored on reproducing them."
+ }
+}
