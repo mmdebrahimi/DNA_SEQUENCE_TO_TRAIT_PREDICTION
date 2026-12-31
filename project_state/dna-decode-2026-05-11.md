@@ -1302,6 +1302,9 @@ Evidence Packets going forward (replaces prior Phase 1/2/3 ladder per Pending De
 | 991 | 2026-12-30 | run-tests | Tested whether scoring with an oracle the selector never touched PREVENTS the attack, not just detects it | DEFENCE_IS_LARGE_AND_INCOMPLETE: collapses 0.9798 -> 0.5172/0.5008, a drop of 0.46-0.48, but still 0.07-0.11 ABOVE the second oracle's own ceiling because the two correlate at 0.51-0.55 |
 | 992 | 2026-12-30 | write-plan | Synthesised: the tripwire and the cross-oracle defence are COMPLEMENTARY, not alternatives | defence removes ~0.46 of a ~0.58 attack; the tripwire catches the residual. Cost stated: oracle B is a weaker judge (ceiling 0.4038/0.4291 vs 0.4912/0.4537) |
 | 993 | 2026-12-30 | write-plan | Connected the two open user decisions: an independent second oracle needs its own folds, and all ten are allocated | so the fold-partition question and the gaming-resistance question are THE SAME question -- how the folds split decides whether this bar can be made gaming-resistant at all |
+| 994 | 2026-12-30 | run-tests | Closed my own flagged gap: measured oracle B's ceiling spread instead of standing in kmer6's | K562 sd 0.0192, HepG2 0.0222 -- SMALLER than the 0.025 stand-in, as expected for 256 features vs 4096 |
+| 995 | 2026-12-30 | write-plan | Found that the cross-oracle claim I published DID NOT HOLD on the numbers I had | HepG2 sat at 2.87 sd against the 3 sd bar I proposed one tick earlier; corrected it clears at 3.92 sd. Either correction alone rescues it, so the conclusion is robust -- but the published combination was the failing one |
+| 996 | 2026-12-30 | edit-local-code | Decomposed the two corrections before publishing, catching my own conflation | a first draft credited the whole move to the sd alone; the ceiling estimator (single-draw 0.4291 -> all-records 0.4137) contributes as much |
 <!-- project-state:end:action-log -->
 
 ## Open Questions for User

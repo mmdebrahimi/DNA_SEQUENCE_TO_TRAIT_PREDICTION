@@ -8,33 +8,108 @@
   "oracle_B": "kmer4 ridge on folds 7+8 -- a DIFFERENT feature family, so a partly independent error structure",
   "arms": "select by A then score by A (the attack) / select by A then score by B (the defence) / real sequence at target scored by B (B's own ceiling)"
  },
-
  "measured": {
-  "K562":  {"corr_A_B_on_pool": 0.5546, "attack_A_scored_A": 0.9798, "defence_A_scored_B": 0.5172,
-            "ceiling_for_B": 0.4038, "attack_collapse": 0.4626, "residual_above_B_ceiling": 0.1134},
-  "HepG2": {"corr_A_B_on_pool": 0.5103, "attack_A_scored_A": 0.9798, "defence_A_scored_B": 0.5008,
-            "ceiling_for_B": 0.4291, "attack_collapse": 0.4790, "residual_above_B_ceiling": 0.0717}
+  "K562": {
+   "corr_A_B_on_pool": 0.5546,
+   "attack_A_scored_A": 0.9798,
+   "defence_A_scored_B": 0.5172,
+   "ceiling_for_B": 0.4038,
+   "attack_collapse": 0.4626,
+   "residual_above_B_ceiling": 0.1134
+  },
+  "HepG2": {
+   "corr_A_B_on_pool": 0.5103,
+   "attack_A_scored_A": 0.9798,
+   "defence_A_scored_B": 0.5008,
+   "ceiling_for_B": 0.4291,
+   "attack_collapse": 0.479,
+   "residual_above_B_ceiling": 0.0717
+  }
  },
-
  "verdict": "DEFENCE_IS_LARGE_AND_INCOMPLETE",
  "verdict_detail": "Cross-oracle scoring collapses the attack from 0.9798 to ~0.51 in both cells -- a drop of 0.46 to 0.48, so the bulk of the gaming is genuinely removed. But the defended score still sits 0.0717 to 0.1134 ABOVE the second oracle's own ceiling, so selection is attenuated and not eliminated.",
-
  "WHY_THE_RESIDUAL_EXISTS_measured_not_inferred": "the two oracles correlate at 0.5546 (K562) and 0.5103 (HepG2) on the candidate pool. They share a feature class (k-mer counts) AND their training folds (7+8), so selecting on A's error partly selects on B's. An independent second oracle would shrink the residual; a perfectly correlated one would leave the attack untouched.",
-
  "THE_TWO_FIXES_ARE_COMPLEMENTARY_NOT_ALTERNATIVES": {
   "reading": "neither suffices alone. The defence removes ~0.46 of a ~0.58 attack; the tripwire catches the rest, because the residual (0.07-0.11) is several times the ceiling's own ~0.025 spread and so clears a ceiling+3sd bar while an honest generator scoring at B's ceiling does not.",
   "combined_design": "score the generated sequence with an oracle the generator never optimised against, AND apply the ceiling+3sd tripwire to THAT oracle's own ceiling.",
   "caveat_not_buried": "B's own ceiling sd was NOT measured here, so the claim that the residual clears a 3sd bar uses kmer6's measured 0.025 as a stand-in. That stand-in is stated rather than hidden; measuring B's spread is a cheap follow-up and was not done."
  },
-
  "THE_COST_OF_THE_DEFENCE_stated_plainly": "oracle B is a WEAKER judge -- its ceiling is 0.4038 / 0.4291 against kmer6's 0.4912 / 0.4537. Gaming resistance is bought with judge precision, and that trade should be made knowingly rather than discovered later.",
-
  "THE_CONNECTION_TO_THE_OTHER_OPEN_USER_DECISION": "A fully independent second oracle needs its OWN training data. The fold contract allocates all ten: 1-6 generator, 7-8 oracle, 9-10 held out. There is no spare fold, so an independent B must come out of one of those shares. That makes the fold-partition question (surfaced 2026-12-30 from the hybrid arm) and the gaming-resistance question THE SAME QUESTION -- how the folds are split decides whether this bar can be made gaming-resistant at all. Neither is an executor call.",
-
  "honest_limits": [
   "This tests the BAR, not any generator. None was run.",
   "One alternative oracle was tried (kmer4). A structurally different judge -- positional features, or a learned encoder -- might correlate less with kmer6 and defend better; that was not measured.",
   "The selector here filters a real/Markov candidate pool. A generator trained to maximise oracle A directly could game harder than filtering does, so these numbers bound filtering, not adversarial optimisation.",
   "No bar file was edited. Hardening a frozen bar remains a user authority call."
- ]
+ ],
+ "GAP_CLOSED_oracle_B_ceiling_spread_MEASURED": {
+  "what_was_flagged": "this artifact's own caveat said oracle B's ceiling sd was NOT measured and that kmer6's 0.025 stood in for it. The gap is now closed by measuring B's spread the same way the committed artifact measured A's: 10 matched-n draws of 240 per stratum, one fit, resampled from cached predictions.",
+  "measured": {
+   "K562": {
+    "matched_n_draws": [
+     0.3733,
+     0.345,
+     0.3854,
+     0.4063,
+     0.4053,
+     0.4027,
+     0.394,
+     0.407,
+     0.3937,
+     0.3906
+    ],
+    "mean": 0.3903,
+    "sd": 0.0192,
+    "all_held_out_records": 0.3907
+   },
+   "HepG2": {
+    "matched_n_draws": [
+     0.413,
+     0.4208,
+     0.3835,
+     0.3981,
+     0.3852,
+     0.3632,
+     0.4168,
+     0.4147,
+     0.4293,
+     0.3749
+    ],
+    "mean": 0.4,
+    "sd": 0.0222,
+    "all_held_out_records": 0.4137
+   }
+  },
+  "the_spread_is_SMALLER_than_the_stand_in": "K562 0.0192 and HepG2 0.0222 against the 0.025 stand-in. Expected in hindsight: oracle B has 256 features where A has 4096, so its fit varies less across draws.",
+  "AND_THE_CLAIM_I_PUBLISHED_DID_NOT_HOLD_ON_THE_NUMBERS_I_HAD": {
+   "what_I_said": "the residual is several times the ceiling's spread and so clears a ceiling+3sd bar",
+   "HepG2_as_published": "single-draw ceiling 0.4291 with the 0.025 stand-in gives a residual of 0.0717 = 2.87 sd -- BELOW the 3 sd bar I had myself proposed one tick earlier. So on its own figures the published claim failed for the marginal cell, and I asserted it anyway.",
+   "two_corrections_decomposed_because_they_landed_together": {
+    "as_published(single-draw ceiling + stand-in sd)": "2.87 sd -- FAILS",
+    "ceiling_corrected_only(all-records 0.4137)": "3.48 sd -- clears",
+    "sd_corrected_only(real 0.0222)": "3.23 sd -- clears",
+    "both_corrected": "3.92 sd -- clears"
+   },
+   "reading": "EITHER correction alone rescues it, so the conclusion is robust to which one you accept. But the specific combination that was published is the failing one, and a first draft of this amendment attributed the whole move to the sd alone -- a conflation caught by decomposing before publishing.",
+   "K562_was_never_marginal": "5.1 sd as published, 6.6 sd corrected."
+  },
+  "corrected_figures_to_quote": {
+   "ceiling_estimator": "all-held-out-records, matching the committed artifact's choice for oracle A",
+   "K562": {
+    "B_ceiling": 0.3907,
+    "B_sd": 0.0192,
+    "defended": 0.5172,
+    "residual": 0.1265,
+    "sd_units": 6.6
+   },
+   "HepG2": {
+    "B_ceiling": 0.4137,
+    "B_sd": 0.0222,
+    "defended": 0.5008,
+    "residual": 0.0871,
+    "sd_units": 3.9
+   }
+  },
+  "what_does_NOT_change": "the headline verdict DEFENCE_IS_LARGE_AND_INCOMPLETE is unaffected: cross-oracle scoring still collapses the attack from 0.9798 to ~0.51, and the residual still sits above the second oracle's ceiling. Only the sd-units framing of that residual moves, and it moves in the direction that supports the conclusion."
+ }
 }
