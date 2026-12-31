@@ -35,8 +35,12 @@ def test_the_remainder_lands_in_the_last_band_not_dropped():
 @pytest.mark.parametrize("med,escalates", [
     ({1: 6.2, 4: 4.0, 6: 2.0}, False),   # the measured case: declines
     ({1: 2.0, 4: 2.2, 6: 9.0}, True),    # the hypothesis, had it held
-    ({1: 2.0, 4: 2.2, 6: 4.1}, True),    # just over 2x the max
-    ({1: 2.0, 4: 2.2, 6: 4.0}, False),   # exactly 2x does NOT escalate
+    # the threshold is 2x the MAX of k1 and k4, i.e. 2 x 2.2 = 4.4 -- NOT 2 x 2.0.
+    # My first version of this table used 4.1 here and expected True, which is wrong
+    # arithmetic on my part, not a code defect: 4.1 < 4.4. Kept as a worked boundary.
+    ({1: 2.0, 4: 2.2, 6: 4.5}, True),    # just over 2x the max (4.4)
+    ({1: 2.0, 4: 2.2, 6: 4.4}, False),   # exactly 2x does NOT escalate
+    ({1: 2.0, 4: 2.2, 6: 4.1}, False),   # under the max-based threshold, though over 2 x 2.0
 ])
 def test_escalation_rule_is_a_fixed_threshold_not_a_judgement(med, escalates):
     assert (med[6] > 2.0 * max(med[1], med[4])) is escalates
