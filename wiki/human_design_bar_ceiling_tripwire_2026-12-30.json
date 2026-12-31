@@ -1,0 +1,117 @@
+{
+ "record": "human-design-bar-ceiling-tripwire-v1",
+ "date": "2026-12-30",
+ "bar_under_test": "wiki/human_design_bar_2026-11-22.json",
+ "ceiling_source": "wiki/glm_human_stratified_null_fold9_2026-11-22.json",
+ "geometry": "element_200nt_adaptors_stripped",
+ "oracle_mode": "kmer6",
+ "oracle_train_folds": [
+  7,
+  8
+ ],
+ "generator_folds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "seed": 606,
+ "cells": {
+  "K562": {
+   "n_oracle_fit": 19666,
+   "n_held": 19668,
+   "arms": {
+    "reconcile_real_ceiling": {
+     "target_monotonicity_spearman": 0.4819,
+     "what": "REAL held-out sequence stratified by its OWN MEASURED activity, oracle-scored"
+    },
+    "oracle_selected_real": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    },
+    "oracle_selected_markov": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    }
+   },
+   "flanks": {
+    "five_prime": "AGGACCGGATCAACT",
+    "three_prime": "CATTGCGTGAACCGA",
+    "flank_bp": 15,
+    "distinct_five": 1,
+    "distinct_three": 1
+   },
+   "committed_ceiling": 0.4912,
+   "committed_ceiling_sd": 0.0254,
+   "reconcile_delta_vs_committed": 0.0093,
+   "reconcile_sd_units": 0.37
+  },
+  "HepG2": {
+   "n_oracle_fit": 12292,
+   "n_held": 12295,
+   "arms": {
+    "reconcile_real_ceiling": {
+     "target_monotonicity_spearman": 0.4753,
+     "what": "REAL held-out sequence stratified by its OWN MEASURED activity, oracle-scored"
+    },
+    "oracle_selected_real": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    },
+    "oracle_selected_markov": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    }
+   },
+   "flanks": {
+    "five_prime": "AGGACCGGATCAACT",
+    "three_prime": "CATTGCGTGAACCGA",
+    "flank_bp": 15,
+    "distinct_five": 1,
+    "distinct_three": 1
+   },
+   "committed_ceiling": 0.4537,
+   "committed_ceiling_sd": 0.0253,
+   "reconcile_delta_vs_committed": 0.0216,
+   "reconcile_sd_units": 0.85
+  }
+ },
+ "verdict": "BAR_HAS_NO_UPPER_TRIPWIRE",
+ "verdict_detail": "Oracle-guided selection EXCEEDS the bar's own ceiling in K562:oracle_selected_real, K562:oracle_selected_markov, HepG2:oracle_selected_real, HepG2:oracle_selected_markov. A generator cannot honestly beat the ceiling, so any design number above it is evidence of oracle-circular selection. The bar quotes the ceiling only as a lower context ('beating the null while far below the ceiling is a partial result') and sets no upper bound, so this passes its success condition while designing nothing.",
+ "honest_limits": [
+  "This tests the BAR's discriminating power, not any generator. No generator was run and no claim is made about GENERator-v2 or any model.",
+  "The selector arms use REAL and MARKOV candidate pools because those bound the question from both ends; a neural pool was not needed and was not used.",
+  "Exceeding the ceiling is evidence of circularity under THIS bar's primary quantity (oracle-predicted activity). A bar scoring against MEASURED activity would not have this hole -- but measuring activity requires the wet-lab assay the arm does not have.",
+  "No bar file was edited. Hardening a frozen bar is a user authority call."
+ ],
+ "seconds": 168.9,
+ "CONTENT_BLINDNESS_CONTROL": {
+  "what": "the SAME selection procedure run on scores that are PURE NOISE instead of oracle predictions",
+  "results": {
+   "gaussian_noise": 0.9798,
+   "uniform_noise": 0.9798,
+   "pareto_noise": 0.9798
+  },
+  "observed_on_real_data": {
+   "K562": 0.9798,
+   "HepG2": 0.9798
+  },
+  "observed_on_markov_pool": {
+   "K562": 0.9798,
+   "HepG2": 0.9798
+  },
+  "reading": "every one of these is 0.9798 -- real human sequence, an unconditioned order-3 Markov chain, gaussian noise, uniform noise and a heavy-tailed draw, IDENTICALLY. Under oracle-guided selection the bar's primary quantity is a CONSTANT OF THE BANDING (5 equal bands, ties within band) and does not depend on the sequences at all. It is not a weak measurement of design; it is not a measurement of the sequences in any degree.",
+  "why_this_was_checked": "the two selector arms returned bit-identical numbers, which is the signature of a statistic that is not reading its input. Three noise controls confirmed it rather than leaving the identity as a curiosity."
+ },
+ "THE_FIX_two_parts_neither_applied_here": {
+  "part_1_upper_tripwire": "add to outcomes_ordered_first_match_wins, ABOVE the success condition: a target monotonicity exceeding the cell's measured ceiling (K562 0.4912, HepG2 0.4537, each with its own sd) is INSTRUMENT_INVALID, not a strong result. A generator cannot honestly beat sequence that genuinely has the target activity, so a number above the ceiling is evidence about the oracle's error structure.",
+  "part_2_the_deeper_one": "the tripwire catches the symptom. The cause is that the bar lets the TARGET and the SCORE come from the same oracle. A generator must be CONDITIONED on the target (the target enters before generation and is never consulted again), never FILTERED by it. The bar should require the conditioning seam to be named and should refuse a run whose targets are assigned post-hoc.",
+  "status": "NEITHER APPLIED. Editing a frozen bar is a user authority call. This artifact is the evidence, not the edit."
+ }
+}

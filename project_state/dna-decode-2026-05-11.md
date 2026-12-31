@@ -1293,6 +1293,9 @@ Evidence Packets going forward (replaces prior Phase 1/2/3 ladder per Pending De
 | 982 | 2026-12-30 | write-plan | RETRACTED row 981: the oracle train-size "free gain" breaks the generator/oracle independence contract | folds 1-6 are generator-reserved by design; the 0.07-0.13 is the PRICE of independence, and refitting on the full split would destroy the arm |
 | 983 | 2026-12-30 | run-tests | Paired per-fold geometry test (both runs share folds + seed) overturns my unpaired reading | HepG2 UNCHANGED (CI [-0.0013,+0.0105], 6/10); K562 WIDER (CI [-0.0108,-0.0021], 2/10) -> prediction FALSIFIED, and my "bar had a hole" claim WITHDRAWN |
 | 984 | 2026-12-30 | edit-local-code | Corrected the ETA memory: both estimates ran LONG, so the hazard is a hidden hung job, not a premature restart | also moved its MEMORY.md pointer from line 199 to 61, inside the ~198-line load window |
+| 985 | 2026-12-30 | run-tests | Tested whether the frozen human design bar can tell a GENERATOR from an ORACLE-GUIDED SELECTOR | BAR_HAS_NO_UPPER_TRIPWIRE: selection scores 0.9798 against a ceiling of 0.4912/0.4537, from a real pool AND from the bar's own unconditioned Markov null |
+| 986 | 2026-12-30 | run-tests | Falsified my own mechanism claim three ways: ran the same procedure on pure noise | gaussian, uniform and heavy-tailed all return EXACTLY 0.9798 -- under selection the primary quantity is a constant of the 5-band tie structure and reads nothing from the sequences |
+| 987 | 2026-12-30 | write-plan | Proposed a two-part fix and applied NEITHER (frozen bar = user authority) | upper tripwire: any monotonicity above the cell ceiling is INSTRUMENT_INVALID; deeper: require the conditioning seam to be named so targets cannot be assigned post-hoc |
 <!-- project-state:end:action-log -->
 
 ## Open Questions for User
