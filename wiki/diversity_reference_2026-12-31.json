@@ -1,0 +1,42 @@
+{
+  "record": "diversity-reference-2026-12-31",
+  "cell": "K562",
+  "real": {
+    "per_band": {
+      "0": {
+        "n": 1966,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7495
+      },
+      "1": {
+        "n": 1967,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7494
+      },
+      "2": {
+        "n": 1966,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.75
+      },
+      "3": {
+        "n": 1967,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7509
+      },
+      "4": {
+        "n": 1967,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7454
+      }
+    },
+    "mean_pairwise_hamming": 0.749,
+    "min_distinct_fraction": 1.0,
+    "ratio_to_real_hamming": 1.0001
+  },
+  "real_hamming_pinned": 0.749,
+  "collapse_floor": 0.6741,
+  "collapse_fraction_is": "ASSERTED, not derived -- see the module docstring",
+  "distinct_fraction_bar_is": "DERIVED: real is exactly 1.0000, so any duplicate is collapse",
+  "why_this_exists": "the monotonicity statistic is blind to within-band variety; a generator emitting one band-typical sequence per band would score near-perfectly and be useless for design",
+  "it_can_contradict_the_primary_never_rescue_it": true
+}

@@ -99,5 +99,26 @@
     "not_a_reason_to_discount_the_bar": "the task is real and hard -- real sequences reach only 0.4912 on this judge and the generator sits at 0.0631, between a 1st- and a 2nd-order Markov chain. A 4096-feature band-conditional composition profile is a substantive thing to learn.",
     "no_threshold_is_changed_by_this_note": true,
     "evidence": "wiki/saturation_order_tracks_the_judges_k_2026-12-31.json"
+  },
+  "ADDENDUM_2026-12-31_b_a_THIRD_readout_registered_while_the_draws_were_still_running": {
+    "added": "after training finished (108,000 steps, eval loss 2.6482) but BEFORE any draw had been scored, so no monotonicity number existed when this was written",
+    "the_gap_in_my_own_registration": "the primary statistic is spearman(band index, oracle score) over pooled draws, and it is BLIND to within-band variety. A generator emitting ONE band-typical sequence 1920 times per band would score a near-perfect monotonicity and be useless for design. Nothing registered so far could tell that apart from a real win.",
+    "the_reference_is_MEASURED_not_asserted": "real K562 fold-9 held-out elements: distinct fraction 1.0000 in every band, mean pairwise Hamming 0.7495/0.7494/0.7500/0.7509/0.7454 -- i.e. 0.75, the maximum for four equiprobable letters, so real elements are mutually unrelated and the reference is effectively band-independent",
+    "two_readings_of_deliberately_different_strength": {
+      "distinct_fraction": "DERIVED, no threshold needed -- real is exactly 1.0000, so any exact duplicate is collapse and its magnitude speaks for itself",
+      "pairwise_hamming": "bar ASSERTED and labelled: below 0.90 x 0.7490 = 0.6741. A significance test would be the WRONG instrument -- with 3000 sampled pairs the SE of the mean is ~0.0006, so almost any drop is significant while only a large one matters for design."
+    },
+    "PRE_REGISTERED_THIRD_READING": {
+      "RHO_ROSE_WHILE_DIVERSITY_FELL": "the curve rose and diversity broke the floor -- the apparent win was bought by narrowing. Report the primary verdict WITH this one, NEVER alone.",
+      "DIVERSITY_BELOW_THE_COLLAPSE_FLOOR": "collapse without a rising rho; still a fact about the generator, not merely a caveat on a win",
+      "DUPLICATES_PRESENT_REAL_SEQUENCES_HAVE_NONE": "named before any threshold is consulted",
+      "DIVERSITY_DRIFTED_DOWN_BUT_STAYED_ABOVE_THE_FLOOR": "a decline that is not collapse",
+      "DIVERSITY_HELD": "no narrowing",
+      "INCONCLUSIVE_A_CHECKPOINT_HAD_NO_MEASURABLE_DIVERSITY": "never a pass"
+    },
+    "direction_of_this_readout": "it can CONTRADICT the primary; it can never RESCUE or produce one. Pinned by a test asserting no DURATION_* string can come out of it.",
+    "free_by_construction": "reads the same draw directories the other two scorers read -- no GPU, no extra sampling",
+    "already_partly_answered_for_free": "Server1's own end-of-run sample at 108,000 steps is 1200 sequences, 1200 distinct -- so no exact-duplicate collapse at the final checkpoint",
+    "no_threshold_of_the_primary_or_secondary_is_changed_by_this_addendum": true
   }
 }
