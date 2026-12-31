@@ -38,5 +38,12 @@
   "collapse_fraction_is": "ASSERTED, not derived -- see the module docstring",
   "distinct_fraction_bar_is": "DERIVED: real is exactly 1.0000, so any duplicate is collapse",
   "why_this_exists": "the monotonicity statistic is blind to within-band variety; a generator emitting one band-typical sequence per band would score near-perfectly and be useless for design",
-  "it_can_contradict_the_primary_never_rescue_it": true
+  "it_can_contradict_the_primary_never_rescue_it": true,
+  "WITHIN_DRAW_distinctness_is_NOT_POOLED_distinctness": {
+    "the_report": "Server1 reports every draw so far as \"1200 distinct of 1200\" -- that is 240 per bin x 5 bins, measured WITHIN one draw",
+    "what_it_does_NOT_establish": "a model collapsed onto a few modes can emit a fully distinct set per seed and still repeat sequences ACROSS seeds. Eight draws pooled give 1920 per bin, and duplicates between draws would be invisible to a per-draw count.",
+    "what_this_readout_measures": "POOLED distinctness -- generated_by_band reads every samples_*.tsv in the directory, so the 1920-per-band set is what is scored. That is the stricter reading and the one that matters for design: a user drawing from the model does not care which seed a repeat came from.",
+    "both_are_worth_having": "per-draw distinctness rules out within-sample degeneracy; pooled distinctness rules out mode collapse across the sampler. They answer different questions and neither substitutes for the other.",
+    "so_far": "per-draw is perfect at 54,000 and 72,000; pooled is unmeasured until the files land"
+  }
 }

@@ -43,5 +43,16 @@
     "HepG2": "one cell at a time; the bar names K562 and its comparators are K562's"
   },
   "unverified_precondition": "whether ckpt_K562_l_seed0_shuffled.pt still exists on Server1 is NOT confirmed. Asked. If it is gone, the control arm costs a full shuffled-label training from scratch (~3.7 h), not a 2.5 h resume -- which changes the rule's first branch, so it is recorded as a precondition rather than assumed.",
-  "gates_unchanged": "GPU time on the owner's own machine is not a money action; nothing here spends money"
+  "gates_unchanged": "GPU time on the owner's own machine is not a money action; nothing here spends money",
+  "unverified_precondition_DISCHARGED_2026-12-31": {
+    "answer": "the shuffled control checkpoint EXISTS and is untouched",
+    "path": "C:\\rostam_work\\dna_gen_runs\\shuffled_seed0\\ckpt_K562_l_seed0_shuffled.pt",
+    "bytes": 76644891,
+    "modified": "2026-12-31 09:23:55 box clock (end of run D training)",
+    "md5": "1BC246F060FF10D0E529484C77B137DF",
+    "why_the_md5_matters": "it is the SAME md5 as when seeds 201-208 were drawn from it, so the -0.0008 control number and any 108k resume would come from one unmodified model -- the control is a continuation of that arm, not a new one wearing its name",
+    "step": 36000,
+    "consequence": "the first branch of the rule is a ~2.5 h RESUME, not a ~3.7 h training from scratch. The rule stands as written.",
+    "peer_reported_not_independently_verified_here": true
+  }
 }
