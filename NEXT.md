@@ -40,8 +40,19 @@ Immediate redirect:
 - stop expanding the lentiMPRA within-locus/tissue program,
 - preserve the existing human oracle validity result,
 - use lentiMPRA only for per-cell oracle and design-to-spec work,
-- acquire or find a true multi-tissue/multi-biosample assay before revisiting
-  the within-locus across-tissue metric.
+- ~~acquire or find a true multi-tissue/multi-biosample assay before revisiting
+  the within-locus across-tissue metric~~ **REFUTED 2026-11-30; STRUCK HERE 2026-12-30**
+  because this bullet sat 23 lines BELOW its own CORRECTED banner and still read as the
+  actionable item -- acting on it already cost four days once. Within a locus the rows are
+  TISSUES OF THE SAME ELEMENT, so more tissues add rows carrying NO sequence variation and a
+  sequence-only predictor still residualizes to identically zero. The usable fix is the ROW
+  DEFINITION this project already owns (locus = genomic region, rows = distinct elements).
+  **The assay WAS found and measured, so do not re-acquire it:** ENCODE H3K27ac over 30
+  donor-distinct tissue tracks clears the floor -- `FLOOR_REACHABLE_ON_ELEMENTS`, 60 of 60 real
+  hg38 elements (`wiki/encode_rows_per_locus_on_elements_2026-11-29.json`). It clears it by
+  counting ROWS AS TRACKS, which is exactly the row definition the refutation rules out, and at
+  `margin_above_floor = 0` (30 tracks against a floor of 30, so one unusable track fails a
+  locus). A cleared floor is row AVAILABILITY, never row informativeness.
 
 **NEVER re-push these Kaggle slugs — every one holds retrieved output** (verified file-by-file against
 `wiki/finetune_arm_kaggle_logs/`): `pa-finetune-arm-v1` / `v2` / `v3`, `pa-finetune-ckpt-probe` /
