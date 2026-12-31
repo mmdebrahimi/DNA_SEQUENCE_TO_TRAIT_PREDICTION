@@ -1,0 +1,33 @@
+{
+  "record": "glm-human-diffusion-server1-sample-only-v1",
+  "tag": "K562_l_seed205_shuffled",
+  "cell": "K562",
+  "size": "l",
+  "seed": 205,
+  "arm": "no_information_shuffled_labels",
+  "sampled_from_checkpoint": "ckpt_K562_l_seed0_shuffled_step90000.pt",
+  "checkpoint_step": 90000,
+  "config": {
+    "d_model": 256,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1024,
+    "dropout": 0.1
+  },
+  "samples": {
+    "file": "samples_K562_l_seed205_shuffled_step90000.tsv",
+    "per_bin": 240,
+    "n_bins": 5,
+    "total": 1200,
+    "sample_steps": 64,
+    "distinct": 1200
+  },
+  "code_sha256": "b54499e11e0f0c67085d0a61c2af127280fcf70708635575147cd91af50f07f3",
+  "sample_seconds": 93.2,
+  "scored_here": false,
+  "honest_limits": [
+    "NO training happened in this process; the model is exactly the stored checkpoint.",
+    "the sampling seed is --seed, the same one the training run used, so a curve built from several checkpoints isolates TRAINING STATE and not the sampling draw.",
+    "the checkpoint's OWN cfg was used, and a mismatch against --size is refused rather than coerced."
+  ]
+}
