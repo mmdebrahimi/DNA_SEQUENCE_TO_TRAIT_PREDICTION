@@ -1290,6 +1290,9 @@ Evidence Packets going forward (replaces prior Phase 1/2/3 ladder per Pending De
 | 979 | 2026-12-30 | write-plan | Flagged that K562 +0.0122 numerically collides with the bacterial G-A figure CLAUDE.md forbids quoting as a win | Different quantities, same value, OPPOSITE status (CI excludes vs includes zero; 10/10 vs 6/10) -- same trap class as the essentiality 0.911 case |
 | 980 | 2026-12-30 | edit-local-code | Corrected my runtime cause: fold 1 is NOT dearer (ratios 0.93-1.04x); the 554 s anchor was a LAPTOP number | Kaggle 1.96x faster for this workload; both my ETAs wrong, and a long ETA selects re-push, which burns a slug permanently |
 | 981 | 2026-12-30 | write-plan | Disclosed that the deployed human oracle refit on the FULL training split beats the frozen design bar's co-reported figure | +0.1326 HepG2 / +0.0729 K562 at the primary geometry, 6-11x the hybrid's contribution; extends the committed sample-size curve; bar NOT edited -- user authority |
+| 982 | 2026-12-30 | write-plan | RETRACTED row 981: the oracle train-size "free gain" breaks the generator/oracle independence contract | folds 1-6 are generator-reserved by design; the 0.07-0.13 is the PRICE of independence, and refitting on the full split would destroy the arm |
+| 983 | 2026-12-30 | run-tests | Paired per-fold geometry test (both runs share folds + seed) overturns my unpaired reading | HepG2 UNCHANGED (CI [-0.0013,+0.0105], 6/10); K562 WIDER (CI [-0.0108,-0.0021], 2/10) -> prediction FALSIFIED, and my "bar had a hole" claim WITHDRAWN |
+| 984 | 2026-12-30 | edit-local-code | Corrected the ETA memory: both estimates ran LONG, so the hazard is a hidden hung job, not a premature restart | also moved its MEMORY.md pointer from line 199 to 61, inside the ~198-line load window |
 <!-- project-state:end:action-log -->
 
 ## Open Questions for User
