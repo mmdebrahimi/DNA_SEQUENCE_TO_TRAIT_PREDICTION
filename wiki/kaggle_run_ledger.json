@@ -302,7 +302,7 @@
       "date": "2026-12-30",
       "kernel": "scripts/kaggle/human_oracle_hybrid_kernel.py",
       "did": "CPU-only re-push of the human hybrid arm after v1 died on ModuleNotFoundError('dna_decode'): glm.expression.kmer_feature delegates to glm.falsifier.kmer_features via an ABSOLUTE import that resolved locally only because the repo root was on sys.path. Dataset now ships a 3-file dna_decode alias tree with EMPTY __init__ files (the repo's own __init__ would pull the full API chain; only falsifier.kmer_features is reached). Verified the DATASET copy wins the import",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "produces": "wiki/human_oracle_hybrid_result_2026-12-30.json"
     },
     {
@@ -310,7 +310,7 @@
       "date": "2026-12-30",
       "kernel": "scripts/kaggle/human_oracle_hybrid_kernel.py",
       "did": "CPU-only COMPANION to human-oracle-hybrid-v2 on the design bar's PRIMARY geometry (element_200nt_adaptors_stripped). Same dataset, same code path; the kernel strips the 15 nt adaptors at runtime and REFUSES unless they are verifiably constant. Reconcile is NOT APPLICABLE by construction (every committed conv median on this panel is 230 nt), reported as no_incumbent_at_this_geometry rather than scored as a failure. Registered prediction in wiki/human_oracle_hybrid_geometry_scope_2026-12-30.json: the conv-minus-kmer6 gap NARROWS at 200 nt because part of kmer6's 230 nt edge is the constant-flank junction probe",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "produces": "wiki/human_oracle_hybrid_200nt_2026-12-30.json"
     }
   ],

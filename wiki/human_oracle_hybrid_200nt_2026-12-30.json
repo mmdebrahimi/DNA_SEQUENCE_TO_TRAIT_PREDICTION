@@ -1,0 +1,390 @@
+{
+  "bar": "wiki/human_oracle_hybrid_acceptance_bar.json",
+  "cells": {
+    "HepG2": {
+      "bootstrap": {
+        "ci_hi": 0.0055,
+        "ci_lo": -0.0003,
+        "mean": 0.0026,
+        "n_boot": 10000,
+        "n_folds": 10,
+        "seed": 606
+      },
+      "geometry": "element_200nt_adaptors_stripped",
+      "medians": {
+        "conv": 0.4827,
+        "gc": 0.2358,
+        "hybrid": 0.596,
+        "hybrid_minus_kmer6": 0.0032,
+        "kmer6": 0.5924
+      },
+      "per_fold": [
+        {
+          "conv": 0.4821,
+          "conv_minus_kmer6": -0.1043,
+          "conv_partial_given_composition": {
+            "covariate_note": "k=6 refused: 4096 covariates on ~6.1k test rows is rank-saturated; ladder owner is glm.genomewide.kmer_features (bacterial-comparable), the kmer6 ARM owner is glm.expression.kmer_feature (deployed oracle)",
+            "given_gc": 0.4298,
+            "given_k2": 0.4116,
+            "given_k3": 0.3726,
+            "given_k4": 0.3012,
+            "given_mono": 0.4243,
+            "n_test": 6146,
+            "raw": 0.4821
+          },
+          "conv_protocol": {
+            "device": "cpu",
+            "early_stopped": true,
+            "n_train": 43022,
+            "widths": [
+              6,
+              20,
+              75
+            ]
+          },
+          "fold": 1,
+          "gc": 0.2471,
+          "hybrid": 0.5926,
+          "hybrid_minus_kmer6": 0.0062,
+          "kmer6": 0.5864,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 235.1
+        },
+        {
+          "conv": 0.4814,
+          "conv_minus_kmer6": -0.1183,
+          "fold": 2,
+          "gc": 0.2281,
+          "hybrid": 0.5968,
+          "hybrid_minus_kmer6": -0.0029,
+          "kmer6": 0.5998,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 223.4
+        },
+        {
+          "conv": 0.4791,
+          "conv_minus_kmer6": -0.1116,
+          "fold": 3,
+          "gc": 0.2567,
+          "hybrid": 0.5927,
+          "hybrid_minus_kmer6": 0.002,
+          "kmer6": 0.5907,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 223.5
+        },
+        {
+          "conv": 0.4761,
+          "conv_minus_kmer6": -0.1215,
+          "fold": 4,
+          "gc": 0.2354,
+          "hybrid": 0.5968,
+          "hybrid_minus_kmer6": -0.0009,
+          "kmer6": 0.5976,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 257.0
+        },
+        {
+          "conv": 0.4962,
+          "conv_minus_kmer6": -0.0981,
+          "fold": 5,
+          "gc": 0.2347,
+          "hybrid": 0.6046,
+          "hybrid_minus_kmer6": 0.0104,
+          "kmer6": 0.5942,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 242.2
+        },
+        {
+          "conv": 0.4677,
+          "conv_minus_kmer6": -0.122,
+          "fold": 6,
+          "gc": 0.2301,
+          "hybrid": 0.5851,
+          "hybrid_minus_kmer6": -0.0046,
+          "kmer6": 0.5897,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 226.9
+        },
+        {
+          "conv": 0.4833,
+          "conv_minus_kmer6": -0.1018,
+          "fold": 7,
+          "gc": 0.2188,
+          "hybrid": 0.5894,
+          "hybrid_minus_kmer6": 0.0043,
+          "kmer6": 0.5851,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 245.7
+        },
+        {
+          "conv": 0.4899,
+          "conv_minus_kmer6": -0.1073,
+          "fold": 8,
+          "gc": 0.2362,
+          "hybrid": 0.602,
+          "hybrid_minus_kmer6": 0.0048,
+          "kmer6": 0.5972,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 234.8
+        },
+        {
+          "conv": 0.4844,
+          "conv_minus_kmer6": -0.1167,
+          "fold": 9,
+          "gc": 0.2415,
+          "hybrid": 0.6003,
+          "hybrid_minus_kmer6": -0.0008,
+          "kmer6": 0.6011,
+          "n_test": 6146,
+          "n_train": 55317,
+          "seconds": 208.6
+        },
+        {
+          "conv": 0.4866,
+          "conv_minus_kmer6": -0.1012,
+          "fold": 10,
+          "gc": 0.2388,
+          "hybrid": 0.5953,
+          "hybrid_minus_kmer6": 0.0076,
+          "kmer6": 0.5878,
+          "n_test": 6149,
+          "n_train": 55314,
+          "seconds": 218.8
+        }
+      ],
+      "reconcile": {
+        "applicable": false,
+        "conv_median_committed_230nt_for_reference_only": 0.4853,
+        "conv_median_here": 0.4827,
+        "detail": "every committed conv median on this panel (HepG2 0.4853 / K562 0.5237) is 230 nt; no 200 nt incumbent exists",
+        "gc_median_here": 0.2358,
+        "pass": true,
+        "reason": "no_incumbent_at_this_geometry",
+        "source": "eukaryotic_arm_result_HepG2_2026-11-01.json"
+      },
+      "status": "SCORED",
+      "strip": {
+        "flank3": "CATTGCGTGAACCGA",
+        "flank3_distinct": 1,
+        "flank5": "AGGACCGGATCAACT",
+        "flank5_distinct": 1,
+        "flank_nt": 15,
+        "stripped_length": 200
+      },
+      "verdict": "HYBRID_NEUTRAL",
+      "verdict_detail": "the two arms are REDUNDANT as judges: no detectable complementarity. A real outcome -- it retires the hybrid question on this rung and leaves the deployed oracle justified"
+    },
+    "K562": {
+      "bootstrap": {
+        "ci_hi": 0.0144,
+        "ci_lo": 0.0091,
+        "mean": 0.0117,
+        "n_boot": 10000,
+        "n_folds": 10,
+        "seed": 606
+      },
+      "geometry": "element_200nt_adaptors_stripped",
+      "medians": {
+        "conv": 0.4982,
+        "gc": 0.2182,
+        "hybrid": 0.5939,
+        "hybrid_minus_kmer6": 0.0124,
+        "kmer6": 0.5815
+      },
+      "per_fold": [
+        {
+          "conv": 0.5044,
+          "conv_minus_kmer6": -0.0793,
+          "conv_partial_given_composition": {
+            "covariate_note": "k=6 refused: 4096 covariates on ~6.1k test rows is rank-saturated; ladder owner is glm.genomewide.kmer_features (bacterial-comparable), the kmer6 ARM owner is glm.expression.kmer_feature (deployed oracle)",
+            "given_gc": 0.4619,
+            "given_k2": 0.4506,
+            "given_k3": 0.4396,
+            "given_k4": 0.3848,
+            "given_mono": 0.4646,
+            "n_test": 9833,
+            "raw": 0.5044
+          },
+          "conv_protocol": {
+            "device": "cpu",
+            "early_stopped": true,
+            "n_train": 68831,
+            "widths": [
+              6,
+              20,
+              75
+            ]
+          },
+          "fold": 1,
+          "gc": 0.2444,
+          "hybrid": 0.5982,
+          "hybrid_minus_kmer6": 0.0145,
+          "kmer6": 0.5837,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 428.6
+        },
+        {
+          "conv": 0.4959,
+          "conv_minus_kmer6": -0.0982,
+          "fold": 2,
+          "gc": 0.2164,
+          "hybrid": 0.5999,
+          "hybrid_minus_kmer6": 0.0059,
+          "kmer6": 0.594,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 400.0
+        },
+        {
+          "conv": 0.4792,
+          "conv_minus_kmer6": -0.0936,
+          "fold": 3,
+          "gc": 0.2138,
+          "hybrid": 0.581,
+          "hybrid_minus_kmer6": 0.0082,
+          "kmer6": 0.5728,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 436.5
+        },
+        {
+          "conv": 0.4818,
+          "conv_minus_kmer6": -0.0975,
+          "fold": 4,
+          "gc": 0.2052,
+          "hybrid": 0.5842,
+          "hybrid_minus_kmer6": 0.0049,
+          "kmer6": 0.5792,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 394.9
+        },
+        {
+          "conv": 0.5032,
+          "conv_minus_kmer6": -0.0666,
+          "fold": 5,
+          "gc": 0.2122,
+          "hybrid": 0.5899,
+          "hybrid_minus_kmer6": 0.02,
+          "kmer6": 0.5698,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 451.6
+        },
+        {
+          "conv": 0.489,
+          "conv_minus_kmer6": -0.0798,
+          "fold": 6,
+          "gc": 0.2231,
+          "hybrid": 0.5817,
+          "hybrid_minus_kmer6": 0.0129,
+          "kmer6": 0.5688,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 458.3
+        },
+        {
+          "conv": 0.5006,
+          "conv_minus_kmer6": -0.0854,
+          "fold": 7,
+          "gc": 0.2354,
+          "hybrid": 0.598,
+          "hybrid_minus_kmer6": 0.012,
+          "kmer6": 0.586,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 459.8
+        },
+        {
+          "conv": 0.4938,
+          "conv_minus_kmer6": -0.0766,
+          "fold": 8,
+          "gc": 0.2287,
+          "hybrid": 0.5852,
+          "hybrid_minus_kmer6": 0.0148,
+          "kmer6": 0.5704,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 409.2
+        },
+        {
+          "conv": 0.5005,
+          "conv_minus_kmer6": -0.0846,
+          "fold": 9,
+          "gc": 0.2112,
+          "hybrid": 0.5979,
+          "hybrid_minus_kmer6": 0.0128,
+          "kmer6": 0.5851,
+          "n_test": 9833,
+          "n_train": 88499,
+          "seconds": 453.9
+        },
+        {
+          "conv": 0.5059,
+          "conv_minus_kmer6": -0.0843,
+          "fold": 10,
+          "gc": 0.22,
+          "hybrid": 0.6009,
+          "hybrid_minus_kmer6": 0.0107,
+          "kmer6": 0.5902,
+          "n_test": 9835,
+          "n_train": 88497,
+          "seconds": 415.7
+        }
+      ],
+      "reconcile": {
+        "applicable": false,
+        "conv_median_committed_230nt_for_reference_only": 0.5237,
+        "conv_median_here": 0.4982,
+        "detail": "every committed conv median on this panel (HepG2 0.4853 / K562 0.5237) is 230 nt; no 200 nt incumbent exists",
+        "gc_median_here": 0.2182,
+        "pass": true,
+        "reason": "no_incumbent_at_this_geometry",
+        "source": "eukaryotic_arm_result_K562_2026-11-01.json"
+      },
+      "status": "SCORED",
+      "strip": {
+        "flank3": "CATTGCGTGAACCGA",
+        "flank3_distinct": 1,
+        "flank5": "AGGACCGGATCAACT",
+        "flank5_distinct": 1,
+        "flank_nt": 15,
+        "stripped_length": 200
+      },
+      "verdict": "HYBRID_ADDS",
+      "verdict_detail": "the conv carries judge-relevant signal the deployed 6-mer oracle lacks; changing the deployed judge is a USER AUTHORITY CALL, surfaced not taken"
+    }
+  },
+  "date": "2026-12-31",
+  "dry_run": false,
+  "failed_gates": [],
+  "geometry": "element_200nt_adaptors_stripped",
+  "input_sha256": "c0970b815cc674f1ef1b51b29545c534e4e8217e71bd26d04ae9cfa9d3fa8eca",
+  "module_sha256": {
+    "deconfound.py": "4aacee6901b314f147da63f12fdd34bee8d84d9b53cf956a4478002764404896",
+    "dna_decode/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dna_decode/glm/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dna_decode/glm/falsifier.py": "66b563409be02f59a86957a47869d58292e3f10bbe2badfe8d8bd2d9f9c1ca59",
+    "glm/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "glm/encoder.py": "b2b7e6d52dff182d7df242f28fb533109db5c1258df8ce7158d7ed6f250862bc",
+    "glm/expression.py": "7aa1f9c83f5db3797b6ea95aeee07169858ae72d643e607c684e565c65a33e6b",
+    "glm/genomewide.py": "f162d1173835027b744ef31db99684924fb829e6d4443b3bb084c24448046e39"
+  },
+  "schema": "human-oracle-hybrid-result-v1",
+  "seed": 606,
+  "wall_seconds": 6631.8,
+  "widths": [
+    6,
+    20,
+    75
+  ]
+}
