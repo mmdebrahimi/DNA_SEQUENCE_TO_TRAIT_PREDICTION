@@ -1,0 +1,66 @@
+{
+  "record": "conditioning-closes-most-of-the-distributional-gap-2026-12-31",
+  "verdict": "AT_THE_ORACLES_ORDER_THE_CONDITIONING_CLOSES_70_PERCENT_OF_WHAT_NO_INFORMATION_LEAVES",
+  "cost": "free. No GPU. Two local measurements over files already fetched.",
+  "WHY_THIS_WAS_WORTH_DOING": "two honest limits I had NAMED myself were still open: the GC comparison was 8 draws against 1, and the k-mer order measurement had been run on the conditioned arm only, so its '2 to 6 times the floor' had no reference point other than a perfect 1.",
+  "MEASUREMENT_1_the_GC_comparison_is_now_SYMMETRIC": {
+    "both_sides": "9600 sequences, 1920 per band, 8 draws each",
+    "real_training_data": {
+      "span": 0.0576,
+      "reproduces_dip": true
+    },
+    "run_A": {
+      "span": 0.0541,
+      "in_SE": 15.7,
+      "reproduces_dip": true
+    },
+    "control": {
+      "span": -0.0021,
+      "in_SE": -0.7,
+      "reproduces_dip": false
+    },
+    "note": "the one-draw control reading (-0.0075 at -0.9 SE) and the eight-draw reading agree, so the asymmetry I flagged did not change the conclusion -- it is simply closed now."
+  },
+  "MEASUREMENT_2_the_control_at_the_SAME_k_mer_orders": {
+    "median_ratio_to_a_matched_disjoint_real_floor": {
+      "k1": {
+        "run_A": 6.21,
+        "control": 6.84,
+        "control_worse_by": "1.1x"
+      },
+      "k4": {
+        "run_A": 4.04,
+        "control": 12.38,
+        "control_worse_by": "3.1x"
+      },
+      "k6": {
+        "run_A": 2.02,
+        "control": 4.86,
+        "control_worse_by": "2.4x"
+      }
+    },
+    "fraction_of_the_no_information_excess_that_conditioning_CLOSES": {
+      "k1": "20%",
+      "k4": "70%",
+      "k6": "70%",
+      "arithmetic": "(control - floor) minus (run A - floor), over (control - floor), on mean distances"
+    },
+    "THE_REFRAMING_this_forces": "my earlier reading was 'the gap is present at EVERY order, 2 to 6 times its own floor'. That figure STANDS and is not retracted -- but it had no control, so 2x was being read against a perfect 1x. Against a no-information model sitting at 4.86x, run A's 2.02x is most of the distance CLOSED rather than a deficit. Both statements are true; the second is the more useful one and it could not be seen without the control.",
+    "and_it_is_an_INDEPENDENT_confirmation": "this says the conditioning does real work measured on COMPOSITION, with no oracle involved at all. The 4.4-SE oracle result and this are two different instruments agreeing.",
+    "why_k1_closes_only_20_percent": "single-base composition is nearly matched by both arms -- the control sits flat at about 0.527 GC against real bands running 0.51 to 0.57, so on AVERAGE it is not far off even with no information. There is little excess there to close."
+  },
+  "MY_PREDICTION_SCORED_partly_right": {
+    "what_I_registered_before_running": "the control's per-band distance should show a U-shape -- worse at bands 0 and 4, better in the middle -- because every control band is the same distribution while the real bands differ. Run A's should be flatter.",
+    "at_k1_PARTLY_RIGHT": "per-band ratios 6.8 / 11.9 / 2.9 / 4.1 / 28.5 -- band 4 is dramatically the worst and band 2 the best, a rough U, but band 1 is also bad so the shape is not clean.",
+    "at_k6_WRONG": "per-band distances 0.255 / 0.292 / 0.280 / 0.280 / 0.244 -- FLAT, not U-shaped. The generator's GENERAL failure to match real 6-mer statistics swamps the per-band differences entirely at that order.",
+    "the_mechanism_that_explains_both": "at k=1 the only thing distinguishing real bands is GC, so band differences dominate the distance and the U appears. At k=4 and k=6 the general deficit is several times larger than any band difference, so it flattens."
+  },
+  "a_caveat_carried_forward": "the control's ratio is NON-MONOTONE in k (6.84, 12.38, 4.86, peaking at k=4) for the same floor-inflation reason recorded earlier: the floor grows 21x from k=1 to k=6 while the distances grow less, so ratios compress at high k. Compare ARMS at a fixed k, never orders against each other.",
+  "honest_limits": [
+    "ONE checkpoint per arm; neither B nor C is measured this way.",
+    "the real side is the training folds the generator saw, so this is reproduction, not generalisation.",
+    "a frequency profile says nothing about positional or motif structure.",
+    "70% closed is a distance figure; it does not translate into 70% of the oracle's score gap, and the oracle still reads the generator at 12.8% of ceiling against the 4-mer null's 42.2%."
+  ],
+  "frozen_surface": "untouched"
+}

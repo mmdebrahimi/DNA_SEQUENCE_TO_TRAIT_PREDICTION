@@ -1,0 +1,132 @@
+{
+  "record": "kmer-gap-at-the-oracles-order-v1",
+  "cell": "K562",
+  "n_per_band_each_side": 1920,
+  "orders": [
+    1,
+    4,
+    6
+  ],
+  "median_ratio_by_order": {
+    "1": 6.85,
+    "4": 12.378,
+    "6": 4.865
+  },
+  "by_order": [
+    {
+      "k": 1,
+      "by_band": [
+        {
+          "band": 0,
+          "distance": 0.01757,
+          "floor": 0.00257,
+          "ratio": 6.85
+        },
+        {
+          "band": 1,
+          "distance": 0.03182,
+          "floor": 0.00267,
+          "ratio": 11.933
+        },
+        {
+          "band": 2,
+          "distance": 0.008,
+          "floor": 0.00278,
+          "ratio": 2.88
+        },
+        {
+          "band": 3,
+          "distance": 0.01355,
+          "floor": 0.00334,
+          "ratio": 4.062
+        },
+        {
+          "band": 4,
+          "distance": 0.04155,
+          "floor": 0.00146,
+          "ratio": 28.439
+        }
+      ],
+      "median_ratio": 6.85,
+      "mean_ratio": 10.833
+    },
+    {
+      "k": 4,
+      "by_band": [
+        {
+          "band": 0,
+          "distance": 0.17853,
+          "floor": 0.01859,
+          "ratio": 9.603
+        },
+        {
+          "band": 1,
+          "distance": 0.2082,
+          "floor": 0.014,
+          "ratio": 14.87
+        },
+        {
+          "band": 2,
+          "distance": 0.20191,
+          "floor": 0.01631,
+          "ratio": 12.378
+        },
+        {
+          "band": 3,
+          "distance": 0.20267,
+          "floor": 0.01371,
+          "ratio": 14.785
+        },
+        {
+          "band": 4,
+          "distance": 0.17805,
+          "floor": 0.02048,
+          "ratio": 8.694
+        }
+      ],
+      "median_ratio": 12.378,
+      "mean_ratio": 12.066
+    },
+    {
+      "k": 6,
+      "by_band": [
+        {
+          "band": 0,
+          "distance": 0.25467,
+          "floor": 0.05521,
+          "ratio": 4.613
+        },
+        {
+          "band": 1,
+          "distance": 0.29235,
+          "floor": 0.05541,
+          "ratio": 5.277
+        },
+        {
+          "band": 2,
+          "distance": 0.27954,
+          "floor": 0.05692,
+          "ratio": 4.912
+        },
+        {
+          "band": 3,
+          "distance": 0.27952,
+          "floor": 0.05746,
+          "ratio": 4.865
+        },
+        {
+          "band": 4,
+          "distance": 0.24407,
+          "floor": 0.05932,
+          "ratio": 4.114
+        }
+      ],
+      "median_ratio": 4.865,
+      "mean_ratio": 4.756
+    }
+  ],
+  "escalation_rule_fixed_in_advance": "k=6 median ratio > 2x the max of k=1 and k=4",
+  "verdict": "THE_GAP_IS_NOT_ORDER_SPECIFIC_UP_TO_THE_ORACLES_ORDER",
+  "floor_is": "two DISJOINT real subsamples of the same size as the generated side; one is the reference, the other measures real-vs-real distance at that n",
+  "what_this_does_NOT_say": "nothing about whether a longer run helps. It localises the composition deficit by order, or shows it is not localisable."
+}
