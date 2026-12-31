@@ -1,0 +1,86 @@
+{
+  "schema": "human-oracle-hybrid-acceptance-bar-v1",
+  "arm": "human-oracle-hybrid-conv-plus-kmer6",
+  "frozen": "2026-12-30",
+  "criterion": "ceiling: best achievable judge of human lentiMPRA element activity from sequence",
+  "question": "The human rung carries TWO independent learned arms that have NEVER been compared on shared splits, and the project deploys the weaker-evidenced one as its judge. Are they REDUNDANT or COMPLEMENTARY?",
+  "why_now": [
+    "The deployed human oracle is a 6-mer ridge -- PURE COMPOSITION (wiki/glm_human_activity_oracle_2026-11-22.json).",
+    "Today's bacterial result measured that a learned encoder's gain SURVIVES removing composition up to all 256 tetranucleotides, 9 of 9 seeds (wiki/finetune_composition_partial_2026-12-30.json). That makes 'is the human conv redundant with the human 6-mer?' an open and answerable question, not a guess.",
+    "This repo already has the measured precedent that the answer can be YES-COMPLEMENTARY on the bacterial rung: glm_tile_hybrid_arm_2026-10-14 found conv alone LOSES to the biophysical scalar and still lifts it +0.0339, 10/10 seeds.",
+    "Every downstream human design claim rests on this judge, so improving it is upstream of the design work the 2026-11-26 redirect left open ('use lentiMPRA only for per-cell oracle and design-to-spec work')."
+  ],
+  "frozen_before": [
+    "any hybrid number on human sequence existed",
+    "any conv-vs-kmer6 same-split comparison existed",
+    "any partial correlation of the human conv given the 6-mer block existed"
+  ],
+  "primary_measurement": {
+    "what": "hybrid_minus_kmer6",
+    "definition": "Spearman(rank-average(conv, kmer6), measured activity) minus Spearman(kmer6, measured activity), per published fold, on IDENTICAL train/test rows.",
+    "comparator_is_the_DEPLOYED_incumbent_on_purpose": "kmer6 is the judge actually in use for HepG2 and K562, so the decision at stake is 'should the deployed oracle change'. Using max(conv, kmer6) per fold instead would be a winner's-curse comparator -- a per-fold max is selection-inflated.",
+    "splits": "the panel's own published fold assignment (Table S9 `fold` column) -- the same splits the 2026-11-01 eukaryotic arm used",
+    "uncertainty": "paired bootstrap over the 10 folds, n_boot 10000, seed 606 (the eukaryotic arm's seed, reused so the instrument is unchanged); the CI is the verdict input, never the point"
+  },
+  "check_order": [
+    "INDETERMINATE_NO_FOLDS",
+    "INDETERMINATE_DEGENERATE_TARGET",
+    "INDETERMINATE_NOT_ANCHORED",
+    "HYBRID_ADDS",
+    "HYBRID_HURTS",
+    "HYBRID_NEUTRAL"
+  ],
+  "outcomes": {
+    "INDETERMINATE_NO_FOLDS": {
+      "predicate": "the published fold assignment does not resolve onto the loaded rows, or any fold leaves an empty side",
+      "meaning": "scoring on splits of my own invention would silently change what the incumbent arm's folds mean; refuse instead"
+    },
+    "INDETERMINATE_DEGENERATE_TARGET": {
+      "predicate": "activity mode-share > 0.25 or fewer than 20 distinct levels",
+      "meaning": "the shipped assay_degeneracy bar, IMPORTED not restated. CcdB posted this project's best-looking number purely because 79.3% of its values sat at a ceiling."
+    },
+    "INDETERMINATE_NOT_ANCHORED": {
+      "predicate": "the harness's conv median Spearman differs from the committed eukaryotic-arm median by more than 0.0200 in either cell (HepG2 0.4853, K562 0.5237)",
+      "meaning": "the comparison may still be INTERNALLY valid -- both arms ran on identical folds -- but it is not anchored to the incumbent, so the hybrid delta cannot be read against this project's other human numbers. Report the delta, withhold the verdict.",
+      "deliberately_not_void": "a reconcile failure is a provenance failure, not a validity failure. Voiding the run would discard a real internally-controlled measurement."
+    },
+    "HYBRID_ADDS": {
+      "predicate": "paired-bootstrap CI lower bound of hybrid_minus_kmer6 > 0",
+      "meaning": "the conv carries judge-relevant signal the deployed 6-mer oracle lacks. The deployed human oracle should change. THAT CHANGE IS A USER AUTHORITY CALL, surfaced not taken -- it re-defines the judge every downstream human design claim rests on."
+    },
+    "HYBRID_HURTS": {
+      "predicate": "paired-bootstrap CI upper bound of hybrid_minus_kmer6 < 0",
+      "meaning": "naive rank-averaging degrades the deployed judge on this substrate. The bacterial HYBRID_ADDS pattern does NOT transfer, and that non-transfer is the result."
+    },
+    "HYBRID_NEUTRAL": {
+      "predicate": "the CI contains 0",
+      "meaning": "the two arms are REDUNDANT as judges: no detectable complementarity. A real outcome, not a failure -- it retires the hybrid question on this rung and leaves the deployed oracle justified."
+    }
+  },
+  "secondary_measurements": [
+    {
+      "what": "conv_given_kmer6_partial",
+      "definition": "covariate_adjusted_spearman(measured, conv_pred, kmer6_feature_block) -- the direct human analogue of today's bacterial composition grading",
+      "status": "reported, NEVER a verdict input",
+      "why_not_primary": "it answers 'does the conv carry non-compositional signal', which is a mechanism question. The DECISION question is whether combining them produces a better judge, and a non-zero partial does not entail a better combination."
+    },
+    {
+      "what": "conv_minus_kmer6",
+      "definition": "each arm alone on identical folds",
+      "status": "reported, NEVER a verdict input",
+      "why_not_primary": "the published numbers were measured on DIFFERENT splits (the oracle trains on folds 7+8 = ~12k rows; the eukaryotic arm used 10-fold CV = ~55k rows), so the apparent near-tie between 0.4929 and 0.4853 on HepG2 is NOT a like-for-like comparison and this arm is the first that will be."
+    }
+  ],
+  "honest_limits_fixed_in_advance": [
+    "TWO CELLS, ONE ASSAY, ONE PANEL. HepG2 and K562 share a library and a lab; WTC11 is excluded because its 4,612 oracle-train rows reverse the k-mer order (wiki/human_oracle_kmer6_sample_size_2026-11-23.json) and would confound a hybrid reading with a sample-size artifact.",
+    "The conv's hyperparameters were chosen on the BACTERIAL rung and are reused unchanged. That is the honest apples-to-apples choice for a method-class comparison and it is NOT a tuned human model.",
+    "A rank-average is the NAIVE combiner. A negative result bounds naive rank-averaging, never 'combination' in general -- this project has already measured that a FITTED combiner can reach a blind spot a fixed one cannot (wiki/crossprotein_combiner_2026-12-29.json), and that the fitted version then failed its own deployability test.",
+    "No percent-of-ceiling figure is quoted anywhere in this arm. The human panel has no replicate-derived ceiling on this host, and F8 forbids a single fraction against a pooled ceiling even where one exists.",
+    "Spearman only. The published Table S6 incumbents (Enformer, MPRALegNet, Sei, MPRAnn) NEVER STATE THEIR METRIC, so no head-to-head against them is computed and none informs a predicate."
+  ],
+  "placement": {
+    "host": "Kaggle CPU kernel, enable_gpu false",
+    "why": "the eukaryotic arm measured 2294 s per cell for the conv alone on this laptop's CPU; adding a 4096-feature 6-mer ridge over ~55k training rows per fold puts both cells well into the hours. That is heavy by the standing compute-placement rule and must not run on this laptop, where a peer session runs concurrently.",
+    "gpu_quota_unaffected": "a CPU kernel spends none of the 5.72 remaining GPU hours"
+  }
+}
