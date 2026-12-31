@@ -71,5 +71,17 @@
     "the 36000 point comes from run A's weights and the rest from its continuation, so the five points are NOT independent -- they share everything up to 36000. That is the right design for a within-trajectory question and the wrong one for a between-run claim.",
     "a slope fitted to five points spanning 72000 steps extrapolated to 360000 is an extrapolation, and will be labelled one."
   ],
-  "frozen_surface": "untouched"
+  "frozen_surface": "untouched",
+  "ADDENDUM_2026-12-31_a_SECOND_instrument_added_before_any_data_exists": {
+    "what_changed": "NOTHING in the primary reading. The five ordered outcomes above are byte-unchanged and still decide the verdict. This adds a SECOND readout that costs nothing and was not available when the primary was frozen.",
+    "the_second_readout": "each checkpoint's eight draws also get a per-band 6-mer profile distance, measured by scripts/is_the_score_a_function_of_sixmer_distance.py at n=600 per band against the held bands with a disjoint matched floor. That is string counting -- seconds, no oracle.",
+    "why_it_is_worth_registering_now": "today's measurement found the oracle score to be a FUNCTION of that distance, with the generator landing 0.9 SE from the curve. But that was fitted and tested on ONE checkpoint. Four checkpoints at four training durations are an OUT-OF-SAMPLE test of the same claim, for free, on data that does not exist yet.",
+    "PRE_REGISTERED_SECOND_READING": {
+      "TWO_INSTRUMENTS_AGREE": "distance falls as score rises across the four checkpoints, and each checkpoint sits within 2 SE of what its distance predicts from the rung curve. The function claim survives out-of-sample and the cheap proxy is trustworthy for future runs.",
+      "INSTRUMENTS_DIVERGE": "score moves while distance does not, or the reverse. Then the function claim is IN-SAMPLE ONLY and today's headline must be scoped to the single checkpoint it was measured on. This is the outcome that would correct me.",
+      "BOTH_FLAT": "neither moves -- consistent with the primary DURATION_IS_FLAT outcome and adds nothing beyond corroborating it with a second instrument."
+    },
+    "what_this_canNOT_do": "it cannot RESCUE a flat primary. If the oracle score does not move, a moving distance does not mean the generator improved at the thing being measured -- the bar is the oracle score and the distance is a proxy for it, never a substitute.",
+    "the_saturation_limit_still_applies": "the proxy stops discriminating near 1.0x the floor. Run A is at 1.40x, so all four checkpoints are expected to stay in the range where it works, but if any lands under ~1.05x its distance reading must be treated as saturated, not as a good score."
+  }
 }
