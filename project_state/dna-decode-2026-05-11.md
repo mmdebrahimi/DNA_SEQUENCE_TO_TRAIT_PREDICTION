@@ -1305,6 +1305,9 @@ Evidence Packets going forward (replaces prior Phase 1/2/3 ladder per Pending De
 | 994 | 2026-12-30 | run-tests | Closed my own flagged gap: measured oracle B's ceiling spread instead of standing in kmer6's | K562 sd 0.0192, HepG2 0.0222 -- SMALLER than the 0.025 stand-in, as expected for 256 features vs 4096 |
 | 995 | 2026-12-30 | write-plan | Found that the cross-oracle claim I published DID NOT HOLD on the numbers I had | HepG2 sat at 2.87 sd against the 3 sd bar I proposed one tick earlier; corrected it clears at 3.92 sd. Either correction alone rescues it, so the conclusion is robust -- but the published combination was the failing one |
 | 996 | 2026-12-30 | edit-local-code | Decomposed the two corrections before publishing, catching my own conflation | a first draft credited the whole move to the sd alone; the ceiling estimator (single-draw 0.4291 -> all-records 0.4137) contributes as much |
+| 997 | 2026-12-30 | research | Swept whether the selection-gaming hole exists in any other arm; read the nearest sibling directly rather than trusting the grep | HUMAN-ARM ONLY. The bacterial selection arm is immune BY CONSTRUCTION: it scores picks by MEASURED expression, so the oracle is the selector and never the scorer |
+| 998 | 2026-12-30 | write-plan | Reframed my own tick-107/108 finding: the human bar did not CHOOSE oracle-as-scorer, it was FORCED into it | novel generated sequence has no MPRA reading, so there is nothing to score it by except a prediction. The bacterial arm selects from an already-measured library and got the gaming-proof form free |
+| 999 | 2026-12-30 | write-plan | Consequence: the guards are not belt-and-braces, they are the whole substitute for a measurement that cannot exist | raises the tripwire's importance and makes the cross-oracle residual EXPECTED -- two predictions of one unmeasured quantity cannot replace measuring it |
 <!-- project-state:end:action-log -->
 
 ## Open Questions for User
