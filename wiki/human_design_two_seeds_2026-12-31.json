@@ -1,0 +1,63 @@
+{
+  "record": "human-design-two-seeds-2026-12-31",
+  "headline": "TWO_SEEDS_DIFFER_THREEFOLD_AND_NEITHER_APPROACHES_THE_4MER_NULL",
+  "THE_TWO_MEASUREMENTS": {
+    "seed_0": {
+      "monotonicity": 0.0332,
+      "top_target_lift": 0.0457,
+      "margin_over_matched_uniform_control": 0.0031,
+      "margin_as_multiple_of_the_statistics_own_noise": 0.12,
+      "copying": "AT_OR_BELOW_REAL_LEVEL (14.0 vs real 14.0 vs uniform 13.0 bp)"
+    },
+    "seed_1": {
+      "monotonicity": 0.0948,
+      "top_target_lift": 0.138,
+      "margin_over_matched_uniform_control": 0.0647,
+      "margin_as_multiple_of_the_statistics_own_noise": 2.55,
+      "copying": "AT_CHANCE_LEVEL_NO_SHARED_CONTENT (13.0 vs real 14.0 vs uniform 13.0 bp)",
+      "predicted_activity_by_requested_band": [
+        -0.1346,
+        -0.24,
+        -0.0311,
+        -0.0372,
+        0.0034
+      ]
+    },
+    "shared_control": {
+      "matched_uniform_same_n": 0.0301,
+      "uniform_lift": 0.0269
+    },
+    "ratio_seed1_over_seed0": 2.86,
+    "two_seed_spread_INCOMPLETE": {
+      "mean": 0.064,
+      "sd": 0.0436,
+      "range": [
+        0.0332,
+        0.0948
+      ],
+      "why_no_verdict": "the frozen rule requires THREE real seeds plus the shuffled-label control and returns INSUFFICIENT_SEEDS below that. Seed 2 is training; the control has not run."
+    },
+    "both_remain_far_below_the_comparators": {
+      "stratified_4mer_null": 0.2073,
+      "real_ceiling": 0.4912
+    }
+  },
+  "WHY_THE_THREEFOLD_SPREAD_IS_THE_FINDING": {
+    "the_configurations_are_identical": "same cell, size, shard checksum, step count, batch, learning rate, samples per band, sampling steps and validation split seed -- verified field by field against the real manifests. The SEED is the only difference.",
+    "the_consequence_for_single_run_reading": "seed 0's margin over its own noise control is 0.12x the statistic's known seed-to-seed noise; seed 1's is 2.55x. Those two runs would be read completely differently in isolation, and nothing but the seed separates them.",
+    "this_is_why_the_3_seed_design_exists": "not ceremony. A single run of this arm is not interpretable, and had seed 1 been the first one scored it would have looked like a result.",
+    "it_does_NOT_mean_the_generator_works": "0.0948 is still less than half the 4-mer Markov null and under a fifth of the ceiling. Neither seed is near either comparator."
+  },
+  "THE_LADDER_FIX_IS_LOAD_BEARING_AND_THIS_RUN_PROVES_IT": {
+    "run_B_verdict": "REFUSED on both null estimators -- correct: one run has no spread, so a margin has no scale.",
+    "under_the_OLD_rule": "`monotonicity > 0` would have graded 0.0948 as DESIGNS_TO_SPEC, whose shipped prose reads 'the generator hits the target and target-hitting is real'. For a value less than half the 4-mer null.",
+    "a_stale_artifact_was_found_and_removed": "run A's score file still carried the pre-fix verdict DESIGNS_TO_SPEC_NOT_BEYOND_4MERS because it was scored BEFORE the ladder was corrected. An artifact restating a retracted verdict is exactly what gets quoted later, so it was re-scored under the fixed instrument rather than left to be read."
+  },
+  "INSTRUMENT_VALIDATED_INDEPENDENTLY_TWICE": "both runs refit the oracle from scratch and both reconciled EXACTLY against the committed held-out figure: 0.4912 vs 0.4912, delta 0.0000. A third independent reconcile is running.",
+  "what_is_still_missing": [
+    "seed 2 (run C, started 07:11:31, due ~08:18)",
+    "the shuffled-label control (run D) -- it is evaluated FIRST and can withhold every real number",
+    "the set-level verdict, which only scripts/score_run_set.py produces"
+  ],
+  "frozen_surface": "untouched"
+}
