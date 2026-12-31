@@ -37,9 +37,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-#: Where the 36,000-step anchor is READ from. Both are committed artifacts of the same cell.
-ANCHOR_SPREAD = ROOT / "wiki" / "human_sampling_spread_2026-12-31.json"
-ANCHOR_DIST = ROOT / "wiki" / "kmer_gap_at_oracle_order_2026-12-31.json"
+#: Where the 36,000-step anchor is READ from, PER ARM. Both members of a pair are committed
+#: artifacts measured on the same cell, the same geometry and the same oracle.
+#:
+#: THE ANCHOR IS KEYED BY ARM BECAUSE NOTHING ELSE DISTINGUISHES THE ARMS. Measured on the
+#: committed artifacts: the conditioned and shuffled-label spread files carry the IDENTICAL
+#: `record` string ("human-sampling-spread-at-fixed-weights-v1") and the IDENTICAL geometry
+#: (per_bin 240, n_bins 5, n_per_band_each_side 1920). So `check_geometry` -- the one guard
+#: this assembler already had -- is BLIND to an arm mismatch by construction, and so is any
+#: check on the record name. Hardcoding one pair meant pointing this script at the shuffled
+#: draws would have spliced a CONDITIONED first rung (+0.0631) onto four SHUFFLED rungs and
+#: scored the step from one arm to the other as if it were a step in training duration.
+ARM_ANCHORS = {
+    "conditioned": (
+        ROOT / "wiki" / "human_sampling_spread_2026-12-31.json",
+        ROOT / "wiki" / "kmer_gap_at_oracle_order_2026-12-31.json",
+    ),
+    "no_information_shuffled_labels": (
+        ROOT / "wiki" / "human_control_sampling_spread_2026-12-31.json",
+        ROOT / "wiki" / "kmer_gap_control_2026-12-31.json",
+    ),
+}
 ANCHOR_STEP = 36000
 #: The oracle's own order. The secondary readout is about THIS k, not k=1 or k=4.
 ORACLE_K = 6
@@ -73,8 +91,47 @@ def median_distance_at_k(dist_record: dict, k: int = ORACLE_K) -> tuple[float, f
     return statistics.median(dists), row["median_ratio"], int(n)
 
 
-def read_anchor() -> dict:
-    """The 36k point, from the artifacts that measured it."""
+def detect_arm(draws_root: Path, steps: list[int]) -> str:
+    """The arm the DRAWS were produced under, read from their own run manifests.
+
+    Every manifest in every step directory must agree. A mixed set is refused rather than
+    resolved by majority: two arms in one curve is not a curve, and picking the commoner one
+    would silently discard the minority while still producing a scoreable file."""
+    arms: dict[str, list[str]] = {}
+    for st in steps:
+        d = draws_root / ("draws_step%d" % st)
+        mans = sorted(d.glob("run_manifest_*.json")) if d.is_dir() else []
+        if not mans:
+            raise AssemblyRefused(
+                "no run manifests under %s, so the arm cannot be read. The arm is not "
+                "inferable from the sample files -- refusing rather than assuming one." % d)
+        for m in mans:
+            rec = json.loads(m.read_text(encoding="utf-8"))
+            arm = rec.get("arm")
+            if not arm:
+                raise AssemblyRefused(
+                    "%s states no arm. An unlabelled draw cannot be matched to an anchor." % m.name)
+            arms.setdefault(arm, []).append(m.name)
+    if len(arms) > 1:
+        detail = "; ".join("%s (%d draws, e.g. %s)" % (k, len(v), v[0])
+                           for k, v in sorted(arms.items()))
+        raise AssemblyRefused(
+            "the draws span MORE THAN ONE ARM: %s. A curve built across arms measures the arm "
+            "change, not the step change." % detail)
+    arm = next(iter(arms))
+    if arm not in ARM_ANCHORS:
+        raise AssemblyRefused(
+            "draws are from arm %r, which has no committed 36k anchor. Known arms: %s. "
+            "Refusing rather than borrowing another arm's anchor."
+            % (arm, ", ".join(sorted(ARM_ANCHORS))))
+    return arm
+
+
+def read_anchor(arm: str) -> dict:
+    """The 36k point for THIS ARM, from the artifacts that measured it."""
+    if arm not in ARM_ANCHORS:
+        raise AssemblyRefused("no anchor registered for arm %r" % arm)
+    ANCHOR_SPREAD, ANCHOR_DIST = ARM_ANCHORS[arm]
     sp = json.loads(ANCHOR_SPREAD.read_text(encoding="utf-8"))
     ds = json.loads(ANCHOR_DIST.read_text(encoding="utf-8"))
     n_draws = len(sp["draws"])
@@ -82,6 +139,7 @@ def read_anchor() -> dict:
     return {"rho": sp["mean_monotonicity"], "sd": sp["observed_sd"], "n_draws": n_draws,
             "se": round(se_from_sd(sp["observed_sd"], n_draws), 4),
             "distance": round(dist, 5), "ratio": ratio, "n_per_band_each_side": n_band,
+            "arm": arm,
             "provenance": {"rho_and_sd": ANCHOR_SPREAD.name, "distance": ANCHOR_DIST.name}}
 
 
@@ -118,13 +176,16 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     steps = [int(s) for s in a.steps.split(",") if s.strip()]
 
-    points: dict[int, dict] = {ANCHOR_STEP: read_anchor()}
+    arm = detect_arm(root, steps)
+    print("arm     %s  (read from the draws' own run manifests, not assumed)" % arm)
+    points: dict[int, dict] = {ANCHOR_STEP: read_anchor(arm)}
     print("anchor  step %d  rho %+.4f +- %.4f (%d draws)  distance %.5f  ratio %.3f  n/band %d"
           % (ANCHOR_STEP, points[ANCHOR_STEP]["rho"], points[ANCHOR_STEP]["se"],
              points[ANCHOR_STEP]["n_draws"], points[ANCHOR_STEP]["distance"],
              points[ANCHOR_STEP]["ratio"], points[ANCHOR_STEP]["n_per_band_each_side"]))
     print("        read from %s + %s, not retyped"
-          % (ANCHOR_SPREAD.name, ANCHOR_DIST.name))
+          % (points[ANCHOR_STEP]["provenance"]["rho_and_sd"],
+             points[ANCHOR_STEP]["provenance"]["distance"]))
 
     for st in steps:
         d = root / ("draws_step%d" % st)

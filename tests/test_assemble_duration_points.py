@@ -1,8 +1,11 @@
 """The duration-curve assembler: anchor provenance and the geometry gate."""
 from __future__ import annotations
 
+import json
+
 import pytest
 
+from scripts import assemble_duration_points as adp
 from scripts.assemble_duration_points import (
     ANCHOR_STEP, ORACLE_K, AssemblyRefused, check_geometry, median_distance_at_k, read_anchor,
     se_from_sd,
@@ -24,7 +27,7 @@ def test_se_refuses_zero_draws_rather_than_dividing_by_zero():
 
 def test_the_anchor_reproduces_its_committed_numbers():
     """Read from the artifacts, never retyped. If this drifts, the anchor's provenance broke."""
-    a = read_anchor()
+    a = read_anchor("conditioned")
     assert a["rho"] == 0.0631
     assert a["sd"] == 0.0308
     assert a["n_draws"] == 8
@@ -36,7 +39,7 @@ def test_the_anchor_distance_is_the_n1920_one_not_the_n600_one():
     """Run A has TWO published distances -- 2.021 at n=1920 and 1.40 at n=600. The checkpoints
     are scored by the script that derives n=1920, so the n=600 figure would put an
     incommensurable point on the trend."""
-    a = read_anchor()
+    a = read_anchor("conditioned")
     assert a["ratio"] == 2.021
     assert a["ratio"] != 1.40
     assert a["distance"] == pytest.approx(0.11378, abs=1e-5)
@@ -90,3 +93,70 @@ def test_geometry_gate_is_equality_not_a_tolerance():
     pts = {ANCHOR_STEP: {"n_per_band_each_side": 1920},
            54000: {"n_per_band_each_side": 1919}}
     assert check_geometry(pts) == [54000]
+
+
+# --- arm-aware anchor selection (added 2026-12-31) -------------------------------------
+# The defect these pin: the anchor used to be ONE hardcoded pair of conditioned-arm files, so
+# pointing the assembler at the shuffled-label control draws would have spliced a conditioned
+# 36k rung (+0.0631) onto four shuffled rungs. Neither existing guard could see it -- both arms
+# have n_per_band_each_side 1920 (so check_geometry passes) and both spread artifacts carry the
+# same `record` string (so a name check passes too).
+
+def _manifest(tmp, step, seed, arm):
+    d = tmp / ("draws_step%d" % step)
+    d.mkdir(parents=True, exist_ok=True)
+    body = {"record": "glm-human-diffusion-server1-sample-only-v1", "seed": seed,
+            "checkpoint_step": step}
+    if arm is not None:
+        body["arm"] = arm
+    (d / ("run_manifest_K562_l_seed%d_step%d.json" % (seed, step))).write_text(
+        json.dumps(body), encoding="utf-8")
+    return d
+
+
+def test_arm_is_read_from_the_manifests_not_assumed(tmp_path):
+    for s in (54000, 72000):
+        _manifest(tmp_path, s, 101, "no_information_shuffled_labels")
+    assert adp.detect_arm(tmp_path, [54000, 72000]) == "no_information_shuffled_labels"
+
+
+def test_each_arm_selects_its_OWN_committed_36k_anchor():
+    """The whole point: the two arms must not share an anchor."""
+    cond = adp.read_anchor("conditioned")
+    ctrl = adp.read_anchor("no_information_shuffled_labels")
+    assert cond["rho"] == 0.0631 and ctrl["rho"] == -0.0008
+    assert cond["provenance"]["rho_and_sd"] != ctrl["provenance"]["rho_and_sd"]
+
+
+def test_the_two_arms_are_indistinguishable_to_every_OTHER_guard():
+    """Non-vacuity for the whole fix: shows why arm had to be read from the manifests.
+    If this ever fails, some cheaper signal has appeared and the design can be revisited."""
+    cond = adp.read_anchor("conditioned")
+    ctrl = adp.read_anchor("no_information_shuffled_labels")
+    assert cond["n_per_band_each_side"] == ctrl["n_per_band_each_side"] == 1920
+
+
+def test_mixed_arms_are_REFUSED_not_resolved_by_majority(tmp_path):
+    _manifest(tmp_path, 54000, 101, "conditioned")
+    _manifest(tmp_path, 54000, 102, "no_information_shuffled_labels")
+    _manifest(tmp_path, 54000, 103, "conditioned")
+    with pytest.raises(adp.AssemblyRefused, match="MORE THAN ONE ARM"):
+        adp.detect_arm(tmp_path, [54000])
+
+
+def test_a_manifest_with_no_arm_field_is_refused(tmp_path):
+    _manifest(tmp_path, 54000, 101, None)
+    with pytest.raises(adp.AssemblyRefused, match="states no arm"):
+        adp.detect_arm(tmp_path, [54000])
+
+
+def test_an_unknown_arm_does_not_borrow_another_arms_anchor(tmp_path):
+    _manifest(tmp_path, 54000, 101, "some_future_arm")
+    with pytest.raises(adp.AssemblyRefused, match="no committed 36k anchor"):
+        adp.detect_arm(tmp_path, [54000])
+
+
+def test_absent_manifests_refuse_rather_than_default_an_arm(tmp_path):
+    (tmp_path / "draws_step54000").mkdir(parents=True)
+    with pytest.raises(adp.AssemblyRefused, match="cannot be read"):
+        adp.detect_arm(tmp_path, [54000])
