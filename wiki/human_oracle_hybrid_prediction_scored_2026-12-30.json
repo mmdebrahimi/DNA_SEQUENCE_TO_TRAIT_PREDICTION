@@ -1,34 +1,44 @@
 {
-  "schema": "registered-prediction-scored-v1",
-  "date": "2026-12-30",
-  "registration": "wiki/human_oracle_hybrid_geometry_scope_2026-12-30.json",
-  "artifacts_scored": [
-    "wiki/human_oracle_hybrid_result_2026-12-30.json",
-    "wiki/human_oracle_hybrid_200nt_2026-12-30.json"
-  ],
-
-  "registered_prediction_verbatim": "the conv-minus-kmer6 gap NARROWS at 200 nt vs 230 nt in BOTH cells; falsified if unchanged or wider in both",
-
-  "measured": {
-    "HepG2": {"gap_230nt": -0.1139, "gap_200nt": -0.1095, "abs_230": 0.1139, "abs_200": 0.1095,
-              "direction": "NARROWED", "delta": 0.0044, "pct_of_230nt_gap": 3.9},
-    "K562":  {"gap_230nt": -0.0789, "gap_200nt": -0.0844, "abs_230": 0.0789, "abs_200": 0.0844,
-              "direction": "WIDENED",  "delta": 0.0055, "pct_of_230nt_gap": 7.0}
+ "RETRACTED_SEE": "wiki/human_oracle_hybrid_RETRACTIONS_2026-12-30.json -- this artifact RETRACTED the same day it was written; read the retraction FIRST",
+ "schema": "registered-prediction-scored-v1",
+ "date": "2026-12-30",
+ "registration": "wiki/human_oracle_hybrid_geometry_scope_2026-12-30.json",
+ "artifacts_scored": [
+  "wiki/human_oracle_hybrid_result_2026-12-30.json",
+  "wiki/human_oracle_hybrid_200nt_2026-12-30.json"
+ ],
+ "registered_prediction_verbatim": "the conv-minus-kmer6 gap NARROWS at 200 nt vs 230 nt in BOTH cells; falsified if unchanged or wider in both",
+ "measured": {
+  "HepG2": {
+   "gap_230nt": -0.1139,
+   "gap_200nt": -0.1095,
+   "abs_230": 0.1139,
+   "abs_200": 0.1095,
+   "direction": "NARROWED",
+   "delta": 0.0044,
+   "pct_of_230nt_gap": 3.9
   },
-
-  "verdict": "SPLIT_NEITHER_CONFIRMED_NOR_FALSIFIED",
-  "verdict_reason": "The prediction required BOTH cells to narrow for confirmation and BOTH to be unchanged-or-wider for falsification. It narrowed in HepG2 and widened in K562, so it lands in a region the registration's own outcome set does not cover.",
-
-  "THE_DEFECT_IS_IN_MY_OWN_BAR_NOT_IN_THE_DATA": {
-    "what": "A two-sided prediction over two independent units needs THREE outcomes (both / neither / split), and I registered TWO.",
-    "why_it_matters": "A bar whose outcome set does not cover its own sample space can return a result it cannot classify, which is exactly the shape that invites a post-hoc reading in whichever direction suits the author.",
-    "same_class_as": "the CHECK_ORDER 9-outcomes-against-an-8-outcome-bar defect already on record in this repo",
-    "what_a_correct_registration_would_have_said": "CONFIRMED if both narrow; FALSIFIED if neither narrows; SPLIT (uninformative about the mechanism's generality) if one does and one does not -- and SPLIT was always the most likely outcome at n=2 units."
-  },
-
-  "magnitude_bound_that_survives_regardless_of_direction": {
-    "claim": "Whatever the adaptor junctions do, they move the ORACLE-VS-ENCODER gap by only a few percent of that gap.",
-    "evidence": "3.9% (HepG2) and 7.0% (K562) of the respective 230 nt gaps; absolute deltas 0.0044 and 0.0055.",
-    "contrast": "The same 30-nt junction region was once worth up to 0.4296 of a DISTINGUISHABILITY margin, so its reach is large for a distinguishability readout and small for this one. Do not transfer a junction effect size across readouts."
+  "K562": {
+   "gap_230nt": -0.0789,
+   "gap_200nt": -0.0844,
+   "abs_230": 0.0789,
+   "abs_200": 0.0844,
+   "direction": "WIDENED",
+   "delta": 0.0055,
+   "pct_of_230nt_gap": 7.0
   }
+ },
+ "verdict": "SPLIT_NEITHER_CONFIRMED_NOR_FALSIFIED",
+ "verdict_reason": "The prediction required BOTH cells to narrow for confirmation and BOTH to be unchanged-or-wider for falsification. It narrowed in HepG2 and widened in K562, so it lands in a region the registration's own outcome set does not cover.",
+ "THE_DEFECT_IS_IN_MY_OWN_BAR_NOT_IN_THE_DATA": {
+  "what": "A two-sided prediction over two independent units needs THREE outcomes (both / neither / split), and I registered TWO.",
+  "why_it_matters": "A bar whose outcome set does not cover its own sample space can return a result it cannot classify, which is exactly the shape that invites a post-hoc reading in whichever direction suits the author.",
+  "same_class_as": "the CHECK_ORDER 9-outcomes-against-an-8-outcome-bar defect already on record in this repo",
+  "what_a_correct_registration_would_have_said": "CONFIRMED if both narrow; FALSIFIED if neither narrows; SPLIT (uninformative about the mechanism's generality) if one does and one does not -- and SPLIT was always the most likely outcome at n=2 units."
+ },
+ "magnitude_bound_that_survives_regardless_of_direction": {
+  "claim": "Whatever the adaptor junctions do, they move the ORACLE-VS-ENCODER gap by only a few percent of that gap.",
+  "evidence": "3.9% (HepG2) and 7.0% (K562) of the respective 230 nt gaps; absolute deltas 0.0044 and 0.0055.",
+  "contrast": "The same 30-nt junction region was once worth up to 0.4296 of a DISTINGUISHABILITY margin, so its reach is large for a distinguishability readout and small for this one. Do not transfer a junction effect size across readouts."
+ }
 }

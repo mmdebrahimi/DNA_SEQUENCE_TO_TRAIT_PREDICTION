@@ -1,5 +1,13 @@
 # Human activity-oracle hybrid arm -- RESULT, both geometries (2026-12-30)
 
+> **CORRECTIONS, same day, read first:** `wiki/human_oracle_hybrid_RETRACTIONS_2026-12-30.json`.
+> The registered 200-nt prediction is **FALSIFIED**, not "split" — paired per fold, HepG2 is UNCHANGED
+> (CI spans zero) and K562 is WIDER, and the registration's falsification clause is a disjunction over
+> exactly those two states. My separate claim that the bar's outcome set had a hole is **withdrawn**: the
+> bar was correctly specified and I misread it. A companion claim that the oracle gains 0.07–0.13 "for
+> free" from more training data is **retracted** — that training split is the independence contract
+> between judge and generator, and the number is the PRICE of that contract, not an available gain.
+
 Frozen bar: `wiki/human_oracle_hybrid_acceptance_bar.json` (written before any number).
 Geometry scope correction: `wiki/human_oracle_hybrid_geometry_scope_2026-12-30.json`.
 Prediction scoring: `wiki/human_oracle_hybrid_prediction_scored_2026-12-30.json`.
