@@ -1,0 +1,42 @@
+{
+ "record": "trajectory-vs-duration-which-variance-the-error-bar-uses-v1",
+ "verdict": "THE_RISE_CLEARS_SAMPLING_NOISE_AND_IS_NOT_SEPARATED_FROM_TRAJECTORY_NOISE_AT_WHAT_THREE_RUNS_CAN_BOUND",
+ "what_this_does_not_do": "it does not retract the rise. The rise is monotone across five checkpoints, each checkpoint's own eight-draw spread is consistent with sampling noise, and two readouts that do not share the oracle's agree. This adds the denominator the headline did not carry; it removes nothing.",
+ "between_training_run_decomposition": {
+  "n_runs": 3,
+  "run_values": [
+   0.0332,
+   0.0948,
+   0.0306
+  ],
+  "sd_total_single_draw": 0.0363,
+  "range": 0.0642,
+  "draw_sd_measured_separately": 0.0308,
+  "var_run_raw": 0.000372,
+  "sd_run_point_estimate": 0.0193,
+  "se_of_the_sd_at_this_n": 0.0182,
+  "sd_total_upper_95": 0.072,
+  "sd_run_upper_95": 0.065,
+  "consistent_with_no_run_effect": false
+ },
+ "the_rise_in_each_denominator": {
+  "rise": 0.07,
+  "in_draw_se": 5.2,
+  "in_run_sd_point_estimate": 3.6,
+  "in_run_sd_upper_95": 1.1,
+  "the_denominator_the_claim_NEEDS": "run",
+  "why": "the five curve points are five checkpoints of ONE trajectory, so the error bar built from sampling draws measures a different thing from what the claim varies. A rise that is large against draw noise and small against trajectory noise is exactly what a single drifting run looks like."
+ },
+ "nothing_was_bought_for_this": "the three runs were trained and scored on 2026-12-31 and committed in human_design_run_set_2026-12-31.json. This is arithmetic over data already owned.",
+ "honest_limits": [
+  "n=3, so the sd of the sd is half the sd itself; the upper bound is wide because three runs cannot bound a spread tightly, not because the method is weak.",
+  "all three runs sit at 36,000 steps, so this bounds trajectory spread at the BASELINE and not at the endpoint. A second trajectory carried to 108,000 steps is what would test whether the rise itself replicates.",
+  "the subtraction assumes the draw component measured at seed 0 applies to seeds 1 and 2; it is the only draw-spread measured at this checkpoint.",
+  "a negative var_run would mean the runs are no more spread than draws alone; it is reported rather than clipped silently."
+ ],
+ "inputs_read_not_retyped": {
+  "runs": "human_design_run_set_2026-12-31.json",
+  "draw_sd": "human_sampling_spread_2026-12-31.json",
+  "curve": "duration_curve_points_2026-12-31.json"
+ }
+}

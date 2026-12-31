@@ -1,0 +1,44 @@
+{
+ "record": "control-arm-acceptance-bar-written-blind-2026-12-31",
+ "written_before": "the shuffled-label control's draws at 54k/72k/90k/108k. Training was still running on Server1 when every threshold below was fixed. Nothing here was chosen after seeing a control number, because no control number past 36,000 steps exists yet.",
+ "the_question_this_answers": "does a model trained on PERMUTED band labels also gain target monotonicity with longer training? If it does, the conditioned arm's rise is something longer training does to sequences that this judge rewards, and is not about conditioning.",
+ "the_statistic": {
+  "name": "difference in rises (difference-in-differences)",
+  "formula": "(real@108k - real@36k) - (control@108k - control@36k)",
+  "real_rise_already_measured": 0.07,
+  "draw_level_se_of_the_DiD": 0.0189,
+  "assumption_stated_not_hidden": "the control's later rungs are assumed to carry a draw-se comparable to its 36k value of 0.0095. If the delivered spreads differ materially, recompute the se from them rather than reusing this number."
+ },
+ "PRIMARY_verdict_rule_ordered_first_match_wins": [
+  {
+   "if": "control rise >= real rise - 2*DiD_se (i.e. DiD <= 0.0378)",
+   "then": "CONTROL_RISES_TOO_THE_DURATION_READING_IS_NOT_ABOUT_CONDITIONING",
+   "consequence": "this morning's headline is withdrawn as a statement about conditioning; longer training raises this judge's score with no label information."
+  },
+  {
+   "if": "control rise <= 2*0.0095 in absolute value (flat within its own noise)",
+   "then": "CONTROL_FLAT_THE_RISE_NEEDS_LABEL_INFORMATION",
+   "consequence": "the conditioned rise survives this confound, SCOPED to one trajectory per arm."
+  },
+  {
+   "if": "neither -- the control rises by a non-trivial amount smaller than the real arm's",
+   "then": "PARTIAL_SOME_OF_THE_RISE_IS_DURATION_ALONE",
+   "consequence": "report the DiD as the conditioning-attributable part and the control's own rise as the duration-alone part; do not quote +0.0700 as conditioning."
+  }
+ ],
+ "THE_VARIANCE_COMPONENT_THIS_BAR_USES_AND_WHAT_IT_DOES_NOT_COVER": {
+  "uses": "SAMPLING-DRAW variance at each checkpoint, eight draws per point.",
+  "does_not_cover": "TRAJECTORY variance. There is ONE training run per arm, so no verdict from this bar can distinguish an arm effect from a trajectory effect. Measured at the baseline from three independent conditioned runs: run-component sd 0.0193 point estimate, 0.0650 upper bound at n=3 (trajectory_vs_duration_2026-12-31.json). Against the upper bound the real arm's whole rise is 1.1 run-SD.",
+  "therefore": "EVERY verdict above is SCOPED to 'this conditioned trajectory against this shuffled trajectory'. None of them licenses a general claim about duration or about conditioning until a SECOND seed is carried to 108,000 steps in at least one arm."
+ },
+ "SECONDARY_readouts_corroborate_never_decide": [
+  "6-mer distance to the real-sequence profile, same direction test as the real arm",
+  "diversity: pooled distinctness and mean pairwise Hamming, which must not fall"
+ ],
+ "what_would_make_this_bar_UNREADABLE": [
+  "fewer than 8 draws at any rung -> the assembler refuses rather than reporting a trend",
+  "a geometry mismatch in n_per_band_each_side -> refused for the same reason",
+  "an arm mismatch between the draws and the 36k anchor -> refused (arm-aware anchor)"
+ ],
+ "the_next_purchase_REGARDLESS_of_how_this_lands": "a second seed carried to 108,000 steps. The control answers a DIFFERENT question (does no-information training also rise) and cannot answer whether the rise replicates across trajectories. Naming it here, blind, so it is not chosen to suit whatever the control returns."
+}

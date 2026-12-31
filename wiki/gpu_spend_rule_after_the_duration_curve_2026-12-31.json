@@ -1,58 +1,66 @@
 {
-  "record": "gpu-spend-rule-after-the-duration-curve-2026-12-31",
-  "written": "while the draws were still running, before any monotonicity number was readable",
-  "why_now": "the owner has offered Server1 for whatever is needed. Choosing the next GPU arm AFTER seeing the curve invites picking the arm that flatters it, so the rule is fixed first.",
-  "a_cost_estimate_I_had_WRONG_and_corrected_by_reading": {
-    "assumed": "the control arm is a sampling-time flag, ~12 min of GPU for one checkpoint",
-    "actual": "the control is a SEPARATELY TRAINED MODEL -- ckpt_K562_l_seed0_shuffled.pt, trained with the band labels shuffled, sampled at seeds 201-208. A control at 108,000 steps means resuming THAT model for the same ~2.5 h the real run just took.",
-    "factor_wrong_by": "about 12x",
-    "lesson": "an arm's cost is a property of how it was BUILT, not of how it is read."
+ "record": "gpu-spend-rule-after-the-duration-curve-2026-12-31",
+ "written": "while the draws were still running, before any monotonicity number was readable",
+ "why_now": "the owner has offered Server1 for whatever is needed. Choosing the next GPU arm AFTER seeing the curve invites picking the arm that flatters it, so the rule is fixed first.",
+ "a_cost_estimate_I_had_WRONG_and_corrected_by_reading": {
+  "assumed": "the control arm is a sampling-time flag, ~12 min of GPU for one checkpoint",
+  "actual": "the control is a SEPARATELY TRAINED MODEL -- ckpt_K562_l_seed0_shuffled.pt, trained with the band labels shuffled, sampled at seeds 201-208. A control at 108,000 steps means resuming THAT model for the same ~2.5 h the real run just took.",
+  "factor_wrong_by": "about 12x",
+  "lesson": "an arm's cost is a property of how it was BUILT, not of how it is read."
+ },
+ "PRE_COMMITTED_SPEND_RULE_first_match_wins": [
+  {
+   "if": "the curve RISES past the registered resolvable bar (delta >= 0.0308)",
+   "buy": "shuffled-label control resumed 36k -> 108k (~2.5 h GPU), BEFORE claiming duration helps",
+   "why": "the confound is real and currently unruled-out: a shuffled-label model might ALSO rise with duration, which would mean the rise is something duration does to sequences generally that this judge rewards, NOT better band conditioning. The 36k control exists (-0.0008); without its 108k partner the curve has a control at one end only.",
+   "this_is_a_gate_on_the_CLAIM_not_on_the_measurement": true
   },
-  "PRE_COMMITTED_SPEND_RULE_first_match_wins": [
-    {
-      "if": "the curve RISES past the registered resolvable bar (delta >= 0.0308)",
-      "buy": "shuffled-label control resumed 36k -> 108k (~2.5 h GPU), BEFORE claiming duration helps",
-      "why": "the confound is real and currently unruled-out: a shuffled-label model might ALSO rise with duration, which would mean the rise is something duration does to sequences generally that this judge rewards, NOT better band conditioning. The 36k control exists (-0.0008); without its 108k partner the curve has a control at one end only.",
-      "this_is_a_gate_on_the_CLAIM_not_on_the_measurement": true
-    },
-    {
-      "if": "the curve is FLAT (registered DURATION_IS_FLAT)",
-      "buy": "NOT the control -- there is nothing to explain away",
-      "instead": "a second-seed run to 36,000 steps (~1.2 h), which answers the question the project flagged earlier and never measured: how much does rho vary between TRAINING trajectories at the same step count? If trajectory noise exceeds the duration effect, no duration curve from one trajectory can mean anything.",
-      "note": "this is the arm the earlier record said should have come FIRST"
-    },
-    {
-      "if": "the curve FALLS (registered DURATION_HURTS)",
-      "buy": "neither; diagnose before spending",
-      "why": "a fall is a finding that needs reading, and both arms above assume a rise or a null"
-    },
-    {
-      "if": "UNCLASSIFIED_BY_THE_PREREGISTRATION fires (monotone but below the resolvable bar)",
-      "buy": "the second-seed noise-floor run, not the control",
-      "why": "a rise too small to resolve is indistinguishable from trajectory noise, so the noise floor is exactly the measurement that would settle it"
-    },
-    {
-      "if": "RHO_ROSE_WHILE_DIVERSITY_FELL fires on the third readout",
-      "buy": "neither arm yet",
-      "why": "a rise bought by narrowing is not a conditioning win, so ruling out the shuffled confound would answer a question that no longer matters"
-    }
-  ],
-  "what_is_NOT_being_bought_and_why": {
-    "more_draws_per_checkpoint": "8 draws give SE 0.0109; the registered invalidator is FEWER than 8, not more. Extra draws shrink the wrong error term -- trajectory noise is not sampling noise.",
-    "a_wider_step_grid": "the five registered steps are frozen; adding rungs post hoc is bar editing",
-    "HepG2": "one cell at a time; the bar names K562 and its comparators are K562's"
+  {
+   "if": "the curve is FLAT (registered DURATION_IS_FLAT)",
+   "buy": "NOT the control -- there is nothing to explain away",
+   "instead": "a second-seed run to 36,000 steps (~1.2 h), which answers the question the project flagged earlier and never measured: how much does rho vary between TRAINING trajectories at the same step count? If trajectory noise exceeds the duration effect, no duration curve from one trajectory can mean anything.",
+   "note": "this is the arm the earlier record said should have come FIRST"
   },
-  "unverified_precondition": "whether ckpt_K562_l_seed0_shuffled.pt still exists on Server1 is NOT confirmed. Asked. If it is gone, the control arm costs a full shuffled-label training from scratch (~3.7 h), not a 2.5 h resume -- which changes the rule's first branch, so it is recorded as a precondition rather than assumed.",
-  "gates_unchanged": "GPU time on the owner's own machine is not a money action; nothing here spends money",
-  "unverified_precondition_DISCHARGED_2026-12-31": {
-    "answer": "the shuffled control checkpoint EXISTS and is untouched",
-    "path": "C:\\rostam_work\\dna_gen_runs\\shuffled_seed0\\ckpt_K562_l_seed0_shuffled.pt",
-    "bytes": 76644891,
-    "modified": "2026-12-31 09:23:55 box clock (end of run D training)",
-    "md5": "1BC246F060FF10D0E529484C77B137DF",
-    "why_the_md5_matters": "it is the SAME md5 as when seeds 201-208 were drawn from it, so the -0.0008 control number and any 108k resume would come from one unmodified model -- the control is a continuation of that arm, not a new one wearing its name",
-    "step": 36000,
-    "consequence": "the first branch of the rule is a ~2.5 h RESUME, not a ~3.7 h training from scratch. The rule stands as written.",
-    "peer_reported_not_independently_verified_here": true
+  {
+   "if": "the curve FALLS (registered DURATION_HURTS)",
+   "buy": "neither; diagnose before spending",
+   "why": "a fall is a finding that needs reading, and both arms above assume a rise or a null"
+  },
+  {
+   "if": "UNCLASSIFIED_BY_THE_PREREGISTRATION fires (monotone but below the resolvable bar)",
+   "buy": "the second-seed noise-floor run, not the control",
+   "why": "a rise too small to resolve is indistinguishable from trajectory noise, so the noise floor is exactly the measurement that would settle it"
+  },
+  {
+   "if": "RHO_ROSE_WHILE_DIVERSITY_FELL fires on the third readout",
+   "buy": "neither arm yet",
+   "why": "a rise bought by narrowing is not a conditioning win, so ruling out the shuffled confound would answer a question that no longer matters"
   }
+ ],
+ "what_is_NOT_being_bought_and_why": {
+  "more_draws_per_checkpoint": "8 draws give SE 0.0109; the registered invalidator is FEWER than 8, not more. Extra draws shrink the wrong error term -- trajectory noise is not sampling noise.",
+  "a_wider_step_grid": "the five registered steps are frozen; adding rungs post hoc is bar editing",
+  "HepG2": "one cell at a time; the bar names K562 and its comparators are K562's"
+ },
+ "unverified_precondition": "whether ckpt_K562_l_seed0_shuffled.pt still exists on Server1 is NOT confirmed. Asked. If it is gone, the control arm costs a full shuffled-label training from scratch (~3.7 h), not a 2.5 h resume -- which changes the rule's first branch, so it is recorded as a precondition rather than assumed.",
+ "gates_unchanged": "GPU time on the owner's own machine is not a money action; nothing here spends money",
+ "unverified_precondition_DISCHARGED_2026-12-31": {
+  "answer": "the shuffled control checkpoint EXISTS and is untouched",
+  "path": "C:\\rostam_work\\dna_gen_runs\\shuffled_seed0\\ckpt_K562_l_seed0_shuffled.pt",
+  "bytes": 76644891,
+  "modified": "2026-12-31 09:23:55 box clock (end of run D training)",
+  "md5": "1BC246F060FF10D0E529484C77B137DF",
+  "why_the_md5_matters": "it is the SAME md5 as when seeds 201-208 were drawn from it, so the -0.0008 control number and any 108k resume would come from one unmodified model -- the control is a continuation of that arm, not a new one wearing its name",
+  "step": 36000,
+  "consequence": "the first branch of the rule is a ~2.5 h RESUME, not a ~3.7 h training from scratch. The rule stands as written.",
+  "peer_reported_not_independently_verified_here": true
+ },
+ "AMENDMENT_2026-12-31_the_FLAT_branch_asked_to_buy_something_ALREADY_OWNED": {
+  "what_the_branch_said": "curve FLAT -> buy a second-seed run to 36,000 steps (trajectory noise).",
+  "what_was_already_on_disk": "THREE independently seeded conditioned runs at exactly 36,000 steps, trained and scored the same day and committed in human_design_run_set_2026-12-31.json (monotonicity 0.0332 / 0.0948 / 0.0306). The branch would have purchased a fourth.",
+  "why_it_matters_even_though_that_branch_did_NOT_fire": "the curve rose, so the rule routed to the control and the redundancy never cost GPU time. But a spend rule that names an already-owned measurement is wrong in the direction that wastes the resource it exists to ration, and it was wrong at the moment it was written, not later.",
+  "the_measurement_that_branch_wanted_IS_NOW_MADE_from_those_runs": "trajectory_vs_duration_2026-12-31.json: run-component sd 0.0193 point estimate, 0.0650 upper bound at n=3. The rise of +0.0700 is 5.2 draw-SE, 3.6 run-SD at the point estimate, and 1.1 run-SD against the upper bound.",
+  "what_is_STILL_unowned_and_is_the_real_successor_purchase": "a second trajectory carried to 108,000 steps. The three owned runs all sit at 36,000, so they bound trajectory spread at the BASELINE only and cannot say whether the RISE replicates. Named blind in control_arm_acceptance_bar_2026-12-31.json before the control's numbers exist.",
+  "primary_outcomes_unchanged": "no branch of the first-match-wins ladder is edited or reordered."
+ }
 }
