@@ -1,0 +1,62 @@
+{
+  "record": "saturation-order-tracks-the-judges-k-2026-12-31",
+  "verdict": "PARTIAL_SATURATION_MOVES_WITH_THE_JUDGE_BUT_NOT_AT_K_MINUS_ONE",
+  "question": "is MARKOV_ORDER_5_RECOVERS_THE_CEILING a fact about the sequences or about the judge, which is a ridge on 6-mer frequencies",
+  "registered_prediction": {
+    "2": 1,
+    "4": 3,
+    "6": 5
+  },
+  "observed_saturation_order": {
+    "2": 0,
+    "4": 3,
+    "6": 5
+  },
+  "ceiling_rho_by_judge": {
+    "2": 0.2427,
+    "4": 0.3905,
+    "6": 0.4912
+  },
+  "curve_rho_by_judge_by_order": {
+    "2": {
+      "0": 0.2912,
+      "1": 0.383,
+      "2": 0.4112,
+      "3": 0.4258,
+      "4": 0.4367,
+      "5": 0.4053
+    },
+    "4": {
+      "0": 0.0779,
+      "1": 0.1392,
+      "2": 0.2412,
+      "3": 0.455,
+      "4": 0.4281,
+      "5": 0.4039
+    },
+    "6": {
+      "0": 0.0351,
+      "1": 0.0531,
+      "2": 0.088,
+      "3": 0.2327,
+      "4": 0.3574,
+      "5": 0.4807
+    }
+  },
+  "gates": {
+    "local_fitter_equals_deployed_oracle": true,
+    "k6_column_reproduces_committed_curve": true,
+    "deployed_ceiling": 0.4912385957
+  },
+  "cell": "K562",
+  "held_fold": 9,
+  "per_band": 600,
+  "seed": 20261231,
+  "element_length": 200,
+  "ceiling_fraction": 0.8,
+  "what_this_does_NOT_show": [
+    "it does not make the 6-mer judge wrong -- the judge is the deployed oracle and its 0.4912 ceiling on REAL held-out sequences is what it is",
+    "it does not say matching band-conditional 6-mer frequencies is easy; the generator sits at 12.8% of that ceiling, between a 1st- and a 2nd-order chain",
+    "one cell, one held fold, one set of judges differing only in k"
+  ]
+}

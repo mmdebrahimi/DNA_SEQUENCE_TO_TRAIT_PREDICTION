@@ -70,5 +70,17 @@
     "note": "the curve is steep from order 2 to order 4 -- that is where the judge's power lives."
   },
   "THE_SANITY_CHECK_VALIDATES_THREE_INDEPENDENT_ARMS": "order 0 landed at 0.0351, sitting between the independent-bases arm (0.0276) and the within-sequence shuffle (0.0391). Three composition arms built three different ways, three agreeing numbers. None of them was tuned to agree.",
-  "WHAT_THIS_CALIBRATES_FOR_THE_DURATION_CURVE": "the pre-registered reading of the duration curve is UNCHANGED -- it is about the slope and was frozen before any of this. What this adds is interpretation: the smallest slope that run can detect, 0.00043 per 1000 steps, amounts to about 0.031 in rho over its 72,000 steps, which is ~6.3 ceiling points. So the run can detect a move of roughly ONE RUNG at the bottom of this curve (order 1 to order 2) and cannot detect less. It is not powered to see a tenth of a rung."
+  "WHAT_THIS_CALIBRATES_FOR_THE_DURATION_CURVE": "the pre-registered reading of the duration curve is UNCHANGED -- it is about the slope and was frozen before any of this. What this adds is interpretation: the smallest slope that run can detect, 0.00043 per 1000 steps, amounts to about 0.031 in rho over its 72,000 steps, which is ~6.3 ceiling points. So the run can detect a move of roughly ONE RUNG at the bottom of this curve (order 1 to order 2) and cannot detect less. It is not powered to see a tenth of a rung.",
+  "RESCOPED_2026-12-31_the_saturation_ORDER_is_a_property_of_the_JUDGE": {
+    "tested_by": "wiki/saturation_order_tracks_the_judges_k_2026-12-31.json",
+    "what_was_asked": "the deployed oracle is a ridge on 6-MER frequencies, and an order-5 chain's parameters ARE the 6-mer conditionals -- so is order-5 recovery a fact about the sequences, or about the instrument?",
+    "measured": {
+      "2-mer judge": "saturates at order 0",
+      "4-mer judge": "order 3",
+      "6-mer judge": "order 5"
+    },
+    "answer": "about the INSTRUMENT. The saturation order moves with the judge, so \"the ceiling needs hexamer statistics\" is really \"the judge reads hexamers\". The verdict string stays -- order 5 does recover this judge's ceiling -- but it must NOT be quoted as a finding about what regulatory sequence requires.",
+    "the_verdict_string_is_unchanged": "MARKOV_ORDER_5_RECOVERS_THE_CEILING",
+    "what_SURVIVES_as_a_genuine_use": "the curve is a calibrated RULER. The generator at 12.8% of ceiling brackets between a 1st- and a 2nd-order Markov chain, which is an interpretable statement about how much band-conditional structure 36k steps bought."
+  }
 }

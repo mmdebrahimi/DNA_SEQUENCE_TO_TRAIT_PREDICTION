@@ -91,5 +91,13 @@
     "how_it_is_handled": "scripts/score_duration_curve.py returns UNCLASSIFIED_BY_THE_PREREGISTRATION and reports the numbers, rather than snapping the result to the nearest rung. Pinned by test.",
     "why_the_ladder_is_NOT_being_amended": "editing the conditions now, with the run two-thirds complete, would be editing a bar against data I can partially anticipate. The hole is DISCLOSED and given an explicit name instead. If it fires, the honest report is that the registered reading did not anticipate the shape -- which is information about my pre-registration, not a licence to pick a verdict afterwards.",
     "the_registered_outcomes_are_BYTE_UNCHANGED_by_this_disclosure": true
+  },
+  "SCOPE_NOTE_2026-12-31_what_a_WIN_here_would_and_would_not_establish": {
+    "added": "before the run finished and before any duration number existed, which is the only honest time to bound an interpretation",
+    "the_fact": "the judge is a ridge on 6-mer frequencies (ORACLE_MODE = \"kmer6\", 4096 features)",
+    "therefore": "closing the gap to the base means the generator produces BAND-CONDITIONAL 6-MER STATISTICS as well as real held-out sequences do. It does NOT establish that it learned regulatory grammar, motif syntax or positional structure.",
+    "not_a_reason_to_discount_the_bar": "the task is real and hard -- real sequences reach only 0.4912 on this judge and the generator sits at 0.0631, between a 1st- and a 2nd-order Markov chain. A 4096-feature band-conditional composition profile is a substantive thing to learn.",
+    "no_threshold_is_changed_by_this_note": true,
+    "evidence": "wiki/saturation_order_tracks_the_judges_k_2026-12-31.json"
   }
 }
