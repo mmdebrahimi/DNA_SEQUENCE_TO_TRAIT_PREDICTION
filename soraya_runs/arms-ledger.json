@@ -380,11 +380,11 @@
       "human-rescore-saved-checkpoints-at-4x-sequences": {
         "name": "human-rescore-saved-checkpoints-at-4x-sequences",
         "cost_tier": "Re-score the FOUR already-saved final checkpoints (3 real seeds + the scrambled control) at 4x the sequences per band -- 960/bin, 4800 total -- using --sample-only-from, with NO new training. Motivated by arithmetic, not by taste: wiki/monotonicity_null_spread_2026-12-31.json measures the statistic's own permutation null sd at 0.0289 on n=1200, which puts runs A and C about ONE sd from zero and makes the smallest resolvable DIFFERENCE 0.0817 -- 40% of the whole zero-to-null span. The error bar falls as 1/sqrt(n), so 4x sequences halves it to 0.0145 per point. This arm must precede the duration and size arms because at n=1200 either of those could post a real improvement and be indistinguishable from noise. Cheapest arm on the criterion by a wide margin: no training at all, the checkpoints already exist on Server1 at C:\\rostam_work\\dna_gen_runs, and it exercises the --sample-only-from capability shipped the same morning. Falsifiable and could fail: if the measured spread across the four re-scored points does NOT shrink toward 0.0145 as predicted, the noise is not sampling-limited and the whole null analysis is wrong.",
-        "status": "planned",
-        "metric": null,
-        "evidence": "",
+        "status": "measured",
+        "metric": 0.0631,
+        "evidence": "MEASURED 2026-12-31. COVERAGE IS PARTIAL AND NAMED: 2 of the 4 saved checkpoints were re-scored -- run A's and the SCRAMBLED CONTROL's -- at 8 sampling draws each (not 4x sequences per draw; 8 draws buys the same precision, verified: SE of the mean 0.0109 against a predicted 0.0102 at 8x sequences). Runs B and C are NOT done at this precision and remain available. RESULT: run A 0.0631 +/- 0.0109 vs control -0.0008 +/- 0.0095, difference 0.0639 +/- 0.0144 = 4.4 SE -- the generator's small positive effect is REAL TARGET CONDITIONING, not a structural artifact. The control's mean landed 0.08 SE from zero against a prediction of [-0.022, +0.022] committed to git BEFORE the draws ran. The statistic's permutation null sd (0.0289) is now confirmed TWICE on independent weights: 0.0308 (run A) and 0.0268 (control). Verdict on the criterion UNCHANGED -- 0.0631 is 12.8% of the 0.4912 ceiling and still 13.3 SE below the 4-mer null's 0.2073. wiki/human_sampling_spread_2026-12-31.json + human_control_sampling_spread_2026-12-31.json + conditioning_is_real_controlled_2026-12-31.json.",
         "declared_at": "2026-12-31T14:44:14Z",
-        "resolved_at": ""
+        "resolved_at": "2026-12-31T15:20:48Z"
       }
     }
   },
