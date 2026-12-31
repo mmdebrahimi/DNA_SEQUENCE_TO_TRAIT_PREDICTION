@@ -1,0 +1,91 @@
+{
+  "record": "server1-gpu-step-rate-2026-12-31",
+  "verdict": "THE_ARM_RUNS_ON_THE_GPU_AND_SIZE_IS_NOT_THE_CONSTRAINT_VRAM_IS_12_PERCENT_USED",
+  "provenance": "MEASURED ON SERVER1 by its own session at this session's request; reported back by cross-session message. The arithmetic below was RE-DERIVED here from the reported rates, not taken on trust -- 57,592/16 = 3,599.5 steps per epoch (peer said 3,600) and 6.67-6.90 min per epoch at 8.7-9.0 steps/s, both reproduce. The VRAM and step-rate readings themselves are the peer's; this session has no shell on that box and did not re-measure them.",
+  "setup_as_executed_there": {
+    "clone": "C:\\rostam_work\\dna_gen, fresh --single-branch, branch promoteratlas-exposure-2026-11-01 at 5beebc8d",
+    "only_install": "openpyxl (default Python 3.12.10, torch 2.14.0+cu126)",
+    "DATA_DEST_DEVIATION_WORTH_KEEPING": "fetch_lentimpra.py's default dest is D:/dna_decode_cache, and on Server1 **D: is the DVD drive**. The peer used the script's own --dest flag rather than editing code. So a D:-defaulting path in this repo is not merely volatile on the laptop -- on Server1 it names optical media. Any script sent there must take an explicit dest.",
+    "fetch": "--select tables, 4/4 files md5-verified, two retried after HTTP 429s",
+    "shard": "exported with NO --kmer-frame as instructed: K562 joined 98,332 at 230-230 bp, 58,998 records, overlap exclusion dropped 231 -> 58,767 rows, md5 4381e5ccea4bc5b0b03d911f355bbc62 -- MATCHES the laptop's export byte-for-byte by digest, so the two hosts built the same shard independently",
+    "nothing_committed_or_pushed": true
+  },
+  "MEASURED": {
+    "size_l": {
+      "params": 6373380,
+      "steps_per_s": [
+        8.7,
+        9.0
+      ],
+      "runs": 2,
+      "peak_vram_mib_on_card": 1583,
+      "desktop_baseline_mib": 678,
+      "run_delta_mib": 905,
+      "preflight_max_abs_delta": 0.6903
+    },
+    "size_m": {
+      "params": 2710660,
+      "steps_per_s": [
+        15.0
+      ],
+      "runs": 1,
+      "peak_vram_mib_on_card": 1275,
+      "run_delta_mib": 597,
+      "preflight_max_abs_delta": 0.6041
+    },
+    "all_runs_exit_0": true,
+    "distinct_samples": "5/5 both sizes",
+    "vram_method": "nvidia-smi sampled every 0.3 s, NOT a torch peak counter -- so it includes whatever else the card was doing and is an upper bound on the run's own footprint"
+  },
+  "THE_HEADLINE_INFERENCE": {
+    "claim": "model SIZE is nowhere near the GPU's limit and is therefore not the binding constraint",
+    "arithmetic": "905 MiB of the ~7,381 MiB free recorded for this card = 12.3%. Roughly eight times the current footprint is affordable before VRAM binds.",
+    "consequence": "a near-zero result at size l CANNOT be explained away as 'the model was too big to fit' -- and a larger-model arm is affordable, which is why it is DECLARED rather than left as a sentence.",
+    "scope": "a FORWARD+TRAIN footprint at batch 16, fp32, measured at 60 steps -- not a guarantee at larger batch or size"
+  },
+  "preflight_number_differs_between_hosts_and_that_is_correct": "laptop 1.102 vs Server1 0.6903/0.6041. The model is newly initialised per run, so the magnitude of the conditioning delta is a property of that draw, not of the host. What matters is that it FIRED and was non-zero on every run -- a dead conditioning path would make both arms read zero and look like a clean negative.",
+  "final_losses_None_explained_not_ignored": "the manifests record final_losses: None because --log-every defaults to 100 and the runs were 60 steps, so no logging/eval step ever fired and history stayed empty. Benign for a throughput measurement; the real run at 36,000 steps populates it. Checked in the source rather than assumed.",
+  "sizing_rederived_here": {
+    "train_rows": 57592,
+    "batch": 16,
+    "steps_per_epoch": 3599.5,
+    "size_l_min_per_epoch": [
+      6.67,
+      6.9
+    ],
+    "size_l_hours": {
+      "5_epochs": 0.57,
+      "10_epochs": 1.15,
+      "20_epochs": 2.3,
+      "40_epochs": 4.6
+    },
+    "caveat_from_the_peer": "60 steps includes CUDA warm-up, so these rates are if anything a slight UNDER-estimate of steady state"
+  },
+  "THE_RUN_DESIGN_THIS_BUYS": {
+    "shape": "3 real seeds + 1 shuffled-label control, size l, 10 epochs (36,000 steps) each, ~4.6 h total",
+    "why_seeds_before_duration": "this project's own recorded lesson: measure the noise floor with repeated independent training runs BEFORE buying a duration experiment. A single long run yields one number with no spread, and this arm has already paid once for reading a single draw as a result.",
+    "why_a_shuffled_control": "with the activity labels permuted the model must score zero. Without it, a near-zero real result is ambiguous between 'cannot learn this' and 'the label never reached the loss' -- the E. coli failure signature where model and both nulls all scored worse than uniform and the delta carried no information.",
+    "hold_everything_fixed_but_the_seed": "--sample-steps and --sample-per-bin are free parameters nobody has tuned; varying one across seeds would confound the spread with a parameter sweep",
+    "sample_per_bin": 240,
+    "why_240": "measured this session, not guessed: at 4 per bin the matched uniform control scored -0.2146, LARGER in magnitude than the 0.2073 null it must sit below, so the bar's first gate stops discriminating. 240 matches the committed null's per_stratum.",
+    "sample_steps": 64,
+    "sample_steps_is_UNTUNED": "the smoke used 8; 64 is a reasonable default for discrete diffusion over 200 positions and is NOT optimised. It must be identical across every seed.",
+    "chunking": "--ckpt-every 2000 and the PAUSE file: no UPS, three recorded unexpected shutdowns",
+    "report_after_each_run": "so a 4.6 h block does not go dark"
+  },
+  "arms_declared_before_any_result_exists": [
+    "human-diffusion-size-l-3seeds (medium)",
+    "human-diffusion-more-seeds-if-the-three-scatter (medium)",
+    "human-diffusion-longer-duration (large)",
+    "human-diffusion-larger-model (large)",
+    "human-generator-v2-lora-band-prefix (large)"
+  ],
+  "why_declare_now": "R6: a planned arm BLOCKS its criterion, so a near-zero result at size l PROMOTES the duration and larger-model arms instead of making them redundant. The failure this guards against is documented and dated -- 2026-07-09, 'bar already met ... without spending a single lever', where the expensive arm never produced a number. All three existing arm criteria in this repo were BACTERIAL; the human design bar had none.",
+  "honest_limits": [
+    "step rates and VRAM are the peer's readings; this session cannot re-measure them.",
+    "60 steps is a short window and includes warm-up.",
+    "n=3 seeds is the honest FLOOR for a spread, not a comfortable sample -- the more-seeds arm is declared for exactly that.",
+    "nothing here says the arm works; it says the arm can be run and how long it costs."
+  ],
+  "frozen_surface": "untouched"
+}

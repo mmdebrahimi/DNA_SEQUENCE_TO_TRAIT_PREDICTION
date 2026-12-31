@@ -330,6 +330,53 @@
         "declared_at": "2026-12-21T20:48:04Z",
         "resolved_at": "2026-12-28T13:09:44Z"
       }
+    },
+    "ceiling: can an activity-conditioned generator DESIGN human regulatory elements to a requested activity level, scored by the frozen human oracle against the committed stratified-null and real-sequence ceiling (wiki/human_design_bar_2026-11-22.json)": {
+      "human-diffusion-size-l-3seeds": {
+        "name": "human-diffusion-size-l-3seeds",
+        "cost_tier": "medium",
+        "status": "planned",
+        "metric": null,
+        "evidence": "",
+        "declared_at": "2026-12-31T09:55:42Z",
+        "resolved_at": ""
+      },
+      "human-diffusion-more-seeds-if-the-three-scatter": {
+        "name": "human-diffusion-more-seeds-if-the-three-scatter",
+        "cost_tier": "medium",
+        "status": "planned",
+        "metric": null,
+        "evidence": "",
+        "declared_at": "2026-12-31T09:55:42Z",
+        "resolved_at": ""
+      },
+      "human-diffusion-longer-duration": {
+        "name": "human-diffusion-longer-duration",
+        "cost_tier": "large",
+        "status": "planned",
+        "metric": null,
+        "evidence": "",
+        "declared_at": "2026-12-31T09:55:42Z",
+        "resolved_at": ""
+      },
+      "human-diffusion-larger-model": {
+        "name": "human-diffusion-larger-model",
+        "cost_tier": "large",
+        "status": "planned",
+        "metric": null,
+        "evidence": "",
+        "declared_at": "2026-12-31T09:55:42Z",
+        "resolved_at": ""
+      },
+      "human-generator-v2-lora-band-prefix": {
+        "name": "human-generator-v2-lora-band-prefix",
+        "cost_tier": "large",
+        "status": "planned",
+        "metric": null,
+        "evidence": "",
+        "declared_at": "2026-12-31T09:55:42Z",
+        "resolved_at": ""
+      }
     }
   },
   "schema_version": 1
