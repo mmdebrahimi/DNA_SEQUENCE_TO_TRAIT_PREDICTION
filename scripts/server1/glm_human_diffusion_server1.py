@@ -264,6 +264,34 @@ def sample(torch, model, cfg: dict, bins, steps: int, seed: int, temperature: fl
     return ["".join(BASES[int(v)] for v in row) for row in x.cpu()]
 
 
+
+def rng_state_to_cpu(state):
+    """Bring a checkpoint-loaded RNG state back to the CPU before restoring it.
+
+    torch.load(..., map_location=dev) moves EVERY tensor in the checkpoint to that device,
+    including the RNG states saved by torch.get_rng_state() / torch.cuda.get_rng_state_all().
+    But torch.set_rng_state and torch.cuda.set_rng_state_all both REQUIRE CPU ByteTensors, so a
+    resume on cuda dies with "TypeError: RNG state must be a torch.ByteTensor".
+
+    Measured on Server1, 2026-12-31: a resume from step 36000 printed "[resume] from step 36000",
+    then died at once, exit 1, before training a single step. The consequence is wider than one
+    run -- `--resume auto` after one of that box's unexpected shutdowns would have failed the same
+    way, so every long run there was exposed.
+
+    It is INVISIBLE on a CPU drive, where map_location is cpu and the states never move, which is
+    why driving the checkpoint change locally did not catch it. A failure to reproduce is scoped to
+    the runtime it was attempted in.
+
+    Only the RNG states are touched. The model and optimizer states are deliberately left on the
+    load device: the narrowest fix on a script a peer runs.
+    """
+    if state is None:
+        return None
+    if isinstance(state, (list, tuple)):
+        return [s.cpu() if hasattr(s, "cpu") else s for s in state]
+    return state.cpu() if hasattr(state, "cpu") else state
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -540,9 +568,9 @@ def main(argv=None) -> int:
     g_cpu = random.Random(a.seed)
     if rng_resume is not None:
         g_cpu.setstate(rng_resume["py"])
-        torch.set_rng_state(rng_resume["torch_cpu"])
+        torch.set_rng_state(rng_state_to_cpu(rng_resume["torch_cpu"]))
         if rng_resume.get("torch_cuda") is not None and dev.type == "cuda":
-            torch.cuda.set_rng_state_all(rng_resume["torch_cuda"])
+            torch.cuda.set_rng_state_all(rng_state_to_cpu(rng_resume["torch_cuda"]))
         print("[resume] RNG state restored: batch order and masking continue, not restart",
               flush=True)
     n_trn = x_trn.shape[0]
