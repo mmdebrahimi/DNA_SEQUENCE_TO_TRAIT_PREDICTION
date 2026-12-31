@@ -91,6 +91,36 @@ def median_distance_at_k(dist_record: dict, k: int = ORACLE_K) -> tuple[float, f
     return statistics.median(dists), row["median_ratio"], int(n)
 
 
+def _check_arm_against_checkpoint(name: str, arm: str, ckpt: str | None) -> None:
+    """Cross-check the declared arm against the checkpoint it was drawn FROM.
+
+    The arm string and the checkpoint filename are written from different places, so they are
+    two independent witnesses to the same fact and a disagreement is a defect in one of them.
+    This catches the real failure mode: the draw driver derives `arm` from the --shuffle-labels
+    FLAG, so a draw launched in a separate invocation that forgets the flag records
+    arm="conditioned" while sampling a shuffled checkpoint. Measured instance, 2026-12-31:
+    eight control draws (seeds 201-208, step 36000) carry arm="conditioned" alongside
+    sampled_from_checkpoint="ckpt_K562_l_seed0_shuffled.pt". Nothing read `arm` at the time, so
+    no published number moved -- the control's -0.0008 re-derives bit-identically from those
+    same samples -- but a later curve keyed on `arm` would have silently taken the conditioned
+    anchor and produced exactly the splice this module now refuses.
+
+    It catches a wrong flag in EITHER direction (a shuffled label on a conditioned checkpoint
+    too). What it CANNOT catch is a checkpoint whose filename does not encode the arm at all,
+    or both fields being wrong together in the same direction; a manifest that states no
+    checkpoint is passed through rather than guessed at."""
+    if not ckpt:
+        return
+    ckpt_says_shuffled = "shuffled" in ckpt.lower()
+    arm_says_shuffled = arm == "no_information_shuffled_labels"
+    if ckpt_says_shuffled != arm_says_shuffled:
+        raise AssemblyRefused(
+            "%s CONTRADICTS ITSELF: arm=%r but sampled_from_checkpoint=%r. The arm is derived "
+            "from the --shuffle-labels flag at draw time, so the likely cause is a draw launched "
+            "without the flag it was trained with. Refusing rather than trusting either field -- "
+            "one of them is wrong and this cannot tell which." % (name, arm, ckpt))
+
+
 def detect_arm(draws_root: Path, steps: list[int]) -> str:
     """The arm the DRAWS were produced under, read from their own run manifests.
 
@@ -111,6 +141,7 @@ def detect_arm(draws_root: Path, steps: list[int]) -> str:
             if not arm:
                 raise AssemblyRefused(
                     "%s states no arm. An unlabelled draw cannot be matched to an anchor." % m.name)
+            _check_arm_against_checkpoint(m.name, arm, rec.get("sampled_from_checkpoint"))
             arms.setdefault(arm, []).append(m.name)
     if len(arms) > 1:
         detail = "; ".join("%s (%d draws, e.g. %s)" % (k, len(v), v[0])

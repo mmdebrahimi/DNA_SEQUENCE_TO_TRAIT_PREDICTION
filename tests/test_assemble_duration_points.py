@@ -160,3 +160,45 @@ def test_absent_manifests_refuse_rather_than_default_an_arm(tmp_path):
     (tmp_path / "draws_step54000").mkdir(parents=True)
     with pytest.raises(adp.AssemblyRefused, match="cannot be read"):
         adp.detect_arm(tmp_path, [54000])
+
+
+def test_arm_is_cross_checked_against_the_checkpoint_it_was_drawn_from(tmp_path):
+    """Real instance, 2026-12-31: eight control draws recorded arm="conditioned" while sampling
+    ckpt_K562_l_seed0_shuffled.pt, because the draw was launched without the --shuffle-labels
+    flag the training used. The arm string and the checkpoint name are written from different
+    places, so they are two witnesses and a disagreement is a defect in one of them."""
+    d = _manifest(tmp_path, 36000, 201, "conditioned")
+    m = d / "run_manifest_K562_l_seed201_step36000.json"
+    body = json.loads(m.read_text(encoding="utf-8"))
+    body["sampled_from_checkpoint"] = "ckpt_K562_l_seed0_shuffled.pt"
+    m.write_text(json.dumps(body), encoding="utf-8")
+    with pytest.raises(adp.AssemblyRefused, match="CONTRADICTS ITSELF"):
+        adp.detect_arm(tmp_path, [36000])
+
+
+def test_the_cross_check_catches_a_wrong_flag_in_EITHER_direction(tmp_path):
+    """A shuffled label on a conditioned checkpoint is equally a contradiction."""
+    d = _manifest(tmp_path, 36000, 201, "no_information_shuffled_labels")
+    m = d / "run_manifest_K562_l_seed201_step36000.json"
+    body = json.loads(m.read_text(encoding="utf-8"))
+    body["sampled_from_checkpoint"] = "ckpt_K562_l_seed0_step36000.pt"
+    m.write_text(json.dumps(body), encoding="utf-8")
+    with pytest.raises(adp.AssemblyRefused, match="CONTRADICTS ITSELF"):
+        adp.detect_arm(tmp_path, [36000])
+
+
+def test_agreeing_arm_and_checkpoint_pass(tmp_path):
+    for arm, ck in (("conditioned", "ckpt_K562_l_seed0_step54000.pt"),
+                    ("no_information_shuffled_labels", "ckpt_K562_l_seed0_shuffled.pt")):
+        t = tmp_path / arm
+        d = _manifest(t, 54000, 201, arm)
+        m = d / "run_manifest_K562_l_seed201_step54000.json"
+        body = json.loads(m.read_text(encoding="utf-8"))
+        body["sampled_from_checkpoint"] = ck
+        m.write_text(json.dumps(body), encoding="utf-8")
+        assert adp.detect_arm(t, [54000]) == arm
+
+
+def test_a_manifest_stating_no_checkpoint_is_passed_through_not_guessed_at(tmp_path):
+    _manifest(tmp_path, 54000, 201, "conditioned")
+    assert adp.detect_arm(tmp_path, [54000]) == "conditioned"
