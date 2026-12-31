@@ -1,0 +1,94 @@
+{
+  "record": "generated-design-bar-score-v1",
+  "cell": "K562",
+  "samples_file": "samples_K562_l_seed2.tsv",
+  "manifest_file": null,
+  "bar": "wiki/human_design_bar_2026-11-22.json",
+  "geometry": "element_200nt_no_strip_samples_are_already_element_only",
+  "held_fold_scored": 9,
+  "final_shard_spent": false,
+  "reconcile": {
+    "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "tolerance": 0.0001,
+    "passed": true,
+    "why_this_quantity": "the one ceiling figure with no seed in it, so a mismatch is a divergence and never a draw"
+  },
+  "MANDATORY_CO_REPORTING": {
+    "oracle_own_held_out_spearman": 0.5086,
+    "text": "Any design-success claim MUST be reported together with the oracle's own held-out Spearman for that cell. The oracle is a MODERATE judge at ~0.46-0.51; a design verdict is validated only to the judge's own precision, and a 0.5-correlation oracle must never be read as a perfect one."
+  },
+  "arms": {
+    "generated": {
+      "target_monotonicity_spearman": 0.0306,
+      "predicted_activity_by_target": [
+        -0.3017,
+        -0.2953,
+        -0.3722,
+        -0.35,
+        -0.1887
+      ],
+      "top_minus_bottom_lift": 0.113,
+      "n_scored": 1200
+    },
+    "matched_uniform": {
+      "target_monotonicity_spearman": -0.0198,
+      "predicted_activity_by_target": [
+        -0.0267,
+        -0.0115,
+        -0.0444,
+        0.0058,
+        -0.0726
+      ],
+      "top_minus_bottom_lift": -0.0459,
+      "n_scored": 1200
+    }
+  },
+  "comparators_read_not_rederived": {
+    "ceiling_all_records": 0.4912,
+    "ceiling_matched_n_sd": 0.0254,
+    "stratified_null_rho": 0.2073,
+    "stratified_null_lift_committed_draw": 0.3913,
+    "stratified_null_lift_multi_seed_mean": 0.4361,
+    "stratified_null_lift_seed_sd": 0.0752
+  },
+  "copying": {
+    "verdict": "AT_OR_BELOW_REAL_LEVEL",
+    "why": "median verbatim share 14.0 bp against real held-out 14.0 bp (uniform chance 13.0 bp). No copying signal; the distinguishability score is not explained by recall.",
+    "generated_n_COMPLETE": 1200,
+    "reference_arms_n": 240,
+    "why_asymmetric": "the generated arm is complete because it carries the VERBATIM_REPRODUCTION invalidator and the max, where subsampling could miss a copier; the real and uniform arms are reference medians and are bounded for cost",
+    "generated_median_bp": 14.0,
+    "real_median_bp": 14.0,
+    "uniform_median_bp": 13.0,
+    "haystack_rows": 4000
+  },
+  "verdicts_by_null_estimator": {
+    "committed_single_draw": {
+      "outcome": null,
+      "refused": true,
+      "reason": "K562: monotonicity 0.0306 exceeds its control -0.0198 by 0.0504, but monotonicity_spread is None, so the margin has no scale. A single run HAS no spread -- that is why the multi-seed rule exists (dna_decode/glm/seed_spread.py) -- and inventing one here would grade a one-seed run the frozen rule refuses to grade.",
+      "how_to_resolve": "score the whole run SET with scripts/score_run_set.py, which derives the spread from the seeds themselves",
+      "reportable": {
+        "monotonicity": 0.0306,
+        "control_monotonicity": -0.0198,
+        "monotonicity_margin_over_control": 0.0504
+      }
+    },
+    "multi_seed_mean": {
+      "outcome": null,
+      "refused": true,
+      "reason": "K562: monotonicity 0.0306 exceeds its control -0.0198 by 0.0504, but monotonicity_spread is None, so the margin has no scale. A single run HAS no spread -- that is why the multi-seed rule exists (dna_decode/glm/seed_spread.py) -- and inventing one here would grade a one-seed run the frozen rule refuses to grade.",
+      "how_to_resolve": "score the whole run SET with scripts/score_run_set.py, which derives the spread from the seeds themselves",
+      "reportable": {
+        "monotonicity": 0.0306,
+        "control_monotonicity": -0.0198,
+        "monotonicity_margin_over_control": 0.0504
+      }
+    }
+  },
+  "estimator_changes_verdict": false,
+  "seconds": 596.6
+}
