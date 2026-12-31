@@ -1,0 +1,65 @@
+{
+  "record": "duration-scoring-smoke-test-2026-12-31",
+  "what": "ran all three scorers against the FIRST real checkpoint folder (step 54,000), pushed early on request, while 90,000 and 108,000 were still sampling",
+  "why_early": "every scorer was tested only against synthetic fixtures. One real folder exercises the manifest discovery, the samples-TSV parsing, the band-coverage check, the shared-weights refusal and the DERIVED sample size for real. Finding a format misread now with one folder in hand beats finding it at the moment the verdict is due.",
+  "folder_shape_verified": {
+    "samples_files": 8,
+    "manifests": 8,
+    "rows_per_file": 1201,
+    "per_band": 240,
+    "bands": 5,
+    "pooled_per_band": 1920,
+    "header": "target_bin\\tsequence"
+  },
+  "all_three_ran": {
+    "spread": {
+      "reconcile": "0.4912 vs committed 0.4912, delta 0.0000",
+      "shared_weights": "8 draws from ONE checkpoint at step 54000, seeds 101-108",
+      "per_seed_rho": [
+        0.0731,
+        0.0615,
+        0.0427,
+        0.0546,
+        0.0678,
+        0.1209,
+        0.0347,
+        0.0925
+      ],
+      "mean_monotonicity": 0.0685,
+      "observed_sd": 0.0278,
+      "verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+    },
+    "distance": {
+      "median_ratio_k1": 11.88,
+      "median_ratio_k4": 4.57,
+      "median_ratio_k6": 2.264,
+      "median_distance_k6": 0.12541,
+      "n_per_band_each_side": 1920
+    },
+    "diversity": {
+      "pooled_min_distinct_fraction": 1.0,
+      "mean_pairwise_hamming": 0.7458,
+      "ratio_to_real": 0.996,
+      "verdict": "DIVERSITY_HELD",
+      "note": "POOLED across all 8 draws, 1920 per band -- the stricter reading. Per-draw distinctness was already perfect; this shows no mode collapse ACROSS seeds either."
+    }
+  },
+  "geometry_gate": {
+    "anchor_n_per_band": 1920,
+    "step54000_n_per_band": 1920,
+    "result": "PASS",
+    "meaning": "the two distances are one measurement, so a trend between them would be real"
+  },
+  "the_one_rung_measured": {
+    "step_36000_rho": 0.0631,
+    "step_36000_se": 0.0109,
+    "step_54000_rho": 0.0685,
+    "step_54000_se": 0.0098,
+    "delta": 0.0054,
+    "combined_se_of_the_delta": 0.0147,
+    "registered_resolvable_bar": 0.0308,
+    "secondary_moved_the_WRONG_WAY": "6-mer distance 0.11378 -> 0.12541 and ratio-to-floor 2.021 -> 2.264, i.e. slightly FURTHER from the real-sequence floor, not closer"
+  },
+  "NO_VERDICT_IS_BEING_READ_FROM_THIS": "one rung of five. The registered reading is a five-point ladder and the scorer REFUSES a shorter one -- verified here: a two-point points file exits 3. Quoting +0.0054 as 'duration does not help' would be reading a curve from its first segment, and the delta's own combined SE (0.0147) is a third of the bar it would have to clear.",
+  "what_this_DOES_establish": "the scoring path runs end to end on real output, with the geometry gate green"
+}
