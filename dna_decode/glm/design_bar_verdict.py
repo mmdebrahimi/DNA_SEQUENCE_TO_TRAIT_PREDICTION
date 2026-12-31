@@ -72,6 +72,18 @@ class CellMeasurement:
     copying_verdict: str | None = None
     sanity_arms: tuple[ArmScore, ...] = ()
     monotonicity: float | None = None
+    # The matched uniform control at the SAME n. The bar freezes no numeric tolerance because
+    # the tolerance is meant to come from the run's OWN controls -- that is how the secondary
+    # quantity is graded (against the seed spread), and the primary needs the same treatment.
+    # A sign is not a signal: measured 2026-12-31, run A scored 0.0332 against a uniform
+    # control of 0.0301 at n=1200 and the old `> 0` test called that DESIGNS_TO_SPEC.
+    control_monotonicity: float | None = None
+    # The dispersion of the PRIMARY, on the same footing the secondary already has. Measured
+    # 2026-12-31: run A cleared its control by 0.0031, which is 0.12x the known seed-to-seed
+    # noise of this very statistic (0.0254), so "exceeds the control" without a scale is as
+    # empty as "has a positive sign". There is no default -- one run has no spread, and that
+    # is a real answer, not a gap to fill.
+    monotonicity_spread: float | None = None
     top_target_lift: float | None = None
     null_top_target_lift: float | None = None
     lift_seed_spread: float | None = None
@@ -98,6 +110,30 @@ def _missing_target_cells(m: CellMeasurement) -> int:
             "cell-by-target cell -- so the requested count must be stated."
             % (m.cell, m.targets_requested))
     return max(0, m.targets_requested - m.targets_scored)
+
+
+def _why_no_control(m: "CellMeasurement") -> str:
+    """Say WHICH way the cell landed here: unresolved, negative, or on its own noise floor.
+
+    The third is the case the old `> 0` test hid, and it reads completely differently from the
+    first two -- a generator that produced a positive number which happens to equal uniform noise
+    is not the same object as one that produced nothing.
+    """
+    if m.monotonicity is None:
+        return "unresolved"
+    if m.control_monotonicity is None:
+        return "%.4f with no control to compare it against" % m.monotonicity
+    if m.monotonicity <= 0:
+        return "%.4f, not positive (its matched uniform control is %.4f)" % (
+            m.monotonicity, m.control_monotonicity)
+    margin = m.monotonicity - m.control_monotonicity
+    if margin <= 0:
+        return ("%.4f, which does NOT exceed its own matched uniform control %.4f -- a positive "
+                "sign on the noise floor is not target control"
+                % (m.monotonicity, m.control_monotonicity))
+    return ("%.4f against a matched uniform control of %.4f: a margin of %.4f that does not exceed "
+            "the spread %.4f, so it is inside the noise of its own estimate"
+            % (m.monotonicity, m.control_monotonicity, margin, m.monotonicity_spread))
 
 
 def grade_cell(m: CellMeasurement) -> CellVerdict:
@@ -140,7 +176,36 @@ def grade_cell(m: CellMeasurement) -> CellVerdict:
              "targets_scored": m.targets_scored, "targets_requested": m.targets_requested})
 
     # ---- the primary quantity, needed by every remaining branch -----------------------------
-    resolved_positive = m.monotonicity is not None and m.monotonicity > 0
+    if m.monotonicity is not None and m.monotonicity > 0 and m.control_monotonicity is None:
+        raise MissingMeasurement(
+            "%s: monotonicity is %.4f but control_monotonicity is None. The bar freezes NO numeric "
+            "tolerance because the tolerance comes from the run's own controls, so there is no "
+            "default to fall back on; grading a positive SIGN as target control would report "
+            "success for a value that may sit on the noise floor." % (m.cell, m.monotonicity))
+    if m.monotonicity is not None and m.monotonicity > 0:
+        if m.control_monotonicity is None:
+            raise MissingMeasurement(
+                "%s: monotonicity is %.4f but control_monotonicity is None. The bar freezes NO "
+                "numeric tolerance because the tolerance comes from the run's own controls, so "
+                "there is no default; grading a positive SIGN as target control would report "
+                "success for a value that may sit on the noise floor." % (m.cell, m.monotonicity))
+        if m.monotonicity > m.control_monotonicity and m.monotonicity_spread is None:
+            raise MissingMeasurement(
+                "%s: monotonicity %.4f exceeds its control %.4f by %.4f, but monotonicity_spread "
+                "is None, so the margin has no scale. A single run HAS no spread -- that is why "
+                "the multi-seed rule exists (dna_decode/glm/seed_spread.py) -- and inventing one "
+                "here would grade a one-seed run the frozen rule refuses to grade."
+                % (m.cell, m.monotonicity, m.control_monotonicity,
+                   m.monotonicity - m.control_monotonicity))
+        if m.monotonicity_spread is not None and m.monotonicity_spread < 0:
+            raise MissingMeasurement(
+                "%s: monotonicity_spread is %r. A spread is a non-negative dispersion; negative, "
+                "used as a tolerance, makes the comparison pass automatically."
+                % (m.cell, m.monotonicity_spread))
+    resolved_positive = (
+        m.monotonicity is not None and m.control_monotonicity is not None
+        and m.monotonicity_spread is not None
+        and (m.monotonicity - m.control_monotonicity) > m.monotonicity_spread)
 
     if resolved_positive:
         if m.top_target_lift is None or m.null_top_target_lift is None:
@@ -162,7 +227,11 @@ def grade_cell(m: CellMeasurement) -> CellVerdict:
                 "is a sign error, and used as a tolerance it would make the comparison pass "
                 "automatically." % (m.cell, m.lift_seed_spread))
         margin = m.top_target_lift - m.null_top_target_lift
-        reportable = {"monotonicity": m.monotonicity, "top_target_lift": m.top_target_lift,
+        reportable = {"monotonicity": m.monotonicity,
+                      "control_monotonicity": m.control_monotonicity,
+                      "monotonicity_margin_over_control": m.monotonicity - m.control_monotonicity,
+                      "monotonicity_spread": m.monotonicity_spread,
+                      "top_target_lift": m.top_target_lift,
                       "null_top_target_lift": m.null_top_target_lift, "margin": margin,
                       "lift_seed_spread": m.lift_seed_spread,
                       "copying_verdict": m.copying_verdict}
@@ -190,8 +259,9 @@ def grade_cell(m: CellMeasurement) -> CellVerdict:
         "target monotonicity is %s while the oracle and uniform gates both passed, so conditioning "
         "did not take. Check that the conditioning signal MOVES the output before concluding "
         "anything about capacity -- an invariance from an unverified knob is plumbing, not a null "
-        "result." % ("unresolved" if m.monotonicity is None else "%.4f, not positive" % m.monotonicity),
-        {"monotonicity": m.monotonicity, "copying_verdict": m.copying_verdict})
+        "result." % _why_no_control(m),
+        {"monotonicity": m.monotonicity, "control_monotonicity": m.control_monotonicity,
+         "copying_verdict": m.copying_verdict})
 
 
 def grade(measurements) -> dict:

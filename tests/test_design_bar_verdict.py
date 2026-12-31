@@ -24,7 +24,8 @@ def _ok(**kw):
     base = dict(cell="K562", oracle_gate_passed=True, targets_requested=5, targets_scored=5,
                 copying_verdict="NO_COPYING_SIGNAL",
                 sanity_arms=(ArmScore("uniform", 0.10, 0.0), ArmScore("generator", 0.40, 0.0)),
-                monotonicity=0.50, top_target_lift=0.80, null_top_target_lift=0.30,
+                monotonicity=0.50, control_monotonicity=0.03, monotonicity_spread=0.03,
+                top_target_lift=0.80, null_top_target_lift=0.30,
                 lift_seed_spread=0.05)
     base.update(kw)
     return CellMeasurement(**base)
@@ -152,3 +153,63 @@ def test_grade_reports_per_cell_and_REFUSES_a_pooled_headline():
 def test_a_duplicated_cell_RAISES():
     with pytest.raises(MissingMeasurement):
         grade([_ok(cell="K562"), _ok(cell="K562")])
+
+
+# ---- the 2026-12-31 fix: a positive SIGN is not target control ----------------------------
+
+def test_a_monotonicity_barely_over_its_control_is_NO_TARGET_CONTROL_not_success():
+    """The defect this closes, with run A's real numbers.
+
+    Measured on the first real GPU run: monotonicity 0.0332 against a matched uniform control
+    of 0.0301 -- a margin of 0.0031, which is 0.12x the known seed-to-seed noise of this same
+    statistic (0.0254). The old `> 0` test graded that DESIGNS_TO_SPEC_NOT_BEYOND_4MERS, whose
+    own prose reads "the generator hits the target".
+    """
+    v = grade_cell(_ok(monotonicity=0.0332, control_monotonicity=0.0301,
+                       monotonicity_spread=0.0254,
+                       top_target_lift=0.0457, null_top_target_lift=0.3913,
+                       lift_seed_spread=0.0752))
+    assert v.outcome == "NO_TARGET_CONTROL"
+    assert "noise" in v.reason
+
+
+def test_a_positive_monotonicity_with_NO_control_RAISES_rather_than_grading_the_sign():
+    with pytest.raises(MissingMeasurement, match="control_monotonicity is None"):
+        grade_cell(_ok(control_monotonicity=None))
+
+
+def test_a_margin_over_the_control_with_NO_spread_RAISES_because_it_has_no_scale():
+    """One run HAS no spread. Refusing is the honest answer, and it points at the rule that
+    does grade a set of seeds, rather than inventing a tolerance the bar deliberately omits."""
+    with pytest.raises(MissingMeasurement, match="monotonicity_spread is None"):
+        grade_cell(_ok(monotonicity_spread=None))
+
+
+def test_a_NEGATIVE_monotonicity_spread_RAISES_because_it_would_auto_pass():
+    with pytest.raises(MissingMeasurement, match="non-negative dispersion"):
+        grade_cell(_ok(monotonicity_spread=-0.01))
+
+
+def test_a_margin_exactly_equal_to_the_monotonicity_spread_does_NOT_clear_it():
+    """Same strict-inequality convention the secondary already uses; pinned so the two
+    quantities cannot drift apart on the boundary."""
+    v = grade_cell(_ok(monotonicity=0.08, control_monotonicity=0.03, monotonicity_spread=0.05))
+    assert v.outcome == "NO_TARGET_CONTROL"
+
+
+def test_the_fix_still_passes_a_GENUINE_result():
+    """Non-vacuity: a real margin over both the control and the spread still reaches success,
+    so the fix is not simply 'fail everything'."""
+    v = grade_cell(_ok(monotonicity=0.45, control_monotonicity=0.03, monotonicity_spread=0.03))
+    assert v.outcome == "DESIGNS_TO_SPEC_BEYOND_4MERS"
+
+
+def test_the_reason_distinguishes_unresolved_from_negative_from_on_the_noise_floor():
+    """Three different objects. Reporting them with one sentence was part of the defect."""
+    a = grade_cell(_ok(monotonicity=None, control_monotonicity=None, monotonicity_spread=None))
+    b = grade_cell(_ok(monotonicity=-0.2, control_monotonicity=0.03, monotonicity_spread=0.03))
+    c = grade_cell(_ok(monotonicity=0.0332, control_monotonicity=0.0301, monotonicity_spread=0.0254))
+    assert "unresolved" in a.reason
+    assert "not positive" in b.reason
+    assert "noise" in c.reason and "0.0031" in c.reason
+    assert a.reason != b.reason != c.reason

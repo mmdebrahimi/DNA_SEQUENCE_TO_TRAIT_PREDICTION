@@ -55,7 +55,7 @@ if str(ROOT) not in sys.path:
 
 from dna_decode.glm.baselines import UniformGenerator  # noqa: E402
 from dna_decode.glm.design_bar_verdict import (  # noqa: E402
-    ArmScore, CellMeasurement, grade_cell,
+    ArmScore, CellMeasurement, MissingMeasurement, grade_cell,
 )
 from dna_decode.glm.lentimpra import load_cell  # noqa: E402
 from scripts.glm_copying_penalty import profile, verdict as copying_verdict  # noqa: E402
@@ -200,6 +200,10 @@ def main() -> int:
                     help="allow fold %d, which is FINAL_ONLY reserved" % FINAL_ONLY_FOLD)
     ap.add_argument("--copy-haystack-rows", type=int, default=4000,
                     help="rows of training corpus used as the copying haystack (0 = all)")
+    ap.add_argument("--monotonicity-spread", type=float, default=None,
+                    help="seed-to-seed dispersion of the PRIMARY. Omitted for a single run, which "
+                         "makes the ladder refuse rather than grade a margin with no scale. "
+                         "scripts/score_run_set.py derives it from the seeds themselves.")
     ap.add_argument("--copy-baseline-n", type=int, default=240,
                     help="sequences used for the REAL and UNIFORM copying reference arms. The "
                          "GENERATED arm is always scored COMPLETE -- it carries the verbatim "
@@ -300,12 +304,32 @@ def main() -> int:
                                   gen_arm["target_monotonicity_spearman"],
                                   uni_arm["target_monotonicity_spearman"]),),
             monotonicity=gen_arm["target_monotonicity_spearman"],
+            # The matched uniform arm at the SAME n is the primary's own noise floor. Without
+            # it the ladder graded a positive SIGN as target control (fixed 2026-12-31).
+            control_monotonicity=uni_arm["target_monotonicity_spearman"],
+            # ONE run has no seed spread for the primary, so this is None here by construction
+            # and the ladder REFUSES rather than grading a margin with no scale. A spread
+            # arrives only from a run SET; scripts/score_run_set.py is what supplies it.
+            monotonicity_spread=a.monotonicity_spread,
             top_target_lift=gen_arm["top_minus_bottom_lift"],
             null_top_target_lift=round(null_lift, 4),
             lift_seed_spread=spread,
             notes={"null_lift_estimator": est_name},
         )
-        verdicts[est_name] = grade_cell(m).as_dict()
+        try:
+            verdicts[est_name] = grade_cell(m).as_dict()
+        except MissingMeasurement as exc:
+            # Not a crash: a one-seed run genuinely cannot be graded on the primary, and the
+            # frozen multi-seed rule says so too (MIN_SEEDS=3). Record the refusal verbatim.
+            verdicts[est_name] = {
+                "outcome": None, "refused": True, "reason": str(exc),
+                "how_to_resolve": ("score the whole run SET with scripts/score_run_set.py, which "
+                                   "derives the spread from the seeds themselves"),
+                "reportable": {"monotonicity": gen_arm["target_monotonicity_spearman"],
+                               "control_monotonicity": uni_arm["target_monotonicity_spearman"],
+                               "monotonicity_margin_over_control": round(
+                                   gen_arm["target_monotonicity_spearman"]
+                                   - uni_arm["target_monotonicity_spearman"], 6)}}
 
     outs = {k: v.get("outcome") for k, v in verdicts.items()}
     distinct = {o for o in outs.values() if o}
