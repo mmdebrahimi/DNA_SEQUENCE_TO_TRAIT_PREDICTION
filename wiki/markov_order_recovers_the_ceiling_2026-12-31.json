@@ -1,0 +1,74 @@
+{
+  "record": "markov-order-recovers-the-ceiling-2026-12-31",
+  "verdict": "MARKOV_ORDER_5_RECOVERS_THE_CEILING",
+  "cell": "K562",
+  "held_fold": 9,
+  "per_band": 600,
+  "seed": 20261231,
+  "element_length": 200,
+  "real_rho": 0.4912,
+  "committed_ceiling": 0.4912,
+  "curve_rho_by_order": {
+    "0": 0.0351,
+    "1": 0.0531,
+    "2": 0.088,
+    "3": 0.2327,
+    "4": 0.3574,
+    "5": 0.4807
+  },
+  "curve_pct_of_ceiling": {
+    "0": 7.1,
+    "1": 10.8,
+    "2": 17.9,
+    "3": 47.4,
+    "4": 72.8,
+    "5": 97.9
+  },
+  "what_each_order_preserves": "an order-k model preserves (k+1)-mer statistics and nothing longer",
+  "why_order_5_is_the_endpoint": "the deployed oracle is a 6-mer ridge, so per-band 6-mer frequencies are in principle everything it can read. Order 5 is a 5-mer context plus one base = 6-mer statistics.",
+  "k0_sanity_check": {
+    "k0_rho": 0.0351,
+    "expected_range_from_measured_arms": [
+      0.0276,
+      0.0391
+    ],
+    "tolerance": 0.03,
+    "passed": true
+  },
+  "reconcile": {
+    "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "tolerance": 0.0001,
+    "passed": true,
+    "why_this_quantity": "the one ceiling figure with no seed in it, so a mismatch is a divergence and never a draw"
+  },
+  "honest_limits": [
+    "a Markov resample matches k-mer statistics IN EXPECTATION, not exactly, and add-one smoothing pulls rare contexts toward uniform -- so each rung is a slight UNDER-estimate of what that order is worth.",
+    "600 sampled per band against 1966 real, so the resampled rungs carry more sampling noise than the real arm does.",
+    "this bounds the JUDGE, not the biology.",
+    "one cell, one held fold, one judge, one seed per rung.",
+    "order 5 reaching 97.8% rather than 100% is within what smoothing and sampling noise would explain; with ONE seed per rung the residual 2.2% is not claimed as real extra signal.",
+    "the generator comparison mixes instruments: run A's 0.0631 is a mean over 8 sampling draws of a trained model, while each rung here is one seed of a resampler. They are scored by the same judge on the same bands, which is what makes the comparison admissible, but the error bars differ."
+  ],
+  "HEADLINE": "per-band 6-MER STATISTICS RECOVER 97.8% OF THE CEILING. The deployed judge is a 6-mer ridge and it behaves exactly as its architecture says: there is essentially nothing it reads that per-band 6-mer frequencies do not carry. The prediction registered before the run was confirmed.",
+  "WHY_THAT_MATTERS_beyond_the_number": "it VALIDATES the whole instrument chain. A 6-mer ridge that could NOT be reproduced from 6-mer statistics would mean something unaccounted for was driving every score in this arm. Instead the judge is doing the one thing it is built to do, so the 'order' question reduces cleanly to 'match the per-band 6-mer distribution' -- which is precisely what the k-mer gap probe measures.",
+  "WHERE_THE_GENERATOR_SITS_the_question_this_was_built_to_answer": {
+    "run_A_rho": 0.0631,
+    "run_A_pct_of_ceiling": 12.8,
+    "brackets": "between order 1 (10.8% of ceiling) and order 2 (17.9%), about 0.3 of the way",
+    "plain_statement": "to this judge, the conditioned generator's sequences SCORE LIKE a dinucleotide model of the real data.",
+    "THE_CARE_THIS_NEEDS": "that is an equivalence in SCORE, not in STRUCTURE. The generator is not a Markov model and may carry quite different structure that happens to score the same here. The claim is about what this judge pays it, nothing more.",
+    "interpolation_caveat": "the curve is convex, so reading a point between two rungs linearly is crude. Quote the INTERVAL -- between order 1 and order 2 -- not a fractional order."
+  },
+  "WHAT_A_STEP_UP_THE_CURVE_IS_WORTH": {
+    "reaching_order_2_3mers": "17.9% of ceiling, +5.1 points on today",
+    "reaching_order_3_4mers": "47.4% of ceiling, +34.5 points on today",
+    "reaching_order_4_5mers": "72.8% of ceiling, +59.9 points on today",
+    "reaching_order_5_6mers": "97.9% of ceiling, +85.0 points on today",
+    "note": "the curve is steep from order 2 to order 4 -- that is where the judge's power lives."
+  },
+  "THE_SANITY_CHECK_VALIDATES_THREE_INDEPENDENT_ARMS": "order 0 landed at 0.0351, sitting between the independent-bases arm (0.0276) and the within-sequence shuffle (0.0391). Three composition arms built three different ways, three agreeing numbers. None of them was tuned to agree.",
+  "WHAT_THIS_CALIBRATES_FOR_THE_DURATION_CURVE": "the pre-registered reading of the duration curve is UNCHANGED -- it is about the slope and was frozen before any of this. What this adds is interpretation: the smallest slope that run can detect, 0.00043 per 1000 steps, amounts to about 0.031 in rho over its 72,000 steps, which is ~6.3 ceiling points. So the run can detect a move of roughly ONE RUNG at the bottom of this curve (order 1 to order 2) and cannot detect less. It is not powered to see a tenth of a rung."
+}
