@@ -1,0 +1,85 @@
+{
+  "record": "oracle-domain-fragility-2026-12-31",
+  "verdict": "COMPOSITIONAL_DISTANCE_DOES_NOT_EXPLAIN_THE_GENERATED_SCORES_IN_EITHER_DIRECTION",
+  "the_gap_this_addresses": "the project's own CDS duration close names the live move verbatim -- 'Generator and oracle must be validated on the same distribution, and right now they are not' -- and records that NO artifact exists for it. The gap sits inside today's human arm and nobody had placed it there: the oracle is FIT on real MPRA sequence (folds 7-8) and APPLIED to GENERATED sequence.",
+  "THE_CONTROL_THAT_ALREADY_BOUNDED_IT_before_running": "the stratified 4-mer null is synthetic and off-distribution too and scores 0.2073, so the strongest form of 'the oracle just fails off-distribution' was already ruled out. What stayed open was the DOSE.",
+  "method": "1200 REAL held-out fold-9 sequences banded by TRUE activity exactly as the generated arm is banded, corrupted at increasing per-base mutation rates, re-scored, with the k-mer distance from real measured at each rate so the generator can be placed on the SAME axis",
+  "curve": [
+    {
+      "mutation_rate": 0.0,
+      "rho": 0.4622,
+      "k1_dist": 0.0,
+      "k4_dist": 0.0
+    },
+    {
+      "mutation_rate": 0.02,
+      "rho": 0.4355,
+      "k1_dist": 0.0004,
+      "k4_dist": 0.0123
+    },
+    {
+      "mutation_rate": 0.05,
+      "rho": 0.341,
+      "k1_dist": 0.0011,
+      "k4_dist": 0.0276
+    },
+    {
+      "mutation_rate": 0.1,
+      "rho": 0.3375,
+      "k1_dist": 0.0027,
+      "k4_dist": 0.0528
+    },
+    {
+      "mutation_rate": 0.2,
+      "rho": 0.18,
+      "k1_dist": 0.006,
+      "k4_dist": 0.0949
+    },
+    {
+      "mutation_rate": 0.4,
+      "rho": 0.0247,
+      "k1_dist": 0.0111,
+      "k4_dist": 0.1592
+    },
+    {
+      "mutation_rate": 0.8,
+      "rho": -0.0002,
+      "k1_dist": 0.0219,
+      "k4_dist": 0.201
+    },
+    {
+      "mutation_rate": 1.0,
+      "rho": 0.0358,
+      "k1_dist": 0.026,
+      "k4_dist": 0.1818
+    }
+  ],
+  "THE_SHAPE": "ranking survives small corruption well -- 94% retained at 2% mutation, 73% at 10% -- and dies between 20% and 40%, reaching 0.0247 at rate 0.40 and zero beyond.",
+  "PLACING_THE_GENERATED_RUNS_ON_THIS_AXIS": {
+    "generated_k4_distances_from_real": {
+      "seed_0": 0.0742,
+      "seed_1": 0.1999
+    },
+    "seed_0": "distance 0.0742 falls between mutation rates 0.10 (0.0528) and 0.20 (0.0949), where corrupted REAL sequence still ranks 0.3375 and 0.1800. Seed 0 scores 0.0332 -- five to ten times WORSE than corrupted real sequence at a comparable compositional distance.",
+    "seed_1": "distance 0.1999 sits essentially at rate 0.80 (0.2010), where corrupted real sequence ranks -0.0002. Seed 1 scores 0.0948 -- BETTER than corrupted real at the same distance, by a clear margin.",
+    "so_the_result_is_MIXED_and_that_is_the_finding": "the closest-to-real seed badly UNDERPERFORMS what its distance would predict, and the furthest-from-real seed OVERPERFORMS what its distance would predict. Compositional distance therefore does not explain the generated scores in either direction, which is a more informative answer than a clean one in either direction would have been."
+  },
+  "WHAT_IT_DOES_ESTABLISH": [
+    "the oracle is NOT domain-fragile at small distances -- it keeps three quarters of its ranking at 10% mutation -- so 'the judge fails off-distribution' is not available as a general excuse.",
+    "for seed 0 specifically, its sequences sit in the region where the judge demonstrably still works, so its low score is NOT explained by the judge losing its grip.",
+    "for seed 1 the comparison is UNRELIABLE: it sits where corrupted real sequence ranks at zero, so its 0.0948 cannot be cleanly attributed either way."
+  ],
+  "INSTRUMENT_PROVENANCE_stated_carefully": {
+    "the_curve_is_on_the_committed_oracle": "the probe calls the same fit_oracle with the same folds; row counts matched exactly (19,666 fit / 9,833 held) and the fit is deterministic, so it is the same judge the scorer used -- and the scorer reproduced the committed 0.4912 to delta 0.0000 four separate times today.",
+    "my_own_instrument_LINE_was_wrong_and_is_withdrawn": "it computed spearman(CONTINUOUS activity, predictions) = 0.5038 and compared it to a committed figure that is spearman(BAND INDEX, predictions) = 0.4912. Different statistics, both legitimate; only one is the committed instrument. It read as a broken oracle and was not one.",
+    "the_fix_is_IN_THE_CODE_BUT_UNEXERCISED": "the corrected line was written and parses, but its verification run was KILLED BY THE HOST for low memory before producing output, and it was deliberately NOT restarted under memory pressure. So the fixed check is untested; the curve's provenance rests on the argument above, not on that line printing a number.",
+    "the_targets_in_the_curve_were_ALWAYS_band_indices": "so the curve itself never carried the defect"
+  },
+  "honest_limits": [
+    "random per-base mutation is ONE axis of corruption; a generator is wrong in STRUCTURED ways, so a matched k-mer distance does NOT make the two equivalent. This is the limit fixed in advance and it bites hardest on exactly the comparison the placement section makes.",
+    "ONE corruption draw, one seed, one cell, one oracle mode.",
+    "the curve is slightly non-monotone at the tail -- rate 1.00 reads 0.0358 against rate 0.80's -0.0002 -- which is noise about zero rather than structure, and is reported rather than smoothed.",
+    "this bounds the JUDGE's tolerance along one axis; it is not a measurement of the generator."
+  ],
+  "frozen_surface": "untouched"
+}

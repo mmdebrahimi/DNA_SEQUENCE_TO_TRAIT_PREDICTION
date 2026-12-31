@@ -120,11 +120,20 @@ def main() -> int:
     print("oracle-fit rows %d (folds 7,8) | held fold 9 rows %d" % (len(fit), len(held)), flush=True)
     predict = fit_oracle([_strip(r.seq) for r in fit], [r.activity for r in fit])
 
-    # instrument check FIRST: the all-records ceiling must reproduce the committed figure
-    all_rho = spearman([r.activity for r in held], predict([_strip(r.seq) for r in held]))
+    # instrument check FIRST, and it must compute the SAME quantity the scorer reconciles against.
+    # That quantity is spearman(BAND INDEX over ALL held records, predictions) -- NOT
+    # spearman(continuous activity, predictions). The first version of this probe used the
+    # continuous form, got 0.5038 against a committed 0.4912, and read as a broken oracle when it
+    # was a different statistic. Both are legitimate; only one is the committed instrument, and the
+    # generated arm's target IS a band index, so the band form is the right one here.
+    strata = quintiles(held, N_BINS)
+    _t, _p = [], []
+    for qi, st in enumerate(strata):
+        pr = predict([_strip(r.seq) for r in st])
+        _t.extend([qi] * len(pr)); _p.extend(pr)
+    all_rho = spearman([float(x) for x in _t], _p)
     print("instrument: all-held-out-records rho %.4f (committed 0.4912)" % all_rho, flush=True)
 
-    strata = quintiles(held, N_BINS)
     picked, targets = [], []
     for i, s in enumerate(strata):
         take = rnd.sample(s, min(PER_BIN, len(s)))
