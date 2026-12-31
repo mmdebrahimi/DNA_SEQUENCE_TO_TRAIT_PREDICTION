@@ -1,0 +1,43 @@
+{
+ "schema": "generator-conditioning-seam-v1",
+ "date": "2026-12-31",
+ "verdict": "CONDITIONING_CHANNEL_ALREADY_EXISTS_AND_IS_TRAINED_BUT_CARRIES_NO_ACTIVITY_SEMANTICS",
+ "how_this_was_measured": "Read the committed tokenizer source and model config directly off the local prokaryote snapshot at D:/hf_cache. Server1's audit SHA256-compared tokenizer.py, config.json, vocab.txt and tokenizer_config.json between the prokaryote and eukaryote checkpoints and found them byte-identical, which is what licenses reading the local copy to learn facts about the eukaryote one. Nothing was downloaded or loaded here.",
+
+ "CORRECTION_TO_YESTERDAYS_ARTIFACT": {
+  "what_I_wrote": "wiki/design_bar_selection_is_the_cheapest_route_2026-12-30.json states that the base checkpoint has 'no token, head or mechanism by which a requested activity level could enter it'.",
+  "why_that_is_too_strong": "The mechanism EXISTS and is already trained. The vocabulary reserves 32 special tokens and every one of them is named and meaningful: four gene/segment delimiters, TWO STRAND tokens (<+> <->), SIX FEATURE-TYPE tokens (<cds> <pseudo> <tRNA> <rRNA> <ncRNA> <miscRNA>), TWELVE TAXONOMIC-DIVISION tokens (<mam> <vrt> <inv> <pln> <fng> <prt> <arc> <bct> <mit> <plt> <plm> <vir>) and three explicitly spare slots. This is a model pretrained to be CONDITIONED.",
+  "what_survives_unchanged": "It carries no ACTIVITY conditioning. Measured regulatory activity appears nowhere in its vocabulary or objective, so activity-conditionality must still be learned, a finetune is still the route, and oracle-guided sampling is still the only training-free alternative. The conclusion stands; the premise I argued it from was wrong.",
+  "the_reusable_lesson": "I asserted an absence from what a base language model USUALLY is, without reading the vocabulary of the specific one. The file was on disk the whole time and took one read. Check the artifact before stating what it lacks."
+ },
+
+ "FINDING_THE_HUMAN_ARM_HAS_A_FREE_AND_CORRECT_PREFIX_WE_WOULD_HAVE_OMITTED": {
+  "statement": "<mam> is in the pretrained vocabulary. The eukaryote checkpoint saw mammalian sequence under that token, so human regulatory elements should be prompted with it.",
+  "why_it_matters": "This is a conditioning signal that is already trained, costs nothing, and we would simply not have supplied it -- generating unprompted would have asked the model for sequence from no particular kingdom. The division set has no primate/rodent split, so <mam> is the correct tag for human.",
+  "status": "A design input, NOT a measured improvement. Whether prompting with <mam> actually improves generated human sequence is untested."
+ },
+
+ "FINDING_ONLY_THREE_SPARE_SLOTS_AND_THE_BAR_WANTS_FIVE_BANDS": {
+  "measured": "vocab_size is 4128 = 4096 six-mers (4^6) + 32 specials. Of the 32, exactly three are spare: <sp0> <sp1> <sp2>.",
+  "the_constraint": "The committed activity-stratified null is built on QUINTILES, so the comparator's shape is five bands. Three spare tokens cannot carry five bands, so spare slots alone are not enough.",
+  "options_with_their_real_costs": {
+   "a_use_three_bands_instead": "REJECTED. It would no longer be comparable to the frozen five-band null, which is the bar's own secondary comparator.",
+   "b_resize_to_4133_and_train_the_new_rows": "RECOMMENDED. tie_word_embeddings is false, so embed_tokens AND lm_head both need resizing (4128 -> 4133 at hidden_size 2048). Making both fully trainable alongside the LoRA adds about 16.9M trainable params, which costs roughly 200 MB in gradients plus Adam state -- comfortably inside the measured headroom at batch 8, so Server1's footprint result still holds.",
+   "c_repurpose_two_irrelevant_tokens": "Possible but worse than (b). <plm> and <arc> are meaningless for human regulatory sequence, but their rows carry pretrained meaning that would have to be overwritten, which is a harder starting point than a fresh row.",
+   "d_two_token_prefixes_from_the_three_spares": "The zero-surgery fallback: 3^2 = 9 combinations covers five bands with no resize at all. The model has never seen those bigrams, so they start no better-initialised than fresh rows, but nothing in the checkpoint has to change."
+  },
+  "note_on_authority": "This is a build decision, not a bar edit, so it is mine to draft. Recommending (b) with (d) as the fallback; say so if you want it the other way."
+ },
+
+ "WHAT_IS_STILL_UNMEASURED_AND_IT_IS_NOW_THE_ONLY_GATE": {
+  "throughput": "Server1 measured the FOOTPRINT precisely and did not report STEP TIME. Fold 1-6 of K562 is about 59,000 sequences, so one epoch at batch 8 is roughly 7,400 steps. Without a measured seconds-per-step that is anywhere between about an hour and a couple of days, and the box has three unexplained shutdowns and no UPS, so the difference decides whether the run needs chunking at all.",
+  "do_not_quote_an_estimate": "A back-of-envelope FLOP estimate exists but this project's own standing lesson is that a timing anchor does not cross hosts and that estimates run long. The number should be measured, not guessed."
+ },
+
+ "honest_limits": [
+  "Read from the PROKARYOTE snapshot on the strength of a peer's SHA256 equality claim for the shared files. I did not re-hash them here.",
+  "Server1's measurements are peer-reported and were not independently reproduced in this repo.",
+  "No model was loaded and no sequence was generated here. The <mam> prefix and option (b) are design inputs, not results.",
+  "The semantic reading of the token names (strand, feature type, taxonomic division) is inferred from the names themselves and from their resemblance to GenBank division codes. The pretraining recipe was not consulted."
+ ]
+}
