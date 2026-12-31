@@ -1,0 +1,79 @@
+{
+  "record": "conditioning-reaches-the-output-2026-12-31",
+  "verdict": "THE_CONDITIONING_IS_NOT_BROKEN_AND_THAT_WAS_MEASURED_WITHOUT_THE_ORACLE",
+  "the_question_and_why_it_came_before_buying_a_longer_run": "the oracle says the generator does not order its samples by requested activity. Before promoting a longer-training or larger-model arm, the cheapest thing that could invalidate that whole plan is: does the requested band change the sequences AT ALL? If the conditioning never reaches the output distribution, more steps at the same size cannot help, and the money would go to the wrong arm. This probe uses no oracle, so it cannot be an oracle artifact.",
+  "READINGS_FIXED_BEFORE_COMPUTING": "written into the script's docstring before any number existed: real-gradient-present plus generated-gradient-present-same-sign licenses duration and size; present-plus-absent says the conditioning MECHANISM is the thing to fix and duration is the wrong move; opposite sign is a wiring story; real-gradient-absent means GC is the wrong probe and explicitly forbids reaching for another statistic in the same run and quoting whichever one speaks.",
+  "RESULT_A_the_real_gradient_exists": {
+    "n_train": 58998,
+    "mean_gc_by_band": [
+      0.50897,
+      0.49714,
+      0.5048,
+      0.52128,
+      0.56662
+    ],
+    "span": 0.05765,
+    "why_it_is_real": "~11,800 sequences per band puts the standard error of each band mean near 0.0008, so a 0.0577 span is enormous relative to its own uncertainty, even though it is smaller than the within-band spread (sd 0.076-0.106).",
+    "shape": "a dip at band 1 then a monotone rise -- NOT a straight line, which matters below"
+  },
+  "RESULT_B_the_generated_gradient_exists_too": {
+    "seed_0": {
+      "mean_gc_by_band": [
+        0.5314,
+        0.48846,
+        0.50544,
+        0.5519,
+        0.57377
+      ],
+      "span": 0.04237,
+      "fraction_of_real_gradient": 0.735,
+      "span_in_standard_errors": 4.3
+    },
+    "seed_1": {
+      "mean_gc_by_band": [
+        0.48433,
+        0.44856,
+        0.48115,
+        0.47702,
+        0.53042
+      ],
+      "span": 0.04609,
+      "fraction_of_real_gradient": 0.799,
+      "span_in_standard_errors": 5.6
+    },
+    "the_detail_that_makes_it_convincing": "both seeds reproduce the real data's NON-MONOTONIC shape -- the dip at band 1 and the rise after it. A model that had merely drifted would not reproduce the dip; matching the shape is harder than matching the direction."
+  },
+  "WHAT_THIS_SETTLES": {
+    "refuted": "the cheapest explanation -- that the band embedding moves the logits but never reaches the generated distribution. It reaches it, at 75-80% of the real gradient's magnitude, in both seeds, 4.3 and 5.6 standard errors from zero.",
+    "so_by_the_PRE_REGISTERED_reading": "duration and size remain live arms and the conditioning mechanism is NOT where to look. That reading was fixed before the numbers, which is the only reason it is worth anything.",
+    "what_it_does_NOT_say": "it does not say a longer run WILL work. It removes one explanation for why the current one did not. The generator still scores 0.0332 and 0.0948 against a 4-mer null of 0.2073."
+  },
+  "RESULT_C_the_follow_up_hypothesis_was_NOT_supported": {
+    "hypothesis": "the generator learned FIRST-order conditional composition (GC) but not FOURTH-order, and the null it must beat is a stratified 4-MER Markov chain -- which would make the gap order-specific and give the duration arm a concrete shape.",
+    "method": "total-variation distance between generated and real k-mer profiles per band, against a FLOOR of 240 REAL sequences from the same band versus the full band. Without that floor any distance looks large at n=240.",
+    "measured_ratio_to_floor": {
+      "seed_0": {
+        "k1": 2.0,
+        "k4": 2.2
+      },
+      "seed_1": {
+        "k1": 4.6,
+        "k4": 6.0
+      }
+    },
+    "reading": "roughly the SAME multiple of the floor at both orders, so the deficit is not order-specific. The 'learned coarse not fine' story gets no support, and the oracle is reading something further from composition than 4-mer frequency."
+  },
+  "AN_OBSERVATION_RECORDED_AS_A_CAUTION_NOT_A_FINDING": "seed 1 matches the real composition WORSE than seed 0 at both orders (4.6x and 6.0x the floor, against 2.0x and 2.2x) while scoring HIGHER under the oracle (0.0948 against 0.0332). With two seeds that is noise-level and is NOT an anti-correlation claim. It is recorded because it forbids the tempting shortcut 'better composition fidelity means a better design score'.",
+  "honest_limits_fixed_in_advance": [
+    "GC fraction is a crude summary; a relationship living in motifs could be invisible to it, so this bounds what the model REPRODUCED, never what it could ever reproduce.",
+    "the real-side gradient is measured on the training folds the generator actually saw.",
+    "240 sequences per band is thin for a 256-dimensional 4-mer profile -- hence the floor.",
+    "a k-mer distance is not the oracle's quantity: agreement would not mean designing to spec, and disagreement would not prove capacity is binding."
+  ],
+  "tests": {
+    "file": "tests/test_conditioning_reaches_output_probe.py",
+    "count": 8,
+    "includes": "a pin that an INVERTED gradient reports a negative span, since the sign is one of the pre-registered readings"
+  },
+  "frozen_surface": "untouched"
+}
