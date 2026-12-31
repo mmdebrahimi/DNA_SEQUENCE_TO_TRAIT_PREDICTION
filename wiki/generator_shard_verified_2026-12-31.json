@@ -1,0 +1,76 @@
+{
+ "schema": "generator-training-shard-verified-v1",
+ "date": "2026-12-31",
+ "verdict": "SHARD_PIPELINE_VERIFIED_END_TO_END_ON_REAL_DATA",
+ "what_was_done": ("The existing exporter scripts/glm_export_server1_shard.py was found by a "
+   "resource-owner check and REUSED rather than rebuilt. It already owned fold restriction, md5 "
+   "pinning, adaptor stripping, non-ACGT filtering and equal-count binning. Two additions were made "
+   "from measurements taken the same day, and the whole pipeline was then run and verified."),
+
+ "WHAT_REUSE_SAVED_AND_WHAT_IT_TAUGHT": {
+  "about_to_rebuild": ("I was one step from writing a second producer of the same training shard. A "
+    "resource-owner check over GENERATOR_FOLDS surfaced the existing exporter first."),
+  "two_constraints_I_did_not_know_and_would_have_broken": {
+   "fold_10_is_FINAL_ONLY": ("wiki/human_final_shard_reservation_2026-11-22.json reserves fold 10 to "
+     "be queried EXACTLY ONCE for the headline number. The exporter ships folds 1-6 and nothing "
+     "else SO THAT the reserved shard physically cannot be touched on a third machine. A fresh "
+     "exporter would have had no reason to know that."),
+   "non_ACGT_must_be_dropped_at_export": ("dna_decode.glm.diffusion.encode REFUSES a non-ACGT "
+     "character, so a single N would abort a remote run hours in. Measured here: 0 dropped in both "
+     "cells -- but the filter is what makes that a fact rather than a hope.")}
+ },
+
+ "ADDITION_A_overlap_exclusion_default_ON": {
+  "K562": {"dropped": 231, "of": 58998, "pct": 0.392},
+  "HepG2": {"dropped": 35, "of": 36876, "pct": 0.095},
+  "cross_check_that_passed": ("0 listed names fell outside folds 1-6 in either cell, which is what "
+    "the measurement implies by construction and would have exposed a name-space mismatch if wrong"),
+  "applied_BEFORE_binning": ("so the quintile boundaries come from the set actually trained on. "
+    "Bins rebalanced to 11753/11753/11754/11753/11754 (K562) and 7368 x4 + 7369 (HepG2).")
+ },
+
+ "ADDITION_B_kmer_frame_opt_in": {
+  "emitted_bp": 198,
+  "why_opt_in": ("the exporter's documented contract says 'sequence exactly 200 ACGT'. Making the "
+    "frame default-on would silently redefine that. The real guard belongs in the CONSUMER, which "
+    "should refuse a shard whose length is not a multiple of its k -- fail at the boundary that cares."),
+  "risk_this_leaves": ("someone can still export an unframed 200 bp shard and feed it to the "
+    "tokenizer. That is why the consumer-side refusal is named as required work, not optional.")
+ },
+
+ "VERIFICATION_run_on_the_real_shards": {
+  "method": "tokenised every row of both emitted shards with the tokenizer's own regex and vocabulary",
+  "K562": {"rows": 58767, "out_of_vocab_tokens": 0, "dna_tokens_per_row": 33,
+           "invalid_bands": 0, "max_token_id": 4132},
+  "HepG2": {"rows": 36841, "out_of_vocab_tokens": 0, "dna_tokens_per_row": 33,
+            "invalid_bands": 0, "max_token_id": 4132},
+  "before_the_frame_every_single_row_would_have_carried_one_oov": True,
+  "required_vocab_size": 4133,
+  "full_input_length": "3 prefix tokens (<s>, <mam>, band) + 33 DNA = 36"
+ },
+
+ "THE_ALPHABET_ORDER_TRAP": {
+  "measured": ("the tokenizer builds its k-mer table from itertools.product('ATCG'), not 'ACGT'. "
+    "The two orderings are NOT the same: ATCGAT is token 465 under the real order and 899 under a "
+    "naive one."),
+  "why_it_would_have_been_silent": ("a wrong ordering still yields in-vocabulary ids for every "
+    "k-mer, so training runs, loss falls, and nothing errors -- the model simply learns a scrambled "
+    "code that does not match what the tokenizer produces at inference."),
+  "mitigation": "derive the table with itertools.product exactly as tokenizer.py does; never retype it"
+ },
+
+ "SERVER1_FIGURES_STILL_CARRY": ("Server1 timed batch 8 at 35 tokens per sequence; the real shard is "
+   "36, a 3% difference, so the measured 0.487 s/step and 5,647 MiB peak carry over. Recomputed "
+   "epoch: 58,767 / 8 = 7,346 steps x 0.487 s = about 0.99 h, confirming the ~1 hour estimate."),
+
+ "honest_limits": [
+  "The shard is verified as DATA -- folds, exclusions, lengths, bands and tokenisability. No model "
+  "has been trained on it and no generated sequence exists.",
+  "Band boundaries are equal-COUNT quintiles of the generator folds' own activity. They are not the "
+  "same boundaries the stratified null used if that null was computed on a different fold set; the "
+  "manifest records which set produced them.",
+  "The local shards live in an untracked scratch directory and are re-creatable from the committed "
+  "script plus the deposit; they are not themselves an artifact.",
+  "The consumer-side length refusal described under ADDITION_B is NOT yet written."
+ ]
+}

@@ -201,3 +201,5 @@ _eqsever/
 # root-anchored /_chainck/ silently misses it. These names have no source counterpart, so
 # matching at any depth is safe -- unlike a bare data/, which would also match the package.
 _chainverify/
+
+.genshard/

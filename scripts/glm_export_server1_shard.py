@@ -26,6 +26,25 @@ THE N FILTER IS NOT COSMETIC. `lentimpra` admits `[ACGTN]+` by design, but
 `dna_decode.glm.diffusion.encode` REFUSES a non-ACGT character -- correctly, since an N mapped to a
 base teaches the model that an ambiguity code is real sequence. Unfiltered, a single N would abort
 a remote run hours in. They are dropped here and the count is reported.
+
+AMENDED 2026-12-31, two additions, both from measurements taken that day.
+
+A. OVERLAP EXCLUSION (default ON). The published folds are leakage-safe at SEQUENCE IDENTITY and
+   NOT at coordinate overlap -- `lentimpra` says so in its own error text. Measured at the one
+   boundary this shard's consumer cares about, 231 of these 58,998 K562 elements (0.39%) and 35 of
+   36,876 HepG2 (0.095%) sit on top of an element the ORACLE was fitted on
+   (`wiki/generator_fold_role_overlap_2026-12-31.json`). A generator trained on those and then
+   reproducing them scores for MEMORISATION, and the frozen bar's copying check cannot catch it --
+   a near-copy from coordinate overlap is not verbatim reproduction. They are dropped BEFORE
+   binning, so the quintile boundaries come from the set actually trained on. Cost: under half a
+   percent. `--no-exclude-overlap` opts out and says so in the manifest.
+
+B. `--kmer-frame K` (default OFF, 0). The GENERator tokenizer splits DNA into NON-OVERLAPPING
+   k-mers and 200 %% 6 == 2, so a 200 bp element tokenizes to 33 clean six-mers PLUS a two-base
+   fragment that is OUT OF VOCABULARY. Unframed, every training example ends in <oov> and the model
+   learns to emit it. `--kmer-frame 6` emits 198 bp instead. It is OPT-IN so the documented
+   "sequence exactly 200 ACGT" contract is not silently redefined; the real guard belongs in the
+   CONSUMER, which should refuse a shard whose length is not a multiple of its k.
 """
 from __future__ import annotations
 
@@ -79,7 +98,19 @@ def main(argv=None) -> int:
                          "bare load reports absent-data for data that is present.")
     ap.add_argument("--cell", default="K562", choices=("K562", "HepG2"))
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--overlap-artifact",
+                    default=str(ROOT / "wiki" / "generator_fold_role_overlap_2026-12-31.json"),
+                    help="measured generator-vs-oracle coordinate overlap; its "
+                         "EXCLUDE_THESE_FROM_GENERATOR_TRAINING list is dropped before binning")
+    ap.add_argument("--no-exclude-overlap", action="store_true",
+                    help="keep elements that sit on sequence the oracle was fitted on (NOT advised)")
+    ap.add_argument("--kmer-frame", type=int, default=0,
+                    help="emit floor(len/K)*K bp so a non-overlapping K-mer tokenizer produces no "
+                         "out-of-vocabulary tail. 0 = off (keeps the full element).")
     a = ap.parse_args(argv)
+    if a.kmer_frame < 0:
+        print("REFUSE: --kmer-frame must be >= 0", file=sys.stderr)
+        return 2
 
     data_dir, out_dir = Path(a.data_dir), Path(a.out_dir)
     if not data_dir.is_dir():
@@ -113,6 +144,56 @@ def main(argv=None) -> int:
         print("REFUSE: zero usable training elements", file=sys.stderr)
         return 4
 
+    excl_info = {"applied": False, "reason": "--no-exclude-overlap passed"}
+    if not a.no_exclude_overlap:
+        ap_path = Path(a.overlap_artifact)
+        if not ap_path.is_file():
+            print("REFUSE: --overlap-artifact %s not found. The generator-vs-oracle coordinate "
+                  "overlap is a MEASURED leak, not an optional nicety; pass --no-exclude-overlap "
+                  "only if you mean to keep it." % ap_path, file=sys.stderr)
+            return 5
+        art = json.loads(ap_path.read_text(encoding="utf-8"))
+        cell_block = (art.get("cells") or {}).get(a.cell)
+        if cell_block is None:
+            print("REFUSE: %s carries no entry for cell %s" % (ap_path, a.cell), file=sys.stderr)
+            return 5
+        drop = set(cell_block.get("EXCLUDE_THESE_FROM_GENERATOR_TRAINING") or [])
+        if not drop:
+            print("REFUSE: the overlap artifact lists ZERO names for %s. An empty exclusion is "
+                  "either a real clean result or a schema change, and this script cannot tell "
+                  "them apart -- check the artifact." % a.cell, file=sys.stderr)
+            return 5
+        before = len(kept)
+        kept = [(el, r) for el, r in kept if r.name not in drop]
+        removed = before - len(kept)
+        print("overlap exclusion: dropped %d of %d (%.3f%%); %d listed names not in these folds"
+              % (removed, before, 100.0 * removed / before, len(drop) - removed))
+        excl_info = {"applied": True, "artifact": str(ap_path.name),
+                     "names_listed": len(drop), "rows_removed": removed,
+                     "rows_before": before, "rows_after": len(kept),
+                     "why": ("these elements sit on sequence the ORACLE was fitted on, so a "
+                             "generator reproducing them scores for memorisation; dropped BEFORE "
+                             "binning so the quintile boundaries come from the trained-on set")}
+        if not kept:
+            print("REFUSE: exclusion removed every element", file=sys.stderr)
+            return 5
+
+    frame_info = {"applied": False, "emitted_bp": ELEMENT_LEN}
+    if a.kmer_frame:
+        keep_bp = (ELEMENT_LEN // a.kmer_frame) * a.kmer_frame
+        if keep_bp <= 0:
+            print("REFUSE: --kmer-frame %d leaves nothing of a %d bp element"
+                  % (a.kmer_frame, ELEMENT_LEN), file=sys.stderr)
+            return 6
+        kept = [(el[:keep_bp], r) for el, r in kept]
+        print("kmer frame %d: emitting %d bp (dropped the %d bp tail that has no whole k-mer)"
+              % (a.kmer_frame, keep_bp, ELEMENT_LEN - keep_bp))
+        frame_info = {"applied": True, "k": a.kmer_frame, "emitted_bp": keep_bp,
+                      "tail_bp_dropped": ELEMENT_LEN - keep_bp,
+                      "why": ("a non-overlapping k-mer tokenizer maps a partial trailing k-mer to "
+                              "<oov>, so every unframed example would end in a token the model "
+                              "must never emit")}
+
     binned = equal_count_bins([r for _el, r in kept], N_BINS)
     el_by_name = {r.name: el for el, r in kept}
 
@@ -133,6 +214,8 @@ def main(argv=None) -> int:
     manifest_name = "shard_manifest_%s.json" % a.cell
     man = {
         "record": "glm-server1-training-shard-v1",
+        "overlap_exclusion": excl_info,
+        "token_frame": frame_info,
         "date": "2026-11-22",
         "cell": a.cell,
         "bar": "wiki/human_design_bar_2026-11-22.json",
