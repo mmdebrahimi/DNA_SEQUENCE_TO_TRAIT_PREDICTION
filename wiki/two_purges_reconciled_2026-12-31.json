@@ -1,0 +1,52 @@
+{
+ "record": "two-purges-reconciled-v1",
+ "date": "2026-12-31",
+ "question": "The coordinate-overlap exclusion I measured 2026-12-31 and the purge the USER RULED 2026-11-23 both address lentiMPRA fold-role leakage. Are they the same remedy, duplicates, or in conflict?",
+ "verdict": "COMPLEMENTARY_DISJOINT_BY_FOLD_ROLE_NEITHER_SUBSUMES_THE_OTHER",
+ "HOW_I_FOUND_THIS": "An R21 resource-owner check over the generator folds, run before writing a trainer. It surfaced dna_decode/glm/fold_leak_purge.py, whose docstring records a USER RULING I did not know about. I had measured an overlap and shipped an exclusion one day earlier without ever reading it. The exclusion turns out to be sound, but that was luck of the draw, not diligence -- I could as easily have contradicted a standing decision.",
+ "THE_RULING_VERBATIM_FROM_THE_MODULE": "Two remedies were costed and the user chose PURGE -- drop the touched HELD-OUT elements, keep the publishers' folds -- because a chromosome-held-out rebuild would permanently forfeit the only external comparison this substrate has.",
+ "WHY_THEY_ARE_DISJOINT_AND_IT_IS_STRUCTURAL_NOT_LUCK": "Measured, not reasoned: the ruled purge names sit ENTIRELY in folds 9 and 10, and my exclusion names sit ENTIRELY in folds 1-6. Set intersection is 0 in both cells, and the fold census explains why -- they are keyed to different fold ROLES. The ruled purge protects the HELD-OUT evaluation from overlapping with training. Mine protects the GENERATOR's training set from overlapping with the ORACLE's training set, a boundary that did not exist when the purge was ruled because there was no generator yet.",
+ "fold_census": {
+  "K562": {
+   "ruled_purge_folds": {
+    "9": 141,
+    "10": 146
+   },
+   "my_exclusion_folds": {
+    "1": 47,
+    "2": 36,
+    "3": 37,
+    "4": 26,
+    "5": 48,
+    "6": 37
+   },
+   "ruled_in_generator_folds_1_to_6": 0,
+   "set_intersection": 0
+  },
+  "HepG2": {
+   "ruled_purge_folds": {
+    "9": 29,
+    "10": 27
+   },
+   "my_exclusion_folds": {
+    "1": 7,
+    "2": 6,
+    "3": 5,
+    "4": 6,
+    "5": 3,
+    "6": 8
+   },
+   "ruled_in_generator_folds_1_to_6": 0,
+   "set_intersection": 0
+  }
+ },
+ "CONSEQUENCE_FOR_THE_SHARD": "ZERO ruled names fall in folds 1-6, so the generator shard does NOT need to apply the ruled purge -- and that is a property of the exporter's own fold restriction, not a coincidence worth relying on silently. If anyone ever widens scripts/glm_export_server1_shard.py past folds 1-6, the ruled purge becomes live for it and must be applied.",
+ "A_SECOND_QUESTION_THIS_OPENED_AND_I_MEASURED": "The committed fold-9 ceiling (the DENOMINATOR of the human design bar) is dated 2026-11-22 and the purge list 2026-11-23 -- one day later -- and fold_leak_purge is OPT-IN with load_cell untouched, so the ceiling cannot have applied it. 1.43% of K562 fold 9 and 0.47% of HepG2 fold 9 are on the ruled list. Measured in wiki/human_ceiling_purge_sensitivity_2026-12-31.json: the purge moves the ceiling by -0.0017 (K562) and -0.0009 (HepG2), at most 0.067 sd of its own matched-n spread, so the committed denominator stands. The unpurged arm reproduced the committed ceiling EXACTLY (delta 0.000000 both cells) before that second number was trusted.",
+ "INDEPENDENT_CORROBORATION": "The purge list's own rescore reported a worst delta of 0.0014 on a NARROWER set (training-fold conflicts only, explicitly not covering the fold-9-vs-fold-10 cases). My -0.0017 / -0.0009 are the same magnitude by a different route on the WIDER ruled set, so the two agree where they overlap and mine extends to the cases theirs says it does not cover.",
+ "honest_limits": [
+  "Disjointness is measured on the two committed lists as they stand today; it is not enforced by anything. Nothing refuses a future list that spans both fold roles.",
+  "A ceiling unchanged by the purge does NOT make the purge unnecessary. It was ruled to protect a PREDICTOR scored on held-out folds; the ceiling is a DENOMINATOR. Same fold, different consumer.",
+  "I did not re-run the matched-n draws, the null arms, or anything on fold 10.",
+  "Whether my generator-side exclusion should ALSO have been put to the user as a ruling, the way the held-out-side purge was, is an open question I am not deciding here."
+ ]
+}
