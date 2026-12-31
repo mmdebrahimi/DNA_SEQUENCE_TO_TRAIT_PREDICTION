@@ -1330,6 +1330,9 @@ Evidence Packets going forward (replaces prior Phase 1/2/3 ladder per Pending De
 | 1019 | 2026-12-31 | edit-local-code | Added overlap exclusion (default ON) and an opt-in k-mer frame to the exporter | 231/58,998 K562 and 35/36,876 HepG2 dropped before binning; 0 listed names fell outside folds 1-6, a cross-check that would have exposed a name-space mismatch |
 | 1020 | 2026-12-31 | run-tests | VERIFIED both real shards by tokenising every row: ZERO out-of-vocabulary tokens, 33 DNA tokens per row, 0 invalid bands | before the frame EVERY row would have carried an OOV tail; max token id 4132 confirms the vocab resize to 4133 predicted yesterday |
 | 1021 | 2026-12-31 | run-tests | Measured the alphabet-order trap: the table is built from ATCG, not ACGT | ATCGAT is token 465 under the real order and 899 under a naive one, and a wrong order fails SILENTLY -- every id stays in vocabulary, loss falls, and the model learns a scrambled code |
+| 1022 | 2026-12-31 | edit-local-code | I reproduced the project's OWN recorded JSON trap verbatim: Python string concatenation inside a hand-written heredoc artifact | the existing guard could not see it because its glob is wiki/fba_* and my filename did not start with fba_ -- the idea was already present, only its scope was wrong |
+| 1023 | 2026-12-31 | run-tests | Scanned all 1,165 wiki/*.json: mine was the ONLY unparseable one, and it is fixed by GENERATING the file instead of hand-writing it | validity is now structural rather than hoped-for |
+| 1024 | 2026-12-31 | run-tests | Widened the guard to every wiki/*.json and proved it fires BOTH ways by injecting the identical defect shape | 2 tests, green on the real corpus; a non-vacuity check pins that the glob still resolves so the universal quantifier is not passing over an empty set |
 <!-- project-state:end:action-log -->
 
 ## Open Questions for User
