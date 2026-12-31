@@ -1,0 +1,48 @@
+{
+  "record": "stale-blocker-sweep-2026-12-31",
+  "verdict": "NOTHING_IS_STARVED_THE_HYPOTHESIS_WAS_FALSIFIED_AND_TWO_OF_MY_OWN_CLAIMS_CORRECTED",
+  "what_was_being_tested": "the R9 question: has a recorded scope cut outlived the constraint that caused it? Specifically -- the GPU on Server1 was demonstrated running this project's work today, so does some arm that was parked on 'no 8 GB host' now sit unblocked and unrun?",
+  "THE_HYPOTHESIS_IS_FALSIFIED_AND_THAT_IS_THE_RESULT": {
+    "claim_I_was_about_to_publish": "the compute constraint has expired and the LoRA fine-tune arm is newly launchable on free Server1 GPU",
+    "why_it_is_wrong_TWICE_OVER": [
+      "the compute constraint local-gpu-vram-blocks-dna-lm-finetune was REGISTERED AND RESOLVED on 2026-10-17 IN THE SAME HOUR, as MIS-SPECIFIED: it used a gpu-vram-gte test on the LOCAL card, which 'would have read UNKNOWN forever on a laptop with no NVIDIA card while the compute was already in hand'. The operator caught it at the time.",
+      "its successor gd-finetune-gated-on-sampling-sweep-not-compute records the compute half as ALREADY SATISFIED since 2026-07-09 (free Kaggle T4s are 16 GB), with the binding half being EPISTEMIC, not hardware: the sampling sweep had to report FIRST, because sampling and weights are two generator levers and running them together means neither can be attributed.",
+      "and that epistemic half was DISCHARGED on 2026-10-31 (commit f9c47d7e, 'the knob is attested live at both non-default points'), so G-D has read blocked_by: none for two months."
+    ],
+    "the_arm_itself_RAN": "promoter-lora-150bp-finetune is MEASURED at -0.11855 (wiki/glm_generator_paired_sweep_verdict_2026-11-20.json). The expensive lever was pulled."
+  },
+  "A_DISCREPANCY_I_CHASED_AND_IT_RESOLVED_CLEAN": {
+    "what_looked_wrong": "the constraint's own rationale says 'TO DISCHARGE: re-run the sweep with --verify-knob ... then emit that canonical filename' and states the file was DELIBERATELY NOT created -- while the record reads last_verdict EXPIRED and resolved true. Since the expiry test is file-exists on that very filename, a file created for any other reason would have fired a LoRA unblock trigger the project had deliberately withheld.",
+    "resolution": "the file exists and was created by commit f9c47d7e, whose message is exactly the prescribed discharge. The sweep WAS re-run with knob attestation. Legitimate, not a trigger fired by accident.",
+    "why_it_was_worth_chasing": "the rationale names this failure class itself -- 'the same class of error as discharging a bar without spending the lever'. A file-exists expiry test is cheap to fire accidentally, so a resolved verdict on one deserves the two-minute check."
+  },
+  "THE_CLEAN_MEASUREMENT": {
+    "arms_repo_wide": {
+      "measured": 26,
+      "killed": 2,
+      "planned_unrun": 5
+    },
+    "every_unrun_arm": [
+      "human-diffusion-size-l-3seeds",
+      "human-diffusion-more-seeds-if-the-three-scatter",
+      "human-diffusion-longer-duration",
+      "human-diffusion-larger-model",
+      "human-generator-v2-lora-band-prefix"
+    ],
+    "what_that_means": "ALL FIVE unrun arms are the human design-bar arms declared TODAY, and four of them are waiting on a run that is in flight right now. Nothing anywhere else in this project is a declared-but-unpulled lever.",
+    "the_bacterial_ceiling_is_thoroughly_worked": "eleven measured arms on the GENERator bacterial criterion, including the LoRA fine-tune, a CDS-corpus pretrain, matched-duration controls, a variance floor at n=5 and a shuffled-slice control -- plus two measured arms on the masked-diffusion criterion. No planned arm on either."
+  },
+  "CORRECTION_TO_MY_OWN_NOTE_ONE_TICK_OLD": {
+    "what_I_wrote": "that the second arm's checkpoint choice -- prokaryote versus eukaryote -- is 'a premise to check, not assume', flagged as something to catch before a long run.",
+    "what_is_true": "the instinct was right and the check ALREADY EXISTED, dated the day before: wiki/human_generator_base_model_2026-12-30.json, verdict DROP_IN_CHECKPOINT_EXISTS_BLOCKER_PREMISE_WEAKENED. GENERator-v2-eukaryote-1.2b-base is the SAME family, version, size, architecture, context length, vocab and licence as the prokaryote checkpoint in use -- so swapping changes EXACTLY ONE variable, the pretraining substrate, which DISSOLVES the model-family confound the frozen bar worried about rather than creating one.",
+    "the_lesson_on_me": "I flagged where I should have checked. R21's whole point is that the owner of a question usually already exists and is found by searching what the work TOUCHES -- here, the base model -- rather than by raising it as an open item.",
+    "and_band_params_already_uses_it": "dna_decode/glm/band_params.py line 13 says the band-row measurement was taken ON THE EUKARYOTE CHECKPOINT, so the built half of that arm is already on the right weights."
+  },
+  "THE_ONE_ACTIONABLE_GAP_FOUND": "the arm name 'human-generator-v2-lora-band-prefix' does not say WHICH checkpoint, and CLAUDE.md names the PROKARYOTE one as the project's model -- so a future session reaching for it out of habit would pick the wrong weights for a human substrate. The pairing is recorded here and in the checkpoint, against that.",
+  "honest_limits": [
+    "this is a sweep of the project's OWN registries (arms ledger, constraint registry, umbrella). An arm that was never declared is invisible to it -- a clean result means no DECLARED lever is unpulled, never that no lever exists.",
+    "the 26/2/5 counts are a snapshot taken 2026-12-31 and will move the moment the in-flight runs land.",
+    "the eukaryote drop-in claim remains a metadata and source-file comparison, not an executed load; its own artifact says so and VRAM for that checkpoint is still unmeasured."
+  ],
+  "frozen_surface": "untouched"
+}
