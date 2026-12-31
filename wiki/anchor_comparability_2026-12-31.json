@@ -1,0 +1,22 @@
+{
+  "record": "anchor-comparability-verified-2026-12-31",
+  "question": "is run A's 36,000-step point COMPARABLE to the new checkpoints, or was it drawn differently? The committed spread artifact records only checkpoint/step/seeds, so nothing in it certifies the sampling configuration.",
+  "why_it_was_worth_checking": "the manifests report DIFFERENT code_sha256 for the anchor (6322020bacd8) and the new draws (b54499e11e0f). A changed sampler between the anchor and the curve would make the first point incomparable to the rest, silently.",
+  "VERDICT": "COMPARABLE_ON_EVERYTHING_THAT_COULD_CHANGE_A_DRAW",
+  "established_by_evidence": {
+    "same_code_path": "BOTH manifests carry record 'glm-human-diffusion-server1-sample-only-v1' and the same honest_limits[0] ('NO training happened in this process'), so both came from the --sample-only-from branch, not from a post-training sampling path",
+    "same_arm": "conditioned, both",
+    "same_sampling_hyperparameters": {
+      "per_bin": 240,
+      "n_bins": 5,
+      "sample_steps": 64,
+      "total": 1200
+    },
+    "same_seeds": "101-108, both, so the draws are PAIRED across checkpoints",
+    "sampling_functions_byte_identical": "sample, build_model, load_shard and loss_fn hash identically across a commit range that BRACKETS the real anchor-to-draws range, so they are necessarily identical across the narrower actual range too. 9 of 10 module functions unchanged; 1 added (rng_state_to_cpu, reached only on the RESUME path); 1 changed (main)."
+  },
+  "what_the_remaining_hash_difference_IS": "changes OUTSIDE the sampling path -- the --keep-steps and --sample-only-from argument definitions, the permanent-copy block in save(), and two resume-path lines -- and possibly line endings. Server1 is a Windows checkout and this repo's working tree converts LF to CRLF, so a sha256 over the file differs from a sha256 over the git blob. Neither cause can alter a conditioned draw.",
+  "NOT_established": "the exact commit the anchor ran at. Its code_sha256 matches no local blob hash, which is consistent with the line-ending explanation but does not prove it. The comparability conclusion does NOT depend on resolving this, because it rests on the function bodies and the manifest fields rather than on the file hash.",
+  "a_reasoning_error_of_mine_corrected_mid_check": "I first diffed 8e835caf..fffdb1d1 ASSUMING the anchor ran at 8e835caf because that commit added code_sha256 to the manifest. The anchor's own record field then showed it used --sample-only-from, which did not exist at 8e835caf -- so the anchor is LATER than I assumed and my diff spanned MORE than the real range. The conclusion survives because a wider range showing 'sample unchanged' implies every sub-range does, but the premise was wrong and the range is now stated as a BRACKET, not as the actual range.",
+  "a_method_error_worth_recording": "my first function comparison hashed a name -- 'corrupt' -- that exists in NEITHER version, and the all() over that set returned False. That read as 'the sampling path differs' when it meant 'I asked about a function that is not there'. Re-run against the functions that actually exist, enumerated from the AST rather than guessed."
+}
