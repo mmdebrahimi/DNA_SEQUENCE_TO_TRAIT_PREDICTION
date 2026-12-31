@@ -119,6 +119,41 @@ def partition(runs: list[dict]) -> tuple[list[dict], dict]:
     return real, ctrl[0]
 
 
+def code_drift(runs: list[dict]) -> dict:
+    """ADVISORY: did the same CODE produce every run in this set?
+
+    Measured 2026-12-31: the manifest carried NOTHING identifying the code, so a change to the
+    training script between two runs of one seed-comparison set was invisible to every guard --
+    assert_held_fixed compares manifest fields and none named the code. The script now records
+    its own sha256, and this reports across the set.
+
+    Deliberately NOT part of HELD_FIXED. A field added today cannot retroactively bind on runs
+    that predate it: absent from EVERY manifest is the LEGACY case, reported as such, never a
+    refusal. Absent from only SOME is itself the signal -- the set straddles the change.
+    """
+    seen = {}
+    for r in runs:
+        d = ((r["manifest"].get("environment") or {}).get("code_sha256"))
+        seen.setdefault(d, []).append(r["manifest_path"].name)
+    if list(seen) == [None]:
+        return {"status": "legacy_no_code_hash", "distinct": 0,
+                "note": ("no run records a code hash. These predate the field, so code identity "
+                         "across the set is UNVERIFIED -- not verified-identical. What protected "
+                         "such a set was only that nobody changed the script between runs.")}
+    if None in seen:
+        return {"status": "STRADDLES_THE_CHANGE", "distinct": len(seen) - 1,
+                "without_hash": seen[None],
+                "with_hash": {k: v for k, v in seen.items() if k is not None},
+                "note": ("some runs record a code hash and some do not, so this set spans the "
+                         "commit that added it. Whether the CODE also changed cannot be settled "
+                         "from these manifests.")}
+    if len(seen) > 1:
+        return {"status": "CODE_DIFFERS_ACROSS_RUNS", "distinct": len(seen), "by_hash": seen,
+                "note": ("the runs were produced by DIFFERENT code. Their spread measures the "
+                         "code change as well as the seed.")}
+    return {"status": "identical", "distinct": 1, "code_sha256": next(iter(seen))}
+
+
 def assert_held_fixed(runs: list[dict]) -> dict:
     """REFUSE a set whose runs differ in anything but the seed."""
     fixed, drift, vacuous = {}, [], []
@@ -234,6 +269,7 @@ def main() -> int:
         "control_tag": ctrl_tag,
         "runs": scored,
         "spread_verdict": verdict,
+        "code_identity_ADVISORY": code_drift(runs),
         "comparators_read_not_rederived": {
             "stratified_null_rho": null_rho, "ceiling_all_records": ceiling},
         "MANDATORY_CO_REPORTING": (

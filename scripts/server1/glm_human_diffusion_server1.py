@@ -88,6 +88,19 @@ def n_params_estimate(d_model: int, n_layers: int, d_ff: int, length: int = ELEM
     return emb + n_layers * per_layer + d_model * len(BASES)
 
 
+def _own_sha256() -> str:
+    """sha256 of this script's own bytes, so a manifest can say which CODE produced the run.
+
+    Hashes raw bytes, not anything derived: a digest taken from interpreter output (ast.dump, a
+    repr) is version-dependent and drifts without the file changing. Returns "unavailable" rather
+    than raising -- a training run must not die over provenance metadata.
+    """
+    try:
+        return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    except Exception:
+        return "unavailable"
+
+
 def md5(path: Path) -> str:
     h = hashlib.md5()
     with path.open("rb") as fh:
@@ -147,7 +160,10 @@ def assert_pascal_ok(torch, device: str) -> dict:
     execution on the device`, which can surface late. sm_61 has no usable tensor cores and fp16 is
     not faster than fp32 there, so this runs fp32 and does not enable AMP.
     """
-    info = {"torch": torch.__version__, "cuda_available": bool(torch.cuda.is_available())}
+    info = {"code_sha256": _own_sha256(),
+            "code_sha256_why": ("sha256 of THIS script. Measured 2026-12-31: the manifest\n             carried NOTHING identifying the code that produced a run, so a change between\n             two runs of one seed-comparison set was invisible to every guard -- the drift\n             gate compares manifest fields and none named the code."),
+            "torch": torch.__version__,
+            "cuda_available": bool(torch.cuda.is_available())}
     if device == "cpu":
         info["device"] = "cpu"
         return info

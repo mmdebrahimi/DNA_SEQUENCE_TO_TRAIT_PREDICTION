@@ -218,3 +218,64 @@ def test_the_refusal_path_returns_BEFORE_the_oracle_fit(tmp_path, monkeypatch, c
                         ["score_run_set.py", "--run-dir", str(tmp_path), "--cell", "K562"])
     assert m.main() == 3
     assert "REFUSED" in capsys.readouterr().out
+
+
+# ---- code identity across a set (advisory, 2026-12-31) ------------------------------------
+
+def _set_code(runs, *hashes):
+    for r, h in zip(runs, hashes):
+        env = r["manifest"].setdefault("environment", {})
+        if h is None:
+            env.pop("code_sha256", None)
+        else:
+            env["code_sha256"] = h
+
+
+def test_a_set_with_no_code_hash_is_LEGACY_not_verified_identical(tmp_path):
+    """The in-flight set predates the field. Reporting it as 'identical' would claim a check
+    that never ran; reporting it as a refusal would block a legitimate set."""
+    from scripts.score_run_set import code_drift
+    runs = _loaded(tmp_path)
+    _set_code(runs, None, None, None)
+    d = code_drift(runs)
+    assert d["status"] == "legacy_no_code_hash"
+    assert "UNVERIFIED" in d["note"]
+
+
+def test_identical_hashes_report_identical(tmp_path):
+    from scripts.score_run_set import code_drift
+    runs = _loaded(tmp_path)
+    _set_code(runs, "aa" * 32, "aa" * 32, "aa" * 32)
+    d = code_drift(runs)
+    assert d["status"] == "identical" and d["distinct"] == 1
+
+
+def test_differing_hashes_say_the_spread_measures_the_code_change_too(tmp_path):
+    from scripts.score_run_set import code_drift
+    runs = _loaded(tmp_path)
+    _set_code(runs, "aa" * 32, "bb" * 32, "aa" * 32)
+    d = code_drift(runs)
+    assert d["status"] == "CODE_DIFFERS_ACROSS_RUNS" and d["distinct"] == 2
+    assert "seed" in d["note"]
+
+
+def test_a_set_that_STRADDLES_the_field_is_its_own_state(tmp_path):
+    """Some runs with a hash and some without is the signature of a set spanning the commit --
+    and it cannot be resolved from the manifests, so it must not collapse into either neighbour."""
+    from scripts.score_run_set import code_drift
+    runs = _loaded(tmp_path)
+    _set_code(runs, "aa" * 32, None, "aa" * 32)
+    d = code_drift(runs)
+    assert d["status"] == "STRADDLES_THE_CHANGE"
+    assert d["without_hash"] and d["with_hash"]
+
+
+def test_code_drift_is_ADVISORY_and_never_refuses(tmp_path):
+    """It must not have been wired into the hard gate: the in-flight set has no hashes, and a
+    refusal there would block scoring a legitimate four-run set."""
+    from scripts.score_run_set import HELD_FIXED, assert_held_fixed, code_drift
+    assert not any("code" in name for name, _ in HELD_FIXED)
+    runs = _loaded(tmp_path)
+    _set_code(runs, "aa" * 32, "bb" * 32, "cc" * 32)
+    assert_held_fixed(runs)                     # differing code does NOT raise
+    assert code_drift(runs)["status"] == "CODE_DIFFERS_ACROSS_RUNS"
