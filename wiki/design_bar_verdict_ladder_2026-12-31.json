@@ -1,0 +1,79 @@
+{
+  "record": "design-bar-verdict-ladder-written-before-any-number-2026-12-31",
+  "verdict": "LADDER_TRANSCRIBED_AND_BOUND_TO_THE_FROZEN_BAR_BEFORE_ANY_GENERATOR_EXISTS",
+  "what_was_built": "dna_decode/glm/design_bar_verdict.py -- a pure function returning ONE of the frozen bar's four outcomes per cell, first match wins, plus grade() which refuses a pooled headline.",
+  "why_written_now_with_nothing_to_grade": "wiki/human_design_bar_2026-11-22.json is pre-registered; its own frozen_before field says it was fixed before any activity-conditioned generator existed. A ladder written at RESULTS time can be tuned to the result without anyone intending it, and this project has three receipts for exactly that: a registered prediction graded from unpaired medians when the bar meant paired; a verdict ladder whose threshold judged the wrong quantity; and a 'most conservative clearing cut' that was then dominated on held-out data. Writing it while there is nothing to grade is the cheapest protection against all three.",
+  "transcription_is_checked_not_claimed": {
+    "test": "tests/test_design_bar_verdict.py::test_outcomes_match_the_frozen_bar_in_order",
+    "mechanism": "reads wiki/human_design_bar_2026-11-22.json and compares tuple(bar['outcomes_ordered_first_match_wins']) to OUTCOMES",
+    "measured_2026-12-31": {
+      "bar_and_code_match": true,
+      "binds_ORDER_not_just_membership": "a reordered 4-tuple of the same values does NOT compare equal to the bar, verified in-session"
+    },
+    "why_it_matters": "a ladder hand-copied from a frozen JSON can drift from it silently, and then the code grades against a bar nobody agreed to"
+  },
+  "reuse_rather_than_reimplement": {
+    "copying_control": {
+      "owner": "scripts/glm_copying_penalty.py",
+      "api": [
+        "longest_shared_substring",
+        "profile",
+        "verdict",
+        "uniform_sequences",
+        "corpus_set"
+      ],
+      "consumed_as": "the verdict STRING only; no substring is recomputed here",
+      "its_load_bearing_rule": "an ABSOLUTE verbatim-reproduction test evaluated BEFORE any ratio, because a ratio against a sampled baseline missed total memorisation at 150 of 150 bp (150/90.5 = 1.66 < 2x)"
+    },
+    "monotonicity_and_lift": {
+      "owner": "scripts/glm_human_stratified_null.py",
+      "note": "already computes target monotonicity + top-target lift for four arms, and its stratified arm fits a separate generator PER BAND -- the same loop shape a conditional generator needs"
+    },
+    "deliberately_NOT_wired": {
+      "module": "dna_decode/glm/falsifier.py",
+      "reason": "it answers DISTINGUISHABILITY, the question this bar explicitly REPLACED under why_this_question_replaces_the_previous_one; wiring it would re-import an instrument-bound question"
+    }
+  },
+  "the_outcome_set_is_CLOSED_so_an_unresolvable_input_RAISES": {
+    "rule": "MissingMeasurement, never a fifth outcome",
+    "why": "widening the bar's outcome set would be an acceptance-bar change, which is the user's call and not a side effect of writing a scorer",
+    "the_case_that_forces_it": "BEYOND_4MERS and NOT_BEYOND_4MERS differ ONLY on whether the lift exceeds the null's by more than the seed spread. If the lift was never measured, treating it as 'did not exceed' silently converts a measurement gap into the weaker SUCCESS verdict -- conservative, which is exactly what makes it tempting, and it reports a result where none was computed.",
+    "refusals_pinned_by_test": [
+      "unmeasured lift",
+      "missing seed spread",
+      "NEGATIVE seed spread (would auto-pass)",
+      "unstated oracle gate",
+      "unstated copying verdict",
+      "unscored sanity arm",
+      "targets_requested == 0",
+      "a cell supplied twice"
+    ]
+  },
+  "tolerance_is_never_a_constant": {
+    "bar_field": "no_numeric_tolerance_is_frozen_here",
+    "consequence_in_code": "lift_seed_spread has NO default; None raises, and a negative value raises as a sign error",
+    "bar_reasoning_verbatim_paraphrase": "the tolerance is the generated set's own seed spread derived in the run; freezing a constant now would be guessing at the scale, which is the documented way a bar gets mis-specified"
+  },
+  "equality_does_not_clear_the_bar": "the bar says the lift must exceed the null's 'by more than' the spread, so margin == spread returns the WEAKER success; pinned by test",
+  "only_VERBATIM_REPRODUCTION_invalidates": {
+    "measured": "COPYING_DETECTED, ELEVATED_NOT_CONCLUSIVE and NO_COPYING_SIGNAL all leave the verdict untouched",
+    "why": "that is the single copying state the bar names; widening it would redefine the bar"
+  },
+  "tests": {
+    "file": "tests/test_design_bar_verdict.py",
+    "count": 21,
+    "runtime_s": 0.93
+  },
+  "ladder_walk_on_realistic_K562_numbers_2026-12-31": {
+    "clean success (mono 0.42, lift 0.61 vs null 0.28, spread 0.04)": "DESIGNS_TO_SPEC_BEYOND_4MERS",
+    "null matches it (lift 0.31 vs null 0.28, spread 0.04)": "DESIGNS_TO_SPEC_NOT_BEYOND_4MERS",
+    "knob did nothing (mono 0.0)": "NO_TARGET_CONTROL"
+  },
+  "honest_limits": [
+    "this grades; it measures nothing. Every quantity it consumes still has to be produced by a real run.",
+    "it cannot detect a number that is wrong but well-formed -- a lift computed on the wrong geometry grades cleanly.",
+    "the copying verdict is trusted as a string; this module never re-derives a substring, by design.",
+    "a DESIGNS_TO_SPEC verdict carries the bar's own explicitly_does_not_show: no in-vivo functional claim follows, because the oracle is a ~0.5-correlation MPRA-trained predictor, not an assay."
+  ],
+  "frozen_surface": "untouched; this is a new non-frozen module under dna_decode/glm/"
+}
