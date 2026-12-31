@@ -1,0 +1,67 @@
+{
+  "record": "shuffle-collapses-the-ceiling-2026-12-31",
+  "verdict": "SHUFFLE_COLLAPSES_THE_CEILING",
+  "cell": "K562",
+  "held_fold": 9,
+  "held_records": 9833,
+  "band_counts": [
+    1966,
+    1967,
+    1966,
+    1967,
+    1967
+  ],
+  "real_rho": 0.4912,
+  "shuffled": {
+    "rhos": [
+      0.0328,
+      0.052,
+      0.0325
+    ],
+    "mean": 0.0391,
+    "sd": 0.0112
+  },
+  "surviving_fraction_of_the_ceiling": 0.0796,
+  "what_the_shuffle_preserves": "every sequence's OWN composition exactly -- it is a permutation of that sequence, not a resample. So the band means, the within-band spread and the whole joint distribution of composition all survive. Only ORDER dies.",
+  "why_this_is_stricter_than_the_iid_arm": "the earlier composition arm drew independent bases at each band's MEAN GC, so it matched the means and not the spread, and could have understated what composition is worth. This arm cannot understate it: it keeps composition to the letter.",
+  "reconcile": {
+    "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "tolerance": 0.0001,
+    "passed": true,
+    "why_this_quantity": "the one ceiling figure with no seed in it, so a mismatch is a divergence and never a draw"
+  },
+  "honest_limits": [
+    "a mononucleotide shuffle destroys ALL order, including dinucleotide structure. It does not separate 'the judge needs 2-mers' from 'the judge needs longer' -- a dinucleotide-preserving shuffle would, and was not run.",
+    "this bounds the JUDGE, not the biology: it says what the 6-mer ridge reads, not what drives real regulatory activity.",
+    "one cell, one held fold, one judge."
+  ],
+  "THE_LADDER_all_scored_by_the_same_frozen_judge": {
+    "real_held_out_sequences_THE_CEILING": {
+      "rho": 0.4912,
+      "pct_of_ceiling": 100.0
+    },
+    "run_A_the_conditioned_generator": {
+      "rho": 0.0631,
+      "pct_of_ceiling": 12.8,
+      "se": 0.0109
+    },
+    "real_sequences_SHUFFLED": {
+      "rho": 0.0391,
+      "pct_of_ceiling": 8.0,
+      "se": 0.0065
+    },
+    "independent_bases_at_each_band_mean_GC": {
+      "rho": 0.0276,
+      "pct_of_ceiling": 5.6,
+      "se": 0.0096
+    }
+  },
+  "HEADLINE": "92% of this judge's power is sequence ORDER. Keeping every sequence's composition to the letter and destroying only order drops it from 0.4912 to 0.0391.",
+  "THE_NUMBER_THIS_WEAKENS_and_it_is_mine_from_this_morning": "I reported the generator beating perfect composition at +2.4 SE, measured against independent bases. Against THIS stricter control the same margin is +0.0240 +- 0.0127 = +1.9 SE. Same direction, less decisive. QUOTE 1.9, NOT 2.4 -- the shuffle is the stricter control and a claim should be stated against the strictest control that was actually run.",
+  "the_two_controls_AGREE": "shuffled 0.0391 vs independent-bases 0.0276 is +1.0 SE apart. So per-sequence composition spread carries no measurably more than band means do, and the looser arm did NOT understate composition -- the worry that motivated this run turned out not to bite.",
+  "WHAT_THE_LONG_RUN_IS_ACTUALLY_CHASING": "order is worth 92 points of ceiling and the generator has captured about 4.8 of them (12.8% minus 8.0%), i.e. roughly a twentieth of what order is worth. That also reframes the 12.8% figure: most of it -- 8.0 of the 12.8 -- is available with NO ORDER AT ALL. The duration curve is a test of whether more training moves the order half, which is where essentially all the headroom is.",
+  "three_seeds_is_a_crude_spread_but_the_headline_survives_it": "the three shuffle draws were 0.0328 / 0.0520 / 0.0325, so the sd is estimated off three points. Even the HIGHEST of them is 10.6% of the ceiling, so '92% of the judge is order' does not depend on the spread estimate. The generator-margin comparison does, and is reported as suggestive."
+}
