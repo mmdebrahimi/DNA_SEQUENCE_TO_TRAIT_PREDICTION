@@ -1,0 +1,36 @@
+{
+  "schema": "oracle-strength-disclosure-v1",
+  "date": "2026-12-30",
+  "headline": "THE LARGEST MEASURED ORACLE IMPROVEMENT IN THE HYBRID ARM IS NOT THE LEARNED ENCODER -- IT IS TRAINING DATA THAT WAS ALREADY ON DISK.",
+
+  "what_was_found": {
+    "deployed_oracle": "kmer6 ridge, the human activity judge named by wiki/human_design_bar_2026-11-22.json",
+    "geometry": "element_200nt_adaptors_stripped (the design bar's PRIMARY)",
+    "comparison": {
+      "HepG2": {"design_bar_spearman": 0.4598, "design_bar_n_train": 12292,
+                "here_spearman": 0.5924, "here_n_train": 55317, "delta": 0.1326, "data_ratio": 4.5},
+      "K562":  {"design_bar_spearman": 0.5086, "design_bar_n_train": 19666,
+                "here_spearman": 0.5815, "here_n_train": 88499, "delta": 0.0729, "data_ratio": 4.5}
+    },
+    "against_the_hybrid": "the rank-average hybrid adds at most +0.0124, in one cell. Training on the data already present adds +0.0729 to +0.1326, in both. That is 6x to 11x larger, costs no GPU, and needs no new substrate.",
+    "why_the_bar_number_is_low": "the oracle was fit on folds 7+8 only -- a fifth of the available rows -- not because data was missing but because that was the split the oracle probe used."
+  },
+
+  "the_mechanism_was_ALREADY_COMMITTED_and_this_extends_it_rather_than_discovering_it": {
+    "artifact": "wiki/human_oracle_kmer6_sample_size_2026-11-23.json",
+    "what_it_measured": "cutting the SAME deployed oracle DOWN from 12,292 / 19,666 rows to 4,612 rows, 5 seeds, paired",
+    "result": {"HepG2_kmer6_drop": -0.2344, "K562_kmer6_drop": -0.2670},
+    "reading": "kmer6 is strongly sample-size dependent in exactly this regime. That artifact traced the curve DOWNWARD from 12k; these runs trace it UPWARD from 12k to 55k/88k. Same build, same metric, same substrate, same direction. So this is the continuation of a known curve, not a new effect -- which is why it is believable at this magnitude."
+  },
+
+  "HONEST_LIMIT_the_delta_is_NOT_a_paired_estimate": "The design bar held out fold 9; these runs test on each of the 10 published folds in turn and report the median. The test sets therefore differ, so +0.1326 / +0.0729 are not paired differences and the exact values should not be quoted as such. What is solid is the DIRECTION and the rough magnitude, because the committed sample-size artifact supplies the paired mechanism and the effect is far outside fold-to-fold spread.",
+
+  "CONSEQUENCE_FOR_THE_FROZEN_DESIGN_BAR": {
+    "the_requirement": "wiki/human_design_bar_2026-11-22.json carries MANDATORY_CO_REPORTING -- every design-success claim must ship with the oracle's own held-out Spearman.",
+    "the_problem": "the number on record for that co-reporting understates the deployable judge by 0.07 to 0.13.",
+    "what_was_NOT_done": "neither the design bar nor the oracle artifact was edited. Both are prior frozen records and correcting a co-reported figure inside one is a USER AUTHORITY call, not an executor action. This artifact DISCLOSES the discrepancy beside them.",
+    "recommended": "co-report the full-data figure (0.5924 HepG2 / 0.5815 K562 at the primary geometry) and cite this artifact for provenance, OR refit the oracle probe on the full training split so the bar's own number is the deployable one."
+  },
+
+  "WHAT_THIS_DOES_NOT_SHOW": "A ranking correlation is not selection value. This project has already measured that conversion once and found it distribution-dependent, and found it INVERT between a designed grid and genomic sequence. A stronger judge by Spearman is NOT established to be a better judge at choosing designs; that is a separate, unmeasured question."
+}
