@@ -1,0 +1,76 @@
+{
+  "record": "human-design-four-run-set-ANSWER-2026-12-31",
+  "VERDICT": "INDISTINGUISHABLE_FROM_NULL_PROMOTES_DURATION_AND_SIZE",
+  "plain_statement": "At 36,000 steps and this model size, the generator does NOT order its samples by requested activity any better than a stratified 4-mer Markov chain. Three real seeds average 0.0529 against a bar of 0.2073, which is 7.4 standard errors below it, and the precision is adequate (two SE is 0.0420 inside the 0.2839 span the test must resolve). So this is a POWERED negative, not an inconclusive one, and more seeds would not change it.",
+  "the_numbers": {
+    "per_seed": {
+      "0": 0.0332,
+      "1": 0.0948,
+      "2": 0.0306
+    },
+    "mean": 0.0529,
+    "sd": 0.0363,
+    "range": [
+      0.0306,
+      0.0948
+    ],
+    "standard_error_of_mean": 0.021,
+    "two_se": 0.042,
+    "null_4mer": 0.2073,
+    "gap_to_null": -0.1544,
+    "standard_errors_below_null": 7.4,
+    "ceiling_real_sequence": 0.4912,
+    "null_to_ceiling_span": 0.2839,
+    "fraction_of_ceiling": 0.1076,
+    "fraction_of_ceiling_caveat": "denominator-dependent; indicative only, and carry the sd"
+  },
+  "THE_CONTROL_IS_BORDERLINE_NOT_CLEAN_and_that_was_pre_registered": {
+    "control_monotonicity": -0.0328,
+    "control_is_borderline": true,
+    "the_band": "[0.03, 0.10]; |-0.0328| falls inside it",
+    "how_to_read_it": "this morning, BEFORE the control ran, it was recorded that a control landing in that band must be read as the gate reporting it COULD NOT DISCRIMINATE, never as a pass. That reading now applies to the actual result rather than to a hypothetical.",
+    "the_striking_detail": "the control's magnitude 0.0328 is almost exactly the weakest real seed's 0.0306, in the opposite direction. The scrambled-label control is as far from zero as run C is.",
+    "what_it_DOES_establish": "the pipeline is not GROSSLY leaking -- no path connects label to output that should not. That is all it establishes.",
+    "what_it_does_NOT_establish": "that the real numbers carry signal. The real seeds live inside the band where a passing control lives."
+  },
+  "THE_CONTROL_EARNED_ITS_KEEP_ON_A_DIFFERENT_AXIS": {
+    "the_comparison": "its final eval loss, 2.7272, is the loss this architecture reaches on this data when the conditioning carries NO information. Measured against it: run A 2.6633 (-0.0639), run C 2.6640 (-0.0632), run B 2.7314 (+0.0042).",
+    "the_clean_pair": "the control is seed 0, the SAME seed as run A, and permuting labels does not touch initialisation -- their preflight knob deltas are identical to four decimals (0.6903). So A vs control is PAIRED, differing only in whether the labels inform: -0.0639 in A's favour. B and C vs the control also cross a seed boundary.",
+    "the_finding": "by its own loss, run B extracted NOTHING usable from the conditioning -- it is 0.0042 WORSE than a model trained on scrambled labels -- and run B is the seed that scored HIGHEST on the design metric, 0.0948 against 0.0332 and 0.0306.",
+    "how_boundable": "A and C differ by 0.0007 on eval loss while B sits 0.0677 from their level, about 97x that spread, and lands within 0.0042 of the control. So B is a qualitatively different outcome rather than a noisy draw of the same one. n=2 for the A-C spread, so suggestive, not a variance estimate.",
+    "a_second_axis_on_which_B_differs": "its preflight knob delta is 1.6930 against 0.6903, 0.7143 and 0.6903 -- about 2.4x the others. B began with a much stronger conditioning effect on the logits and ended up not using the conditioning at all. An observation, not a mechanism."
+  },
+  "WHAT_I_DID_NOT_DO": {
+    "the_tempting_move": "drop run B as a failed trajectory. On A and C alone the mean is 0.0319 with an sd of 0.0018 -- about twentyfold tighter -- and the gap to the bar WIDENS to -0.1754.",
+    "why_it_is_recorded_but_not_applied": "excluding a run after seeing its score is exactly the move this session spent the day refusing, and the frozen rule takes three seeds. It is shown to SIZE the effect, and sizing it also shows it could not rescue the result in any case -- dropping B moves the mean further BELOW the bar, not toward it.",
+    "what_would_make_it_legitimate": "a PRE-REGISTERED rule excluding any run whose eval loss fails to beat the scrambled control by some margin, frozen before the next set is scored. That is a bar change and therefore the owner's call, not mine."
+  },
+  "WHY_THE_VERDICT_PROMOTES_RATHER_THAN_CANCELS": "the rule's own text: VRAM was measured at 12.3% of free, so size was not the constraint, and the duration and larger-model arms are DECLARED PLANNED and promoted by this outcome rather than cancelled by it. A cheap arm failing is not licence to delete the expensive one.",
+  "AND_THAT_PROMOTION_HAS_INDEPENDENT_SUPPORT_today": "measured separately from the manifests' own 360-point history: runs A and C were STILL DESCENDING at the designed endpoint, with more than half of each run's total loss drop in its last third and no final-evaluation cliff. So duration is genuinely unexhausted here, which is NOT automatic -- the sibling CDS arm closed duration with a six-point curve and the verdict 'duration was never the lever'. That close does not transfer because it fine-tunes a converged 1.2B model while this trains 6.4M from scratch.",
+  "instrument_checks": {
+    "reconcile": "computed 0.4912 against committed 0.4912, delta exactly 0.0000 -- the FIFTH independent pass today, and the first through the SET driver",
+    "one_oracle_for_the_whole_set": "yes -- scoring N runs with N refit oracles would make each run a different generator seen through a different judge",
+    "held_fixed_across_all_four": {
+      "cell": "K562",
+      "size": "l",
+      "shard_md5": "4381e5ccea4bc5b0b03d911f355bbc62",
+      "steps_target": 36000,
+      "batch": 16,
+      "lr": 0.0003,
+      "sample_per_bin": 240,
+      "sample_steps": 64,
+      "val_split_seed": 12345
+    },
+    "control_identified_from": "the manifest's own arm field, never the filename",
+    "code_identity_ADVISORY": "legacy_no_code_hash -- the advisory says UNVERIFIED, not verified-identical, because these four predate the digest added today. What covers them is Server1's statement that C:\\\\rostam_work\\\\dna_gen was untouched at its 5beebc8d clone with all pushes through a separate worktree and no pull until after run D. The digest covers every set after this one."
+  },
+  "honest_limits": [
+    "ONE cell (K562), ONE size, ONE step count, ONE oracle, three real seeds and one control.",
+    "the oracle is moderate -- its own held-out Spearman bounds the verdict's precision, and the bar requires that be co-reported.",
+    "eval loss is a held-out slice of the TRAINING folds, so it is in-corpus and is NOT the design quantity; the loss comparisons diagnose learning, never design.",
+    "the control's pass band is ASSERTED, not derived, by its own comment.",
+    "the B observation is n=1 run on two axes; it is a hypothesis, not a mechanism."
+  ],
+  "frozen_surface": "untouched; no bar, threshold or rule changed by this run",
+  "elapsed_s": 79.3
+}
