@@ -1,0 +1,75 @@
+{
+  "record": "duration-curve-PREREGISTRATION-2026-12-31",
+  "status": "WRITTEN BEFORE THE DATA EXISTS. The run was launched at 10:37 and will not finish for about 2h20m; no checkpoint past 36000 has been sampled or scored.",
+  "why_pre_register": "the control test was informative in both directions only because its reading was committed before the draws ran. The same applies here, and more so: a duration curve invites reading a trend into noise.",
+  "THE_RUN": {
+    "resumed_from": 36000,
+    "to": 108000,
+    "extra_steps": 72000,
+    "total_training_vs_runs_A_to_D": "3x",
+    "keeps": [
+      54000,
+      72000,
+      90000,
+      108000
+    ],
+    "the_36k_point_is_already_measured": {
+      "mean": 0.0631,
+      "se": 0.0109,
+      "draws": 8
+    },
+    "resume_is_genuine_not_a_restart": "eval loss at steps 36100-36500 reads 2.664-2.666, continuing from run A's final 2.6633. A silent restart would have shown ~2.77, so the trajectory is being continued rather than replayed -- an independent check on the resume beyond the printed step."
+  },
+  "PRECISION_AVAILABLE_derived_not_asserted": {
+    "se_per_point": 0.0109,
+    "se_of_a_difference": 0.0154,
+    "smallest_resolvable_change": 0.0308,
+    "slope_needed_to_close_the_gap_in_THIS_run": "0.00200 per 1000 steps",
+    "slope_needed_to_close_it_by_10x_training_360k": "0.00045 per 1000 steps",
+    "smallest_slope_THIS_RUN_CAN_DETECT": "0.00043 per 1000 steps",
+    "the_useful_coincidence": "the detection threshold (0.00043) sits almost exactly at the slope that would make the 4-mer null reachable with ten times the training (0.00045). So this run can separate 'no trend at all' from 'a trend that extrapolates to reachable' -- it is not merely a yes/no on whether the number moved."
+  },
+  "PRE_REGISTERED_OUTCOMES_ordered_first_match_wins": [
+    {
+      "name": "DURATION_CLOSES_THE_GAP",
+      "condition": "the 108000 point reaches 0.2073, the 4-mer null",
+      "meaning": "duration alone is the lever; the arm succeeds outright"
+    },
+    {
+      "name": "DURATION_HELPS_AND_EXTRAPOLATES_TO_REACHABLE",
+      "condition": "108k minus 36k >= 0.0308 AND the fitted slope >= 0.00045 per 1000 steps",
+      "meaning": "a longer run is worth buying; name the budget the slope implies"
+    },
+    {
+      "name": "DURATION_HELPS_BUT_NOT_ENOUGH",
+      "condition": "108k minus 36k >= 0.0308 AND the fitted slope < 0.00045 per 1000 steps",
+      "meaning": "real but insufficient. The honest consequence is that duration is NOT the lever even though it works, and the next arm should be size or architecture, not more steps."
+    },
+    {
+      "name": "DURATION_IS_FLAT",
+      "condition": "every point within 0.0308 of 0.0631 and no monotone trend across the five",
+      "meaning": "duration is spent as a lever at this size; the arm returns a clean negative"
+    },
+    {
+      "name": "DURATION_HURTS",
+      "condition": "108k minus 36k <= -0.0308",
+      "meaning": "over-training degrades the design score -- would need its own diagnosis, and would make the 36000-step endpoint of runs A-D look fortunate rather than chosen"
+    }
+  ],
+  "A_SECOND_QUESTION_THIS_RUN_ANSWERS_FOR_FREE": {
+    "the_hypothesis_I_withdrew_this_morning": "that eval loss and design score move together. I tested it at n=3 ACROSS SEEDS and withdrew it because run A beat run C on both axes, so it was not monotone -- but three points across three different trajectories could never settle it.",
+    "what_this_run_supplies": "five points WITHIN ONE trajectory, same seed, same data order, loss and score measured at each. That removes the seed confound entirely and is the right shape for the question.",
+    "pre_registered_reading": "if loss keeps falling across the five while the score stays flat, the two are decoupled and eval loss is NOT a usable proxy for design quality -- which would matter well beyond this arm, since loss is the only signal visible during training."
+  },
+  "WHAT_WOULD_INVALIDATE_THE_WHOLE_CURVE": [
+    "a mid-run restart that loses the RNG state, making the segments non-comparable -- the peer was told to relaunch the same command, which resumes, so this is handled but worth watching.",
+    "sampling fewer than 8 draws per checkpoint: one draw carries a 0.0817 resolvable difference, which is 2.7x the whole effect the curve is looking for.",
+    "scoring the checkpoints against separately-fitted oracles instead of one."
+  ],
+  "honest_limits_fixed_in_advance": [
+    "ONE trajectory, ONE seed, ONE cell, ONE size. A duration curve from one seed cannot separate duration from that seed's particular path.",
+    "the 36000 point comes from run A's weights and the rest from its continuation, so the five points are NOT independent -- they share everything up to 36000. That is the right design for a within-trajectory question and the wrong one for a between-run claim.",
+    "a slope fitted to five points spanning 72000 steps extrapolated to 360000 is an extrapolation, and will be labelled one."
+  ],
+  "frozen_surface": "untouched"
+}
