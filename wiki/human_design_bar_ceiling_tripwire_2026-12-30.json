@@ -113,5 +113,53 @@
   "part_1_upper_tripwire": "add to outcomes_ordered_first_match_wins, ABOVE the success condition: a target monotonicity exceeding the cell's measured ceiling (K562 0.4912, HepG2 0.4537, each with its own sd) is INSTRUMENT_INVALID, not a strong result. A generator cannot honestly beat sequence that genuinely has the target activity, so a number above the ceiling is evidence about the oracle's error structure.",
   "part_2_the_deeper_one": "the tripwire catches the symptom. The cause is that the bar lets the TARGET and the SCORE come from the same oracle. A generator must be CONDITIONED on the target (the target enters before generation and is never consulted again), never FILTERED by it. The bar should require the conditioning seam to be named and should refuse a run whose targets are assigned post-hoc.",
   "status": "NEITHER APPLIED. Editing a frozen bar is a user authority call. This artifact is the evidence, not the edit."
+ },
+ "I_TRIED_TO_KILL_MY_OWN_FIX_FIRST": {
+  "the_worry": "the ceiling arm samples UNIFORMLY within each activity quintile, so its targeting carries the quintile's own WIDTH plus MPRA label noise. A perfect designer hits the target more tightly than that, so it might HONESTLY exceed the ceiling -- in which case a tripwire AT the ceiling would reject good work, and the tick-107 recommendation would be actively harmful.",
+  "test": "re-ran the ceiling arm picking the 240 real sequences CLOSEST TO EACH QUINTILE'S MEDIAN activity instead of a uniform sample -- the tightest targeting available without a generator.",
+  "measured": {
+   "K562": {
+    "uniform": 0.4819,
+    "centred": 0.506,
+    "delta": 0.0241,
+    "ceiling_sd": 0.0254
+   },
+   "HepG2": {
+    "uniform": 0.4753,
+    "centred": 0.4532,
+    "delta": -0.0221,
+    "ceiling_sd": 0.0253
+   }
+  },
+  "reading": "the worry is NOT borne out: both deltas are inside the ceiling's own ~0.025 spread and the SIGN FLIPS between cells, so tighter targeting does not systematically raise the score. Two effects cancel -- centring shrinks within-stratum activity spread (helps) and also shrinks the true-activity range the oracle has to resolve (hurts).",
+  "honest_limit_of_this_check": "real sequence near a quintile median is a PROXY for a perfect designer, not one. A true designer emits novel sequence at an exact target, which cannot be tested without a generator. So this bounds ONE refinement of the targeting, not every possible one."
+ },
+ "THE_FIX_REFINED_BY_THAT_TEST": {
+  "what_changed": "the tick-107 wording said the tripwire fires ABOVE THE CEILING. At the bare point estimate it would fire on honest noise -- K562's own ceiling arm measured 0.4819 and 0.5060 across two samplings, straddling its 0.4912 point value. A bar that rejects its own ceiling arm is mis-specified.",
+  "corrected_form": "the tripwire fires above CEILING + 3 SD, each cell using its own measured pair",
+  "thresholds": {
+   "K562": {
+    "ceiling": 0.4912,
+    "sd": 0.0254,
+    "tripwire": 0.5674
+   },
+   "HepG2": {
+    "ceiling": 0.4537,
+    "sd": 0.0253,
+    "tripwire": 0.5296
+   }
+  },
+  "separation": {
+   "selection_scores": 0.9798,
+   "K562_margin": 0.4124,
+   "HepG2_margin": 0.4502,
+   "reading": "no ambiguity zone in practice -- honest design tops out near 0.5 and selection sits at 0.98."
+  },
+  "why_3_sd_and_not_a_tuned_value": "the separation is ~0.41-0.45, roughly 16 sd, so any k between about 2 and 10 gives the same verdict on every case measured here. The choice is therefore NOT load-bearing and is not fitted; 3 sd is stated so the threshold is derived from the ceiling's own measured spread rather than asserted as a constant."
+ },
+ "A_SECOND_AND_SIMPLER_TRIPWIRE_FOUND_BY_THE_SAME_CHECK": {
+  "fact": "0.9798 is the MATHEMATICAL MAXIMUM of the bar's primary quantity for its own banding (5 equal bands; the target is a 5-level tied variable, so the Spearman against any perfectly rank-consistent score is a constant). Verified independently against a sorted synthetic score.",
+  "consequence": "oracle-guided selection does not merely beat the ceiling -- it ATTAINS the metric's mathematical maximum, exactly. No noisy process can do that. A score at or near the banding maximum is therefore self-evidently a measurement artifact and needs no ceiling comparison to diagnose.",
+  "why_this_is_the_better_tripwire": "it needs no per-cell calibration and no sd: it is a property of the banding, computable before any data is collected. The ceiling+3sd rule is the sensitive one; this is the one that cannot be argued with."
  }
 }
