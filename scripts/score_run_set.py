@@ -121,16 +121,28 @@ def partition(runs: list[dict]) -> tuple[list[dict], dict]:
 
 def assert_held_fixed(runs: list[dict]) -> dict:
     """REFUSE a set whose runs differ in anything but the seed."""
-    fixed, drift = {}, []
+    fixed, drift, vacuous = {}, [], []
     for name, get in HELD_FIXED:
         vals = {}
         for r in runs:
             vals.setdefault(repr(get(r["manifest"])), []).append(r["manifest_path"].name)
-        if len(vals) > 1:
+        if list(vals) == [repr(None)]:
+            # A field absent from EVERY manifest resolves to None in every run, compares
+            # equal, and passes this gate while checking nothing -- a guard that binds on
+            # no data reads exactly like one that passed. Measured against the real
+            # manifest 2026-12-31: all nine carry real values, so None here means the
+            # manifest SHAPE moved and the accessor now points at nothing.
+            vacuous.append(name)
+        elif len(vals) > 1:
             drift.append("%s differs: %s" % (name, "; ".join(
                 "%s in %s" % (k, ",".join(v)) for k, v in sorted(vals.items()))))
         else:
             fixed[name] = get(runs[0]["manifest"])
+    if vacuous:
+        raise RunSetError(
+            "REFUSE: these held-fixed fields are ABSENT from every manifest, so comparing them "
+            "across runs checks nothing: %s. The manifest shape moved; fix the accessor in "
+            "HELD_FIXED rather than accept a gate that cannot bind." % ", ".join(vacuous))
     if drift:
         raise RunSetError(
             "the runs differ in more than the seed, so their spread measures neither quantity. "

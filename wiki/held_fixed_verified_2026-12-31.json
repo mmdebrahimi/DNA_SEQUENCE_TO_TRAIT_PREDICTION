@@ -1,0 +1,44 @@
+{
+  "record": "held-fixed-fields-verified-against-real-manifest-2026-12-31",
+  "verdict": "ALL_NINE_RESOLVE_AND_A_VACUITY_HOLE_WAS_CLOSED_BEFORE_IT_COULD_FIRE",
+  "why_this_was_done_now": "The run-set driver reads nine fields from each run's manifest to prove the runs differ in NOTHING BUT THE SEED. Until this check it had only ever seen fixtures I wrote myself. If a key path did not match the real manifest, the failure would surface only AFTER four GPU runs finished -- the exact shape of the lesson that says drive it locally first.",
+  "MEASURED_against_the_real_server1_manifest": {
+    "source": "run_manifest_K562_l_seed0.json, fetched read-only from branch server1-human-diffusion-2026-12-31",
+    "cell": "K562",
+    "size": "l",
+    "shard_md5": "4381e5ccea4bc5b0b03d911f355bbc62",
+    "steps_target": 36000,
+    "batch": 16,
+    "lr": 0.0003,
+    "sample_per_bin": 240,
+    "sample_steps": 64,
+    "val_split_seed": 12345,
+    "arm": "conditioned",
+    "seed": 0,
+    "samples_file": "samples_K562_l_seed0.tsv",
+    "resolve_to_none": "NONE -- all nine carry real values, so the drift gate will genuinely bind",
+    "shard_md5_matches_the_export": true
+  },
+  "THE_HOLE_THIS_EXPOSED_AND_CLOSED": {
+    "mechanism": "the drift gate compares each field's value ACROSS runs and refuses when they disagree. A field absent from EVERY manifest resolves to None in every run, so the values AGREE and the gate passes -- having compared nothing. A guard binding on no data is indistinguishable in its output from a guard that passed.",
+    "why_it_is_not_hypothetical": "the accessors reach three levels deep (training.lr, data.shard_md5, samples.per_bin). A manifest-shape change in the generator script -- a rename, a regrouping -- silently empties the gate while every test still passes, because the tests write their own fixtures in the CURRENT shape.",
+    "fix": "REFUSE when a held-fixed field is absent from every manifest, naming the field, and say the shape moved rather than accept a gate that cannot bind.",
+    "the_distinction_that_had_to_be_preserved": "a field missing from only SOME runs is a GENUINE difference between runs and must still report as DRIFT -- the new vacuity branch must not swallow a real disagreement. Pinned by its own test.",
+    "proven_non_vacuous_both_ways": "disabling the branch fails exactly the two vacuity tests and no others; restoring it passes all 23. A guard not shown to fire is not a guard.",
+    "family": "same class as the earlier retractions this project has recorded: a restriction that removes nothing is not a control, and a universal quantifier over an empty set is a pass."
+  },
+  "tests": {
+    "file": "tests/test_score_run_set.py",
+    "count": 23,
+    "new": 4,
+    "new_tests": [
+      "absent-from-every-manifest is REFUSED",
+      "the refusal names the field so the fix is locatable",
+      "absent from only SOME runs is DRIFT not vacuity",
+      "every accessor resolves on the fixture shape (non-vacuity pin)"
+    ]
+  },
+  "status_of_the_actual_question": "NO design number exists yet. Run A's score is still computing; run B is still training on the GPU. This tick hardened the instrument that will read them.",
+  "host_note": "C: fell 22 GB -> 17 GB within the hour; server2 offline on the 113th consecutive check.",
+  "frozen_surface": "untouched"
+}

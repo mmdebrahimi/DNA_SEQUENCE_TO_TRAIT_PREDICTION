@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.score_run_set import (  # noqa: E402
-    RunSetError, assert_held_fixed, load_run_set, partition,
+    HELD_FIXED, RunSetError, assert_held_fixed, load_run_set, partition,
 )
 
 SEQ = "ACGT" * 50
@@ -141,3 +141,50 @@ def test_runs_are_found_in_nested_per_run_directories(tmp_path):
     assert len(runs) == 4
     real, ctrl = partition(runs)
     assert len(real) == 3
+
+
+def _loaded(tmp_path, n=3):
+    """A real loaded run set, so these tests exercise the shipped loader, not a hand dict."""
+    for i in range(n):
+        _run(tmp_path, "s%d" % i, seed=i)
+    return load_run_set(tmp_path)
+
+
+def test_a_held_fixed_field_absent_from_every_manifest_is_REFUSED_not_silently_equal(tmp_path):
+    """The drift gate compares ACROSS runs, so a field nobody carries is 'identical'.
+
+    That is a guard binding on no data, which reads exactly like a guard that passed.
+    Measured against the real Server1 manifest on 2026-12-31: all nine fields carry real
+    values, so a None here means the manifest shape moved and the accessor points at nothing.
+    """
+    runs = _loaded(tmp_path)
+    for r in runs:
+        del r["manifest"]["training"]["lr"]
+    with pytest.raises(RunSetError, match="ABSENT from every manifest"):
+        assert_held_fixed(runs)
+
+
+def test_the_vacuity_refusal_names_the_field_so_the_fix_is_locatable(tmp_path):
+    runs = _loaded(tmp_path)
+    for r in runs:
+        del r["manifest"]["data"]["shard_md5"]
+    with pytest.raises(RunSetError) as e:
+        assert_held_fixed(runs)
+    assert "shard_md5" in str(e.value)
+
+
+def test_a_field_absent_from_only_SOME_runs_is_DRIFT_not_vacuity(tmp_path):
+    """One run missing a field is a genuine difference between runs, so the gate must
+    still report DRIFT -- the vacuity branch must not swallow a real disagreement."""
+    runs = _loaded(tmp_path)
+    del runs[1]["manifest"]["training"]["lr"]
+    with pytest.raises(RunSetError, match="differ in more than the seed"):
+        assert_held_fixed(runs)
+
+
+def test_every_held_fixed_accessor_resolves_on_the_fixture_shape(tmp_path):
+    """Non-vacuity pin for the guard above: if HELD_FIXED pointed at a shape that no longer
+    exists, the new refusal would fire on a genuine run set instead of a broken one."""
+    runs = _loaded(tmp_path, n=1)
+    unresolved = [name for name, get in HELD_FIXED if get(runs[0]["manifest"]) is None]
+    assert unresolved == [], "accessors resolve to None: %s" % unresolved
