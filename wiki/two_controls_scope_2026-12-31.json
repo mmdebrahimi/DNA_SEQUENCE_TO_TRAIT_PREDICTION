@@ -1,0 +1,46 @@
+{
+  "record": "two-controls-and-what-the-scrambled-one-can-settle-2026-12-31",
+  "verdict": "THE_CONTROLS_PASS_BAND_OVERLAPS_THE_REAL_SEEDS_SO_A_PASSING_CONTROL_IS_NOT_EVIDENCE_OF_SIGNAL",
+  "written_BEFORE_the_control_landed": "run D, the scrambled-label control, had not been measured when this was written. Everything below comes from thresholds frozen in advance plus the two real seeds already scored, which is the only order in which a scope statement about a control is worth anything.",
+  "THE_TWO_CONTROLS_MUST_NOT_BE_CONFLATED": {
+    "scrambled_label_control": {
+      "what_it_is": "a WHOLE training run with the activity labels permuted (run D, seed 0, shuffle 777)",
+      "what_it_tests": "whether the PIPELINE leaks -- whether anything connects label to output that should not. It is evaluated FIRST and can withhold every real number.",
+      "pass_band": [
+        0.03,
+        0.1
+      ],
+      "band_provenance": "ASSERTED, not derived, and flagged as such at every use: roughly 3x the measured no-information uniform draw of 0.0301, widened deliberately so the gate does not false-fire on one unlucky control."
+    },
+    "matched_uniform_arm": {
+      "what_it_is": "random sequences scored through the same oracle at the same per-stratum count",
+      "what_it_tests": "whether ONE run's ordering beats no information at all",
+      "measured_value_K562": 0.0301,
+      "used_by": "the per-run ladder, as control_monotonicity"
+    }
+  },
+  "THE_OVERLAP": {
+    "real_seeds_measured": {
+      "seed_0": 0.0332,
+      "seed_1": 0.0948
+    },
+    "both_sit_inside": [
+      0.03,
+      0.1
+    ],
+    "consequence": "a scrambled-label control landing anywhere in its pass band -- say 0.05 -- would PASS the gate and would sit NUMERICALLY BETWEEN the two real seeds. At 0.08 it would pass while scoring HIGHER than run A's real 0.0332. So a passing control establishes that the plumbing is not GROSSLY leaking; it establishes nothing whatever about whether the real runs carry signal, because the real runs are inside the band where a passing control lives.",
+    "why_the_band_is_nonetheless_right_for_its_job": "it was built to catch GROSS leakage -- a control at 0.4 would mean something real is wrong -- and widening it 3x above the measured no-information draw was the correct choice for that purpose. The width is exactly what makes it unable to discriminate at the magnitude these runs produced. Both things are true at once."
+  },
+  "WHAT_IS_NOT_BEING_PROPOSED": "narrowing the band. It is frozen, the runs are in flight, and this session has already been burned once by changing a grading rule after seeing a number. This is a statement of the band's SCOPE, not an amendment to it, and the distinction is the whole point.",
+  "HOW_THE_FINAL_VERDICT_MUST_THEREFORE_BE_READ": {
+    "if_the_control_passes": "report it as 'the pipeline is not grossly leaking' and NOT as 'the control was clean so the real numbers are trustworthy'. The real numbers' trustworthiness rests on the 2-SE comparison against the 4-mer null at 0.2073, a different test entirely.",
+    "if_the_control_fails": "above 0.10, every real number is withheld and no design claim is made. That branch is decisive and needs no reinterpretation.",
+    "if_the_control_is_borderline": "0.03 to 0.10 is reported as BORDERLINE rather than silently passed, which the code already does. Read a borderline control as the gate telling you it could not discriminate, not as a pass."
+  },
+  "honest_limits": [
+    "two real seeds, not the three the frozen rule requires, so this says nothing final about the set.",
+    "the band is a single draw's worth of evidence by its own comment, not a measured noise band.",
+    "this is an argument about what a test can establish, not a measurement of anything new."
+  ],
+  "frozen_surface": "untouched; no threshold changed"
+}
