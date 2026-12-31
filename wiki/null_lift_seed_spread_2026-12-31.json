@@ -1,0 +1,160 @@
+{
+  "record": "null-lift-seed-spread-v1",
+  "date": "2026-12-31",
+  "measures": "the SUBTRAHEND's own sampling noise in the design bar's secondary quantity",
+  "is_NOT": "the bar's tolerance -- that is the GENERATED set's own seed spread and no generator exists yet; substituting this for it would be the wrong-variance error",
+  "closes_gap_named_by": "glm_human_stratified_null_fold9_2026-11-22.json :: frac_sd_note",
+  "per_stratum": 240,
+  "n_strata": 5,
+  "order": 3,
+  "cells": {
+    "K562": {
+      "committed": {
+        "rho": 0.2073,
+        "lift": 0.3913
+      },
+      "seed0": {
+        "rho": 0.2073,
+        "lift": 0.3913
+      },
+      "reconcile_delta": {
+        "rho": 0.0,
+        "lift": 0.0
+      },
+      "setup_seconds": 62.8,
+      "seconds_per_seed": [
+        9.9,
+        9.7,
+        9.9,
+        9.6,
+        9.7,
+        10.3,
+        10.3,
+        9.7
+      ],
+      "reconciles": true,
+      "lift_by_seed": [
+        0.3913,
+        0.3903,
+        0.3933,
+        0.5382,
+        0.3587,
+        0.4423,
+        0.5647,
+        0.4103
+      ],
+      "lift_mean": 0.4361,
+      "lift_sd": 0.0752,
+      "lift_min": 0.3587,
+      "lift_max": 0.5647,
+      "rho_sd": 0.026,
+      "committed_lift_in_sd_units_from_mean": -0.6,
+      "relative_noise": {
+        "lift_cv": 0.1724,
+        "rho_cv_using_committed_rho_as_centre": 0.1254,
+        "reading": "the bar PRIMARY (monotonicity) is the more stable of its two decision quantities"
+      }
+    },
+    "HepG2": {
+      "committed": {
+        "rho": 0.2329,
+        "lift": 0.5432
+      },
+      "seed0": {
+        "rho": 0.2329,
+        "lift": 0.5431
+      },
+      "reconcile_delta": {
+        "rho": 0.0,
+        "lift": -0.0001
+      },
+      "setup_seconds": 53.1,
+      "seconds_per_seed": [
+        7.4,
+        7.3,
+        7.0,
+        7.1,
+        7.3,
+        6.7,
+        6.5,
+        6.8
+      ],
+      "reconciles": true,
+      "lift_by_seed": [
+        0.5431,
+        0.6103,
+        0.4333,
+        0.4787,
+        0.5462,
+        0.448,
+        0.4824,
+        0.4764
+      ],
+      "lift_mean": 0.5023,
+      "lift_sd": 0.0593,
+      "lift_min": 0.4333,
+      "lift_max": 0.6103,
+      "rho_sd": 0.0138,
+      "committed_lift_in_sd_units_from_mean": 0.69,
+      "relative_noise": {
+        "lift_cv": 0.1181,
+        "rho_cv_using_committed_rho_as_centre": 0.0593,
+        "reading": "the bar PRIMARY (monotonicity) is the more stable of its two decision quantities"
+      }
+    }
+  },
+  "verdict": "SUBTRAHEND_IS_NOISY_AND_THE_TWO_CELLS_COMMITTED_DRAWS_ERR_IN_OPPOSITE_DIRECTIONS",
+  "findings": {
+    "the_committed_null_lift_is_ONE_DRAW_and_an_off_centre_one": {
+      "K562": "committed 0.3913 sits -0.60 sd below the 8-seed mean 0.4361 (sd 0.0752, range 0.3587-0.5647)",
+      "HepG2": "committed 0.5432 sits +0.69 sd ABOVE the 8-seed mean 0.5023 (sd 0.0593, range 0.4333-0.6103)",
+      "why_the_OPPOSITE_directions_matter": "a single draw is NOT systematically biased here, it is simply noisy, and the sign of its error differs per cell -- so there is no constant correction, and no argument that the committed values are conservative. One flatters a future generator and the other penalises it."
+    },
+    "decision_consequence_for_the_frozen_bar": {
+      "the_bar_secondary": "generator top-target lift MINUS the activity-stratified null lift, versus the generated set own seed spread",
+      "margin_shift_if_the_8_seed_MEAN_replaced_the_committed_draw": {
+        "K562": 0.0448,
+        "HepG2": -0.0409
+      },
+      "reading": "the subtrahend alone carries ~0.06-0.08 of noise, the same order as any tolerance the bar will compare the margin against, so a near-threshold verdict can turn on WHICH null draw happened to be committed rather than on the generator"
+    },
+    "the_fraction_uncertainty_the_committed_artifact_called_a_FLOOR_is_now_a_TOTAL": {
+      "K562": {
+        "fraction": 0.422,
+        "recorded_sd_denominator_only": 0.0218,
+        "total_sd_both_terms": 0.0573,
+        "understatement_factor": 2.63,
+        "numerator_rho_sd_measured_here": 0.026,
+        "denominator_ceiling_sd_committed": 0.0254
+      },
+      "HepG2": {
+        "fraction": 0.5133,
+        "recorded_sd_denominator_only": 0.0286,
+        "total_sd_both_terms": 0.0418,
+        "understatement_factor": 1.46,
+        "numerator_rho_sd_measured_here": 0.0138,
+        "denominator_ceiling_sd_committed": 0.0253
+      }
+    },
+    "the_PRIMARY_is_the_stabler_quantity": "in both cells the lift varies relatively more across seeds than the monotonicity does, so the bar naming monotonicity PRIMARY and lift SECONDARY matches which number is better behaved"
+  },
+  "USER_AUTHORITY_not_taken": {
+    "question": "which estimator does the bar secondary subtract -- the committed single draw, or a multi-seed mean with its own spread carried into the comparison?",
+    "why_it_is_the_users_call": "it changes the number a FROZEN bar subtracts and is NOT outcome-neutral: it moves the K562 margin +0.0448 and the HepG2 margin -0.0409, in opposite directions, so it can flip a near-threshold verdict in either cell",
+    "drafted_recommendation": "subtract the MULTI-SEED MEAN and carry both spreads, because the bar already applies exactly this reasoning to the ceiling -- its own note says the ceiling is a denominator whose sampling noise propagates into every fraction -- and the subtrahend has the same standing in the secondary that the denominator has in the fraction",
+    "risk_of_the_alternative": "keeping the single draw is defensible as literal fidelity to a frozen artifact, but it means the comparator carries an uncorrected, cell-dependent, signed error of roughly 0.6-0.7 sd",
+    "NOT_APPLIED": "no bar file was edited and no committed number was replaced"
+  },
+  "honest_limits": [
+    "8 seeds, so the sd itself is estimated with ~27% relative uncertainty (1/sqrt(2*(8-1))).",
+    "this is the NULL arm own spread, NOT the bar tolerance -- the tolerance is the GENERATED set spread and no generator exists yet.",
+    "the per-seed rho values were printed but only their sd is stored, so the rho mean is not recoverable from this artifact alone.",
+    "one chain order (3), one per-stratum n (240), one strata count (5) -- the committed run own settings, changed none."
+  ],
+  "provenance": {
+    "host": "the laptop",
+    "why_here": "single-core numpy, 4m12s measured end to end; the SAME script already ran this exact work locally at 209.4s per its own record. server2 is offline (108th consecutive reading), server1 is GPU-first with no shell from here, and a Kaggle slug on single-core CPU work would spend a limited GPU pool for nothing.",
+    "seconds_total": 252,
+    "reconcile": "seed 0 reproduces the committed rho and lift in BOTH cells (deltas 0.0 and -0.0001)"
+  }
+}
