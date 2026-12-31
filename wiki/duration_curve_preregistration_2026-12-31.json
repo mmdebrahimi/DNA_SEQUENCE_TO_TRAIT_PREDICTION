@@ -83,5 +83,13 @@
     },
     "what_this_canNOT_do": "it cannot RESCUE a flat primary. If the oracle score does not move, a moving distance does not mean the generator improved at the thing being measured -- the bar is the oracle score and the distance is a proxy for it, never a substitute.",
     "the_saturation_limit_still_applies": "the proxy stops discriminating near 1.0x the floor. Run A is at 1.40x, so all four checkpoints are expected to stay in the range where it works, but if any lands under ~1.05x its distance reading must be treated as saturated, not as a good score."
+  },
+  "DISCLOSURE_the_five_conditions_are_NOT_exhaustive": {
+    "found": "while writing the scorer, before any data existed",
+    "the_hole": "a curve rising MONOTONICALLY by LESS than the resolvable 0.0308 matches none of the five. It is not CLOSES (the last point is low), not HELPS (the delta bar fails), not HURTS (the delta is positive), and not FLAT -- because FLAT additionally requires NO monotone trend.",
+    "why_that_shape_is_plausible_not_contrived": "a small steady climb is exactly what a weak-but-real duration effect looks like, so this is not an exotic corner.",
+    "how_it_is_handled": "scripts/score_duration_curve.py returns UNCLASSIFIED_BY_THE_PREREGISTRATION and reports the numbers, rather than snapping the result to the nearest rung. Pinned by test.",
+    "why_the_ladder_is_NOT_being_amended": "editing the conditions now, with the run two-thirds complete, would be editing a bar against data I can partially anticipate. The hole is DISCLOSED and given an explicit name instead. If it fires, the honest report is that the registered reading did not anticipate the shape -- which is information about my pre-registration, not a licence to pick a verdict afterwards.",
+    "the_registered_outcomes_are_BYTE_UNCHANGED_by_this_disclosure": true
   }
 }
