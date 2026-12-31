@@ -21,5 +21,17 @@
   "Eleven specials and four k-mers were sampled, not all 4,128 rows.",
   "No training was run. This decides a MECHANISM, and predicts nothing about whether banded conditioning will work."
  ],
- "next_step": "The identical row read on the EUKARYOTE checkpoint is a ~20 second read on Server1 and would close the one open caveat. Cheap, read-only, and it settles the design."
+ "next_step": "The identical row read on the EUKARYOTE checkpoint is a ~20 second read on Server1 and would close the one open caveat. Cheap, read-only, and it settles the design.",
+ "EUKARYOTE_CHECKPOINT_MEASURED_SAME_DAY_BY_SERVER1": {
+  "status": "the open caveat in this file is CLOSED; the design is confirmed",
+  "provenance": "Peer-reported: the Server1 session ran the identical read-only safetensors row read on the eukaryote snapshot c41b0018da9ee13b9e96ee54647de8da381ccd72 (python -I, slices only, no model load, no GPU, nothing written). Numbers are relayed, not re-measured here -- this host does not hold that checkpoint.",
+  "embed_tokens_reserves": "<sp0> 0.03539, <sp1> 0.03566, <sp2> 0.03453",
+  "embed_tokens_other_untrained_specials": "<pad> 0.03463, <cds> 0.03675, <mam> 0.03625, <vrt> 0.03572, <pln> 0.03457, <fng> 0.03513",
+  "embed_tokens_trained": "<s> 1.72289, </s> 1.21266",
+  "embed_tokens_kmers_sampled": "1.43480 to 1.64430",
+  "verdict": "CONFIRMED: the reserve rows sit in the same tight cluster as every other untrained special and roughly 40x below the k-mer rows, so they carry no learned prior on the checkpoint the human arm will actually use. Two-token reserve prefix, no resize.",
+  "REFUTES_NOT_MERELY_UNTESTED": "<mam> is NOT a free pretrained prefix on the eukaryote checkpoint either -- 0.03625, inside the untrained cluster. Yesterday's seam artifact called it 'a free pretrained prefix'; this file withdrew that as UNTESTED a few hours ago, and it is now REFUTED by measurement. There is no free taxon prefix to lean on, so including <mam> in the input buys nothing and it is dropped: the prefix is BOS + two reserve tokens.",
+  "AND_IT_CORRECTS_THE_SCALE_I_INFERRED_FROM_THE_PROKARYOTE_COPY": "On the PROKARYOTE checkpoint the untrained specials sit at 0.80-0.84 against k-mers at 0.94-1.19 -- the same order of magnitude. On the EUKARYOTE checkpoint they sit at ~0.035 against k-mers at 1.43-1.64, about 40x smaller. So my local measurement got the ANSWER right (the reserves are untrained) and the SCALE wrong, and the scale is the half that matters for initialisation. A proxy checkpoint answered the yes/no question and misled on the magnitude.",
+  "DESIGN_CONSEQUENCE_I_AM_TAKING": "A repurposed reserve row starts at norm ~0.035, roughly 40x below a k-mer row, so as an input it contributes almost nothing to the residual stream -- the condition would begin effectively ABSENT and have to be grown from near zero through the only three rows that are unfrozen. So the three reserve rows are RE-INITIALISED to the k-mer row scale before training (sample from the k-mer rows' own distribution), which is standard for a repurposed token and here is close to required. This is a declared training-setup choice, not a measured result, and it belongs in the run's own manifest so a later reader can see the band vectors did not start where the checkpoint left them."
+ }
 }

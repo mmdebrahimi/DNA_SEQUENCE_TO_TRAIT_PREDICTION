@@ -1,0 +1,45 @@
+{
+ "record": "band-encoder-verified-on-real-shard-v1",
+ "date": "2026-12-31",
+ "what": "dna_decode/glm/band_prefix.py -- the consumer that turns one banded shard row into (input_ids, labels) -- run over EVERY row of both committed shards.",
+ "verdict": "ENCODER_VERIFIED_END_TO_END_NO_RESIZE_REQUIRED",
+ "results": {
+  "K562": {
+   "data_rows": 58767,
+   "refused": 0,
+   "input_len_all": 36,
+   "scored_all": 33,
+   "max_token_id": 4127,
+   "bands": {
+    "0": 11753,
+    "1": 11753,
+    "2": 11754,
+    "3": 11753,
+    "4": 11754
+   }
+  },
+  "HepG2": {
+   "data_rows": 36841,
+   "refused": 0,
+   "input_len_all": 36,
+   "scored_all": 33,
+   "max_token_id": 4127,
+   "bands": {
+    "0": 7368,
+    "1": 7368,
+    "2": 7368,
+    "3": 7368,
+    "4": 7369
+   }
+  },
+  "reconciliation": "band counts equal the shard manifests' own per_bin blocks exactly in both cells, so the encoder's reading of the file agrees with the exporter's record of what it wrote -- an independent check, not a restatement.",
+  "max_id_significance": "4127 is the last k-mer id under the existing 4128 vocab, so no token exceeds the vocabulary and the resize is not merely avoidable in principle but unused in fact."
+ },
+ "THE_REFUSAL_THAT_WAS_OUTSTANDING_IS_NOW_WRITTEN": "encode_row REFUSES a sequence whose length is not a whole number of k-mers, naming the remainder and why it matters: the packaged tokenizer maps an unknown k-mer to <oov> rather than raising, so an unframed 200 bp row would end in a token the model must never emit -- on EVERY row. The exporter can frame the shard but that flag is opt-in, so the guard lives in the CONSUMER, at the boundary that cares. Pinned by test with the real 200 bp case (200 %% 6 == 2).",
+ "A_SMALL_REAL_FINDING": "The shards carry a header row ('bin', 'sequence'). A consumer that does not skip it tries to encode the literal string 'sequence'; the int() cast on 'bin' fires first here, but the length refusal would catch it too. Worth knowing before anyone writes a second reader.",
+ "honest_limits": [
+  "This verifies SHAPE and ID RANGE, not that banded conditioning teaches anything. No model was loaded and no training was run.",
+  "The k-mer table is reproduced from the packaged tokenizer's own two lines, read as TEXT from the cached snapshot rather than executed (tokenizer.py runs on load under trust_remote_code and is unaudited on this host). It is therefore verified against the SOURCE, not against a live tokenizer's get_vocab(); the snapshot ships no plain vocab file to compare against.",
+  "198 bp is the framed geometry, which drops the last 2 bp of each 200 bp element. That trade was measured earlier (wiki/generator_tokenization_frame_2026-12-31.json): per-element oracle scores move about a fifth of a standard deviation while the aggregate ranking does not."
+ ]
+}
