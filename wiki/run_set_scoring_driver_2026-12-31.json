@@ -1,0 +1,49 @@
+{
+  "record": "run-set-scoring-driver-2026-12-31",
+  "verdict": "THE_SET_IS_JUDGED_BY_ONE_ORACLE_AND_REFUSED_IF_IT_DIFFERS_BY_MORE_THAN_THE_SEED",
+  "built_while_the_runs_were_in_flight": "the four runs started 04:58 and none had finished. The pieces that turn their output into a verdict were therefore built and tested against synthetic manifests, before any real result could shape them.",
+  "ONE_ORACLE_FOR_THE_SET": {
+    "change": "fit_and_reconcile() extracted from score_generated_design_bar.main() so a whole set is scored by ONE fit, with the reconcile against the committed ceiling run once up front.",
+    "why_not_an_optimisation": "scoring four runs with four independently refit oracles would reintroduce the exact problem the generator's refusal-to-self-score exists to prevent -- one generator per judge -- in a quieter place where nobody would look for it.",
+    "REFACTOR_VERIFIED_BEHAVIOUR_IDENTICAL": "re-ran the scorer on the same smoke samples and byte-compared the two score records ignoring only timing and filenames: IDENTICAL. Reconcile 0.4912 vs 0.4912 delta 0.0, generated rho -0.0429, same copying verdict, same outcome.",
+    "duplication_avoided_deliberately": "main() was REWIRED to call the extracted function rather than keeping its own copy. Two definitions of the reconcile in one file is the drift hazard this project has recorded repeatedly; leaving both would have been the easy wrong move."
+  },
+  "THE_CONTROL_IS_IDENTIFIED_FROM_DATA_NOT_FILENAMES": {
+    "source_of_truth": "the trainer writes arm: 'no_information_shuffled_labels' or 'conditioned' into every manifest, so the run itself records which arm it is.",
+    "why_not_the_filename": "a filename convention is a second, weaker source of truth that drifts the first time a directory is renamed. The cost is ASYMMETRIC and that is what decided it: a control mistaken for a real seed silently DILUTES the spread, and a real seed mistaken for the control can WITHHOLD a genuine result.",
+    "pinned_by_test": "a run named 'looks_shuffled_but_isnt' whose manifest says conditioned is correctly read as a real seed -- the data wins over the name."
+  },
+  "THE_HELD_FIXED_RAIL_IS_THE_POINT_OF_THE_FILE": {
+    "premise_it_checks": "the whole design rests on 'everything fixed except the seed'",
+    "fields_checked_across_every_run": [
+      "cell",
+      "size",
+      "shard_md5",
+      "steps_target",
+      "batch",
+      "lr",
+      "sample_per_bin",
+      "sample_steps",
+      "val_split_seed"
+    ],
+    "behaviour": "a set that differs in ANY of them is REFUSED and the differing field is NAMED, not graded -- a spread across runs that differed in two ways measures neither of them.",
+    "why_it_is_buildable_at_all": "the manifest records every one of these, so the premise is CHECKABLE rather than asserted. Without that the rail would have had to trust the operator.",
+    "pinned_by_test": "8 parametrised cases, one per field, each asserting the field is named"
+  },
+  "other_refusals": [
+    "NO control in the set -> refused, rather than grading three seeds alone (the control is evaluated first and can withhold everything, so a set without one is ungradable).",
+    "TWO OR MORE controls -> refused: a permutation is a DRAW, so several controls are a shuffle-seed sweep and want their own treatment, not an arbitrary pick.",
+    "An unrecognised arm value -> refused AS A VALUE, never coerced to a default.",
+    "DUPLICATE real seeds -> refused: two runs at one seed are a REPEAT, not a spread, and counting them would shrink the apparent scatter.",
+    "A manifest naming a samples file that is not beside it, or naming none at all -> refused.",
+    "Nested per-run directories ARE searched (Server1 writes one directory per run), pinned by test."
+  ],
+  "tests": "tests/test_score_run_set.py 19 + test_seed_spread.py 17 + test_score_generated_design_bar.py 11 = 47 passed",
+  "HONEST_LIMIT_THE_COMPOSITION_IS_UNEXERCISED": "every PART is verified against something real or something synthetic -- fit_and_reconcile byte-identical on the real workbooks, partition and the held-fixed rail on synthetic manifests, grade_spread on synthetic numbers -- but the three have never run END TO END on a real multi-run set, because none exists yet. That composition is exercised the moment the four runs land, and a failure there is a plumbing fault, not a result.",
+  "other_limits": [
+    "the driver assumes one cell per set; a mixed-cell directory is caught by the held-fixed rail rather than handled.",
+    "it reads monotonicity for the spread verdict; the bar's SECONDARY still turns on the open null-estimator decision, which the per-run scorer grades under both answers.",
+    "HepG2 has never been reconciled -- the runs in flight are K562 only."
+  ],
+  "frozen_surface": "untouched"
+}

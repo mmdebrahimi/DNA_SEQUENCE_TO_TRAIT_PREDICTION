@@ -1,0 +1,143 @@
+"""Rails on the run-set driver: the control is found from data, and the set must differ only by seed."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.score_run_set import (  # noqa: E402
+    RunSetError, assert_held_fixed, load_run_set, partition,
+)
+
+SEQ = "ACGT" * 50
+
+
+def _run(d: Path, tag: str, *, arm="conditioned", seed=0, per_bin=240, size="l",
+         steps=36000, md5="abc", batch=16, lr=3e-4, sample_steps=64, val_seed=12345,
+         write_samples=True, samples_name=None):
+    sname = samples_name if samples_name is not None else "samples_%s.tsv" % tag
+    man = {
+        "tag": tag, "cell": "K562", "size": size, "seed": seed, "arm": arm,
+        "data": {"shard_md5": md5, "val_split_seed": val_seed},
+        "training": {"steps_target": steps, "batch": batch, "lr": lr},
+        "samples": {"file": sname, "per_bin": per_bin, "sample_steps": sample_steps,
+                    "distinct_fraction": 1.0},
+        "final_losses": {"eval_loss": 1.0},
+    }
+    (d / ("run_manifest_%s.json" % tag)).write_text(json.dumps(man), encoding="utf-8")
+    if write_samples:
+        (d / sname).write_text("target_bin\tsequence\n0\t%s\n" % SEQ, encoding="utf-8")
+    return man
+
+
+def test_a_clean_four_run_set_partitions_and_holds_fixed(tmp_path):
+    for s in (0, 1, 2):
+        _run(tmp_path, "real%d" % s, seed=s)
+    _run(tmp_path, "shuf", arm="no_information_shuffled_labels", seed=0)
+    runs = load_run_set(tmp_path)
+    assert len(runs) == 4
+    real, ctrl = partition(runs)
+    assert len(real) == 3 and ctrl["manifest"]["tag"] == "shuf"
+    fixed = assert_held_fixed(runs)
+    assert fixed["size"] == "l" and fixed["sample_per_bin"] == 240
+
+
+def test_no_control_is_refused_not_graded_on_three_seeds(tmp_path):
+    for s in (0, 1, 2):
+        _run(tmp_path, "real%d" % s, seed=s)
+    with pytest.raises(RunSetError, match="NO shuffled-label control"):
+        partition(load_run_set(tmp_path))
+
+
+def test_two_controls_are_refused_rather_than_one_being_picked(tmp_path):
+    for s in (0, 1, 2):
+        _run(tmp_path, "real%d" % s, seed=s)
+    _run(tmp_path, "shufA", arm="no_information_shuffled_labels")
+    _run(tmp_path, "shufB", arm="no_information_shuffled_labels")
+    with pytest.raises(RunSetError, match="shuffle-seed sweep"):
+        partition(load_run_set(tmp_path))
+
+
+def test_an_unrecognised_arm_is_refused_as_a_value(tmp_path):
+    _run(tmp_path, "weird", arm="something_else")
+    with pytest.raises(RunSetError, match="neither"):
+        partition(load_run_set(tmp_path))
+
+
+def test_the_control_is_found_from_the_manifest_not_the_filename(tmp_path):
+    """A file NAMED shuffled but recorded as conditioned is a real seed; the data wins."""
+    _run(tmp_path, "looks_shuffled_but_isnt", arm="conditioned", seed=7)
+    _run(tmp_path, "plain", arm="no_information_shuffled_labels", seed=0)
+    real, ctrl = partition(load_run_set(tmp_path))
+    assert [r["manifest"]["seed"] for r in real] == [7]
+    assert ctrl["manifest"]["tag"] == "plain"
+
+
+def test_duplicate_real_seeds_are_refused(tmp_path):
+    _run(tmp_path, "a", seed=1)
+    _run(tmp_path, "b", seed=1)
+    _run(tmp_path, "shuf", arm="no_information_shuffled_labels")
+    with pytest.raises(RunSetError, match="REPEAT, not a spread"):
+        partition(load_run_set(tmp_path))
+
+
+@pytest.mark.parametrize("field,kw", [
+    ("sample_per_bin", {"per_bin": 4}),
+    ("size", {"size": "m"}),
+    ("steps_target", {"steps": 1000}),
+    ("shard_md5", {"md5": "different"}),
+    ("batch", {"batch": 8}),
+    ("sample_steps", {"sample_steps": 8}),
+    ("val_split_seed", {"val_seed": 999}),
+    ("lr", {"lr": 1e-5}),
+])
+def test_any_drift_in_a_held_fixed_field_is_refused_and_named(tmp_path, field, kw):
+    _run(tmp_path, "a", seed=0)
+    _run(tmp_path, "b", seed=1, **kw)
+    with pytest.raises(RunSetError, match=field):
+        assert_held_fixed(load_run_set(tmp_path))
+
+
+def test_the_refusal_says_why_a_drifted_set_cannot_be_graded(tmp_path):
+    _run(tmp_path, "a", seed=0)
+    _run(tmp_path, "b", seed=1, per_bin=4)
+    with pytest.raises(RunSetError, match="measures neither quantity"):
+        assert_held_fixed(load_run_set(tmp_path))
+
+
+def test_an_empty_directory_is_refused(tmp_path):
+    with pytest.raises(RunSetError, match="no run_manifest"):
+        load_run_set(tmp_path)
+
+
+def test_a_manifest_naming_a_missing_samples_file_is_refused(tmp_path):
+    _run(tmp_path, "a", write_samples=False)
+    with pytest.raises(RunSetError, match="not beside it"):
+        load_run_set(tmp_path)
+
+
+def test_a_manifest_with_no_samples_file_field_is_refused(tmp_path):
+    _run(tmp_path, "a", samples_name="", write_samples=False)
+    with pytest.raises(RunSetError, match="records no samples.file"):
+        load_run_set(tmp_path)
+
+
+def test_runs_are_found_in_nested_per_run_directories(tmp_path):
+    """Server1 writes one directory per run, so the search must recurse."""
+    for s in (0, 1, 2):
+        d = tmp_path / ("real_seed%d" % s)
+        d.mkdir()
+        _run(d, "real%d" % s, seed=s)
+    d = tmp_path / "shuffled_seed0"
+    d.mkdir()
+    _run(d, "shuf", arm="no_information_shuffled_labels")
+    runs = load_run_set(tmp_path)
+    assert len(runs) == 4
+    real, ctrl = partition(runs)
+    assert len(real) == 3

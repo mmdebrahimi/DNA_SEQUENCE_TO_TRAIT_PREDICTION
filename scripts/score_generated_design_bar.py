@@ -136,6 +136,57 @@ def score_arm(oracle, by_target: dict[int, list[str]]) -> dict:
             "top_minus_bottom_lift": lift, "n_scored": len(preds)}
 
 
+class ReconcileFailed(RuntimeError):
+    """The refit oracle does not reproduce the committed ceiling. No number may be reported."""
+
+
+def fit_and_reconcile(cell: str, data_dir: Path, held_fold: int, *, verbose: bool = True):
+    """Fit the oracle ONCE and prove it is the committed one. Returns (oracle, reconcile_dict).
+
+    Factored out of main() so a multi-run driver fits ONE judge for a whole set. That is not an
+    optimisation -- scoring N runs with N independently refit oracles would reintroduce exactly the
+    problem the generator's no-self-scoring rule exists to prevent, one run per judge.
+    """
+    null = json.loads(NULL_ARTIFACT.read_text(encoding="utf-8"))
+    committed = null["cells"][cell]
+    committed_ceiling = committed["ceiling_diagnostics"]["all_held_out_records_rho"]
+
+    recs, _ = load_cell(cell, Path(data_dir))
+    ora_recs = [r for r in recs if r.fold in ORACLE_TRAIN_FOLDS]
+    held = [r for r in recs if r.fold == held_fold]
+    gen_recs = [r for r in recs if r.fold in GENERATOR_FOLDS]
+    if verbose:
+        print("  oracle-fit rows %d (folds %s) | held fold %d rows %d | training-corpus rows %d"
+              % (len(ora_recs), sorted(ORACLE_TRAIN_FOLDS), held_fold, len(held), len(gen_recs)))
+
+    oracle = fit_oracle([_strip(r.seq) for r in ora_recs], [r.activity for r in ora_recs])
+
+    held_strata = quintiles(held, N_BINS)
+    t, p = [], []
+    for qi, st in enumerate(held_strata):
+        pr = oracle([_strip(r.seq) for r in st])
+        t.extend([qi] * len(pr))
+        p.extend(pr)
+    reproduced = round(spearman(t, p), 4)
+    delta = reproduced - committed_ceiling
+    if verbose:
+        print("  reconcile: all-held-out-records rho %.4f vs committed %.4f (delta %+.4f)"
+              % (reproduced, committed_ceiling, delta))
+    if abs(delta) > RECONCILE_TOL:
+        raise ReconcileFailed(
+            "the refit oracle does not reproduce the committed ceiling for %s (%.4f vs %.4f). Every "
+            "comparator in the bar was measured with that oracle, so a generated number scored here "
+            "would be compared against a DIFFERENT instrument. No number is reported."
+            % (cell, reproduced, committed_ceiling))
+    return oracle, {
+        "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+        "committed": committed_ceiling, "reproduced": reproduced,
+        "delta": round(delta, 6), "tolerance": RECONCILE_TOL, "passed": True,
+        "why_this_quantity": ("the one ceiling figure with no seed in it, so a mismatch is a "
+                              "divergence and never a draw"),
+    }, {"null": null, "committed": committed, "held": held, "gen_recs": gen_recs}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -159,41 +210,17 @@ def main() -> int:
 
     cell = a.cell
     t0 = time.time()
-    null = json.loads(NULL_ARTIFACT.read_text(encoding="utf-8"))
-    bar = json.loads(BAR_ARTIFACT.read_text(encoding="utf-8"))
-    committed = null["cells"][cell]
-    committed_ceiling = committed["ceiling_diagnostics"]["all_held_out_records_rho"]
+    try:
+        oracle, reconcile, ctx = fit_and_reconcile(cell, Path(a.data_dir), a.held_fold)
+    except ReconcileFailed as exc:
+        print("REFUSE: %s" % exc)
+        return 4
+    null, committed, held, gen_recs = ctx["null"], ctx["committed"], ctx["held"], ctx["gen_recs"]
+    committed_ceiling = reconcile["committed"]
     committed_null_lift = committed["arms"]["stratified"]["top_minus_bottom_lift"]
-
+    bar = json.loads(BAR_ARTIFACT.read_text(encoding="utf-8"))
     print("cell %s | committed ceiling (all held-out records) %.4f | committed null lift %+.4f"
           % (cell, committed_ceiling, committed_null_lift))
-
-    recs, _ = load_cell(cell, Path(a.data_dir))
-    ora_recs = [r for r in recs if r.fold in ORACLE_TRAIN_FOLDS]
-    held = [r for r in recs if r.fold == a.held_fold]
-    gen_recs = [r for r in recs if r.fold in GENERATOR_FOLDS]
-    print("  oracle-fit rows %d (folds %s) | held fold %d rows %d | training-corpus rows %d"
-          % (len(ora_recs), sorted(ORACLE_TRAIN_FOLDS), a.held_fold, len(held), len(gen_recs)))
-
-    oracle = fit_oracle([_strip(r.seq) for r in ora_recs], [r.activity for r in ora_recs])
-
-    # ---- RECONCILE GATE: prove this oracle IS the committed one, before scoring anything -------
-    held_strata = quintiles(held, N_BINS)
-    t, p = [], []
-    for qi, st in enumerate(held_strata):
-        pr = oracle([_strip(r.seq) for r in st])
-        t.extend([qi] * len(pr))
-        p.extend(pr)
-    reproduced = round(spearman(t, p), 4)
-    delta = reproduced - committed_ceiling
-    print("  reconcile: all-held-out-records rho %.4f vs committed %.4f (delta %+.4f)"
-          % (reproduced, committed_ceiling, delta))
-    if abs(delta) > RECONCILE_TOL:
-        print("REFUSE: this scorer's oracle does not reproduce the committed ceiling for %s. "
-              "Every comparator in the bar was measured with that oracle, so a generated number "
-              "scored here would be compared against a DIFFERENT instrument. No number is "
-              "reported." % cell)
-        return 4
 
     # ---- the generated arm --------------------------------------------------------------------
     rows = read_samples(Path(a.samples))
@@ -287,11 +314,7 @@ def main() -> int:
         "geometry": "element_%dnt_no_strip_samples_are_already_element_only" % ELEMENT_BP,
         "held_fold_scored": a.held_fold,
         "final_shard_spent": bool(a.held_fold == FINAL_ONLY_FOLD),
-        "reconcile": {"quantity": "ceiling_diagnostics.all_held_out_records_rho",
-                      "committed": committed_ceiling, "reproduced": reproduced,
-                      "delta": round(delta, 6), "tolerance": RECONCILE_TOL, "passed": True,
-                      "why_this_quantity": ("the one ceiling figure with no seed in it, so a "
-                                            "mismatch is a divergence and never a draw")},
+        "reconcile": reconcile,
         "MANDATORY_CO_REPORTING": {
             "oracle_own_held_out_spearman": oracle_own_rho,
             "text": gate.get("MANDATORY_CO_REPORTING"),
