@@ -188,3 +188,33 @@ def test_every_held_fixed_accessor_resolves_on_the_fixture_shape(tmp_path):
     runs = _loaded(tmp_path, n=1)
     unresolved = [name for name, get in HELD_FIXED if get(runs[0]["manifest"]) is None]
     assert unresolved == [], "accessors resolve to None: %s" % unresolved
+
+
+def test_a_refusal_exits_3_not_1_so_it_is_distinguishable_from_a_crash(tmp_path, monkeypatch):
+    """Driven on the real single run 2026-12-31: an uncaught RunSetError exited 1 with a stack
+    trace, which is exactly what a genuine fault looks like, and buried the refusal reason.
+
+    This driver runs ONCE on a finished set, so a refusal that reads as a crash sends the next
+    reader to debug the script instead of running the missing control.
+    """
+    import sys
+    _run(tmp_path, "a", seed=0)                     # one real run, no control
+    m = __import__("scripts.score_run_set", fromlist=["main"])
+    monkeypatch.setattr(sys, "argv",
+                        ["score_run_set.py", "--run-dir", str(tmp_path), "--cell", "K562"])
+    assert m.main() == 3
+
+
+def test_the_refusal_path_returns_BEFORE_the_oracle_fit(tmp_path, monkeypatch, capsys):
+    """The expensive step must not run for a set that was already refused. Proven by making the
+    fit explode: if the refusal returns first, the explosion is never reached."""
+    import sys
+    _run(tmp_path, "a", seed=0)
+    m = __import__("scripts.score_run_set", fromlist=["main"])
+    def _boom(*args, **kw):
+        raise AssertionError("the oracle fit ran despite a refused set")
+    monkeypatch.setattr(m, "fit_and_reconcile", _boom)
+    monkeypatch.setattr(sys, "argv",
+                        ["score_run_set.py", "--run-dir", str(tmp_path), "--cell", "K562"])
+    assert m.main() == 3
+    assert "REFUSED" in capsys.readouterr().out

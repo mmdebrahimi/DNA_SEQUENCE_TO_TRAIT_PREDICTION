@@ -162,10 +162,21 @@ def main() -> int:
     a = ap.parse_args()
 
     t0 = time.time()
-    runs = load_run_set(Path(a.run_dir))
-    print("found %d runs under %s" % (len(runs), a.run_dir))
-    real, ctrl = partition(runs)
-    fixed = assert_held_fixed(runs)
+    # A REFUSAL IS A RESULT, NOT A CRASH. Driven on the real single run 2026-12-31, the
+    # uncaught RunSetError exited 1 with a stack trace -- indistinguishable from a genuine
+    # fault, and the refusal REASON (the valuable part) was buried in the traceback. This
+    # driver runs once on a finished set and its output is what gets read, so a refusal that
+    # reads as a crash invites debugging the script instead of running the control.
+    try:
+        runs = load_run_set(Path(a.run_dir))
+        print("found %d runs under %s" % (len(runs), a.run_dir))
+        real, ctrl = partition(runs)
+        fixed = assert_held_fixed(runs)
+    except RunSetError as exc:
+        print("REFUSED: %s" % exc)
+        print("  This is a REFUSAL, not a fault: the set as it stands cannot honestly be read "
+              "as a seed spread. Exit 3 distinguishes it from a crash (1).")
+        return 3
     print("  real seeds %s | control %s | held fixed: %s"
           % (sorted(r["manifest"].get("seed") for r in real), ctrl["manifest_path"].name,
              {k: v for k, v in fixed.items() if k in ("size", "steps_target", "sample_per_bin")}))

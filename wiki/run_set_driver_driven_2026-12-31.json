@@ -1,0 +1,38 @@
+{
+  "record": "run-set-driver-driven-on-real-data-2026-12-31",
+  "verdict": "THE_REFUSAL_WAS_RIGHT_AND_LOOKED_LIKE_A_CRASH",
+  "why_now": "score_run_set.py is the ONLY path that will read the finished four-run set, and it had never been executed -- only fixture-tested. Driving it before the set lands is the same discipline as driving a kernel before buying GPU hours for it.",
+  "WHAT_THE_DRIVE_FOUND": {
+    "the_good_half": "it read the REAL manifest, partitioned it, and refused with exactly the right reason -- no shuffled-label control -- BEFORE reaching the expensive oracle fit.",
+    "the_defect": "the refusal propagated as an uncaught exception: a stack trace on stderr and exit 1, which is precisely what a genuine fault looks like. The refusal REASON -- the valuable part -- was buried in the traceback.",
+    "why_it_mattered_here_specifically": "this driver runs ONCE on a finished set and its output is what gets read. A refusal that reads as a crash sends the next reader to debug the script instead of running the missing control.",
+    "fix": "REFUSED: <reason> printed plainly, and exit 3, which is distinguishable from a crash (1).",
+    "pinned_two_ways": [
+      "a refusal returns 3, not 1",
+      "the refusal returns BEFORE the oracle fit -- proven by making the fit raise, so if the refusal did not return first the test would fail"
+    ],
+    "a_measurement_error_of_my_own": "the first reading showed 'exit 0' because $? after a pipe reports the exit of `tail`, not of python. Re-measured without the pipe it was 1. The pipeline exit-code trap is already a recorded lesson in this project and it still bit."
+  },
+  "THE_LADDER_FIX_DID_NOT_BREAK_THIS_PATH_and_that_was_checked_not_assumed": "the per-run scorer grades through grade_cell (the ladder changed earlier today); the run-set driver grades through grade_spread, the frozen multi-seed rule, and touches CellMeasurement nowhere. Verified by reading its imports and call sites, not by assuming.",
+  "GRADE_SPREAD_DOES_NOT_CARRY_THE_SAME_DEFECT": {
+    "checked_because": "the ladder's bug was comparing a monotonicity against ZERO. If the frozen rule did the same thing, fixing one and not the other would leave the deciding instrument broken.",
+    "finding": "it compares the seed MEAN against null_monotonicity (0.2073) and requires the gap to exceed 2 standard errors. The reference is the real null, not zero.",
+    "dry_run_HYPOTHETICAL_NOT_A_RESULT": {
+      "disclaimer": "these seed values are invented to exercise the branches; no seed but 0 has been measured",
+      "three_like_seed_0": "INDISTINGUISHABLE_FROM_NULL_PROMOTES_DURATION_AND_SIZE",
+      "widely_scattered": "INDISTINGUISHABLE_FROM_NULL_PROMOTES_DURATION_AND_SIZE",
+      "a_genuine_signal": "BEATS_NULL",
+      "control_leaks": "CONTROL_FAILED_EVERYTHING_WITHHELD",
+      "two_seeds_only": "INSUFFICIENT_SEEDS",
+      "why_this_was_worth_doing": "the follow-up is now STAGED rather than invented after the result. If the remaining seeds look like seed 0, the rule's own named outcome promotes the duration and larger-model arms -- both already declared planned -- so that is the rule working, not a new decision."
+    },
+    "one_honest_limit_of_the_frozen_rule": "with MIN_SEEDS=3 the standard deviation is estimated from three points, so 2*se is itself noisy. That is inherent to a 3-seed design and the rule's own SCATTERED branch promotes more seeds when precision is what binds."
+  },
+  "state": "run B had not landed at this check; runs on the GPU branch: 1 of 4",
+  "tests": {
+    "file": "tests/test_score_run_set.py",
+    "count": 25,
+    "new": 2
+  },
+  "frozen_surface": "untouched"
+}
