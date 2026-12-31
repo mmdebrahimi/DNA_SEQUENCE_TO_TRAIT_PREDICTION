@@ -200,6 +200,12 @@ def main() -> int:
                     help="allow fold %d, which is FINAL_ONLY reserved" % FINAL_ONLY_FOLD)
     ap.add_argument("--copy-haystack-rows", type=int, default=4000,
                     help="rows of training corpus used as the copying haystack (0 = all)")
+    ap.add_argument("--copy-baseline-n", type=int, default=240,
+                    help="sequences used for the REAL and UNIFORM copying reference arms. The "
+                         "GENERATED arm is always scored COMPLETE -- it carries the verbatim "
+                         "invalidator and its max, and subsampling there could miss a copier. The "
+                         "two reference arms only need a stable median, so they are bounded. "
+                         "Measured 0.2203 s per sequence, so 3 complete arms at 1200 = 792 s.")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
 
@@ -251,10 +257,13 @@ def main() -> int:
         corpus_rows = _rnd.Random(a.seed).sample(corpus_rows, a.copy_haystack_rows)
     haystack = "N".join(corpus_rows)
     gen_seqs = [s for _, s in rows]
-    real_sample = [_strip(r.seq) for r in held][:len(gen_seqs)]
+    base_n = min(a.copy_baseline_n, len(gen_seqs)) if a.copy_baseline_n else len(gen_seqs)
+    real_sample = [_strip(r.seq) for r in held][:base_n]
+    print("  copying: generated arm COMPLETE at n=%d; reference arms bounded at n=%d"
+          % (len(gen_seqs), base_n))
     gp = profile("generated", gen_seqs, haystack, verbose=False)
     rp = profile("real_held_out", real_sample, haystack, verbose=False)
-    up = profile("uniform", uni.generate(len(gen_seqs), ELEMENT_BP), haystack, verbose=False)
+    up = profile("uniform", uni.generate(base_n, ELEMENT_BP), haystack, verbose=False)
     cv, cv_why = copying_verdict(gp, rp, up)
     print("  copying: %s | generated median %s bp vs real %s bp vs uniform %s bp"
           % (cv, gp["median_bp"], rp["median_bp"], up["median_bp"]))
@@ -331,6 +340,12 @@ def main() -> int:
             "stratified_null_lift_seed_sd": spread,
         },
         "copying": {"verdict": cv, "why": cv_why,
+                    "generated_n_COMPLETE": len(gen_seqs),
+                    "reference_arms_n": base_n,
+                    "why_asymmetric": ("the generated arm is complete because it carries the "
+                                       "VERBATIM_REPRODUCTION invalidator and the max, where "
+                                       "subsampling could miss a copier; the real and uniform arms "
+                                       "are reference medians and are bounded for cost"),
                     "generated_median_bp": gp["median_bp"],
                     "real_median_bp": rp["median_bp"],
                     "uniform_median_bp": up["median_bp"],

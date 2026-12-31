@@ -120,3 +120,39 @@ def test_a_single_target_yields_no_rho_rather_than_a_number():
     got = m.score_arm(lambda s: [0.5] * len(s), {2: ["ACGT" * 50] * 4})
     assert got["target_monotonicity_spearman"] is None
     assert "undefined" in got["note"]
+
+def test_a_CRLF_samples_file_is_read_correctly_not_refused_as_201bp(tmp_path):
+    """The GPU host has autocrlf on, so a checked-out TSV can carry CRLF.
+
+    A trailing carriage return would make a 200 bp sequence measure 201 and be REFUSED as the wrong
+    geometry -- a line-ending artefact wearing the costume of a real geometry failure. Written
+    against REAL BYTES rather than reasoning about Python's universal-newline translation.
+    """
+    m = _mod()
+    p = tmp_path / "crlf.tsv"
+    body = b"target_bin\tsequence\r\n" + b"".join(
+        b"%d\t%s\r\n" % (i % 5, b"ACGT" * 50) for i in range(10))
+    p.write_bytes(body)
+    assert b"\r\n" in p.read_bytes()          # the fixture really is CRLF
+    rows = m.read_samples(p)
+    assert len(rows) == 10
+    assert all(len(seq) == 200 for _, seq in rows)
+    assert not any("\r" in seq for _, seq in rows)
+
+
+def test_a_lone_CR_line_ending_is_also_handled(tmp_path):
+    """Old-Mac line endings are the other case universal newlines covers; pinned, not assumed."""
+    m = _mod()
+    p = tmp_path / "cr.tsv"
+    p.write_bytes(b"target_bin\tsequence\r" + b"".join(
+        b"%d\t%s\r" % (i % 5, b"ACGT" * 50) for i in range(4)))
+    rows = m.read_samples(p)
+    assert len(rows) == 4 and all(len(s) == 200 for _, s in rows)
+
+
+def test_a_genuine_201bp_sequence_is_still_refused(tmp_path):
+    """The CRLF tolerance must not have weakened the length assertion it looks like."""
+    m = _mod()
+    p = _write(tmp_path, "target_bin\tsequence\n0\t%s\n" % ("ACGT" * 50 + "A"))
+    with pytest.raises(SystemExit, match="201 bp, expected 200"):
+        m.read_samples(p)
