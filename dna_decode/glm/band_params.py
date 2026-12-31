@@ -186,3 +186,96 @@ def trainable_digest(model) -> str:
         h.update(name.encode())
         h.update(prm.detach().to(torch.float32).cpu().numpy().tobytes())
     return h.hexdigest()
+
+def attach_band_training(model, row_ids, *, seed: int = 0, reinit: bool = True):
+    """Make the band rows trainable on a model that may already be adapter-wrapped, and REFUSE
+    if the trainable set did not change by exactly that one tensor.
+
+    WHY THIS EXISTS, MEASURED AGAINST REAL peft 0.22.0 + a real tiny LlamaForCausalLM. Three facts,
+    each of which is a way to get this silently wrong:
+
+    1. `get_peft_model` sets `embed_tokens.weight.requires_grad = False`. So unfreezing BEFORE the
+       wrap is silently UNDONE, and the run then trains LoRA only while the band vectors stay at
+       their initial random values -- conditioning that is pure noise.
+    2. The parameter NAME changes: `model.embed_tokens.weight` becomes
+       `base_model.model.model.embed_tokens.weight`. Any hardcoded name stops resolving.
+    3. It is the SAME TENSOR OBJECT either way (`get_input_embeddings().weight is
+       model.model.embed_tokens.weight` is True after wrapping), so `get_input_embeddings()` is the
+       stable resolver and a tensor-level hook survives the wrap.
+
+    THE FAILURE IS INVISIBLE IN THE LOSS. Measured both ways on the same two steps: correct order
+    gives 17 trainable tensors with exactly the band row moving and all 16 LoRA tensors moving;
+    leaving peft's freeze in place gives 16 tensors, ZERO embedding rows moved, and all 16 LoRA
+    tensors still moving with a perfectly ordinary loss. Only the tensor COUNT distinguishes them,
+    which is why this function asserts on the trainable SET rather than trusting the call.
+    """
+    before = {id(p) for p in model.parameters() if p.requires_grad}
+    try:
+        W = model.get_input_embeddings().weight
+    except Exception as exc:  # pragma: no cover - defensive
+        raise BandParamError(
+            "cannot resolve the input embedding via get_input_embeddings(); do NOT fall back to a "
+            "hardcoded parameter name -- the name changes under an adapter wrapper "
+            "(model.embed_tokens.weight -> base_model.model.model.embed_tokens.weight)") from exc
+    report = reinit_band_rows(W, row_ids, seed=seed) if reinit else None
+    handle = unfreeze_only_band_rows(W, row_ids)
+    after = {id(p) for p in model.parameters() if p.requires_grad}
+    expected = before | {id(W)}
+    if after != expected:
+        extra = after - expected
+        missing = expected - after
+        raise BandParamError(
+            "the trainable set did not change by exactly the embedding tensor "
+            f"(before {len(before)}, after {len(after)}, extra {len(extra)}, missing {len(missing)}). "
+            "A no-change result means an adapter wrapper re-froze the embedding AFTER this call, "
+            "which trains LoRA alone and leaves the band vectors at their initial values -- a "
+            "failure the loss curve does not show. Call this AFTER the wrapper is applied.")
+    if not W.requires_grad:
+        raise BandParamError("the embedding is still frozen after unfreezing it")
+    return handle, report
+
+def assert_band_gradient_flows(model, input_ids, labels, row_ids, *, used_rows=None):
+    """Run ONE real backward and prove the band rows actually receive gradient. Live state, not a call.
+
+    WHY A SECOND CHECK. `attach_band_training` asserts at CALL time, and the real mistake happens in
+    the other order: attach first, wrap with peft second, and the wrapper re-freezes the embedding
+    afterwards. No call-time assertion can see a future re-freeze, so the only honest check is to
+    look at the live state at the moment training starts.
+
+    This is the same shape as the CDS kernel's LORA DISPATCH DEAD check -- assert that the thing
+    produced gradient rather than trusting that the call returned. It is the only check that is
+    order-independent, because it tests what the optimizer will actually see.
+
+    `used_rows` names the band rows this particular batch touches; a prefix encodes a band in base 3,
+    so a batch of one band typically touches ONE row and the others legitimately get zero. Passing
+    the full set and demanding every row be nonzero would fail on a correct setup.
+    """
+    W = model.get_input_embeddings().weight
+    if not W.requires_grad:
+        raise BandParamError(
+            "the input embedding is FROZEN at training time. The usual cause is ordering: an adapter "
+            "wrapper was applied AFTER the band rows were unfrozen, so the wrapper re-froze them. "
+            "Training would proceed, the loss would fall, the adapters would learn, and the band "
+            "vectors would stay at their initial values -- conditioning that is pure noise.")
+    if W.grad is not None:
+        W.grad = None
+    out = model(input_ids=input_ids, labels=labels)
+    out.loss.backward()
+    if W.grad is None:
+        raise BandParamError("backward produced NO gradient for the embedding at all")
+    want = list(used_rows) if used_rows is not None else list(row_ids)
+    zero_but_should_not_be = [r for r in want if float(W.grad[r].abs().sum()) == 0.0]
+    if zero_but_should_not_be:
+        raise BandParamError(
+            f"band row(s) {zero_but_should_not_be} received EXACTLY zero gradient. Either the prefix "
+            "is not reaching the model's input, or those rows are not the ones this batch uses.")
+    others = [r for r in range(W.shape[0]) if r not in set(row_ids)]
+    leaked = [r for r in others if float(W.grad[r].abs().sum()) != 0.0]
+    if leaked:
+        raise BandParamError(
+            f"{len(leaked)} NON-band row(s) received gradient (first: {leaked[:5]}). The masking hook "
+            "is not live, so pretrained DNA rows will drift during training.")
+    model.zero_grad(set_to_none=True)
+    return {"band_rows_with_gradient": want,
+            "non_band_rows_with_gradient": 0,
+            "loss": round(float(out.loss), 4)}
