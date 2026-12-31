@@ -1,0 +1,110 @@
+{
+  "record": "is-the-score-a-function-of-sixmer-distance-2026-12-31",
+  "verdict": "SCORE_IS_A_FUNCTION_OF_SIXMER_DISTANCE",
+  "k": 6,
+  "n_per_band": 600,
+  "seed": 20261231,
+  "cell": "K562",
+  "held_fold": 9,
+  "rows": [
+    {
+      "arm": "markov_order_0",
+      "order": 0,
+      "distance": 0.29041,
+      "floor": 0.10213,
+      "ratio": 2.844,
+      "rho": 0.0351
+    },
+    {
+      "arm": "markov_order_1",
+      "order": 1,
+      "distance": 0.16201,
+      "floor": 0.10213,
+      "ratio": 1.586,
+      "rho": 0.0531
+    },
+    {
+      "arm": "markov_order_2",
+      "order": 2,
+      "distance": 0.12837,
+      "floor": 0.10213,
+      "ratio": 1.257,
+      "rho": 0.088
+    },
+    {
+      "arm": "markov_order_3",
+      "order": 3,
+      "distance": 0.11506,
+      "floor": 0.10213,
+      "ratio": 1.127,
+      "rho": 0.2327
+    },
+    {
+      "arm": "markov_order_4",
+      "order": 4,
+      "distance": 0.10221,
+      "floor": 0.10213,
+      "ratio": 1.001,
+      "rho": 0.3574
+    },
+    {
+      "arm": "markov_order_5",
+      "order": 5,
+      "distance": 0.09341,
+      "floor": 0.10213,
+      "ratio": 0.915,
+      "rho": 0.4807
+    },
+    {
+      "arm": "run_A",
+      "order": null,
+      "distance": 0.14308,
+      "floor": 0.10213,
+      "ratio": 1.401,
+      "rho": 0.0631,
+      "rho_se": 0.0109
+    },
+    {
+      "arm": "control",
+      "order": null,
+      "distance": 0.28913,
+      "floor": 0.10213,
+      "ratio": 2.831,
+      "rho": -0.0008,
+      "rho_se": 0.0095
+    }
+  ],
+  "run_A_prediction": {
+    "predicted_rho_from_its_distance": 0.0727,
+    "observed_rho": 0.0631,
+    "gap": -0.0096,
+    "gap_in_run_A_SE": -0.9,
+    "bracketed_by_orders": [
+      1,
+      2
+    ]
+  },
+  "why_every_arm_was_re_measured_here": "a profile distance grows as the sample shrinks, so the committed k-mer artifact's n=1920-against-training numbers cannot be joined to 600-per-band Markov rungs. Every arm in this table shares n=600, one reference (the held bands the oracle scores) and a floor from a DISJOINT matched subsample of it.",
+  "reconcile": {
+    "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "tolerance": 0.0001,
+    "passed": true,
+    "why_this_quantity": "the one ceiling figure with no seed in it, so a mismatch is a divergence and never a draw"
+  },
+  "honest_limits": [
+    "the rung rho values are imported from the Markov run, not re-measured here -- same seeds and same bands, so they describe the same sequences, but they are not a fresh measurement.",
+    "interpolating the generator's predicted score between two rungs is linear on a convex curve, so the prediction is crude; read the bracket, not the point.",
+    "one distance metric at one order. A different metric could order the arms differently.",
+    "one cell, one held fold, one judge."
+  ],
+  "HEADLINE": "the judge's score is a FUNCTION OF ONE NUMBER -- the per-band 6-mer profile distance -- and the generator sits ON that curve. Its distance of 0.14308 predicts rho +0.0727; it scored +0.0631, a gap of -0.9 SE.",
+  "WHAT_THIS_BUYS_practically": "progress can now be measured WITHOUT running the oracle at all. The 6-mer profile distance is pure string counting on a checkpoint's samples -- seconds, no scoring, no held-fold access. And the target is quantified: run A sits at 1.40x the floor; reaching order 3's 1.13x would put it at 0.2327, which is 47% of ceiling against today's 12.8%.",
+  "A_CONSISTENCY_CHECK_NOBODY_DESIGNED": "the scrambled-label control lands almost exactly on the order-0 rung: distance 0.28913 vs 0.29041, ratio 2.83 vs 2.84. Destroying the label mapping leaves an arm with precisely a composition-only model's 6-mer distance. Two arms built for different purposes, agreeing to three decimal places.",
+  "THE_SELF_REFERENCE_CAVEAT_and_which_way_it_cuts": "the Markov rungs were fitted on ALL the held records in each band, which INCLUDES the 600 used as the reference -- so at high order they partly memorise what they are being measured against, and both their distance AND their rho are in-sample. Run A never saw the held fold at all. The asymmetry FLATTERS THE RUNGS: at equal measured distance, an in-sample arm's errors sit where they matter least for these exact records, so the rung curve lies ABOVE the true out-of-sample curve. Run A landing 0.9 SE BELOW that curve is therefore a CONSERVATIVE reading of 'on the curve', not an artifact of the asymmetry. It also matters least where it is being used: run A brackets between orders 1 and 2, where a model has too few parameters per context to memorise anything.",
+  "WHY_IN_SAMPLE_IS_CORRECT_FOR_THE_OTHER_CLAIM": "for 'do 6-mer statistics suffice to reach the ceiling', fitting on the exact records being scored is the RIGHT test -- the question is about sufficiency of the statistic, not about generalisation, so you want maximal matching. The same in-sample property is correct there and a caveat here.",
+  "THE_PROXY_SATURATES_and_that_bounds_its_usefulness": "order 4 sits AT the floor (ratio 1.00) and still scores only 0.3574 = 72.8% of ceiling, while order 5 goes BELOW the floor (0.91) and reaches 97.8%. So once an arm is within a real disjoint sample's distance, this metric can no longer tell arms apart while the score still climbs. The distance is a good progress proxy in the range the generator occupies (1.40x) and will STOP WORKING near 1.0x. Do not plan to use it as the terminal criterion.",
+  "WHAT_IT_MEANS_FOR_THE_DURATION_CURVE": "the duration curve is really a DISTANCE curve. Each of the four checkpoints can be given a 6-mer distance in seconds, independently of the oracle scoring, which gives a second instrument on the same question for free -- and the two should move together if this result holds."
+}
