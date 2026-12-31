@@ -1289,6 +1289,7 @@ Evidence Packets going forward (replaces prior Phase 1/2/3 ladder per Pending De
 | 978 | 2026-12-30 | write-plan | Scored the registered 200-nt prediction from the geometry-scope artifact | SPLIT: narrowed in HepG2 (3.9% of gap), WIDENED in K562 (7.0%) -- my own bar had TWO outcomes for a three-outcome sample space, same class as the CHECK_ORDER defect |
 | 979 | 2026-12-30 | write-plan | Flagged that K562 +0.0122 numerically collides with the bacterial G-A figure CLAUDE.md forbids quoting as a win | Different quantities, same value, OPPOSITE status (CI excludes vs includes zero; 10/10 vs 6/10) -- same trap class as the essentiality 0.911 case |
 | 980 | 2026-12-30 | edit-local-code | Corrected my runtime cause: fold 1 is NOT dearer (ratios 0.93-1.04x); the 554 s anchor was a LAPTOP number | Kaggle 1.96x faster for this workload; both my ETAs wrong, and a long ETA selects re-push, which burns a slug permanently |
+| 981 | 2026-12-30 | write-plan | Disclosed that the deployed human oracle refit on the FULL training split beats the frozen design bar's co-reported figure | +0.1326 HepG2 / +0.0729 K562 at the primary geometry, 6-11x the hybrid's contribution; extends the committed sample-size curve; bar NOT edited -- user authority |
 <!-- project-state:end:action-log -->
 
 ## Open Questions for User
