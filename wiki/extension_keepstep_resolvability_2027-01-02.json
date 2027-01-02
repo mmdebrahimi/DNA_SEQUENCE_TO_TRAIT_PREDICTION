@@ -1,0 +1,24 @@
+{
+ "what": "Per-window resolvability of the QUEUED human-diffusion extension, measured from the four already-scored checkpoints before any GPU hour is spent. A pre-run design input, not a result.",
+ "date": "2027-01-02",
+ "method": "Paired across the eight sampling seeds (101-108, identical at every step). Minimum detectable effect for a paired t-test at n=8, alpha 0.05 two-sided, 80% power = (t.975,7 + t.80,7) * sd/sqrt(n) = 3.261 * se.",
+ "measured_windows": [
+  {"window": "54k->72k", "mean": 0.0364, "se": 0.0085, "mde": 0.0277, "resolvable": true,  "rising": "8/8"},
+  {"window": "72k->90k", "mean": 0.0089, "se": 0.0070, "mde": 0.0229, "resolvable": false, "rising": "6/8",
+   "note": "the underpowered signature, already observed -- below its OWN floor"},
+  {"window": "90k->108k","mean": 0.0193, "se": 0.0042, "mde": 0.0136, "resolvable": true,  "rising": "8/8"}],
+ "typical_paired_se": 0.0066,
+ "resolution_floor_for_an_18k_window": 0.0214,
+ "THE_FINDING": "The extension AS QUEUED -- four keep-steps at 18k spacing -- is expected to leave EVERY individual window below the floor: +0.0193 at the steepest recent slope, +0.0141 at the wider-window slope, against a floor of +0.0214. Two keep-steps at 36k spacing are expected at +0.0387 each, which clears it, at HALF the sampling cost (2 runs / 16 draws instead of 4 / 32).",
+ "TWO_THINGS_THIS_DOES_NOT_SAY": {
+  "the_headline_is_unaffected": "The endpoint contrast 108k->180k is available at ANY spacing, so 'did this chain keep rising' is answerable either way. Spacing only decides whether you can say WHERE inside the extension it rose. This is NOT 'the queued job is broken'.",
+  "resume_safety_is_untouched": "VERIFIED in the script rather than assumed: --ckpt-every (default 250, set to 2000 here) writes checkpoints at line 629; --keep-steps selects which are SAMPLED at line 532; line 539 records that a resumed run rebuilds keep_steps from the CLI. Fewer keep-steps costs nothing in resume granularity -- which matters on a host with three documented unexpected shutdowns and no UPS."},
+ "why_it_is_also_an_EPISTEMIC_improvement_not_just_cheaper": "Four individually-unresolvable windows invite exactly the selected-statistic error already corrected once on this curve ('the last window rose'). Two resolvable windows do not.",
+ "limits": [
+  "the MDE uses a typical paired se estimated from n=3 measured windows (observed range 0.0042-0.0085), not a converged estimate",
+  "the expected increments assume the slope continues linearly; the measured three-window pattern is rise / near-flat / rise, which is not a clean linear decay",
+  "80% power at alpha 0.05 is a CONVENTION, not a bar this project froze; a different convention moves the floor",
+  "this is draw-level (within-chain) resolvability ONLY -- legitimate here because the extension continues the SAME chain, so training noise does not enter a within-chain contrast. It says nothing about whether longer training helps in general, which needs training replicates and remains unmeasured."],
+ "action_taken": "Amendment sent to Server1 (msg 172b7594, QUEUED -- that machine is offline): --keep-steps 144000,180000 only, everything else unchanged, and do not restart if the original four have already begun.",
+ "reproduce": "per-draw monotonicity is already in .duration_scoring/spread_<step>.json; no GPU, no refetch"
+}
