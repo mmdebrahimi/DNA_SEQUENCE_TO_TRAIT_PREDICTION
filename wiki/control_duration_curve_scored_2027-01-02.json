@@ -1,0 +1,88 @@
+{
+  "record": "duration-curve-scored-2026-12-31",
+  "primary_verdict": "UNCLASSIFIED_BY_THE_PREREGISTRATION",
+  "primary_facts": {
+    "first_step": 36000,
+    "last_step": 108000,
+    "first_rho": -0.0008,
+    "last_rho": 0.0108,
+    "delta": 0.0116,
+    "slope_per_1000_steps": 0.00014,
+    "monotone": false,
+    "all_within_resolvable_of_baseline": false
+  },
+  "secondary_verdict": "INSTRUMENTS_DIVERGE",
+  "secondary_facts": {
+    "rho_moved": false,
+    "distance_moved": true,
+    "first_distance": 0.27952,
+    "last_distance": 0.11752,
+    "saturated_checkpoints": []
+  },
+  "points": {
+    "36000": {
+      "rho": -0.0008,
+      "sd": 0.0268,
+      "n_draws": 8,
+      "se": 0.0095,
+      "distance": 0.27952,
+      "ratio": 4.865,
+      "n_per_band_each_side": 1920,
+      "arm": "no_information_shuffled_labels",
+      "provenance": {
+        "rho_and_sd": "human_control_sampling_spread_2026-12-31.json",
+        "distance": "kmer_gap_control_2026-12-31.json"
+      }
+    },
+    "54000": {
+      "rho": 0.0207,
+      "sd": 0.0256,
+      "n_draws": 8,
+      "se": 0.0091,
+      "distance": 0.15461,
+      "ratio": 2.691,
+      "n_per_band_each_side": 1920,
+      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+    },
+    "72000": {
+      "rho": 0.0188,
+      "sd": 0.0305,
+      "n_draws": 8,
+      "se": 0.0108,
+      "distance": 0.12822,
+      "ratio": 2.232,
+      "n_per_band_each_side": 1920,
+      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+    },
+    "90000": {
+      "rho": 0.0232,
+      "sd": 0.0212,
+      "n_draws": 8,
+      "se": 0.0075,
+      "distance": 0.10369,
+      "ratio": 1.83,
+      "n_per_band_each_side": 1920,
+      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+    },
+    "108000": {
+      "rho": 0.0108,
+      "sd": 0.0291,
+      "n_draws": 8,
+      "se": 0.0103,
+      "distance": 0.11752,
+      "ratio": 2.121,
+      "n_per_band_each_side": 1920,
+      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+    }
+  },
+  "bars_transcribed_from_the_frozen_artifact": {
+    "fourmer_null": 0.2073,
+    "resolvable": 0.0308,
+    "slope_reachable_per_1000": 0.00045,
+    "baseline_36k": 0.0631,
+    "draws_required": 8
+  },
+  "scorer_written_before_the_data_existed": true,
+  "the_gap_I_found_in_my_own_preregistration": "the five registered conditions are NOT exhaustive. A curve rising monotonically by less than 0.0308 matches none of them, so this scorer returns UNCLASSIFIED_BY_THE_PREREGISTRATION rather than snapping it to the nearest neighbour.",
+  "what_the_secondary_cannot_do": "a moving distance cannot rescue a flat score. The bar is the oracle score; the distance is a proxy for it, never a substitute."
+}

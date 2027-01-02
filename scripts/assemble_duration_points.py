@@ -121,7 +121,7 @@ def _check_arm_against_checkpoint(name: str, arm: str, ckpt: str | None) -> None
             "one of them is wrong and this cannot tell which." % (name, arm, ckpt))
 
 
-def detect_arm(draws_root: Path, steps: list[int]) -> str:
+def detect_arm(draws_root: Path, steps: list[int], prefix: str = "draws_step") -> str:
     """The arm the DRAWS were produced under, read from their own run manifests.
 
     Every manifest in every step directory must agree. A mixed set is refused rather than
@@ -129,7 +129,7 @@ def detect_arm(draws_root: Path, steps: list[int]) -> str:
     would silently discard the minority while still producing a scoreable file."""
     arms: dict[str, list[str]] = {}
     for st in steps:
-        d = draws_root / ("draws_step%d" % st)
+        d = draws_root / ("%s%d" % (prefix, st))
         mans = sorted(d.glob("run_manifest_*.json")) if d.is_dir() else []
         if not mans:
             raise AssemblyRefused(
@@ -196,6 +196,11 @@ def main() -> int:
     ap.add_argument("--draws-root", required=True,
                     help="directory holding draws_step<N>/ subdirectories")
     ap.add_argument("--steps", default="54000,72000,90000,108000")
+    ap.add_argument("--draws-prefix", default="draws_step",
+                    help="directory-name prefix before the step number. The shuffled-label arm "
+                         "writes draws_shuffled_step<N>, so its folders are NOT found by the "
+                         "default -- the assembler refuses a missing directory rather than "
+                         "silently assembling fewer rungs than the curve claims.")
     ap.add_argument("--cell", default="K562")
     ap.add_argument("--work", default=".duration_scoring")
     ap.add_argument("--out", required=True)
@@ -207,7 +212,7 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     steps = [int(s) for s in a.steps.split(",") if s.strip()]
 
-    arm = detect_arm(root, steps)
+    arm = detect_arm(root, steps, a.draws_prefix)
     print("arm     %s  (read from the draws' own run manifests, not assumed)" % arm)
     points: dict[int, dict] = {ANCHOR_STEP: read_anchor(arm)}
     print("anchor  step %d  rho %+.4f +- %.4f (%d draws)  distance %.5f  ratio %.3f  n/band %d"
@@ -219,7 +224,7 @@ def main() -> int:
              points[ANCHOR_STEP]["provenance"]["distance"]))
 
     for st in steps:
-        d = root / ("draws_step%d" % st)
+        d = root / ("%s%d" % (a.draws_prefix, st))
         if not d.is_dir():
             raise AssemblyRefused("missing draw directory %s" % d)
         sp_out, ds_out = work / ("spread_%d.json" % st), work / ("dist_%d.json" % st)

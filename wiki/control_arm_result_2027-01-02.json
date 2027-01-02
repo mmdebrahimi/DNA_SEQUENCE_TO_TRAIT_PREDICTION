@@ -1,0 +1,40 @@
+{
+ "record": "control-arm-duration-curve-scored-against-a-blind-bar-2027-01-02",
+ "verdict": "CONTROL_FLAT_ON_THE_PRIMARY_AND_THE_SECONDARY_READOUT_IS_WITHDRAWN_AS_EVIDENCE_ABOUT_CONDITIONING",
+ "bar_was_written_blind": "wiki/control_arm_acceptance_bar_2026-12-31.json, fixed while the control's draws were still training. Every threshold below predates every number below.",
+ "PRIMARY_the_rule_that_fired": {
+  "rule": "rule 2 of 3: |control rise| <= 2 * its own 36k se",
+  "real_rise_36k_to_108k": 0.07,
+  "control_rise_36k_to_108k": 0.0116,
+  "control_flat_threshold": 0.019,
+  "difference_in_differences": 0.0584,
+  "DiD_in_pre_registered_draw_level_se": 3.1,
+  "reading": "a model trained on PERMUTED band labels did not gain target monotonicity over the same 72,000 extra steps. The conditioned arm's rise survives the shuffled-label confound."
+ },
+ "QUALIFICATION_1_the_control_is_NOT_monotone_flat": {
+  "curve": {
+   "36000": -0.0008,
+   "54000": 0.0207,
+   "72000": 0.0188,
+   "90000": 0.0232,
+   "108000": 0.0108
+  },
+  "peak": 0.0232,
+  "peak_step": 90000,
+  "rise_to_peak": 0.024,
+  "rise_to_peak_in_se": 2.0,
+  "why_it_matters": "my bar keyed on ENDPOINTS, so it returns FLAT correctly -- but a no-information model did acquire a small amount of target monotonicity mid-training and then lose it. Reporting 'the control did nothing' would be wrong, and the endpoint rule cannot see it. The limitation is the bar's, not the data's."
+ },
+ "QUALIFICATION_2_THE_SECONDARY_READOUT_IS_WITHDRAWN_as_evidence_about_conditioning": {
+  "what_I_claimed_2026-12-31": "TWO_INSTRUMENTS_AGREE -- the 6-mer distance to real sequence fell alongside the monotonicity rise, on a readout that does not share the oracle's.",
+  "real_arm_distance_fall": 0.0183,
+  "control_arm_distance_fall": 0.162,
+  "ratio": 8.9,
+  "withdrawal": "the control's distance fell NINE TIMES FURTHER than the real arm's. A model with permuted labels moves toward real sequence statistics with training at least as much as the conditioned one. So that instrument corroborates DURATION, never CONDITIONING, and citing it as support for the conditioning reading was wrong. The control's own scorer returns INSTRUMENTS_DIVERGE for exactly this reason.",
+  "corroborated_independently": "the peer's eval-loss trajectory shows the same thing from the training objective: the shuffled arm fell 2.7272 -> 2.6561 and closed the gap to the real arm from about 0.064 to about 0.008."
+ },
+ "QUALIFICATION_3_trajectory_scope_still_binds": "ONE training run per arm. The 3.1 SE is in DRAW units. The run-component upper bound from three seeds is 0.0650 (trajectory_vs_duration_2026-12-31.json), against which the real arm's whole rise is 1.1 run-SD. This is one conditioned trajectory against one shuffled trajectory.",
+ "diversity": "DIVERSITY_HELD in the control too -- distinctness 1.0000 at every checkpoint, Hamming 0.998-1.002 x real, so neither arm's movement was bought by narrowing.",
+ "what_survives": "the primary metric's rise is specific to label information. That is a real and pre-registered result. What does NOT survive is the claim that a second independent instrument supported it, and what is NOT established is that the rise is a property of duration rather than of this trajectory.",
+ "the_next_purchase_named_BLIND_and_unchanged_by_this_result": "a second conditioned seed carried to 108,000 steps. It was named in the bar before these numbers existed and this outcome does not revise it: the control tests a different arm, not a replicate, so nothing here speaks to whether the rise reproduces on another trajectory."
+}

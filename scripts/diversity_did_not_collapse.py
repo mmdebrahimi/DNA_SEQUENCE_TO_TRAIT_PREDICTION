@@ -121,6 +121,9 @@ def main() -> int:
                     help="re-measure the real reference and exit (no draws needed)")
     ap.add_argument("--draws-root", default=None,
                     help="directory holding draws_step<N>/ subdirectories")
+    ap.add_argument("--draws-prefix", default="draws_step",
+                    help="directory-name prefix before the step number; the shuffled-label arm "
+                         "writes draws_shuffled_step<N>")
     ap.add_argument("--steps", default="54000,72000,90000,108000")
     ap.add_argument("--rho", default=None,
                     help='optional JSON {"54000": 0.07, ...} so the contradiction verdict can fire')
@@ -149,7 +152,7 @@ def main() -> int:
         per_step: dict[int, dict] = {}
         print("\nper-checkpoint diversity:")
         for st in steps:
-            d = root / ("draws_step%d" % st)
+            d = root / ("%s%d" % (a.draws_prefix, st))
             if not d.is_dir():
                 print("REFUSE: missing %s" % d)
                 return 3
