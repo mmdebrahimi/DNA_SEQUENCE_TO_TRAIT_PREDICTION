@@ -1,87 +1,97 @@
 {
-  "record": "duration-curve-scored-2026-12-31",
-  "primary_verdict": "DURATION_HELPS_AND_EXTRAPOLATES_TO_REACHABLE",
-  "primary_facts": {
-    "first_step": 36000,
-    "last_step": 108000,
-    "first_rho": 0.0631,
-    "last_rho": 0.1331,
-    "delta": 0.07,
-    "slope_per_1000_steps": 0.00103,
-    "monotone": true,
-    "all_within_resolvable_of_baseline": false
+ "record": "duration-curve-scored-2026-12-31",
+ "primary_verdict": "DURATION_HELPS_AND_EXTRAPOLATES_TO_REACHABLE",
+ "primary_facts": {
+  "first_step": 36000,
+  "last_step": 108000,
+  "first_rho": 0.0631,
+  "last_rho": 0.1331,
+  "delta": 0.07,
+  "slope_per_1000_steps": 0.00103,
+  "monotone": true,
+  "all_within_resolvable_of_baseline": false
+ },
+ "secondary_verdict": "TWO_INSTRUMENTS_AGREE",
+ "secondary_facts": {
+  "rho_moved": true,
+  "distance_moved": true,
+  "first_distance": 0.11378,
+  "last_distance": 0.0955,
+  "saturated_checkpoints": []
+ },
+ "points": {
+  "36000": {
+   "rho": 0.0631,
+   "sd": 0.0308,
+   "n_draws": 8,
+   "se": 0.0109,
+   "distance": 0.11378,
+   "ratio": 2.021,
+   "n_per_band_each_side": 1920,
+   "provenance": {
+    "rho_and_sd": "human_sampling_spread_2026-12-31.json",
+    "distance": "kmer_gap_at_oracle_order_2026-12-31.json"
+   }
   },
-  "secondary_verdict": "TWO_INSTRUMENTS_AGREE",
-  "secondary_facts": {
-    "rho_moved": true,
-    "distance_moved": true,
-    "first_distance": 0.11378,
-    "last_distance": 0.0955,
-    "saturated_checkpoints": []
+  "54000": {
+   "rho": 0.0685,
+   "sd": 0.0278,
+   "n_draws": 8,
+   "se": 0.0098,
+   "distance": 0.12541,
+   "ratio": 2.264,
+   "n_per_band_each_side": 1920,
+   "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
   },
-  "points": {
-    "36000": {
-      "rho": 0.0631,
-      "sd": 0.0308,
-      "n_draws": 8,
-      "se": 0.0109,
-      "distance": 0.11378,
-      "ratio": 2.021,
-      "n_per_band_each_side": 1920,
-      "provenance": {
-        "rho_and_sd": "human_sampling_spread_2026-12-31.json",
-        "distance": "kmer_gap_at_oracle_order_2026-12-31.json"
-      }
-    },
-    "54000": {
-      "rho": 0.0685,
-      "sd": 0.0278,
-      "n_draws": 8,
-      "se": 0.0098,
-      "distance": 0.12541,
-      "ratio": 2.264,
-      "n_per_band_each_side": 1920,
-      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
-    },
-    "72000": {
-      "rho": 0.1049,
-      "sd": 0.0148,
-      "n_draws": 8,
-      "se": 0.0052,
-      "distance": 0.11178,
-      "ratio": 1.956,
-      "n_per_band_each_side": 1920,
-      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
-    },
-    "90000": {
-      "rho": 0.1138,
-      "sd": 0.0219,
-      "n_draws": 8,
-      "se": 0.0077,
-      "distance": 0.09546,
-      "ratio": 1.709,
-      "n_per_band_each_side": 1920,
-      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
-    },
-    "108000": {
-      "rho": 0.1331,
-      "sd": 0.0218,
-      "n_draws": 8,
-      "se": 0.0077,
-      "distance": 0.0955,
-      "ratio": 1.678,
-      "n_per_band_each_side": 1920,
-      "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
-    }
+  "72000": {
+   "rho": 0.1049,
+   "sd": 0.0148,
+   "n_draws": 8,
+   "se": 0.0052,
+   "distance": 0.11178,
+   "ratio": 1.956,
+   "n_per_band_each_side": 1920,
+   "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
   },
-  "bars_transcribed_from_the_frozen_artifact": {
-    "fourmer_null": 0.2073,
-    "resolvable": 0.0308,
-    "slope_reachable_per_1000": 0.00045,
-    "baseline_36k": 0.0631,
-    "draws_required": 8
+  "90000": {
+   "rho": 0.1138,
+   "sd": 0.0219,
+   "n_draws": 8,
+   "se": 0.0077,
+   "distance": 0.09546,
+   "ratio": 1.709,
+   "n_per_band_each_side": 1920,
+   "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
   },
-  "scorer_written_before_the_data_existed": true,
-  "the_gap_I_found_in_my_own_preregistration": "the five registered conditions are NOT exhaustive. A curve rising monotonically by less than 0.0308 matches none of them, so this scorer returns UNCLASSIFIED_BY_THE_PREREGISTRATION rather than snapping it to the nearest neighbour.",
-  "what_the_secondary_cannot_do": "a moving distance cannot rescue a flat score. The bar is the oracle score; the distance is a proxy for it, never a substitute."
+  "108000": {
+   "rho": 0.1331,
+   "sd": 0.0218,
+   "n_draws": 8,
+   "se": 0.0077,
+   "distance": 0.0955,
+   "ratio": 1.678,
+   "n_per_band_each_side": 1920,
+   "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+  }
+ },
+ "bars_transcribed_from_the_frozen_artifact": {
+  "fourmer_null": 0.2073,
+  "resolvable": 0.0308,
+  "slope_reachable_per_1000": 0.00045,
+  "baseline_36k": 0.0631,
+  "draws_required": 8
+ },
+ "scorer_written_before_the_data_existed": true,
+ "the_gap_I_found_in_my_own_preregistration": "the five registered conditions are NOT exhaustive. A curve rising monotonically by less than 0.0308 matches none of them, so this scorer returns UNCLASSIFIED_BY_THE_PREREGISTRATION rather than snapping it to the nearest neighbour.",
+ "what_the_secondary_cannot_do": "a moving distance cannot rescue a flat score. The bar is the oracle score; the distance is a proxy for it, never a substitute.",
+ "DISCLOSURE_2027-01-02_what_TWO_INSTRUMENTS_AGREE_does_NOT_mean": {
+  "added": "2027-01-02, after the shuffled-label control was scored.",
+  "the_claim_being_qualified": "this artifact's secondary_verdict reads TWO_INSTRUMENTS_AGREE, and on 2026-12-31 I cited it as corroboration that the monotonicity rise reflects CONDITIONING, on the grounds that the 6-mer distance is a readout which does not share the oracle's.",
+  "what_the_control_measured": "the shuffled-label arm's distance fell 0.1620 over the same 72,000 steps against this arm's 0.0183 -- 8.9 TIMES FURTHER. A model trained on PERMUTED band labels moves toward real sequence statistics with duration at least as much as the conditioned one.",
+  "therefore": "the distance readout tracks DURATION and does not discriminate between the arms, so its agreement with the primary is NOT independent evidence about conditioning. Citing it as such was wrong and is withdrawn.",
+  "this_is_NOT_the_caveat_already_in_this_file": "what_the_secondary_cannot_do already said a moving distance cannot RESCUE a flat score -- a rule against substituting the proxy for the bar. This is a different and un-anticipated failure: even used correctly as corroboration, it corroborates the wrong quantity.",
+  "the_verdict_STRING_is_deliberately_not_rewritten": "TWO_INSTRUMENTS_AGREE is what the pre-registered scorer returned on these points and the scorer's logic is not defective -- run on the control it correctly returns INSTRUMENTS_DIVERGE. Editing a frozen bar's output after seeing a later result is the move this project exists to refuse. The name stands; what it licenses is narrowed here.",
+  "what_survives": "the PRIMARY verdict is untouched and was independently confirmed: the control's own monotonicity rise is 0.0116 against a flat threshold of 0.0190, a difference-in-differences of 0.0584 at 3.1 pre-registered standard errors. The rise IS specific to label information. What is withdrawn is only the claim that a second instrument supported it.",
+  "read": "wiki/control_arm_result_2027-01-02.json"
+ }
 }

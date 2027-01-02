@@ -112,3 +112,34 @@ def test_two_instruments_agree_requires_opposite_directions():
 
 def test_draws_required_matches_the_addendum_invalidator():
     assert DRAWS_REQUIRED == 8
+
+
+# --- the withdrawal must stay attached to the surfaces that assert the claim (2027-01-02) ---
+
+def test_the_scored_artifact_carries_the_secondary_withdrawal():
+    """A correction that does not reach the surface restating the claim has not landed. The
+    headline artifact asserts TWO_INSTRUMENTS_AGREE; a reader of it must find the control result
+    that withdrew the conditioning reading of that verdict."""
+    import json, io
+    for p in ("wiki/duration_curve_scored_2026-12-31.json",
+              "wiki/duration_curve_preregistration_2026-12-31.json"):
+        s = json.dumps(json.load(io.open(p, encoding="utf-8")))
+        assert "control_arm_result_2027-01-02.json" in s, p
+        assert "does_NOT_mean" in s, p
+
+
+def test_the_scorer_itself_warns_where_the_verdict_is_produced():
+    """The artifact can be read without the scorer and the scorer without the artifact, so the
+    note lives at the return statement, not only in the JSON."""
+    src = open("scripts/score_duration_curve.py", encoding="utf-8").read()
+    i = src.index('return "TWO_INSTRUMENTS_AGREE"')
+    assert "0.1620" in src[:i] and "control_arm_result_2027-01-02" in src[:i]
+
+
+def test_the_primary_verdict_was_NOT_rewritten_by_the_withdrawal():
+    """Only the secondary reading was withdrawn. If a future edit weakens the primary too, that is
+    a different claim and must not ride in on this one."""
+    import json, io
+    d = json.load(io.open("wiki/duration_curve_scored_2026-12-31.json", encoding="utf-8"))
+    assert d["primary_verdict"] == "DURATION_HELPS_AND_EXTRAPOLATES_TO_REACHABLE"
+    assert d["secondary_verdict"] == "TWO_INSTRUMENTS_AGREE"

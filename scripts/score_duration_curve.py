@@ -96,6 +96,14 @@ def secondary_verdict(points: dict[int, float], dists: dict[int, float],
     if not rho_moved and not dist_moved:
         return "BOTH_FLAT", facts
     if rho_moved and dist_moved and (rho[-1] - rho[0]) * (dist[0] - dist[-1]) > 0:
+        # NOTE added 2027-01-02, after the shuffled-label control was scored. This verdict says the
+        # two readouts MOVED TOGETHER. It does NOT say the distance is evidence about CONDITIONING,
+        # and on 2026-12-31 it was cited as if it were. Measured: the control's distance fell 0.1620
+        # against this arm's 0.0183 -- 8.9x further -- so the distance tracks DURATION and does not
+        # discriminate the arms. The logic here is not defective (run on the control it correctly
+        # returns INSTRUMENTS_DIVERGE); the string is left unchanged because editing a frozen bar's
+        # output after seeing a later result is the move this project refuses. See
+        # wiki/control_arm_result_2027-01-02.json.
         return "TWO_INSTRUMENTS_AGREE", facts
     return "INSTRUMENTS_DIVERGE", facts
 
