@@ -1,0 +1,1808 @@
+{
+  "record": "glm-cds-chain-throughput-and-revised-projection",
+  "date": "2026-12-26",
+  "why": "The authorized continuation quoted 11.16 GPU-hours of training, taken verbatim from wiki/glm_cds_saturation_fit_2026-12-25.json reading_A field approx_training_hours_at_published_rate. That field names its own dependency -- PUBLISHED rate. Two completed 240-minute chunks now MEASURE the rate on the real kernel, so the hour figure can be re-derived from observation instead of inherited.",
+  "measured_per_chunk": {
+    "chunk_a": {
+      "slug": "glm-cds-chain-l4-chunk-a",
+      "resume_step": 88287,
+      "reached_step": 118786,
+      "steps": 30499,
+      "train_cut_min": 240.0,
+      "digest": "a26b9e79edb891b2",
+      "its_own_target_was": 141597
+    },
+    "chunk_b": {
+      "slug": "glm-cds-chain-l4-chunk-b",
+      "resume_step": 118786,
+      "reached_step": 148606,
+      "steps": 29820,
+      "train_cut_min": 240.0,
+      "digest": "26477c0933983ac0",
+      "its_own_target_was": 265948
+    },
+    "mean_steps_per_chunk": 30159.5,
+    "steps_per_train_minute": 125.66,
+    "steps_per_train_hour": 7540.0,
+    "agreement": "the two chunks differ by 2.3% -- so this is a replicated rate, not one sample"
+  },
+  "authorized_target": {
+    "total_steps": 265948,
+    "provenance": "reading_A implied_total_steps in wiki/glm_cds_saturation_fit_2026-12-25.json; the user resolved the ambiguous SATURATED_EARLY_STOP criterion in favour of reading A (CONTINUE) by quoting both readings back and answering 'lets spend the 11 gpu hours'",
+    "NOT_the_target": "wiki/glm_cds_duration_continuation_bar_2026-12-24.json names 486800 for +3.0 and 275600 for +2.0, from a 3-point SECANT with a base of 88287. The 12-25 record is a 4-level fit with a base of 118786 and is the later evaluation OF that bar's criterion. 265948 is what the running kernels pin and what the 11.16 h was computed for."
+  },
+  "revised_projection": {
+    "steps_remaining_to_target": 117342,
+    "chunks_remaining_fractional": 3.89,
+    "chunks_remaining_whole": 4,
+    "training_hours_remaining_at_measured_rate": 15.6,
+    "authorized_span_hours_at_measured_rate": 19.5,
+    "quoted_hours_for_the_same_span": 11.16,
+    "ratio_measured_over_quoted": 1.75,
+    "gpu_hours_remaining_including_per_chunk_overhead": 16.2,
+    "overhead_basis": "MEASURED, see measured_session_cost: a chunk's logged session is 4.009 h and ends 30 s after the train cut; queue time is not billed (46 min of chunk C queue moved quota 0.00 h) and the output upload is not billed either (3.6 min of quota between RUNNING and COMPLETE, against ~4.5 GB of output). So a chunk costs about 4.05 billed hours, not the 4.37 h first estimated.",
+    "final_scoring_hours": 1.8,
+    "total_remaining_gpu_hours": 18.0,
+    "weekly_quota_remaining_at_0438": 22.75,
+    "fits_this_week": true,
+    "margin_hours": 4.75,
+    "quota_refresh": "2027-01-02T00:00:00+00:00",
+    "margin_note": "improved from 3.5 h once the per-chunk cost was measured rather than estimated; the direction of the correction is in our favour, which is the direction that needs the MORE care, not less"
+  },
+  "no_kernel_edit_needed_for_c_d_e_f": "LINK_TARGET_STEPS is an ABSOLUTE target, and RESUME_FROM=AUTO locates the previous link's checkpoint under the input mount. So every remaining chunk resumes from its predecessor's reached_step and aims at the same 265948. The chain is therefore self-correcting: each link reports link_shortfall with the exact resume point for the next, and the FINAL link will reach the target inside its budget and report completion instead of a shortfall. Nothing has to be recomputed between links.",
+  "method_correction": {
+    "what_i_said_at_0425": "chunk B's log was deliberately not pulled because the full output is ~4.5 GB against 6.85 GB free on C:",
+    "what_is_true": "`kaggle kernels output --file-pattern <regex>` filters the DATA files, and the kernel log is downloaded regardless. A pattern that matches nothing therefore retrieves the log ALONE. Measured: chunk A's log 90 KB on its own; chunk B's log plus cds_cond_results.json 106 KB together. The 4.5 GB figure was true only of a bare `output` call.",
+    "consequence": "every completed link's reached_step, digest and shortfall is readable for ~100 KB, so there is no disk reason to run a link without first reading its predecessor's numbers",
+    "also_measured": "`kaggle kernels files <slug>` lists output names without downloading, but its size column is unusable here -- every entry reads 864-1154 bytes including adapter_model.safetensors, which corroborates the standing note that a Kaggle listing size field is not the file's size"
+  },
+  "what_is_NOT_claimed": [
+    "This measures the RATE, not whether 265948 steps actually buys +3.0 points. The implied total comes from a 4-level fit on the exposure-enriched Block A basis and inherits every caveat that record lists.",
+    "The 1.19x rate gap is not explained. It could be the per-step cost, the schedule's visit density, or whatever corpus the published figure assumed; nothing here distinguishes them.",
+    "l3 and l4 remain ONE training trajectory, so this bounds this trajectory and not duration in general."
+  ],
+  "measured_session_cost": {
+    "added": "2026-12-26 05:10, replacing the estimated per-chunk overhead in revised_projection",
+    "logged_runtime_seconds_chunk_a": 14431.0,
+    "logged_runtime_seconds_chunk_b": 14431.0,
+    "logged_runtime_hours": 4.009,
+    "identical_to_the_second": "both links end at exactly 14431.0 s, which is the 14401 s train cut plus about 30 s of final logging -- so the figure is the kernel's own fixed shape, not a coincidence",
+    "queue_time_is_FREE": "chunk C sat QUEUED from 04:22 to 05:08, 46 minutes, and GPU quota did not move from 7.25 h. Queue is therefore not billed, and only the RUNNING session is.",
+    "billing_stops_at_the_run_not_the_upload": "quota read 7.19 h at 04:08 with chunk B still RUNNING and 7.25 h once it was COMPLETE -- 0.06 h = 3.6 min more. Chunk B's ~4.5 GB of output cannot have uploaded in 3.6 min, so the upload is not charged to GPU quota either.",
+    "billed_hours_per_chunk": 4.05,
+    "supersedes": "the 4.37 h per chunk and 17.5 h remaining figures in revised_projection, which assumed roughly 20 min of unbilled-but-charged setup on top of the train budget"
+  },
+  "hf_cache_is_dead_weight": {
+    "added": "2026-12-26 05:45, while chunk C queued",
+    "finding": "On the real Kaggle path the base model is fetched fresh into OUT/hf_cache every chunk, that ~4.4 GB is then uploaded as the chunk's output, and NO successor ever reads it. It is dead weight in both directions.",
+    "grounded_evidence": [
+      "glm_cds_cond_link4b_kernel.py:136 sets HF = OUT + '/hf_cache', i.e. /kaggle/working/hf_cache, which is the OUTPUT directory and starts empty on every run.",
+      "Line 761 passes cache_dir=HF to AutoModelForCausalLM.from_pretrained on the REAL path, so the fetch target is that fresh directory.",
+      "grep for 'hf_cache' across the whole kernel returns FOUR lines: the definition, two comments, and the dry-run branch's note. NOTHING resolves an hf_cache under /kaggle/input.",
+      "The only /kaggle/input consumers are the corpus-dataset search (.fna/.gff3), the STEP 0 listing, the new disk probe, and RESUME_FROM=AUTO's chain_state.pt search."
+    ],
+    "corroborating_but_not_decisive": "chunk B's log contacts the HF hub at 51.0 s ('unauthenticated requests to the HF Hub') and reports model_loaded at 87.3 s with n_params_m 1162.1 -- 36 s, which at Kaggle network speed is consistent with a fresh ~4.65 GB float32 fetch but does not by itself prove one, because the hub is contacted on a cache hit too.",
+    "why_it_matters": "Relocating HF to /tmp/hf_cache removes ~4.4 GB from every chunk's output and LOSES NOTHING, because nothing reads it. The handoff would fall to the checkpoint plus the results JSON.",
+    "the_one_remaining_unknown": "whether /tmp holds BOTH artifacts at once. The merged model (~4.65 GB) already saves to /tmp/glm_cds_merged successfully, so /tmp holds at least that; adding hf_cache needs roughly 9 GB. That is precisely what the disk_free probe in chunk C measures, so the ordering stands: read chunk C's probe, then decide for chunk D. Do NOT push a relocated chunk before the probe lands.",
+    "UNFALSIFIED_HYPOTHESIS_not_a_finding": {
+      "claim": "the growing queue time is caused by staging the predecessor's large output",
+      "observed": "chunk B queued about 59 min attaching chunk A's output; chunk C has queued 76 min and counting attaching chunk B's. Both predecessors are the same large size, so there is NO CONTRAST and the observation does not discriminate between staging cost and ordinary Kaggle queue variance.",
+      "status": "unfalsified -- published as a named hypothesis, never as a cause",
+      "what_would_test_it": "a chunk whose predecessor output is ~0.1 GB instead of ~4.5 GB, which is exactly what the relocation produces; so the relocation is also the experiment",
+      "ruled_out_2026-12-26_0610": {
+        "at_queue_minute": 106,
+        "what_was_checked": "the kernel Kaggle actually holds, pulled back with `kernels pull -m`, not the local copy",
+        "metadata_verified": {
+          "kernel_sources": [
+            "emanueleebrahimi/glm-cds-chain-l4-chunk-b"
+          ],
+          "dataset_sources": [
+            "emanueleebrahimi/glm-cds-corpus-genomes"
+          ],
+          "machine_shape": "NvidiaTeslaT4",
+          "enable_gpu": true,
+          "enable_internet": true
+        },
+        "source_verified": {
+          "LINK_TARGET_STEPS": 265948,
+          "RESUME_FROM": "AUTO",
+          "TRAIN_BUDGET_MIN": 240,
+          "DATASET_HINT": "glm-cds-corpus-genomes",
+          "disk_free_occurrences": 2,
+          "bytes": 177534,
+          "lines": 1764
+        },
+        "eliminated": "a misconfigured or mis-pushed kernel sitting unschedulable. Every field a push can get wrong is right: the predecessor is attached as the kernel source, the corpus dataset is named (the refusal that caught the first attempt), the T4 is pinned rather than left to default to a P100, internet is on for the model fetch, and the pushed source carries both the absolute step target and the new probe.",
+        "therefore": "the wait is external to us, so WAITING is correct and cancel-and-repush is strictly worse -- it would burn a slug under the never-reuse rule AND surrender the queue position, to fix nothing. The T4 pin is the one plausible local contributor and it is NOT relaxable: enable_gpu alone provisions a P100 that current Kaggle torch cannot run in fp16.",
+        "still_not_established": "why the queue is 106 min against chunk B's ~59. Ruling out a misconfiguration removes a candidate; it does not identify the cause."
+      },
+      "WEAKENED_by_its_own_series_2026-12-26": {
+        "observation": "the predecessor output attached to each link is the SAME large size every time, yet the queue went from about 59 min for chunk B to 120 min for chunk C.",
+        "inference": "a CONSTANT cause cannot produce a GROWING effect, so a payload-staging explanation is WEAKENED by its own series. Time-of-day cluster congestion fits a growing queue better than a fixed payload does.",
+        "not_killed": "the predecessor sizes were not byte-verified identical (the Kaggle listing's size column is unusable here), and a queue could depend on cluster state INTERACTING with payload, which a constant payload would not rule out. So this lowers the hypothesis rather than closing it.",
+        "unchanged": "the relocation is still worth doing on the separate, grounded ground that the cache is dead weight nothing reads -- that argument never depended on the queue."
+      }
+    }
+  },
+  "chunk_c_started": {
+    "pushed": "04:22 local",
+    "running_observed": "06:38 local",
+    "queue_minutes": 120,
+    "queue_derivation": "quota read 7.25 h at 06:08 and 7.52 h at 06:38, i.e. 0.27 h = ~16 min consumed by 06:38, so execution began about 06:22 and the queue was 04:22 to 06:22",
+    "expected_completion": "about 10:22 local, from the measured 4.009 h logged session",
+    "queue_series_minutes": {
+      "chunk_b": 59,
+      "chunk_c": 120
+    }
+  },
+  "monitoring_limit_measured": {
+    "finding": "a RUNNING kernel's log is NOT retrievable through `kaggle kernels output`, and the failure is SILENT: the command exits 0, prints nothing beyond the version warning, and leaves the target directory empty.",
+    "evidence": "chunk C (RUNNING) -> exit 0, zero files, empty dir, confirmed by listing it. Chunk B (COMPLETE) -> the same command shape returned a 90 KB log earlier the same hour.",
+    "why_it_is_a_trap": "exit 0 with no output is indistinguishable from a successful fetch of nothing unless the directory is listed afterwards. Check the directory, never the exit code.",
+    "consequence": "there is NO mid-run observability through this route, so the disk_free probe's answer -- which fires in the first seconds of the run and is therefore already written on Kaggle's side -- cannot be read until the kernel completes. The chunk D relocation decision waits for ~10:22 as originally sequenced, and an attempt to read it early was tried and failed rather than assumed."
+  },
+  "final_link_cannot_refuse_verified": {
+    "question": "link_visit_plan RAISES 'REFUSE: target_step exceeds the schedule's total steps' when target_step > n_batches * epochs. If the schedule ceiling were below 265,948 the FINAL link would refuse instead of training -- a submission burned on a condition readable in seconds.",
+    "answer": "NO REFUSAL RISK. Chunk A's real log records total_visits_in_schedule = 500293 (EPOCHS=17 x 29429 batches), which is 1.88x the 265,948 target. Every link's last_visit_exclusive = target - 6 = 265942 stays far inside it.",
+    "also_settled": "the loop ENDS NATURALLY at the target -- `for k in range(first_visit, last_visit_exclusive)` with a time-budget break -- so reaching the target cannot overshoot, and `if step < total_steps` is then False so no spurious link_shortfall fires. The final link will report `trained` with no shortfall.",
+    "target_was_raised_mid_chain": {
+      "chunk_a_target": 141597,
+      "chunk_b_and_later_target": 265948,
+      "note": "chunk A ran against the PRE-authorisation target and its shortfall (22,811) is measured against 141,597, not 265,948. Its step YIELD is unaffected -- yield is a property of elapsed time, not of the target -- so the 30,499-step figure stands."
+    },
+    "pinned": "tests/test_cds_chain_resume.py, 51 passed in 59.8 s, run locally this tick.",
+    "my_own_error_this_tick": "the first probe called link_visit_plan with epochs=1 and got the REFUSE, which read as a kernel defect for a moment. It was MY parameter: the real EPOCHS is 17. A reading taken at a made-up parameter answers a different question -- take the schedule from the run's own log, not from a plausible default."
+  },
+  "final_scoring_path_is_proven_not_hypothetical": {
+    "evidence": ".chunk1_pull_2026-12-25/glm-cds-scoreonly-chunk1.log -- the SCORING kernel has already run the exact shape the final step needs.",
+    "what_the_log_shows": {
+      "score_only_mode": "n_adapters 2, sets ['cds'], expected_cells 46",
+      "seeds": "[23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127] -- 23 seeds, confirming the published seed list from the run itself rather than from a module default",
+      "both_adapters_loaded": "STEP 5 ran for l3_88287 AND l4_118786",
+      "pin_check_fired": "resume_candidates_filtered_by_step {expected_step 88287, found 2, matching 1} -- the step filter discriminated, it did not pass everything through",
+      "reconcile": "reconcile_passed, tolerance 1e-06"
+    },
+    "consequence": "the only thing that changes for the FINAL scoring run is the label:step:digest triple, all three readable from the last chunk's chain_checkpoint_written line. The mechanism around it has already produced 46 real cells.",
+    "HONEST_LIMIT_do_not_overstate": "reconcile_passed reports n_cells = 1. That is the OVERLAP count -- how many freshly-scored cells had an already-committed counterpart to be compared against -- so the instrument is shown to reproduce on ONE point, not on many. It is a real check and a thin one; do NOT quote it as 'the adapters reproduce the committed cells' without the count."
+  },
+  "which_tool_grades_the_final_result": {
+    "question": "when the chain finishes and the final checkpoint is scored, WHICH script grades final-minus-base, and does it need a code change for a new level label?",
+    "NOT_the_curve_module": {
+      "file": "scripts/kaggle/duration_curve_verdict.py",
+      "why_it_looks_like_the_grader": "it is the only file mentioning CROSSES_BASE and levels_vs_base.",
+      "why_it_is_NOT": "it REFUSES the base comparison on every run -- `base_comparison` is always `refuse_base_comparison_from_curve()`, which directs it to a paired comparison at the FINAL checkpoint. Its `load_points` also hardcodes the three step keys {6792, 61198, 88287} with only --l1/--l2/--l3 flags, and `curvature` REFUSES anything but exactly 3 points. So it could not take a 4th level even if asked. Do NOT reach for this at result time."
+    },
+    "THE_grader": {
+      "file": "scripts/grade_cds_duration_nway.py",
+      "generic_over_labels": "its own comment says `generic over --minuend/--subtrahend`, and the sign semantics are DERIVED FROM THE LABELS rather than hardcoded.",
+      "base_is_explicitly_handled": "`if \"base\" in arms:` -> 'this contrast involves the UNTRAINED arm, so it DOES speak to whether training...'. A base-vs-level invocation is anticipated, not improvised.",
+      "non_vacuity_guard": "`seeds_in` REFUSES when the grid holds no cell for the named arm -- 'Grading would report a contrast computed on nothing.'",
+      "the_two_grid_flag": "--fresh-subtrahend takes a SECOND grid file, which is exactly this situation: the final arm lands in the new scoring run's grid while base cells live in the committed one. Its own help warns that merging them into one file risks a same-named cell overwriting the other -- the shared-key trap this repo has recorded before.",
+      "consequence": "NO CODE CHANGE for the final grading. The invocation is `--minuend <final_label> --subtrahend base [--fresh-subtrahend <new grid>]`."
+    },
+    "HONEST_LIMIT": "this is read from the grader's code and its own documented invocation; I have NOT exercised a base-vs-level contrast end to end. Supported by design with explicit base handling is what is claimed -- not 'already run on a base pair'.",
+    "seed_count_consistency": "the paired comparison must sit at ONE seed count on both sides. Base cells exist for all 23 published seeds and the scoring run uses those same 23, so both arms are at n=23. Note the curve module's PUBLISHED_N_SEEDS is 45 and it refuses mixed sets -- another reason it is the wrong tool here."
+  },
+  "CORRECTION_2026-12-26_0838_chunk_count_in_prose": {
+    "what_was_wrong": "three consecutive spoken status reports said 'chunk C adding ~30,160, then D and E', which is FOUR chunks short by one -- it implies the chain finishes at 239,086 when the target is 265,948.",
+    "the_right_number": "FOUR chunks after B: C -> 178,766, D -> 208,926, E -> 239,086, F -> 265,948. F needs only 26,862 steps, about 3.57 h, because it stops at the target rather than at the budget.",
+    "THE_ARTIFACT_WAS_RIGHT_ALL_ALONG": "this same file already recorded chunks_remaining_whole = 4 and its key is literally `no_kernel_edit_needed_for_c_d_e_f`. Only the SPOKEN prose drifted -- the documented pattern in this project, where a written record stays honest while a restatement decays. The fix is to re-derive the count from the artifact each time rather than carry it in a sentence.",
+    "quota_after_the_correction": {
+      "c_already_spent_h": 2.27,
+      "remaining_spend_h": 15.13,
+      "components": "C's remainder + D 4.01 + E 4.01 + F 3.57 + scoring ~1.8",
+      "ends_near_h_of_30": 24.6,
+      "margin_h": 5.4,
+      "verdict": "STILL FITS -- the extra chunk does not break the budget, which is why the error was survivable rather than costly. Reported anyway: an understated remaining-work figure is the kind a reader plans around."
+    }
+  },
+  "chunk_c_COMPLETE_2026-12-26_1038": {
+    "status": "COMPLETE",
+    "resume_step": 148606,
+    "reached_step": 182169,
+    "steps_this_chunk": 33563,
+    "trainable_digest": "c68fd50496cec2f8",
+    "checkpoint_at": "/kaggle/working/chain_ck",
+    "selfverify": "reload_ok true, rng_cpu_roundtrip true, rng_cuda_roundtrip true",
+    "train_cut_min": 240.0,
+    "spent_min": 240.0,
+    "link_shortfall_short_by": 83779,
+    "gpu_quota_at_complete_h": 11.26,
+    "note": "FASTER than projected: 33,563 steps against the ~30,160 carried in prose. Per-chunk rates now A 30,499 / B 29,820 / C 33,563, mean 31,294. The projection was conservative, which is the safe direction."
+  },
+  "disk_probe_ANSWERED_and_relocation_DECLINED": {
+    "the_question": "the probe was committed to decide whether chunk D should relocate hf_cache from /kaggle/working to /tmp, shrinking each handoff from ~4.5 GB to ~0.1 GB",
+    "measured": {
+      "/tmp": {
+        "free_gb": 2499.5,
+        "total_gb": 8156.88
+      },
+      "/kaggle/working": {
+        "free_gb": 19.5,
+        "total_gb": 19.52
+      },
+      "/kaggle/input": {
+        "free_gb": 19.5,
+        "total_gb": 19.52
+      }
+    },
+    "feasibility": "YES and decisively -- /tmp is an 8.2 TB shared filesystem with 2,499 GB free, not a small tmpfs. The kernel comment that built this probe said /tmp being SEPARATE and SMALLER was the unmeasured risk; it is separate and it is far LARGER.",
+    "safety_verified_not_assumed": "the predecessor's hf_cache is NEVER READ. step4_model does os.makedirs(HF) then from_pretrained(MODEL_ID, cache_dir=HF) where HF = OUT + '/hf_cache' and OUT is a FRESH working dir each run, so the base model is re-fetched from HF Hub every link (internet ON, never --no-internet). Corroborated in the chunk C log: resume_root_resolved points only at the predecessor's chain_ck, and the string 'hf_cache' appears ZERO times in 100 KB of log.",
+    "DECISION": "DECLINED for chunks D/E/F",
+    "why_declined": [
+      "the motivating benefit was a shorter queue, and that hypothesis was WEAKENED by its own series (59 -> 120 min against a constant payload; a constant cause cannot produce a growing effect)",
+      "the upload is NOT billed (measured: 3.6 min of quota between RUNNING and COMPLETE against ~4.5 GB), so the saving is not quota",
+      "D/E/F need NO kernel edit at all -- LINK_TARGET_STEPS is absolute and RESUME_FROM=AUTO finds the predecessor -- so pushing byte-unchanged is the zero-risk path",
+      "an edit would risk a 4-hour chunk of a finite weekly quota to save an unbilled upload"
+    ],
+    "what_the_probe_still_bought": "a future session that WANTS the relocation no longer has to guess: the capacity is measured and the no-reader property is verified in code AND in log. The probe answered its question; the answer was 'feasible but not worth it NOW'.",
+    "honesty": "declining is NOT evidence the relocation is wrong. It is a judgement that the risk/benefit does not pay while a byte-unchanged push reaches the same target inside quota."
+  },
+  "remaining_after_chunk_c": {
+    "steps_remaining": 83779,
+    "chunks_remaining": 3,
+    "chunk_labels": [
+      "D",
+      "E",
+      "F"
+    ],
+    "projected_reach": {
+      "D": 213463,
+      "E": 244757,
+      "F": 265948
+    },
+    "F_is_short_by_design": "F needs only ~21,200 steps (~2.8 h) because the loop ends naturally AT the target; link_shortfall stays silent on a complete link",
+    "training_hours_remaining": 10.8,
+    "plus_final_scoring_hours": 1.8,
+    "total_remaining_gpu_hours": 12.6,
+    "quota_remaining_at_1038_h": 18.74,
+    "projected_end_of_30h_quota": 23.9,
+    "margin_hours": 6.1,
+    "fits_this_week": true,
+    "note": "margin IMPROVED again (4.75 -> 6.1 h) because chunk C over-delivered. Re-derive this block rather than quoting it; the per-chunk rate has 12% spread across three samples."
+  },
+  "dryrun_gate_defaults_to_an_ABSENT_path_on_this_host": {
+    "found": "2026-12-26, while running the mandatory pre-push gate for chunk D",
+    "what": "scripts/kaggle/dryrun_kernel.py sets HF_CACHE_DEFAULT = 'D:/hf_cache' and the child env sets HF_HUB_OFFLINE=1. D: is NOT mounted on this host right now (D:/hf_cache AND D:/dna_decode_cache both absent), so a BARE invocation exits 4 -- a harness fault -- after ~60 s, with a HuggingFace connection error that reads like a kernel defect.",
+    "the_real_cache": "C:/Users/Laptop Portable/.cache/huggingface, which DOES hold models--GenerTeam--GENERator-v2-prokaryote-1.2b-base",
+    "workaround_used": "--hf-home 'C:/Users/Laptop Portable/.cache/huggingface'",
+    "result_once_pointed_correctly": "exit 3 = a rail FIRED, which is a RESULT not a crash: RESUME_FROM=AUTO correctly REFUSED because no predecessor chain_state.pt exists under the dry-run's fake input mount. Every stage upstream ran green (input_found, corpus_built 11,884 sequences sha256 053f11ef4bf0 atg_fraction 0.8999, codon_phase_guard_passed, the REAL cached DNAKmerTokenizer).",
+    "why_this_matters_beyond_today": "the gate WARNS rather than refuses on an absent cache by design, so on any session where D: is detached the gate silently degrades to a harness fault. A reader who sees exit 4 could easily conclude the kernel is broken. The default encodes the standing keep-it-off-C: rule and is correct in intent; what is missing is a FALLBACK to the C: cache when the D: path does not resolve.",
+    "NOT_fixed": "left unfixed deliberately this tick -- it is a dev-tool improvement, not on the path to the target, and the workaround is one flag. Recorded so it is not re-derived.",
+    "CORRECTION_2026-12-26_1110": {
+      "what_was_wrong": "this entry said the gate 'silently degrades to a harness fault' and that a reader 'could easily conclude the kernel is broken'. The SILENCE half is FALSE and was verified wrong by running it.",
+      "measured": "the gate prints, as the VERY FIRST LINE of output: 'HARNESS WARNING: --hf-home points at D:\\\\hf_cache, which does NOT exist ... ANY tokenizer load will fail with a HuggingFace CONNECTION error that looks like a kernel defect rather than a missing cache. The usual location on this host EXISTS -- retry with --hf-home \"C:\\\\Users\\\\Laptop Portable\\\\.cache\\\\huggingface\".'",
+      "so_the_tool_is_right": "it detects the absent path, locates the real cache, names the exact retry flag, and explains the misleading error BEFORE producing it. The comment at scripts/kaggle/dryrun_kernel.py:256 anticipated this exact confusion by name.",
+      "the_actual_defect_was_MINE": "I ran the failing dry-run through `tail -25` and read only the traceback. A harness that diagnoses itself does so BEFORE the work, so the diagnosis is at the HEAD of the output while the traceback is at the TAIL. Tailing a failing run is how you miss a message written precisely for that moment.",
+      "NO_FIX_APPLIED_and_that_is_deliberate": "an auto-fallback to the C: cache was considered and REJECTED. The default encodes the standing keep-it-off-C: rule, C: sits at 99% full with 6.8 GB free, and silently normalising a C: path is what that rule exists to prevent. The warning already does the job.",
+      "what_stands_from_the_original_entry": "the factual half -- D: is not mounted, a bare invocation exits 4, the real cache is at C:/Users/Laptop Portable/.cache/huggingface and holds the GENERator model, and --hf-home is the workaround. Only the 'silent' characterisation is withdrawn."
+    }
+  },
+  "REUSABLE_LESSON_tail_hides_the_diagnosis": {
+    "rule": "do not read a failing run through `tail`. A harness that diagnoses its own misconfiguration emits that diagnosis BEFORE doing the work, so it sits at the HEAD of the output; the traceback sits at the TAIL. Tailing shows you the symptom and hides the explanation.",
+    "measured_instance": "2026-12-26 -- the dry-run gate's first line named the absent cache AND the exact retry flag. Read via `tail -25`, it looked like an undiagnosed HuggingFace connection failure, and I recorded a tool defect that does not exist.",
+    "cost": "one wrong entry in a project record, caught the same hour because the next tick re-read the code rather than trusting the note.",
+    "how_to_apply": "on a non-zero exit, read the HEAD first (or both ends); reserve `tail` for runs that SUCCEEDED, where the result is at the end."
+  },
+  "FINAL_GRADE_WILL_REFUSE_AS_THINGS_STAND_2026-12-26": {
+    "found": "2026-12-26 11:40, pre-flight while chunk D queued",
+    "severity": "would have stalled the LAST step after ~12 more GPU-hours, with a refusal message that reads like a defect",
+    "measured_seed_coverage": {
+      "wiki/glm_cds_base_n45_grid_2026-12-21.json": {
+        "arm": "base|cds",
+        "n_seeds": 46,
+        "of_the_23_published_present": 23,
+        "extras": [
+          11,
+          131,
+          137,
+          139,
+          149,
+          151,
+          157,
+          163,
+          167,
+          173,
+          179,
+          181,
+          191,
+          193,
+          197,
+          199,
+          211,
+          223,
+          227,
+          229,
+          233,
+          239,
+          241
+        ]
+      },
+      "wiki/glm_cds_scoreonly_chunk1_grid_2026-12-25.json": {
+        "l3_88287|cds": {
+          "n_seeds": 24,
+          "published_present": 23,
+          "extras": [
+            11
+          ]
+        },
+        "l4_118786|cds": {
+          "n_seeds": 23,
+          "published_present": 23,
+          "extras": []
+        }
+      }
+    },
+    "the_carried_claim_HOLDS": "base DOES have cells for all 23 published seeds, so the n=23 final comparison is supported by data already on disk. That half was carried in prose and is now MEASURED.",
+    "but_the_grader_REFUSES_on_seed_mismatch_by_design": "scripts/grade_cds_duration_nway.py:427 -- 'REFUSE: the two arms do not cover the same seeds (%d vs %d). A contrast over mismatched seeds is not paired.' It does NOT silently intersect, and its own --drop-seed help says why: 'an automatic intersection would equally hide a cell that genuinely failed.'",
+    "so_the_arithmetic_that_bites": "minuend = the final adapter from the NEW scoring grid = 23 seeds. subtrahend = base from the committed grid = 46 seeds. 23 != 46 -> REFUSE, naming the 23 base-only seeds.",
+    "two_viable_declared_fixes_BOTH_legitimate": [
+      "pass --drop-seed for each of the 23 base-only seeds plus --drop-reason (verbose but exactly what the flag is for; the 23 extras are real base measurements with no trained counterpart)",
+      "derive a base grid restricted to the 23 published seeds and pass it as --fresh-subtrahend (clearly labelled as derived)"
+    ],
+    "NOT_DECIDED_YET_and_does_not_need_to_be": "both are declared and auditable; the choice is technical and mine, and it needs no decision until the final grid exists. What it needed was RECORDING, so the last step does not stall on a surprise.",
+    "the_same_trap_applies_one_level_down": "an l4-vs-l3 grade from the chunk1 grid ALSO refuses (24 vs 23) because l3 carries seed 11 and l4 does not -- which is why '--drop-seed 11' already appears in this project's history. The asymmetry is the SAME shape, one arm narrower than the other.",
+    "how_this_was_found_and_the_trap_it_walked_into": "the first parser read d['cells'] and reported '0 of 23 present' for BOTH files -- a clean-looking factual absence that was really a wrong key. The cells live under d['grid']. Caught by printing a SAMPLE of the raw keys beside the count, which is the standing guard for exactly this (seventh instance). An extraction that returns zero is indistinguishable from a real absence and reads as one."
+  },
+  "FINAL_SCORING_NEEDS_TWO_ADAPTERS_NOT_ONE_2026-12-26": {
+    "found": "2026-12-26 12:10, pre-flight while chunk D queued",
+    "what_I_was_holding_and_would_have_got_wrong": "that the final scoring run needs only ONE adapter (the final one) and would therefore be CHEAPER than the proven two-adapter run -- roughly 0.9 h instead of 1.8 h. That is wrong, and acting on it would have either disabled the reload cover or caused an immediate startup refusal.",
+    "why": "CDS_RECONCILE is 'THE RECONCILE GATE ... scored FIRST and the run REFUSES unless they reproduce. This is the only cover for the real adapter reload, because the local stub dry-run is STRUCTURALLY blind to it -- a stub has no trained adapter to load.' Its expected numbers come from the COMMITTED GRID OF THE RUN THAT PRODUCED THE ADAPTER. A brand-new adapter has no committed grid, so it cannot reconcile against itself.",
+    "the_gate_refuses_LOUDLY_in_both_directions_verified_in_code": {
+      "label_not_among_scored_adapters": "glm_cds_scoreonly_chunk1_kernel.py:1786 -- 'REFUSE: reconcile names arm %r, which this run does not score (%s). A gate that silently skips its own cell verifies nothing.'",
+      "declared_but_compared_none": "line 1858 -- 'REFUSE: reconcile declared %d cell(s) and compared NONE outside the stub, so the gate verified nothing while reporting a pass. Every skip path is stub-gated, so reaching this means a cell was dropped silently -- diagnose that, do not relax this.'"
+    },
+    "so_the_default_bites_cheaply_rather_than_silently": "CDS_RECONCILE defaults to 'l3_88287:11:0.92400:0.99770:0.62260'. Left unchanged while SCORE_ADAPTERS names only a new final label, the run REFUSES AT STARTUP -- seconds, not hours. That is the good failure.",
+    "THE_PLAN_FOR_THE_FINAL_RUN": "score TWO adapters: the FINAL one plus one that already HAS a committed grid (l4_118786 or l3_88287), with CDS_RECONCILE pinned to that older label's published cell. The older adapter is not redundancy -- it IS the reload gate.",
+    "this_EXPLAINS_an_existing_choice_that_looked_like_redundancy": "the 2026-12-25 chunk1 run scored l3_88287 AND l4_118786, and its log shows reconcile pinned to l3_88287 seed 11. That was never two results for the price of one; it was one new measurement plus its reload cover.",
+    "budget_impact": "NONE -- the ~1.8 h already carried in every projection is the TWO-adapter figure. The error would have been to shrink it to 0.9 h, not to discover a new cost.",
+    "honest_limit": "an alternative exists -- CDS_RECONCILE='' is documented as 'no gate (Arm A's path)' -- but taking it would put the only cover for the real adapter reload in the dark on the single most consequential scoring run of the chain. Not recommended, and recorded so the option is visible rather than rediscovered.",
+    "label_format_is_free_form": "checked in the same pass: parse_score_adapters only requires a non-empty, non-duplicate label plus a positive integer step and a digest. No pattern is enforced, so the final label can be anything (e.g. l5_265948). No finding there."
+  },
+  "chunk_d_PUSH_VERIFIED_AGAINST_KAGGLE_2026-12-26_1240": {
+    "why_checked": "a wrong kernel_sources or a mangled push does not fail at push time -- it fails after the queue, so the cost of not checking is a ~2 h wait followed by a refusal.",
+    "how": "kaggle kernels pull <slug> -p <dir> --metadata, which returns what Kaggle ACTUALLY HOLDS rather than what the push script believed it sent. Read-only.",
+    "sources_all_four_correct": {
+      "kernel_sources": "['emanueleebrahimi/glm-cds-chain-l4-chunk-c'] -- the predecessor whose chain_state.pt the AUTO resume must find",
+      "dataset_sources": "['emanueleebrahimi/glm-cds-corpus-genomes']",
+      "enable_gpu": true,
+      "enable_internet": "True -- load-bearing, because cache_dir=OUT/hf_cache on a fresh working dir means the base model is re-fetched from HF Hub every link"
+    },
+    "source_is_byte_identical_to_what_was_dry_run": {
+      "local_sha256_16": "ff8a34a599ee40ad",
+      "local_bytes": 175771,
+      "kaggle_sha256_16": "02bfa0199bbd4d64",
+      "kaggle_bytes": 177534,
+      "LF_normalized_identical": true,
+      "the_delta_RECONCILES_rather_than_being_waved_off": "177534-175771 = 1763, and the file is 1764 lines, so exactly one \\r per line break and nothing else. A size difference that reconciles to a known transformation is evidence of no truncation; an unexplained one would not be."
+    },
+    "constants_read_back_FROM_KAGGLES_COPY_not_the_local_file": {
+      "CDS_LINK_TARGET_STEPS": "265948 (absolute final target, so chunks E and F need no env edit either)",
+      "RESUME_FROM": "AUTO",
+      "TRAIN_BUDGET_MIN": "240",
+      "EPOCHS": "17"
+    },
+    "generalizes": "chunks E and F push the SAME kernel byte-unchanged, so this check establishes the push mechanism for all three remaining links, not just D. Re-run the pull per push anyway -- it costs seconds and the failure it catches costs hours.",
+    "verdict": "CLEAN -- no finding. Recorded as provenance that the artifact which will run is the artifact that was tested."
+  },
+  "FINAL_SCORING_PUSH_SHAPE_DETERMINED_2026-12-26_1340": {
+    "found_by": "pulling the metadata of the scoring run that ACTUALLY WORKED (glm-cds-scoreonly-chunk1) rather than reasoning about what it must have needed.",
+    "the_pattern_is_ONE_KERNEL_SOURCE_PER_ADAPTER": "that run attached kernel_sources ['emanueleebrahimi/glm-cds-chain-l3','emanueleebrahimi/glm-cds-chain-l4-chunk-a'] -- the two training kernels whose outputs hold the l3_88287 and l4_118786 adapters. An adapter is only scoreable if the kernel output carrying it is attached.",
+    "so_the_final_run_needs_TWO_sources": "chunk F's output (the final adapter) PLUS one older training kernel (the reconcile anchor). Both older kernels still exist and remain attachable.",
+    "the_push_script_CAN_express_it": "scripts/kaggle_push_poll.py:281 declares --kernel-source with action='append', and its own docstring records a prior push with THREE kernel_sources verified COMPLETE. Multi-source is a proven path here, not an assumption.",
+    "MINIMAL_CHANGE_PATH_keep_the_reconcile_default": "CDS_RECONCILE defaults to 'l3_88287:11:0.92400:0.99770:0.62260', so leaving it UNCHANGED and attaching glm-cds-chain-l3 means the only edit is adding the final adapter to CDS_SCORE_ADAPTERS beside the existing l3 entry.",
+    "the_dataset_flag_is_MANDATORY_and_that_was_earned_by_a_burned_slug": "scripts/kaggle_push_poll.py:71 -- glm-cds-duration-curve-l2 was pushed with its three kernel_sources verified COMPLETE and NO dataset, and refused in 0.01 min, because the scoring kernel's own DATASET_HINT names the genome corpus. Its lesson, verbatim in that file: 'Verifying the members of a set is not verifying the set.' The push chokepoint now checks the declared dataset is named, because the LOCAL DRY-RUN IS STRUCTURALLY BLIND TO THIS -- it points the kernel at a local corpus path, so the /kaggle/input mount it would have to inspect does not exist on this host.",
+    "exact_shape_recorded_so_the_final_push_is_not_a_hunt": "push scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py <slug> --kernel-source emanueleebrahimi/glm-cds-chain-l4-chunk-f --kernel-source emanueleebrahimi/glm-cds-chain-l3 --gpu --dataset emanueleebrahimi/glm-cds-corpus-genomes",
+    "slugs_checked_against_the_30_entry_burned_ledger": {
+      "glm-cds-scoreonly-final": "free",
+      "glm-cds-chain-l4-chunk-e": "free",
+      "glm-cds-chain-l4-chunk-f": "free",
+      "glm-cds-chain-l4-chunk-d": "BURNED (in flight)"
+    },
+    "a_tool_note_worth_keeping": "run_ledger.py --slug is a MODIFIER of --check, not a standalone query; invoked alone it prints the help tail, which reads like an answer. Read the ledger JSON directly for a bare availability question."
+  },
+  "chunk_d_RUNNING_2026-12-26_1408_and_the_QUEUE_SERIES": {
+    "queue_waits_measured_same_day_same_account": {
+      "chunk_b": "~59 min",
+      "chunk_c": "~120 min",
+      "chunk_d": "~208 min"
+    },
+    "the_series_is_MONOTONICALLY_INCREASING_across_three_consecutive_pushes": "59 -> 120 -> 208. Three points is a pattern worth PLANNING around, not a law worth asserting: the cause is Kaggle-side GPU contention, which is neither inspectable nor influenceable from here, and could equally be time-of-day. If it keeps climbing, chunk F could queue 5+ hours.",
+    "SCHEDULE_CONSEQUENCE_not_a_decision_change": "each remaining link should be budgeted as ~3.5 h of queue PLUS 4.0 h of training, so ~7.5 h of wall clock per chunk. Three chunks plus scoring is therefore closer to a full day of wall clock than of GPU. QUOTA is unaffected -- queue time is not billed, re-confirmed here: quota sat at 11.26 for the entire 208-minute wait and moved only once the session started.",
+    "RUNNING_was_CONFIRMED_by_quota_not_by_the_status_string": "11.26 -> 11.53 h at 14:08, about 16 min of GPU, so the session is genuinely burning and not merely reporting RUNNING. Flat quota under an unchanged RUNNING status remains the stall signature.",
+    "a_threshold_held_correctly": "I set 4 h as the abnormal mark at the 13:08 tick and D came through at 3.47 h. Had I intervened at 2.5 h -- cancel and re-push -- it would have forfeited a queue position that was about to clear, and made things strictly worse.",
+    "expected_completion": "training started ~13:52 by quota inference; 240 min of budget plus ~2 min of model load and corpus build puts COMPLETE near 17:55 local.",
+    "quota_projection_from_here": "11.53 now + D ~3.75 remaining + E 4.01 + F ~3.57 + scoring ~1.8 = ~24.7 of 30.00, margin ~5.3 h, refresh 2027-01-02."
+  },
+  "FINAL_GRADE_SEED_MISMATCH_RESOLVED_2026-12-26_1510": {
+    "question": "grade_cds_duration_nway.py REFUSES a contrast over mismatched seeds; final arm has 23 cells, the base arm 46. Which resolution?",
+    "measured": {
+      "base_seeds": 46,
+      "final_arm_seeds": 23,
+      "final_is_strict_subset_of_base": true,
+      "base_only_seeds": 23
+    },
+    "resolution": "23 x --drop-seed plus ONE --drop-reason. --drop-seed is action=append; --drop-reason is a single string covering the whole set and is stamped into the artifact as drop_reason.",
+    "rejected_alternative": "build a 23-seed-restricted base grid -- it duplicates a committed frozen input and hides the restriction in a second file instead of recording it in the result.",
+    "drop_seeds": [
+      11,
+      131,
+      137,
+      139,
+      149,
+      151,
+      157,
+      163,
+      167,
+      173,
+      179,
+      181,
+      191,
+      193,
+      197,
+      199,
+      211,
+      223,
+      227,
+      229,
+      233,
+      239,
+      241
+    ],
+    "note_seed_11": "seed 11 IS in the drop list. It is the cell the refused run returned as a real artifact and it sits in the l3 arm (24 cells) but not the l4 arm (23), so the published contrast will not include it.",
+    "caveat": "the drop list is computed against the l4_118786 arm as a stand-in for the final arm. Recompute it against the REAL final grid before grading -- the final run's seed coverage is an output, not an assumption."
+  },
+  "RECONCILE_DEFAULT_VERIFIED_AGAINST_COMMITTED_GRID_2026-12-26_1540": {
+    "why_it_matters": "the reconcile gate is scored FIRST and REFUSES the run at startup, so a default whose pinned values do not reproduce burns the final scoring slug in seconds.",
+    "format": "label:seed:model:null:ceiling in the PRIMARY mode (codon); tolerance 1e-6",
+    "default": "l3_88287:11:0.92400:0.99770:0.62260",
+    "committed_cell_codon_l3_88287_seed11": {
+      "model": 0.924,
+      "null": 0.9977,
+      "ceiling": 0.6226
+    },
+    "verdict": "ALL THREE MATCH EXACTLY -- no edit needed to CDS_RECONCILE for the final run.",
+    "ordering_note": "null 0.9977 > model 0.924 > ceiling 0.6226 reads inverted only if these are read as accuracies. They are LOSSES -- lower is better -- so null is worst, ceiling best achievable, model between. percent_closed = (0.9977-0.924)/(0.9977-0.6226) = 19.6%.",
+    "scope": "this verifies the gate's EXPECTATIONS reproduce from the record. It does NOT verify the adapter reload itself, which is exactly what the gate exists to cover and can only be exercised off-stub."
+  },
+  "KAGGLE_AUTH_EXPIRED_MID_CHAIN_2026-12-26_1608": {
+    "symptom": "kernels status returned 'Permission kernels.get was denied ... most likely cause is a wrong kernel slug' on a slug that answered correctly 30 minutes earlier.",
+    "the_message_was_MISLEADING": "it names the slug. The standing rule -- run `kaggle quota` as the auth discriminator before believing any slug/permission error -- fired correctly: quota returns 'Authentication required to call the Kaggle API.'",
+    "diagnosis": "OAuth session expired. CLI 2.2.5 OAuth, not kaggle.json. credentials.json mtime 2026-12-26 04:08; access_token_cache.json mtime 2026-12-23 -- the short-lived access token is stale and the refresh did not take.",
+    "NOT_transient": "three retries at 5 s spacing, all identical.",
+    "what_is_NOT_affected": "chunk D itself. The kernel trains server-side and does not need my auth. No checkpoint is at risk.",
+    "what_IS_blocked": [
+      "observing status/quota",
+      "pulling chunk D's log on completion",
+      "pushing chunk E -- so the chain idles until auth returns"
+    ],
+    "fix": "`kaggle auth login` -- interactive browser OAuth, the user's to run. Deliberately did NOT run `kaggle auth print-access-token`: it prints a credential into the session.",
+    "deadline": "chunk D completes near 17:52 local. Auth restored before then costs nothing; after then costs idle wall-clock only, not progress.",
+    "quota_at_last_successful_read": "13.03h used / 16.97h remaining, 2026-12-26 15:38"
+  },
+  "KAGGLE_AUTH_RESTORED_2026-12-26_1638": {
+    "restored": "quota and kernels status both answer again at 16:38. A new CLI notice appeared alongside it (installed 2.2.5, latest 2.2.6) that was absent before the outage.",
+    "the_prediction_was_VERIFIED_not_merely_asserted": "during the outage I said chunk D was unaffected because it trains server-side. Quota moved 13.03h (15:38) -> 14.03h (16:38) = +1.00h across the blind hour, which is the normal 0.5h-per-half-hour burn. The GPU was working the whole time I could not see it.",
+    "cost_of_the_outage": "zero. No idle time, no lost checkpoint, no re-push. The chain never paused.",
+    "chunk_d": {
+      "status": "RUNNING",
+      "approx_minutes_into_240": 166,
+      "expected_complete_local": "~17:52"
+    },
+    "reusable": "an auth failure blinds the OBSERVER, not the remote job. Check whether the thing you cannot see is actually yours to keep alive before treating the outage as a stall -- and quota is the instrument that answers it retrospectively, because it accrues whether or not anyone is watching."
+  },
+  "CHUNK_E_DRYRUN_VERIFIED_READY_2026-12-26_1710": {
+    "why_now": "run the harness while waiting rather than at completion, so a broken path is found with 40 minutes of slack instead of on the critical path.",
+    "command": "dryrun_kernel.py scripts/kaggle/glm_cds_cond_link4b_kernel.py --hf-home \"C:/Users/Laptop Portable/.cache/huggingface\"",
+    "hf_home_override_is_LOAD_BEARING": "D: is confirmed absent, so the script's D:/hf_cache default resolves to nothing. The home cache holds the full model dir incl. tokenizer.py, tokenizer_config.json, special_tokens_map.json and the transformers_modules remote-code tokenizer.",
+    "exit": 3,
+    "exit_3_is_the_CORRECT_result": "the resume rail refused because no chain_state.pt is attached locally -- there is no predecessor checkpoint on this host. Its message names the hazard it prevents: a fresh adapter reporting a RESUMED run that silently restarted from step zero.",
+    "what_ran_green_before_the_refusal": {
+      "tokenizer_is_real": true,
+      "tokenizer_class": "DNAKmerTokenizer",
+      "lora_dispatch_trainable_tensors": 2,
+      "checkpoint_reload_selfverify": true,
+      "rng_cpu_roundtrip": true,
+      "codon_phase_guard": "passed, context 300 divisible by 3",
+      "corpus": {
+        "n_sequences": 11884,
+        "corpus_mb": 7.13,
+        "atg_fraction": 0.8999,
+        "sha256_12": "053f11ef4bf0"
+      }
+    },
+    "BLIND_SPOT_self_reported_not_hidden": "rng_cuda_roundtrip = NOT_EXERCISED_NO_CUDA_ON_THIS_HOST. The GPU-side RNG restore is only ever exercised on Kaggle; no local dry-run can cover it. The harness says so rather than passing silently.",
+    "host_disk_observed": "C: 4.99 GB free of 475.89 (~99% full). Did not block the dry-run. The pending 4.4 GB .l4log/hf_cache delete would nearly double the headroom; still awaiting owner go-ahead.",
+    "elapsed": "~1.73 min of instrumented time to the refusal on this host"
+  },
+  "KAGGLE_CLI_NOT_ON_PATH_2026-12-26_1739": {
+    "symptom": "`timeout 90 kaggle quota` -> \"timeout: failed to run command 'kaggle': No such file or directory\" at 17:38, on a monitoring call that had worked all afternoon.",
+    "NOT_the_1607_auth_failure": "different cause, different fix. The 16:07 incident was an expired OAuth session and the discriminator was `quota` returning an auth message. Here the binary never launched at all, so nothing reached Kaggle. Do not reach for `auth login` on this symptom.",
+    "cause": "the kaggle CLI lives ONLY in the project venv (.venv/Scripts/kaggle.exe); this shell's PATH does not include it. `which kaggle` -> not found across 40+ PATH entries. Earlier calls in the session resolved it some other way; the `timeout` wrapper resolves the binary itself and does not reproduce that.",
+    "fix": "call it by path: .venv/Scripts/kaggle.exe <args>. Verified immediately after -- quota and status both answered.",
+    "WHAT_IS_AND_IS_NOT_AFFECTED": "affects ONLY ad-hoc CLI monitoring (quota / kernels status / kernels output / kernels pull). scripts/kaggle_push_poll.py is IMMUNE: it imports KaggleApi from the kaggle module and authenticates in-process (line 55-57), so run under .venv python it has no PATH dependency on kaggle.exe at all.",
+    "why_recorded": "the completion sequence is exactly the affected set -- pull D's log, then push E. Hitting this at 17:52 would have cost minutes on the critical path while a 4-hour GPU job sat finished. Found during a quiet tick instead.",
+    "quota_at_discovery": "15.04 h used / 14.96 h remaining; chunk D RUNNING, ~227 of 240 min."
+  },
+  "CHUNK_D_COMPLETE_AND_E_PUSHED_2026-12-26_1808": {
+    "chunk_d": {
+      "status": "COMPLETE at 18:08 local",
+      "resumed_from_step": 182169,
+      "adapter_roundtrip_digest": "c68fd50496cec2f8",
+      "roundtrip_is_the_load_bearing_rail": "it proves the resumed module holds the PREVIOUS link's TRAINED weights -- not a fresh draw, and not a correctly-shaped but wrong module. A chain that silently restarted from zero would otherwise look identical in the log.",
+      "reached_step": 215870,
+      "short_by": 50078,
+      "target_step": 265948,
+      "trainable_digest": "8b30d753d4ae8a11",
+      "steps_advanced": 33701,
+      "steps_per_min": 140.42,
+      "train_cut_min": 240.0,
+      "scoring": "skipped by design (LINK_SCORE=none)",
+      "log_head_was_clean": "predecessor chunk-c attached (9 files) + corpus dataset (39 files); no misconfiguration diagnosis at the head, which is where a self-diagnosing harness puts one."
+    },
+    "MY_OWN_PROJECTION_WAS_LOW_AND_THE_CONSEQUENCE_IS_GOOD": {
+      "projected_D": 213463,
+      "actual_D": 215870,
+      "assumed_rate_steps_per_link": 31294,
+      "measured_rate_steps_per_link": 33701,
+      "what_changes": "F was recorded as 'short by design'. At the MEASURED rate it is NOT: E projects to 249571, leaving F only 16377 steps = about 117 min, so the chain REACHES 265948 instead of falling short.",
+      "do_not_restate": "'F is short by design' -- that was computed off the lower assumed rate and is superseded."
+    },
+    "revised_plan": {
+      "E_projected_reach": 249571,
+      "F_steps_needed": 16377,
+      "F_projected_min": 116.6,
+      "caveat": "the rate is ONE measurement, from ONE resumed link. If it drops, F extends toward its own 240-min budget and the shortfall returns. Do not treat 140.4 steps/min as a constant."
+    },
+    "chunk_e_push": {
+      "slug": "glm-cds-chain-l4-chunk-e",
+      "status_at_push": "QUEUED",
+      "kernel_sha16": "ff8a34a599ee40ad",
+      "kernel_edit": "NONE -- LINK_TARGET_STEPS is absolute (265948) and RESUME_FROM=AUTO, so E and F need no source change",
+      "dryrun_coverage": "the 17:08 local dry-run drove THIS kernel at this exact sha, git-clean and unchanged since; exit 3 = resume rail firing correctly on a host with no predecessor checkpoint",
+      "kaggle_holds_verified": {
+        "enable_gpu": true,
+        "enable_internet": true,
+        "kernel_sources": [
+          "emanueleebrahimi/glm-cds-chain-l4-chunk-d"
+        ],
+        "dataset_sources": [
+          "emanueleebrahimi/glm-cds-corpus-genomes"
+        ]
+      },
+      "why_the_dataset_is_checked_every_time": "a prior link was pushed with its kernel_sources each verified to EXIST and no dataset attached, and refused in 0.01 min. Verifying the members of a set is not verifying the set."
+    },
+    "ledger": "wiki/kaggle_run_ledger.json now holds 31 runs; chunk-e recorded queued.",
+    "prepush_check_verdict": "INDETERMINATE_NO_CELLS -- the CORRECT answer, not a failure: this kernel trains rather than scores, so cell coverage cannot speak to it and the hand-written ledger is the authority (chunk-e appears 0 times there).",
+    "quota": {
+      "used_h": 15.27,
+      "remaining_h": 14.73,
+      "remaining_spend_estimate": "E ~4.0 + F ~2.0 + scoring ~1.8 = ~7.8 h -> ends near 23.1 of 30.00, margin ~6.9 h",
+      "refresh": "2027-01-02"
+    }
+  },
+  "CHUNK_D_OUTPUT_LISTED_WITHOUT_DOWNLOAD_2026-12-26_1838": {
+    "why_now": "chunk E is QUEUED and queue time is free, but a missing checkpoint would only surface AFTER hours of waiting, when the resume rail refuses. Cheapest moment to check is while waiting.",
+    "method": "KaggleApi().kernels_list_files('emanueleebrahimi/glm-cds-chain-l4-chunk-d') -- lists names WITHOUT downloading, so the ~4 GB hf_cache stays on Kaggle. The CLI's `kernels output` would have pulled it.",
+    "RISK_CLOSED": "chain_state.pt IS present in D's published output, which is the exact filename E's resume rail searches for by name under the input mount (D's own log: resume_root_resolved, 'located by filename ... because the mount path for an attached source is not predictable').",
+    "n_files": 20,
+    "notable_names": [
+      "chain_state.pt",
+      "adapter_model.safetensors",
+      "adapter_config.json",
+      "cds_cond_results.json",
+      "glm_cds_cond_manifest.json",
+      ".huggingface-shared-blobs"
+    ],
+    "THE_SIZE_FIELD_IS_NOT_THE_FILE_SIZE_and_it_reproduced_here": {
+      "observed": "every one of the 20 files reports 864-1154 bytes, including adapter_model.safetensors at 929 and chain_state.pt at 871",
+      "why_that_cannot_be_true": "the adapter carries 5,324,800 trainable params (D's own lora_attached event); in fp32 that is ~20 MB, not under a kilobyte",
+      "standing_lesson_confirmed": "[[feedback_a_listing_size_field_is_not_the_files_size]] -- Kaggle previously reported 871 bytes for a 40.8 MB checkpoint, with identical sizes across different runs. Same signature here.",
+      "consequence": "the listing CANNOT verify the checkpoint is non-empty or correct. Presence by NAME is all it establishes."
+    },
+    "what_actually_supports_the_checkpoint_being_sound": "not the listing -- chunk D itself RESUMED from chunk-c's equivalent file and its adapter_roundtrip_verified digest (c68fd50496cec2f8) confirmed the module held the previous link's trained weights. The publish->attach->resume path is proven end-to-end for THIS kernel, one link ago.",
+    "hf_cache_in_the_output_is_expected": "HF = OUT + '/hf_cache', so the base-model cache lands in the working dir and is republished each link. That is the ~4 GB deliberately left unpulled; each link re-fetches the base model from the Hub rather than reading a predecessor's copy.",
+    "status_at_check": {
+      "chunk_e": "QUEUED",
+      "quota_used_h": 15.27,
+      "quota_flat": "unchanged from 18:08 -- queue time is not billed"
+    }
+  },
+  "FINAL_SCORING_PUSH_DERISKED_TO_ONE_EDIT_2026-12-26_1908": {
+    "why_now": "chunk E is QUEUED and unbilled; the final scoring push is the last unresolved step on the critical path and every parameter is checkable offline right now.",
+    "seed_set_THREE_WAY_RECONCILED": {
+      "kernel_default_CDS_SEEDS": "23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127 (n=23)",
+      "committed_grid_l4_118786_cds": "n=23",
+      "set_equal": true,
+      "kernel_minus_grid": [],
+      "grid_minus_kernel": [],
+      "consequence": "NO seed edit is needed for the final scoring run -- the default already IS the paired set.",
+      "third_leg": "those 23 are a strict subset of base's 46, leaving exactly the 23 base-only seeds the grader needs as --drop-seed. The kernel default (code), the committed grid (artifact) and the drop list (derived at 15:07) all agree."
+    },
+    "l3_has_24_and_the_extra_is_seed_11": "consistent with the record: seed 11 is the cell the refused run returned as a real artifact. It is in l3_88287 and NOT in the 23-seed scoring set.",
+    "RECONCILE_GATE_CARRIES_ITS_OWN_SEED_verified_in_code": {
+      "evidence": "the gate body calls run_arm(cli, sp['label'], path, device, 'cds', sp['seed']) with the seed from its OWN spec; it never reads SEEDS.",
+      "so": "pinning seed 11 is valid even though 11 is not in CDS_SEEDS -- no seed-list edit is required to make the gate fire.",
+      "THE_REAL_CONSTRAINT": "arm_paths.get(sp['label']) must resolve, so l3_88287 MUST stay in CDS_SCORE_ADAPTERS beside the final label or the run REFUSES by design ('A gate that silently skips its own cell verifies nothing'). Verified from the code rather than from memory.",
+      "tolerance": "1e-6, and the kernel's own docstring states a miss is NOT a licence to widen it (bar AMENDMENT_12) -- a miss means the reload is not the same instrument as the record."
+    },
+    "final_push_reduces_to_ONE_edit": {
+      "edit": "CDS_SCORE_ADAPTERS -> 'l3_88287:88287:0b8abe1b68981ad2,<final_label>:<reached_step>:<digest16>'",
+      "unchanged_at_default": [
+        "CDS_SEEDS (already the paired 23)",
+        "CDS_SCORE_SETS=cds",
+        "CDS_RECONCILE (all three pinned values verified against the committed cell at 15:37)"
+      ],
+      "shape": "push scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py <slug> --kernel-source emanueleebrahimi/glm-cds-chain-l4-chunk-f --kernel-source emanueleebrahimi/glm-cds-chain-l3 --gpu --dataset emanueleebrahimi/glm-cds-corpus-genomes",
+      "cells": "2 adapters x 23 seeds + 1 reconcile cell = 47 arm runs, consistent with the earlier 47-cell chunk1 run (~1.8 h)"
+    },
+    "status_at_check": {
+      "chunk_e": "QUEUED",
+      "quota_used_h": 15.27,
+      "note": "flat across two consecutive half-hours -- queue, not stall; a stall shows as flat quota under RUNNING"
+    }
+  },
+  "CHUNK_E_RUNNING_2026-12-26_1938": {
+    "status": "RUNNING",
+    "healthy_signature": "status flipped to RUNNING AND quota began climbing (15.27 -> 15.47 h, +0.20 = ~12 min GPU). Flat quota under an unchanged RUNNING status is the STALL signature; this is not that.",
+    "inferred_start": "~19:26 local, back-computed from 12 min accrued by the 19:38 read",
+    "projected_completion": "~23:26 local (240-min train budget)",
+    "projected_reach_step": 249571,
+    "QUEUE_TIME_VARIES_AND_I_WAS_QUOTING_ONE_SAMPLE": {
+      "chunk_e_queue": "~80 min (push ~18:06 -> start ~19:26)",
+      "predecessor_queue": "~3.5 h, which I had been restating as the planning figure",
+      "spread": "~2.6x on n=2",
+      "correction": "do NOT plan on a single queue figure. Queue time is free (unbilled) but it is NOT predictable; the only reliable read is the live status plus whether quota is moving.",
+      "why_it_matters": "an expected-completion time built on the 3.5 h figure would have been ~2 h late, and a 'late' job invites a stall diagnosis that the quota signal would not support."
+    },
+    "quota_forecast": {
+      "now_used_h": 15.47,
+      "at_E_completion": "~19.3",
+      "after_F": "~21.3",
+      "after_scoring": "~23.1",
+      "of": 30.0,
+      "margin_h": "~6.9",
+      "refresh": "2027-01-02"
+    }
+  },
+  "FINAL_GRADING_INVOCATION_EXERCISED_AND_POWER_DERIVED_2026-12-26_2008": {
+    "why_now": "the grading command is the most complex step in the chain (23 drop flags + drop-reason + two grids + minuend/subtrahend). A wrong flag would surface only AFTER the final scoring run. --out defaults to None and the script only builds a string, so running it writes nothing.",
+    "PLUMBING_VERIFIED": {
+      "ran": "grade_cds_duration_nway.py --fresh <chunk1 grid> --minuend l4_118786 --subtrahend base --fresh-subtrahend <base n45 grid> + 23 --drop-seed + one --drop-reason",
+      "drop_list_DERIVED_not_remembered": "recomputed as base-seeds minus scored-arm-seeds at run time; 23 flags, matching the count derived at 15:07",
+      "exit": 0,
+      "refusal": "none -- the seed-mismatch guard did not fire, so the paired contrast was accepted",
+      "stand_in": "l4_118786 stands in for the final arm; its NUMBER is discarded, only the invocation shape is kept."
+    },
+    "DIRECTION_LINE_PRINTED_AND_IS_NOT_REPORTABLE": "the tool prints a DIRECTION line regardless of power. The verdict on this contrast is INDETERMINATE_UNDERPOWERED under BOTH the literal and amended rules, and the standing rule forbids reporting a DIRECTION line as progress when no outcome-table row fires. Recorded here, not surfaced as a finding.",
+    "POWER_ARITHMETIC_AT_THE_OBSERVED_SPREAD": {
+      "variance_component": "seed-to-seed spread of the PAIRED per-seed difference, sd 6.7331 over n=23 -- this IS the quantity the contrast varies (the contrast is per-seed paired), which is the check the owner asked for earlier in the session: name the variance component and confirm it matches the contrast.",
+      "se": 1.4039,
+      "t_975_df22": 2.073873,
+      "half_width": 2.9116,
+      "reproduces_the_tool": "the script reported hw 2.9116; recomputed independently to 2.9116",
+      "what_the_design_CAN_conclude": {
+        "CI_lower_above_0": "needs mean > 2.91",
+        "CI_lower_above_the_3.00_band": "needs mean > 5.91",
+        "EQUIVALENCE_whole_CI_inside_plus_minus_3.00": "needs abs(mean) < 0.09"
+      },
+      "THE_LOAD_BEARING_CONSEQUENCE": "at this spread EQUIVALENCE IS ESSENTIALLY UNREACHABLE -- it would require the mean paired difference to sit within 0.09 points of zero. So this design can detect a DIFFERENCE (mean > ~2.91) but cannot establish SAMENESS. A final run that lands near zero will read UNDERPOWERED, not 'equivalent', and must not be reported as the latter.",
+      "caveat": "sd 6.7331 is measured on the l4-minus-base contrast. The final arm's contrast may have a different spread, so this is an estimate from the nearest available analogue, not a guarantee."
+    },
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 15.97,
+      "delta": "+0.50 over the half hour, exactly on rate",
+      "elapsed": "42 of 240 min",
+      "projected_completion": "~23:26 local"
+    }
+  },
+  "FINAL_ADAPTER_RESOLUTION_VERIFIED_BY_CODE_2026-12-26_2038": {
+    "question": "the final scoring run must FIND chunk F's adapter inside its input mounts. Seeds and the reconcile gate were already verified; this was the last unchecked link in the final push.",
+    "MECHANISM_READ_NOT_ASSUMED": {
+      "path": "step5_load_only -> ck_in = resolve_resume_root(RESUME_FROM or 'AUTO', arm_name, expected_step=spec['expected_step'])",
+      "finding": "the scoring kernel uses THE SAME resolver as the chain kernel's resume rail -- the one already proven on real data when chunk D printed resume_root_resolved after locating chunk C's checkpoint by filename under the input mount.",
+      "keyed_by": "expected_step, which is the MIDDLE field of each CDS_SCORE_ADAPTERS entry (label:expected_step:digest)."
+    },
+    "THE_OPERATIONAL_CONSEQUENCE": {
+      "statement": "expected_step is the RESOLVER KEY, not merely a label. The reached_step must be read from chunk F's own log; a guessed value does not mislabel a correct result, it fails to resolve.",
+      "failure_is_LOUD_not_silent": "two independent refusals catch a wrong step -- resolve_resume_root finds no matching checkpoint, and if one is found load_chain_checkpoint's step check REFUSES ('records step X, not the N this arm is declared as'), whose own comment says scoring it would file one duration point's numbers under the other's label.",
+      "plus_a_third_gate": "the pinned trainable_digest must round-trip, which is what the docstring calls the difference between 'an adapter loaded' and 'THE adapter that produced the published numbers loaded'."
+    },
+    "TWO_ADAPTERS_MOUNTED_IS_THE_DESIGNED_CASE": {
+      "why_no_ambiguity": "each chain chunk publishes exactly ONE chain_state.pt at its own reached step (verified on chunk D's 20-file output listing), and a Kaggle kernel output carries only what that kernel wrote -- it is NOT transitive, so mounting F does not also surface E's checkpoint.",
+      "already_proven": "the chunk1 scoring run mounted l3 (88287) and l4 (118786) together and resolved both."
+    },
+    "dryrun_boundary_RESTATED": "under STUB_MODEL the reload is SKIPPED and stamped, and the kernel's own comment says a GREEN DRY-RUN IS NOT EVIDENCE THAT THE RELOAD WORKS -- what covers it on Kaggle is the digest gate (seconds) plus the reconcile cells (~9 min). So this verification is by CODE READING, not by a green local run.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 16.47,
+      "delta": "+0.50, exactly on rate",
+      "elapsed": "72 of 240 min",
+      "projected_completion": "~23:26 local"
+    }
+  },
+  "CHUNK_F_STOPS_AT_TARGET_NOT_AT_BUDGET_2026-12-26_2108": {
+    "question": "chunk F needs far fewer steps than its 240-minute budget allows. Does the kernel STOP at the cumulative target, or burn the whole budget? This decides both the quota projection and whether the final step equals the declared target.",
+    "ANSWER_READ_FROM_THE_LOOP": {
+      "mechanism": "the training loop is `for k in range(plan['first_visit'], plan['last_visit_exclusive'])` -- a BOUNDED range derived from link_visit_plan(resume_step, total_steps, ...), so it ENDS at the target by construction. There is no run-until-the-clock-stops branch.",
+      "only_early_exit": "`if mins() > train_cut_min: stop = True; break` -- the wall-clock cut, which is exactly what fired on chunk D.",
+      "and_LINK_TARGET_STEPS_REPLACES_total_steps": "note('link_target_steps', from_steps=total_steps, to_steps=LINK_TARGET_STEPS) -- so total_steps IS 265948 for every link in this chain, which is why E and F need no kernel edit."
+    },
+    "PREDICTION_WITH_ITS_OWN_FALSIFIER": {
+      "measured_rate": "140.42 steps/min (chunk D: 33701 steps in 240.0 min)",
+      "chunk_d_ended": 215870,
+      "chunk_e_projected": 249571,
+      "chunk_f_needs": 16377,
+      "chunk_f_minutes": 117,
+      "chunk_f_hours": 1.94,
+      "falsifier": "if chunk F's log carries a `link_shortfall` note, the chain FELL SHORT and a chunk G is a decision to make. Absence of that note means reached_step == 265948 exactly.",
+      "does_NOT_replace_the_read": "the final expected_step must still be READ from F's log, because it is the RESOLVER KEY (verified 20:38), not merely a label. A prediction is not a measurement."
+    },
+    "QUOTA_PROJECTION_REVISED_DOWNWARD": {
+      "now": 16.97,
+      "plus_E_remaining": 19.27,
+      "plus_F_1.94": 21.21,
+      "plus_scoring_1.80": 23.01,
+      "of": 30.0,
+      "margin_h": 6.99,
+      "what_changed": "F was being budgeted as a full ~4 h chunk; it is ~1.94 h because it stops at the target. The margin is unchanged in practice because the earlier projection already used ~2.0 h for F -- this CONFIRMS that figure rather than revising it."
+    },
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 16.97,
+      "delta": "+0.50, on rate",
+      "elapsed": "102 of 240 min",
+      "projected_completion": "~23:26 local"
+    }
+  },
+  "RESUME_CHECKPOINT_WAS_STALE_AND_IS_REWRITTEN_2026-12-26_2138": {
+    "why_checked": "about 5.5 h of chain remain (E ~1.8 + F ~1.94 + scoring ~1.8). A rate-limit or disconnect ends the turn, so what a FRESH session would read mattered enough to look at.",
+    "WHAT_IT_SAID_AND_WHY_THAT_IS_WORSE_THAN_EMPTY": {
+      "dated": "2026-12-25, one day stale",
+      "its_NEXT_instruction": "'push chunk 1' -- a slug that is already BURNED and recorded in the ledger, against target 141597, which 265948 superseded",
+      "the_hazard": "a stale checkpoint is not a blank one: it reads as current and names a concrete action, so a fresh session resuming from it would re-push a burned slug instead of polling the live chunk. This is the exact failure the resume rail exists to prevent (R11/R14), observed on this project rather than argued from the rail."
+    },
+    "REWRITTEN_TO_THE_LIVE_STATE": {
+      "done": "9 entries -- chunks A-D complete, D's exact end step and digest, the measured rate, E running with its slug and projected finish, the no-kernel-edit fact, the stop-at-target finding, the one-edit scoring readiness, the reconcile gate's own seed, the exercised grading invocation, and the power arithmetic",
+      "next": "9 ordered steps written for a session with NO memory -- invoke the CLI by path and run quota first, poll E, pull only the log with a non-matching pattern, read the HEAD, dry-run expecting exit 3, push F to the verified-free slug with its exact command, score with the one edit naming the step as the RESOLVER key, grade with the recomputed drop list, and the two things not to report",
+      "facts": "5 entries -- where the live record and burned-slug ledger are, the quota projection, the listing-size trap, the queue-time variance, and the frozen-five constraint"
+    },
+    "note": "the checkpoint file itself is gitignored, so this JSON entry is the committed evidence that it was refreshed.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 17.47,
+      "delta": "+0.50, on rate",
+      "elapsed": "132 of 240 min, past halfway"
+    }
+  },
+  "PRE_REGISTERED_PROJECTION_OF_THE_FINAL_CONTRAST_2026-12-26_2208": {
+    "status": "PROJECTION FROM A FIT, NOT A MEASUREMENT. Recorded BEFORE the result so expectations are set in advance; the actual scored number is its falsifier.",
+    "inputs_all_measured": {
+      "slope_whole_chain_RATIFIED": 1.6554,
+      "slope_most_recent_step_REJECTED": -3.3741,
+      "note_on_the_two": "these are the two readings of the stop criterion the owner adjudicated by saying 'lets spend the 11 gpu hours' -- the whole-chain fit said CONTINUE, the most-recent-step said STOP. Projecting on the ratified one while REPORTING both, because the rejected reading predicts the opposite sign and hiding that would make the projection look stronger than the evidence.",
+      "l4_step": 118786,
+      "final_target": 265948,
+      "e_folds": 0.806,
+      "l4_minus_base_measured_tonight": 1.6658,
+      "half_width": 2.9116
+    },
+    "PROJECTIONS": {
+      "under_the_RATIFIED_whole_chain_reading": {
+        "expected_gain_over_l4": 1.334,
+        "projected_final_minus_base": 3.0,
+        "approx_CI95": "[+0.09, +5.91]",
+        "clears_zero": true,
+        "clears_the_3.00_band": false,
+        "reading": "a POSITIVE but MARGINAL result -- the lower bound clears zero by 0.09 points, which is inside anyone's noise. Do not pre-celebrate it."
+      },
+      "under_the_REJECTED_most_recent_step_reading": {
+        "expected_gain_over_l4": -2.719,
+        "projected_final_minus_base": -1.054,
+        "approx_CI95": "[-3.97, +1.86]",
+        "clears_zero": false,
+        "clears_the_3.00_band": false
+      }
+    },
+    "THE_3.000_IS_ARITHMETIC_COINCIDENCE_NOT_MEANING": "1.6658 + 1.3343 = 3.0001 happens to land on EQUIV_POINTS=3.00. The band and the projection are unrelated quantities; the coincidence is noted so nobody reads significance into the match.",
+    "THE_CI_SHOWN_UNDERSTATES_THE_REAL_UNCERTAINTY": "it applies the MEASURED contrast's half-width to a mean that is half PROJECTED. Projecting a gain and adding it to a measured contrast compounds two uncertainties, and only one is in the interval. Treat the shown bounds as a floor on the uncertainty, never a calibrated interval.",
+    "WHAT_THIS_CHANGES": "NOTHING about the plan -- the run is authorized and in flight, and the point of running it is that a projection is not a measurement. What it changes is EXPECTATION: the most likely outcome is positive-but-marginal or indeterminate, NOT a decisive win, and saying so now is cheaper than explaining it after the number lands.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 17.97,
+      "delta": "+0.50, on rate",
+      "elapsed": "162 of 240 min"
+    }
+  },
+  "DISK_IS_NOT_A_BLOCKER_FOR_THE_REMAINING_CHAIN_2026-12-26_2238": {
+    "why_checked": "C: read 4.99 GB free at 17:38 and the remaining steps still need somewhere to put pulled logs. Surfacing disk pressure vaguely is not the same as knowing whether it BLOCKS the work.",
+    "measured": {
+      "C_free_GB": 5.9,
+      "C_total_GB": 476,
+      "percent_used": 99,
+      "note": "marginally BETTER than the 17:38 reading -- about 0.9 GB freed by something else on the box, not by me."
+    },
+    "WHAT_THE_REMAINING_WORK_ACTUALLY_NEEDS": "two more kernel logs at roughly 100 KB each (the non-matching --file-pattern trick keeps the multi-GB data files on Kaggle) plus one small grid pull. Hundreds of kilobytes against 5.9 GB.",
+    "VERDICT": "the chain is NOT disk-blocked. Stated precisely because an undifferentiated '99% full' reads as a hazard to the live work, and it is not one here.",
+    "THE_PENDING_CLEANUP_IN_PROPORTION": {
+      "l4log_MB": 4556,
+      "share_of_free_space": "about 75% of everything free on C:",
+      "if_removed": "C: would go from 5.9 GB to roughly 10.4 GB free",
+      "status": "STILL GATED -- a recursive delete is destructive-local and hard-pauses for the owner. Worth doing, NOT urgent for finishing the chain, and I am not treating the earlier 'let it run' as authorization for it."
+    },
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 18.47,
+      "delta": "+0.50, on rate",
+      "elapsed": "192 of 240 min",
+      "remaining": "about 48 min"
+    }
+  },
+  "THE_PREPUSH_GATE_IS_INDETERMINATE_ON_A_TRAINING_KERNEL_BY_DESIGN_2026-12-26_2308": {
+    "what_it_prints": "run_ledger.py --check on the chain training kernel returns verdict INDETERMINATE_NO_CELLS, n_intended 0, exit 0.",
+    "WHY_THAT_IS_CORRECT_AND_NOT_A_FAILURE": "the duplicate-work gate works by enumerating the SCORING CELLS a kernel would produce and comparing them against committed grids. A training kernel declares no SEED_LIST and no SET_LIST because it produces an adapter, not cells -- so there is nothing to compare and the honest answer is 'this check cannot speak to it', which is what it says in its own notes.",
+    "THE_CHECK_THAT_ACTUALLY_BINDS": "the hand-written slug ledger. Verified this tick: wiki/kaggle_run_ledger.json holds 31 runs, last three are chunks C, D, E in order, and BOTH remaining slugs -- glm-cds-chain-l4-chunk-f and glm-cds-scoreonly-final -- are FREE.",
+    "WHY_RECORD_IT": "a session that reads INDETERMINATE as a red gate stalls in front of a push that is actually clear. The reverse error is worse and is not available here: the verdict never says CLEAR, so it cannot wave a duplicate through.",
+    "status_at_check": {
+      "chunk_e": "RUNNING",
+      "quota_used_h": 18.98,
+      "delta": "+0.51, on rate",
+      "elapsed": "222 of 240 min",
+      "remaining": "about 18 min"
+    }
+  },
+  "CHUNK_E_COMPLETE_AND_CHUNK_F_PUSHED_2026-12-26_2338": {
+    "chunk_e": {
+      "status": "COMPLETE",
+      "resumed_from_step": 215870,
+      "resume_proof": "adapter_roundtrip_verified digest 8b30d753d4ae8a11 -- proves the module held chunk D's trained weights, not a fresh draw and not a correctly-shaped wrong module",
+      "reached_step": 252870,
+      "target": 265948,
+      "short_by": 13078,
+      "why_short": "budget-bound: the 240.00-min wall-clock cut fired, which is EXPECTED on every link but the last",
+      "new_checkpoint_digest": "e1ab6f88c652fc7a",
+      "at_step": 252870,
+      "selfverify": {
+        "reload_ok": true,
+        "rng_cpu_roundtrip": true,
+        "rng_cuda_roundtrip": true
+      },
+      "loss_trace_caveat": "first 4.4589 last 6.4239 -- the kernel's own note stands: a teacher-forced loss move is NOT evidence about free-running generation, and it is NOT the result.",
+      "head_of_log_read_too": "clean -- it located chunk D's 9-file output and the 39-file genome dataset; no misconfiguration at the head, which is where a failing harness puts its diagnosis"
+    },
+    "MY_PROJECTION_WAS_LOW_AND_THE_RATE_IS_REVISED": {
+      "projected_reach": 249571,
+      "actual_reach": 252870,
+      "delta_steps": 3299,
+      "rate_used": 140.42,
+      "rate_measured_this_link": 155.5,
+      "measured_as": "37,000 steps between resume and cut over about 238 min of training",
+      "consequence": "REDUCES the remaining cost -- chunk F needs 13,078 steps at ~155/min = about 84 min of training inside a 240-min budget, so roughly 1.5 h billed rather than the 1.94 h previously budgeted."
+    },
+    "chunk_f": {
+      "slug": "glm-cds-chain-l4-chunk-f",
+      "pushed": "2026-12-26 23:38 local",
+      "kernel_sha256_16": "ff8a34a599ee40ad",
+      "edits_required": "NONE -- LINK_TARGET_STEPS is the ABSOLUTE final target (265948) and RESUME_FROM is AUTO, so the same bytes serve every link",
+      "dryrun": "exit 3, the correct result: the AUTO-resume rail REFUSED because no predecessor checkpoint exists on this laptop. The rail fired as a RESULT, not a crash.",
+      "sources": [
+        "notebook glm-cds-chain-l4-chunk-e",
+        "dataset glm-cds-corpus-genomes"
+      ],
+      "THE_FALSIFIER_FOR_THIS_LINK": "F has 240 min of budget for an 84-min job, so it should terminate AT 265948 and emit NO link_shortfall. A shortfall note in F's log means the chain fell short of its schedule, and whether to add a chunk G is then a decision to SURFACE, not to assume."
+    },
+    "quota": {
+      "used_h": 19.28,
+      "remaining_h": 10.72,
+      "refresh": "2027-01-02",
+      "projected_remaining_spend": "F about 1.5 h + scoring about 1.8 h = about 3.3 h, ending near 22.6 of 30.00"
+    }
+  },
+  "THE_ARM_LABEL_IS_DECORATIVE_AND_THAT_IS_WHERE_THE_RISK_MOVES_2026-12-27_0008": {
+    "what_was_checked": "whether anything downstream derives a NUMBER from the arm label string, since the final arm needs a name and the existing ones look like l3_88287 / l4_118786 -- a name that encodes its own step.",
+    "measured": "grade_cds_duration_nway.py parses NO step from any label and computes no e-folds at all. It is a pure paired contrast between two named arms, generic over --minuend/--subtrahend by its own comment. No int() or float() is ever applied to an arm, label or key.",
+    "non_vacuity": "531 lines, 'minuend' appears 13 times, 'arm' 41 times -- so the grep examined real content rather than silently matching nothing.",
+    "THE_CONSEQUENCE_AND_IT_IS_THE_OPPOSITE_OF_THE_OBVIOUS_ONE": "because the label is a dictionary key and nothing more, a label whose embedded number DISAGREES with the checkpoint's real step cannot be caught by any machine. The three gates in the scoring kernel all check expected_step -- the RESOLVER key -- and none of them looks at the name.",
+    "SO_THE_RULE": "DERIVE the final label from F's reported reached_step, never from the 265948 target. If F stops short for any reason, a label reading l5_265948 beside a checkpoint at a different step is a silently false record that grades perfectly.",
+    "family": "this is the same class as 'a component's name is a hypothesis about its behaviour' -- the name is not checked, so it must be written from the measurement.",
+    "status_at_check": {
+      "chunk_f": "QUEUED",
+      "quota_used_h": 19.28,
+      "queue_is_unbilled": "confirmed -- quota unchanged across 30 min of queue",
+      "queue_variance": "80 min to 3.5 h on the only two samples, so 30 min is unremarkable"
+    }
+  },
+  "DROP_LIST_FIXED_IN_ADVANCE_AND_A_VACUOUS_CHECK_CAUGHT_2026-12-27_0038": {
+    "THE_DEFECT_FIRST_BECAUSE_IT_IS_THE_LESSON": {
+      "what_happened": "my first extraction of the scoring seed list used a non-greedy pattern that stopped at the first quote and captured NOTHING. The run then printed 'scoring seeds absent from base: 0' and a drop list of all 46.",
+      "why_it_is_dangerous": "the absent-count read GREEN -- but it was green because the set was EMPTY, not because the seeds pair. A universal check over an empty set always passes.",
+      "it_was_caught_by_ARITHMETIC_not_by_reading": "23 scoring seeds against 46 base must leave 23 dropped; the broken run claimed 46 dropped, which cannot reconcile. The fixed version asserts the extraction found something, prints how many seeds it actually checked, and reconciles the parts against the whole.",
+      "family": "same class as 'a universal quantifier over an empty set is a pass' and 'a test that errors looks like a finding'."
+    },
+    "THE_REAL_ANSWER": {
+      "scoring_seeds": 23,
+      "base_cds_seeds": 46,
+      "scoring_seeds_absent_from_base": 0,
+      "non_vacuity": "the pairing check examined 23 seeds, not zero",
+      "drop_list": [
+        11,
+        131,
+        137,
+        139,
+        149,
+        151,
+        157,
+        163,
+        167,
+        173,
+        179,
+        181,
+        191,
+        193,
+        197,
+        199,
+        211,
+        223,
+        227,
+        229,
+        233,
+        239,
+        241
+      ],
+      "drop_count": 23,
+      "arithmetic": "46 - 23 = 23, reconciles",
+      "seed_11_is_correctly_dropped": "it is the extra seed the l3 arm carries and the l4 arm does not"
+    },
+    "WHY_THIS_MATTERS_NOW": "the drop list is DETERMINED by the kernel's fixed seed list, so it is knowable BEFORE the scoring run. Settling it here means grade time is mechanical, and a pairing problem would have surfaced now rather than after 1.8 h of GPU. The 23 flags match the count exercised at 20:08.",
+    "A_STALE_COMMENT_NOTED_NOT_FIXED": "the line above the seed list reads 'Default is Arm A's five' while the list holds 23. Prose drift beside live data; it changes no behaviour and the kernel is byte-frozen mid-chain, so it is recorded rather than edited.",
+    "status_at_check": {
+      "chunk_f": "QUEUED for about an hour",
+      "quota_used_h": 19.28,
+      "queue_unbilled": "confirmed again",
+      "queue_range_seen": "80 min to 3.5 h over two samples, so an hour is unremarkable"
+    }
+  },
+  "THE_SECOND_SCORING_DEPENDENCY_IS_VERIFIED_BY_A_COMPLETED_RUN_2026-12-27_0108": {
+    "the_dependency": "the scoring run attaches TWO notebooks, not one: the finished chain link AND the older glm-cds-chain-l3, whose checkpoint the reconcile gate reloads. If l3's output were gone, scoring would queue, spend its slot and then refuse.",
+    "what_was_checked": {
+      "glm-cds-chain-l3": "COMPLETE and its output is still retrievable",
+      "glm-cds-scoreonly-chunk1": "COMPLETE"
+    },
+    "WHY_THE_SECOND_LINE_IS_THE_REAL_EVIDENCE": "the chunk1 scoring run SCORED l3_88287 by attaching this exact notebook, and its grid holds 24 committed l3 cells. That proves the checkpoint was reachable AND loadable from an attached-source mount in a real completed run -- which a file listing cannot show, since a listing establishes only that a name appears.",
+    "A_WRONG_TURN_WORTH_RECORDING": "I first reached for a file listing and guessed two API method names that do not exist in this CLI version. Two failed guesses is the signal to stop hunting the surface and ask what already answers the question -- a completed run on the real boundary outranks any listing, and it was already in hand.",
+    "related_standing_lesson": "a listing size field is not the file size, and presence by NAME is all a listing establishes.",
+    "chunk_f_live": {
+      "status": "RUNNING",
+      "started_about": "00:43 local, inferred from quota moving +0.42 h across the interval",
+      "quota_used_h": 19.7,
+      "expected_complete": "about 02:10 local, from 13,078 steps at the measured 155 steps/min",
+      "projected_quota_after_f": "about 20.8 of 30.00, then scoring takes it to about 22.6"
+    }
+  },
+  "THE_SCORING_SPEC_HAS_THREE_FIELDS_AND_ONLY_THE_LABEL_IS_UNCHECKED_2026-12-27_0138": {
+    "question": "last tick established the GRADER ignores arm labels. The scoring kernel's resume RESOLVER is a different component, so the same conclusion could not be inherited -- its own comment says l1 and l3 checkpoints are BOTH arm 'cond', which raised the possibility that the label is matched against the checkpoint's recorded arm.",
+    "answer": "it is not. step5_load_only hardcodes arm_name='cond' (line 15 of its body) and reads spec['label'] into a SEPARATE variable used only for printing and refusal text. So the label is decorative in the scoring kernel too.",
+    "how_AUTO_actually_resolves": "os.walk the whole input mount for chain_state.pt BY NAME, then disambiguate on the checkpoint's OWN recorded arm and step -- its docstring says explicitly 'rather than by a path convention', because a dataset attached as a source was measured NOT to appear at the predictable path. So attaching the finished link works whatever its slug is.",
+    "THE_THREE_FIELDS_AND_WHICH_ARE_ENFORCED": {
+      "expected_step": "HARD -- it is the resolver key; a wrong step selects nothing and the run refuses",
+      "trainable_digest": "HARD -- `if not got.startswith(spec['digest']): raise SystemExit` compares the RELOADED weights against the supplied pin, so a wrong digest refuses rather than shipping",
+      "label": "UNCHECKED -- display only, in both the kernel and the grader"
+    },
+    "WHY_THIS_SHARPENS_YESTERDAY_RULE": "the rule (derive the label from the finished link's REPORTED reached_step, never from the target) is unchanged, but its reason is stronger than 'a gate will catch a mistake'. NOTHING catches the label, while both the step and the digest are caught hard. The label is the single field where an error is silent, which is exactly where discipline has to stand in for enforcement.",
+    "note_on_digest_form": "the comparison is startswith, so a 16-character prefix is a valid pin.",
+    "chunk_f_live": {
+      "status": "RUNNING",
+      "quota_used_h": 20.21,
+      "delta_this_interval_h": 0.51,
+      "elapsed_min_approx": 55,
+      "expected_complete": "about 02:10 local",
+      "health": "climbing quota under RUNNING is the working signature; a flat quota under RUNNING is the stall signature"
+    }
+  },
+  "WHAT_THE_58_SECOND_DRYRUN_GATES_BEFORE_THE_FINAL_PUSH_2026-12-27_0208": {
+    "ran": "uv run python scripts/kaggle/dryrun_kernel.py scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py --hf-home <cache>",
+    "result": "exit 0 in 58.36 s; 23 seeds x 2 arms = 46 cells synthesized; every verdict stamped SYNTHETIC",
+    "GREEN_MEANS_THE_PLUMBING_RAN_NOT_THAT_THE_ARM_IS_RIGHT": "its verdict came from canned results and is stamped SYNTHETIC, so it is not a result.",
+    "COVERED_so_a_bad_edit_is_caught_LOCALLY": [
+      "the adapter-spec FORMAT parses (label:expected_step:trainable_digest), including the digest charset and the duplicate-digest refusal",
+      "the 23-seed list is consumed and each seed produces a cell",
+      "steps 6 and 7 plumbing end to end",
+      "THE RECONCILE ARM-MEMBERSHIP REFUSAL FIRES EVEN UNDER THE STUB -- it sits BEFORE the stub skip, on the stated ground that 'a gate that silently skips its own cell verifies nothing'. So dropping l3_88287 while editing the final arm in IS caught locally, which was the one way the edit could break that gate."
+    ],
+    "NOT_COVERED_so_these_are_caught_only_REMOTELY": [
+      "the reconcile NUMERIC comparison -- skipped under the stub by design and announced as reconcile_SKIPPED_under_stub, because comparing a canned result to the committed record would compare the record against the stub",
+      "adapter RESOLUTION -- the stub has no trained adapter to load, so neither the step resolver nor the pinned-digest hash runs"
+    ],
+    "CONSEQUENCE_FOR_THE_EDIT": "the step and the digest must be transcribed from the finished link's own log exactly, because no local gate can see them. Both are refused HARD on Kaggle (a wrong step selects nothing; a wrong digest fails the startswith comparison against the reloaded weights), so a mistake costs a refusal rather than a wrong number -- but it costs the slot.",
+    "chunk_f_live": {
+      "status": "RUNNING at 02:08",
+      "quota_used_h": 20.7,
+      "billed_so_far_h": 1.42,
+      "elapsed_min_approx": 85,
+      "needed_min_approx": 86,
+      "expect": "COMPLETE by the next tick"
+    }
+  },
+  "THE_CHAIN_IS_COMPLETE_AND_THE_FINAL_SCORING_RUN_IS_PUSHED_2026-12-27_0238": {
+    "chunk_f": {
+      "status": "COMPLETE",
+      "billed_h": 1.53,
+      "wallclock_min": 91.6,
+      "resumed_from_step": 252870,
+      "resume_digest_matched_chunk_E": "e1ab6f88c652fc7a",
+      "n_steps_this_link": 13078,
+      "REACHED_STEP": 265948,
+      "target_step": 265948,
+      "FALSIFIER": "PASSED -- zero link_shortfall notes, PROVEN NON-VACUOUS: every sibling note is present in the same log (chain_checkpoint_written 2, trained 2, chain_resumed 1, link_visit_plan 1, adapter_roundtrip_verified 1) while link_shortfall is 0, so the zero is a real absence and not a failed pattern",
+      "final_checkpoint": {
+        "at_step": 265948,
+        "arm": "cond",
+        "trainable_digest": "ab50e376764a1f9b",
+        "selfverify_reload_ok": true
+      }
+    },
+    "A_TRAP_CAUGHT_IN_THE_READING": "the log carries TWO chain_checkpoint_written notes. The FIRST is at_step 1, arm 'preflight', digest 76be353b50a06226 -- a preflight artifact, not the arm's. Taking the first match, or reading with head, would have pinned a preflight checkpoint as the final adapter. The real one is the SECOND: at_step 265948, arm 'cond', digest ab50e376764a1f9b. Match on the ARM, never on position.",
+    "ALSO_A_FAILED_PATTERN_CAUGHT_THE_SAME_WAY": "my first note-extraction regex expected unescaped quotes, but the notes live inside JSON data strings where quotes are escaped, so it returned EMPTY -- indistinguishable from 'these notes do not exist'. Found by asking whether the falsifier's zero had examined anything, and answered with plain-substring counts of the sibling notes.",
+    "the_edit_made": {
+      "file": "scripts/kaggle/glm_cds_scoreonly_chunk1_kernel.py",
+      "line": 146,
+      "from": "l4_118786:118786:a26b9e79edb891b2",
+      "to": "l4_265948:265948:ab50e376764a1f9b",
+      "l3_retained": "yes -- the reconcile gate refuses when the arm it names is not scored",
+      "label_derivation": "from the REPORTED reached_step. Here the reported step equals the target, so the label would have been right either way -- the rule still held and cost nothing."
+    },
+    "dryrun": "exit 0; both arms parsed; the kernel announced reconcile_VACUOUS {declared 1, compared 0} itself rather than letting a skipped comparison read as a pass",
+    "duplicate_work_gate": {
+      "verdict": "WARN_PARTIAL_OVERLAP",
+      "n_intended": 46,
+      "n_covered": 23,
+      "n_novel": 23,
+      "arms_fully_covered": [
+        "l3_88287"
+      ],
+      "arms_wholly_novel": [
+        "l4_265948"
+      ],
+      "why_benign": "the covered half IS the reconcile anchor, which the gate requires to be scored; it doubles as a 23-seed reproduction check of the instrument rather than pure cost"
+    },
+    "pushed": "https://www.kaggle.com/code/emanueleebrahimi/glm-cds-scoreonly-final",
+    "quota": {
+      "used_h": 20.81,
+      "remaining_h": 9.19,
+      "scoring_estimate_h": 1.8,
+      "projected_end_h": 22.6
+    }
+  },
+  "THE_GRADER_PREFLIGHT_PASSED_AND_A_GRADER_CANNOT_STAMP_ITS_OWN_OUTPUT_SYNTHETIC_2026-12-27_0308": {
+    "what_was_done": "built a SYNTHETIC final grid in the session scratchpad by relabelling the anchor arm's cells to l4_265948, then ran the grader with the EXACT invocation planned for the real grid.",
+    "result": "exit 0. The grader accepted l4_265948 as --minuend, parsed all 23 --drop-seed flags and the single --drop-reason, read --fresh-subtrahend, wrote --out, and emitted a full verdict naming the new arm correctly in its DIRECTION line.",
+    "the_drop_FIRED_and_that_is_proven": "the synthetic arm carried 24 seeds and the primary reports n=23, so exactly one seed (11) was removed. A drop list that removed nothing would have reported 24.",
+    "so_grade_time_is_mechanical": "nothing about the new arm name, the flag set or the drop list needs discovering after the real grid lands.",
+    "THE_FINDING_WORTH_KEEPING": {
+      "observation": "the synthetic run's output is INDISTINGUISHABLE IN SHAPE from a real result -- a mean, a CI, a half-width, two rule verdicts and a confident DIRECTION sentence -- and it reproduced +2.6670, which is EXACTLY the Block-A figure this project forbids publishing. Correct for a grid built from relabelled anchor cells, and a live demonstration of the trap.",
+      "the_asymmetry": "the KERNEL's dry-run stamps SYNTHETIC_DRYRUN into its own output because the kernel knows it is stubbed. THE GRADER CANNOT: synthetic-ness lives in its INPUT, not in its code, so it has no way to know and no field that announces it.",
+      "consequence": "the only reason this artifact is identifiable is that the marker rides in --drop-reason, which the grader echoes, plus the input path it records. A neutral drop-reason would have produced a file readable as a genuine verdict.",
+      "rule": "when pre-flighting a GRADER on synthetic input, carry the marker in a field the grader ECHOES (--drop-reason here) and name the file SYNTHETIC. Do not rely on the input grid's own record field -- it is not propagated."
+    },
+    "artifacts": "session scratchpad only, named SYNTHETIC_final_grid.json and SYNTHETIC_verdict.json; never in the repo, never committed",
+    "scoring_run": {
+      "status": "QUEUED at 03:08",
+      "quota_used_h": 20.81,
+      "queue_is_unbilled": "confirmed again -- flat across the interval",
+      "queue_samples_so_far_min": [
+        80,
+        210,
+        30
+      ],
+      "note": "30 minutes queued is unremarkable against those samples"
+    }
+  },
+  "THE_RECONCILE_PIN_IS_SOURCED_AND_COMPARED_AS_FLOATS_2026-12-27_0338": {
+    "why_checked": "the reconcile gate pins three literal values for the anchor arm at seed 11 and REFUSES unless the re-score reproduces them. A pin that disagreed with the grid it came from would make a CORRECT run refuse and burn the slot.",
+    "pin_vs_committed_grid": {
+      "pinned": "l3_88287:11:0.92400:0.99770:0.62260",
+      "committed_cell_l3_88287|cds|11_codon": {
+        "model": 0.924,
+        "null": 0.9977,
+        "ceiling": 0.6226
+      },
+      "verdict": "MATCHES -- the pin is sourced from the committed grid, not invented, and it reads the PRIMARY (codon) mode"
+    },
+    "A_NEAR_MISS_WORTH_RECORDING": {
+      "observation": "the grid stores 0.924 while the pin writes 0.92400 -- numerically identical, TEXTUALLY NOT. A string comparison would have made a correct run refuse on trailing-zero padding alone.",
+      "resolution": "it casts both sides to float and tests abs(delta) <= 1e-6, so the padding is harmless. Checked in the code rather than assumed."
+    },
+    "WHAT_A_RECONCILE_REFUSAL_WOULD_MEAN": "the tolerance (1e-6) is TIGHTER than the grid's stored 4-decimal precision, so the comparison is effectively exact at stored resolution. If the run refuses here it is NOT a plumbing defect -- it is a RESULT about cross-session scoring determinism on different GPU instances, and should be diagnosed and reported as one. The project's determinism claim was retracted once and RESTORED on 2026-12-19; this gate is the live test of it.",
+    "scoring_run": {
+      "status": "QUEUED at 03:38",
+      "queued_min": 60,
+      "quota_used_h": 20.81,
+      "queue_samples_min": [
+        80,
+        210,
+        30,
+        60
+      ],
+      "assessment": "within range; queue remains unbilled"
+    },
+    "everything_downstream_now_precleared": [
+      "adapter spec format + contents",
+      "dry-run plumbing",
+      "duplicate-work gate",
+      "grader invocation flags on a synthetic grid",
+      "the 23-seed drop list",
+      "power limits",
+      "the pre-registered projection",
+      "and now the reconcile pin"
+    ]
+  },
+  "THE_BLOCK_A_EXCLUSION_IS_STRUCTURAL_NOT_ENFORCED_BY_THE_DROP_FLAGS_2026-12-27_0408": {
+    "why_checked": "the planned grading passes 23 --drop-seed flags, but the final run scores a DIFFERENT 23 seeds. Whether the flags remove anything is a measurable question, and I carry a RETRACTED claim on exactly this point ('--drop-seed 11 removes nothing'), so it was measured rather than reasoned.",
+    "measured": {
+      "drop_list_n": 23,
+      "new_run_seed_list_n": 23,
+      "overlap_drop_vs_new_run": 0,
+      "base_arm_n": 46,
+      "base_AND_drop": 23,
+      "base_AND_new_run": 23,
+      "base_is_exactly_the_disjoint_union": "23+23=46, no overlap, no extras -- the base arm was built to span BOTH blocks",
+      "pairable_new_run_AND_base": 23,
+      "removed_by_drop_flags": 0,
+      "surviving_primary_n": 23,
+      "new_run_seeds_absent_from_base": 0
+    },
+    "THE_FINDING": "the drop flags remove ZERO cells from this primary. What keeps the read cells out of the headline is the SEED LIST COMPILED INTO THE KERNEL, not the grader's flags. The exclusion is achieved BY CONSTRUCTION in the experiment design. Describe its provenance that way; re-running the grading WITHOUT the flags would yield an identical number, so the flags are not what protects the result.",
+    "WHY_THE_FLAGS_STAY": "harmless; they carry the --drop-reason string that marks provenance (the only identifying mark a grader can emit, per the 0308 finding); and they WOULD fire if the final grid unexpectedly carried an excluded seed. An inert backstop is fine -- claiming it as the mechanism is not.",
+    "WHAT_THIS_CONFIRMS_ABOUT_POWER": "pairable n = 23 EXACTLY, which is the n the half-width 2.9116 was computed for. All 23 new-run seeds are present in base (0 missing) -- had one been absent, n would fall to 22 and the interval would widen. A real check, not a formality.",
+    "NOT_YET_DONE": "this is verified against the committed base grid and the PLANNED seed list. Re-verification against the REAL final grid still stands -- the chunk1 anchor arm carried 24 seeds (23 + the reconcile seed 11), so the final anchor arm will likely do the same while the minuend carries 23.",
+    "scoring_run": {
+      "status": "QUEUED at 04:08",
+      "queued_min": 90,
+      "quota_used_h": 20.81,
+      "queue_samples_min": [
+        30,
+        60,
+        80,
+        90,
+        210
+      ]
+    },
+    "trap_hit_again": "cp1252 stdout raised UnicodeEncodeError on a set-intersection symbol; ASCII-only output is the standing fix"
+  },
+  "THE_SCORING_RUN_STARTED_AND_THE_BUDGET_TOLERATES_ANY_PLAUSIBLE_DURATION_2026-12-27_0438": {
+    "status": "RUNNING at 04:38 (first non-QUEUED reading)",
+    "quota_h": {
+      "at_push_0238": 20.81,
+      "at_0438": 21.1,
+      "delta": 0.29
+    },
+    "derived": {
+      "billed_minutes_so_far": 17.4,
+      "inferred_start": "~04:20 local",
+      "queue_duration_min": 102,
+      "queue_samples_min": [
+        30,
+        60,
+        80,
+        90,
+        102,
+        210
+      ],
+      "billing_tracks_wallclock": "0.29 h billed over ~17 min of RUNNING -- roughly 1:1, as expected"
+    },
+    "I_TRIED_TO_GROUND_THE_1.8_HOUR_ESTIMATE_AND_STOPPED": {
+      "why": "I had restated 'expected ~1.8 h' for several ticks; the record carries final_scoring_hours 1.8 but not its derivation. The comparable run (glm-cds-scoreonly-chunk1, same shape: 2 arms x 23 seeds) COMPLETED, so its real cost should be recoverable.",
+      "routes_tried": [
+        "note-name regex over the chunk1 log -- returned nothing AND cell counts 0, the signature of a wrong guess rather than an absence",
+        "timing-token extraction -- 'elapsed' occurs 1175x but context extraction returned nothing",
+        "local output-file mtimes -- these date MY PULL, not the run, so they cannot time it"
+      ],
+      "decision": "STOPPED rather than guess a third time, per the standing lesson that two failed guesses is the signal to stop hunting a surface and ask what already answers the question.",
+      "honest_status": "the 1.8 h figure's provenance is UNRESOLVED by these routes. Do not restate it as measured."
+    },
+    "WHY_IT_IS_MOOT_FOR_THE_DECISION": "8.90 h remain. Even a FOUR-hour run -- more than double any estimate -- lands near 25.1 of 30 with margin. The budget tolerates any plausible duration for this shape, so grounding the estimate is not on the path to any decision. Kaggle's own session ceiling is the backstop; the longest completed session measured here was 8.57 h, self-terminating at its own 8.0 h design ceiling.",
+    "healthy_signature_confirmed": "RUNNING with quota climbing is the healthy pair; flat quota under RUNNING would be the stall signature and is NOT what this shows."
+  },
+  "THE_STATUS_ENDPOINT_RETURNED_A_TRANSIENT_PERMISSION_ERROR_THAT_BLAMED_THE_SLUG_2026-12-27_0508": {
+    "what_happened": "kernels status returned: \"Cannot access kernel ... (Permission 'kernels.get' was denied). The most likely cause is a wrong kernel slug ... It can also occur if the notebook is private.\" -- for a slug that had returned RUNNING 30 minutes earlier and that I pushed myself.",
+    "verdict": "TRANSIENT. Three retries 4s apart all returned RUNNING. The error's own diagnosis was WRONG.",
+    "WHY_THE_MISLEADING_HALF_IS_DANGEROUS_HERE": "a session that believed 'wrong kernel slug' could conclude the push landed on a bad name and PUSH A NEW SLUG -- spending a submission and possibly duplicating a live job, against the standing rule never to re-push a burned slug. The error text actively argues for the costliest wrong action.",
+    "THE_THREE_DISCRIMINATORS_THAT_SETTLED_IT": [
+      "quota exit 0 with real numbers -> AUTH IS FINE, so the denial is not credentials (the standing rule 'always run quota as the auth discriminator before believing any slug error' FIRED CORRECTLY and prevented the wrong conclusion)",
+      "quota CLIMBING at the normal rate (21.10 -> 21.61 h, +0.51 over 30 min) -> the job is ALIVE AND BILLING. This is the stronger signal: it is a DIFFERENT endpoint measuring a DIFFERENT thing, and a billing meter moving means compute is actually being consumed, which no status string can override.",
+      "three retries -> transient, not sticky"
+    ],
+    "generalizable": "a status endpoint can fail while the work continues. Prefer a signal that measures the WORK (the billing meter) over one that reports ABOUT the work (a status string), and never act on an error message's self-diagnosis when a cheaper independent check can contradict it.",
+    "timing": {
+      "quota_at_0508_h": 21.61,
+      "billed_since_push_h": 0.8,
+      "elapsed_since_start_min": 48,
+      "billing_tracks_wallclock": "0.80 h billed vs ~48 min elapsed since the ~04:20 start -- 1:1 again, third confirmation",
+      "remaining_h": 8.39
+    },
+    "note_on_the_first_reading": "in the same command the quota grep ALSO printed nothing, so both calls in that message likely hit the same blip. The second, unfiltered quota call succeeded immediately."
+  },
+  "MY_OWN_PULL_NOTE_WAS_WRONG_AND_THE_INTERFACE_I_HUNTED_WAS_A_SUBCOMMAND_ALL_ALONG_2026-12-27_0538": {
+    "trigger": "the run is ~78 min in and the next tick is a plausible finish, so I re-read my own recorded next-step rather than discovering it under time pressure.",
+    "WHAT_I_HAD_WRITTEN_AND_WHY_IT_IS_WRONG": {
+      "note": "'kernels output ... -o (no file-pattern; the grid IS the data file)'",
+      "wrong_part_1": "the kernel emits ONLY per-cell arm_*.json files -- 47 of them in the comparable pull -- and NO grid. The grid.json sitting in that directory is the LOCALLY ASSEMBLED one (it matches the documented --out grid.json), not a download.",
+      "wrong_part_2": "the documented pull USES a pattern: --pattern 'arm_.*\\.json'. My note said no pattern.",
+      "cost_avoided": "following my own note would have pulled without a pattern and then hunted for a grid file the kernel never writes -- at the exact moment the result lands."
+    },
+    "THE_CORRECTED_TWO_STEP": [
+      ".venv/Scripts/python.exe scripts/kaggle_push_poll.py pull emanueleebrahimi/glm-cds-scoreonly-final <dir> --pattern 'arm_.*\\.json'",
+      ".venv/Scripts/python.exe scripts/build_cds_grid_from_arms.py --dir <dir> --out <dir>/grid.json",
+      "then grade <dir>/grid.json with the pre-flown invocation"
+    ],
+    "verified_not_assumed": {
+      "subcommands": [
+        "push",
+        "status",
+        "pull",
+        "files",
+        "logs"
+      ],
+      "pull_signature": "pull [-h] [--pattern PATTERN] slug dest",
+      "pattern_is_a_regex": "the help says so explicitly -- 'not a glob'",
+      "why_verified": "the docstring could have been stale; I checked --help rather than trusting prose, and the earlier 'the documented usage is wrong' claim about this same script was RETRACTED, so prose here is right but still worth confirming"
+    },
+    "THE_SHARPER_FINDING": "a `files` subcommand EXISTS on this script -- and that is the interface I failed to find at 01:08 by guessing two nonexistent KaggleApi method names. The answer was a subcommand of a wrapper I already use every tick. I was searching the vocabulary of the REMOTE API instead of checking what this repo's own tooling already offers. Same shape as the standing rule to index by the resource you are TOUCHING rather than the capability you are BUILDING.",
+    "timing": {
+      "quota_h": 22.1,
+      "billed_since_push_h": 1.29,
+      "elapsed_min": 78,
+      "remaining_h": 7.9,
+      "billing_tracks_wallclock": "1.29 h billed vs ~78 min elapsed -- 1:1, fourth confirmation"
+    }
+  },
+  "THE_SCORING_KERNEL_CAN_TRUNCATE_ON_TIME_AND_SAYS_SO_LOUDLY_2026-12-27_0608": {
+    "why_asked": "the run just passed the (ungrounded) 1.8 h estimate and kept going. If the kernel carries its own time budget, a partial grid with fewer than 46 cells would change the seed count and therefore the POWER -- and I would need to tell truncation from failure.",
+    "measured": {
+      "TRAIN_BUDGET_MIN": "resolves to None in the scoring kernel (defaults to '0'), correctly -- it is score-only",
+      "TIME_BUDGET_MIN": 430.0,
+      "budget_hours": 7.17,
+      "elapsed_h_now": 1.79,
+      "enforced_not_vacuous": "line 1923 carries a live `if mins() > TIME_BUDGET_MIN:` inside the cell loop -- checked, because a declared-but-unread budget is the vacuous pattern",
+      "headroom": "it would have to run ~4x longer than now to fire"
+    },
+    "WHAT_A_TRUNCATION_PRODUCES_AND_WHY_IT_IS_SAFE": {
+      "mechanism": "the kernel precomputes the expected cell set and tracks done_cells; on budget-exceeded it writes STATE['scoring_incomplete'] with at_min / n_expected / n_scored / n_missed / arms_affected, and emits a scoring_cut_by_budget note",
+      "verbatim_consequence_string": "this run cannot support an arm-to-arm comparison for the affected arms; status must NOT read COMPLETE",
+      "verdict": "LOUD, not silent. The failure I was worried about -- a partial grid quietly changing n -- is structurally prevented by a named marker in both the log and STATE."
+    },
+    "THE_LOOP_ORDER_ALREADY_IMPLEMENTS_A_STANDING_LESSON": "the cell loop is SEED-MAJOR (for seed -> for arm -> for set), so a cut drops the LAST SEEDS ACROSS BOTH ARMS rather than one whole arm. The paired comparison stays balanced with fewer pairs. That is exactly the recorded rule about ordering a budget-truncated grid so a cut costs REPLICATES, not CONDITIONS -- already built in here, not something I need to add.",
+    "ADDED_TO_THE_PRE_GRADE_CHECKLIST": "before trusting the assembled grid, grep the pulled log for `scoring_cut_by_budget` AND `scoring_incomplete`. A clean grid plus either marker means the run truncated; n must then be re-derived from the ACTUAL cells, not assumed to be 23.",
+    "timing": {
+      "quota_h": 22.6,
+      "billed_since_push_h": 1.79,
+      "elapsed_min": 108,
+      "remaining_h": 7.4,
+      "billing_tracks_wallclock": "1.79 h billed vs ~108 min elapsed -- 1:1, fifth confirmation",
+      "note": "the 1.8 h estimate is now EXCEEDED and the run continues; this is not a concern (the budget tolerates far more) but it does retire the estimate as a predictor"
+    }
+  },
+  "THE_ASSEMBLY_STEP_IS_VERIFIED_AGAINST_REAL_FILES_AND_THE_BUDGET_COVERS_A_MAXIMAL_RUN_2026-12-27_0638": {
+    "why": "every link in the collection->grading chain was verified except the ASSEMBLER itself. The comparable run's 47 real per-cell files are on disk, so the step could be tested end-to-end for free rather than trusted.",
+    "method": "ran scripts/build_cds_grid_from_arms.py over .chunk1_pull_2026-12-25 into SCRATCH (never over the committed artifact) and diffed every codon number against wiki/glm_cds_scoreonly_chunk1_grid_2026-12-25.json",
+    "result": {
+      "cells_reassembled": 47,
+      "cells_committed": 47,
+      "key_sets_identical": true,
+      "codon_numbers_compared": 141,
+      "numbers_that_differ": 0,
+      "arms": [
+        "l3_88287",
+        "l4_118786"
+      ],
+      "verdict": "ASSEMBLER REPRODUCES THE COMMITTED TABLE EXACTLY"
+    },
+    "SCOPE_STATED_BECAUSE_EXACT_REPRODUCTION_IS_NOT_EVIDENCE_OF_CORRECTNESS": "a deterministic wrong path reproduces perfectly. What this verifies is that the ASSEMBLY STEP is faithful to its inputs and that MY INVOCATION of it is correct -- the command I will run tonight is the one that produced the committed artifact, same arguments. Whether the NUMBERS are right rests on the reconcile gate, a separate guard already verified at 03:38.",
+    "free_corollary": "per-cell filenames are arm_<label>_<set>_s<seed>.json (e.g. arm_l3_88287_cds_s101.json), so tonight's longer label l4_265948 parses identically -- same shape, different digits. No label-length hazard at assembly.",
+    "budget_now_covers_even_a_maximal_run": {
+      "quota_used_h": 23.11,
+      "quota_remaining_h": 6.89,
+      "run_elapsed_h": 2.3,
+      "kernel_self_limit_h": 7.17,
+      "max_further_run_h": 4.87,
+      "reading": "6.89 h remaining vs 4.87 h of possible remaining run time -- a run that goes all the way to its own ceiling still fits, with room to spare. The budget question is now closed definitively, not merely tolerable."
+    },
+    "timing": {
+      "billed_h": 2.3,
+      "elapsed_min": 138,
+      "billing_tracks_wallclock": "exact, SIXTH confirmation"
+    }
+  },
+  "THE_SCORING_DURATION_IS_FINALLY_MEASURED_AND_MY_RESTATED_FIGURE_WAS_WRONG_2026-12-27_0708": {
+    "CORRECTION_LEADS": "I had been restating ~1.8 h as the scoring cost. The MEASURED figure is 3.24 h. The earlier number was recorded as UNRESOLVED PROVENANCE rather than as measured, which is the only reason it never became a published claim -- the discipline paid here.",
+    "how_it_was_finally_grounded": {
+      "failed_routes_1_to_3": "04:38 -- a guessed note-name regex (returned nothing AND counted zero cells, the wrong-guess signature), a timing-token extraction, and local file mtimes (which date the PULL, not the run)",
+      "failed_route_4": "06:38/07:08 -- the per-cell JSON files carry a `date` field that is DATE-ONLY (2026-12-26) and NO timing field of any kind. Bounded where the answer could live: the log only.",
+      "successful_route_5": "the log is a JSON ARRAY of stream records each carrying `time` in SECONDS since kernel start. Found by PRINTING A SAMPLE of the log rather than guessing field names again -- the standing non-vacuity guard is what turned the fifth attempt into the successful one, and reading the kernel first gave the vocabulary.",
+      "at_min_count": 0,
+      "at_min_reading": "zero is informative, not a miss: the budget notes never fired, confirming truncation never engaged in that run"
+    },
+    "MEASURED_chunk1": {
+      "total_kernel_duration_s": 11672.8,
+      "total_h": 3.24,
+      "setup_min": 2.1,
+      "scoring_start_min": 2.1,
+      "scoring_end_min": 194.4,
+      "scoring_span_min": 192.3,
+      "cells": 47,
+      "min_per_cell": 4.14,
+      "step_markers_min": {
+        "STEP0_input": 0.0,
+        "STEP1_imports": 0.0,
+        "STEP3_corpus": 0.6,
+        "STEP4_base_model": 0.8,
+        "STEP5_load_l3": 1.3,
+        "STEP5_load_l4": 1.7,
+        "STEP6_scoring_grid": 2.1,
+        "STEP7_verdict": 194.4
+      }
+    },
+    "PROJECTION_FOR_TONIGHT": {
+      "cells": 46,
+      "rate_min_per_cell": 4.14,
+      "projected_scoring_min": 190,
+      "projected_total_h": 3.2,
+      "elapsed_min_at_0708": 168,
+      "fraction_done_est": 0.89,
+      "expected_finish": "roughly 20-25 min from 07:08, i.e. within the next tick or the one after",
+      "assumption_named": "the per-cell rate transfers because model, context, natural set and feature modes are identical; the arms differ only in WHICH adapter is merged, and adapter step count does not change scoring cost. Stated as an assumption, not a certainty."
+    },
+    "headroom_now_quantified": {
+      "kernel_self_limit_min": 430,
+      "actual_need_min": 190,
+      "budget_is_x_times_the_need": 2.3,
+      "quota_remaining_h": 6.4,
+      "further_need_h": 0.4,
+      "reading": "the 430-minute self-limit is ~2.3x the real requirement, so it was never close to binding"
+    },
+    "timing": {
+      "quota_h": 23.6,
+      "billed_h": 2.79,
+      "elapsed_min": 168,
+      "billing_tracks_wallclock": "exact, SEVENTH confirmation"
+    }
+  },
+  "THE_PROJECTION_UNDERCOUNTED_BY_ONE_STEP_AND_THE_RUN_IS_FINISHING_LATE_BUT_HEALTHY_2026-12-27_0738": {
+    "status_at_0738": "RUNNING, 198 min elapsed; still RUNNING at 07:47:52 = 207 min",
+    "quota": {
+      "used_h": 24.1,
+      "remaining_h": 5.9,
+      "billed_h": 3.29,
+      "billing_tracks_wallclock": "exact, EIGHTH confirmation"
+    },
+    "WHY_THE_0708_PROJECTION_UNDERCOUNTED": {
+      "projected": "192 min (46 cells x 4.14 + 2.1 setup)",
+      "missed_step": "tonight's run carries a RECONCILE GATE the comparable run did not -- it re-scores the anchor cell (l3_88287 seed 11), and seed 11 is NOT in tonight's SEED_LIST, so it is a 47th cell, not a free check",
+      "refined_projection": "47 cells x 4.14 + 2.1 = ~197 min",
+      "observed": "207 min and counting = ~10 min / 5% over the refined figure",
+      "reading": "5% on a shared cloud GPU is ordinary variance, not a signal. Recorded as a REFINEMENT of my own arithmetic, not as an anomaly -- the first version of this projection was simply missing a step."
+    },
+    "why_a_late_finish_is_not_a_silent_failure": "the truncation path writes an explicit scoring_incomplete record naming n_missed and arms_affected (verified 06:08), so a short run announces itself. A long run is bounded by the kernel's own 430-minute limit, of which 207 min is less than half.",
+    "bounded_wait_rather_than_a_30_minute_gap": {
+      "what": "polled status every 90 s, capped at 8 iterations / 12 min",
+      "why_capped": "my own standing lesson is that an until-loop waiting on a killed job is immortal; the cap is what makes the wait safe",
+      "outcome": "moved to background after 600 s at poll 7; NOT restarted (a second copy would double-poll)"
+    },
+    "everything_downstream_is_already_verified": [
+      "two-step collection path (corrected 05:38)",
+      "assembler reproduces the committed table exactly on 47 real files (06:38)",
+      "grading command pre-flown with its 23 exclusions",
+      "both pre-registered projections written before any number arrives",
+      "reconcile pin matches its source and compares as floats (03:38)"
+    ]
+  },
+  "THE_RESULT_LANDED_AND_THE_RATIFIED_READING_IS_FALSIFIED_2026-12-27_0753": {
+    "RESULT": {
+      "contrast": "l4_265948 (265,948 steps) MINUS base, percent-closed points, PRIMARY mode codon",
+      "n": 23,
+      "mean": -1.4775,
+      "sd": 5.5818,
+      "ci95": [
+        -3.8913,
+        0.9362
+      ],
+      "half_width": 2.4138,
+      "verdict_literal": "INDETERMINATE_UNDERPOWERED",
+      "verdict_amended": "INDETERMINATE_UNDERPOWERED",
+      "artifact": "wiki/glm_cds_duration_vs_base_final_2026-12-27.json",
+      "grid": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json"
+    },
+    "AGAINST_THE_TWO_PRE_REGISTERED_PROJECTIONS": {
+      "ratified_whole_chain_slope": {
+        "predicted": 3.0,
+        "predicted_ci": [
+          0.09,
+          5.91
+        ],
+        "observed": -1.4775,
+        "inside_predicted_ci": false,
+        "verdict": "REJECTED FOR THIS TRAJECTORY -- the observed value is 4.48 points below the projection and outside its interval. Scope: n=23 SCORING seeds on ONE 265,948-step trajectory. The standing constraint forbids switching the unit from trajectory to scoring seed, so this rejects the PROJECTION for this chain; it does not falsify a claim about training duration in general."
+      },
+      "rejected_recent_step_slope": {
+        "predicted": -1.054,
+        "observed": -1.4775,
+        "verdict": "CLOSE -- right sign, right rough magnitude (off by 0.42)"
+      },
+      "WHAT_THIS_MEANS_FOR_THE_AUTHORITY_CALL": "the SATURATED_EARLY_STOP fork was resolved in favour of the whole-chain fit = CONTINUE. That reading predicted a positive gain and the measurement contradicts it; the reading that said STOP was the better predictor. This is a CORRECTION to a decision taken on my framing, so it leads the report."
+    },
+    "WHAT_MAY_AND_MAY_NOT_BE_CLAIMED": {
+      "may_claim": "the extra training did NOT pay: the point estimate is NEGATIVE and the interval does not exclude zero",
+      "may_NOT_claim_base_is_better": "the interval [-3.89, +0.94] INCLUDES zero, so no difference is demonstrated. The DIRECTION line is informational and must NOT be reported as a finding (standing rule: no row of the pre-committed outcome table fires cleanly here).",
+      "may_NOT_claim_equivalence": "the band is +/-3.00 and the lower bound -3.89 falls OUTSIDE it, so equivalence is not established either. The result is genuinely indeterminate, not a tie.",
+      "precision_was_BETTER_than_projected": "half-width 2.4138 vs the projected 2.9116 -- the measurement was MORE precise than expected and still did not resolve the primary contrast. CORRECTED WORDING: an earlier draft said 'the effect is simply not there' and 'not a noisy measurement hiding an effect'. Both contradict UNDERPOWERED and the no-equivalence rail, and are withdrawn. Underpowered means UNRESOLVED, never absent."
+    },
+    "integrity_checks_all_passed_before_grading": {
+      "truncation_markers": {
+        "scoring_cut_by_budget": 0,
+        "scoring_incomplete": 0
+      },
+      "rails_fired": {
+        "REFUSE": 0,
+        "SYNTHETIC_DRYRUN": 0
+      },
+      "reconcile_gate": "PASSED at 1e-06 -- the anchor cell reproduced 0.924 / 0.9977 / 0.6226 EXACTLY in a fresh session, which RETIRES the cross-session determinism worry flagged at 03:38 (a failure there would have been a finding, not a defect)",
+      "grid_shape": "47 cells; l3_88287 24 seeds (23 + anchor seed 11), l4_265948 23 seeds; pairable 23 -- exactly the predicted shape"
+    },
+    "cost": {
+      "training_h_for_this_span": 19.5,
+      "scoring_h": 3.47,
+      "total_gpu_h": "~23",
+      "note": "the quoted 11 GPU-hours was the ESTIMATE; measured training for the span was 19.5 h, ratio 1.75x. Never restate 11 h as the cost."
+    },
+    "a_pull_defect_caught_by_the_directory_check": {
+      "what": "passing user/slug to the wrapper's pull DOUBLES the owner (emanueleebrahimi/emanueleebrahimi/...) and fails with a permission error whose own text blames a WRONG SLUG",
+      "why_it_mattered": "that message is misleading in the same direction as the genuinely transient 05:08 denial; believing it could have prompted a new-slug push, violating the never-re-push rule",
+      "how_it_was_caught": "the standing guard -- CHECK THE DIRECTORY, NOT THE EXIT CODE -- reported 0 files immediately",
+      "fix": "the wrapper prepends the owner itself; pass the BARE slug"
+    },
+    "timing": {
+      "completed_at": "07:51:37 local",
+      "total_min": 211,
+      "billed_h": 3.47,
+      "rate_min_per_cell": 4.4,
+      "vs_comparable_run": "4.14 -- 6% slower, ordinary instance variance"
+    },
+    "THE_LITERAL_RULE_CANNOT_EVER_CLEAR": "the grader's own header states the literal clause 'can return only BUYS_NOTHING or INDETERMINATE -- NEVER CLEARS', and records that defect as real and measured. So its INDETERMINATE is NOT a competing verdict; reporting it as one would be misleading. The amended rule is the only one that can resolve."
+  },
+  "THE_WITHIN_CHAIN_CONTRAST_IS_THE_STRONGER_SIGNAL_AND_IT_IS_EXPLORATORY_2026-12-27_0800": {
+    "why_run_it": "both readings are per-e-fold slopes ALONG THE CHAIN, but I graded them through final-minus-base. Today's grid holds l3_88287 and l4_265948 on the SAME 23 seeds in the SAME session with no cross-session dependency, so the slope can be tested on the quantity it is actually about. Raised by the advisor; I had not run it.",
+    "result": {
+      "contrast": "l4_265948 (265,948 steps) MINUS l3_88287 (88,287 steps), same grid, same 23 seeds",
+      "n": 23,
+      "mean": -4.1446,
+      "sd": 5.6506,
+      "ci95": [
+        -6.5881,
+        -1.701
+      ],
+      "half_width": 2.4435,
+      "ci_excludes_zero": true,
+      "verdict_literal": "INDETERMINATE_UNDERPOWERED (that rule cannot ever clear)",
+      "verdict_amended": "CLEARS_THE_STANDARD",
+      "direction": "l3_88287 is BETTER -- it closes MORE headroom"
+    },
+    "STATUS_IS_EXPLORATORY_NOT_PRE_REGISTERED": "the frozen outcome table (wiki/glm_cds_duration_continuation_bar_2026-12-24.json) has SIX rows and EVERY one is about final-minus-base. There is NO row for a within-chain contrast, so this finding cannot claim a pre-committed verdict. Labelled exploratory; it does NOT replace the primary.",
+    "what_it_supports": "on THIS chain, training from 88,287 to 265,948 steps made the model measurably WORSE, and l3_88287 is the best MEASURED checkpoint of the three. Scope: one trajectory, 23 scoring seeds, codon mode.",
+    "what_it_does_not_support": "any claim about training duration in general, or about other chains/architectures. One trajectory is one trajectory."
+  },
+  "CROSS_SESSION_REPRODUCIBILITY_HOLDS_ON_24_CELLS_NOT_ONE_2026-12-27_0800": {
+    "why": "the reconcile gate checked ONE cell (seed 11). The advisor pointed out that 23 more sat on disk and that the null/ceiling agreement with the base grid -- not the seed-11 gate -- is what licenses pairing today's scores with the 12-21 base cells.",
+    "l3_88287_across_sessions": {
+      "shared_cells": 24,
+      "numbers_compared": 72,
+      "differ": 0
+    },
+    "null_ceiling_vs_base_grid": {
+      "seeds": 23,
+      "numbers_compared": 46,
+      "differ": 0
+    },
+    "verdict": "CROSS-SESSION REPRODUCIBILITY HOLDS ON ALL SHARED CELLS -- the earlier claim rested on n=1 and now rests on 24 cells plus 46 null/ceiling numbers."
+  },
+  "THE_DURATION_CURVE_IS_MONOTONIC_DOWNHILL_AND_I_NEARLY_PUBLISHED_A_CIRCULARITY_2026-12-27_0810": {
+    "why_run_it": "the 265,948 result showed the later checkpoint is worse, but not WHERE the decline begins. The comparable run's grid already holds a 118,786-step checkpoint scored against the SAME anchor in the SAME session, so the middle leg cost seconds and shapes any future stop-point decision.",
+    "the_curve_from_the_88287_anchor": {
+      "leg_1": {
+        "to_steps": 118786,
+        "e_folds": 0.2967,
+        "mean": -1.0013,
+        "sd": 5.1067,
+        "ci95": [
+          -3.2095,
+          1.207
+        ],
+        "ci_excludes_zero": false,
+        "verdict": "INDETERMINATE_UNDERPOWERED",
+        "per_e_fold": -3.374
+      },
+      "leg_full": {
+        "to_steps": 265948,
+        "e_folds": 1.1027,
+        "mean": -4.1446,
+        "sd": 5.6506,
+        "ci95": [
+          -6.5881,
+          -1.701
+        ],
+        "ci_excludes_zero": true,
+        "verdict": "amended rule CLEARS_THE_STANDARD",
+        "per_e_fold": -3.759
+      },
+      "shape": "MONOTONIC DOWNHILL with no sign of recovery. Among the three checkpoints scored across these two sessions (88,287 / 118,786 / 265,948), the 88,287-step one is the BEST MEASURED."
+    },
+    "THE_CIRCULARITY_I_CAUGHT_BEFORE_PUBLISHING": {
+      "the_tempting_claim": "leg 1 gives -3.375 points per e-fold and the REJECTED recent-step reading quoted -3.3741 per e-fold -- near-exact agreement, which reads as a striking confirmation of the rejected reading",
+      "why_it_is_FALSE": "that reading was COMPUTED FROM THAT VERY LEG (l3_88287 -> l4_118786). Recomputing the leg reproduces its own slope BY CONSTRUCTION. It is the same measurement wearing the costume of a prediction confirmed.",
+      "what_is_GENUINELY_out_of_sample": "extending to 265,948 steps gives -3.760 per e-fold over the full span. The decline CONTINUED at a similar rate rather than flattening -- that persistence is new information the -3.3741 figure could not contain.",
+      "lesson_class": "same family as the PEAR normalizer measured against itself and the HIV self-to-self entries: a figure that agrees with its own input is not evidence."
+    },
+    "what_this_supports": "on THIS chain, training past ~88k steps buys nothing and past ~266k measurably costs. The best measured checkpoint is l3_88287.",
+    "what_it_does_NOT_support": [
+      "any claim about training duration in general -- one chain, one architecture, one corpus",
+      "a claim that 88,287 is OPTIMAL -- it is the best of three MEASURED points, and nothing between 6,792 and 88,287 was scored in these sessions",
+      "a pre-committed verdict for either within-chain leg -- the frozen outcome table has no row for a within-chain contrast"
+    ]
+  },
+  "EXPLORATORY_THE_LONGEST_CHECKPOINT_IS_WORSE_THAN_NO_FINETUNING_AT_ALL_2026-12-27_0905": {
+    "STATUS": "EXPLORATORY -- the frozen outcome table's six rows are ALL about final-minus-base; it has no row for an intermediate checkpoint, so none of the within-chain or l3-vs-base contrasts here has a pre-registered rule.",
+    "SUPERSEDES": "the 0840 key, which carried THREE errors now corrected: (a) it called 4.10%-of-headroom an INDEPENDENT reproduction of the graded -4.14 points when both are the same formula over references proven identical -- an identity, not a check, and the same circularity caught at 0810 recurring 30 minutes later in a different costume; (b) it called the three numbers LOSSES when they are distinguishability AUROCs; (c) it claimed coherence with the 2026-10-07 oracle analysis without opening it.",
+    "WHAT_THE_NUMBERS_ACTUALLY_ARE": {
+      "field": "distinguishability_auroc_LOWER_IS_BETTER",
+      "meaning": "how easily a classifier separates GENERATED sequences from real ones. NOT a training or eval loss -- reading it as eval loss makes overfitting the automatic interpretation and that inference is unlicensed.",
+      "null": "markov-k3 -- a 3rd-order Markov chain's generations, 0.99860, almost perfectly detectable",
+      "ceiling": "control_self_natural_vs_natural_max -- REAL sequences vs OTHER REAL sequences, 0.54418, the discriminator's own finite-sample noise floor",
+      "why_the_ceiling_is_legitimate": "it is the score a generator whose output is statistically indistinguishable from real DNA would earn, measured by the SAME discriminator at the SAME sample size -- an achievability target, not a loose theoretical bound. So a shortfall against it is a real deficit and not an artefact of the yardstick. My 0840 caveat doubted this; reading the kernel settles it in the framing's favour."
+    },
+    "THE_REFERENCES_ARE_IDENTICAL": {
+      "null_differs_on": "0 of 23 seeds",
+      "ceiling_differs_on": "0 of 23 seeds",
+      "reading": "the entire contrast sits in the model's own score."
+    },
+    "THE_HEADLINE_PUTTING_THE_UNTRAINED_MODEL_ON_THE_SAME_SCALE": {
+      "base_no_finetuning_at_all_pct_closed": 8.63,
+      "l3_88287_steps_pct_closed": 11.3,
+      "l4_265948_steps_pct_closed": 7.15,
+      "l3_minus_base": {
+        "mean": 2.667,
+        "ci95_student_t_22df": [
+          0.1903,
+          5.1437
+        ],
+        "halfwidth": 2.4767,
+        "reading": "fine-tuning DOES help at the right duration -- but MARGINALLY: the lower bound is +0.19, nearly touching zero.",
+        "CORRECTION": "an earlier version of this key quoted [+0.3264,+5.0077], a NORMAL-approximation interval. The grader uses Student's t at 22 df and that is the correct, wider choice at n=23. The conclusion survives but the honest lower bound is +0.19, not +0.33 -- do NOT quote the narrower pair."
+      },
+      "l4_minus_base": {
+        "mean": -1.4775,
+        "ci95_student_t_22df": [
+          -3.8913,
+          0.9363
+        ],
+        "halfwidth": 2.4138,
+        "reading": "the longest checkpoint sits BELOW never fine-tuning at all, but the range includes zero so the direction is NOT reportable as a finding."
+      },
+      "THE_POINT": "training three times longer leaves the model worse than not fine-tuning it. The improvement is real and small at 88,287 steps and is then given back and overshot."
+    },
+    "WHAT_IS_NEW_HERE_AND_WHAT_IS_NOT": {
+      "point_estimate_is_ALGEBRAICALLY_DETERMINED": "+2.6670 = (l4-base) - (l4-l3) = -1.4775 + 4.1446. Additivity reproduces to 4 decimals, so this is NOT a new measurement.",
+      "the_CONFIDENCE_INTERVAL_is_new": "variances do not add that way, so 'excludes zero' is genuinely new information even though the centre is not.",
+      "the_exact_-1.4775_match_is_PLUMBING": "same seeds, same formula -- it confirms my script reads the field the grader reads. It is not corroboration of the result.",
+      "the_halfwidth_match_is_ALSO_plumbing": "recomputing with Student's t reproduced the grader's committed halfwidth 2.4138 exactly. Same data, same formula -- it confirms the interval METHOD, it is not corroboration of the result. Fourth instance tonight of the identity-vs-check distinction."
+    },
+    "THE_SECOND_FACT_THE_BAND_IS_NARROW": {
+      "band_pct_closed": "7.15 to 11.30 across base and both checkpoints",
+      "reading": "every point measured sits within a few points of the untrained model, against a ceiling that is genuinely reachable in principle. So the duration argument has been about movement inside a narrow band near one end of the scale."
+    },
+    "what_this_does_NOT_establish": [
+      "anything about training duration in general -- ONE chain, one corpus, one architecture",
+      "that 88,287 is optimal -- it is the best of three points measured, and nothing between base and it was scored",
+      "WHICH mechanism -- these are generation-distinguishability scores, not eval loss, so overfitting / forgetting / adapter drift are all still open and this run separates none of them",
+      "that the scoring half is adequate -- the 2026-10-07 oracle memo concerns a promoter oracle's SELECTION value at k=10, a different readout on a different task, and was NOT opened this session. A different readout is not the same conclusion from the opposite direction."
+    ],
+    "the_honest_next_question": "for THIS trajectory the duration lever is measured out. What is NOT measured is anything between no fine-tuning and 88,287 steps, and whether the narrow band is a property of the recipe, the corpus or the generator."
+  },
+  "EXPLORATORY_ALL_THREE_FEATURE_READOUTS_AGREE_l3_IS_BEST_BUT_WORSE_THAN_BASE_IS_CODON_ONLY_2026-12-27_0940": {
+    "STATUS": "EXPLORATORY. Free: every scored cell already carried THREE feature readouts (codon / kmer / both) and only codon had ever been read.",
+    "A_CLAIM_I_REFUSED_BEFORE_PUBLISHING": {
+      "the_tempting_finding": "under 4-mer features the markov-k3 null scores AUROC 0.4625 -- indistinguishable from real -- while our model scores ~0.91. Reads as 'a 3rd-order Markov chain beats the GLM on k-mer composition'.",
+      "why_it_is_REFUSED": "falsifier.py:59 computes kmer_features with k=4, and an ORDER-3 Markov chain is DEFINED by the 4-mer conditional distribution. So it reproduces 4-mer statistics BY CONSTRUCTION. The null matching real 4-mer stats is a tautology, not evidence the Markov chain generates well.",
+      "error_family": "fifth instance tonight of measuring something against a quantity derived from itself. Covered by the standing memory check-a-statistic-is-not-a-function-of-the-design."
+    },
+    "THE_PERCENT_CLOSED_FORMULA_IS_VALID_ONLY_IN_CODON_MODE": {
+      "mechanism": "percent_closed = (null - model)/(null - ceiling). In kmer and both the null sits BELOW the ceiling, which inverts the denominator and yields absurd values (3244%, 1141%).",
+      "measured_per_seed_on_l3_88287": {
+        "codon": "0 of 24 seeds inverted",
+        "kmer": "15 of 24 inverted",
+        "both": "9 of 24 inverted"
+      },
+      "consequence": "PRIMARY_MODE='codon' is LOAD-BEARING, not an arbitrary pin. Confirms the design rather than finding a defect.",
+      "nothing_downstream_is_broken": "grade_cds_duration_nway.py reads mode=PRIMARY_MODE only (line 88 default). LATENT TRAP, not a live defect: the parameter is a default, so a caller passing mode='kmer' would get nonsense silently."
+    },
+    "THE_LEGITIMATE_COMPARISON_MODEL_VS_REAL_no_null_involved": {
+      "codon": {
+        "real_vs_real_floor": 0.5431,
+        "base": 0.9592,
+        "l3_88287": 0.9472,
+        "l4_265948": 0.9658
+      },
+      "kmer": {
+        "real_vs_real_floor": 0.5107,
+        "base": 0.9296,
+        "l3_88287": 0.9059,
+        "l4_265948": 0.9162
+      },
+      "both": {
+        "real_vs_real_floor": 0.5605,
+        "base": 0.9316,
+        "l3_88287": 0.9076,
+        "l4_265948": 0.9176
+      },
+      "reading": "on EVERY feature family and EVERY checkpoint the generations are detected at AUROC > 0.90 against a floor near 0.51-0.56. Training duration moves this by one to two points. Strengthens the narrow-band finding on a second and third readout."
+    },
+    "STRENGTHENED_l3_IS_BEST_ON_ALL_THREE": "l3_88287 has the lowest (best) model AUROC on codon, kmer AND both. Independent-ish corroboration that 88,287 is the best measured checkpoint.",
+    "NARROWED_AND_THIS_CORRECTS_MY_OWN_0905_HEADLINE": {
+      "what_I_published": "'the longest checkpoint sits BELOW never fine-tuning at all'",
+      "what_is_true": "that holds on CODON only. On kmer (0.9162 vs base 0.9296) and on both (0.9176 vs 0.9316) the longest checkpoint still BEATS base.",
+      "corrected_scope": "l4_265948 falls below base on the PRIMARY readout, and beats base on the other two. Quote it as codon-specific, never as a general statement about the checkpoint."
+    },
+    "honest_limit_on_the_word_INDEPENDENT": "the three modes are three FEATURE VIEWS of the SAME generated sequences, not three independent experiments. Agreement across them is weaker than three replications; it rules out a feature-extraction artifact, not a sampling one.",
+    "what_this_does_NOT_establish": [
+      "any mechanism -- it localises nothing to overfitting, forgetting or drift",
+      "that 4-mer composition is fine -- the model-vs-real figure of 0.91 says it is detectably wrong; only the MARKOV comparison was refused",
+      "anything about other corpora or architectures"
+    ]
+  },
+  "THE_VARIANCE_COMPONENT_DECIDES_TWO_OF_THREE_FINDINGS_2026-12-27_1010": {
+    "STATUS": "CORRECTION to my own 09:05 claim, and it RETIRES that claim. Found by reading the ledger, which pointed at five retrain replicates already on disk.",
+    "the_rule_that_caught_it": "name which variance component the power estimate uses and confirm it is the SAME one the contrast varies. Every interval I published came from SCORING-seed variance -- 23 seeds against ONE fixed adapter -- while two of the three contrasts VARY THE TRAINING RUN. Training variance was absent from the arithmetic entirely.",
+    "the_measured_component": {
+      "source": "wiki/glm_cds_retrain_sd_n5_2026-12-24.json + glm_cds_variance_decomposition_2026-12-24.md (both PRE-EXISTING, 2026-12-24; not recomputed here)",
+      "between_replicate_training_sd": 0.6328678059390564,
+      "n_replicates": 5,
+      "df": 4,
+      "seeds_per_replicate": 10,
+      "five_distinct_trainable_digests": true,
+      "within_adapter_per_seed_scoring_sd": 3.2975,
+      "why_training_sd_is_SMALLER_than_scoring_sd": "the decomposition explains it: seed effects are partly SHARED across adapters and CANCEL in a fixed-seed-set mean. 0.6329 is explicitly scoped there as 'the right floor FOR A CONTRAST SCORED ON THIS SAME FIXED SEED SET' -- which is exactly these paired contrasts."
+    },
+    "RESULT_recomputed": {
+      "l3_88287_minus_base": {
+        "mean": 2.667,
+        "scoring_only_ci": [
+          0.1903,
+          5.1437
+        ],
+        "with_training_ci": [
+          -0.1172,
+          5.4512
+        ],
+        "se": 1.3516,
+        "df_welch": 25.2,
+        "training_draws": 1,
+        "verdict": "DIES. Was marginal at a +0.19 lower bound; adding the component the contrast actually varies pushes it across zero."
+      },
+      "l4_265948_minus_base": {
+        "mean": -1.4775,
+        "scoring_only_ci": [
+          -3.8913,
+          0.9363
+        ],
+        "with_training_ci": [
+          -4.2066,
+          1.2516
+        ],
+        "training_draws": 1,
+        "verdict": "UNCHANGED -- indeterminate either way."
+      },
+      "l4_265948_minus_l3_88287": {
+        "mean": -4.1446,
+        "scoring_only_ci": [
+          -6.5881,
+          -1.7011
+        ],
+        "with_training_ci": [
+          -7.2414,
+          -1.0478
+        ],
+        "se": 1.4796,
+        "df_welch": 19.3,
+        "training_draws": 2,
+        "verdict": "SURVIVES, and on the CONSERVATIVE accounting -- BOTH arms are trained so it carries TWO training draws, twice the added variance, and still excludes zero."
+      }
+    },
+    "WHAT_I_NOW_RETIRE": "the 09:05 claim 'fine-tuning DOES help at the right duration'. It was a claim about FINE-TUNING (which varies training) computed from an interval that only varied SCORING. On the correct accounting it is indeterminate. The 0905 key's l3_minus_base reading is superseded by this one.",
+    "WHAT_SURVIVES_AND_IS_NOW_THE_ONLY_SIGNIFICANT_RESULT_ON_THIS_ARM": "training the SAME chain roughly three times longer made it measurably WORSE. That is the one contrast that clears zero under the variance component it actually varies, and it does so carrying double the training penalty.",
+    "the_asymmetry_worth_keeping": "the surviving finding absorbed MORE added variance (two training draws) than the one that died (one draw). Size of effect, not favourable accounting, is what carried it: -4.14 against +2.67.",
+    "honest_limits": [
+      "the 0.6329 was measured at a DIFFERENT configuration (the arm_A / link1 era, a fixed 10-seed set) and is applied here on the ASSUMPTION that training variance is comparable at l3 and l4. That is an assumption, not a measurement.",
+      "df=4 -- the training sd is itself poorly estimated, which is why the Welch df lands near 19-25 rather than 22.",
+      "the decomposition's own words are 'small, not proven zero'. Treating it as exactly 0.6329 is a point estimate standing in for a distribution.",
+      "none of this changes the PRIMARY verdict, which was INDETERMINATE_UNDERPOWERED before and remains so."
+    ]
+  },
+  "THE_PREMISE_THIS_MONTH_WAS_AIMED_AT_WAS_RETRACTED_IN_OCTOBER_AND_THE_ORIENTATION_FILE_NEVER_CARRIED_IT_2026-12-27_1045": {
+    "how_it_was_found": "a FRAMING check rather than a measurement. Asked whether distinguishability is even the right target, then checked the record before treating it as an insight -- and the record had already asked it. wiki/generator_hypotheses_2026-11-18.md item M1 names the exact open check: the 79%-selection-value figure was computed 'on whatever candidate pool that run used ... Read the pool's construction before resting anything on it.'",
+    "the_answer": {
+      "pool": "a DESIGNED sigma70 grid, not a generator's output and not natural sequence",
+      "retraction_artifact": "wiki/glm_genomewide_oracle_result_2026-10-07.md -- SAME DAY as the figure it retracts; opening line 'This retracts the generality of today's earlier headline.'",
+      "what_was_tested": "GSE144621, 321,123 sheared E. coli MG1655 genomic fragments, downloaded and measured",
+      "result": "the feature ranking does not merely weaken, it INVERTS. On genomic peak tiles the oracle is at 29% of ceiling and LOSES TO GC CONTENT.",
+      "its_own_conclusion_verbatim": "Generator and oracle must be validated on the same distribution, and right now they are not."
+    },
+    "THE_DEFECT_FIXED": {
+      "where": "CLAUDE.md:69-70",
+      "asserted": "'the scoring half is adequate and the GENERATOR is the bottleneck', citing alphagenome_lessons_actionable + glm_oracle_selection_result",
+      "measured_2026-12-27": "grep -c glm_genomewide_oracle CLAUDE.md returned 0 -- the orientation file every session reads FIRST never cited the retraction, for eleven weeks.",
+      "fixed": "amended in place with the scope, the inversion, the 29%-of-ceiling figure and the retraction's own conclusion. Count is now 1.",
+      "error_class": "a correction that did not reach every surface that restates the claim -- the project's own recurring pattern, here on its primary orientation surface."
+    },
+    "WHY_THIS_MATTERS_MORE_THAN_THE_DURATION_RESULT": "'the generator is the bottleneck' is the premise this month's ~30 GPU-hours were aimed at. It is GRID-SCOPED and was never established for the genomic distribution. I restated the un-retracted version earlier TODAY, from CLAUDE.md, as though it were standing record.",
+    "a_distinction_I_am_NOT_collapsing": "the CDS duration arm scores with a DISTINGUISHABILITY classifier (glm/falsifier.py), which is a THIRD instrument -- not the sigma70 expression oracle. Its numbers are NOT evidence about the oracle and the oracle's failure is NOT evidence about them. Three instruments, three distributions, and the cross-validation between them is what the October artifact says is missing.",
+    "what_this_does_NOT_establish": [
+      "that the generator is NOT the bottleneck -- the honest state is UNDETERMINED for genome-like sequence, not inverted",
+      "anything about the duration result, which stands on its own instrument",
+      "that the 79% figure is wrong -- it is correct and grid-specific; only the unscoped inference drawn from it was wrong"
+    ],
+    "the_live_consequence": "before buying more generator work, validate generator and oracle on the SAME distribution. The October artifact also notes this RAISES the value of a learned representation (fixed features demonstrably fail to transfer; ceiling 0.941, crude baseline 0.300)."
+  },
+  "THE_NEXT_ARM_WAS_ALREADY_RUN_AND_ALREADY_SUCCEEDED_AND_THREE_SURFACES_SAID_OTHERWISE_2026-12-27_1115": {
+    "what_I_was_about_to_do": "run scripts/fba_strain_design.py as the next high-VOI move, on the authority of wiki/generator_hypotheses_ranked_researched_2026-11-18.md TIER 0, whose verdict reads 'Action: run it. Cheapest real step in the whole set, no quota, and it serves the north star directly.' My own resume checkpoint carried that forward as the continue-hint. ONE command away from a duplicate.",
+    "why_I_did_not": "the user's standing instruction is to check the ledger before every run so the same thing is not run twice. The Kaggle ledger does not cover LOCAL runs, so I listed wiki/ for the artifact the document said did not exist.",
+    "what_is_actually_there": {
+      "count": 10,
+      "2026-08-07": "fba_strain_design_succ_{json,md} + _anaerobic + _cell -- designs: 0, a real negative, THREE MONTHS BEFORE the document that calls it unrun",
+      "2026-11-18": "fba_design_{enumeration,milp,milp_long,anaerobic}.json -- milp_long verdict 'milp-truncated-by-its-own-time-limit-no-claim'",
+      "2026-11-19": "fba_design_restricted_pool.json -- verdict 'designs-exist-the-wall-was-the-candidate-pool', THE DAY AFTER the ranking document"
+    },
+    "THE_RESULT_ITSELF": {
+      "headline": "iML1515 DOES admit growth-coupled D-lactate designs and they are strong: 63 coupled designs found EXHAUSTIVELY in seconds",
+      "edits": "knock out PTAr + ACALD + PFL (also ACKr+ALCD2x+PFL, PTAr+ALCD2x+PFL)",
+      "guarantee": "13.42495 mmol/gDW/h of D-lactate at EVERY growing flux distribution, strain still grows 0.115583 /h",
+      "fraction_of_ceiling": "~67% of the 20.0 theoretical max (2 lactate per glucose at uptake 10.0)",
+      "coupling": "OBLIGATORY -- the cell cannot grow without making the product",
+      "why_it_matters": "this is the north star's step 2 DONE once, deterministically: name a trait, get the genome edits. CLAUDE.md did not mention it at all until today."
+    },
+    "THE_MECHANISM_AND_IT_GENERALISES": "the unrestricted search evaluated 780 pairs of a possible 2.57 MILLION and found nothing because the pair/triple pool is PRE-RANKED, and a pre-ranked shortlist is BLIND to a combination whose members are individually unremarkable. PFL scores EXACTLY 0.0 alone -- knocking it out raises the product CEILING while leaving the FLOOR at zero -- and is in every top design, so it can never be promoted and the triple is never built. A 13-reaction pool chosen for competing with lactate over fermentative carbon and redox evaluates 78 pairs + 286 triples and finds 63. Saved as a cross-project memory.",
+    "the_null_that_was_read_too_widely": "the depth-1 exhaustive result (no SINGLE knockout couples D-lactate) is TRUE and STANDS. Coupling first appears at DEPTH 2. A correct single-item null was available to be read as evidence the space was empty.",
+    "SURFACES_CORRECTED": [
+      "wiki/generator_hypotheses_ranked_researched_2026-11-18.md -- TIER 0 banner",
+      "wiki/generator_hypotheses_2026-11-18.md -- same claim, same banner",
+      "CLAUDE.md -- the RESULT added under the north-star line, with the artifact's own honest limits"
+    ],
+    "scope_I_am_keeping": "STOICHIOMETRIC prediction, a HYPOTHESIS FOR THE BENCH and not a validated strain. No regulation, kinetics, toxicity, burden or constructibility. ONE target / ONE model / ONE anaerobic condition / one growth floor, and coupling is FLOOR-DEPENDENT (0.0027 at a 10% floor vs 12.28 at 99% for the same strain). Exhaustive over a pool I did not choose and that is itself a hypothesis.",
+    "third_instance_tonight": "an orientation document asserting something the artifacts it describes refute -- after the retracted variance intervals and the grid-scoped oracle premise. This one would have cost a duplicate run rather than a wrong sentence."
+  },
+  "EVERY_ITEM_IN_THE_LIVE_MERIT_RANKING_HAS_ALREADY_BEEN_ATTEMPTED_2026-12-27_1150": {
+    "scope": "wiki/generator_hypotheses_ranked_researched_2026-11-18.md -- TIER 0 (fixed last tick) plus ALL THREE of TIER 1. Four of four.",
+    "H5_rank1_compose_upward": {
+      "status": "ATTEMPTED",
+      "verdict": "H1_WEAKLY_SUPPORTED",
+      "artifacts": "fba_composed_selector_2026-08-22.json + _prereg_ + _result_ + fba_variant_compose_2026-08-03.md",
+      "reading": "weak support is not no support and not a closed negative -- but it is not an unrun arm either."
+    },
+    "H2_rank2_oracle_decay_radius": {
+      "status": "BLOCKED -- the PREREQUISITE measurement was attempted TWICE and is NOT MEASURABLE on this substrate",
+      "run_1": "oracle_decay_curve_2026-11-18.json -> confounded:distance_collinear_with_mutation_order. Distances run 1..4, median 2; 5 of 7 pre-registered bins empty or near-empty; the 2 that scored are the SINGLE-MUTANT and DOUBLE-MUTANT held-out groups wearing distance labels, not two distances.",
+      "run_1_independent_recheck": "decay_curve_confound_2026-11-18.json -> confounded:collinear, over a closed 4-value verdict enum. Agrees.",
+      "run_2_the_correct_route": "oracle_decay_substrate_feasibility_2026-11-19.json -> not-measurable-the-axis-saturates-at-the-far-end. The curve had measured distance to the HELD-IN GSE108535 split the frozen encoder never saw; the right axis is distance to GSE144621, the corpus it was fine-tuned on. Every sampled designed variant sits 84-96 bases from its nearest genomic tile out of 150 -- 12 values over 12 levels -- and ALL 250 land in ONE bin. Its own words: 'A decay curve over a single bin is not a curve.'",
+      "the_shape": "the axis is DEGENERATE AT BOTH ENDS: too little range against the held-in split, saturated against the training corpus.",
+      "what_is_NOT_refuted": "the PHENOMENON. What is measured is that THIS substrate cannot show it. Revival condition: a substrate whose designed variants span a real range of distances to the fine-tuning corpus."
+    },
+    "H7_rank3_cross_paradigm_disagreement": {
+      "status": "the specific proposal is GENUINELY OPEN, but only in a narrowed form, and its governing condition is already measured",
+      "nearest_measurement": "esm_am_ensemble_paired_2026-07-09.{json,md} -- ESM2+AlphaMissense gives NO paired lift (-0.002 median, loses 4/7 proteins).",
+      "the_qualifier_that_decides_it": "those were two SEQUENCE-ish predictors and ORTHOGONALITY is the condition. A rank-average of genuinely orthogonal modalities (ESM2+GEMME+ProSST) beat ESM2 on 90.5% of proteins (+0.056) EVEN THOUGH GEMME alone loses to ESM2. So an H7 built on non-orthogonal predictors is already answered NO.",
+      "live_form": "needs the modality axis, not the predictor-count axis."
+    },
+    "THE_SYSTEMIC_FINDING": "this is not one stale entry. A ranking of what-to-do-next and a directory of what-has-been-done drift apart in ONE DIRECTION ONLY -- the directory gains results continuously, the ranking is written once -- so its 'unrun' labels decay monotonically toward false and nothing retires them. H8's and H2's answering runs are dated the SAME DAY as the ranking and the day after, so it was stale within 24 hours. Saved as a cross-project memory.",
+    "action_taken": "all three Tier-1 entries annotated IN PLACE with status, artifact paths, verdicts and (for H2) a revival condition, so the next reader inherits the correction instead of rediscovering it. Tier 0 was annotated last tick.",
+    "what_I_did_NOT_do": "I did not run anything. Three of four candidates are answered and the fourth (H7) needs a narrowed design that should be planned, not improvised at the end of a loop tick.",
+    "second_consecutive_tick_of_this_class": "and the fourth instance overall tonight -- after the retracted variance intervals, the grid-scoped oracle premise, and the H8 near-duplicate."
+  }
+}

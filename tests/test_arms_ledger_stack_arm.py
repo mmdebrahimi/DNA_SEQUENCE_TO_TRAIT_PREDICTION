@@ -92,7 +92,21 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, r"C:/my_skills/skills/soraya/scripts")
+_SORAYA_SCRIPTS = Path(r"C:/my_skills/skills/soraya/scripts")
+if not _SORAYA_SCRIPTS.is_dir():
+    # These tests pin a module this repo does NOT own (soraya's scripts live outside it). A
+    # module-level ImportError is a COLLECTION error, and pytest aborts the WHOLE run on one --
+    # so without this guard four files made all ~10k tests uncollectable on any other host
+    # (measured on a clean Kaggle clone 2026-12-05: 4 collection errors, 0 tests run).
+    # The skip is NARROW on purpose: only an ABSENT directory skips. If the directory exists and
+    # the import still fails, that is a real regression on the one host where these bind, and it
+    # stays red.
+    pytest.skip(
+        f"soraya scripts dir absent ({_SORAYA_SCRIPTS}); these tests pin a module this repo "
+        "does not own",
+        allow_module_level=True,
+    )
+sys.path.insert(0, str(_SORAYA_SCRIPTS))
 
 import arms_ledger as al  # noqa: E402
 

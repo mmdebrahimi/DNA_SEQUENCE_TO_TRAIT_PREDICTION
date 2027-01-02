@@ -1,0 +1,33 @@
+{
+  "schema": "fba-server2-timing-measured-v1",
+  "date": "2026-12-29",
+  "why": "the economics artifact published hours ago carried one dominant limit in its own words -- every server2 figure extrapolated a per-subset time measured on THIS LAPTOP. This replaces that extrapolation with a measurement taken on server2 itself.",
+  "MEASURED_ON_SERVER2": {
+    "seconds_per_subset": 0.0619,
+    "subsets_timed": 200,
+    "elapsed_seconds": 12.38,
+    "laptop_reference": 0.14,
+    "speedup_vs_laptop": 2.26,
+    "model_load_seconds": 5.89,
+    "subsets_with_positive_guaranteed_product": 39,
+    "note": "39 of 200 returned a positive guaranteed product, so the timed loop was doing real LP work, not short-circuiting"
+  },
+  "THE_PORT_VALIDATES_ITSELF": "server2 runs **cobra 0.32.1** against this laptop's **0.31.1**, a version difference that could silently move LP results. It does not: reactions **2712** and genes **1516** match exactly, and anaerobic wild-type growth is **0.157540** on both -- bit-for-bit the figure this project has recorded throughout. So the timing is measured on a model that reproduces the laptop's numbers, not merely on a model of the same name.",
+  "THIS_FLIPS_THE_RECOMMENDATION_FROM_SAMPLE_TO_ENUMERATE": {
+    "published_hours_ago": "full 85-target census at cap 48 = 61.1 h single-core / 7.6 h on 8 cores, so sample 10-12 instead",
+    "measured": {
+      "min_per_target_cap48": 19.1,
+      "full_census_85_single_core_h": 27.0,
+      "full_census_85_on_8_cores_h": 3.37,
+      "sample_12_on_8_cores_h": 0.48
+    },
+    "reading": "the full census falls to about **3.4 h on 8 cores**, which is affordable. And enumeration buys strictly more than a proportion does: it returns WHICH targets are designable and WHAT the edits are, which IS the north-star deliverable, where a sampled hit rate returns only a fraction. The sampling argument was correct for the cost it was given and is superseded by the cost being 2.26x lower."
+  },
+  "HONEST_LIMITS": [
+    "The 0.0619 s is measured on a 14-reaction pool at k<=3 for ONE target (lac__D). Per-subset cost may vary with pool composition and with how often the growth check short-circuits -- a knockout that kills growth skips two of the three LP solves.",
+    "The 8-core speedup is STILL assumed linear and still unmeasured. This project's own lesson records a worker pool running slower than one process, so the 3.4 h figure is a best case; the single-core 27.0 h is the measured-input number.",
+    "Only 200 subsets were timed, consecutively, on an otherwise-idle host. A long run competes with whatever else uses that machine.",
+    "cobra 0.32.1 agreeing with 0.31.1 on reaction/gene counts and wild-type growth does NOT prove every downstream design number agrees -- a full design search was not re-run and compared.",
+    "A dependency was installed on server2 to do this (cobra 0.32.1 + optlang). Rollback: pip uninstall -y cobra optlang swiglpk."
+  ]
+}

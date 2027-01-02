@@ -1,0 +1,65 @@
+{
+  "schema": "headroom-blindspot-v1",
+  "date": "2026-12-28",
+  "host": "server2 (substrate attached there; CPU-only, zero model runs)",
+  "HEADLINE": "The headroom is LARGE and the blind spot is SHARED. The incumbent captures 0.1621 of achievable gain at k=1 against a label-peeking ceiling of 0.7313, and the median top-1% measured variant sits at best rank 44.2 across ALL 95 scorers -- in nobody's top-20. This REFRAMES the three closed arms: 'no scorer differs from another' is NOT 'ranking is solved'.",
+  "A_CORRECTION_TO_MY_OWN_PRIOR_CLAIM": {
+    "what_I_wrote": "the best-proposer write-up said 'every one of the 95 beats random decisively (held-out 0.67-0.68 against 0.5002)'",
+    "why_it_was_wrong": "those figures are the SELECTED scorer and the INCUMBENT. I never measured all 95 against random and generalised from a top-10 table to the whole set.",
+    "what_this_run_measures": "the WORST of the 95 captures -0.8869 of achievable gain at k=1 -- its top pick lands far BELOW the assay median, i.e. actively anti-predictive at the top. Several of the 95 are worse than random.",
+    "the_surviving_claim": "the scorers actually TESTED in those arms (ESM2-650M, GEMME, ProSST-2048, ESM-IF1, EVmutation, ESM3 and the selection top-10) do beat random. The universal quantifier over 95 was unsupported and is withdrawn."
+  },
+  "captured_fraction": {
+    "definition": "(best measured DMS among the top-k - median) / (max measured DMS - median). The project's OWN established shape, not a new invention -- the GLM oracle work reports '79% of achievable SELECTION value at k=10'.",
+    "mean_by_budget": {
+      "1": {
+        "incumbent": 0.16213,
+        "best_of_95_label_peeking_CEILING": 0.73133,
+        "median_scorer": 0.22374,
+        "worst_scorer": -0.8869
+      },
+      "5": {
+        "incumbent": 0.49148,
+        "best_of_95_label_peeking_CEILING": 0.8279,
+        "median_scorer": 0.45298,
+        "worst_scorer": -0.13597
+      },
+      "20": {
+        "incumbent": 0.60262,
+        "best_of_95_label_peeking_CEILING": 0.89238,
+        "median_scorer": 0.59893,
+        "worst_scorer": 0.28898
+      }
+    }
+  },
+  "WHY_THE_CEILING_AND_THE_HOLDOUT_ARE_BOTH_TRUE": "The 0.7313 ceiling is achieved by an oracle that PEEKS AT THE LABELS to choose which scorer to trust on each assay. The best-proposer arm measured that this choice is NOT makeable without labels -- an apparent +0.090 selection-half win collapsed to +0.0096, CI95 [-0.069, +0.085], on a protein-level holdout. So per-assay scorer choice carries large value AND nothing predicts which scorer to choose. The two results are not in tension; together they locate the value precisely.",
+  "the_ceiling_is_an_UPPER_bound_and_inflated_on_purpose": "Taking the max over 95 scorers per assay is maximally optimistic and absorbs selection noise over 95 options, so 0.7313 OVERSTATES what any label-free method could reach. The holdout already measured the accessible part at approximately zero. Quote it as a ceiling, never as achievable.",
+  "SHARED_BLIND_SPOT_cross_regime_test": {
+    "measured": {
+      "median_over_assays_of_top_variant_best_rank": 44.25,
+      "mean_frac_top_unreachable_at_k20": 0.5974,
+      "mean_frac_top_unreachable_at_k100": 0.3125,
+      "assays_where_every_top_variant_reachable_at_k20": 9
+    },
+    "what_it_tests": "The FBA D-lactate work established that a PRE-RANKED CANDIDATE SHORTLIST CANNOT FIND a combination whose members are individually unremarkable -- PFL scores exactly 0.0 alone and sits in every top design, so an unrestricted run evaluated 780 pairs of 2.57 million and found nothing while a 13-reaction pool found 63. Every arm run here used a pre-ranked shortlist, so the molecular analogue is directly testable.",
+    "verdict": "IT REPRODUCES. The best variants are individually unremarkable to EVERY scorer: median best-rank 44.2 over 95 scorers, 59.74% of top-1% variants unreachable at k=20 and 31.25% unreachable at k=100, with only 9 of 94 assays having every top variant reachable at k=20. This is a cross-regime confirmation of the project's most reusable finding, MEASURED rather than asserted.",
+    "the_consequence": "shortlist DEPTH is not the lever -- going k=20 -> k=100 still leaves 31% of top variants unreachable by any of the 95. What the FBA case needed was a biologically-motivated POOL, not a longer ranked list. The molecular analogue of that pool is the open design question."
+  },
+  "WHAT_THIS_CHANGES_ABOUT_THE_THREE_CLOSED_ARMS": "They remain correct and are NOT reopened -- no combination strategy over these modalities helps. What changes is the INFERENCE drawn from them: the right reading is 'scorer choice is not the lever', not 'selection is near-optimal'. 0.60 of achievable gain at k=20 leaves real value on the table.",
+  "HONEST_LIMITS": [
+    "top-1% is an arbitrary cut; the blind-spot figures will move with it, and the k=20/k=100 reachability fractions are reported at two budgets precisely so the cut is not a single number",
+    "'unreachable' means not in any scorer's top-k; it does NOT mean undiscoverable by a method outside this scorer set",
+    "the captured_fraction denominator uses the assay MEDIAN as baseline; a different baseline (WT, or the 25th percentile) shifts every number, though not the ordering",
+    "94 assays, several sharing a protein -- the means are over assays, not independent proteins",
+    "zero-shot scorers only; a model FITTED on an assay's own seen positions was not tested and is the obvious next thing the blind spot licenses"
+  ],
+  "artifacts": {
+    "runner": "scripts/headroom_blindspot.py",
+    "full": "wiki/headroom_blindspot_2026-12-28.json",
+    "reframes": [
+      "wiki/orthogonality_proposing_result_2026-12-28.json",
+      "wiki/best_proposer_result_2026-12-28.json",
+      "wiki/portfolio_vs_depth_result_2026-12-28.json"
+    ]
+  }
+}

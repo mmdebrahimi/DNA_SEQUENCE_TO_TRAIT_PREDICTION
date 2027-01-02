@@ -1,0 +1,22 @@
+{
+  "record": "resume-cfg-refusal-reachability-2026-12-31",
+  "verdict": "THE_GUARD_FIRES_BUT_ITS_REACHABLE_SURFACE_IS_NARROWER_THAN_ITS_MESSAGE_IMPLIES",
+  "what_was_being_checked": "whether a resume into a directory holding a checkpoint from a DIFFERENT experiment is refused. I had told the peer the size refusal protects them, so the claim needed testing rather than asserting.",
+  "THE_STRUCTURE": {
+    "checkpoint_filename_tag": "cell_size_seedN[_shuffled]",
+    "cfg_compared_by_the_guard": "SIZES[size] plus dropout",
+    "consequence": "a --size change moves the FILENAME too, so the guard never sees the other checkpoint and the run simply starts fresh in the same directory. The only cfg field the tag does NOT separate is dropout; shard_md5 is compared separately."
+  },
+  "MEASURED": {
+    "size_mismatch": "does NOT refuse -- it starts a fresh run under a new filename. Verified: the directory ends up holding both ckpt_K562_s_seed0.pt and ckpt_K562_l_seed0.pt, and the log says '0 -> N steps' rather than resume.",
+    "dropout_mismatch": "REFUSES correctly: 'checkpoint ckpt_K562_s_seed0.pt was written under a different config or shard (cfg match=False, shard match=True)'.",
+    "reading": "the guard is correct and fires where it can. Its message advises changing --out-dir 'rather than resuming a different experiment into this one', which reads as if a size change were the hazard it catches -- it is not, because the tag already prevents that collision. The size case is benign and VISIBLE in the log, so this is a precision point about the message, not a defect."
+  },
+  "MY_OWN_MISSTEP_recorded_because_it_cost_local_compute": {
+    "what_I_did": "wrote the mismatch test using --size l against a size-s checkpoint, which cannot exercise the guard for exactly the reason above. It therefore trained a fresh size-l model on CPU and entered the default sampling phase -- 1200 sequences at 64 reverse steps on a processor, which is hours.",
+    "how_it_surfaced": "it produced no output for 20 minutes while python stayed resident",
+    "action": "stopped it. Heavy local compute is exactly what the standing placement rule exists to prevent, and this was self-inflicted by a test that could never have passed.",
+    "the_lesson": "before testing that a guard refuses, check the guard can SEE the input -- a mismatch the naming scheme already separates never reaches the comparison."
+  },
+  "frozen_surface": "untouched"
+}

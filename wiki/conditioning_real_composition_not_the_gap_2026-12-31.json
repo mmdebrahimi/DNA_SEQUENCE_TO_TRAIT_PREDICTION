@@ -1,0 +1,67 @@
+{
+  "record": "conditioning-is-real-but-composition-is-not-the-gap-2026-12-31",
+  "verdict": "THE_CONDITIONING_IS_REAL_AND_NEARLY_PERFECT_ON_COMPOSITION_AND_THE_GAP_IS_SOMEWHERE_ELSE",
+  "cost": "free. No GPU. Two local files already on disk, seconds of arithmetic.",
+  "WHAT_WAS_MEASURED": {
+    "method": "GC fraction per requested band, reusing the committed probe's own gc() and _strip() rather than a second implementation, over (a) run A's EIGHT sampling draws pooled -- 9600 sequences, 1920 per band -- and (b) the scrambled-label control's samples.",
+    "real_training_data_from_the_committed_probe": [
+      0.50897,
+      0.49714,
+      0.5048,
+      0.52128,
+      0.56662
+    ],
+    "real_span": 0.05765,
+    "run_A_8_draws": {
+      "gc_by_band": [
+        0.5264,
+        0.4876,
+        0.5079,
+        0.5585,
+        0.5804
+      ],
+      "span": 0.0541,
+      "span_in_SE": 15.7,
+      "reproduces_the_real_dip_at_band_1": true,
+      "fraction_of_the_real_gradient": 0.94
+    },
+    "scrambled_control_1_draw": {
+      "gc_by_band": [
+        0.5383,
+        0.5385,
+        0.5131,
+        0.5336,
+        0.5307
+      ],
+      "span": -0.0075,
+      "span_in_SE": -0.9,
+      "reproduces_the_real_dip_at_band_1": false
+    }
+  },
+  "THE_DISCRIMINATOR": "the control's labels carry no information by construction, and it produces NO composition gradient: -0.9 SE, indistinguishable from zero, and it does not reproduce the real data's dip at band 1. Run A produces +15.7 SE and DOES reproduce the dip. So the gradient is a CONDITIONING effect, not an artifact of the architecture, the sampling, or the band ordering -- which is the alternative a single arm could never rule out.",
+  "WHY_THE_EIGHT_DRAWS_SHARPENED_IT": "the committed probe measured 75-80% of the real gradient at 4.3 and 5.6 SE from ONE draw each. Pooling eight draws of the same weights gives 94% at 15.7 SE. The conclusion is the same and the evidence is roughly three times stronger, at no extra cost, because the draws already existed.",
+  "THE_UNCOMFORTABLE_COMBINATION_and_it_is_the_point": "the generator reproduces the real composition gradient at 94% of its magnitude, INCLUDING its non-monotonic dip -- and still scores 0.0631 under the oracle against a 4-mer Markov null of 0.2073. Composition is very nearly solved and the oracle is still unimpressed. So the gap is NOT the conditioning mechanism and NOT composition matching.",
+  "WHAT_THAT_IMPLIES_FOR_THE_DURATION_ARM_as_evidence_NOT_a_kill": {
+    "the_inference": "more training on the same objective would improve composition matching, which is already at 94%, and there is no measured reason to expect it to touch whatever the oracle reads beyond composition. So this is a MEASURED reason to doubt the duration arm's value.",
+    "why_it_is_recorded_rather_than_acted_on": "an arm dies only by its OWN executed evidence, never by an inference from a sibling measurement. This is logged so the arm is run with the right expectation, NOT cancelled. Cancelling it on this would be exactly the move the innovation rails exist to prevent.",
+    "corroborating_prior_art_in_this_repo": "RESULT_C of the same probe found the composition deficit is NOT order-specific -- the same multiple of the floor at k=1 and k=4 -- and the project separately measured that ~87% of the Atlas embedding's correlation survives adjusting for GC and for all 16 dinucleotides. Three independent lines agree that the oracle reads something further from composition than k-mer frequency."
+  },
+  "PRE_REGISTERED_PREDICTION_written_before_the_control_draws_land": {
+    "the_dispatched_job": "eight sampling draws from the scrambled control's checkpoint, scored by the oracle",
+    "prediction": "the control's 8-draw mean monotonicity will be NEAR ZERO -- within about two standard errors of 0.0, i.e. inside roughly [-0.022, +0.022] -- because it has no composition gradient for the oracle to read.",
+    "what_each_outcome_would_mean": {
+      "near_zero_as_predicted": "0.0631 is real target conditioning, and the arm's small positive effect is genuine",
+      "near_0.0631_too": "0.0631 is NOT conditioning at all but something structural, and this GC measurement would then need re-examining -- the composition gradient would be real while the oracle's reading of it was not what produced the score",
+      "clearly_negative": "unexpected; would need its own diagnosis rather than a reading"
+    },
+    "why_pre_register_it": "the prediction is cheap to state and expensive to fake afterwards. Writing it before the data arrives is the only thing that makes the control test informative in BOTH directions."
+  },
+  "honest_limits": [
+    "GC fraction is a crude summary; a relationship living in motifs is invisible to it. This bounds what the generator REPRODUCED, never what it could reproduce.",
+    "the control side is ONE draw of 1200 against run A's eight of 9600, so its standard error is 2.4x larger. At -0.9 SE the null reading holds comfortably regardless, but the two sides are not equally precise and the dispatched job fixes exactly that.",
+    "the real-side gradient is measured on training folds the generator saw.",
+    "94% of the real gradient is a magnitude match, not a distributional match -- the k-mer distances in the committed probe are still 2-6x their own floor.",
+    "'the gap is somewhere else' names where it is NOT, and does not identify what the oracle reads."
+  ],
+  "frozen_surface": "untouched"
+}

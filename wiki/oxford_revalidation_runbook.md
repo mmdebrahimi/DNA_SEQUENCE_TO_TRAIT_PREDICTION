@@ -8,7 +8,19 @@ E. coli cohort (`PRJNA604975`), using the ingestion layer shipped 2026-06-15.
 > leakage-registry MODULE. Do not route the artifact through the frozen module.
 
 ## 0. Prerequisites (the empirical gates — do these FIRST)
-1. **Fetch the per-isolate MIC table.** Confirm it is openly downloadable (not MTA-gated).
+1. **Fetch the per-isolate MIC table.** RESOLVED 2026-12-29: it IS openly downloadable, no MTA.
+   Source: `https://github.com/samlipworth/ecoli_mic_arg` (MIT, public) -- the Lipworth et al. cohort
+   this arm was built against. Raw files:
+   `https://raw.githubusercontent.com/samlipworth/ecoli_mic_arg/master/{main_data.csv,amrfinder.tsv}`
+   (284,905 and 37,881,745 bytes; also `mlst.tsv`, `phylogroups.tsv`). Fetch into `data/raw/oxford/`,
+   which is GITIGNORED (`.gitignore:4 /data/*`) -- which is exactly why a fresh clone reports the files
+   missing and why this step kept looking unresolved. 2,897 isolates, 12 drugs with `<drug>_upper`
+   columns holding **log2** MICs (negatives occur, e.g. Ceftriaxone_upper = -1 -> 0.5 mg/L), so the
+   `2.0 ** value` transform in `ecoff_tiering_evaluate.py` is correct, not a bug.
+   TWO MEMOS DATED 2026-07-16 CONTRADICTED EACH OTHER on this -- `wiki/acquisition/ask_lab_mta_2026-07-16.md`
+   filed the MIC table as an acquisition ASK while `wiki/label_acquisition_sharpened_target_2026-07-16.md`
+   filed it as FREE/open. The second is right for the published bacteraemia table; the first is right
+   only for the UNPUBLISHED urine subset, which it names separately.
    Its schema is UNVERIFIED until inspected — do not guess the columns.
 2. **W0 probe** — pin the schema + crosswalk feasibility before anything codes against it:
    ```

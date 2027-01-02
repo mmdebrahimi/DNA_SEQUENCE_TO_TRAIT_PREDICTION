@@ -1,0 +1,96 @@
+{
+  "schema": "fba-depth-complete-v1",
+  "date": "2026-12-29",
+  "target": "EX_lac__D_e",
+  "condition": "glucose_anaerobic",
+  "growth_frac": 0.9,
+  "wild_type_growth": 0.157539816937599,
+  "verdict": "NO_CONSTRUCTIBLE_DESIGN_AT_ANY_DEPTH_IN_THIS_POOL",
+  "control": {
+    "n": 63,
+    "best": 13.424949625374493,
+    "matches_row_800": true
+  },
+  "strict": {
+    "pool": [
+      "FRD2",
+      "FRD3",
+      "POX",
+      "MGSA",
+      "LDH_D2"
+    ],
+    "pool_size": 5,
+    "max_depth": 5,
+    "n_subsets_tested": 31,
+    "n_coupled": 0,
+    "best_min_product": 0.0,
+    "best_knockouts": null,
+    "exhaustive": {
+      "subsets_tested": 31,
+      "two_pow_n_minus_1": 31,
+      "per_depth": {
+        "1": 5,
+        "2": 10,
+        "3": 10,
+        "4": 5,
+        "5": 1
+      }
+    }
+  },
+  "permissive": {
+    "pool": [
+      "FRD2",
+      "FRD3",
+      "POX",
+      "MGSA",
+      "LDH_D2",
+      "PTAr",
+      "PTA2",
+      "L_LACD2",
+      "L_LACD3"
+    ],
+    "pool_size": 9,
+    "max_depth": 9,
+    "n_subsets_tested": 511,
+    "n_coupled": 0,
+    "best_min_product": 0.0,
+    "best_knockouts": null,
+    "exhaustive": {
+      "subsets_tested": 511,
+      "two_pow_n_minus_1": 511,
+      "per_depth": {
+        "1": 9,
+        "2": 36,
+        "3": 84,
+        "4": 126,
+        "5": 126,
+        "6": 84,
+        "7": 36,
+        "8": 9,
+        "9": 1
+      }
+    }
+  },
+  "blocked_excluded": [
+    "PFL",
+    "ALCD2x",
+    "ACALD",
+    "ACKr"
+  ],
+  "unscreened_included_in_permissive": [
+    "PTAr",
+    "PTA2",
+    "L_LACD2",
+    "L_LACD3"
+  ],
+  "elapsed_s": 94.1,
+  "supersedes_limit": "row 800 bounded its negative at depth<=3 because find_coupled_designs has only three enumeration tiers; this enumerates every subset to the full pool size.",
+  "limits": [
+    "Still ONE target, ONE model, ONE condition, ONE growth floor.",
+    "Still bounded by the 13-reaction POOL -- a pool is a hypothesis too.",
+    "Orth covers 70.9% of model genes; pta (b2297) and lldPRD are UNKNOWN, never 'deletable', which is why they sit only in the permissive arm.",
+    "Single-gene essentiality: synthetic lethality across 4-9 simultaneous deletions is UNTESTED and FBA cannot test it."
+  ],
+  "derived_headline": "EVERY growth-coupled D-lactate design in this pool REQUIRES at least one BLOCKED reaction (PFL, ALCD2x, ACALD or ACKr -- each closed only by a gene the Orth screen calls essential anaerobically). This follows by construction, not by a further measurement: the permissive search exhausted the COMPLEMENT of the blocked set (all 511 subsets of the other 9) and found zero, while the full 13-reaction pool yields 63. So the shipped designs are not merely convenient -- they are unreachable without a deletion the screen says kills the cell.",
+  "what_this_supersedes": "Row 800 read 'no constructible design at depth <= 3'. The depth bound was an artifact of the library having three enumeration tiers, NOT a judgement that depth 4 was irrelevant -- and depth IS a real lever (design.py's own comment notes anaerobic succinate needs three knockouts and is 'unreachable at 2'). Now exhausted at every depth, so the negative is COMPLETE."
+}

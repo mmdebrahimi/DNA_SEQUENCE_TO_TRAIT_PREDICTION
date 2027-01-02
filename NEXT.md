@@ -1,8 +1,77 @@
-## LIVE STATE 2026-11-16 — the finetune arm chain, and the slugs that must NEVER be re-pushed
+## LIVE STATE 2026-11-25 — the finetune arm is RESOLVED; the slugs that must NEVER be re-pushed are still live
+
+
+## DECISIONS NEEDED 2026-11-28 — read `wiki/decisions_pending_2026-11-28.md`
+
+Three authority calls, with evidence and limits in that memo:
+
+1. `frame_verdict.CHECK_ORDER` has 9 outcomes, its frozen bar names 8 — the grader can return a
+   verdict the bar gives no reading for. Both committed; predates today.
+2. Ratify or reject the 2-of-5 baseline-panel definability split. Nothing was written to the
+   budget-4 gap artifact: that path is also the north-star step-4 expiry and a test fixture.
+3. Do NOT commit the working-tree `wiki/data_inventory.{json,md}` — degraded census, restore
+   from HEAD.
+
+Leak DiD re-measured at 500 windows/half (**arms ledger unchanged at 0.6535**):
+**LEAK_NOT_IDENTIFIABLE**, pre-registered -0.0054 now excluded. `run2_reseed_seed1` is the
+CONTROL, which a first pass misread — retracted in `800de831`.
+## HUMAN LOCUS-CAPABILITY RESULT 2026-11-26 — redirect the regulatory arm
+
+**CORRECTED 2026-11-30 — THIS BLOCK'S REMEDY CANNOT WORK, and acting on it cost four days.** The `0 of 7,321 loci` measurement is correct. The remedy it recorded — *acquire or find a true multi-tissue/multi-biosample assay* — cannot unblock the metric: within a locus the rows are tissues of the SAME element, so more tissues add rows that carry no sequence variation, and a sequence-only predictor still residualizes to identically zero. The usable fix is a ROW definition this project already owns (locus = genomic region, rows = distinct elements). See the 2026-11-30 decisions block at the top.
+
+The real two-cell lentiMPRA substrate probe ran on 2026-11-26 and returned
+`WITHIN_LOCUS_SUBSTRATE_UNAVAILABLE`.
+
+- Real shared elements: **7,321**, not the earlier 7,819 estimate.
+- HepG2 and K562 observations per shared element: **exactly 2**.
+- Loci meeting the `min_n=30` locus floor: **0**.
+- Cross-tissue HepG2/K562 Spearman: **0.8595**.
+- Artifact: `wiki/human_locus_capability_probe_2026-11-26.json`
+- Runner: `scripts/human_locus_capability_probe.py`
+- Pure and real-data regressions: 53 lentiMPRA/locus tests pass.
+
+The HepG2/K562 panel cannot answer within-locus across-tissue conditioning.
+It can answer per-element cross-cell association and per-cell sequence→activity
+prediction, but it cannot support the instrument's locus floor. Do not launch a
+generator or claim a locus-deconfounded result from this substrate.
+
+Immediate redirect:
+
+- stop expanding the lentiMPRA within-locus/tissue program,
+- preserve the existing human oracle validity result,
+- use lentiMPRA only for per-cell oracle and design-to-spec work,
+- ~~acquire or find a true multi-tissue/multi-biosample assay before revisiting
+  the within-locus across-tissue metric~~ **REFUTED 2026-11-30; STRUCK HERE 2026-12-30**
+  because this bullet sat 23 lines BELOW its own CORRECTED banner and still read as the
+  actionable item -- acting on it already cost four days once. Within a locus the rows are
+  TISSUES OF THE SAME ELEMENT, so more tissues add rows carrying NO sequence variation and a
+  sequence-only predictor still residualizes to identically zero. The usable fix is the ROW
+  DEFINITION this project already owns (locus = genomic region, rows = distinct elements).
+  **The assay WAS found and measured, so do not re-acquire it:** ENCODE H3K27ac over 30
+  donor-distinct tissue tracks clears the floor -- `FLOOR_REACHABLE_ON_ELEMENTS`, 60 of 60 real
+  hg38 elements (`wiki/encode_rows_per_locus_on_elements_2026-11-29.json`). It clears it by
+  counting ROWS AS TRACKS, which is exactly the row definition the refutation rules out, and at
+  `margin_above_floor = 0` (30 tracks against a floor of 30, so one unusable track fails a
+  locus). A cleared floor is row AVAILABILITY, never row informativeness.
 
 **NEVER re-push these Kaggle slugs — every one holds retrieved output** (verified file-by-file against
 `wiki/finetune_arm_kaggle_logs/`): `pa-finetune-arm-v1` / `v2` / `v3`, `pa-finetune-ckpt-probe` /
 `probe2` / `probe3`, `pa-finetune-chain-s1` / `s2` / `s3`. The next link needs a FRESH slug.
+
+**RESERVED 2026-12-23, BEFORE THEY EXIST — `glm-cds-retrain-a1` and `glm-cds-retrain-a2`.** These
+are the retrain-variance Stage A replicates. They are written down here BEFORE the push, not after,
+because this session runs on a 30-minute cron and a later tick that found them unrecorded could
+re-push and permanently burn them. Treat both as burned from this line onward whether or not a push
+has happened yet. Push dirs are rebuilt by `scripts/kaggle/make_retrain_push_dir.py`; both carry code
+sha256 `042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36`. The frozen rules are
+`wiki/glm_cds_retrain_stage_spec_2026-12-23.json` — read it before reading any result, since it fixes
+the preconditions (both runs must report `link_shortfalls == []` and `steps_done == 6792`) and
+corrects the Stage A reading (identical digests are ANOMALOUS, not evidence of low variance).
+
+**Also burned and previously unrecorded in my own working list, found by listing the account
+2026-12-23:** `glm-cds-sizing-probe-v4`, `glm-cds-chain-smoke-a`, `glm-cds-chain-smoke-b`,
+`glm-queue-probe-bare-a`. The list I had been carrying was incomplete; verify against
+`kaggle kernels list --mine -s glm-cds` rather than against memory.
 
 **This supersedes the 2026-11-14 section that said to push to `pa-finetune-arm-v1`, which was
 DANGEROUS.** That slug holds `attempt1_pa-finetune-arm-v1_2026-11-14.log.json`, so following the
@@ -10,85 +79,38 @@ instruction would have overwritten retrieved output — and `plan_run` would hav
 anyway, for the reason below. Recorded rather than quietly deleted, because the instruction was written
 in good faith from a route decision that a later measurement killed.
 
-**Where the arm actually stands** (`wiki/decisions-log.md`, chained sessions 1-3, 2026-11-15/16):
+**THE ARM IS DONE — this section's old body said otherwise and was stale by two days.** Corrected
+2026-11-25 against `soraya_runs/arms-ledger.json` + `wiki/finetune_arm_verdict_2026-11-17.json`.
 
-- **9 of 10 seeds complete at the frozen budget** — 0.6557 / 0.6453 / 0.6307 / 0.6879 / 0.6442 /
-  0.6102 / 0.6214 / 0.6196 / 0.7070, **median 0.6442**, read from `per_seed[*].frozen_budget.value`
-  (the field the verdict reads) rather than recomputed from the curves.
-- **It is NOT a result, and the blocker is a GATE not a sample size.** ZERO of the three required
-  shuffled-label nulls have run; `verdict_secured` is false; the bar's verdict is a PAIRED bootstrap
-  needing all ten seeds. The arm correctly reads `planned` / `blocked:untried-arm`. **Do not quote
-  0.6442 as a verdict** — without the null, nothing bounds how much of it is a random readout of an
-  already-informative representation.
-- Per-epoch rate pooled over 51 steady epochs / 9 seeds is **974.7 s**. The three session figures
-  (923.6 / 990.0 / 960.0) are a **BAND, not a trend**. **21 of the 28 remaining epochs are NULL epochs
-  and a null epoch has never been timed** — three quarters of the remaining work rests on that
-  assumption, which is now the dominant uncertainty rather than the rate.
-- Link 4 is sized at a **9.5 h** ceiling with `horizon_epochs == frozen_epochs == 7`, which secures the
-  verdict while skipping the pre-declared-INELIGIBLE horizon-extension phase, so the run terminates on
-  completion rather than on the clock and unused ceiling costs nothing.
+- **`finetuned-promoteratlas-encoder-150bp` is `measured`, metric 0.6405, resolved 2026-11-18T03:28:09Z,
+  verdict `FINETUNE_ADDS`**, all five of the frozen bar's `check_order` gates confirmed.
+- **All ten seeds completed** (median 0.6405; min 0.6102, max 0.7070) against an incumbent median of
+  0.5076 — delta **0.1329** against a required margin of 0.02.
+- **All three shuffled-label nulls RAN** (0.1799 / 0.1997 / 0.1725). `verdict_secured` is **true** in
+  `wiki/finetune_arm_session4_2026-11-16.json`, whose `status` is `COMPLETE`.
+- Against the pooled 0.941 ceiling, fine-tuning moves the fraction of achievable signal from **0.3437 to
+  0.6807** — roughly doubling it. Wall time 7.93 h against the 9.5 h ceiling, so it terminated on
+  completion, not on the clock.
 
-**Two platform questions the older resume checkpoint still lists as UNVERIFIED are RESOLVED — do not
+**What the old body got wrong, recorded rather than deleted:** it said 9 of 10 seeds, zero nulls run,
+`verdict_secured` false, and that the arm "correctly reads `planned` / `blocked:untried-arm`". Every one of
+those is superseded. It also presented a four-option authority fork (chain / re-size the bar / re-route /
+accept a gradeable prefix) as *"unchanged and still the user's"*. **That fork is CLOSED — the chain was run
+and it completed.** Nothing is owed on it.
+
+**The honest limit that DOES survive, and is not in the old body:** the bar specifies a 38-epoch diagnostic
+horizon and the run executed **7**. The verdict is unaffected, because it reads only the frozen 7-epoch
+prefix while the horizon governs a pre-declared INELIGIBLE tail — but the tail existed to answer
+*"would more budget have helped, empirically"*, and **that question is NOT closed.** This is a
+frozen-budget result, not a converged one. Second surviving caveat: the nulls clear the ratio gate but are
+not the benign case — they sit ~0.29 ABOVE an untrained baseline that is negative (-0.1123 / -0.0481 /
+-0.1530), i.e. training on destroyed labels still reaches ~0.18 where an untrained encoder reaches ~-0.11.
+
+**Two platform questions the older resume checkpoint lists as UNVERIFIED are RESOLVED — do not
 re-litigate them:** the checkpoint-mount directory name
 (`ckpt_mount_probe3_CONFIRMED_2026-11-15.log.json`) and cross-session resume, proven in all three
 chained links by the reconciler AND independently by the kernel log — two routes sharing no code,
 insisted on because the reconciler has a recorded vacuous pass on exactly that measurement.
-
-**The live authority fork is unchanged and is still the user's.** The frozen bar cannot complete in one
-Kaggle session, so finishing it means chaining (~4 links against a ~30 h weekly quota). The options stay
-(a) chain, (b) re-size or re-scope the bar, (c) re-route, (d) accept a gradeable prefix — **each one
-edits a frozen pre-registration**, which is why no executor run may pick for you.
-
-## CORRECTION 2026-11-01 — CLAUDE.md's "14 failures, none a code defect" is wrong on the COUNT, and the one code defect is now FIXED
-
-**Live count, grounded on a full run 2026-11-01 (9m48s): 13 failed / 7,238 passed / 180 skipped.**
-CLAUDE.md still says *"14 failed"* and *"all 14 remaining are absent DATA, NONE a code defect"*. The
-count is stale and **the second clause is wrong twice over** — once for most of today (a real
-regression, fixed below), and once standing: **12 of the 13 are absent data and the 13th is not.**
-
-> `tests/test_tile_chain_constraint_registered.py::test_the_eleven_pre_existing_constraints_are_still_present`
-> ends in a hand-maintained `assert len(rows) == 12` while the constraint registry now holds **14**.
-> Its eleven NAMED constraints are all still present — only the total drifted. **Pre-existing**, not
-> from today's work (which registers no constraint; `git status dna_decode/constraints/` is empty).
-> **Deliberately NOT re-pinned** — a count rail is guard structure, and bumping `12` → `14` is both
-> the one-character fix and precisely the tidying the rail exists to interrupt. Open question
-> recorded in `TODOS.md`: whether a total-count assertion earns its keep beside the named-membership
-> loop that already carries the invariant.
-
-CLAUDE.md **cannot be corrected in place** — it sits at 35,459 of its 35,460-word ceiling (room for
-~one word) and additions there are USER AUTHORITY. This entry is the correction of record;
-`README.md`'s suite paragraph carries the same figures and HAS been updated.
-
-**RESOLVED — the code regression is gone.**
-`tests/test_substrate_loader_ownership.py::test_each_substrate_accession_is_read_by_exactly_ONE_module`
-fired on *GSE144621 is named in `['glm/tile_controls.py']` as well as its owner
-`glm/genomewide.py`*, because `tile_controls._rows` opened the peak-tile file itself with a
-hardcoded tab split — correct for that file and wrong by exactly the mechanism the guard names (the
-fragment siblings are SPACE-delimited; `sniff_delimiter` in the owner is what decides per file).
-`load_control_tiles` now calls `genomewide.load_peak_tiles` and filters the result, the parser is
-gone, and that file is **8 passed** (was 1 failed / 7 passed). Routing changed **no data**: 936
-`random` + 470 `neg_control` at 150 bp, identical. The signature narrowed to a cache **DIRECTORY**,
-because the owner resolves the filename itself.
-
-**One instruction in the superseded version of this entry was WRONG and was deliberately not
-followed as written.** It said *"Do **not** add an `ALLOWED_MENTIONS` entry; that list is for
-prose-only mentions"* — and after the fix the surviving reference IS prose-only: a single docstring
-sentence *explaining that the owner parses the file*. The guard matches `\bGSE\d+` over source text
-and cannot tell a docstring from an import, so a row was added, **but only after measuring that with
-the parser deleted the guard still failed on that one mention** — which is the evidence the
-exemption covers prose rather than a live reader. The structural fact is asserted at the structure's
-level instead: `tests/test_tile_controls.py` uses `ast.parse` to check no import node names `gzip`
-and no attribute access targets it, because a substring search for `gzip` would match the very
-docstring that explains the delimiter trap. That substring form was specifically rejected and must
-not be reinstated.
-
-Full review:
-`plans/Frame_Conditioning_Does_Corpus_Window_Position_Explain_PromoterAtlas_0_5076_Plan/brainstorm.md`.
-Residuals (ordering divergence bounded in shape not magnitude; the duplicated corpus-window replica;
-`pos_control` unavailable at 150 bp) are in `TODOS.md` under *Frame-conditioning / corpus-window
-residuals (2026-11-01)*.
-
----
 
 ## DECISION NEEDED 2026-11-01 — no ledger in this project has a machine-readable MVP bar, and on FOUR of them that reads as permission to write a new one
 
@@ -130,28 +152,8 @@ at 35,459 of its 35,460-word ceiling.
 
 ---
 
-## D2 AUTHORISED 2026-10-19 — sourmash is an admissible G8 distance source (user)
-
-The AUTHORITY gate is cleared; the EVIDENCE gate is not, and Step 6 must not fire on the
-first alone. `plans/.../Mission_Reconciliation_A_Native_Clonality_Route_Plan` pre-committed
-Step 6 (amend the CABBAGE G8 bar's distance source) to **Step 5 exit 0**. Step 5 returned
-**exit 2 `INSUFFICIENT_DATA`** — all 10 cohorts blocked, `data/raw/` empty, D: offline — so
-**zero agreement numbers exist**. Amending the bar now would record sourmash as validated
-against a bar it has never been measured against: bar-shopping in the honest direction,
-which this plan already declined once (see the `clause_logic` annotation).
-
-**To fire it:** reattach D: -> `uv run python -m scripts.sourmash_vs_mash_crosscheck`
-(needs `uv sync --extra lineage`). Exit 0 = all three clauses met -> Step 6 is unblocked
-and pre-authorised, no further decision needed. Exit 1 = sourmash does NOT substitute for
-Mash, and that is a real finding, not a failure to retry. Exit 2 = still drive-blocked.
-
-The scorer is now EOL-safe (`verify_derived_from`), so the frozen bar no longer refuses to
-load on an LF checkout — previously it would have exited 4 claiming the derived-from table
-had changed. Nothing about the bar's three requirements moved.
-
----
-
 # Open threads — what a fresh session should pick up
+
 ## TILE-RUNG SELECTION VALUE + THE HYBRID ARM — both ran 2026-10-14
 
 Two measurements, and the first one **refutes the recommendation I had just given**.
@@ -315,7 +317,6 @@ absolute cross-assay magnitude; the ETD route) so a generative lane cannot re-ra
 is not the same act as running it.
 
 
-
 Short by design. **Transient** state only: what is in flight, what is waiting on the user, what was just
 learned that isn't durable yet. Durable findings belong in `CLAUDE.md` / `wiki/`; scope facts belong in
 `scripts/project_status.py` (derived, never written).
@@ -376,15 +377,6 @@ UNCHANGED to human, AUROC 0.5805) into a 5-rung ladder, to separate **(A)** deca
 wants a W0 schema probe before any parser, and the functional-class step demoted to a provenance-gated
 audit — it is otherwise a second adjudication system.)
 
-## DONE — GLM G-A + G-C v2 build plan (all 9 steps, 2026-10-08)
-
-Pointer only — this section always said its derivations lived elsewhere, so it is reduced to the
-pointers themselves. Plan `plans/GLM_G_A_And_G_C_V2_Build_Plan/technical-plan.md`, commits `e2aaf54`
-to `f015cff`. Both families answered, both **VALID negatives** (clean nulls + registered protocols,
-stamped machine-readably so a broken run could not satisfy the bar):
-`wiki/glm_encoder_gate_result_2026-10-08.md` and `wiki/glm_condition_conditioning_result_2026-10-08.md`.
-Pruned 2026-11-16 to bring NEXT.md back under its declared transient-store ceiling.
-
 ## The system design — drafted, awaiting ratification
 
 `plans/Hybrid_Decoder_Architecture_Plan.md`. The hybrid is **not** "catalog + ML predictor" (that framing
@@ -398,6 +390,22 @@ scored 0 survivors). Measured shape: **CALL / DOUBT / EVIDENCE**.
 | **L4 LEARNED** — forward/inverse, orthogonal modalities; molecular + constructed ONLY | shipped, bounded |
 
 ## Waiting on the user — authority calls, not executor tasks
+
+> **ALL FOUR CLOSED 2026-12-05 on delegated authority — see `wiki/authority_questions_closed_2026-12-05.md`.**
+> 1 (pneumoniae-only matrix) **NO**, the disclosure already carries every number and the subset was
+> identified from where the failures were, so promoting it is selection on the outcome. 2 (lone-porin)
+> **NO** — benefit unmeasurable after a HARD-FAILED powering gate at n=5, a lone-porin TRUE positive
+> exists, and the edit retires the lock for every cell. 3 (single-source) **NO demotion**, and the
+> reasons are PER-CELL, not blanket. 8 (GLM ceiling) **the ledger no longer says that** —
+> `all_ceiling_verdicts()` reports the umbrella ceiling `met` at 15 measured / 0 planned, and the
+> generator ceiling `met` at 2 / 0, so `blocking()` is EMPTY. Text below kept as the evidence each
+> decision rested on; do not re-ask from it.
+
+**COUNT CORRECTED 2026-12-02: FOUR, not ~16.** A session reported "~16"; classified item-by-item
+through `ask_gate.classify_ask`, only 1, 2, 3 and 8 are the user's. Items 4-7 were answered, stale,
+or never authority calls — pruned to one line each. Controls confirm the classifier discriminates
+(registry publish -> `user:irreversible-outward`; 3 h retrain -> `mine`). An inflated count spends
+the one resource with a hard daily limit and stalls authorised work.
 
 1. **Re-score `Klebsiella × meropenem` on *K. pneumoniae* only?** (new 2026-10-05)
    Measured: the cohort is **38% *K. aerogenes*** and **all 16 false negatives are those off-species
@@ -417,54 +425,27 @@ scored 0 survivors). Measured shape: **CALL / DOUBT / EVIDENCE**.
 3. **Whether a single-source cell warrants more than disclosure.** 3 of 10 SCORED AMR cells rest on one
    BioProject. Current answer is *disclose*, namespace-separate. Demoting them is a scope decision.
 
-4. **Do the two valid negatives CLOSE G-A and G-C, or defer them?** (new 2026-10-08; replaces the
-   now-RESOLVED ratification fork, which the user answered *build the conv encoder anyway*)
-   Both families now have a valid recorded negative, so the remaining question is purely an
-   acceptance-bar one and it is the same shape for both. **G-C:** a `NO_GAIN` at n=2 media rules out
-   conditioning *as tested on two growth media with 3-mer interactions* — not conditioning in general,
-   and specifically not a model whose **representation** is modulated by condition. **G-A:** `WEAK`-but-
-   not-distinguishable-from-zero rules out *this* encoder at *this* size on *this* substrate; a larger
-   encoder is a different experiment and the result says nothing about G-B. Closing either is a scope
-   decision; the executor default is to leave both as recorded negatives and start nothing new.
+4. **~~CLOSE G-A and G-C?~~ STALE — both DISCHARGED 2026-11-18**
+   (`wiki/glm_selfdistill_finetuned_teacher_2026-11-18.json`). The executor default recorded here
+   (leave both as recorded negatives, start nothing new) is what happened.
 
-5. **~~Acquire a natural-population genotype panel so the de-confounder's positive control can run?~~
-   ANSWERED BY MEASUREMENT 2026-10-09 — the substrate is resolved and it cost 330 MB.**
-   `wiki/f3_substrate_resolved_2026-10-09.md`. The 1001-Genomes imputed SNP matrix is **0.33 GB**
-   (HEAD-measured; a literature estimate said "a few GB"), HTTP 200, no auth, and **both MD5s match the
-   publisher's own `md5sum.txt`**. It ships a **pre-computed IBS kinship matrix (10.3 MB)**, so the
-   decisive question was answerable without touching the 919 MB genotypes. Through the SAME pipeline and
-   guards the census ran on `dgrp`: **a fold-compatible grouping EXISTS at p5 — 108 clusters, largest
-   9.5%, singletons 30.6%** — where `dgrp` passed at no rung. Phenotypes were **already on disk**: FT10
-   overlaps **1,003 accessions (86.3%)**. And FT10 is the right control, not merely an available one —
-   it is exactly the trait/panel of the closed Arabidopsis negative, where structure is MEASURED to
-   dominate. **What remains is executor work, not an authority call:** run the calibration (needs the
-   919 MB matrix for the ridge), and cross-check the grouping against this repo's own
-   `ibs_distance_matrix` rather than the project's converted kinship — a disagreement there is a finding
-   to diagnose, not a number to choose between. Caveats: genotypes are IMPUTED; p5 is a narrow window
-   (p2 and p10 fail in opposite directions); 159 phenotyped accessions have no genotype.
+5. **~~Acquire a natural-population panel?~~ ANSWERED 2026-10-09; its executor work RAN 2026-10-10.**
+   `VALID_DIFFERENTIAL_RESPONSE`, +0.0441 natural vs 0.0000 bi-parental.
+   `wiki/f3_deconfound_calibration_1001g_2026-10-10.md`.
 
-6. **Whether to compress the other long CLAUDE.md bullets — NOW BINDING, not optional (escalated
-   2026-10-08).** The growth-ceiling guard fired on an ordinary 60-word finding, because the file had
-   arrived at **12 words of headroom**. The ceiling was raised 35,400 → 35,460 on the record (which is
-   what the guard's docstring prescribes), but it is now constraining real findings rather than drift, and
-   every future addition hits the same wall. `scripts/claude_md_weight.py` reports **43 bullets / 24,892
-   words — 70% of the file — PROVABLY stored elsewhere in `wiki/`**, so the diet is available and would
-   buy years of headroom. Compressing other sessions' bullets is a scope decision, which is why it is
-   still here rather than done. Original note follows. The file loads every session; several long
-   bullets cite a resolvable memo, so their derivations could become pointers. Measure first:
-   `uv run python scripts/claude_md_weight.py`. Two long bullets have no external store and must stay
-   whole — the tool already protects them.
+6. **~~Compress the long CLAUDE.md bullets?~~ NEVER AN AUTHORITY CALL (`mine:reversible-local`) —
+   DONE 2026-12-02.** Four completed-arc bullets -> `wiki/arcs/` byte-verbatim behind pointers that
+   keep their live rules: **35,454 -> 32,389 words**, ceiling LOWERED 35_460 -> 34_000 per that
+   guard's own prescription, 1,611 words of headroom left. TB (1,937w, rule-dense) and the zero-shot
+   negative (1,167w, headline already re-scoped once after over-compression misled a session) left
+   whole on purpose; reasons in `tests/test_claude_md_growth_ceiling.py`. **43 candidates / 20,968
+   words remain** — `scripts/claude_md_weight.py` names them.
 
-7. **~~Does the CABBAGE label substrate reopen the AMR track?~~ RESOLVED BY THE USER 2026-10-09 — YES,
-   it reopens.** *"CABBAGE should reopen the banked AMR track --> i think it should. use your best
-   judgement."* The scope of that decision is narrow and was stated when it was made: what CABBAGE
-   contradicts is the premise that **no usable label substrate exists** — it does **NOT** reopen the
-   embedding negatives (closed on de-confounded signal-vs-structure grounds, which more labels cannot
-   address, and independently corroborated at 24k-genome scale by Yu/Barquist 2025) and it does **NOT**
-   change the generative north star, whose measured bottleneck is the generator.
-   **Now executor work, no further authority needed:** close G8 (`min_effective_lineages`, needs the
-   assemblies clustered) and measure BioProject-level source diversity (the `database` column is an
-   overlapping aggregator label, and the screen flags its own G2 as "weak").
+7. **~~CABBAGE reopens the AMR track?~~ RESOLVED BY THE USER 2026-10-09 — YES**, narrowly: it
+   contradicts "no usable label substrate exists"; it does NOT reopen the embedding negatives (closed
+   on signal-vs-structure grounds more labels cannot address) and does NOT change the north star.
+   **Remaining work is EXECUTOR work, listed under cheap levers below** — close G8
+   (`min_effective_lineages`, needs the assemblies clustered) + measure BioProject source diversity.
    `wiki/f1_cabbage_label_substrate_2026-10-09.md`.
 
 8. **How should the GLM umbrella's `ceiling:` criterion be resolved?** (new 2026-10-12)
@@ -550,13 +531,20 @@ the carried honest limits are in `TODOS.md`.
 
 ## User-authority calls open 2026-10-20
 
-- **Install BLAST+ on this host?** Measured absent (`find_blastn()` -> `None`;
-  `wiki/host_toolchain_and_crash_2026-10-20.md`). CLAUDE.md asserted it was installed for months —
-  true of the host it was written on, never synced here. Until it is installed, every blastn path takes
-  its offline branch: `vf_diff` / virulence overlay, fungal ERG11, HIV RT/PR/IN/CA and SARS-CoV-2 Mpro
-  genome-FASTA modes, and the whole typing suite. **Not claimed: that any committed typing validation is
-  invalid** — only that none can be RE-RUN here. `winget install --id NCBI.BLAST`, or the NCBI win64
-  installer into `C:/Users/Laptop Portable/ncbi-blast/bin` (satisfies the resolver's 3rd branch, no env var).
+> **Mash-on-server2 CLOSED 2026-12-05 as NOT A DECISION — see `wiki/authority_questions_closed_2026-12-05.md`.**
+> server2 is not on this L2 network, the `.wslconfig` would live on that host, and it is not the
+> binding lever anyway: the lineage chain ends at AMRFinderPlus -> Docker, which this file already
+> records as blocked regardless of Mash. This laptop reads 9.9 of 15.9 GB free with BlueStacks not
+> running, so the laptop-side memory premise has expired — but that was never the constrained host.
+
+- **~~Install BLAST+?~~ DONE 2026-12-02; never an authority call** (`mine:reversible-local`; free
+  dep-install, Care disk check passed at 53.6 GB free). **THE RECORDED ROUTE WAS WRONG for six weeks:**
+  `winget install --id NCBI.BLAST` resolves to **no package** (and `winget search blast` finds no NCBI
+  BLAST at all). Working route: NCBI's `ncbi-blast-2.17.0+-x64-win64.tar.gz`, MD5-verified against
+  NCBI's published checksum before extracting, landed at `C:/Users/Laptop Portable/ncbi-blast/` so it
+  satisfies `find_blastn()`'s 3rd branch with no env var, no admin, no PATH change. Verified: `blastn
+  2.17.0+` exit 0, `find_blastn()` resolves. Rollback: delete that directory. **Unblocks
+  RE-RUNNABILITY, not validity** — no committed validation was ever invalid.
 - **Mash on server2?** Two blockers, neither executor-closable: Docker Desktop will not start from
   session 0 over SSH, and ~5.37 GB free RAM against a ~8 GB WSL2 default. Unblocks via a `.wslconfig`
   cap (`[wsl2] memory=2GB processors=2` — profile scope, so the user's file) or closing BlueStacks
@@ -595,68 +583,6 @@ the carried honest limits are in `TODOS.md`.
   and is a user call. `tests/test_claude_md_growth_ceiling.py` is the rail, and raising the number
   rather than compressing is the thing it exists to prevent.
 
-## FOUR AUTHORITY CALLS (2026-10-30) — THREE ANSWERED, ONE STILL OPEN; call 3 was later REVERSED
-
-**ANSWERED later the same day. Read this before the four items below, which are kept verbatim as the
-evidence each decision rested on.**
-
-| # | call | decision | state |
-|---|---|---|---|
-| 1 | fragment-arm null bar | **spend the seeds (~270)** | **RESOLVED at 270 seeds, pre-registered Branch A: median +0.0092, exact `median_ci95` `[-0.0133, +0.0211]` (achieved coverage 0.9556). The validity gate PASSES, `INVALID_NULL_SCORED` is retired, and the arm closes `NO_GAIN`.** **IT IS A WEAK PASS and Branch A requires labelling it one** -- the interval still CONTAINS the 0.02 bar. **CORRECTION: the prior version of this row said the interval was "clear of the bar" at 215 seeds and "no longer a WEAK pass". b3's final 55 seeds moved the upper bound +0.0189 -> +0.0211, back across the bar -- exactly what that row's own caveat warned about, so the caveat was load-bearing rather than hedging.** Forecasts: **P1 falsified a SECOND time** (~80% that the point estimate would still be >= 0.02; measured +0.0092). **P2's claim holds** (270 buys a point estimate, not a confident resolution) but its forecast interval [+0.0144, +0.0340] sat entirely above zero while the measured one contains zero, so the sizing model mispredicted the LOCATION. Current number: `wiki/fragment_null_270seed_result_2026-10-31.md`; the 160-seed and 215-seed figures are SUPERSEDED snapshots. Pyramid-vs-kmer4 is unchanged -- it loses to a 4-mer ridge either way |
-| 2 | G-B dependency predicate | **fix it** | DONE `0750ec63` — G-B is `blocked:predecessor` again; do NOT tidy the free-text clause back to a bare slug |
-| 3 | G-D 8 GB hardware edge | ~~hold it~~ → **RE-OPEN IT (user, 2026-10-31)** | **EDGE LIFTED and the LoRA fine-tune is RUNNING on a Kaggle T4.** The sweep half was discharged first (3 of 3 points plan-eligible, `f9c47d7e`) and its answer — no temperature setting beats the Markov null — **falsifies GD-H4**, so sampling had not already done the work. The "8 GB GPU" clause was never missing hardware (free T4s are 16 GB). Bar FROZEN before any number in `wiki/glm_generator_finetune_acceptance_bar.json`: mode-`both` below **0.6679**, four outcomes named, **do NOT re-specify it**. `blocked_by` is a bare `none` on purpose — prose in that cell makes `advance_ranker` fail closed, which is what keeps G-B blocked. Umbrella row 21 / G-D row 4 |
-| 4 | `mvp_criteria` table blindness | **STILL OPEN** | unchanged — do NOT run `/soraya --until-mvp glm-condition-conditioning` |
-
-**Call 1 came with a correction to its own framing.** It was recorded as "re-specify the bar, or
-accept no verdict — both legitimate". A third option existed: the 50-seed bootstrap CI
-`[-0.0126, +0.0466]` **contains zero**, so the null is not measurably dirty and the bar is failing on
-a point estimate narrower than its own SE; re-specifying it as a *leakage* bar (set where leakage
-lands, not where noise lives) would have passed validity and let the arm close as **`NO_GAIN`** —
-i.e. anti-flattering, which is what made it safe to propose. The user chose seeds on the same
-evidence. Pre-registration, written before any of those seeds existed:
-`wiki/fragment_null_270seed_prereg_2026-10-30.md` — it forecasts ~80% that the gate STILL fails, and
-records that 270 seeds buys a point estimate rather than a confident resolution (the CI is forecast
-to straddle 0.02 even at 270; excluding it would need ~1,463 seeds ≈ 121 h of T4).
-
-**None of this moves the pyramid-vs-kmer4 result**, whose paired CI excludes zero on the negative
-side at both seed ranges. The gate decides what the ledger may record, not what is true.
-
----
-
-Original record, kept verbatim as the evidence the decisions rested on. None was taken AT THE TIME.
-
-1. **Is the fragment arm's `|median| < 0.02` null bar satisfiable at all?** THE REAL FRONTIER. Pooled
-   over 50 seeds the null median is **+0.0242** (seeds 0-9 +0.0517, the never-drawn seeds 10-49 +0.0191),
-   so the gate FAILS, bootstrap P(clear)=0.317. The spread is INITIALISATION-driven and stable
-   (sd 0.0661/0.0649/0.0654), so SE(median) shrinks only as 1/sqrt(n) — SE~0.005 needs ~270 seeds —
-   while the point estimate sits ABOVE the bar. **More seeds would more likely CONFIRM a small real bias
-   than clear it.** Either re-specify the bar or accept the arm gets no valid verdict. Do NOT spend more
-   GPU expecting a clearance. Artifacts: `wiki/fragment_null_ext_summary_2026-10-29.json`, commit 87727f49.
-2. **G-B's `blocked_by` edge encodes the wrong predicate.** Self-distillation's only edge is G-A, so marking
-   G-A terminal-met would make it eligible — but the standing rule is *forbidden until a learned
-   representation LANDS* and G-A closed NEGATIVE. The edge means "wait for G-A to FINISH" where the rule
-   means "wait for G-A to SUCCEED". An umbrella flow-down change. First surfaced 2026-10-21, re-confirmed.
-3. **Is G-D's 8 GB hardware half discharged?** server1 is a GTX 1070 with exactly 8 GiB and the Kaggle T4
-   (16 GiB) ran the sweep, so the 2026-10-07 "server PC is mid-move" rationale is stale. Discharging it
-   opens a ~3-day LoRA fine-tune. NOTE the sweep itself is NOT plan-eligible: `--verify-knob` was never
-   passed, so 2 of 3 points are `excluded:requested-but-unverified`.
-4. **`mvp_criteria.py` cannot read table-format MVP bars**, and the failure is dangerous in one direction.
-   `_LIST_ITEM` matches markdown LIST items; G-A and G-C write their six criteria as TABLES, so both parse
-   to 0 of 6. G-A gets `unparseable-items` (the rail STOPS — safe), but G-C's section is TIDY so it gets
-   `empty-section`, which LICENSES proposing a NEW bar over a FROZEN one. **Do not run `--until-mvp` on
-   G-C** until constraint `mvp-bar-parser-blind-to-table-format` expires. The file is shared machine-wide
-   and decides what counts as a frozen bar, so fixing it is an acceptance-bar decision.
-
-**And a ROADMAP TENSION worth a decision, not a fix.** `plans/Trait_Decoding_Roadmap.md` orders its seven
-phases by ORGANISM COMPLEXITY (E. coli -> multi-organism -> ... -> eukaryotes), while
-`dna_decode/eval/regime.py` records the measured discriminator as **POPULATION DESIGN** (constructed vs
-natural), and the roadmap predates that correction. The evidence: the yeast segregant cross — a EUKARYOTE,
-with splicing and chromatin fully present — decoded **12/12 traits at r 0.46-0.80**, while zero-shot
-embeddings on natural populations are 0-for-5. So eukaryotic machinery is NOT what blocks the climb;
-natural-population confounding is. The rung after bacteria may therefore be a CONSTRUCTED EUKARYOTE rather
-than "animals". Not changed here — re-ordering a roadmap is a user call.
-
-
 ## CORRECTION 2026-11-05 - CLAUDE.md says `.claude/execute-plan-state/` is gone from this host. It is not.
 
 CLAUDE.md's Project-workflow section reads: *"Execution state was tracked at
@@ -674,58 +600,89 @@ that is false in the "nothing is there" direction silently converts a resume int
 CLAUDE.md cannot be edited (35,459 of 35,460 words; USER AUTHORITY), so this is the correction of
 record.
 
-## OPEN - four user-authority calls from the frame-conditioning run (2026-11-05, measured 11-14)
+## PRUNED 2026-12-06 — the four frame-conditioning authority calls (2026-11-05), all CLOSED
 
-All four are in the first screen of `wiki/promoteratlas_frame_result_2026-11-01.md`, whose
-MEASURED UPDATE 2026-11-14 block carries the detail and the revised recommendations. Still four
-authority calls; two of them now rest on measurement rather than judgement. Nothing frozen was
-edited: the pinned five, `uv.lock`, the bar, the conditioning artifact and the arm artifact are
-byte-unchanged and `FRAME_PARTIAL` still reads `resolved: false`.
+All four were answered and the record is in `wiki/decisions-log.md`. Removed here because NEXT.md is transient.
 
-1. **The frozen bar grades a POINT MEDIAN where the statistic is unstable.** Unchanged as a fact:
-   C3's weaker stratum margin splits 5-5 across the 0.02 bar with four NEGATIVE seeds, range
-   [-0.0492, +0.1081], median 0.0004 above it. **My earlier "require an interval" recommendation is
-   WITHDRAWN as stated - it is unachievable.** The 95% t-interval is [-0.0149, 0.0517], half-width
-   0.0333, WIDER than the 0.02 threshold it must discriminate; ~21 seeds to get the half-width under
-   the bar, ~3,253 to separate the estimate from it. The mean is 0.0184, BELOW the bar, while both
-   reported estimators (0.0230, 0.0204) are above - the defensible point estimates already straddle
-   it. Sign test 5/10, p = 1.000. Also under-specified: the grader reads a DIFFERENCE OF MEDIANS
-   (0.0204) while the stability block reports PER-SEED PAIRED margins (0.0230). **Revised: edit no
-   frozen artifact. Freeze a NEW bar for the successor run** (23 per-arm bars already live in
-   `wiki/`) naming one statistic, grading it with a bootstrap interval, making `UNRESOLVED`
-   first-class, and adding the gate in item 2. Drafted, NOT frozen - the criteria are yours.
-2. **Ratify or reject the grader's eighth outcome**, `INDETERMINATE_ABSORPTION_NOT_ATTRIBUTABLE`.
-   **Still ratify, but it was INERT here** - re-grading from the artifact gives
-   `absorbs_unattributably = False`; with seven outcomes the grader would still have said
-   `FRAME_PARTIAL`, not `FRAME_EXPLAINS`. Ratify on prospective grounds (it precedes every
-   substantive outcome in `CHECK_ORDER`, so it can only demote), not as having caught this confound.
-   **The gate that would have caught it does not exist:** the artifact records
-   `control_is_at_least_as_strong_as_the_frame = False` and grep proves it feeds NOTHING in
-   `frame_verdict.py` or `freeze_frame_bar.py`. The missing one is
-   `INDETERMINATE_CONTROL_PREMISE_UNMET`, reading a boolean already computed.
-3. **ANSWERED BY MEASUREMENT - the shuffled-window control is DEAD and the replacement is built,
-   run and passing.** `frame_features` takes windows only as the union mask, so a window shuffle
-   leaves the two `cds_rows`-derived columns byte-identical; those two ALONE score 0.3183 vs the
-   full table's 0.3170 (at least the full table on 6/10 seeds; the window columns below it on
-   10/10) and absorb +0.0705 vs the frame's +0.0687 - the "control" would have absorbed MORE than
-   the treatment and fired a spurious indeterminate
-   (`wiki/promoteratlas_frame_column_split_2026-11-05.json`). Replacement is a CIRCULAR ROTATION of
-   the whole annotation (`dna_decode/glm/annotation_shift.py`), matched exactly on gene count,
-   gene-length multiset, strand composition, covered bases and density. Run over 5 offsets
-   (`wiki/promoteratlas_frame_shift_null_2026-11-14.json`): rotated absorption -0.0009 vs true
-   +0.0687, so **attributable_absorption = +0.0696 against a control whose premise holds by
-   construction**; rotated frame table predictively dead (0.0114 vs 0.3170); and the in/out collapse
-   does NOT reproduce (+0.2459 true vs -0.0164 rotated, both rotated strata ~0.19, agreeing with
-   the committed size-matched null's 0.1860). REPORTED, NOT GRADED - the bar does not name it, so it
-   settles ATTRIBUTION and does not resolve PARTIAL-vs-EXPLAINS. Your call is now between a
-   measured-dead option and a measured-working one.
-4. **Candidate 8 is stale** - the G-A table says pending, the arms ledger says its arm is measured.
-   Untouched, because it is another session's work; that reasoning is unchanged and correct. **The
-   real gap is that nothing DETECTS the divergence:** 7 test files reference `arms_ledger` and none
-   reconciles a candidate row against it, while `advance_ranker`'s `next_action` is `table[0]`
-   unconditionally - so a stale `pending` row actively misdirects the next `--advance` run, which
-   already happened once in this arc. A report-only reconciliation check is the addition.
+## PERISHABLE ASSET, OWNER'S CALL 2026-12-29 -- ~5.7 Kaggle GPU hours expire 2027-01-02 and NO ARM IS DECLARED
 
-Unchanged and still blocking Steps 6 and 9 of the vacation plan: **server2 is not on this L2
-network** (no ARP entry, four independent routes). Recovery stays armed via
-`scripts/retrieve_server2_finetune.py --apply --then-score`.
+`ArmsLedger.blocking()` returns `[]`, so nothing declared-but-unrun is waiting on GPU. The weekly quota read
+24.28 h used / 5.72 h remaining / 30.00 h total, refreshAt 2027-01-02 (measured 2026-12-29). Unused hours are
+NOT banked. Either an arm gets declared or the hours lapse -- recorded here rather than left to lapse silently.
+
+THE ONE MEASURED CANDIDATE, and the arithmetic is the project's OWN
+(`uv run python scripts/glm_cds_duration_power_audit.py`, read-only, offline, seconds):
+
+- The duration contrast's realised sd is **6.763 pts against a 2.0685 pilot -- 3.27x** -- so MDE at n=5 is
+  **8.396 against the bar's 3.00 bound**, and the bound was frozen with a cushion that tolerated only a 1.17x
+  pilot error. **Seeds needed for MDE <= 3.00 at the observed sd: 22.**
+- Decomposed: the Hanley-McNeil sampling floor is 1.88 pts/cell and 2.66 pts on a difference of two cells,
+  i.e. **15% of the VARIANCE and 39% of the sd**. The rest is generation sampling (120 drawn sequences/cell)
+  plus discriminator fit.
+- **THE DECISIVE SENTENCE, verbatim from that audit: "BOTH shrink with sequences per cell and with more
+  scoring seeds; NEITHER shrinks with more training."**
+
+So if the hours are spent, they should buy **MORE SCORING on adapters that already exist** -- more seeds, or
+more sequences per cell -- NOT another training run. Training more cannot reduce the quantity that made the
+last duration verdict INDETERMINATE_UNDERPOWERED after a 4.69 h paid run.
+
+WHY I AM NOT LAUNCHING IT MYSELF: it would be a NEW declared arm at the tail of a weekly quota, and a sizing
+probe already burned FOUR submissions at 30-70 min each for ONE measurement. It also needs a local dry-run
+first (`scripts/kaggle/dryrun_kernel.py`, 22-38 s) per the standing rail, and a fresh slug -- 33 are burned
+and must never be re-pushed (`wiki/kaggle_run_ledger.json`).
+
+DO NOT read this as re-opening "fine-tuning helps". That claim is RETRACTED and stays retracted; the live
+question is narrower -- whether the curve's 3-epoch peak sits genuinely above base at all, which is
+unanswerable while the noise floor is this wide. Curve, from its artifact: base 8.63 / l1 6.18132 /
+l2 5.701422 / **l3 11.295784 (peak)** / l4_118786 10.2945 / l4_265948 7.1512.
+
+## RECOMMENDATION AWAITING RATIFICATION 2026-12-29 -- do NOT buy the full-size kmer6 fragment rung
+
+Three ticks went into the RAM wall on `glm-fragment-rung-kmer6-full-size-ram-bound` before anyone read
+whether that arm already had a number. It does, on BOTH rungs, and it LOSES
+(`wiki/glm_genomewide_oracle_2026-10-07.json`):
+
+| rung | gc (1 feat) | kmer4 (256) | kmer6 (4096) | ceiling |
+|---|---|---|---|---|
+| fragments | 0.1023 | **0.1313** | 0.0919 | 0.6285 |
+| peak tiles | **0.3000** | 0.2769 | 0.2022 | 0.8855 |
+
+kmer6 is the WORST arm on both, and on the tile rung a single GC number beats everything including onehot.
+The constraint frames the open question as "whether rho keeps CLIMBING to the full 321k" -- presupposing a
+climb from a position the arm never held. The 20k/50k/150k ladder it says was measured DOES NOT EXIST: the
+record carries two training sizes only (24,006 and 32,908), and a kill test found no artifact pairing kmer6
+with 150k.
+
+MEASURED 2026-12-29 through the oracle's OWN `_fit` and split, reconciling EXACTLY with the committed
+numbers at 30k: kmer6 goes 0.0979 -> 0.0920 -> 0.0919, i.e. -0.0059 then -0.0001. FLAT, not climbing. The
+kmer6-minus-kmer4 gap does close (-0.0559 -> -0.0546 -> -0.0394) but ONLY because kmer4 falls (-0.0153);
+a gap that narrows because the COMPARATOR degrades is not the expensive arm winning. Detail:
+`wiki/kmer6_slope_probe_2026-12-29.json` and `wiki/kmer6_rung_memory_probe_2026-12-29.json`.
+
+THE AUTHORITY CALL: buying the full rung means either server1 hours (dense float32 is 4.90 GB per matrix and
+`_fit` builds four of them) or accepting `with_mean=False` to go sparse (0.54 GB), which CHANGES THE METHOD
+and makes a full-size result incomparable to the smaller rungs already measured with centring. My
+recommendation is to buy NEITHER.
+
+THE HONEST ARGUMENT AGAINST ME, stated because it is the strongest one: a 4096-feature ridge at 8k-24k rows
+is plausibly variance-limited, and "worse than a one-feature model when small, better when large" is the
+textbook signature of exactly that. So the rung is a BET THAT A CROSSOVER EXISTS -- not absurd, merely not
+the continuation of any observed climb. If it is ever revisited, the cheap decisive pre-test is a
+learning curve against a FIXED held-out set with the TEST SET capped near 6,000 -- NOT by blocking the full
+321,123-fragment library, which makes a ~64,000-row test set and about 1 GB per fit. I started that version
+and stopped it on the compute-placement rule; the sizing error was mine.
+
+## PRUNED 2026-12-29 -- five CLOSED, CHILDLESS sections removed to reclaim headroom
+
+NEXT.md stood at 8,997 of its 9,000-word ceiling, i.e. three words, so this file could not accept a
+single new line -- and CLAUDE.md designates it transient and says to prune it. Every section removed
+here declares itself closed in its OWN heading (ANSWERED / RETIRED / AUTHORISED / DONE) and has NO
+nested subsection. `## TILE-RUNG SELECTION VALUE` was deliberately LEFT despite also reading closed:
+it carries FOUR `###` children, including the pinned drive letter and the tile-chain diagnosis, and
+deleting a parent by 'everything until the next ##' would have taken live children with it.
+
+- PRUNED 2026-12-29 (closed, childless): BOTH REGULATORY-BAR AUTHORITY CALLS ANSWERED -- 738w. Content: wiki/regulatory_arm_graded_from_cache_2026-12-02.json, wiki/regulatory_panel_threshold_kind_2026-12-06.md; 4c7c72f9, 6e60e1de, a62c1af9.
+- PRUNED 2026-12-29 (closed, childless): D2 AUTHORISED -- 213w. Content: plans/.../Mission_Reconciliation_A_Native_Clonality_Route_Plan.
+- PRUNED 2026-12-29 (closed, childless): FOUR AUTHORITY CALLS (2026-10-30) — THREE ANSWERED, ONE STILL OPEN; ca -- 1108w. Content: plans/Trait_Decoding_Roadmap.md, wiki/fragment_null_270seed_prereg_2026-10-30.md, wiki/fragment_null_270seed_result_2026-10-31.md, wiki/fragment_null_ext_summary_2026-10-29.json; 0750ec63, f9c47d7e.
+- PRUNED 2026-12-29 (closed, childless): RETIRED THE TISSUE CONTROL -- 350w. Content: wiki/tissue_null_infeasible_2026-12-02.md.
+- PRUNED 2026-12-29 (closed, childless): THE CDS DURATION ARM IS DONE AND AT A PLATEAU -- 140w. Content: wiki/glm_cds_duration_curve_complete_2026-12-27.json.

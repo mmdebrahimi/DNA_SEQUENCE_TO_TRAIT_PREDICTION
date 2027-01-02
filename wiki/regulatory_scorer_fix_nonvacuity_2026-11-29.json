@@ -1,0 +1,72 @@
+{
+  "record": "regulatory-scorer-fix-nonvacuity-v1",
+  "date": "2026-11-29",
+  "question": "does each new adversarial check actually FAIL against the pre-fix scorer?",
+  "pre_fix_commit": "fbd3b9c1",
+  "method": "scripts/regulatory_arm_score.py was extracted at fbd3b9c1 with `git show`, imported side-by-side with the fixed module, and each check run against BOTH. A check counts as non-vacuous only when the two differ -- a test that behaves identically on pre-fix and post-fix code cannot be evidence that the fix did anything.",
+  "all_new_checks_failed_pre_fix": true,
+  "n_checks": 7,
+  "checks": [
+    {
+      "check": "all-None panel must not be a vacuous pass",
+      "defect": "C1",
+      "pre_fix": "REGULATORY_SIGNAL",
+      "post_fix": "INDETERMINATE_PANEL_INCOMPLETE",
+      "expected_post": "INDETERMINATE_PANEL_INCOMPLETE",
+      "differs": true
+    },
+    {
+      "check": "a single unscored member blocks",
+      "defect": "C1",
+      "pre_fix": "REGULATORY_SIGNAL",
+      "post_fix": "INDETERMINATE_PANEL_INCOMPLETE",
+      "expected_post": "INDETERMINATE_PANEL_INCOMPLETE",
+      "differs": true
+    },
+    {
+      "check": "a NaN panel value counts as unscored",
+      "defect": "C1 (extension)",
+      "pre_fix": "NO_CONDITIONED_SIGNAL",
+      "post_fix": "INDETERMINATE_PANEL_INCOMPLETE",
+      "expected_post": "INDETERMINATE_PANEL_INCOMPLETE",
+      "differs": true
+    },
+    {
+      "check": "an anti-predictive result is not a positive",
+      "defect": "C2",
+      "pre_fix": "REGULATORY_SIGNAL",
+      "post_fix": "NO_CONDITIONED_SIGNAL",
+      "expected_post": "NO_CONDITIONED_SIGNAL",
+      "differs": true
+    },
+    {
+      "check": "the NaN refusal names NaN, not a mismatched draw count",
+      "defect": "M1",
+      "pre_fix": "REFUSED(3): the null carries 193 draws but the bar pre-registers 200; a draw count that does not match the bar is not the test the bar describes",
+      "post_fix": "REFUSED(4): non-finite draws (NaN or infinite): 7 of 200, leaving only 193 usable. The bar's pre-registered count of 200 WAS met, so this is a data fault and not a count mismatch; scoring on the survivors would silently test a thinner null than the bar describes",
+      "expected_post": "a refusal that does NOT contain 'pre-registers'",
+      "differs": true
+    },
+    {
+      "check": "an infinite draw is caught, not scored silently",
+      "defect": "M1 (isfinite)",
+      "pre_fix": "REGULATORY_SIGNAL",
+      "post_fix": "REFUSED(4): non-finite draws (NaN or infinite): 1 of 200, leaving only 199 usable. The bar's pre-registered count of 200 WAS met, so this is a data fault and not a count mismatch; scoring on the survivors would silently test a thinner null than the bar describes",
+      "expected_post": "a refusal naming non-finite draws",
+      "differs": true
+    },
+    {
+      "check": "the comparison set must cover every declared member",
+      "defect": "C1 (belt and braces)",
+      "pre_fix": "NO GUARD -> returned (True, '|observed| 0.8000 exceeds every scored member: gc_content 0.1000, kmer_ridge 0.1000, mean_profile 0.1000')",
+      "post_fix": "REFUSED(4): the comparison covered 3 of 5 declared panel members, so 'exceeds every member' would be decided over an incomplete set. A comparison that compares nothing is not a comparison; either score every declared member or let `panel_complete` refuse first",
+      "expected_post": "a refusal naming 3 of 5",
+      "differs": true
+    }
+  ],
+  "honest_limits": [
+    "This compares BEHAVIOUR of the two modules, not pytest exit codes. The pytest run itself is recorded separately: 13 passed pre-fix, 21 passed post-fix.",
+    "regulatory_baselines.UNREACHABLE_MEMBERS is cleared for every case so that checks after panel_complete are reachable at all; on the LIVE bar every run stops at panel_complete, which is why these defects were latent rather than active.",
+    "The pre-fix copy was staged inside scripts/ so the module could resolve its repo root, and removed afterwards. It is not committed."
+  ]
+}

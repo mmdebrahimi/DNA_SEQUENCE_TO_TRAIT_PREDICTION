@@ -1,0 +1,70 @@
+{
+  "record": "glm-cds-retrain-variance-stage-spec",
+  "status": "FROZEN_2026-12-23_BEFORE_ANY_REPLICATE_RAN",
+  "supersedes": "the Stage A/B/C sketch in wiki/glm_cds_retrain_variance_design_2026-12-21.json, which is DRAFT_UNRATIFIED and is now stale on three counts: it says 22 cells (the real grid is 23 invocations), ~2.7 h/replicate (an extrapolation, see COST_IS_AN_ESTIMATE), and that the seed-11 reconcile gate cannot fire (it now does -- verified by driving, commit 7ed18e5c)",
+  "WHY_THIS_IS_FROZEN_BEFORE_DATA": "The project's own precedent is a spec committed in its OWN commit before the grader runs (94a8a92e, the base-vs-l3 grade). A rule written after seeing a digest comparison is not a rule, it is a reading. Every threshold and precondition below is fixed now, while the outcome is unknown.",
+  "THE_QUESTION": "One trajectory to 6,792 steps has been measured twice and the two runs differ by 3.5493 percent-closed points (Arm A 4.44 vs link1 7.9893) -- the same magnitude as the +4.60 duration effect under test. Training is UNSEEDED. So: how much does an identically-configured retrain move the number, and is any duration or base contrast resolvable above that floor?",
+  "STAGE_A": {
+    "what_runs": "two replicates, glm-cds-retrain-a1 and glm-cds-retrain-a2, pushed as separate Kaggle kernels from push dirs built by scripts/kaggle/make_retrain_push_dir.py. Code sha256 042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36 in BOTH; metadata differs only in id, title and code_file.",
+    "PRECONDITIONS_CHECKED_BEFORE_ANY_COMPARISON": [
+      "Both runs report kaggle_status COMPLETE.",
+      "Both report STATE['link_shortfalls'] == [] AND steps_done == 6792. THIS IS THE LOAD-BEARING ONE. On train-budget expiry the kernel sets stop=True, breaks, emits link_shortfall saying 'do NOT read this link as complete', and then CONTINUES to merge, score and file status COMPLETE -- it does NOT raise. Two replicates of DIFFERENT durations would have different weights for a trivial reason, so without this check the digest comparison answers a question nobody asked.",
+      "Both report the reconcile gate PASSED on base|cds|11 with within_tolerance true and NO reconcile_VACUOUS marker. A vacuous gate is explicitly not a pass -- the kernel says so itself.",
+      "Both ran on a T4. machine_shape is pinned to NvidiaTeslaT4 because this template has NO compute-capability check (its sibling kernels do) and CPU/wrong-card placement already produced a 4.77-point artifact once (wiki/glm_cds_base_arm_reconcile_refusal_2026-12-16.json).",
+      "ANY precondition failing => Stage A does not run. Diagnose, do not compare."
+    ],
+    "the_comparison": "replicate 1's chain_checkpoint_written.trainable_digest against replicate 2's. VALUE-BLIND: read ONLY that log line. Do NOT open any arm_*.json, and do NOT look at any percent-closed number before this comparison is recorded.",
+    "why_value_blind": "The digests are a property of the weights; the scores are what the whole arm is trying to measure. Reading a score first and then deciding what the digest means is the ordering that lets a conclusion pick its own evidence.",
+    "DO_NOT_COMPARE_TO_LINK_1": "link 1's digest is 29e058b74ed5421c-era code and libraries. Code and libraries have changed since. A replicate-vs-link1 digest difference would be uninterpretable, so the comparison is replicate-vs-replicate ONLY.",
+    "CORRECTED_READING_OF_THE_OUTCOMES": {
+      "why_corrected": "An earlier draft of this rule said 'identical digests => no retrain variance => STOP'. That is WRONG and it was wrong when written. torch seeds from OS entropy per process -- measured directly: torch.initial_seed() returned 202081459772600 / 202088220487200 / 202093652395600 across three fresh processes -- and the template refuses a manual_seed on purpose. So identical digests are ANOMALOUS, not evidence of low variance.",
+      "digests_DIFFER": "EXPECTED. It establishes only that the two replicates are genuinely independent draws, which is the precondition for Stage B measuring anything. It is NOT itself a variance measurement -- a digest difference has no magnitude. PROCEED to Stage B.",
+      "digests_IDENTICAL": "STOP AND DIAGNOSE. Candidate causes, in order of likelihood: a seed was pinned somewhere in the path despite the template's refusal; the checkpoint digest covers fewer tensors than assumed; or the two kernels did not in fact run the bytes we think. Do NOT report this as 'training is reproducible, no variance to measure' -- that reading is unavailable until the three causes above are excluded."
+    },
+    "WHAT_STAGE_A_CANNOT_DO": "It cannot bound the variance. Two weight sets differing says nothing about whether their SCORES differ by 0.1 points or 10. That is Stage B's job and Stage A must not be reported as a partial answer to it."
+  },
+  "STAGE_B": {
+    "what_runs": "a THIRD replicate, only if Stage A's preconditions held and the digests differ.",
+    "what_it_buys": "the first between-replicate standard deviation of the conditioned percent-closed at 6,792 steps. n=3 trajectories.",
+    "the_unit_is_the_TRAJECTORY": "df = n-1 = 2, t_crit 4.303. Scoring seeds buy NO degrees of freedom here -- 10 seeds within one training run are 10 reads of ONE draw. This is the exact error that produced the rejected 1.02x cushion.",
+    "the_script_prints_the_sd_and_nothing_else": "No verdict, no comparison to the 3.00 equivalence bound, no 'is it enough'. A number plus a verdict invites reading the verdict; this stage exists to produce the input to Stage C's sizing, not to decide anything.",
+    "honest_limit_stated_up_front": "an sd from n=3 is itself very uncertain. Its own 95% upper bound is roughly 3.7x the point estimate at 2 df, so Stage C must size against the UPPER bound, not the point estimate."
+  },
+  "STAGE_C": {
+    "what_it_does": "size N to a PRE-DECLARED 1.40x half-width cushion against the bar's +/-3.00 point equivalence bound, computed at the UPPER 95% bound of the Stage B sd, with df = N-1 on trajectories.",
+    "the_cushion_is_1.40x_and_is_declared_NOW": "1.00x was already rejected once on this project (the n=9 sizing at sd 5.1600 gave half-width 3.0013 against the 3.00 bound), and 1.02x was rejected before that. 1.40x is fixed here so it cannot be relaxed after seeing what N it implies.",
+    "the_cap_is_20_replicates": "about 20 x 3 h of free GPU quota. Beyond that the arm is not affordable on this substrate.",
+    "IF_THE_BOUND_IS_UNREACHABLE_AT_N=20": "REPORT IT AS UNREACHABLE. Do not buy a 1.0x cushion, do not widen the equivalence bound, do not switch the unit from trajectory to seed. An unreachable bound is a real finding about this substrate and is strictly more useful than an underpowered number."
+  },
+  "SEED_11_IS_THE_PIN_AND_NOT_A_SCORED_CELL": {
+    "rule": "seed 11 is EXCLUDED from each replicate's primary mean. The primary scored set is the 10 seeds 37,41,43,47,53,59,61,67,71,73.",
+    "why": "this follows the project's own precedent -- the base-n45 recipe states seed 11 is 'deliberately absent because it is the reconcile PIN rather than a scored cell'. Using the pin seed as a scored cell too would let the instrument check and the measurement share a cell.",
+    "what_seed_11_IS_recorded_as": "a declared SECONDARY comparability cell. The finetuned cell at seed 11 is a fresh measurement per replicate and ties each replicate to the four published GPU grids at a shared seed. It is reported separately and never pooled into the primary mean.",
+    "the_duplicate_is_known_and_deliberate": "base|cds|11 is scored TWICE per replicate -- once by the reconcile gate, once by the grid -- because run_arm has no skip-if-exists. Removing it would mean either dropping the trained arm's seed-11 cell or editing the training-path template. The duplicate is kept; it costs about one cell in 23."
+  },
+  "COST_IS_AN_ESTIMATE_NOT_A_MEASUREMENT": {
+    "the_withdrawn_figure": "~3.1 h/replicate was derived by scaling a 2.7 h run from 20 to 23 cells. That treats training time as per-cell, which it is not.",
+    "a_better_decomposition_also_not_measured": "from link1 (3.77 h, 6,792 steps, 20 cells) and link3 (4.69 h, 27,089 steps this link, 20 cells): the paired difference is 55.34 min for 20,297 steps, so about 0.164 s/step, putting 6,792 steps near 18.5 min of training. base-n45 scored 45 score-only cells in 201 min, about 4.47 min/cell. These are consistent with a fixed overhead near 118 min, but that residual is inferred from two points and is NOT independently confirmed.",
+    "what_to_do": "report the FIRST replicate's actual wall time as the cost. Until then say 'estimated', never a figure."
+  },
+  "WHAT_THIS_SPEC_DOES_NOT_SETTLE": [
+    "Whether training buys anything. The l3-minus-base grade already answered that at TRAINING_BUYS_NOTHING_within_the_equivalence_bound on 34 unexposed seeds; this arm measures the NOISE FLOOR under that grade, not the grade.",
+    "Whether the GLM beats an order-3 Markov chain. No arm has established that and this one does not try.",
+    "Anything about duration. Duration moved steps AND corpus coverage together (DURATION_PLUS_COVERAGE); this arm holds duration fixed at 6,792 and varies only the training draw."
+  ],
+  "provenance": {
+    "kernel": "scripts/kaggle/glm_cds_retrain_replicate_kernel.py",
+    "code_sha256": "042a853a03a7b0bf6976bbd5fab4caac0ab09a47c3711fd6f97ae2d982379e36",
+    "recipe": "LINK_RECIPES['retrain-replicate'] in scripts/kaggle/build_glm_cds_capacity_kernel.py",
+    "push_dir_builder": "scripts/kaggle/make_retrain_push_dir.py",
+    "local_drive": "exit 0, 91.3s, DRY-RUN VERDICT OK, reconcile gate fires, 23 cells, no shortfall, train_cut_min 240.0",
+    "slugs_reserved": [
+      "glm-cds-retrain-a1",
+      "glm-cds-retrain-a2"
+    ],
+    "frozen_commits": [
+      "7ed18e5c the reconcile gate now binds on the training link",
+      "1f68c1d0 the 150-minute train budget was tighter than the proven default"
+    ]
+  }
+}

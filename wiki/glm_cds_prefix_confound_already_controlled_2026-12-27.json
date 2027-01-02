@@ -1,0 +1,56 @@
+{
+  "record": "glm-cds-prefix-confound-ALREADY-KNOWN-AND-CONTROLLED",
+  "date": "2026-12-27",
+  "status": "RETRACTS the DIRECTIONAL claim of wiki/glm_cds_exposure_imbalance_2026-12-27.json and wiki/glm_cds_exposure_mechanism_corrected_2026-12-27.json. Their arithmetic stands; their INFERENCE about l1's deficit does not.",
+  "WHAT_I_DID_WRONG_and_it_is_the_standing_rule": {
+    "the_rule": "CHECK wiki/ FIRST before claiming anything is new. I did check wiki/. I did NOT grep the KERNEL'S OWN COMMENTS -- in a file I had already read twice today.",
+    "what_was_already_there_verbatim": "scripts/kaggle/glm_cds_cond_link4b_kernel.py, the ARM_CATALOGUE comment block: 'It exists because the kernel SORTS its corpus and trains sequentially with no shuffle, so a step cap TRUNCATES a sorted list rather than sampling it: Arm A's slice is 100.0 pct A-initial at GC 47.20 against the corpus mean 53.22. Without this control, duration helps and the GC-rich genomes help are the same observation.'",
+    "so_my_two_ticks_re_derived_a_KNOWN_QUANTITY": "My measured 0.471953 vs 0.532166 reproduces their 47.20 vs 53.22 to rounding, and my '100% A-initial' reproduces their '100.0 pct A-initial'. That is CORROBORATION of a documented figure, NOT a discovery, and I published it as a discovery.",
+    "worse_it_was_already_CONTROLLED": "The project did not merely note it -- it built `cond_shuffled`, a coverage control specified by bar AMENDMENT_6 and re-specified by AMENDMENT_8D, RAN it at link 1, and SCORED it (wiki/glm_cds_chain_link1_grid_2026-12-14.json)."
+  },
+  "THE_CONTROL_ANSWERS_THE_QUESTION_AND_IT_ANSWERS_AGAINST_ME": {
+    "why_the_comparison_is_clean": "The kernel states cond_shuffled is 'Conditioned exactly as cond is -- same context, same encoding, same step target -- and differing ONLY in the order the corpus is walked.' Confirmed in the catalogue: both carry context_bp None. It PERMUTES THE FULL CORPUS and lets the same step cap truncate it, so n_batches, total_steps and the visit window are identical and both arms consume the same 13,572 distinct sequences.",
+    "link1_codon_percent_closed_natural_set_cds_n5_seeds_7_11_13_17_19": {
+      "base": 11.3226,
+      "finetuned_UNSHUFFLED_A_initial_slice": 7.9893,
+      "finetuned_shuffled_slice_FAIR_slice": 2.4732
+    },
+    "paired_contrast": {
+      "shuffled_minus_unshuffled_mean": -5.516,
+      "per_seed": [
+        -5.885,
+        -3.199,
+        -4.945,
+        -9.655,
+        -3.895
+      ],
+      "seeds_agreeing": "5 of 5"
+    },
+    "what_that_means": "A FAIR random slice of the same size is 5.52 points WORSE than the A-initial slice, on every seed. So the prefix filter is NOT a handicap at this step count -- relative to a fair slice of equal size it is an ADVANTAGE.",
+    "on_the_frameshift_control_set": {
+      "shuffled_minus_unshuffled_mean": -0.1329,
+      "reading": "near zero, as a scrambled-frame control should be -- it has little signal either way."
+    }
+  },
+  "WHAT_I_MUST_RETRACT": {
+    "retracted": "'l1_6792's deficit against base is explained/confounded by the prefix filter, so the arm's only significant result may be an artefact of composition.' MEASURED FALSE IN THE DIRECTION I CLAIMED. Removing the prefix bias (the shuffled control) makes the score WORSE, not better.",
+    "what_SURVIVES": [
+      "l1_6792 is still NOT a clean duration point -- the kernel itself says so, which is exactly why the control was built: without it 'duration helps' and 'the GC-rich genomes help' are the same observation.",
+      "'No trained checkpoint beats base' is REINFORCED: at link 1 BOTH trained arms sit below base (7.99 and 2.47 against 11.32).",
+      "Every GC/prefix number I measured is arithmetic on the real file and is unchanged -- and now independently corroborates the kernel's own stated figures.",
+      "The corpus IS sequence-sorted and the main arms do NOT shuffle. That part was right and is the kernel's own statement."
+    ],
+    "a_small_count_correction": "I wrote that l1 covers 13,584 lines. The kernel says both arms consume 13,572 distinct sequences -- 'NOT the 13,584 AMENDMENT_6 asserted; the probe trains batches 0-5 and the main loop restarts at batch 0'. Use 13,572."
+  },
+  "THE_REUSABLE_LESSON": {
+    "one_line": "A project's controls live in its CODE, not only in its write-ups. Grep the kernel's comments before claiming a confound is unaddressed.",
+    "why_it_bit_here": "I searched wiki/ for artifacts about eval-set composition and found none, and concluded the question was unexamined. The answer was an ARM in a catalogue and a comment block in the kernel -- neither of which is a wiki artifact, and both of which I had the file open for.",
+    "the_sharper_form": "An absent ARTIFACT is not an absent CONTROL. A control that was built, run and scored can leave no wiki trace of its own if its result was folded into another arm's grid.",
+    "a_second_lesson_that_cost_more": "I propagated an unverified causal claim to FOUR surfaces before testing it against a control that already existed. The pre-publish discipline says falsify BEFORE emitting; I emitted first and falsified on the third tick."
+  },
+  "honest_limits": [
+    "n=5 seeds at link 1 only; I did not test whether the direction holds at other step counts (no shuffled control was run at other links).",
+    "The link1 grid's absolute values differ from the 23-seed duration curve (base 11.32 here vs 8.63 there) because they are different seed sets; only the ORDERING is compared.",
+    "I did not re-run anything -- this reads a committed grid."
+  ]
+}

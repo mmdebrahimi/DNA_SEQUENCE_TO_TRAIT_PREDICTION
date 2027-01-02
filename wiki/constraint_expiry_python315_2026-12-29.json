@@ -1,0 +1,53 @@
+{
+  "schema": "constraint-expiry-check-v1",
+  "date": "2026-12-29",
+  "cid": "env-python-pinned-313-no-315-wheels",
+  "registered_at": "2026-10-18T15:49:28Z",
+  "prior_verdict": "needs-runner",
+  "new_verdict": "expired",
+  "why_it_was_never_run": "expiry_kind is test-exit-0, which ConstraintRegister.check() cannot evaluate itself (it returns needs-runner and defers to the gated runner). Nothing had supplied that runner, so the test sat unevaluated for 72 days while reading as an open scope cut.",
+  "test": {
+    "command": "conda.exe create -n _probe315 --dry-run -c conda-forge --override-channels python=3.15 pytorch-cpu",
+    "exit_code": 0,
+    "read_only_confirmed": "neither _probe315 nor _probe_ctl appears in `conda env list` after the run -- --dry-run created nothing",
+    "action_gate": "auto"
+  },
+  "discriminating_control": {
+    "command": "same, with pytorch-cpu=2.0 (no 3.15 build exists)",
+    "exit_code": 1,
+    "error": "PackagesNotFoundInChannelsError",
+    "why": "proves exit 0 is a real signal and not a solver that accepts anything"
+  },
+  "both_october_blockers_are_gone": {
+    "no_pytorch_for_315": "RESOLVED -- pytorch-cpu-2.15.0-cpu_mkl_hf38594e_106 and pytorch-2.15.0-cpu_mkl_py315_hc0414e7_106 now resolve",
+    "python_315_was_rc_only": "RESOLVED -- python-3.15.3-h13615cc_101_cp315, a final release, not the 3.15.0rc1 that needed the missing _python_rc"
+  },
+  "the_constraint_is_live_not_merely_stale": {
+    "conda_env_dna_decode": "C:/ProgramData/miniforge3/envs/dna_decode -- python 3.13.16, torch 2.14.1",
+    "note": "still exactly the state the constraint describes, so this is a genuine expiry rather than a cut the world moved past"
+  },
+  "HONEST_SCOPE_THE_UNPARK_IS_SMALLER_THAN_THE_WORDING": {
+    "what_the_constraint_says_it_gave_up": "running the project stack on the latest Python",
+    "what_the_project_actually_runs_on": "uv's .venv -- python 3.11.17, torch 2.7.1+cu118. Every documented command in CLAUDE.md is `uv run python`.",
+    "repo_references_to_the_conda_env": "ONE, and it is historical: plans/Mission_Reconciliation_A_Native_Clonality_Route_Plan/technical-plan.md, which used it because python3 on PATH is the WindowsApps stub. No source, config, pyproject or script points at it.",
+    "consequence": "the expiry is real but it unparks a SECONDARY interpreter, not the project's live path. Do not read 'constraint expired' as 'the project can move to 3.15'.",
+    "where_the_real_question_lives": "the uv side. pyproject declares requires-python = '>=3.11' with no upper pin, so nothing there forbids 3.15 -- but whether the project's own dependency set (cobra, numpy, biopython, torch) resolves and PASSES TESTS on 3.15 under uv is UNTESTED and is a different question from this conda solve.",
+    "so_the_constraint_was_tracking_the_wrong_env_for_its_own_stated_goal": true
+  },
+  "not_done_and_why": {
+    "env_creation": "NOT performed. The constraint's expiry test is a --dry-run solve; creating the env is a dep-install (irreversible + Care resource check) and is not what the test asks. Host had 4.81 GB RAM available at probe time.",
+    "migration": "NOT attempted, NOT recommended on this evidence alone -- a solver result is not a passing test suite."
+  },
+  "sibling_constraint_checked_same_run": {
+    "cid": "glm-fragment-rung-kmer6-full-size-ram-bound",
+    "verdict": "STILL BINDING, and unsatisfiable by construction",
+    "measured": "test requires >24.00 GB available RAM; host has 15.86 GB TOTAL (4.81 GB available). Its own `blocked` prose already records this as measured 2026-12-27.",
+    "note": "its stored verdict still reads needs-runner, which invites a future session to run a test that cannot pass on this host. Cost of doing so is ~1 second, so this is recorded rather than fixed."
+  },
+  "register_write": {
+    "method": "ConstraintRegister.resolve(cid) -- the register's own write path, not a hand edit",
+    "diff": "25 cids before and after; exactly one changed; exactly one field changed (resolved False -> True)",
+    "tracked_in_git": true,
+    "note": "unlike the sibling project where constraint-expiry.json was gitignored and would not have survived a clone, this one is tracked"
+  }
+}

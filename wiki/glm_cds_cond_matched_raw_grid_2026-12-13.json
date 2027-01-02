@@ -1,0 +1,1254 @@
+{
+ "record": "glm-cds-cond-matched-raw-grid-v1",
+ "date": "2026-12-13",
+ "slug": "glm-cds-cond-v1",
+ "kernel_own_status": "COMPLETE",
+ "kernel_own_verdict": "NO_FRAME_CAPACITY",
+ "why_this_artifact_exists": "The PREDECESSOR run's raw per-arm files were never committed, so its per-seed ceilings could not be re-derived and a later reader had to trust a summary. This commits Arm A's full 30-cell grid INCLUDING the per-seed noise ceilings and the five values behind each, so every number in the result artifact is recomputable from the repo alone.",
+ "retrieval_note": "The kernel's SUMMARY (cds_cond_results.json) carries model and null but DROPS control_self_natural_vs_natural_max, which is the denominator of percent-closed. These values come from the RAW per-arm files.",
+ "n_cells": 30,
+ "seeds": [
+  7,
+  11,
+  13,
+  17,
+  19
+ ],
+ "feature_modes": [
+  "codon",
+  "kmer",
+  "both"
+ ],
+ "grid": {
+  "base|cds|7": {
+   "kmer": {
+    "null": 0.5837,
+    "ceiling": 0.517,
+    "ceiling_values": [
+     0.4467,
+     0.4912,
+     0.4691,
+     0.517,
+     0.5065
+    ],
+    "uniform": 0.9993,
+    "model": 0.9304
+   },
+   "both": {
+    "null": 0.6311,
+    "ceiling": 0.5359,
+    "ceiling_values": [
+     0.4822,
+     0.4725,
+     0.4341,
+     0.5359,
+     0.5228
+    ],
+    "uniform": 0.999,
+    "model": 0.9251
+   },
+   "codon": {
+    "null": 0.9995,
+    "ceiling": 0.5628,
+    "ceiling_values": [
+     0.4812,
+     0.5481,
+     0.5185,
+     0.5628,
+     0.4824
+    ],
+    "uniform": 1.0,
+    "model": 0.9204
+   }
+  },
+  "base|cds|11": {
+   "kmer": {
+    "null": 0.5088,
+    "ceiling": 0.5684,
+    "ceiling_values": [
+     0.4479,
+     0.497,
+     0.541,
+     0.5684,
+     0.5211
+    ],
+    "uniform": 0.9968,
+    "model": 0.93
+   },
+   "both": {
+    "null": 0.5562,
+    "ceiling": 0.5737,
+    "ceiling_values": [
+     0.4705,
+     0.5002,
+     0.549,
+     0.5737,
+     0.5141
+    ],
+    "uniform": 0.9976,
+    "model": 0.9325
+   },
+   "codon": {
+    "null": 0.9977,
+    "ceiling": 0.6226,
+    "ceiling_values": [
+     0.4858,
+     0.5445,
+     0.5129,
+     0.6226,
+     0.4992
+    ],
+    "uniform": 0.9996,
+    "model": 0.9571
+   }
+  },
+  "base|cds|13": {
+   "kmer": {
+    "null": 0.4903,
+    "ceiling": 0.5946,
+    "ceiling_values": [
+     0.4863,
+     0.4808,
+     0.5946,
+     0.4713,
+     0.5057
+    ],
+    "uniform": 0.9933,
+    "model": 0.9527
+   },
+   "both": {
+    "null": 0.5398,
+    "ceiling": 0.5513,
+    "ceiling_values": [
+     0.5169,
+     0.47,
+     0.5513,
+     0.4603,
+     0.5269
+    ],
+    "uniform": 0.9944,
+    "model": 0.9497
+   },
+   "codon": {
+    "null": 0.9989,
+    "ceiling": 0.5318,
+    "ceiling_values": [
+     0.4952,
+     0.4959,
+     0.5318,
+     0.4662,
+     0.4731
+    ],
+    "uniform": 0.9999,
+    "model": 0.9625
+   }
+  },
+  "base|cds|17": {
+   "kmer": {
+    "null": 0.5877,
+    "ceiling": 0.511,
+    "ceiling_values": [
+     0.4479,
+     0.511,
+     0.4648,
+     0.4689,
+     0.5078
+    ],
+    "uniform": 0.9994,
+    "model": 0.9254
+   },
+   "both": {
+    "null": 0.6133,
+    "ceiling": 0.5387,
+    "ceiling_values": [
+     0.4198,
+     0.4967,
+     0.4606,
+     0.449,
+     0.5387
+    ],
+    "uniform": 0.9988,
+    "model": 0.925
+   },
+   "codon": {
+    "null": 0.9958,
+    "ceiling": 0.4852,
+    "ceiling_values": [
+     0.4415,
+     0.4852,
+     0.4503,
+     0.4703,
+     0.4684
+    ],
+    "uniform": 1.0,
+    "model": 0.9296
+   }
+  },
+  "base|cds|19": {
+   "kmer": {
+    "null": 0.5555,
+    "ceiling": 0.5649,
+    "ceiling_values": [
+     0.5649,
+     0.4479,
+     0.4523,
+     0.5263,
+     0.4906
+    ],
+    "uniform": 1.0,
+    "model": 0.9462
+   },
+   "both": {
+    "null": 0.5804,
+    "ceiling": 0.5511,
+    "ceiling_values": [
+     0.5511,
+     0.4505,
+     0.5196,
+     0.5181,
+     0.4749
+    ],
+    "uniform": 0.9997,
+    "model": 0.9501
+   },
+   "codon": {
+    "null": 0.9997,
+    "ceiling": 0.5068,
+    "ceiling_values": [
+     0.4871,
+     0.4945,
+     0.4993,
+     0.5068,
+     0.4994
+    ],
+    "uniform": 0.9999,
+    "model": 0.9656
+   }
+  },
+  "base|cds_frameshift1|7": {
+   "kmer": {
+    "null": 0.5991,
+    "ceiling": 0.5123,
+    "ceiling_values": [
+     0.4337,
+     0.4857,
+     0.4701,
+     0.5123,
+     0.5053
+    ],
+    "uniform": 0.9992,
+    "model": 0.9371
+   },
+   "both": {
+    "null": 0.6302,
+    "ceiling": 0.5213,
+    "ceiling_values": [
+     0.4804,
+     0.468,
+     0.4416,
+     0.5199,
+     0.5213
+    ],
+    "uniform": 0.9989,
+    "model": 0.9295
+   },
+   "codon": {
+    "null": 0.9939,
+    "ceiling": 0.5511,
+    "ceiling_values": [
+     0.5169,
+     0.4984,
+     0.4536,
+     0.5387,
+     0.5511
+    ],
+    "uniform": 0.9985,
+    "model": 0.9883
+   }
+  },
+  "base|cds_frameshift1|11": {
+   "kmer": {
+    "null": 0.5207,
+    "ceiling": 0.568,
+    "ceiling_values": [
+     0.4346,
+     0.4981,
+     0.5412,
+     0.568,
+     0.525
+    ],
+    "uniform": 0.9965,
+    "model": 0.9295
+   },
+   "both": {
+    "null": 0.5598,
+    "ceiling": 0.5696,
+    "ceiling_values": [
+     0.471,
+     0.4985,
+     0.5395,
+     0.5696,
+     0.5118
+    ],
+    "uniform": 0.9973,
+    "model": 0.9319
+   },
+   "codon": {
+    "null": 0.9906,
+    "ceiling": 0.5496,
+    "ceiling_values": [
+     0.4872,
+     0.5018,
+     0.5496,
+     0.5088,
+     0.5083
+    ],
+    "uniform": 0.9946,
+    "model": 0.976
+   }
+  },
+  "base|cds_frameshift1|13": {
+   "kmer": {
+    "null": 0.4921,
+    "ceiling": 0.5956,
+    "ceiling_values": [
+     0.479,
+     0.4834,
+     0.5956,
+     0.4718,
+     0.5081
+    ],
+    "uniform": 0.993,
+    "model": 0.9517
+   },
+   "both": {
+    "null": 0.5328,
+    "ceiling": 0.5433,
+    "ceiling_values": [
+     0.5174,
+     0.4705,
+     0.5433,
+     0.4593,
+     0.5251
+    ],
+    "uniform": 0.9935,
+    "model": 0.9509
+   },
+   "codon": {
+    "null": 0.9897,
+    "ceiling": 0.5362,
+    "ceiling_values": [
+     0.4926,
+     0.4997,
+     0.4669,
+     0.5362,
+     0.4952
+    ],
+    "uniform": 0.9973,
+    "model": 0.9853
+   }
+  },
+  "base|cds_frameshift1|17": {
+   "kmer": {
+    "null": 0.605,
+    "ceiling": 0.5191,
+    "ceiling_values": [
+     0.4548,
+     0.5191,
+     0.4582,
+     0.4683,
+     0.5109
+    ],
+    "uniform": 0.9992,
+    "model": 0.9298
+   },
+   "both": {
+    "null": 0.6246,
+    "ceiling": 0.5322,
+    "ceiling_values": [
+     0.4157,
+     0.5038,
+     0.4646,
+     0.4556,
+     0.5322
+    ],
+    "uniform": 0.9987,
+    "model": 0.9316
+   },
+   "codon": {
+    "null": 0.9934,
+    "ceiling": 0.5053,
+    "ceiling_values": [
+     0.4861,
+     0.498,
+     0.4759,
+     0.4836,
+     0.5053
+    ],
+    "uniform": 0.9985,
+    "model": 0.9884
+   }
+  },
+  "base|cds_frameshift1|19": {
+   "kmer": {
+    "null": 0.5783,
+    "ceiling": 0.5606,
+    "ceiling_values": [
+     0.5606,
+     0.4483,
+     0.4598,
+     0.5288,
+     0.4935
+    ],
+    "uniform": 1.0,
+    "model": 0.9499
+   },
+   "both": {
+    "null": 0.5876,
+    "ceiling": 0.5487,
+    "ceiling_values": [
+     0.5487,
+     0.4545,
+     0.518,
+     0.514,
+     0.465
+    ],
+    "uniform": 0.9998,
+    "model": 0.9548
+   },
+   "codon": {
+    "null": 0.9907,
+    "ceiling": 0.5474,
+    "ceiling_values": [
+     0.4832,
+     0.5474,
+     0.538,
+     0.4958,
+     0.5071
+    ],
+    "uniform": 0.9964,
+    "model": 0.9911
+   }
+  },
+  "finetuned|cds|7": {
+   "kmer": {
+    "null": 0.5837,
+    "ceiling": 0.517,
+    "ceiling_values": [
+     0.4467,
+     0.4912,
+     0.4691,
+     0.517,
+     0.5065
+    ],
+    "uniform": 0.9993,
+    "model": 0.9585
+   },
+   "both": {
+    "null": 0.6311,
+    "ceiling": 0.5359,
+    "ceiling_values": [
+     0.4822,
+     0.4725,
+     0.4341,
+     0.5359,
+     0.5228
+    ],
+    "uniform": 0.999,
+    "model": 0.9638
+   },
+   "codon": {
+    "null": 0.9995,
+    "ceiling": 0.5628,
+    "ceiling_values": [
+     0.4812,
+     0.5481,
+     0.5185,
+     0.5628,
+     0.4824
+    ],
+    "uniform": 1.0,
+    "model": 0.9762
+   }
+  },
+  "finetuned|cds|11": {
+   "kmer": {
+    "null": 0.5088,
+    "ceiling": 0.5684,
+    "ceiling_values": [
+     0.4479,
+     0.497,
+     0.541,
+     0.5684,
+     0.5211
+    ],
+    "uniform": 0.9968,
+    "model": 0.9033
+   },
+   "both": {
+    "null": 0.5562,
+    "ceiling": 0.5737,
+    "ceiling_values": [
+     0.4705,
+     0.5002,
+     0.549,
+     0.5737,
+     0.5141
+    ],
+    "uniform": 0.9976,
+    "model": 0.9093
+   },
+   "codon": {
+    "null": 0.9977,
+    "ceiling": 0.6226,
+    "ceiling_values": [
+     0.4858,
+     0.5445,
+     0.5129,
+     0.6226,
+     0.4992
+    ],
+    "uniform": 0.9996,
+    "model": 0.9796
+   }
+  },
+  "finetuned|cds|13": {
+   "kmer": {
+    "null": 0.4903,
+    "ceiling": 0.5946,
+    "ceiling_values": [
+     0.4863,
+     0.4808,
+     0.5946,
+     0.4713,
+     0.5057
+    ],
+    "uniform": 0.9933,
+    "model": 0.9289
+   },
+   "both": {
+    "null": 0.5398,
+    "ceiling": 0.5513,
+    "ceiling_values": [
+     0.5169,
+     0.47,
+     0.5513,
+     0.4603,
+     0.5269
+    ],
+    "uniform": 0.9944,
+    "model": 0.9264
+   },
+   "codon": {
+    "null": 0.9989,
+    "ceiling": 0.5318,
+    "ceiling_values": [
+     0.4952,
+     0.4959,
+     0.5318,
+     0.4662,
+     0.4731
+    ],
+    "uniform": 0.9999,
+    "model": 0.9688
+   }
+  },
+  "finetuned|cds|17": {
+   "kmer": {
+    "null": 0.5877,
+    "ceiling": 0.511,
+    "ceiling_values": [
+     0.4479,
+     0.511,
+     0.4648,
+     0.4689,
+     0.5078
+    ],
+    "uniform": 0.9994,
+    "model": 0.9311
+   },
+   "both": {
+    "null": 0.6133,
+    "ceiling": 0.5387,
+    "ceiling_values": [
+     0.4198,
+     0.4967,
+     0.4606,
+     0.449,
+     0.5387
+    ],
+    "uniform": 0.9988,
+    "model": 0.9242
+   },
+   "codon": {
+    "null": 0.9958,
+    "ceiling": 0.4852,
+    "ceiling_values": [
+     0.4415,
+     0.4852,
+     0.4503,
+     0.4703,
+     0.4684
+    ],
+    "uniform": 1.0,
+    "model": 0.9707
+   }
+  },
+  "finetuned|cds|19": {
+   "kmer": {
+    "null": 0.5555,
+    "ceiling": 0.5649,
+    "ceiling_values": [
+     0.5649,
+     0.4479,
+     0.4523,
+     0.5263,
+     0.4906
+    ],
+    "uniform": 1.0,
+    "model": 0.9616
+   },
+   "both": {
+    "null": 0.5804,
+    "ceiling": 0.5511,
+    "ceiling_values": [
+     0.5511,
+     0.4505,
+     0.5196,
+     0.5181,
+     0.4749
+    ],
+    "uniform": 0.9997,
+    "model": 0.9653
+   },
+   "codon": {
+    "null": 0.9997,
+    "ceiling": 0.5068,
+    "ceiling_values": [
+     0.4871,
+     0.4945,
+     0.4993,
+     0.5068,
+     0.4994
+    ],
+    "uniform": 0.9999,
+    "model": 0.9963
+   }
+  },
+  "finetuned|cds_frameshift1|7": {
+   "kmer": {
+    "null": 0.5991,
+    "ceiling": 0.5123,
+    "ceiling_values": [
+     0.4337,
+     0.4857,
+     0.4701,
+     0.5123,
+     0.5053
+    ],
+    "uniform": 0.9992,
+    "model": 0.964
+   },
+   "both": {
+    "null": 0.6302,
+    "ceiling": 0.5213,
+    "ceiling_values": [
+     0.4804,
+     0.468,
+     0.4416,
+     0.5199,
+     0.5213
+    ],
+    "uniform": 0.9989,
+    "model": 0.9721
+   },
+   "codon": {
+    "null": 0.9939,
+    "ceiling": 0.5511,
+    "ceiling_values": [
+     0.5169,
+     0.4984,
+     0.4536,
+     0.5387,
+     0.5511
+    ],
+    "uniform": 0.9985,
+    "model": 0.9996
+   }
+  },
+  "finetuned|cds_frameshift1|11": {
+   "kmer": {
+    "null": 0.5207,
+    "ceiling": 0.568,
+    "ceiling_values": [
+     0.4346,
+     0.4981,
+     0.5412,
+     0.568,
+     0.525
+    ],
+    "uniform": 0.9965,
+    "model": 0.9064
+   },
+   "both": {
+    "null": 0.5598,
+    "ceiling": 0.5696,
+    "ceiling_values": [
+     0.471,
+     0.4985,
+     0.5395,
+     0.5696,
+     0.5118
+    ],
+    "uniform": 0.9973,
+    "model": 0.9138
+   },
+   "codon": {
+    "null": 0.9906,
+    "ceiling": 0.5496,
+    "ceiling_values": [
+     0.4872,
+     0.5018,
+     0.5496,
+     0.5088,
+     0.5083
+    ],
+    "uniform": 0.9946,
+    "model": 0.9959
+   }
+  },
+  "finetuned|cds_frameshift1|13": {
+   "kmer": {
+    "null": 0.4921,
+    "ceiling": 0.5956,
+    "ceiling_values": [
+     0.479,
+     0.4834,
+     0.5956,
+     0.4718,
+     0.5081
+    ],
+    "uniform": 0.993,
+    "model": 0.9326
+   },
+   "both": {
+    "null": 0.5328,
+    "ceiling": 0.5433,
+    "ceiling_values": [
+     0.5174,
+     0.4705,
+     0.5433,
+     0.4593,
+     0.5251
+    ],
+    "uniform": 0.9935,
+    "model": 0.9348
+   },
+   "codon": {
+    "null": 0.9897,
+    "ceiling": 0.5362,
+    "ceiling_values": [
+     0.4926,
+     0.4997,
+     0.4669,
+     0.5362,
+     0.4952
+    ],
+    "uniform": 0.9973,
+    "model": 0.999
+   }
+  },
+  "finetuned|cds_frameshift1|17": {
+   "kmer": {
+    "null": 0.605,
+    "ceiling": 0.5191,
+    "ceiling_values": [
+     0.4548,
+     0.5191,
+     0.4582,
+     0.4683,
+     0.5109
+    ],
+    "uniform": 0.9992,
+    "model": 0.9355
+   },
+   "both": {
+    "null": 0.6246,
+    "ceiling": 0.5322,
+    "ceiling_values": [
+     0.4157,
+     0.5038,
+     0.4646,
+     0.4556,
+     0.5322
+    ],
+    "uniform": 0.9987,
+    "model": 0.9354
+   },
+   "codon": {
+    "null": 0.9934,
+    "ceiling": 0.5053,
+    "ceiling_values": [
+     0.4861,
+     0.498,
+     0.4759,
+     0.4836,
+     0.5053
+    ],
+    "uniform": 0.9985,
+    "model": 0.9957
+   }
+  },
+  "finetuned|cds_frameshift1|19": {
+   "kmer": {
+    "null": 0.5783,
+    "ceiling": 0.5606,
+    "ceiling_values": [
+     0.5606,
+     0.4483,
+     0.4598,
+     0.5288,
+     0.4935
+    ],
+    "uniform": 1.0,
+    "model": 0.9652
+   },
+   "both": {
+    "null": 0.5876,
+    "ceiling": 0.5487,
+    "ceiling_values": [
+     0.5487,
+     0.4545,
+     0.518,
+     0.514,
+     0.465
+    ],
+    "uniform": 0.9998,
+    "model": 0.9735
+   },
+   "codon": {
+    "null": 0.9907,
+    "ceiling": 0.5474,
+    "ceiling_values": [
+     0.4832,
+     0.5474,
+     0.538,
+     0.4958,
+     0.5071
+    ],
+    "uniform": 0.9964,
+    "model": 0.9982
+   }
+  },
+  "finetuned_bare_padmasked|cds|7": {
+   "kmer": {
+    "null": 0.5837,
+    "ceiling": 0.517,
+    "ceiling_values": [
+     0.4467,
+     0.4912,
+     0.4691,
+     0.517,
+     0.5065
+    ],
+    "uniform": 0.9993,
+    "model": 0.9968
+   },
+   "both": {
+    "null": 0.6311,
+    "ceiling": 0.5359,
+    "ceiling_values": [
+     0.4822,
+     0.4725,
+     0.4341,
+     0.5359,
+     0.5228
+    ],
+    "uniform": 0.999,
+    "model": 0.9958
+   },
+   "codon": {
+    "null": 0.9995,
+    "ceiling": 0.5628,
+    "ceiling_values": [
+     0.4812,
+     0.5481,
+     0.5185,
+     0.5628,
+     0.4824
+    ],
+    "uniform": 1.0,
+    "model": 0.9995
+   }
+  },
+  "finetuned_bare_padmasked|cds|11": {
+   "kmer": {
+    "null": 0.5088,
+    "ceiling": 0.5684,
+    "ceiling_values": [
+     0.4479,
+     0.497,
+     0.541,
+     0.5684,
+     0.5211
+    ],
+    "uniform": 0.9968,
+    "model": 0.9884
+   },
+   "both": {
+    "null": 0.5562,
+    "ceiling": 0.5737,
+    "ceiling_values": [
+     0.4705,
+     0.5002,
+     0.549,
+     0.5737,
+     0.5141
+    ],
+    "uniform": 0.9976,
+    "model": 0.9875
+   },
+   "codon": {
+    "null": 0.9977,
+    "ceiling": 0.6226,
+    "ceiling_values": [
+     0.4858,
+     0.5445,
+     0.5129,
+     0.6226,
+     0.4992
+    ],
+    "uniform": 0.9996,
+    "model": 0.9982
+   }
+  },
+  "finetuned_bare_padmasked|cds|13": {
+   "kmer": {
+    "null": 0.4903,
+    "ceiling": 0.5946,
+    "ceiling_values": [
+     0.4863,
+     0.4808,
+     0.5946,
+     0.4713,
+     0.5057
+    ],
+    "uniform": 0.9933,
+    "model": 0.98
+   },
+   "both": {
+    "null": 0.5398,
+    "ceiling": 0.5513,
+    "ceiling_values": [
+     0.5169,
+     0.47,
+     0.5513,
+     0.4603,
+     0.5269
+    ],
+    "uniform": 0.9944,
+    "model": 0.9694
+   },
+   "codon": {
+    "null": 0.9989,
+    "ceiling": 0.5318,
+    "ceiling_values": [
+     0.4952,
+     0.4959,
+     0.5318,
+     0.4662,
+     0.4731
+    ],
+    "uniform": 0.9999,
+    "model": 0.9953
+   }
+  },
+  "finetuned_bare_padmasked|cds|17": {
+   "kmer": {
+    "null": 0.5877,
+    "ceiling": 0.511,
+    "ceiling_values": [
+     0.4479,
+     0.511,
+     0.4648,
+     0.4689,
+     0.5078
+    ],
+    "uniform": 0.9994,
+    "model": 0.9797
+   },
+   "both": {
+    "null": 0.6133,
+    "ceiling": 0.5387,
+    "ceiling_values": [
+     0.4198,
+     0.4967,
+     0.4606,
+     0.449,
+     0.5387
+    ],
+    "uniform": 0.9988,
+    "model": 0.9792
+   },
+   "codon": {
+    "null": 0.9958,
+    "ceiling": 0.4852,
+    "ceiling_values": [
+     0.4415,
+     0.4852,
+     0.4503,
+     0.4703,
+     0.4684
+    ],
+    "uniform": 1.0,
+    "model": 0.9952
+   }
+  },
+  "finetuned_bare_padmasked|cds|19": {
+   "kmer": {
+    "null": 0.5555,
+    "ceiling": 0.5649,
+    "ceiling_values": [
+     0.5649,
+     0.4479,
+     0.4523,
+     0.5263,
+     0.4906
+    ],
+    "uniform": 1.0,
+    "model": 0.9898
+   },
+   "both": {
+    "null": 0.5804,
+    "ceiling": 0.5511,
+    "ceiling_values": [
+     0.5511,
+     0.4505,
+     0.5196,
+     0.5181,
+     0.4749
+    ],
+    "uniform": 0.9997,
+    "model": 0.9915
+   },
+   "codon": {
+    "null": 0.9997,
+    "ceiling": 0.5068,
+    "ceiling_values": [
+     0.4871,
+     0.4945,
+     0.4993,
+     0.5068,
+     0.4994
+    ],
+    "uniform": 0.9999,
+    "model": 0.9994
+   }
+  },
+  "finetuned_bare_padmasked|cds_frameshift1|7": {
+   "kmer": {
+    "null": 0.5991,
+    "ceiling": 0.5123,
+    "ceiling_values": [
+     0.4337,
+     0.4857,
+     0.4701,
+     0.5123,
+     0.5053
+    ],
+    "uniform": 0.9992,
+    "model": 0.9969
+   },
+   "both": {
+    "null": 0.6302,
+    "ceiling": 0.5213,
+    "ceiling_values": [
+     0.4804,
+     0.468,
+     0.4416,
+     0.5199,
+     0.5213
+    ],
+    "uniform": 0.9989,
+    "model": 0.9954
+   },
+   "codon": {
+    "null": 0.9939,
+    "ceiling": 0.5511,
+    "ceiling_values": [
+     0.5169,
+     0.4984,
+     0.4536,
+     0.5387,
+     0.5511
+    ],
+    "uniform": 0.9985,
+    "model": 0.9992
+   }
+  },
+  "finetuned_bare_padmasked|cds_frameshift1|11": {
+   "kmer": {
+    "null": 0.5207,
+    "ceiling": 0.568,
+    "ceiling_values": [
+     0.4346,
+     0.4981,
+     0.5412,
+     0.568,
+     0.525
+    ],
+    "uniform": 0.9965,
+    "model": 0.9877
+   },
+   "both": {
+    "null": 0.5598,
+    "ceiling": 0.5696,
+    "ceiling_values": [
+     0.471,
+     0.4985,
+     0.5395,
+     0.5696,
+     0.5118
+    ],
+    "uniform": 0.9973,
+    "model": 0.9875
+   },
+   "codon": {
+    "null": 0.9906,
+    "ceiling": 0.5496,
+    "ceiling_values": [
+     0.4872,
+     0.5018,
+     0.5496,
+     0.5088,
+     0.5083
+    ],
+    "uniform": 0.9946,
+    "model": 0.9917
+   }
+  },
+  "finetuned_bare_padmasked|cds_frameshift1|13": {
+   "kmer": {
+    "null": 0.4921,
+    "ceiling": 0.5956,
+    "ceiling_values": [
+     0.479,
+     0.4834,
+     0.5956,
+     0.4718,
+     0.5081
+    ],
+    "uniform": 0.993,
+    "model": 0.9796
+   },
+   "both": {
+    "null": 0.5328,
+    "ceiling": 0.5433,
+    "ceiling_values": [
+     0.5174,
+     0.4705,
+     0.5433,
+     0.4593,
+     0.5251
+    ],
+    "uniform": 0.9935,
+    "model": 0.9691
+   },
+   "codon": {
+    "null": 0.9897,
+    "ceiling": 0.5362,
+    "ceiling_values": [
+     0.4926,
+     0.4997,
+     0.4669,
+     0.5362,
+     0.4952
+    ],
+    "uniform": 0.9973,
+    "model": 0.9923
+   }
+  },
+  "finetuned_bare_padmasked|cds_frameshift1|17": {
+   "kmer": {
+    "null": 0.605,
+    "ceiling": 0.5191,
+    "ceiling_values": [
+     0.4548,
+     0.5191,
+     0.4582,
+     0.4683,
+     0.5109
+    ],
+    "uniform": 0.9992,
+    "model": 0.9795
+   },
+   "both": {
+    "null": 0.6246,
+    "ceiling": 0.5322,
+    "ceiling_values": [
+     0.4157,
+     0.5038,
+     0.4646,
+     0.4556,
+     0.5322
+    ],
+    "uniform": 0.9987,
+    "model": 0.9813
+   },
+   "codon": {
+    "null": 0.9934,
+    "ceiling": 0.5053,
+    "ceiling_values": [
+     0.4861,
+     0.498,
+     0.4759,
+     0.4836,
+     0.5053
+    ],
+    "uniform": 0.9985,
+    "model": 0.9969
+   }
+  },
+  "finetuned_bare_padmasked|cds_frameshift1|19": {
+   "kmer": {
+    "null": 0.5783,
+    "ceiling": 0.5606,
+    "ceiling_values": [
+     0.5606,
+     0.4483,
+     0.4598,
+     0.5288,
+     0.4935
+    ],
+    "uniform": 1.0,
+    "model": 0.9896
+   },
+   "both": {
+    "null": 0.5876,
+    "ceiling": 0.5487,
+    "ceiling_values": [
+     0.5487,
+     0.4545,
+     0.518,
+     0.514,
+     0.465
+    ],
+    "uniform": 0.9998,
+    "model": 0.9912
+   },
+   "codon": {
+    "null": 0.9907,
+    "ceiling": 0.5474,
+    "ceiling_values": [
+     0.4832,
+     0.5474,
+     0.538,
+     0.4958,
+     0.5071
+    ],
+    "uniform": 0.9964,
+    "model": 0.9976
+   }
+  }
+ }
+}

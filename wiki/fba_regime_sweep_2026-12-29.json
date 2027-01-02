@@ -1,0 +1,295 @@
+{
+  "schema": "fba-regime-sweep-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "growth_floor": 0.9,
+  "question": "does a coupled design exist in a condition where row 796's construction blockers are experimentally DELETABLE?",
+  "condition_setter": "dna_decode/fba/conditional_essentiality.py::apply_condition (OWNER)",
+  "pool": "the recorded 13-reaction mixed-acid pool (+LDH_D for hexanoate) -- deliberately the SAME pool as the anaerobic run so the comparison is like-for-like",
+  "n_essential_by_condition": {
+    "glucose_aerobic": 124,
+    "glucose_anaerobic": 128,
+    "lactate_aerobic": 141,
+    "succinate_aerobic": 147
+  },
+  "blockers_from_row_796": {
+    "b0902": "pflA",
+    "b0903": "pflB",
+    "b1241": "adhE"
+  },
+  "conditions": {
+    "glucose_aerobic": {
+      "wildtype_growth": 0.876997,
+      "n_essential_genes": 124,
+      "blockers_essential_here": [],
+      "targets": {
+        "EX_lac__D_e": {
+          "n_subsets": 377,
+          "n_coupled": 0,
+          "best_guaranteed": null,
+          "designs": []
+        },
+        "EX_hxa_e": {
+          "n_subsets": 469,
+          "n_coupled": 0,
+          "best_guaranteed": null,
+          "designs": []
+        }
+      }
+    },
+    "glucose_anaerobic": {
+      "wildtype_growth": 0.15754,
+      "n_essential_genes": 128,
+      "blockers_essential_here": [
+        "b0902",
+        "b0903",
+        "b1241"
+      ],
+      "targets": {
+        "EX_lac__D_e": {
+          "n_subsets": 377,
+          "n_coupled": 63,
+          "best_guaranteed": 13.42495,
+          "designs": [
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x",
+                "ACKr"
+              ],
+              "guaranteed": 13.42495,
+              "max": 18.462119,
+              "growth": 0.115583
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x",
+                "PTAr"
+              ],
+              "guaranteed": 13.42495,
+              "max": 18.462119,
+              "growth": 0.115583
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ACALD",
+                "ACKr"
+              ],
+              "guaranteed": 13.42495,
+              "max": 18.462119,
+              "growth": 0.115583
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ACALD",
+                "PTAr"
+              ],
+              "guaranteed": 13.42495,
+              "max": 18.462119,
+              "growth": 0.115583
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x"
+              ],
+              "guaranteed": 10.097466,
+              "max": 18.458171,
+              "growth": 0.115879
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ACALD"
+              ],
+              "guaranteed": 10.097466,
+              "max": 18.458171,
+              "growth": 0.115879
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x",
+                "ACALD"
+              ],
+              "guaranteed": 10.097466,
+              "max": 18.458171,
+              "growth": 0.115879
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x",
+                "FRD2"
+              ],
+              "guaranteed": 10.097466,
+              "max": 18.458171,
+              "growth": 0.115879
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x",
+                "FRD3"
+              ],
+              "guaranteed": 10.097466,
+              "max": 18.458171,
+              "growth": 0.115879
+            },
+            {
+              "knockouts": [
+                "PFL",
+                "ALCD2x",
+                "PTA2"
+              ],
+              "guaranteed": 10.097466,
+              "max": 18.458171,
+              "growth": 0.115879
+            }
+          ]
+        },
+        "EX_hxa_e": {
+          "n_subsets": 469,
+          "n_coupled": 4,
+          "best_guaranteed": 3.91252,
+          "designs": [
+            {
+              "knockouts": [
+                "ACALD",
+                "ACKr",
+                "LDH_D"
+              ],
+              "guaranteed": 3.91252,
+              "max": 6.315198,
+              "growth": 0.091548
+            },
+            {
+              "knockouts": [
+                "ACALD",
+                "PTAr",
+                "LDH_D"
+              ],
+              "guaranteed": 3.91252,
+              "max": 6.315198,
+              "growth": 0.091548
+            },
+            {
+              "knockouts": [
+                "ALCD2x",
+                "ACKr",
+                "LDH_D"
+              ],
+              "guaranteed": 1.964642,
+              "max": 6.314246,
+              "growth": 0.09213
+            },
+            {
+              "knockouts": [
+                "ALCD2x",
+                "PTAr",
+                "LDH_D"
+              ],
+              "guaranteed": 1.964642,
+              "max": 6.314246,
+              "growth": 0.09213
+            }
+          ]
+        }
+      }
+    },
+    "lactate_aerobic": {
+      "wildtype_growth": 0.350565,
+      "n_essential_genes": 141,
+      "blockers_essential_here": [],
+      "targets": {
+        "EX_lac__D_e": {
+          "n_subsets": 377,
+          "n_coupled": 0,
+          "best_guaranteed": null,
+          "designs": []
+        },
+        "EX_hxa_e": {
+          "n_subsets": 469,
+          "n_coupled": 0,
+          "best_guaranteed": null,
+          "designs": []
+        }
+      }
+    },
+    "succinate_aerobic": {
+      "wildtype_growth": 0.450086,
+      "n_essential_genes": 147,
+      "blockers_essential_here": [],
+      "targets": {
+        "EX_lac__D_e": {
+          "n_subsets": 377,
+          "n_coupled": 0,
+          "best_guaranteed": null,
+          "designs": []
+        },
+        "EX_hxa_e": {
+          "n_subsets": 469,
+          "n_coupled": 0,
+          "best_guaranteed": null,
+          "designs": []
+        }
+      }
+    }
+  },
+  "control": {
+    "n_coupled": 63,
+    "best": 13.42495,
+    "committed_n": 63,
+    "committed_best": 13.42495,
+    "reconciles": true,
+    "why": "confirms apply_condition(glucose_anaerobic) is equivalent to the set_anaerobic path the committed result used -- so any AEROBIC number from the same setter is trustworthy."
+  },
+  "PRE_REGISTERED_OUTCOME": {
+    "file": ".s2probe/regime_prediction.txt (written BEFORE the run)",
+    "predicted": "ZERO coupled designs in all three aerobic conditions",
+    "observed": "ZERO in all three, both targets",
+    "mechanism_registered_in_advance": "with oxygen the cell has a high-yield respiratory route that needs no reduced-product secretion, so closing the fermentation branches corners nothing -- carbon goes to biomass and CO2.",
+    "the_outcome_I_said_I_would_rather_be_wrong_about": "any aerobic design would have been the project's FIRST both-coupled-and-constructible one. None exists."
+  },
+  "HEADLINE__THE_TRADE_IS_STRUCTURAL_ON_BOTH_AXES": "The regime that PERMITS coupling is exactly the regime that FORBIDS construction. Anaerobic glucose is the only condition yielding coupled designs (63 for D-lactate, 4 for hexanoate) and the only condition where pflA/pflB/adhE are experimentally essential. All three aerobic conditions have the blockers DELETABLE and yield ZERO designs.",
+  "ALL_63_ARE_BLOCKED_NOT_JUST_THE_SHIPPED_THREE": {
+    "what_row_796_checked": "the 3 SHIPPED designs",
+    "what_this_checks": "every one of the 63 coupled D-lactate designs",
+    "blocked_by_an_experimentally_essential_gene": 63,
+    "no_known_blocker": 0,
+    "why_it_matters": "row 796's verdict could have been an artefact of WHICH designs happened to be shipped. It is not -- the blockage covers the entire design space the search found, so no re-selection inside the pool escapes it."
+  },
+  "A_ZERO_HERE_IS_ABOUT_COUPLING_NOT_REACHABILITY": {
+    "measured_before_the_sweep": "the product's wild-type max at the 0.90 growth floor in every condition",
+    "d_lactate_ceiling": {
+      "glucose_anaerobic": 7.256,
+      "glucose_aerobic": 2.1195,
+      "lactate_aerobic": 0.8724,
+      "succinate_aerobic": 1.0757
+    },
+    "hexanoate_ceiling": {
+      "glucose_anaerobic": 1.814,
+      "glucose_aerobic": 0.7903,
+      "lactate_aerobic": 0.3244,
+      "succinate_aerobic": 0.4022
+    },
+    "reading": "every ceiling is ABOVE zero, so both products remain REACHABLE aerobically. The aerobic zero is therefore a statement about forcing the product (coupling), not about whether the cell can make it.",
+    "quantitative_frame": "aerobic wild-type growth is 5.6x higher (0.877 vs 0.158) and the D-lactate ceiling 3.4x lower (2.12 vs 7.26) -- the carbon goes to biomass, which is the registered mechanism with numbers rather than asserted."
+  },
+  "TWO_CORRECTIONS_FROM_THIS_RUN": {
+    "1_my_console_line_paired_the_wrong_design_with_the_best_value": "the run printed `coupled[0]` (insertion order) alongside `max()` (the best flux), so the console named PFL+ALCD2x at 13.42495 when that design guarantees 10.09747. The ARTIFACT was always correct (designs are sorted by -guaranteed). Print fixed to pair a design with its own value AND report the tie count. Nothing was published from the bad line.",
+    "2_the_top_design_NAMES_differ_from_rows_790-792_and_that_is_NOT_a_contradiction": "this run's top D-lactate design is PFL+ALCD2x+ACKr and row 790's was PFL+ALCD2x+PTAr -- BOTH at exactly 13.42495; hexanoate is ACALD+ACKr+LDH_D here vs ACALD+PTAr+LDH_D there, both 3.91252. Row 790 MEASURED thirteen designs tied at 13.42495, so among ties the reported one follows insertion order, which differs between scripts. Third instance of the tied-optima trap in this project; a reader comparing the two artifacts would otherwise suspect a defect."
+  },
+  "honest_limits": [
+    "The pool is the MIXED-ACID pool, chosen for anaerobic biology. An aerobic zero is scoped to THAT pool; a condition-specific derived pool is a separate question, named and NOT run.",
+    "Exhaustive to 3 knockouts only; a 4-knockout aerobic design would be invisible.",
+    "Four conditions only -- Orth's four media. Other carbon sources, micro-aerobic regimes and nutrient limitations are untested.",
+    "Orth essentiality is single-gene; a combination of individually-deletable genes can still be lethal, and every design deletes 4-6 at once.",
+    "`lactate_aerobic` emitted one solver 'infeasible' warning during the sweep; that condition returned a valid wild-type growth (0.3506) and a complete 377/469-subset scan, so the warning reflects individual knockout combinations being infeasible, not a failed condition -- but it is reported rather than suppressed.",
+    "The control reconciling proves apply_condition(glucose_anaerobic) matches the set_anaerobic path; it does NOT independently validate the three aerobic condition definitions, which rest on the owner's own CONDITIONS table."
+  ],
+  "verdict": "NO_AEROBIC_COUPLED_DESIGN_EXISTS_OVER_THIS_POOL__THE_COUPLING_REGIME_AND_THE_CONSTRUCTIBLE_REGIME_ARE_DISJOINT"
+}

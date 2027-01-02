@@ -1,0 +1,38 @@
+{
+ "schema": "circularity-scope-v1",
+ "date": "2026-12-30",
+ "purpose": "Does the selection-gaming hole found in the human design bar exist anywhere else in this repo, and WHY does the human bar have it?",
+
+ "SCOPE_SWEEP": {
+  "method": "grepped every wiki artifact for the design-bar vocabulary (target_monotonicity / design_bar / DESIGNS_TO_SPEC)",
+  "result": "every hit is a HUMAN-arm artifact. No bacterial or other-arm bar scores a generator the way the human design bar does.",
+  "limit": "a vocabulary grep finds surfaces that USE these words. A bar expressing the same shape in different words would be missed; the bacterial arm was therefore read directly rather than trusted to the grep."
+ },
+
+ "THE_BACTERIAL_SELECTION_ARM_IS_IMMUNE_BY_CONSTRUCTION": {
+  "artifact": "wiki/glm_oracle_selection_result_2026-10-07.md",
+  "its_metric_verbatim": "headroom_captured = (picked - random) / (ceiling - random), where all three arms score the same k candidates. The ceiling is the true best of those k by measured expression",
+  "why_that_closes_the_hole": "the picked candidate is scored by its MEASURED expression, not by the oracle's prediction of it. The oracle is the SELECTOR and never the SCORER, so selecting harder on the oracle cannot inflate the number -- it can only pick a candidate whose measured value is worse.",
+  "so_the_human_bar_is_not_carelessly_specified": "it is the SAME project applying the SAME discipline, and the bacterial arm got the gaming-proof form for free."
+ },
+
+ "THE_ROOT_CAUSE_IS_STRUCTURAL_NOT_AN_OVERSIGHT": {
+  "statement": "the bacterial arm SELECTS FROM an already-measured library, so every candidate has a real expression reading to be scored by. The human design arm GENERATES NOVEL sequence, which by definition has no MPRA reading -- there is nothing to score it by except a prediction.",
+  "consequence": "the human bar did not choose oracle-as-scorer, it was forced into it. Design-to-spec on novel sequence cannot be validated at all without either (a) a wet-lab measurement of the generated sequence, or (b) an oracle-scored proxy plus guards against gaming that proxy. This project has no wet lab, so (b) is the only option.",
+  "what_this_does_to_the_tripwire's_importance": "it raises it. The ceiling tripwire and the cross-oracle defence are not belt-and-braces on a sound measurement -- they are the whole of what stands in for a measurement that cannot exist. Without them the arm's success condition is satisfiable by a procedure that reads nothing, which was measured: 0.9798 from real sequence, from a Markov null, and from pure noise, identically."
+ },
+
+ "WHAT_I_GOT_WRONG_IN_MY_OWN_FRAMING": "ticks 107-108 read the bar as having a specification defect. The defect is real and the fix stands, but 'the bar lets the target and the score come from the same oracle' understated it: the bar has no alternative scorer available. The honest statement is that the human arm is validating a claim its substrate cannot directly measure, and the guards are the price of asking the question at all.",
+
+ "DOES_THIS_CHANGE_THE_RECOMMENDED_FIX": {
+  "upper_tripwire": "UNCHANGED and now better motivated -- it is the only check that does not require a second measurement.",
+  "cross_oracle_defence": "UNCHANGED, and its measured incompleteness (residual 3.9-6.6 sd above the second oracle's ceiling) is now expected rather than disappointing: two predictions of the same unmeasured quantity cannot fully substitute for measuring it.",
+  "the_conditioning_seam": "UNCHANGED -- requiring the target to enter before generation is the one guard that does not depend on any scorer at all, which makes it the strongest of the three."
+ },
+
+ "honest_limits": [
+  "A vocabulary grep plus one direct read of the nearest sibling arm. Not an exhaustive audit of every evaluation in the repo.",
+  "No bar file was edited. Hardening a frozen bar remains a user authority call.",
+  "This is a scope and framing finding, not a new measurement -- the numbers it rests on were measured earlier today and are cited, not re-derived."
+ ]
+}

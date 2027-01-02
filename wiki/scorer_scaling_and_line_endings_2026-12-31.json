@@ -1,0 +1,45 @@
+{
+  "record": "scorer-scaling-and-line-endings-2026-12-31",
+  "verdict": "MY_OWN_SAMPLE_SIZE_REQUIREMENT_BROKE_MY_OWN_SCORER_AND_THE_FIX_IS_ASYMMETRIC",
+  "THE_DEFECT_I_SHIPPED_AND_THEN_HIT": {
+    "what_happened": "the per-run scorer was built and verified at n=20 (the smoke samples). The same day, from the same measurement, I specified that a scored run needs 240 per bin = 1200 sequences. I never checked the two were compatible. Scoring the first real run produced NO OUTPUT AT ALL -- killed at the 580 s timeout, with stdout lost to pipe block-buffering.",
+    "the_lesson_on_me": "I set a requirement and built its consumer in the same session and did not cross-check them. The requirement was right and the tool could not meet it.",
+    "MEASURED_cost_not_guessed": {
+      "per_sequence": 0.2203,
+      "method": "12 RANDOM 200 bp sequences against a 4000-row random haystack. A first attempt measured 0.000 s and was DEGENERATE -- the probe sequence was literally IN the haystack, so the match length jumped to 200 at the first start position and the outer loop broke immediately. A timing probe whose input trivially matches measures the early-exit path, not the work.",
+      "three_complete_arms_at_1200": "792 s, which is past the foreground limit"
+    }
+  },
+  "THE_FIX_IS_DELIBERATELY_ASYMMETRIC": {
+    "generated_arm": "COMPLETE, always, at whatever n the run emitted. It carries the VERBATIM_REPRODUCTION invalidator and the max shared-substring length, and subsampling there could MISS A COPIER -- the one direction that must not be loosened.",
+    "reference_arms": "the real-held-out and uniform arms are bounded (--copy-baseline-n, default 240). They supply reference MEDIANS, and a median is stable at 240; they cannot hide a copier because they are not the thing being judged.",
+    "both_n_are_recorded": "generated_n_COMPLETE and reference_arms_n ship in every record, with the reason",
+    "cost_after": "264 s generated + 53 + 53 = ~370 s, against ~792 s for three complete arms"
+  },
+  "TWO_HARNESS_TRAPS_BOTH_RECURRENCES": {
+    "block_buffered_pipe": "a timeout kill through a pipe produced ZERO output -- not a truncated log, nothing. The artifact's absence was the only signal that distinguished 'killed' from 'silently succeeded'. Already a recorded lesson; it cost a cycle anyway.",
+    "ampersand_background_does_not_survive": "launching with nohup ... & inside a normal Bash call created the log file and then died when the call returned -- a 0-byte log, which reads exactly like a job that started and produced nothing. The harness-tracked background mechanism is the one that persists across turns."
+  },
+  "THE_LINE_ENDING_TRAP_THE_PEER_FLAGGED": {
+    "their_warning": "git on the GPU host has autocrlf on and warned the committed TSV blob is LF-normalised, so a checksum comparison across hosts can differ for that reason alone.",
+    "why_it_mattered_more_than_a_checksum": "a trailing carriage return makes a 200 bp sequence measure 201, which my scorer REFUSES as the wrong geometry -- a line-ending artefact wearing the costume of a real geometry failure, and the second time this arm has had a length refusal mean something other than it says.",
+    "measured_not_reasoned": "the extracted blob carries 0 CRLF and 1201 bare LF, and every sequence reads as exactly 200 bp -- because `git show` emits the RAW blob and never applies the checkout filter. So the trap does not bite via this route, but it WOULD on a checkout.",
+    "pinned_three_ways": [
+      "a real-BYTES CRLF fixture reads back as 200 bp with no carriage return",
+      "a lone-CR fixture likewise",
+      "a GENUINE 201 bp sequence is STILL REFUSED -- so the tolerance did not quietly weaken the assertion it resembles"
+    ]
+  },
+  "RUN_A_TRAINING_FACTS_peer_reported": {
+    "steps": 36000,
+    "seconds": 3890.3,
+    "sustained_steps_per_s": "9.23-9.27",
+    "final_train_loss": 2.9435,
+    "final_eval_loss": 2.6633,
+    "eval_trajectory": "2.7651 at step 100 -> 2.6642 at step 35400, flat at 2.662-2.667 over the last 600",
+    "samples": "1200 (240 per bin x 5), 64 reverse steps, distinct 1200/1200",
+    "DO_NOT_OVER_READ_THE_FLAT_EVAL_LOSS": "a flat eval loss is NOT evidence that the DESIGN number has plateaued. The manifest's own honest_limits say it: eval loss is a held-out slice of folds 1-6, an IN-CORPUS loss on the training distribution, while the bar's quantities are monotonicity and lift against an oracle fit on folds 7-8 and scored against fold 9. Different quantity, different data. Reading convergence of the first as plateau of the second would retire the duration arm on evidence that does not bear on it."
+  },
+  "status": "run A's design score is RUNNING in the background; no design number exists yet",
+  "frozen_surface": "untouched"
+}

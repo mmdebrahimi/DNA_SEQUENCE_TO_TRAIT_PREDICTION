@@ -1,0 +1,138 @@
+{
+  "schema": "regulatory-arm-first-score-v1",
+  "date": "2026-11-30",
+  "question": "What does the regulatory arm's primary measurement actually return, on a substrate where a sequence-only predictor can vary within a locus?",
+  "bar": {
+    "path": "wiki/regulatory_activity_acceptance_bar.json",
+    "sha256": "5ea5e8edc40edfec492ac156cc85c1c9c183983e895e0d5d36c6fc1a099a58c2",
+    "floor": 30,
+    "read_only": true,
+    "untouched": "no key of the bar is read for anything but its own value"
+  },
+  "why_the_row_definition_changed": "A locus was one element and its rows were cell types, so the DNA was identical in every row and a sequence-only predictor residualized to identically zero. Rows here are distinct ELEMENTS inside a genomic region, so within-locus variation is variation in DNA. The bar's formula, group keyword and floor are unchanged; the bar never defined what a locus is.",
+  "grouping_rule_fixed_before_any_score": {
+    "rule": "finest bin in the pre-declared ladder whose share of the substrate in floor-clearing loci exceeds 50%",
+    "ladder_bp": [
+      50000,
+      100000,
+      500000,
+      1000000
+    ],
+    "selected_bin_bp": 500000,
+    "ladder_measurements": [
+      {
+        "bin_bp": 50000,
+        "n_loci": 32379,
+        "n_loci_clearing_floor": 0,
+        "n_rows_in_clearing_loci": 0,
+        "coverage": 0.0
+      },
+      {
+        "bin_bp": 100000,
+        "n_loci": 19874,
+        "n_loci_clearing_floor": 5,
+        "n_rows_in_clearing_loci": 173,
+        "coverage": 0.0018
+      },
+      {
+        "bin_bp": 500000,
+        "n_loci": 5175,
+        "n_loci_clearing_floor": 1251,
+        "n_rows_in_clearing_loci": 51620,
+        "coverage": 0.525
+      },
+      {
+        "bin_bp": 1000000,
+        "n_loci": 2800,
+        "n_loci_clearing_floor": 1422,
+        "n_rows_in_clearing_loci": 82088,
+        "coverage": 0.8348
+      }
+    ],
+    "why_finest": "a finer grouping removes more confounding, so coarseness is spent only to buy the floor; 1 Mb was available and rejected, not unconsidered",
+    "independent_of_any_model_output": true
+  },
+  "substrate": {
+    "cell_type": "K562",
+    "n_elements_with_activity_joined": 98332,
+    "n_rows_scored": 51620,
+    "n_rows_dropped_in_thin_loci": 46712,
+    "n_loci": 1251,
+    "rows_per_locus": {
+      "min": 30,
+      "median": 39,
+      "max": 133
+    },
+    "workbook_sha256": "cc5164f62629a218d2d99485f220e9f4f29ccd4c8f7879003760b8163975fde3"
+  },
+  "splits": {
+    "kind": "held-out whole chromosomes",
+    "n_folds": 5,
+    "n_chromosomes": 23,
+    "rows_per_fold": [
+      10364,
+      10144,
+      10521,
+      10304,
+      10287
+    ],
+    "deterministic_no_seed": true,
+    "why": "the repo's standing rule is biologically-motivated splits only; a random split inflates these numbers roughly threefold"
+  },
+  "panel": {
+    "gc_content": {
+      "status": "SCORED",
+      "within_locus": 0.17708852152457616,
+      "pooled": 0.2012764059615863,
+      "n_used": 51620,
+      "n_loci": 1251
+    },
+    "kmer_ridge": {
+      "status": "SCORED",
+      "within_locus": 0.2883829383056572,
+      "pooled": 0.2957587329344478,
+      "n_used": 51620,
+      "n_loci": 1251
+    },
+    "mean_profile": {
+      "status": "UNSCORABLE_ZERO_VARIANCE_PREDICTOR",
+      "within_locus": null,
+      "pooled": 0.19694305987011787,
+      "n_used": 51620,
+      "n_loci": 1251
+    },
+    "locus_label_shuffled": {
+      "status": "SCORED",
+      "within_locus": 0.29756785525266455,
+      "pooled": 0.2957587329344478,
+      "n_used": 51620,
+      "n_loci": 1251
+    },
+    "tissue_label_shuffled": {
+      "status": "ABSENT_NO_SUBSTRATE",
+      "within_locus": null,
+      "pooled": null
+    }
+  },
+  "n_panel_members_scored": 3,
+  "permutation_null_vs_primary": {
+    "draws": 200,
+    "null_mean": 0.0027,
+    "null_max_abs": 0.0156,
+    "observed": 0.2884,
+    "exceeds_null_max_abs": true
+  },
+  "permutation_draws": 200,
+  "timings_s": {
+    "gc": 695.2,
+    "kmer": 656.6
+  },
+  "bar_verdict_expectation": "panel_complete is the bar's FIRST check and two members carry no figure here -- mean_profile is vacuous by construction and tissue_label_shuffled has no tissue column to permute in a one-cell design -- so the bar's mechanical outcome is INDETERMINATE_PANEL_INCOMPLETE. That is reported, not worked around. What is new is that the PRIMARY measurement now carries a number at all.",
+  "honest_limits": [
+    "This is ONE cell type. There is no tissue dimension, so the arm's tissue-specificity question is not addressed by this run at all -- only the within-region conditioned association is.",
+    "A 500 kb locus removes a REGIONAL baseline, roughly compartment scale. It is weaker de-confounding than an element's own local context, and it is the finest grouping the floor permits on this substrate.",
+    "Rows in loci below the floor are DROPPED and counted. The filter semantics is used here because the grouping is chosen to make loci clear the floor; the deployed metric would refuse globally on any thin locus, which is why none is passed to it.",
+    "lentiMPRA activity is an episomal reporter readout, not endogenous function.",
+    "The baselines are the bar's own GC and k-mer panel members. No learned sequence model is scored here, so this bounds the BASELINE level and is not a model result."
+  ]
+}

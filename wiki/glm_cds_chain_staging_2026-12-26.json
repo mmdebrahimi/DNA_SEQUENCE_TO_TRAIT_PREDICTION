@@ -1,0 +1,69 @@
+{
+  "artifact": "glm_cds_chain_staging_2026-12-26",
+  "date": "2026-12-26",
+  "context": "Measured while chunk-b sat queued ~55 min after push. Two findings and one self-correction.",
+
+  "finding_1_output_composition": {
+    "measured_from": ".l4log/ (the full pulled output of glm-cds-chain-l4-chunk-a)",
+    "total_mb": 4556,
+    "by_component_mb": {"hf_cache": 4433, "chain_ck": 62, "lora_adapter": 21, "repo": 8},
+    "needed_by_next_chunk_mb": 62,
+    "dead_weight_fraction": 0.973,
+    "statement": "97.3% of what each chunk hands to the next is the base-model weight cache, which the next chunk does not read."
+  },
+
+  "finding_2_the_cache_is_never_reused": {
+    "grounded_in": [
+      "scripts/kaggle/glm_cds_cond_link4_kernel.py:79  OUT = os.environ.get('CDS_OUT', '/kaggle/working')",
+      "scripts/kaggle/glm_cds_cond_link4_kernel.py:136 HF = OUT + '/hf_cache'",
+      "scripts/kaggle/glm_cds_cond_link4_kernel.py:745 os.makedirs(HF, exist_ok=True)",
+      "scripts/kaggle/glm_cds_cond_link4_kernel.py:746-748 from_pretrained(MODEL_ID, cache_dir=HF, ...)",
+      "the kernel's own comment at :720 calls OUT/hf_cache 'a fresh scratch directory, so an offline load against it would fail'"
+    ],
+    "statement": "cache_dir points at the WORKING directory, not at the mounted previous chunk. Every real run creates /kaggle/working/hf_cache fresh and downloads the fp32 weights into it. The mounted copy at /kaggle/input/notebooks/.../hf_cache is never consulted.",
+    "download_speed_check": "chunk-a logged corpus_built 0.71 min -> model_loaded 1.32 min, i.e. ~36 s for ~4.4 GB of fp32 weights (~123 MB/s). Fast, but plausible for Kaggle's link to HuggingFace -- so a fast model load is NOT evidence a cache was reused."
+  },
+
+  "self_correction": {
+    "what_I_said": "the cached weights are doing real work -- chunk A loaded the model at 1.32 min instead of downloading 2.4 GB, so removing hf_cache from the output would lose the fast load",
+    "said_when": "earlier in the same turn, 2026-12-26",
+    "why_it_was_wrong": "inferred a cache hit from a fast load without reading the cache_dir argument. The code downloads fresh every run; there is no cache hit to lose. Also the size was wrong -- fp32 1.2b is ~4.4 GB, not 2.4 GB.",
+    "consequence": "the trade-off I described does not exist. Moving the cache off /kaggle/working is functionally INERT, not a trade."
+  },
+
+  "finding_3_resume_artifact_verified": {
+    "why": "project_state row 177 recorded that the resume path was NOT locally exercised -- the dry-run harness wipes input/ on every run, so a staged checkpoint vanished before the kernel could see it. This verifies the ARTIFACT instead of the path.",
+    "chain_state_pt": {
+      "arm": "cond",
+      "step": 118786,
+      "contract": "cds-chain-resume-v1",
+      "trainable_digest": "a26b9e79edb891b27441b92fd90aee633a9bf8cae785e137450717f5a9f011d3",
+      "also_present": ["optimizer (dict, 2 keys)", "rng_cpu (Tensor, 5056)", "rng_cuda (list, 2)", "corpus_digest", "context_bp", "n_seqs"]
+    },
+    "count_of_chain_state_pt_in_whole_output": 1,
+    "why_the_count_matters": "resolve_resume_root REFUSES when more than one checkpoint matches the arm. chunk-b mounts chunk-a alone, and chunk-a's entire output holds exactly one, so that refusal cannot fire.",
+    "arm_matches": "chunk-b's LINK_ARMS is 'cond' and the checkpoint's arm is 'cond'",
+    "step_matches": "118786 equals the reached_step in chunk-a's link_shortfall record",
+    "honest_scope": "this verifies the checkpoint is well-formed and holds what the resolver needs. It does NOT verify the kernel's resume CODE consumes it correctly -- but chunk-a itself resumed from l3 (chain_resumed at 1.80 min, resume_step 88287), so that code path is proven by chunk-a's own execution. The two together cover both ends."
+  },
+
+  "the_fix_and_why_it_is_HELD": {
+    "fix": "change line 136 from HF = OUT + '/hf_cache' to a path outside /kaggle/working (e.g. /tmp/hf_cache). Removes 4.4 GB from every chunk's output with zero functional change, since the download happens fresh either way.",
+    "status": "NOT APPLIED",
+    "why_held": "do not change the thing you are debugging. chunk-b is queued and unproven; if it fails, chunk-c should be as close to the proven chunk-a shape as possible. Applying this after chunk-b COMPLETES also yields a free natural experiment: the change is functionally inert, so queue time is the only thing that can differ between b and c.",
+    "if_applied": "must re-run scripts/kaggle/dryrun_kernel.py on the edited kernel before pushing (standing rule; 22-38 s)."
+  },
+
+  "the_queue_hypothesis": {
+    "claim": "staging 4.4 GB of kernel-source input is why chunk-b has queued for 55+ minutes",
+    "status": "UNFALSIFIED HYPOTHESIS -- do NOT restate as a diagnosis",
+    "why_not_tested": "no cheap kill-test exists. Separating staging cost from ordinary Kaggle GPU-availability queueing would need a push of a no-hf_cache variant and a queue-time comparison, which costs a slug and quota.",
+    "competing_explanation": "ordinary GPU availability. 05:08 UTC is a plausibly busy hour, and free-tier GPU queues of an hour do happen.",
+    "what_was_ruled_out": [
+      "the source kernel being unfinished -- glm-cds-chain-l4-chunk-a reads COMPLETE",
+      "a peer session holding the GPU -- the four kparts-fix9g-* kernels on this account all read COMPLETE and GPU quota has not moved off 3.24 h",
+      "a push that did not register -- kernels status returns QUEUED, so the kernel exists"
+    ],
+    "retracted_sub_claim": "an earlier reading that 'my own kernels are absent from the account listing' was WRONG -- kernels list is not time-ordered, and a --search for glm-cds returns them."
+  }
+}

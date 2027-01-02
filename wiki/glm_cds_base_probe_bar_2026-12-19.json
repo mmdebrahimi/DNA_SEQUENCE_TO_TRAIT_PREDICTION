@@ -1,0 +1,84 @@
+{
+ "record": "glm-cds-base-scoreonly-probe-bar",
+ "date": "2026-12-19",
+ "status": "FROZEN BEFORE THE PROBE RUNS. Written while the probe's reconcile value is unknown; the only score-only base measurement in existence is the single cell in wiki/glm_cds_base_scoreonly_reference_2026-12-16.json.",
+ "DATE_DEVIATION_FROM_THE_PLAN": "the plan named this file ..._2026-12-16.json, written when the session still believed it was the 16th. It is frozen on the 19th and carries the 19th, because a bar dated before the day it was written is a provenance error and this project's discipline rests on dates carrying provenance. The plan's file-exists predicate for the 16th therefore does not match and the deviation is reported rather than hidden. The REFERENCE file keeps the 16th, which is correct -- that is when its cell was measured.",
+ "THE_QUESTION": "does the untrained base arm, scored in SCORE-ONLY kernel shape, reproduce its own score-only value? Its chain-shaped value is reproducible to the digit across three committed grids; whether the score-only shape is likewise stable is unmeasured.",
+ "THE_BINARY_OUTCOME_PRE_REGISTERED": {
+  "REPRODUCES": {
+   "criterion": "the reconcile cell base|cds|11 matches model 0.97500 within the gate's 1e-06 tolerance",
+   "reading": "score-only base is deterministic in its own shape, so the 4.77-point shape dependence is a STABLE property of the shape rather than run-to-run noise.",
+   "consequence": "the full 45-cell base arm becomes purchasable, pinned against this reference. Arm B's outcome can then be assigned from a MEASURED base comparison instead of an underpowered null."
+  },
+  "DOES_NOT_REPRODUCE": {
+   "criterion": "the reconcile cell returns any third value outside 1e-06",
+   "reading": "neural generation is not run-to-run reproducible for this arm, which no seed controls, since the natural set, Markov null and self-control ceiling all reproduced EXACTLY in the refused run.",
+   "consequence": "the 45-cell buy is CANCELLED, not re-pinned. Averaging an instrument of unknown reproducibility answers nothing, and a mean over 45 such cells would look authoritative while being uninterpretable. The reconcile approach for base would then need rethinking before any base number is published."
+  }
+ },
+ "WHY_THE_PROBE_MUST_PRECEDE_THE_BUY_SIZING": {
+  "the_contrast_the_full_arm_must_power": "base minus cond-at-full; n=5 pilot mean -1.2695, sd 6.7905",
+  "equivalence_bound_points": 3.0,
+  "half_width_and_cushion_by_n_and_pilot_error": {
+   "n_23": {
+    "sd_x1.0": {
+     "half_width": 2.9364,
+     "within_3.00_bound": true,
+     "cushion_ratio": 1.022
+    },
+    "sd_x1.5": {
+     "half_width": 4.4046,
+     "within_3.00_bound": false,
+     "cushion_ratio": 0.681
+    },
+    "sd_x2.0": {
+     "half_width": 5.8728,
+     "within_3.00_bound": false,
+     "cushion_ratio": 0.511
+    }
+   },
+   "n_45": {
+    "sd_x1.0": {
+     "half_width": 2.0401,
+     "within_3.00_bound": true,
+     "cushion_ratio": 1.471
+    },
+    "sd_x1.5": {
+     "half_width": 3.0601,
+     "within_3.00_bound": false,
+     "cushion_ratio": 0.98
+    },
+    "sd_x2.0": {
+     "half_width": 4.0802,
+     "within_3.00_bound": false,
+     "cushion_ratio": 0.735
+    }
+   },
+   "n_68": {
+    "sd_x1.0": {
+     "half_width": 1.6436,
+     "within_3.00_bound": true,
+     "cushion_ratio": 1.825
+    },
+    "sd_x1.5": {
+     "half_width": 2.4655,
+     "within_3.00_bound": true,
+     "cushion_ratio": 1.217
+    },
+    "sd_x2.0": {
+     "half_width": 3.2873,
+     "within_3.00_bound": false,
+     "cushion_ratio": 0.913
+    }
+   }
+  },
+  "the_rule_this_applies": "state the cushion as a RATIO. On 2026-12-15 this project set an equivalence bound on a 1.17x cushion against a pilot that erred 3.27x, and the run returned INDETERMINATE.",
+  "conclusion": "n=23 carries a cushion of 1.02x and is NOT a defensible buy. n=45 carries 1.47x and is the floor; it still fails at a 1.5x pilot error, and only n=68 survives that. Every figure here rests on a 5-point sd estimate, so the full arm must publish its own measured sd."
+ },
+ "THE_KNOWN_BLINDNESS_NAMED_IN_ADVANCE": "the local dry-run CANNOT exercise this gate. Under the stub the reconcile branch reports reconcile_VACUOUS -- confirmed on this very kernel (dry-run exit 0, VERDICT OK, reconcile_VACUOUS present). A green dry-run means the plumbing ran and says NOTHING about whether the pin is right. This is the same blindness recorded 2026-12-15 ('a green dry-run that could not reach the broken line'), which cost a Kaggle session. The compensating check is reading the real run's log for reconcile_passed with n_cells >= 1 -- a pass that examined nothing is not a pass.",
+ "WHAT_THIS_PROBE_CANNOT_SETTLE": [
+  "WHY the shape matters. Three candidate mechanisms are recorded as an unfalsified hypothesis in wiki/glm_cds_base_arm_reconcile_refusal_2026-12-16.json and none is tested here.",
+  "Whether the shape gap holds at seeds other than 11. The three fresh cells give a first look at the LEVEL but the reconcile check itself is one seed.",
+  "Anything about l1 or l3, which already reconciled exactly across this same boundary."
+ ]
+}

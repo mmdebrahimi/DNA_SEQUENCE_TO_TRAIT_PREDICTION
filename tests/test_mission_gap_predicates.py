@@ -98,14 +98,18 @@ def _criteria(gap):
 def test_mission_parses_and_validates():
     big_idea, bi = _parsed()
     big_idea.validate(bi)  # raises BigIdeaError on a malformed predicate list
-    assert len(bi.gaps) == 4
-    assert sum(g.strategy_budget for g in bi.gaps) == 12, "Sigma budget must stay 12"
+    # UPDATED 2026-12-14: step 4 became its own gap (see
+    # test_sigma_budget_records_the_step_four_gap in test_mission_prose_claims.py
+    # for why the previous Sigma==12 pin was resting on a spent placeholder).
+    assert len(bi.gaps) == 5
+    assert sum(g.strategy_budget for g in bi.gaps) == 15, "Sigma budget must be 15"
 
 
-def test_predicate_count_is_ten():
+def test_predicate_count_is_thirteen():
+    """UPDATED 2026-12-14: 10 -> 13; the step-4 gap added three file predicates."""
     _, bi = _parsed()
     total = sum(len(_criteria(g)) for g in bi.gaps)
-    assert total == 10, f"expected 10 predicates, found {total}"
+    assert total == 13, f"expected 13 predicates, found {total}"
 
 
 def test_gap2_is_fully_met_after_repointing():
@@ -141,7 +145,13 @@ def test_gap1_names_the_source_diverse_cell_and_records_the_risk():
 
 
 def test_file_predicate_census_is_pinned():
-    """3 met / 1 has-producer / 5 no-producer across the 9 file-exists predicates."""
+    """3 met / 1 has-producer / 8 no-producer across the 12 file-exists predicates.
+
+    UPDATED 2026-12-14 (was 9 predicates, 5 no-producer). The step-4 gap added
+    three, and all three are honestly no-producer-yet: nothing in the repo yet
+    writes the incumbent-metric resolution, the incumbent comparison, or the
+    WTC11 join recovery. The census is MEASURED, not asserted.
+    """
     _, bi = _parsed()
     corpus = _producer_corpus()
     states: dict[str, str] = {}
@@ -149,12 +159,12 @@ def test_file_predicate_census_is_pinned():
         for crit in _criteria(gap):
             if crit.kind == "file-exists":
                 states[crit.arg] = classify_file_predicate(crit.arg, corpus)
-    assert len(states) == 9, states
+    assert len(states) == 12, states
     counts = {
         state: sum(1 for v in states.values() if v == state)
         for state in (MET, HAS_PRODUCER, NO_PRODUCER)
     }
-    assert counts == {MET: 3, HAS_PRODUCER: 1, NO_PRODUCER: 5}, (counts, states)
+    assert counts == {MET: 3, HAS_PRODUCER: 1, NO_PRODUCER: 8}, (counts, states)
 
 
 def test_historical_misnames_all_classify_as_no_producer():

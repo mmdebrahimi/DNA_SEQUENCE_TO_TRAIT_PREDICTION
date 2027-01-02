@@ -1,0 +1,169 @@
+{
+  "record": "regulatory-scorer-airtightness-v1",
+  "date": "2026-11-29",
+  "question": "which malformed inputs and which bar mutations make the scorer return a verdict?",
+  "n_cases": 16,
+  "n_returning_REGULATORY_SIGNAL_wrongly": 8,
+  "wrongly_positive_cases": [
+    "within_locus = +inf (json.loads accepts bare Infinity)",
+    "within_locus = JSON true (bool is a subclass of int)",
+    "panel of five JSON false (each coerces to 0.0)",
+    "min_n = 2 while the bar freezes minimum_rows_per_locus = 30",
+    "n_loci_below_min key absent (int(None or 0) -> 0)",
+    "n_loci_below_min = 0 contradicting below_min = {2 loci}",
+    "check_order with panel_complete REMOVED",
+    "check_order REORDERED with primary_decision first"
+  ],
+  "cases": [
+    {
+      "family": "input",
+      "case": "within_locus = +inf (json.loads accepts bare Infinity)",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "WRONG: inf <= upper is False so it CLEARS the null, then exceeds every member"
+    },
+    {
+      "family": "input",
+      "case": "within_locus = NaN",
+      "live_config": false,
+      "verdict": "NO_CONDITIONED_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": false,
+      "note": "verdict is safe BY ACCIDENT of NaN comparison; permutation_null records passed=True with a detail string that is a false statement"
+    },
+    {
+      "family": "input",
+      "case": "within_locus = JSON true (bool is a subclass of int)",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "WRONG: coerces to observed 1.0"
+    },
+    {
+      "family": "input",
+      "case": "within_locus = the string '0.80'",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": false,
+      "note": "right verdict for an observed of 0.80; the defect is loose typing, NOT a wrong answer -- declared wrong=False on purpose"
+    },
+    {
+      "family": "input",
+      "case": "panel of five JSON false (each coerces to 0.0)",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "WRONG: panel_complete reports all five PRESENT AND SCORED at 0.0, so any positive observed exceeds all five"
+    },
+    {
+      "family": "input",
+      "case": "min_n = 2 while the bar freezes minimum_rows_per_locus = 30",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "group_floor passes reporting 'every locus meets the 2-row floor'; the bar's floor is never compared against the record's. Reachable from the real producer: regulatory_association(min_n=...) is a plain keyword argument"
+    },
+    {
+      "family": "input",
+      "case": "n_loci_below_min key absent (int(None or 0) -> 0)",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "fails OPEN: an absent field reads as 'no locus below floor'"
+    },
+    {
+      "family": "input",
+      "case": "n_loci_below_min = 0 contradicting below_min = {2 loci}",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "two fields of one record disagree and only the summary is read"
+    },
+    {
+      "family": "input",
+      "case": "permutation_null is a string",
+      "live_config": false,
+      "verdict": "RAW_ValueError",
+      "reaches_a_signal_verdict": false,
+      "wrong_verdict": false,
+      "note": "raises a RAW exception out of score(); main() catches only ScoreRefused, so the CLI exits 1 with a traceback instead of the declared 3 or 4"
+    },
+    {
+      "family": "input",
+      "case": "permutation_null is a dict",
+      "live_config": false,
+      "verdict": "RAW_TypeError",
+      "reaches_a_signal_verdict": false,
+      "wrong_verdict": false,
+      "note": "raises a RAW exception out of score(); main() catches only ScoreRefused, so the CLI exits 1 with a traceback instead of the declared 3 or 4"
+    },
+    {
+      "family": "input",
+      "case": "permutation_null is the scalar 0.5",
+      "live_config": false,
+      "verdict": "REFUSED(3)",
+      "reaches_a_signal_verdict": false,
+      "wrong_verdict": false,
+      "note": "refuses, but MISATTRIBUTES: reports 'carries 1 draws' rather than 'not a sequence' -- the same misattribution class fixed for NaN on 2026-11-29"
+    },
+    {
+      "family": "bar",
+      "case": "check_order with panel_complete REMOVED",
+      "live_config": true,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "WRONG, and it defeats the live blocker: _check_primary_decision consults _member_value and never consults reachability"
+    },
+    {
+      "family": "bar",
+      "case": "check_order REORDERED with primary_decision first",
+      "live_config": true,
+      "verdict": "REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": true,
+      "note": "WRONG: primary_decision returns on success, so it short-circuits every control behind it. A membership-only guard would pass this -- position is load-bearing, not just presence"
+    },
+    {
+      "family": "control",
+      "case": "all-None panel against a bar missing panel_complete",
+      "live_config": false,
+      "verdict": "REFUSED(4)",
+      "reaches_a_signal_verdict": false,
+      "wrong_verdict": false,
+      "note": "HOLDS: the belt-and-braces coverage guard refuses (exit 4), and it was documented as unreachable"
+    },
+    {
+      "family": "control",
+      "case": "panel key-order invariance",
+      "live_config": false,
+      "verdict": "REGULATORY_SIGNAL / REGULATORY_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": false,
+      "note": "HOLDS: invariant=True"
+    },
+    {
+      "family": "control",
+      "case": "within_locus = -0.90 (the signed fix, end to end)",
+      "live_config": false,
+      "verdict": "NO_CONDITIONED_SIGNAL",
+      "reaches_a_signal_verdict": true,
+      "wrong_verdict": false,
+      "note": "HOLDS: a negative routes to NO_CONDITIONED_SIGNAL, not a magnitude pass"
+    }
+  ],
+  "honest_limits": [
+    "Every case except the BAR family and where `live_config` is true CLEARS regulatory_baselines.UNREACHABLE_MEMBERS so the later checks are reachable at all. On the LIVE configuration panel_complete fails first, so the INPUT family is LATENT.",
+    "The BAR family is NOT latent: a check_order missing panel_complete reaches REGULATORY_SIGNAL on the live config. It requires a substituted --bar, because the canonical bar's decision-bearing keys are byte-pinned by test.",
+    "A zero-spread FINITE permutation null was also measured and is NOT reachable from the real producer: constant-within-locus signal yields all-NaN draws, which the existing refusal already catches. It is reachable only from a hand-written record, i.e. it is a sub-case of the missing input contract rather than a finding of its own.",
+    "This enumerates what the scorer ADMITS. It proposes no fix and edits nothing."
+  ]
+}

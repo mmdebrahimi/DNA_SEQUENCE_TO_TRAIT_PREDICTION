@@ -1,0 +1,47 @@
+{
+ "record": "anchor-comparability-across-arms-v1",
+ "date": "2027-01-02",
+ "the_question": "both arms' 36,000-step points come from the seed-spread runs, NOT from the draws_step<N> folders that supplied 54k-108k. If the anchor were drawn with different sampling parameters, then 'all four control points sit above the anchor' would be a property of the anchor rather than of training -- and the difference-in-differences rests on both arms' anchors.",
+ "answer": "CLOSED BY MEASUREMENT -- the anchors are parameter-identical to the curve points in BOTH arms.",
+ "measured_over": "80 run manifests, 8 draws x 5 checkpoint steps x 2 arms",
+ "constant_across_all_80": {
+  "n_bins": 5,
+  "per_bin": 240,
+  "sample_steps": 64,
+  "total": 1200,
+  "distinct": 1200
+ },
+ "checkpoint_steps_present_per_arm": {
+  "conditioned": [
+   36000,
+   54000,
+   72000,
+   90000,
+   108000
+  ],
+  "shuffled": [
+   36000,
+   54000,
+   72000,
+   90000,
+   108000
+  ]
+ },
+ "model_architecture_also_identical_cross_arm": {
+  "d_model": 256,
+  "d_ff": 1024,
+  "n_heads": 8,
+  "n_layers": 8,
+  "dropout": 0.1
+ },
+ "THE_TRAP_THIS_RUN_WALKED_INTO_AND_THEN_FOUND": "a naive signature comparison over the whole samples dict returns EIGHTY DISTINCT SIGNATURES, which reads as total mismatch -- the exact opposite of the truth. The cause is the `file` field, which names each draw's own TSV and so is unique BY CONSTRUCTION. Counting signatures without separating IDENTITY fields from PARAMETER fields inverts the answer, and it inverts it toward alarm, so it would have looked like a real finding.",
+ "the_other_thing_I_got_wrong_first": "my first two comparisons keyed on the manifest's `config` dict and reported a clean cross-arm match. But `config` holds only the MODEL ARCHITECTURE (d_model, d_ff, n_heads, n_layers, dropout) and carries NO sampling parameter at all -- so that check answered a different question than the one asked, while looking like it had answered this one. The sampling parameters live in `samples`.",
+ "free_corroboration_from_a_field_the_diversity_check_never_read": "`distinct` equals `total` at 1200 in every one of the 80 manifests, so no draw at any checkpoint in either arm collapsed. That agrees with the separately-computed diversity verdict DIVERSITY_HELD by a different route.",
+ "the_self_declared_arm_field_is_still_wrong_on_the_control_anchors": "the control's 36,000-step manifests name their output samples_K562_l_seed201_step36000.tsv with NO _shuffled infix and declare arm=conditioned, while sampled_from_checkpoint reads ckpt_K562_l_seed0_shuffled.pt. This analysis keyed on the CHECKPOINT, not the declared field, and classified them correctly -- the cross-check added on 2026-12-31 doing its job.",
+ "what_this_does_NOT_establish": "parameter identity is not outcome identity. It removes ONE rival explanation for the control's four positive points -- a procedurally different anchor -- and says nothing about the remaining one, run-to-run variation, which stays blocked on the queued second-seed run.",
+ "limits": [
+  "a manifest records what the sampler was ASKED for, not what it did; this is a configuration check, not a re-derivation from the sequences",
+  "only fields present in the manifests can be compared -- an unrecorded parameter that differed would be invisible here",
+  "the 36k anchors' eight draws and the curve's eight draws use the SAME seed numbers (101-108 / 201-208), so seed choice is matched too, but that also means the anchor is not an independent sample of seed space"
+ ]
+}

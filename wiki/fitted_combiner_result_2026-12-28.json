@@ -1,0 +1,151 @@
+{
+  "schema": "fitted-combiner-result-v1",
+  "date": "2026-12-28",
+  "question": "Does a model FITTED on an assay's own seen positions beat a zero-shot scorer at PROPOSING edits at UNSEEN positions?",
+  "verdict": "FITTED_COMBINER_IS_A_CONDITIONAL_RESCUE_WHERE_ZERO_SHOT_IS_WEAK",
+  "why_this_arm": "wiki/headroom_blindspot_result_2026-12-28.json measured the incumbent capturing 0.1621 of achievable gain at k=1 against a LABEL-PEEKING ceiling of 0.7313, and wiki/best_proposer_result_2026-12-28.json measured that the per-assay scorer choice cannot be made label-free ACROSS proteins. A deployed user is not choosing across proteins: they have assayed SOME positions of THEIR protein and want edits at OTHERS. That is a WITHIN-assay POSITION-DISJOINT problem and no arm in this project had tested it -- every prior arm used zero-shot scorers, whose output does not change with any amount of local data.",
+  "substrate": {
+    "root": "D:/dna_decode_cache/proteingym/pg_zeroshot (server2)",
+    "assays_scored": 91,
+    "scorers_as_features": 95,
+    "gates_removed": {
+      "too_few_variants": 3,
+      "degenerate": 1
+    },
+    "model_runs": 0,
+    "gpu_hours": 0
+  },
+  "method": {
+    "split": "positions 50/50 by parity of the sorted position list, fixed before any fit",
+    "model": "ridge regression over the 95 scorer columns, unpenalised intercept",
+    "alpha_selection": "INNER split of the TRAIN positions only (never the test pool); grid 1..1e4",
+    "standardisation": "TRAIN statistics only; a missing cell becomes the TRAIN mean of its column",
+    "metric": "captured_fraction = (best measured DMS in top-k - median) / (max - median), computed on the UNSEEN-position pool only",
+    "fairness": "every arm graded on the SAME unseen-position pool, so the comparison is method, not candidate set"
+  },
+  "mean_captured_fraction_at_unseen_positions": {
+    "1": {
+      "fitted": 0.30432,
+      "shuffled_control": -0.34667,
+      "incumbent": 0.20472,
+      "random": -0.1462
+    },
+    "5": {
+      "fitted": 0.56257,
+      "shuffled_control": 0.09876,
+      "incumbent": 0.49783,
+      "random": 0.37094
+    },
+    "20": {
+      "fitted": 0.71039,
+      "shuffled_control": 0.43127,
+      "incumbent": 0.61543,
+      "random": 0.57482
+    }
+  },
+  "fitted_vs_incumbent_paired": {
+    "1": {
+      "mean_delta": 0.0996,
+      "median_delta": 0.00429,
+      "ci95": [
+        -0.00367,
+        0.21386
+      ],
+      "wins": 46,
+      "losses": 35,
+      "ties": 10,
+      "sign_p": 0.266412,
+      "shuffled_control_mean_delta_vs_incumbent": -0.55139
+    },
+    "5": {
+      "mean_delta": 0.06474,
+      "median_delta": 0.01229,
+      "ci95": [
+        0.01356,
+        0.11765
+      ],
+      "wins": 48,
+      "losses": 31,
+      "ties": 12,
+      "sign_p": 0.071163,
+      "shuffled_control_mean_delta_vs_incumbent": -0.39907
+    },
+    "20": {
+      "mean_delta": 0.09496,
+      "median_delta": 0.03967,
+      "ci95": [
+        0.05211,
+        0.13885
+      ],
+      "wins": 53,
+      "losses": 20,
+      "ties": 18,
+      "sign_p": 0.000142,
+      "shuffled_control_mean_delta_vs_incumbent": -0.18416
+    }
+  },
+  "headline": {
+    "k1": "fitted 0.3043 v incumbent 0.2047; mean delta +0.0996 but CI95 [-0.00367,+0.21386] SPANS ZERO and sign-p 0.266 -- NOT significant, and the mean/median divergence (+0.0996 v +0.0043) marks it TAIL-DRIVEN",
+    "k5": "fitted 0.5626 v incumbent 0.4978; mean delta +0.0647, CI95 [+0.01356,+0.11765] excludes zero, sign-p 0.071",
+    "k20": "fitted 0.7104 v incumbent 0.6154; mean delta +0.0950, CI95 [+0.05211,+0.13885] excludes zero, sign-p 1.42e-04 -- SIGNIFICANT on both the CI and the sign test, 53W/20L/18T"
+  },
+  "negative_control": {
+    "design": "refit the SAME ridge on SHUFFLED train labels; features, position split, standardisation and alpha search untouched",
+    "shuffled_minus_incumbent": {
+      "1": -0.55139,
+      "5": -0.39907,
+      "20": -0.18416
+    },
+    "shuffled_mean_captured": {
+      "1": -0.34667,
+      "5": 0.09876,
+      "20": 0.43127
+    },
+    "reading": "PASSES DECISIVELY. The shuffled fit lands at -0.3467 at k=1 -- not merely below the incumbent but BELOW RANDOM (-0.1462) -- so the gain comes from the train LABELS and not from a structural leak through the position split or the standardisation. Shuffled scoring worse than random is expected rather than anomalous: the 95 scorers are mutually correlated and mostly positively correlated with fitness, so a noise weight vector lands on a net-anticorrelated direction about half the time and strongly so when it does."
+  },
+  "blind_spot_escape": {
+    "measured": {
+      "mean_fitted_top5_outside_every_scorer_top20": 0.747,
+      "assays_with_at_least_one_escape": 30
+    },
+    "reading": "This is the DIRECT test of the FBA shortlist analogue, not a proxy for it. The fitted top-5 contains on average 0.747 variants that sit outside EVERY one of the 95 scorers' top-20, and 30 of 91 assays carry at least one such escape. So the fitted combiner does reach into the region wiki/headroom_blindspot_result_2026-12-28.json measured as unreachable by shortlist depth (59.7% of top variants unreachable at k=20, 31.3% at k=100)."
+  },
+  "reconciles_with_the_saturation_rail": "wiki/orthogonality_proposing_result_2026-12-28.json closed k>=5 on the ground that the instrument SATURATES there -- that rail is about the PERCENTILE metric, where random reaches 0.9815 at k=50. This arm uses CAPTURED FRACTION, the same instrument as the headroom memo, and it does NOT saturate: random sits at 0.5748 at k=20 against a fitted 0.7104. Two different instruments, and the saturation finding is scoped to the one it was measured on.",
+  "what_this_does_NOT_show": [
+    "NOT that ranking is solved -- the label-peeking ceiling is 0.8924 at k=20 and the fitted combiner reaches 0.7104.",
+    "NOT a k=1 result. The k=1 CI spans zero. Quote k=20, or quote k=1 as tail-driven and unpowered.",
+    "NOT free in deployment: the features ARE the 95 pre-computed scorers, so a deployed user must be able to run them on their protein. This measures whether local labels help COMBINE existing scorers, not whether they substitute for them.",
+    "NOT a realistic assay budget. The split gives the model HALF the protein's positions. A user with a handful of assayed positions is a different and harder regime, unmeasured.",
+    "NOT organism-level. This is the constructed-to-molecular regime, the one that already works; it says nothing about the organism-level wall.",
+    "NOT a general improvement over zero-shot scoring. It is a RESCUE conditional on the incumbent being weak on that assay, and it is slightly NEGATIVE where the incumbent is already strong.",
+    "NOT robust to a contiguous-block split in both directions -- see CORRECTION_same_day. The parity figure is the optimistic bound, the contiguous figures bracket the realistic one."
+  ],
+  "artifacts": {
+    "runner": "scripts/fitted_combiner.py",
+    "control": "scripts/fitted_combiner_control.py",
+    "per_assay": "wiki/fitted_combiner_2026-12-28.json",
+    "control_result": "wiki/fitted_combiner_control_2026-12-28.json"
+  },
+  "CORRECTION_same_day": {
+    "what_changed": "The first write-up of this arm quoted the parity-split k=20 delta of +0.0950 as the headline and listed the contiguous-block split as a limit that was UNRUN. The contiguous split was then run, and it OVERTURNS that headline as a general claim.",
+    "contiguous_result": "first_half_train: fitted 0.6964 v incumbent 0.6277, delta +0.06874, CI95 [+0.02784,+0.11315], sign-p 0.0128 -- survives. second_half_train: fitted 0.6732 v incumbent 0.6687, delta +0.00453, CI95 [-0.04268,+0.05106], sign-p 0.728 -- GONE, and k=5 is NEGATIVE (-0.032).",
+    "not_averageable": "The two directions hold DIFFERENT held-out pools, so they are two different questions and not two estimates of one quantity. Both are deployment-realistic shapes, and one of them shows nothing.",
+    "artifact": "wiki/fitted_combiner_contiguous_2026-12-28.json; runner scripts/fitted_combiner_contiguous.py"
+  },
+  "measured_mechanism": {
+    "finding": "The fitted gain concentrates where the ZERO-SHOT INCUMBENT IS WEAK.",
+    "spearman_delta_vs_incumbent_own_score": {
+      "k1": -0.6236,
+      "k5": -0.4176,
+      "k20": -0.5744
+    },
+    "split_at_median_incumbent_k20": {
+      "incumbent_below_median_mean_delta": 0.1996,
+      "n_below": 46,
+      "incumbent_above_median_mean_delta": -0.012,
+      "n_above": 45
+    },
+    "why_it_matters": "It converts the contiguous-split asymmetry from an anomaly into a prediction: the direction where the gain vanished (second_half_train) is the direction where the incumbent is STRONGER (0.6687 v 0.6277). Measured, not inferred from the story.",
+    "cross_regime": "Reproduces this project's existing rule from the HIV one-hot work -- a modality adds where the incumbent representation is STARVED of signal, not where it is merely blind in principle."
+  }
+}

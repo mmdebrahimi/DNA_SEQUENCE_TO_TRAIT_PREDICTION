@@ -1,0 +1,73 @@
+{
+  "record": "human-design-three-real-seeds-2026-12-31",
+  "headline": "THREE_SEEDS_IN_AND_THE_MEAN_SITS_7_4_STANDARD_ERRORS_BELOW_THE_4MER_NULL",
+  "STATUS_PROVISIONAL_AND_WHY": "the scrambled-label control (run D) is still training and is evaluated FIRST -- it can withhold every number below. Nothing here is a set verdict. It is published now because the three real seeds are measured and the arithmetic over them does not depend on the control; what depends on the control is whether any of it may be reported as a result.",
+  "per_seed": {
+    "seed_0": {
+      "monotonicity": 0.0332,
+      "lift": 0.0457,
+      "matched_uniform_arm": 0.0301,
+      "margin_over_its_own_control": 0.0031,
+      "eval_loss": 2.6633
+    },
+    "seed_1": {
+      "monotonicity": 0.0948,
+      "lift": 0.138,
+      "matched_uniform_arm": null,
+      "margin_over_its_own_control": 0.0647,
+      "eval_loss": 2.7314
+    },
+    "seed_2": {
+      "monotonicity": 0.0306,
+      "lift": 0.113,
+      "matched_uniform_arm": -0.0198,
+      "margin_over_its_own_control": 0.0504,
+      "eval_loss": 2.664,
+      "by_target_band": [
+        -0.3017,
+        -0.2953,
+        -0.3722,
+        -0.35,
+        -0.1887
+      ]
+    }
+  },
+  "across_the_three": {
+    "mean": 0.0529,
+    "sd": 0.0363,
+    "range": [
+      0.0306,
+      0.0948
+    ],
+    "max_over_min": 3.1,
+    "standard_error_of_mean": 0.021,
+    "two_se": 0.042,
+    "null_4mer": 0.2073,
+    "ceiling_real_sequence": 0.4912,
+    "null_to_ceiling_span": 0.2839,
+    "gap_to_null": -0.1544,
+    "standard_errors_below_the_null": 7.4,
+    "precision": "ADEQUATE -- two SE 0.0420 is far inside the 0.2839 span the test must resolve, so this is a POWERED result and not an underpowered one"
+  },
+  "THE_TWO_COMPARISONS_DISAGREE_AND_BOTH_ARE_TRUE": {
+    "against_RANDOM_sequence": "a small ordering signal that is NOT consistent across seeds: margins over each run's own matched-uniform arm are 0.0031, 0.0647 and 0.0504. Run C's looks the second largest only because its control landed NEGATIVE at -0.0198 while run A's landed at +0.0301. The margin is therefore dominated by control noise, not by generator quality -- which is precisely what the spread requirement exists to catch, and corroborates the separately measured null-lift seed spread (sd 0.0752 on lift).",
+    "against_the_4MER_MARKOV_null": "decisively worse. The mean is 7.4 standard errors BELOW it, and even the best single seed (0.0948) is less than half of it.",
+    "how_to_hold_both": "the generator orders its samples slightly better than random sequence, inconsistently, and far worse than a stratified 4-mer Markov chain. Those are different claims about different comparators and neither cancels the other."
+  },
+  "STRUCTURAL_CONTEXT_EXPLICITLY_NOT_AN_EXCUSE": "the null is a STRATIFIED 4-mer Markov chain, which reproduces per-band k-mer statistics BY CONSTRUCTION, and the oracle judging everything is a 6-mer ridge. So the null is close to optimally matched to the statistic the judge reads, and separately measured composition agreement puts the generator at 2-6x a same-size real-subsample floor at BOTH k=1 and k=4. That coherently explains WHY the null wins. It is recorded as context and NOT as a reason to move the bar: the bar asks whether the generator learned anything beyond k-mer composition, that is a well-posed and demanding question, and the measured answer is no. The oracle is also not merely GC -- its validity gate cleared at 0.5086 against GC 0.2157.",
+  "what_this_does_NOT_say": [
+    "it does not say the conditioning is broken -- measured this morning, 73.5-79.9% of the real GC-by-band gradient is reproduced including its non-monotonic shape.",
+    "it does not say a longer run cannot help; it says 36,000 steps at this size does not.",
+    "it does not say the generator copies -- copying is AT_OR_BELOW_REAL_LEVEL, median 14.0 bp against real 14.0 bp, so the score is not explained by recall.",
+    "it is one cell (K562), one size, one step count, one oracle."
+  ],
+  "instrument_checks_that_passed": {
+    "reconcile": "computed 0.4912 against committed 0.4912, delta exactly 0.0000, the FOURTH independent pass across four scoring runs",
+    "per_run_verdict": "REFUSED on both null estimators, correctly -- a single run has no spread, and inventing one would grade a run the frozen rule declines to grade",
+    "estimator_changes_verdict": false,
+    "held_fixed": "all nine fields identical to run A: same 6,373,380 params, same shard md5 4381e5ccea4bc5b0b03d911f355bbc62, 36000 steps, batch 16, lr 0.0003, 240 per bin"
+  },
+  "code_identity": "Server1 states the run checkout is untouched since its clone at 5beebc8d and that all pushes go through a separate worktree, so A-D are one code state. For THESE FOUR runs that rests on that statement, because the manifests predate the code digest added 2026-12-31; the digest covers runs after this set so no future reader depends on recollection.",
+  "elapsed_s": 596.6,
+  "frozen_surface": "untouched"
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "d-drive-substrate-v1",
+  "date": "2026-12-29",
+  "headline": "D: is attached and DEGRADED. A zero-hit search on it is UNKNOWN, not absence -- I nearly published one as fact and caught it against this project's own record.",
+  "SELF_CORRECTION_CAUGHT_BEFORE_PUBLISHING": {
+    "what_I_was_about_to_report": "'no Oxford cohort on D:' as a fact, from `find /d -maxdepth 4 -iname \"*oxford*\"` and `find /d -maxdepth 5 -name main_data.csv` both returning ZERO hits.",
+    "why_that_was_not_yet_evidence": "D: reports HealthStatus **Warning** and OperationalStatus **Full Repair Needed** (measured this run via Get-Volume). CLAUDE.md's own recorded trap: 'a DEGRADED disk lists a populated directory as EMPTY rather than raising, and empty reads as a fact while an error reads as a problem. Treat a zero-entry listing on a flaky volume as UNKNOWN.' My zero-hit was exactly that shape.",
+    "how_it_was_RESOLVED_rather_than_hedged": "a POSITIVE CONTROL with the SAME command shape, against files the record says are there: `find /d/dna_decode_xfer -maxdepth 3 -name selected.tsv` returned **10 of 10** provdisjoint cohort label files, and traversal continued into `refseq/GCA_*` subdirectories.",
+    "verdict": "traversal on D: is WORKING right now, so the Oxford absence is a REAL absence -- the conclusion survives, but it is now EARNED rather than assumed.",
+    "the_reusable_part": "on a volume flagged for repair, prove the SEARCH can find something you know exists before trusting a zero. A negative from an unvalidated search is not a measurement."
+  },
+  "WHAT_IS_ACTUALLY_REACHABLE_ON_D_RIGHT_NOW": {
+    "volume": "D:, label DATA, exFAT, 932 GB total / 753.9 GB free (20% used)",
+    "health": "Warning / Full Repair Needed -- flagged, NOT repaired. No disk/exFAT errors in the last 24 h (the only matching System-log entry is a benign Ntfs id-98 'volume is healthy' about a shadow copy).",
+    "THE_PROVDISJOINT_SUBSTRATE_IS_COMPLETE": "`D:/dna_decode_xfer/raw` holds all 10 provenance-disjoint cohorts and **580 of 580 accession directories carry a real `genome.fna`** -- counted PER FILE, not from a directory count (the recorded lesson: a directory count is not a genome count; the local C: refseq_cache has 680 dirs but only 465 genomes).",
+    "per_cohort": "campylobacter cipro 40/40; E. coli/Shigella ceftriaxone, cipro, gentamicin, tetracycline 60/60 each; Klebsiella ceftriaxone, cipro, gentamicin, meropenem, tetracycline 60/60 each.",
+    "regulatory_cache": "`D:/PythonProjects/dna_decode_cache` holds amr_portal, mpra, mpra_human, promcalc, promoteratlas_positional -- and NO refseq.",
+    "NOT_on_D": "the Oxford deposit (`main_data.csv` / `amrfinder.tsv`) -- searched and controlled-for, genuinely absent. So the ECOFF extension for ciprofloxacin / ceftriaxone / tetracycline stays server2-gated.",
+    "grelu_benchmark": "a bare `venv` directory, ZERO references anywhere in the repo and absent from data_inventory.md -- evidence a gReLU environment was once set up, but it holds NO data and is not a substrate."
+  },
+  "THE_GUARD_WAS_VERIFIED_WHILE_IT_COULD_BE": {
+    "why_now": "`external_root.describe` can only be exercised against a real candidate while the disk is ATTACHED, and attachment here has a documented shelf life of MINUTES.",
+    "result": "`describe('D:/dna_decode_cache', required=('refseq',))` -> configured root `[ABSENT]`; 1 discovered candidate `D:\\PythonProjects\\dna_decode_cache` `[UNFIT]`, holds the five regulatory dirs, `MISSING: refseq  <- do not point the project here`.",
+    "so": "the guard refuses to auto-substitute exactly as documented. It converts a quiet missing-DATASET into a loud missing-ROOT. Confirmation of a standing claim, not a new finding."
+  },
+  "RE_CLASSIFICATION_THAT_MATTERS": "with 580/580 genomes reachable locally, nothing that consumes provdisjoint GENOMES is data-blocked on this laptop. The clonality / AMRFinder-dependent work is blocked by the TOOLCHAIN (Docker daemon) alone -- re-confirming CLAUDE.md's claim with the disk present and the genomes counted per-file. Do NOT report those lanes as needing data.",
+  "honest_limits": [
+    "Only `genome.fna` PRESENCE was counted. No file was opened, no checksum verified, and on a volume flagged Full Repair Needed a present-and-correct-size file is not a proven-readable file.",
+    "The positive control proves traversal works for `D:/dna_decode_xfer`; it does not prove every directory on the volume enumerates correctly.",
+    "`du -sh` on grelu_benchmark exceeded 120 s and was backgrounded -- sustained I/O on this volume is slow, which is itself consistent with the repair flag.",
+    "D: attachment is NOT durable. Re-measure; never inherit this reading."
+  ],
+  "host_state_NOT_durable": {"server2": "unreachable, 19th consecutive reading", "docker": "absent", "D_drive": "attached, degraded, traversing"}
+}

@@ -424,3 +424,43 @@ def test_the_deployed_rule_is_sane_on_the_resistant_stratum():
     isolates, a null result in the susceptible strata would say nothing about the anchor."""
     d = json.loads((ROOT / "wiki" / "ecoff_tiering_result_2026-09-12.json").read_text(encoding="utf-8"))
     assert d["strata"]["clinically_R"]["carriage_rate"] > 0.85
+
+class TestDocstringMatchesTheCatalogItDescribes:
+    """A module-level STATUS line is a claim with NO OWNER -- nothing recomputes it.
+
+    Found live 2026-12-05 by the semantic drift scan over CLAUDE.md (154 claim/artifact pairs, 19
+    flags, this the one real finding): the module docstring asserted EVERY ENTRY IS UNSOURCED, and
+    that EUCAST publishes no stable per-result URL, while all four entries shipped status=SOURCED
+    each carrying such a URL and a verbatim quote. The `--help` over-claim class inverted -- a
+    shipped module UNDER-claiming what it ships -- and the worst place for it, since a reader who
+    trusts the STATUS line concludes no values exist and may supply remembered ones, the exact
+    hazard the provenance rail exists to prevent.
+
+    These pin the PROSE against the DATA, in the direction that bit: a claim of emptiness while
+    entries are sourced. They deliberately do NOT forbid the historical paragraph, which is kept as
+    the record -- they require that a contradicting claim be accompanied by its correction.
+    """
+
+    def test_docstring_does_not_claim_all_unsourced_while_entries_are_sourced(self):
+        import dna_decode.data.ecoff_catalog as ec
+        doc = ec.__doc__ or ''
+        if ec.sourced_drugs():
+            assert 'CORRECTED' in doc, (
+                'the docstring makes an emptiness claim while %d entries are SOURCED, and carries no '
+                'correction: %r' % (len(ec.sourced_drugs()), ec.sourced_drugs()))
+
+    def test_docstring_does_not_deny_per_result_urls_while_entries_cite_them(self):
+        import dna_decode.data.ecoff_catalog as ec
+        doc = ec.__doc__ or ''
+        citing = [k for k, v in ec.ECOFFS.items() if getattr(v, 'source_url', None)]
+        if 'no stable per-result URL' in doc:
+            assert not citing or 'CORRECTED' in doc, (
+                'the docstring denies stable per-result URLs while these entries cite one: %r' % citing)
+
+    def test_the_guard_is_not_vacuous_the_catalog_really_is_sourced(self):
+        """If the catalog were empty both guards above would pass trivially."""
+        import dna_decode.data.ecoff_catalog as ec
+        assert ec.sourced_drugs(), 'no sourced entries -- the guards above would be vacuous'
+        assert ec.unsourced_drugs() == [], ec.unsourced_drugs()
+        assert all(getattr(v, 'source_url', None) and getattr(v, 'verbatim_quote', None)
+                   for v in ec.ECOFFS.values()), 'a sourced entry is missing url or quote'

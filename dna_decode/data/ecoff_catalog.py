@@ -21,6 +21,30 @@ documents do not carry the values either; the ciprofloxacin one (v2.0, 2021-01-0
      MIC distributions and ECOFFs can be found at https://mic.eucast.org/..."
 
 That is a redirect, not a value. See `wiki/ecoff_sources_2026-09-11.json` for the attempt log.
+
+CORRECTED 2026-12-05 -- THE STATUS PARAGRAPH ABOVE IS NO LONGER TRUE. It is kept, unedited, as the
+record. Four entries are now SOURCED: `sourced_drugs()` returns all four, `unsourced_drugs()` returns
+`[]`, each entry carries a per-result `source_url` plus a `verbatim_quote`, and
+`ecoff_for("ciprofloxacin")` returns 0.06 instead of raising. Two claims above are FALSE as written --
+"EVERY ENTRY IS UNSOURCED", and "no stable per-result URL", when
+`https://mic.eucast.org/search/diagram/<id>` is exactly such a URL and all four entries cite one.
+
+The fabrication rail was never breached: the values arrived THROUGH it, with locator and quote. What
+was wrong was declaring the FETCH impossible after six failed routes, when the cause was a wrong query
+parameter (`search[species]=1` rather than `261`) and a value rendered into the graph PNG rather than
+the HTML. Reusable: "six routes failed" is evidence about six routes, not a property of the source.
+
+HOW IT WAS FOUND, because that is the point: the semantic drift scan over CLAUDE.md on 2026-12-05
+(154 claim/artifact pairs, 19 flags, and this was the ONE real finding). It is the `--help` over-claim
+class INVERTED -- a shipped module's own documentation UNDER-claiming what it ships -- and this is the
+worst place for it, because a reader who trusts the STATUS line concludes no values exist and may
+"helpfully" supply remembered ones, which is exactly the hazard the rail below exists to stop.
+
+REUSABLE: a module-level STATUS line is a claim with no owner. Nothing recomputes it, so it goes stale
+silently the moment the module's data changes -- the same shape as a restated lock cutoff, which is why
+`resolve_active_lock` derives rather than restates. Prefer deriving status from the data
+(`unsourced_drugs()`) over asserting it in prose. `tests/test_ecoff_catalog.py` now pins this docstring
+against the live catalog so it cannot drift again.
 """
 from __future__ import annotations
 

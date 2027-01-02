@@ -69,8 +69,28 @@ CLAUDE_MD = ROOT / "CLAUDE.md"
 # `GENERator-v2-prokaryote-1.2b-base`, reducing three live spellings of one pinned model id to the one
 # the code actually loads at five sites. The declined pointer's content is in `CHANGELOG.md`,
 # `LESSONS_LEARNED.md` (2026-10-23), `TODOS.md` and `wiki/promcalc_decomposition_arm_2026-10-23.json`.
-WORD_CEILING = 35_460
-MEASURED_AT_WRITE = 34_758
+# LOWERED 2026-12-02: 35_460 -> 34_000, after a legitimate diet -- which is the direction this
+# guard's own second test prescribes ("if a legitimate diet lands, LOWER both constants"), not the
+# raise the block above declines. The file had SIX words of headroom and was therefore blocking its
+# own corrections: a known-stale claim could not be fixed without first editing this number. Four
+# COMPLETED-arc bullets moved to `wiki/arcs/` byte-verbatim via the pattern already used for
+# `salmserovar_o_axis_arc.md` + `prospective_lock_v1_arc.md`, each replaced by a pointer that carries
+# its live rules forward: the serovar wet-lab + threshold arc (1,826w -> 358w), the genome-map v1
+# build arc (948 -> 293), the HIV-1 cell arc (1,057 -> 344), the FAITHFUL_TO_TOOL backlog arc
+# (582 -> 353). 35,454 -> 32,389 words, 3,065 saved, and `scripts/claude_md_weight.py` had certified
+# all four as provably stored elsewhere before anything moved.
+# WHY 34_000 AND NOT 32_400: a ceiling with zero headroom makes every correction require a ceiling
+# edit, which is friction on fixing WRONG statements -- the exact failure the diet was for. 1,611
+# words of room lets the pending corrections land while staying far under the 4,000-word slack bar,
+# so the guard keeps guarding. Leaving it at 35_460 would also have passed (slack 3,071), and that is
+# precisely what the second test's docstring warns against.
+# DELIBERATELY NOT COMPRESSED, both on judgment: the M. tuberculosis cell bullet (1,937w, the single
+# largest) carries roughly eight live rules rather than narrative, so a faithful pointer would be
+# long and dropping one is a real risk; and the zero-shot-variant-scorer closed negative (1,167w) had
+# its headline RE-SCOPED once already because an over-compressed version misled a session for three
+# months. Compressing that one again is the recorded hazard itself.
+WORD_CEILING = 34_000
+MEASURED_AT_WRITE = 32_389
 
 
 def _weight_module():
@@ -145,3 +165,20 @@ def test_the_transient_store_stays_transient(path: str):
     words = _words((ROOT / path).read_text(encoding="utf-8"))
     assert words <= 9_000, (
         f"{path} is {words:,} words. It is declared transient; prune resolved items rather than growing it.")
+
+
+def test_the_ceilings_live_in_the_package_and_agree_with_this_test():
+    """The tier-0 check owns these numbers; this test enforces them. Drift between the two would mean
+    the push-time guard and the suite disagree about what "over" is, so pin equality rather than
+    restating the constants in two places and hoping.
+
+    They live in the PACKAGE and not here because the package ships on PyPI and tests/ does not -- a
+    check that imported its ceiling from a test file would break in an installed wheel.
+    """
+    from dna_decode.rules.checks import CLAUDE_MD_WORD_CEILING, NEXT_MD_WORD_CEILING
+    assert CLAUDE_MD_WORD_CEILING == WORD_CEILING, (
+        f"the tier-0 check enforces {CLAUDE_MD_WORD_CEILING:,} for CLAUDE.md while this test enforces "
+        f"{WORD_CEILING:,}. One of them moved; the push-time guard is the one that fires, so reconcile "
+        f"deliberately rather than letting the suite and the gate disagree.")
+    assert NEXT_MD_WORD_CEILING == 9_000, (
+        f"the tier-0 check enforces {NEXT_MD_WORD_CEILING:,} for NEXT.md; this test's assert uses 9,000.")

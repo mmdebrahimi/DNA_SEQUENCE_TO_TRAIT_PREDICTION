@@ -1,0 +1,54 @@
+{
+  "_schema": "atlas-composition-partial-v1",
+  "date": "2026-12-30",
+  "SUPERSEDES_NOTHING_BUT_EXTENDS": "Extends wiki/atlas_gc_partial_2026-12-30.json, whose top honest limit was 'ONE COVARIATE -- adjusting for GC does not adjust for other compositional confounds (k-mer content)'. That limit is now measured rather than carried.",
+  "WHAT_THIS_IS": "The FROZEN PromoterAtlas-embedding + ridge arm's rank association with MPRA expression, adjusted for sequence COMPOSITION as a covariate BLOCK at increasing order: GC alone, then normalised k-mer frequencies at k=2, 3 and 4. Uses the committed per-tile predictions for all 10 seeds, so no model inference was needed.",
+  "THE_BLOCK_SUBSUMES_GC_checked_not_assumed": {
+    "what": "GC content regressed on the 16 dinucleotide frequencies",
+    "r2": 0.9991,
+    "why_it_matters": "Without this check, 'adjusting for dinucleotides' would be an assumption about what the block contains. At R2 0.9991 the k=2 block is a STRICTLY LARGER adjustment than GC, not a different one."
+  },
+  "THE_SHUFFLED_BLOCK_CONTROL_IS_WHAT_MAKES_THE_TREND_READABLE": "At 256 covariates on about 11,000 rows the obvious objection is that the adjustment removes signal by DIMENSIONALITY alone. So every order was re-run with the block's ROWS PERMUTED -- identical dimension, tile-to-composition pairing destroyed. Retention under the control is 100.0 / 100.0 / 99.9 / 100.1 percent at 1 / 16 / 64 / 256 features. Dimensionality removes essentially NOTHING, so the removal seen with the real pairing is real shared signal.",
+  "RESULT_medians_over_10_seeds": {
+    "raw": 0.5076601683784219,
+    "by_block": {
+      "gc(1 feat)": {
+        "n_features": 1,
+        "partial": 0.44045824835354336,
+        "retained": 0.8676242017577699,
+        "shuffled_partial": 0.5076936385729305,
+        "shuffled_retained": 1.0000659303143982
+      },
+      "k=2 (16 feat)": {
+        "n_features": 16,
+        "partial": 0.44239205828091643,
+        "retained": 0.8714334624558272,
+        "shuffled_partial": 0.507660772548997,
+        "shuffled_retained": 1.0000011901082904
+      },
+      "k=3 (64 feat)": {
+        "n_features": 64,
+        "partial": 0.4189369436897046,
+        "retained": 0.8252310694925726,
+        "shuffled_partial": 0.5073506618941247,
+        "shuffled_retained": 0.9993903274206329
+      },
+      "k=4 (256 feat)": {
+        "n_features": 256,
+        "partial": 0.40611667246440114,
+        "retained": 0.7999774214345534,
+        "shuffled_partial": 0.5082702710700842,
+        "shuffled_retained": 1.0012017935021593
+      }
+    }
+  },
+  "FINDING": "THE ATLAS'S ASSOCIATION WITH EXPRESSION IS PREDOMINANTLY NOT SEQUENCE COMPOSITION, AND GC ALONE ALREADY CAPTURES MOST OF THE COMPOSITIONAL EXPLANATION. Retention falls 86.8 -> 87.1 -> 82.5 -> 80.0 percent as the block goes GC(1) -> k=2(16) -> k=3(64) -> k=4(256). Dinucleotide composition removes NOTHING beyond GC (87.1 vs 86.8, and per-seed the differences go BOTH ways). Higher orders remove a little more, but 256 compositional features in total take only about a fifth of the correlation. So roughly 20 percent of the association is attributable to composition up to 4-mers and about 80 percent is not.",
+  "TWO_STATISTICS_RECONCILED_SO_THEY_DO_NOT_READ_AS_A_CONTRADICTION": "The prior artifact reported 87.1 percent for GC-only; this one reports 86.8 percent for the same adjustment. They are DIFFERENT STATISTICS of the same data, not a disagreement: 0.8711 is the MEDIAN OF THE PER-SEED RATIOS (what the prior artifact computed) and 0.8676 is the RATIO OF THE MEDIANS (what the sweep computes, so every block is compared on one footing). Neither is wrong; quoting them as rival estimates of one quantity would be.",
+  "honest_limits": [
+    "COMPOSITION UP TO 4-MERS, not 'all composition'. k=5+ and positional/motif structure are untested here, and the shuffled control bounds the DIMENSIONALITY explanation only -- it cannot rule out that higher orders would remove more.",
+    "RATIO OF CORRELATIONS, NOT OF SIGNAL. Squared, the k=4 retention is 64.0 percent.",
+    "LINEAR-ON-RANKS. The adjustment removes a monotone-linear dependence of rank(y) and rank(x) on the ranked covariates; a strongly nonlinear or interactive compositional effect would be only partly removed, leaving the partial biased UPWARD.",
+    "STILL THE FROZEN ARM, NOT THE FINE-TUNE. The fine-tune's own composition partial needs its 9 checkpoints scored -- no committed per-tile predictions exist for that arm.",
+    "The 10 seeds share ONE tile cohort and differ only by split, so they bound SPLIT variance only."
+  ]
+}

@@ -36,7 +36,17 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 LEDGER = REPO / "soraya_runs/arms-ledger.json"
-CRITERION_PREFIX = "ceiling:"
+# ANCHORED on the promoter-activity criterion, not on the bare "ceiling:" namespace (2026-12-14).
+# The bare prefix assumed the namespace was single-tenant. It is not: `optimize_driver` builds a
+# PLURAL ceiling set and its own comment states the rule -- "Tagging a criterion `ceiling:` IS the
+# opt-in" for auto-optimize -- so renaming a sibling criterion off the prefix to restore uniqueness
+# would silently drop it out of that rail. The consumer that wants ONE criterion must name WHICH
+# one. This anchored form is not new: tests/test_arms_ledger_name_and_unit_hygiene.py:63 and
+# tests/test_arms_ledger_stack_arm.py:115 already defined exactly this string.
+CRITERION_PREFIX = "ceiling: best achievable prediction of bacterial promoter"
+
+#: The bare namespace, kept for the fallback below.
+CRITERION_PREFIX_BARE = "ceiling:"
 PLAN = ("plans/Declare_And_Run_All_Three_Successor_Arms_And_Convert_The_Guards_From_State_Pins_"
         "To_Invariants_Plan/technical-plan.md")
 
@@ -114,11 +124,23 @@ class DeclareError(RuntimeError):
 
 def ceiling_criterion(data: dict) -> str:
     crits = [k for k in data.get("criteria", {}) if k.startswith(CRITERION_PREFIX)]
-    if len(crits) != 1:
-        raise DeclareError(
-            "expected exactly one %r criterion, found %d: %r" % (CRITERION_PREFIX, len(crits), crits)
-        )
-    return crits[0]
+    if len(crits) == 1:
+        return crits[0]
+    if not crits:
+        # FALLBACK. No criterion carries the promoter anchor, which is the shape every synthetic
+        # fixture has (they use keys like "ceiling: synthetic criterion"). A ledger holding exactly
+        # ONE `ceiling:` criterion is unambiguous without an anchor, so accept it -- the anchor
+        # exists to disambiguate a crowded namespace, not to reject an uncrowded one. Two or more
+        # bare matches is the genuinely ambiguous case and still raises.
+        crits = [k for k in data.get("criteria", {}) if k.startswith(CRITERION_PREFIX_BARE)]
+        if len(crits) == 1:
+            return crits[0]
+    # Name BOTH prefixes. The fallback searches the bare namespace, so quoting only the
+    # anchored prefix beside bare matches reads as if the listed keys start with it.
+    raise DeclareError(
+        "expected exactly one criterion matching %r (or, failing that, exactly one %r), "
+        "found %d: %r" % (CRITERION_PREFIX, CRITERION_PREFIX_BARE, len(crits), crits)
+    )
 
 
 def verdict_now(cwd: str | None = None) -> dict:

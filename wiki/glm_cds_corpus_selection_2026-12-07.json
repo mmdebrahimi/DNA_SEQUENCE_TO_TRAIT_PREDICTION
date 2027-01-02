@@ -1,0 +1,34 @@
+{
+  "record": "glm-cds-corpus-selection-v1",
+  "date": "2026-12-07",
+  "purpose": "the genome selection shipped as the Kaggle dataset emanueleebrahimi/glm-cds-corpus-genomes for the frame-aligned CDS capacity arm",
+  "n_species": 18,
+  "selection_rule": "ONE representative per species, chosen to match ALL 18 species of the promoter corpus (wiki/glm_training_corpus_manifest_2026-11-21.json) so the CDS-vs-promoter contrast is not confounded by species composition.",
+  "redundancy_note": "data/refseq_cache holds ~475 assemblies with both files but is 63x REDUNDANT (about 400 Campylobacter jejuni from AMR cohort work), so taking the first N genomes would have trained on one species. The Campylobacter entry here is ONE representative of that 400-strain bulk.",
+  "eval_genome": {
+    "accession": "GCF_000005845.2",
+    "organism": "Escherichia coli K-12 MG1655",
+    "role": "held-out CDS evaluation reference (the falsifier's hardcoded REFSEQ)",
+    "honest_limit": "held out at the STRAIN level, not the species level: the training selection includes a DIFFERENT E. coli (GCF_001747365.1, strain ICBEC7P). This preserves the project's recorded train-on-draft / grade-on-MG1655 discipline but is not species-level holdout."
+  },
+  "training_genomes": {
+    "Aquifex aeolicus": "GCF_000008625.1",
+    "Bacillus subtilis": "GCF_000009045.1",
+    "Bacteroides thetaiotaomicron": "GCF_014131755.1",
+    "Borreliella burgdorferi": "GCF_002151505.1",
+    "Campylobacter jejuni": "GCA_060772745.1",
+    "Caulobacter vibrioides": "GCF_000022005.1",
+    "Chlamydia trachomatis": "GCF_000008725.1",
+    "Clostridioides difficile": "GCF_018885085.1",
+    "Deinococcus radiodurans": "GCF_020546685.1",
+    "Escherichia coli": "GCF_001747365.1",
+    "Fusobacterium nucleatum": "GCF_019552005.1",
+    "Mycobacterium tuberculosis": "GCF_000195955.2",
+    "Myxococcus xanthus": "GCF_000012685.1",
+    "Pseudomonas aeruginosa": "GCF_000006765.1",
+    "Staphylococcus aureus": "GCF_000013425.1",
+    "Streptomyces coelicolor": "GCF_000203835.1",
+    "Synechocystis sp. PCC 6803": "GCF_000009725.1",
+    "Thermotoga maritima": "GCF_000230655.2"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "record": "duration-is-unexhausted-here-and-the-sibling-close-does-not-transfer-2026-12-31",
+  "verdict": "THE_LOSS_IS_STILL_DESCENDING_AT_THE_DESIGNED_ENDPOINT_SO_DURATION_IS_LIVE_FOR_THIS_ARM",
+  "what_prompted_this": "the staged next item was a step-tagged-checkpoint change for a DURATION experiment, and the prior-art check found duration already CLOSED on the sibling CDS arm. Checking whether that close transfers, before building anything, is the whole content of this record.",
+  "THE_SIBLING_CLOSE_IS_REAL_AND_DOES_NOT_TRANSFER": {
+    "what_it_found": "wiki/glm_cds_duration_curve_complete_2026-12-27.json assembles SIX points on one seed basis: 8.63 -> 6.18 -> 5.70 -> 11.30 -> 10.29 -> 7.15 percent-closed, i.e. flat, one real rise to a PEAK at 88,287 steps, then decline. Its sibling close adds that NO trained point beats no-fine-tuning at all (l1 minus base = -2.4474, CI excluding zero) and states outright that 'DURATION WAS NEVER THE LEVER' and 'there is no case for extending this chain further'.",
+    "why_it_does_NOT_settle_this_arm": "that arm FINE-TUNES a 1.2B pretrained model, where duration means how long you adapt an already-converged model. This arm trains a 6,373,380-parameter model FROM SCRATCH, where duration means how long you train at all. Those are different regimes and a close in one is a strong prior for the other, never a measurement of it.",
+    "so_the_prior_art_check_changed_the_REASON_not_the_plan": "it did not kill the checkpoint work; it killed the LAZY motivation for it ('more steps might help') and replaced it with a measured one, below."
+  },
+  "THE_MEASUREMENT_free_from_data_already_in_hand": {
+    "source": "each run manifest's own history block, 360 evaluation points at every 100 steps",
+    "run_A": {
+      "step_29000": 2.7201,
+      "step_36000": 2.6633,
+      "shape": "smooth continuous descent across the final 7,000 steps, no cliff",
+      "share_of_total_drop_in_the_last_third": "60.2%"
+    },
+    "run_C": {
+      "step_29000": 2.7153,
+      "step_36000": 2.664,
+      "shape": "the same smooth descent",
+      "share_of_total_drop_in_the_last_third": "51.9%"
+    },
+    "run_B": {
+      "step_29000": 2.7346,
+      "step_36000": 2.7314,
+      "shape": "FLAT for the entire final 7,000 steps; never entered the descent",
+      "share_of_total_drop_in_the_last_third": "15.3%"
+    },
+    "the_artifact_check_that_had_to_pass_first": "a drop appearing at exactly the last recorded step would be a final-evaluation artifact rather than learning. It is not: history carries a point AT step 36000 equal to the final_losses value in all three runs, and the 71 points from 29,000 onward trace a continuous decline in A and C with no discontinuity anywhere.",
+    "conclusion": "two of three runs are STILL IMPROVING when training stops. For this arm the duration lever is UNEXHAUSTED, which is the opposite of the sibling arm's finding, exactly as the regime difference predicts."
+  },
+  "THE_COINCIDENCE_AND_THE_OVERCLAIM_I_DID_NOT_PUBLISH": {
+    "what_it_looks_like": "run B has the WORST loss (2.7314) and the BEST design score (0.0948), which reads as better language modelling costing conditional control.",
+    "why_that_is_NOT_what_the_data_say": "the relationship is not monotone over three points. A has a BETTER loss than C and ALSO a better score, which runs the other way. The entire apparent effect is ONE run differing on BOTH axes.",
+    "the_honest_sentence": "the one run that never entered the descent also scored highest -- a single coincidence at n=3, not a relationship.",
+    "but_it_IS_worth_registering_as_a_named_hypothesis": "if better unconditional modelling genuinely costs conditional ordering, a LONGER run should make the design score WORSE, not better -- which directly contradicts the frozen rule's 'promotes duration and size' branch. That is falsifiable and currently untested."
+  },
+  "WHY_THE_CHECKPOINT_CHANGE_IS_NOW_WELL_MOTIVATED": {
+    "the_real_gap": "the relationship between training progress and design score is UNKNOWN and, as the script stands, UNMEASURABLE: checkpoints are written to one filename per tag with os.replace, so every intermediate state is overwritten and only the endpoint can ever be scored.",
+    "what_one_change_buys": "step-tagged checkpoints plus a sample-only mode turn ONE long run into a CURVE of design score against training step, which is the only thing that can separate 'more steps help', 'more steps hurt' and 'the metric is noise at this magnitude' -- and those three are currently indistinguishable.",
+    "it_also_settles_the_sibling_transfer_question_directly": "the CDS arm needed six separate scored points to draw its curve. One run here would draw this arm's own curve from a single training pass."
+  },
+  "honest_limits": [
+    "loss is a held-out slice of the TRAINING folds, not fold 9, so it is an in-corpus language-model loss and is not the design quantity.",
+    "a descending loss says the model is still learning the corpus; it does NOT say the design score would follow. That is precisely the unmeasured link.",
+    "three seeds, one cell, one size.",
+    "the sibling-arm figures are read from its committed artifacts, not re-derived here."
+  ],
+  "frozen_surface": "untouched; no bar or threshold changed"
+}

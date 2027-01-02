@@ -1,0 +1,51 @@
+{
+  "record": "ladder-fix-changed-the-verdict-not-the-measurement-2026-12-31",
+  "verdict": "RE_SCORING_RUN_A_UNDER_THE_FIXED_LADDER_REPRODUCES_EVERY_NUMBER_AND_ONLY_THE_VERDICT_MOVES",
+  "why_this_check_exists": "I changed a grading rule AFTER seeing the first result. That is the move which voids a pre-registration, so saying 'it was post-hoc' is necessary but not sufficient -- the live question is whether the change touched the MEASUREMENT or only the GRADING. The cheapest way to settle it is to re-run the same scorer on the same samples under the new rule and compare.",
+  "MEASURED": {
+    "identical_pre_and_post_fix": {
+      "monotonicity": 0.0332,
+      "top_target_lift": 0.0457,
+      "predicted_activity_by_target": [
+        -0.3132,
+        -0.4068,
+        -0.384,
+        -0.3026,
+        -0.2675
+      ],
+      "matched_uniform_control": 0.0301,
+      "uniform_lift": 0.0269,
+      "copying_verdict": "AT_OR_BELOW_REAL_LEVEL",
+      "copying_detail": "14.0 bp vs real 14.0 vs uniform 13.0"
+    },
+    "what_changed": {
+      "before": "DESIGNS_TO_SPEC_NOT_BEYOND_4MERS on both null estimators",
+      "after": "REFUSED on both, with the reason and the raw numbers in reportable"
+    },
+    "reportable_now_carried": {
+      "monotonicity": 0.0332,
+      "control_monotonicity": 0.0301,
+      "monotonicity_margin_over_control": 0.0031
+    },
+    "reconcile_third_independent_pass": {
+      "committed": 0.4912,
+      "reproduced": 0.4912,
+      "delta": 0.0,
+      "tolerance": 0.0001,
+      "passed": true
+    }
+  },
+  "WHAT_THIS_DOES_AND_DOES_NOT_ESTABLISH": {
+    "does": "the correction is confined to the grading rule. No measured quantity moved, so the fix cannot have been a way of nudging numbers toward a preferred conclusion.",
+    "does_not": "it does not make a post-hoc change pre-registered. The honest statement remains: found after seeing the number, bounded by making the verdict on my own work harsher and by removing a contradiction with the bar's own stated logic.",
+    "the_direction_still_matters_most": "the change took run A from a SUCCESS-family verdict to a refusal. A post-hoc edit that weakens your own result is the opposite of the hazard."
+  },
+  "a_stale_artifact_is_now_gone": "run A's score file had carried the pre-fix verdict since the morning. Both per-run artifacts now refuse, so no file on disk restates a retracted verdict.",
+  "state_at_this_check": {
+    "local_time": "07:34",
+    "runs_on_gpu_branch": 2,
+    "run_C_due": "about 08:18",
+    "control_run_D": "after C, not started"
+  },
+  "frozen_surface": "untouched"
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "best-proposer-v1",
+  "date": "2026-12-28",
+  "host": "server2 (substrate attached there; CPU-only, zero model runs)",
+  "VERDICT": "SELECTION_DID_NOT_REPLICATE_CI_SPANS_ZERO",
+  "HEADLINE": "Among 95 pre-computed scorers, NO scorer is a reliably better PROPOSER than the incumbent ESM2-650M on held-out proteins. Every scorer is far better than random (held-out 0.67-0.68 vs 0.5002), but they are statistically indistinguishable from each other. The shipped inverse cell's incumbent is DEFENSIBLE -- there is no measured reason to swap it.",
+  "THE_HOLDOUT_EARNED_ITS_KEEP_IN_ONE_RUN": {
+    "selection_half": "ESM3 0.7666 vs ESM2_650M 0.6766 -- a +0.090 gap, with the incumbent ranking 48th of 95",
+    "held_out_half": "ESM3 vs ESM2_650M: 18W/20L/6T, mean delta +0.00963, bootstrap CI95 [-0.06937, +0.08509], sign-test p=0.871",
+    "reading": "the entire apparent +0.090 advantage was SELECTION NOISE. Screening 95 scorers and reporting the winner's own selection number would have published 'ESM3 is a 13% better proposer' as a finding. It is not.",
+    "why_the_split_was_by_PROTEIN": "several assays share a protein (multiple Tsuboyama constructs on one domain), so an assay-level split leaks. 94 assays resolve to 79 proteins; the split alternates over the SORTED protein list and was fixed before any utility was read."
+  },
+  "A_LIVE_BELIEF_THIS_CORRECTS": "CLAUDE.md records ESM2-650M at ProteinGym rank 45/97 and reads that gap as headroom. This run reproduces the rank (48 of 95 on selection mean utility) and measures that it does NOT convert into proposing value on held-out proteins. SCOPE IT: the SCORING rank is real and untouched; what does not transfer is selection advantage at k=1. A scorer's benchmark rank is not a proposing advantage.",
+  "why_k_equals_1": "DERIVED, not preferred. The prior arm measured the metric as saturated from k=5 up -- random selection reaches percentile 0.9815 at k=50, within 0.005 of the best oracle. k=1 is the only k tested where the instrument still resolves.",
+  "what_ran": {
+    "assays": 94,
+    "proteins": 79,
+    "selection_assays": 50,
+    "heldout_assays": 44,
+    "scorers_competing": 95,
+    "model_runs": 0,
+    "coverage_rule": "a scorer competes only if present on >=90% of the usable rows of EVERY usable assay -- comparing scorers measured on different assay subsets is the different-denominators trap this project has already paid for",
+    "gates_removed": {
+      "degenerate": 1
+    }
+  },
+  "instrument_validated_again": "the random control sits at 0.5017 on selection and 0.5002 on held-out, against the closed-form E[percentile of one random draw] = 0.5. A third independent check of the percentile machinery.",
+  "selection_top10": [
+    {
+      "scorer": "ESM3",
+      "mean_utility_selection": 0.76663
+    },
+    {
+      "scorer": "xTrimoPGLM-100B-int4",
+      "mean_utility_selection": 0.74741
+    },
+    {
+      "scorer": "SiteRM",
+      "mean_utility_selection": 0.74372
+    },
+    {
+      "scorer": "EVmutation",
+      "mean_utility_selection": 0.74016
+    },
+    {
+      "scorer": "ESM2_15B",
+      "mean_utility_selection": 0.73613
+    },
+    {
+      "scorer": "ProtSSN_k10_h512",
+      "mean_utility_selection": 0.73354
+    },
+    {
+      "scorer": "GEMME",
+      "mean_utility_selection": 0.73327
+    },
+    {
+      "scorer": "ProtSSN_k30_h1280",
+      "mean_utility_selection": 0.73251
+    },
+    {
+      "scorer": "MSA_Transformer_ensemble",
+      "mean_utility_selection": 0.73141
+    },
+    {
+      "scorer": "Progen2_xlarge",
+      "mean_utility_selection": 0.7273
+    }
+  ],
+  "held_out_top3_vs_incumbent": {
+    "ESM3": {
+      "wins": 18,
+      "losses": 20,
+      "ties": 6,
+      "mean_delta": 0.00963,
+      "median_delta": 0.0,
+      "ci95": [
+        -0.0694,
+        0.08495
+      ],
+      "sign_test_p": 0.871
+    },
+    "xTrimoPGLM-100B-int4": {
+      "wins": 19,
+      "losses": 24,
+      "ties": 1,
+      "mean_delta": 0.01545,
+      "median_delta": -0.01214,
+      "ci95": [
+        -0.07665,
+        0.11084
+      ],
+      "sign_test_p": 0.542
+    },
+    "SiteRM": {
+      "wins": 20,
+      "losses": 24,
+      "ties": 0,
+      "mean_delta": 0.06085,
+      "median_delta": -0.00581,
+      "ci95": [
+        -0.0214,
+        0.14863
+      ],
+      "sign_test_p": 0.652
+    }
+  },
+  "HONEST_LIMITS": [
+    "This is a non-difference DETECTED AT n=44 held-out assays, NOT a proof of no difference. The CI half-width is about 0.077, so it excludes only differences larger than roughly 0.085 percentile points -- and the selection half's own +0.090 sits at the very edge of that bound rather than comfortably outside it.",
+    "the selection/holdout split halves power on both sides; a PRE-REGISTERED single-scorer test on all 94 would be more powerful, but that option did not exist before screening",
+    "BLOSUM62 is not a pg_zeroshot column and did not compete here; the prior arm measured it below ESM2 at k=5 (0.8474 v 0.9107)",
+    "k=1 only, selection among MEASURED variants only, naive single-scorer ranking -- no learned combiner"
+  ],
+  "WHAT_THIS_CLOSES": "Do NOT re-screen the scorer set for a better proposer. The question was asked with a protein-level holdout and the answer is that scorer identity does not reliably matter at k=1. Re-opening needs a NEW substrate or a materially larger held-out set, not another pass over these 94 assays.",
+  "artifacts": {
+    "runner": "scripts/best_proposer.py",
+    "full": "wiki/best_proposer_k1_2026-12-28.json",
+    "prior_arm": "wiki/orthogonality_proposing_result_2026-12-28.json"
+  }
+}

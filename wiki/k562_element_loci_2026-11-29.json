@@ -1,0 +1,405 @@
+{
+  "schema": "k562-element-loci-v1",
+  "source": {
+    "path": "data/mpra_human/Table S3 - large-scale lib design.xlsx",
+    "sha256": "cc5164f62629a218d2d99485f220e9f4f29ccd4c8f7879003760b8163975fde3",
+    "sheet": "K562 large-scale",
+    "header_row_1based": 2,
+    "columns_read_by_name": [
+      "chr.hg38",
+      "start.hg38",
+      "stop.hg38"
+    ],
+    "sheet_note_row_1": "All coordinates are given for human genome build hg38 (elements of \"control\" type may have missing coordinates if they were synthetically designed).",
+    "coordinate_schema_pinned_by": "wiki/oracle_locus_w0_probe_2026-11-23.json"
+  },
+  "sampling": {
+    "chromosomes": [
+      "chr1",
+      "chr2",
+      "chr7"
+    ],
+    "per_chromosome": 20,
+    "seed": 20261129,
+    "rule": "dedupe by (chrom,start,end), sort, then seeded sample per chromosome"
+  },
+  "accounting": {
+    "n_data_rows": 243780,
+    "n_off_probed_chromosomes": 187064,
+    "n_duplicate_intervals_dropped": 28233,
+    "n_unparseable_rows": 338,
+    "n_distinct_intervals_available": {
+      "chr1": 11919,
+      "chr2": 10267,
+      "chr7": 5959
+    },
+    "width_bp": {
+      "modal": 200,
+      "min": 200,
+      "max": 221,
+      "mean": 200.001
+    }
+  },
+  "loci": [
+    {
+      "locus_id": "chr1:12774753-12774953",
+      "chrom": "chr1",
+      "start": 12774753,
+      "end": 12774953
+    },
+    {
+      "locus_id": "chr1:20588857-20589057",
+      "chrom": "chr1",
+      "start": 20588857,
+      "end": 20589057
+    },
+    {
+      "locus_id": "chr1:24887961-24888161",
+      "chrom": "chr1",
+      "start": 24887961,
+      "end": 24888161
+    },
+    {
+      "locus_id": "chr1:27192844-27193044",
+      "chrom": "chr1",
+      "start": 27192844,
+      "end": 27193044
+    },
+    {
+      "locus_id": "chr1:42740139-42740339",
+      "chrom": "chr1",
+      "start": 42740139,
+      "end": 42740339
+    },
+    {
+      "locus_id": "chr1:51719222-51719422",
+      "chrom": "chr1",
+      "start": 51719222,
+      "end": 51719422
+    },
+    {
+      "locus_id": "chr1:53189144-53189344",
+      "chrom": "chr1",
+      "start": 53189144,
+      "end": 53189344
+    },
+    {
+      "locus_id": "chr1:76279140-76279340",
+      "chrom": "chr1",
+      "start": 76279140,
+      "end": 76279340
+    },
+    {
+      "locus_id": "chr1:87130247-87130447",
+      "chrom": "chr1",
+      "start": 87130247,
+      "end": 87130447
+    },
+    {
+      "locus_id": "chr1:89995044-89995244",
+      "chrom": "chr1",
+      "start": 89995044,
+      "end": 89995244
+    },
+    {
+      "locus_id": "chr1:179527198-179527398",
+      "chrom": "chr1",
+      "start": 179527198,
+      "end": 179527398
+    },
+    {
+      "locus_id": "chr1:183685204-183685404",
+      "chrom": "chr1",
+      "start": 183685204,
+      "end": 183685404
+    },
+    {
+      "locus_id": "chr1:203776745-203776945",
+      "chrom": "chr1",
+      "start": 203776745,
+      "end": 203776945
+    },
+    {
+      "locus_id": "chr1:204320523-204320723",
+      "chrom": "chr1",
+      "start": 204320523,
+      "end": 204320723
+    },
+    {
+      "locus_id": "chr1:210921396-210921596",
+      "chrom": "chr1",
+      "start": 210921396,
+      "end": 210921596
+    },
+    {
+      "locus_id": "chr1:214943161-214943361",
+      "chrom": "chr1",
+      "start": 214943161,
+      "end": 214943361
+    },
+    {
+      "locus_id": "chr1:224529019-224529219",
+      "chrom": "chr1",
+      "start": 224529019,
+      "end": 224529219
+    },
+    {
+      "locus_id": "chr1:225694187-225694387",
+      "chrom": "chr1",
+      "start": 225694187,
+      "end": 225694387
+    },
+    {
+      "locus_id": "chr1:226197060-226197260",
+      "chrom": "chr1",
+      "start": 226197060,
+      "end": 226197260
+    },
+    {
+      "locus_id": "chr1:230113433-230113633",
+      "chrom": "chr1",
+      "start": 230113433,
+      "end": 230113633
+    },
+    {
+      "locus_id": "chr2:10435289-10435489",
+      "chrom": "chr2",
+      "start": 10435289,
+      "end": 10435489
+    },
+    {
+      "locus_id": "chr2:11394010-11394210",
+      "chrom": "chr2",
+      "start": 11394010,
+      "end": 11394210
+    },
+    {
+      "locus_id": "chr2:15542401-15542601",
+      "chrom": "chr2",
+      "start": 15542401,
+      "end": 15542601
+    },
+    {
+      "locus_id": "chr2:16525366-16525566",
+      "chrom": "chr2",
+      "start": 16525366,
+      "end": 16525566
+    },
+    {
+      "locus_id": "chr2:30421814-30422014",
+      "chrom": "chr2",
+      "start": 30421814,
+      "end": 30422014
+    },
+    {
+      "locus_id": "chr2:59568498-59568698",
+      "chrom": "chr2",
+      "start": 59568498,
+      "end": 59568698
+    },
+    {
+      "locus_id": "chr2:59661898-59662098",
+      "chrom": "chr2",
+      "start": 59661898,
+      "end": 59662098
+    },
+    {
+      "locus_id": "chr2:59714098-59714298",
+      "chrom": "chr2",
+      "start": 59714098,
+      "end": 59714298
+    },
+    {
+      "locus_id": "chr2:59725098-59725298",
+      "chrom": "chr2",
+      "start": 59725098,
+      "end": 59725298
+    },
+    {
+      "locus_id": "chr2:59775098-59775298",
+      "chrom": "chr2",
+      "start": 59775098,
+      "end": 59775298
+    },
+    {
+      "locus_id": "chr2:60419898-60420098",
+      "chrom": "chr2",
+      "start": 60419898,
+      "end": 60420098
+    },
+    {
+      "locus_id": "chr2:60527898-60528098",
+      "chrom": "chr2",
+      "start": 60527898,
+      "end": 60528098
+    },
+    {
+      "locus_id": "chr2:62297310-62297510",
+      "chrom": "chr2",
+      "start": 62297310,
+      "end": 62297510
+    },
+    {
+      "locus_id": "chr2:96830136-96830336",
+      "chrom": "chr2",
+      "start": 96830136,
+      "end": 96830336
+    },
+    {
+      "locus_id": "chr2:130342117-130342317",
+      "chrom": "chr2",
+      "start": 130342117,
+      "end": 130342317
+    },
+    {
+      "locus_id": "chr2:138115762-138115962",
+      "chrom": "chr2",
+      "start": 138115762,
+      "end": 138115962
+    },
+    {
+      "locus_id": "chr2:169285630-169285830",
+      "chrom": "chr2",
+      "start": 169285630,
+      "end": 169285830
+    },
+    {
+      "locus_id": "chr2:196373369-196373569",
+      "chrom": "chr2",
+      "start": 196373369,
+      "end": 196373569
+    },
+    {
+      "locus_id": "chr2:204435182-204435382",
+      "chrom": "chr2",
+      "start": 204435182,
+      "end": 204435382
+    },
+    {
+      "locus_id": "chr2:239911674-239911874",
+      "chrom": "chr2",
+      "start": 239911674,
+      "end": 239911874
+    },
+    {
+      "locus_id": "chr7:3134751-3134951",
+      "chrom": "chr7",
+      "start": 3134751,
+      "end": 3134951
+    },
+    {
+      "locus_id": "chr7:4103708-4103908",
+      "chrom": "chr7",
+      "start": 4103708,
+      "end": 4103908
+    },
+    {
+      "locus_id": "chr7:6430239-6430439",
+      "chrom": "chr7",
+      "start": 6430239,
+      "end": 6430439
+    },
+    {
+      "locus_id": "chr7:23191153-23191353",
+      "chrom": "chr7",
+      "start": 23191153,
+      "end": 23191353
+    },
+    {
+      "locus_id": "chr7:29872772-29872972",
+      "chrom": "chr7",
+      "start": 29872772,
+      "end": 29872972
+    },
+    {
+      "locus_id": "chr7:44280361-44280561",
+      "chrom": "chr7",
+      "start": 44280361,
+      "end": 44280561
+    },
+    {
+      "locus_id": "chr7:50333349-50333549",
+      "chrom": "chr7",
+      "start": 50333349,
+      "end": 50333549
+    },
+    {
+      "locus_id": "chr7:51355010-51355210",
+      "chrom": "chr7",
+      "start": 51355010,
+      "end": 51355210
+    },
+    {
+      "locus_id": "chr7:73612760-73612960",
+      "chrom": "chr7",
+      "start": 73612760,
+      "end": 73612960
+    },
+    {
+      "locus_id": "chr7:74560192-74560392",
+      "chrom": "chr7",
+      "start": 74560192,
+      "end": 74560392
+    },
+    {
+      "locus_id": "chr7:76383204-76383404",
+      "chrom": "chr7",
+      "start": 76383204,
+      "end": 76383404
+    },
+    {
+      "locus_id": "chr7:95527519-95527719",
+      "chrom": "chr7",
+      "start": 95527519,
+      "end": 95527719
+    },
+    {
+      "locus_id": "chr7:105664956-105665156",
+      "chrom": "chr7",
+      "start": 105664956,
+      "end": 105665156
+    },
+    {
+      "locus_id": "chr7:127447422-127447622",
+      "chrom": "chr7",
+      "start": 127447422,
+      "end": 127447622
+    },
+    {
+      "locus_id": "chr7:127994113-127994313",
+      "chrom": "chr7",
+      "start": 127994113,
+      "end": 127994313
+    },
+    {
+      "locus_id": "chr7:134670150-134670350",
+      "chrom": "chr7",
+      "start": 134670150,
+      "end": 134670350
+    },
+    {
+      "locus_id": "chr7:135621339-135621539",
+      "chrom": "chr7",
+      "start": 135621339,
+      "end": 135621539
+    },
+    {
+      "locus_id": "chr7:142855000-142855200",
+      "chrom": "chr7",
+      "start": 142855000,
+      "end": 142855200
+    },
+    {
+      "locus_id": "chr7:149262039-149262239",
+      "chrom": "chr7",
+      "start": 149262039,
+      "end": 149262239
+    },
+    {
+      "locus_id": "chr7:149318103-149318303",
+      "chrom": "chr7",
+      "start": 149318103,
+      "end": 149318303
+    }
+  ]
+}

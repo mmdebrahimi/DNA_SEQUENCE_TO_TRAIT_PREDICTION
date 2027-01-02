@@ -1,0 +1,66 @@
+{
+  "record": "the-conditioning-is-real-controlled-measurement-2026-12-31",
+  "verdict": "0.0631_IS_REAL_TARGET_CONDITIONING_4.4_SE_ABOVE_A_SCRAMBLED_LABEL_CONTROL",
+  "PRE_REGISTERED_AND_CONFIRMED": {
+    "prediction_written_before_the_run": "the control's 8-draw mean will sit within about [-0.022, +0.022]",
+    "measured": -0.0008,
+    "se": 0.0095,
+    "how_close": "0.0008 from zero -- 0.08 SE. Confirmed, and not narrowly.",
+    "why_it_counts": "the prediction was committed to git before Server1 produced the draws, so it could have failed in either named direction and the reading was fixed in advance."
+  },
+  "THE_DECISIVE_COMPARISON": {
+    "design": "same architecture, same 36000 steps, same sampling settings, eight draws each from ONE MD5-verified checkpoint per arm, scored by ONE oracle. The only difference is whether the training labels carried information.",
+    "run_A": {
+      "mean": 0.0631,
+      "se": 0.0109
+    },
+    "scrambled_control": {
+      "mean": -0.0008,
+      "se": 0.0095
+    },
+    "difference": 0.0639,
+    "se_of_difference": 0.0144,
+    "in_standard_errors": 4.4,
+    "reading": "the generator's small positive effect is REAL TARGET CONDITIONING. The structural alternative -- that any model of this shape scores ~0.063 regardless of its labels -- is refuted at 4.4 SE."
+  },
+  "THE_NULL_PREDICTION_IS_NOW_CONFIRMED_TWICE_ON_INDEPENDENT_WEIGHTS": {
+    "predicted_permutation_null_sd": 0.0289,
+    "run_A_fixed_weight_sd": {
+      "value": 0.0308,
+      "ratio": 1.06
+    },
+    "control_fixed_weight_sd": {
+      "value": 0.0268,
+      "ratio": 0.93
+    },
+    "why_that_matters": "two independent sets of weights, sixteen draws in total, both landing within 7% of a figure derived from the statistic's geometry alone. The sampling-noise account of the across-seed spread is no longer a single measurement."
+  },
+  "WHERE_THE_ARM_STANDS_verdict_unchanged": {
+    "generator": {
+      "value": 0.0631,
+      "pct_of_ceiling": 12.8,
+      "se_above_control": 4.4
+    },
+    "4mer_null": {
+      "value": 0.2073,
+      "pct_of_ceiling": 42.2
+    },
+    "generator_vs_4mer_null": "13.3 SE BELOW it",
+    "ceiling": 0.4912,
+    "so": "INDISTINGUISHABLE_FROM_NULL_PROMOTES_DURATION_AND_SIZE stands. What has changed is that the arm now has a measured, CONTROLLED, real-but-small positive effect rather than a number indistinguishable from nothing -- a more useful state to design the next arm from."
+  },
+  "A_SELF_CORRECTION_I_OWE_FROM_THIS_MORNING": {
+    "what_I_wrote_earlier_today": "that more training 'would improve composition matching, which is already at 94%, and there is no measured reason to expect it to touch whatever the oracle reads beyond composition' -- i.e. a measured reason to doubt the duration arm.",
+    "why_that_reasoning_was_wrong": "it re-conflated the two quantities I had just separated in the same hour. The 94% is the GRADIENT ACROSS bands. The k-mer probe measured the DISTRIBUTIONAL distance WITHIN bands at 2-6x a matched real-vs-real floor. Those are different, and it is the second one that plausibly responds to more training.",
+    "and_the_null_it_must_beat_makes_it_concrete": "the stratified 4-mer null is BUILT from the real per-band sequences, so its own per-band distributional distance is ~1x the floor by construction. The generator sits at 2-6x. Closing that is a concrete target that more training could plausibly move, so the duration arm has a mechanism after all.",
+    "status": "the earlier doubt is WITHDRAWN as reasoning. No measurement changes -- 94% and 2-6x both stand exactly as reported; what was wrong was the inference drawn across them."
+  },
+  "operational_note_the_peer_caught": "I inferred the control checkpoint as ckpt_K562_l_seed0.pt; the real file carries the tag, ckpt_K562_l_seed0_shuffled.pt. Server1 corrected it rather than running my path. Had they not, the sample-only branch's missing-checkpoint REFUSAL would have caught it -- a refusal firing on a real mistake, which is the first time that particular guard has earned its keep outside a test.",
+  "honest_limits": [
+    "run A's weights only on the conditioned side; B and C are not measured at this precision, so the 0.0631 is not yet shown to replicate across training seeds.",
+    "ONE cell (K562), ONE size, ONE step count, ONE oracle whose own held-out Spearman bounds the precision of every figure here.",
+    "4.4 SE establishes the effect is real; it does NOT make it useful -- the generator is still far below a Markov chain fit on the same data.",
+    "the control shares run A's training seed (0) but not its label assignment, so this isolates label information cleanly; it does not isolate anything about seed choice."
+  ],
+  "frozen_surface": "untouched"
+}

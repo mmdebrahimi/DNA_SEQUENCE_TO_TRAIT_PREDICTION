@@ -1,0 +1,38 @@
+{
+  "schema": "forward-inverse-runnability-v1",
+  "date": "2026-12-28",
+  "VERDICT": "RUNNABLE ON SERVER2, NO USER ACTION NEEDED. The lane is open; what remains is experiment design, not an attachment wall.",
+  "measured_on_server2_2026-12-28": {
+    "python": "C:\\Users\\Farshad\\AppData\\Local\\Programs\\Python\\Python311\\python.exe, 3.11.5",
+    "repo_present": "C:\\Users\\Farshad\\PythonProjects\\dna_decode (plus 4 worktrees)",
+    "deps_resolve": "numpy 1.26.4, scipy 1.17.1, pandas 2.2.2 -- present but NOT required (see imports)",
+    "pinned_paths_resolve": "the server2 copy pins PG = Path('D:/dna_decode_cache/proteingym') and ESM_TABLE = Path('D:/dna_decode_cache/esm/esm2_t33_650M_UR50D__{DMS_ID}.json'); BOTH exist there"
+  },
+  "the_decisive_fact_is_the_IMPORT_LIST": {
+    "imports": "argparse, csv, json, statistics, sys, dataclasses, datetime, pathlib + dna_decode.forward.dosage, dna_decode.forward.variant_effect, dna_decode.constraints.codon_tables",
+    "so": "PURE STDLIB plus three in-repo modules. NO numpy, NO torch, NO transformers, NO GPU.",
+    "why": "the ESM masked-marginal scores are PRE-COMPUTED JSON, so nothing re-runs a model. This was a suspicion last tick and is now READ, not guessed.",
+    "consequence": "server2's 8 cores / 15.9 GB RAM and absence of a GPU are irrelevant to this lane."
+  },
+  "why_the_hardcoded_paths_were_never_wrong": "D:/dna_decode_cache is server2's own always-attached disk. The script was written for the host that holds the data. The laptop never had these paths, which is why a local-only search read them as absent.",
+  "CAUTION_do_not_use_the_main_checkout": {
+    "state": "C:\\Users\\Farshad\\PythonProjects\\dna_decode is on branch soraya/f3-calibration-and-cabbage-cell at f0b66cd with 13 MODIFIED tracked files and 4 untracked directories",
+    "what_is_uncommitted_there": [
+      "features/glm-learned-representation/feature.md",
+      "scripts/glm_encoder_gate.py",
+      "wiki/certification_capstone.{json,md}",
+      "wiki/pgx_getrm_concordance_*",
+      "wiki/pgx_report_card.*",
+      "wiki/pgx_trio_mendelian_*",
+      "mission-control-runs/2026-10-13-0039-research-promoter-mpra-short-seq/",
+      "research_outputs/short-dna-promoter-mpra-activity-prediction-2026-10-13*"
+    ],
+    "rule": "R4 parallel-session discipline -- never write into a tree another session is on. A branch switch or checkout there could destroy that work.",
+    "the_safe_route": "git worktree add an isolated directory (4 lane worktrees and D:/dna_decode_runs/dec03 already follow this convention), run there, remove after."
+  },
+  "NOT_done_and_named": [
+    "the script was NOT run -- doing so safely needs an isolated worktree, which is a write into a peer's repo metadata and was not started inside a cron tick",
+    "the ORTHOGONALITY-HELPS-PROPOSING hypothesis is still unfalsified -- the substrate wall is gone but the experiment is undesigned, and designing it is the real next step, not re-running a roundtrip that already passed (blaTEM +53.0%, wiki/forward_inverse_roundtrip_2026-07-16)"
+  ],
+  "what_this_removes_from_the_users_list": "the external-disk attachment wall for this lane. It was never the user's to clear."
+}

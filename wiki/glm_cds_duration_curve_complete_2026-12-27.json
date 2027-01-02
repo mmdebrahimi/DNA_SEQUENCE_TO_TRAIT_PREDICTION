@@ -1,0 +1,53 @@
+{
+  "record": "cds-duration-curve-COMPLETE-six-points",
+  "date": "2026-12-27",
+  "what_this_is": "The duration curve assembled at SIX points on ONE seed basis (the same 23 seeds) for the first time. Every point was already measured; nothing new was run. This exists because the points were scored across four separate artifacts on four dates and no surface ever put them side by side -- so the project has been describing a curve it had already finished.",
+  "THE_CURVE_percent_closed_codon_n23": {
+    "base_0": 8.63,
+    "l1_6792": 6.18132,
+    "l2_61198": 5.701422,
+    "l3_88287": 11.295784,
+    "l4_118786": 10.2945,
+    "l4_265948": 7.1512,
+    "provenance": {
+      "l1_l2_l3": "wiki/glm_cds_duration_curve_stage0_result_2026-12-24.json LEVELS_codon_percent_closed_n23",
+      "l4_118786": "recomputed 2026-12-27 from wiki/glm_cds_scoreonly_chunk1_grid_2026-12-25.json through the grader's own cell()/percent_closed -- 23 cells, NOT a re-implementation",
+      "l4_265948 and l3 cross-check": "wiki/glm_cds_scoreonly_final_grid_2026-12-27.json; l3 reproduces 11.2958 from an independent grid, which is the pipeline validating itself",
+      "base": "wiki/glm_cds_base_n45_grid_2026-12-21.json restricted to the same 23"
+    }
+  },
+  "THE_SHAPE": "flat, then ONE real rise into a PEAK at 88,287 steps, then decline. 8.63 -> 6.18 -> 5.70 -> 11.30 -> 10.29 -> 7.15.",
+  "WHICH_MOVEMENTS_ARE_REAL_against_the_1.97_point_resolution_floor": {
+    "base->l1": "-2.45, p=0.0147 (wiki/glm_cds_l1_vs_base_same23_2026-12-25.json). SURVIVES the training-variance correction, barely: se 0.9238 -> 1.1202 with the measured training sd 0.6329, CI95 [-4.77, -0.12]. Early training HURTS.",
+    "l1->l2": "-0.48, BELOW the floor. The stage0 record's own instruction stands: read it as FLAT, never as 'training made it worse'.",
+    "l2->l3": "+5.59, EXCEEDS the floor. The one real rise in the curve.",
+    "l3->l4_118786": "-1.00, BELOW the floor. NOT distinguishable from flat.",
+    "l3->l4_265948": "-4.14, EXCEEDS the floor and survives TWO training draws: CI95 [-7.2414, -1.0478]. The real fall."
+  },
+  "SO_THE_DECLINE_IS_GRADUAL": "the drop past the peak is not resolvable at 1.35x the peak and IS resolvable at 3.0x. That is consistent with a broad optimum rather than a cliff, and it is why a single long run past the peak reads as a clear loss while the first step past it reads as nothing.",
+  "A_LIVE_VERDICT_THIS_REFUTES": {
+    "where": "wiki/glm_cds_duration_curve_stage0_result_2026-12-24.json VERDICT",
+    "it_says": "CURVE_SUPPORTS_CONTINUATION",
+    "why_it_was_reasonable": "on 2026-12-24 the curve ENDED at l3, the newest leg was the only real movement and it was UP (+5.59), and the forward rate was taken from that leg per the frozen bar.",
+    "what_happened": "the continuation it licensed was then run and scored. BOTH points past l3 came back lower, and the far one is a real fall. The verdict is ANSWERED AND REFUTED by its own continuation.",
+    "action": "amended in place with a dated banner. The verdict string is NOT edited -- it was the faithful output of the bar's rule on the evidence then available, and rewriting it would hide that the rule was followed correctly and still pointed the wrong way."
+  },
+  "WHAT_THIS_MEANS_FOR_SPENDING_COMPUTE": "there is no case for extending this chain further. The optimum of this recipe is already in hand at l3_88287, the two points past it are measured, and the direction past the peak is down. Server1's capability was confirmed TODAY (see below) and is deliberately NOT being spent on more duration.",
+  "SERVER1_CAPABILITY_CONFIRMED_2026-12-27": {
+    "authorized_by": "the owner, verbatim: 'do it on server1 please'",
+    "peer_reported": "peft 0.22.0 + accelerate 1.16.0 installed; bitsandbytes correctly NOT installed (needs CC>=7.0, the 1070 is 6.1); model at E:/ai_models (4.33 GB on disk, 10 files); params_M 1162.1; alloc_GB 4.65; peak_GB 4.65; NO OOM; VRAM returned to its 697 MiB baseline after exit; nothing written to C:.",
+    "headroom": "~7.37 GB free minus 4.65 GB = ~2.7 GB for LoRA gradients, AdamW state and activations at 101 tokens.",
+    "THE_CAVEAT_THE_PEER_RAISED_ITSELF_AND_IT_IS_CORRECT": "that is a FORWARD LOAD ONLY. The real training peak is NOT measured. Do not quote 4.65 GB as the training footprint.",
+    "two_facts_worth_carrying": [
+      "the HF cache on that host is in DEGRADED mode -- Windows symlinks need Developer Mode -- and still works",
+      "trust_remote_code re-downloaded tokenizer.py, which executes on load, and the peer has NOT audited it. That is the documented path for this model here, but it is an unaudited code download and should be named as one."
+    ],
+    "status": "capability CONFIRMED and PARKED. No training dispatched, because this curve says there is no duration job worth running."
+  },
+  "honest_limits": [
+    "ONE recipe, ONE corpus, ONE conditioning. The peak is a property of this trajectory, not of fine-tuning.",
+    "percent_closed is valid in CODON mode only -- in kmer and both the null sits below the ceiling on 15/24 and 9/24 seeds and the denominator inverts.",
+    "the six points are ONE chain's sequential checkpoints, and trajectory identity was digest-verified for l1/l2/l3 in the stage0 record; l4's links were verified in their own runs.",
+    "base sits at 8.63, ABOVE three of the five trained points. Whether any trained point beats base is a SEPARATE question with its own variance problem, and the stage0 record refuses the base comparison by design."
+  ]
+}

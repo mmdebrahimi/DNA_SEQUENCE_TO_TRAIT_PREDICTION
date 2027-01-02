@@ -150,3 +150,97 @@ def permutation_null(y, x_resid, groups, n=200):
                 ypr[m] = yp[m] - np.nanmean(yp[m])
         out.append(spearmanr(x_resid, ypr)[0])
     return np.array(out)
+
+def covariate_adjusted_spearman(y, x, z) -> dict:
+    """Partial Spearman of x against y, ADJUSTED FOR A CONTINUOUS COVARIATE z.
+
+    Every other de-confounder in this module centers by a CATEGORICAL `groups` mean (clade /
+    lineage). That cannot adjust for a graded covariate such as GC content, which is the standing
+    confound on this project's regulatory-activity readouts: a predictor can track GC, GC can track
+    activity, and the raw correlation then reports the confound rather than the predictor. So this
+    is the continuous sibling, kept in the same module so there is ONE owner of "residualize, then
+    correlate" rather than a second implementation that can drift from it.
+
+    Method: rank-transform y, x and z, least-squares-remove rank(z) from BOTH rank(y) and rank(x),
+    then Pearson-correlate the residuals -- the standard partial Spearman. Removing z from only one
+    side would leave the covariate's variance in the other and understate the adjustment.
+
+    **NEVER report `partial` alone, which is why this returns a dict and not a float.** A partial
+    that collapses is uninterpretable without knowing how strong the confound was: `raw` near
+    `partial` means z explained nothing, while a large `y_vs_z` with `partial` near zero means the
+    raw number WAS the confound. A bare scalar hides which of those happened -- the same failure
+    this repo's own F8 rule names for a pooled aggregate quoted without its spread.
+
+    Degenerate inputs REFUSE rather than return a plausible number: fewer than 3 finite triples, or
+    a constant x, y or residual, yields nan with `status` naming the cause. A constant z is NOT
+    degenerate -- it carries no information, so the adjustment is correctly the identity and
+    `partial` equals `raw`.
+    """
+    y = np.asarray(y, dtype=float)
+    x = np.asarray(x, dtype=float)
+    z = np.asarray(z, dtype=float)
+    if z.ndim == 1:
+        z = z.reshape(-1, 1)
+    if z.ndim != 2:
+        raise ValueError("covariate_adjusted_spearman: z must be 1-D or 2-D, got ndim=%d" % z.ndim)
+    if not (len(y) == len(x) == len(z)):
+        raise ValueError("covariate_adjusted_spearman: y, x, z must be the same length, got %d/%d/%d"
+                         % (len(y), len(x), len(z)))
+    # `.all(axis=1)` is load-bearing: once z is 2-D, a bare `& np.isfinite(z)` BROADCASTS
+    # (n,) against (n,1) into an (n,n) mask, so `n = ok.sum()` would silently become n squared.
+    ok = np.isfinite(y) & np.isfinite(x) & np.isfinite(z).all(axis=1)
+    n = int(ok.sum())
+    out = {"n": n, "n_covariates": int(z.shape[1]), "raw": float("nan"), "partial": float("nan"),
+           "y_vs_z": None, "x_vs_z": None,
+           "y_vs_z_multiple_r": float("nan"), "x_vs_z_multiple_r": float("nan"), "status": "ok"}
+    if n < 3:
+        out["status"] = "refused:too-few-finite-triples"
+        return out
+    y, x, z = y[ok], x[ok], z[ok, :]
+    for name, v in (("y", y), ("x", x)):
+        if np.ptp(v) == 0:
+            out["status"] = "refused:constant-%s" % name
+            return out
+
+    def _ranks(v):
+        order = np.argsort(np.argsort(v, kind="mergesort"), kind="mergesort").astype(float)
+        # average ties so a heavily-tied covariate cannot get an arbitrary ordering imposed on it
+        _, inv, counts = np.unique(v, return_inverse=True, return_counts=True)
+        if counts.max() > 1:
+            sums = np.zeros(len(counts))
+            np.add.at(sums, inv, order)
+            order = (sums / counts)[inv]
+        return order
+
+    ry, rx = _ranks(y), _ranks(x)
+    out["raw"] = float(np.corrcoef(ry, rx)[0, 1])
+    live = [j for j in range(z.shape[1]) if np.ptp(z[:, j]) > 0]
+    if not live:
+        # every covariate is constant: no information, so the adjustment is the identity.
+        out["partial"] = out["raw"]
+        out["status"] = "ok:constant-covariate-adjustment-is-identity"
+        return out
+    rz = np.column_stack([_ranks(z[:, j]) for j in live])
+    A = np.column_stack([rz, np.ones(len(rz))])
+
+    def _resid(v):
+        beta, *_ = np.linalg.lstsq(A, v, rcond=None)
+        return v - A @ beta
+
+    ey, ex = _resid(ry), _resid(rx)
+    # MULTIPLE R, not a signed correlation: a block has no sign. For a single covariate the signed
+    # value is also reported, because there it is meaningful and the sign carries the direction.
+    def _mult_r(v, e):
+        vt = float(np.sum((v - v.mean()) ** 2))
+        return float(np.sqrt(max(0.0, 1.0 - float(np.sum(e ** 2)) / vt))) if vt > 0 else float("nan")
+
+    out["y_vs_z_multiple_r"] = _mult_r(ry, ey)
+    out["x_vs_z_multiple_r"] = _mult_r(rx, ex)
+    if z.shape[1] == 1:
+        out["y_vs_z"] = float(np.corrcoef(ry, rz[:, 0])[0, 1])
+        out["x_vs_z"] = float(np.corrcoef(rx, rz[:, 0])[0, 1])
+    if np.ptp(ey) == 0 or np.ptp(ex) == 0:
+        out["status"] = "refused:covariate-explains-a-side-completely"
+        return out
+    out["partial"] = float(np.corrcoef(ey, ex)[0, 1])
+    return out

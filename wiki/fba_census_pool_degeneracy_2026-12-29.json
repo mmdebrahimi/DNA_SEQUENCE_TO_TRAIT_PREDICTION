@@ -1,0 +1,28 @@
+{
+ "target": "EX_15dap_e",
+ "cap": 80,
+ "cut_capacity": 18.14000000000023,
+ "pool": 118,
+ "extra_beyond_cap": 38,
+ "EXACT_ties_at_the_cut": 0,
+ "near_ties_within_tol": 38,
+ "near_tie_deltas": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "jitter_measured_earlier": 3.4e-07,
+ "_CUT_TOL": 1e-05,
+ "hard_cap_subsets": 85400,
+ "tol_cut_subsets": 273937,
+ "cost_multiple_of_the_extension": 3.21,
+ "CORRECTION_my_own_predicate_was_wrong": "EXACT_ties_at_the_cut=0 is an artifact of testing `c == cut` (BIT equality), the wrong test for floats. Every near_tie_delta prints 0.0, i.e. below 1e-12, so these 38 ARE ties to ~1e-12 while failing bit-equality in the last bits. The two fields contradict each other and the contradiction is in the predicate, not the data.",
+ "WHY_THE_EXTENSION_IS_EARNING_ITS_COST": "The tie spread (<1e-12) is five orders of magnitude SMALLER than the measured capacity jitter (3.4e-07), so a hard cap would reorder these 38 run to run -- the deterministic (-capacity, id) sort cannot help, because the capacities move by more than they differ.",
+ "THE_TOLERANCE_IS_NOT_A_LEVER": "Any _CUT_TOL above 1e-12 admits all 38. Lowering 1e-05 -> 1e-06 would shrink nothing. The degeneracy is in the model's capacity structure, not in the setting.",
+ "duration_consequence": "Interpolating pool from candidate count on the two measured points (451->89, 909->118) gives ~266 h of search across 85 targets, ~89 h over 3 shards, about 3.7 days. A 2-point linear fit extrapolated to 1223 candidates is WEAK: order of magnitude, not a date."
+}

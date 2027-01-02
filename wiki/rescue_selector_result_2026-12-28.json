@@ -1,0 +1,90 @@
+{
+  "schema": "rescue-selector-result-v1",
+  "date": "2026-12-28",
+  "question": "The fitted combiner helps only where the zero-shot incumbent is WEAK. Is that weakness OBSERVABLE at decision time, so the rescue can be GATED -- or does it need the answer in hand?",
+  "verdict": "NO_DEPLOYABLE_GATE_THE_CONDITION_IS_NOT_OBSERVABLE",
+  "why_the_information_setting_differs": "wiki/best_proposer_result_2026-12-28.json killed label-free scorer choice ACROSS proteins with no local data. A user fitting on their own seen positions HAS labels for that half, so this is a genuinely different setting and was worth testing rather than assuming closed.",
+  "the_observable": "Spearman(incumbent score, measured DMS) on the SEEN positions only -- a quantity the user can actually compute before deciding anything.",
+  "design": {
+    "split": "contiguous blocks, BOTH directions, since parity was measured to overstate",
+    "unit": "(assay, direction); 182 units over 77 proteins",
+    "threshold": "chosen on SELECTION proteins, graded on HELD-OUT proteins (protein-level, the split best_proposer needed)",
+    "comparators": [
+      "always_incumbent",
+      "always_fitted",
+      "label_peeking_per_assay_oracle",
+      "random"
+    ]
+  },
+  "THE_COLLAPSE": {
+    "headline": "The SAME conditioning variable, measured two ways, gives rho -0.57 and rho -0.07.",
+    "label_peeking": "incumbent's own TEST captured fraction -> rho -0.5744 at k=20 (the parity run; this is what motivated the gate)",
+    "deployable": {
+      "k1": -0.1313,
+      "k5": -0.1954,
+      "k20": -0.0721
+    },
+    "reading": "Incumbent weakness on the SEEN half barely predicts its weakness on the UNSEEN half. The -0.57 was measured against the quantity the gate is trying to anticipate, so it was never a decision rule -- it was the answer, restated."
+  },
+  "gate_adds_nothing": {
+    "k1": 0.01372,
+    "k5": -0.00529,
+    "k20": -0.00587,
+    "reading": "The gated policy does NOT beat ALWAYS-FITTING at k=5 or k=20 -- it is slightly worse. At k=1 it is nominally +0.0137 but the chosen threshold fires on 73 of 90 holdout units, i.e. it is nearly always-fitted already. The deployable recommendation therefore collapses to the SIMPLER policy: fit, with no gate.",
+    "oracle_gap_closed": {
+      "k1": 0.067,
+      "k5": 0.205,
+      "k20": 0.277
+    }
+  },
+  "protein_clustered_reanalysis": {
+    "note": "Two directions of one assay and several assays of one protein are correlated, so the bootstrap must resample PROTEINS. Run here on 77 proteins.",
+    "published_claim_SURVIVES": "first_half_train k=20 is +0.06874 with CI95 [+0.02655, +0.11219] protein-clustered, against the published assay-level [+0.02784, +0.11315] -- essentially unchanged, because that arm is 1.18 units per protein. Checked rather than assumed; no correction needed.",
+    "pooled_spans_zero": "Pooling BOTH directions (2.36 units/protein) gives +0.03664 with CI95 [-0.00214, +0.07531] at k=20 -- spans zero. That is not a new fact: it averages a surviving direction with a dead one, and the directions were already declared non-averageable.",
+    "first_half_train": {
+      "k1": [
+        0.02848,
+        -0.06863,
+        0.12555
+      ],
+      "k5": [
+        0.06542,
+        0.00296,
+        0.12778
+      ],
+      "k20": [
+        0.06874,
+        0.02655,
+        0.11219
+      ]
+    },
+    "second_half_train": {
+      "k1": [
+        0.00585,
+        -0.09107,
+        0.10384
+      ],
+      "k5": [
+        -0.03218,
+        -0.1062,
+        0.03769
+      ],
+      "k20": [
+        0.00453,
+        -0.04644,
+        0.05457
+      ]
+    }
+  },
+  "what_survives": "The MECHANISM stands as a description -- the fitted gain really does concentrate where the incumbent is weak. What dies is its USE. A condition is a lever only if it can be evaluated before the decision, and this one cannot.",
+  "reusable_lesson": "A post-hoc conditioning variable is not a decision rule. When a finding is stated as 'X helps where Y is weak', check whether Y was measured with the outcome in hand; if it was, the deployable proxy for Y must be measured separately before any gate is proposed. Here the two differ by 8x in correlation.",
+  "what_this_does_NOT_show": [
+    "NOT that the fitted combiner is useless -- the first_half_train gain survives protein clustering. It shows no GATE improves on simply fitting.",
+    "NOT that no observable exists. One observable was tested, the natural one. A richer signal (train-side cross-validated fit quality, or the ridge's own inner-split error) is untested.",
+    "NOT a statement about k=1, where every comparison here spans zero."
+  ],
+  "artifacts": {
+    "runner": "scripts/rescue_selector.py",
+    "per_unit": "wiki/rescue_selector_2026-12-28.json"
+  }
+}

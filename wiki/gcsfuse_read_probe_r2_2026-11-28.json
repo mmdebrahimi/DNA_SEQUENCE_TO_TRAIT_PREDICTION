@@ -1,0 +1,113 @@
+{
+  "record": "gcsfuse-read-probe-r2-v1",
+  "supersedes_readings_of": "wiki/gcsfuse_random_read_probe_2026-11-28.json",
+  "measured_on": "2026-11-29",
+  "chunk_mib": 9.27,
+  "notes": [],
+  "reference_rates_mb_per_s": {
+    "tf_chip_inclusive_one_pass_per_30h": 131.3,
+    "without_tf_chip_one_pass_per_30h": 4.68,
+    "derivation": "substrate_GB * 1000 / (30 * 3600). These are ONE-PASS-PER-WEEKLY-ALLOWANCE rates, not per-step requirements -- which is why aggregate concurrency, not single-stream throughput, is the instrument that speaks to them."
+  },
+  "single_example_requirement_mibs": 9.01,
+  "dataset_mounts": {
+    "/kaggle/input/datasets/wikimedia-foundation/wikipedia-structured-contents": {
+      "fstype": "fuse.gcsfuse",
+      "free_gib": 1048576.0
+    }
+  },
+  "probed_mount": "/kaggle/input/datasets/wikimedia-foundation/wikipedia-structured-contents",
+  "probed_mount_fstype": "fuse.gcsfuse",
+  "probed_mount_is_gcsfuse": true,
+  "files_eligible": 368,
+  "files_skipped_below_chunk": 2,
+  "eligible_gib": 44.44,
+  "random_by_threads": {
+    "1": {
+      "n": 300,
+      "median_mibs": 32.9446,
+      "p10_mibs": 23.3691,
+      "mean_mibs": 34.886,
+      "min_mibs": 11.5129,
+      "max_mibs": 84.729,
+      "short_reads": 0,
+      "wall_seconds": 87.847,
+      "distinct_mib_read": 2781.0,
+      "aggregate_mibs": 31.6572,
+      "aggregate_mbs": 33.1949
+    },
+    "4": {
+      "n": 300,
+      "median_mibs": 28.0826,
+      "p10_mibs": 18.3513,
+      "mean_mibs": 31.2093,
+      "min_mibs": 10.8332,
+      "max_mibs": 86.1221,
+      "short_reads": 0,
+      "wall_seconds": 25.883,
+      "distinct_mib_read": 2781.0,
+      "aggregate_mibs": 107.4468,
+      "aggregate_mbs": 112.6662
+    },
+    "8": {
+      "n": 300,
+      "median_mibs": 27.1563,
+      "p10_mibs": 17.6327,
+      "mean_mibs": 31.9301,
+      "min_mibs": 12.5858,
+      "max_mibs": 120.6716,
+      "short_reads": 0,
+      "wall_seconds": 13.19,
+      "distinct_mib_read": 2781.0,
+      "aggregate_mibs": 210.8442,
+      "aggregate_mbs": 221.0862
+    }
+  },
+  "sequential_whole_file": {
+    "n": 6,
+    "median_mibs": 91.6833,
+    "p10_mibs": 69.1664,
+    "mean_mibs": 96.0165,
+    "min_mibs": 69.1664,
+    "max_mibs": 155.8245,
+    "n_files": 6,
+    "wall_seconds": 3.141,
+    "streamed_mib": 307.59,
+    "aggregate_mibs": 97.9253,
+    "aggregate_mbs": 102.6821
+  },
+  "readings": {
+    "single_example_requirement": "single-stream random median 32.9446 MiB/s against 9.01 required = 3.66x",
+    "concurrency_scaling": "aggregate random MiB/s by thread count: 1 thread(s) 31.6572, 4 thread(s) 107.4468, 8 thread(s) 210.8442",
+    "best_aggregate": "8 thread(s) at 210.8442 MiB/s = 221.09 MB/s",
+    "random_vs_TRUE_sequential": "random aggregate 210.8442 MiB/s against whole-file sequential aggregate 97.9253 MiB/s = 2.153x",
+    "one_pass_per_allowance": "best aggregate 221.09 MB/s vs 131.30 MB/s needed for one TF-ChIP-inclusive pass per 30 h (1.68 passes) and 4.68 MB/s without TF ChIP (47.24 passes)",
+    "random_vs_TRUE_sequential_CORRECTED": "LIKE-FOR-LIKE, ONE STREAM EACH: random aggregate 31.6572 MiB/s against whole-file sequential 97.9253 MiB/s = 0.323x. Random access costs about TWO THIRDS of throughput on this mount.",
+    "DEFECT_in_this_kernels_own_reading": "The `random_vs_TRUE_sequential` string above compares the BEST random aggregate (8 concurrent streams, 210.8442) against the SINGLE-stream sequential aggregate (97.9253) and reports 2.153x. That is apples-to-oranges -- 8 readers against 1 -- and it reads as though random beat sequential. Use the CORRECTED like-for-like figure of 0.323x. The sequential pass was not run multi-threaded, so no 8-vs-8 comparison exists."
+  },
+  "honest_limits": [
+    "ONE session, ONE mount. Not a distribution over sessions, regions or times of day.",
+    "Substrate is a Wikipedia parquet dataset, NOT ENCODE bigWigs: the gcsfuse path and mount type transfer, the file-size distribution does not.",
+    "Every span distinct across all thread counts, so nothing was served from a cache an earlier pass warmed -- which also makes these cold-read figures, the worst case.",
+    "Thread scaling here is a property of this mount and this session's CPU allocation; it is not a promise about a different instance type.",
+    "The one-pass-per-allowance comparison assumes the whole substrate must be read once per weekly allowance. A design that caches a binned tensor reads the bigWigs ONCE, ever, which is a different and much weaker requirement."
+  ],
+  "supersedes_r1_readings": {
+    "artifact": "wiki/gcsfuse_random_read_probe_2026-11-28.json",
+    "reading_1_single_example_requirement": "STANDS and is strengthened. r1 said 3.05x on 40 spans; r2 says 3.66x on 300 spans (single-stream random median 32.9446 MiB/s vs 9.01 required).",
+    "reading_2_tf_chip_inclusive": "REVERSED. r1 reported 21.9% of the TF-ChIP-inclusive figure and concluded the assay-exclusion lever was LOAD-BEARING on bandwidth grounds. That used a SINGLE-STREAM rate to answer a question about one full pass per weekly allowance, which is an AGGREGATE question. At 8 threads the mount delivers 221.09 MB/s = 1.68x the 131.30 MB/s needed, so the TF-ChIP-inclusive substrate is NOT bandwidth-bound here. The exclusion lever may still be worth pulling for storage, cost or ingestion-time reasons -- bandwidth is no longer one of them.",
+    "reading_3_random_vs_sequential": "CORRECTED, and r1 was too optimistic. r1 reported 0.75x, but its 'sequential control' read 9.27 MiB at OFFSET 0 of eight files -- the same operation as the random pass with a different start offset, so it compared start offsets at n=8. A true front-to-back whole-file stream gives 0.323x like-for-like: random costs about two thirds of throughput, not a quarter."
+  },
+  "concurrency_finding": "Aggregate scales 6.66x from 1 to 8 threads (31.6572 -> 210.8442 MiB/s) while the PER-SPAN median stays roughly flat (32.94 / 28.08 / 27.16). Each stream is latency-bound, not bandwidth-bound, so the mount has aggregate bandwidth a single reader cannot reach. A one-stream measurement therefore cannot answer an aggregate-throughput question -- which is exactly how r1 went wrong.",
+  "provenance": {
+    "kernel": "emanueleebrahimi/gcsfuse-read-probe-r2-20261128",
+    "accelerator": "none (CPU-only)",
+    "internet": false,
+    "attached_dataset": "wikimedia-foundation/wikipedia-structured-contents",
+    "produced_by": "scripts/kaggle/gcsfuse_random_read_probe_r2.py",
+    "local_date": "2026-11-28",
+    "measured_on_note": "measured_on is the KERNEL's UTC date; the session ran 2026-11-28 local.",
+    "spans": "900 distinct 9.27 MiB spans total (300 per thread count), none shared ACROSS thread counts, so no later pass could be served from a cache an earlier one warmed.",
+    "timing": "open-to-last-byte, so the per-example FUSE open round trip is included (r1 timed only the read loop)."
+  }
+}

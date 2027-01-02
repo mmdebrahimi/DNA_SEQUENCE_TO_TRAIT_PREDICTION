@@ -1,0 +1,55 @@
+{
+ "record": "control-arm-duration-curve-scored-against-a-blind-bar-2027-01-02",
+ "verdict": "CONTROL_FLAT_ON_THE_PRIMARY_AND_THE_SECONDARY_READOUT_IS_WITHDRAWN_AS_EVIDENCE_ABOUT_CONDITIONING",
+ "bar_was_written_blind": "wiki/control_arm_acceptance_bar_2026-12-31.json, fixed while the control's draws were still training. Every threshold below predates every number below.",
+ "PRIMARY_the_rule_that_fired": {
+  "rule": "rule 2 of 3: |control rise| <= 2 * its own 36k se",
+  "real_rise_36k_to_108k": 0.07,
+  "control_rise_36k_to_108k": 0.0116,
+  "control_flat_threshold": 0.019,
+  "difference_in_differences": 0.0584,
+  "DiD_in_pre_registered_draw_level_se": 3.1,
+  "reading": "a model trained on PERMUTED band labels did not gain target monotonicity over the same 72,000 extra steps. The conditioned arm's rise survives the shuffled-label confound."
+ },
+ "QUALIFICATION_1_the_control_is_NOT_monotone_flat": {
+  "curve": {
+   "36000": -0.0008,
+   "54000": 0.0207,
+   "72000": 0.0188,
+   "90000": 0.0232,
+   "108000": 0.0108
+  },
+  "peak": 0.0232,
+  "peak_step": 90000,
+  "rise_to_peak": 0.024,
+  "rise_to_peak_in_se": 2.0,
+  "why_it_matters": "my bar keyed on ENDPOINTS, so it returns FLAT correctly -- but a no-information model did acquire a small amount of target monotonicity mid-training and then lose it. Reporting 'the control did nothing' would be wrong, and the endpoint rule cannot see it. The limitation is the bar's, not the data's."
+ },
+ "QUALIFICATION_2_THE_SECONDARY_READOUT_IS_WITHDRAWN_as_evidence_about_conditioning": {
+  "what_I_claimed_2026-12-31": "TWO_INSTRUMENTS_AGREE -- the 6-mer distance to real sequence fell alongside the monotonicity rise, on a readout that does not share the oracle's.",
+  "real_arm_distance_fall": 0.0183,
+  "control_arm_distance_fall": 0.162,
+  "ratio": 8.9,
+  "withdrawal": "the control's distance fell NINE TIMES FURTHER than the real arm's. A model with permuted labels moves toward real sequence statistics with training at least as much as the conditioned one. So that instrument corroborates DURATION, never CONDITIONING, and citing it as support for the conditioning reading was wrong. The control's own scorer returns INSTRUMENTS_DIVERGE for exactly this reason.",
+  "corroborated_independently": "the peer's eval-loss trajectory shows the same thing from the training objective: the shuffled arm fell 2.7272 -> 2.6561 and closed the gap to the real arm from about 0.064 to about 0.008."
+ },
+ "QUALIFICATION_3_trajectory_scope_still_binds": "ONE training run per arm. The 3.1 SE is in DRAW units. The run-component upper bound from three seeds is 0.0650 (trajectory_vs_duration_2026-12-31.json), against which the real arm's whole rise is 1.1 run-SD. This is one conditioned trajectory against one shuffled trajectory.",
+ "diversity": "DIVERSITY_HELD in the control too -- distinctness 1.0000 at every checkpoint, Hamming 0.998-1.002 x real, so neither arm's movement was bought by narrowing.",
+ "what_survives": "the primary metric's rise is specific to label information. That is a real and pre-registered result. What does NOT survive is the claim that a second independent instrument supported it, and what is NOT established is that the rise is a property of duration rather than of this trajectory.",
+ "the_next_purchase_named_BLIND_and_unchanged_by_this_result": "a second conditioned seed carried to 108,000 steps. It was named in the bar before these numbers existed and this outcome does not revise it: the control tests a different arm, not a replicate, so nothing here speaks to whether the rise reproduces on another trajectory.",
+ "CORRECTION_2027-01-02_my_own_QUALIFICATION_1_was_a_SELECTED_MAXIMUM": {
+  "what_I_wrote_earlier_today": "'the control is NOT monotone-flat: peak +0.0232 at 90k, 2.0 SE above its own start' -- framed as a no-information model acquiring a little target monotonicity mid-training and losing it, and offered as a limitation of my own bar.",
+  "the_defect": "step 90000 was SELECTED because it was the LARGEST of the four post-baseline points. Quoting its unadjusted standard error is a garden-of-forking-paths error: the four points sit at 1.63, 1.36, 1.98 and 0.83 SE, and the expected maximum of four draws under a flat null is already 1.28 SE.",
+  "corrected_arithmetic": {
+   "unadjusted_one_sided_p_for_that_point": 0.0237,
+   "p_for_the_MAXIMUM_of_four": 0.0915,
+   "unselected_test_chi2_vs_flat": 4.69,
+   "df": 4,
+   "p": 0.321
+  },
+  "corrected_reading": "there is NO evidence the control gained target monotonicity mid-training. The test that selects no point says a constant fits its five values.",
+  "the_direction_of_my_error": "I credited the control with a gain it did not demonstrably have, i.e. I was too HARD on my own control arm and too generous about what it showed. An over-claim against my own interest is still an over-claim, and it would have propagated as 'even the shuffled model learns something' -- a claim this data does not support.",
+  "what_is_genuinely_unresolved_and_is_NOT_being_dismissed": "all FOUR post-baseline points are positive, which a sign test puts at p = 0.0625 for all-four-positive under a flat null. So a small constant offset from the 36,000-step anchor is not excluded. It is not established either, and with the endpoint at only 0.83 SE it cannot move the primary verdict. Recorded as open rather than resolved in either direction.",
+  "the_primary_verdict_is_UNAFFECTED": "difference-in-differences 0.0584 at 3.1 pre-registered standard errors, unchanged. This correction touches only my own qualification."
+ }
+}

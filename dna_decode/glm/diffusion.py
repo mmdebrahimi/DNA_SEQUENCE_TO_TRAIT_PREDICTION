@@ -191,8 +191,27 @@ def sample(model, n: int, cfg: DiffusionConfig, steps: int = 64, seed: int = 0,
     g = torch.Generator(device=dev.type).manual_seed(seed)
     x = torch.full((n, cfg.length), MASK_ID, dtype=torch.long, device=dev)
     ts = torch.linspace(1.0, 0.0, steps + 1)
+    x = _reverse_from(model, x, ts, g, temperature, dev)
+    assert_no_mask_remains(x)
+    return decode(x.cpu())
+
+
+def _reverse_from(model, x, ts, g, temperature: float, dev):
+    """The reveal loop, shared by `sample` (all-mask start) and `infill` (real-context start).
+
+    EXTRACTED VERBATIM so `sample` stays bit-identical. A seeded reproduction depends on exactly one
+    thing: the order in which `g` is consumed -- one `multinomial` then one `rand` per step -- and
+    that order is unchanged here. `tests/test_diffusion_sampler_device.py` is the pin.
+
+    The loop needs no notion of which positions are real. `masked` is recomputed from `x == MASK_ID`
+    every step and `torch.where(reveal, draw, x)` only ever writes where `reveal` is true, so an
+    unmasked real base is preserved by construction -- which is why infill needed a new starting
+    state and a new schedule, not new reveal logic.
+    """
+    import torch
+
     with torch.no_grad():
-        for i in range(steps):
+        for i in range(len(ts) - 1):
             t, s = float(ts[i]), float(ts[i + 1])
             masked = x == MASK_ID
             if not bool(masked.any()):
@@ -207,8 +226,49 @@ def sample(model, n: int, cfg: DiffusionConfig, steps: int = 64, seed: int = 0,
                 p = (t - s) / max(t, 1e-9)
                 reveal = masked & (torch.rand(x.shape, device=dev, generator=g) < p)
             x = torch.where(reveal, draw, x)
+    return x
+
+
+def infill(model, x0, t0: float, *, steps: int = 64, seed: int = 0, temperature: float = 1.0,
+           mask_seed: int | None = None):
+    """Generate from REAL context: mask a fraction `t0` of `x0`, fill only the masked positions.
+
+    WHY IT EXISTS. `sample` starts from all-mask, so every base it emits is conditioned on its own
+    earlier guesses. Density evaluation is the opposite extreme -- every prediction conditioned on
+    real sequence. `infill` INTERPOLATES between the two, so sweeping `t0` and watching a fidelity
+    statistic separates "the conditionals are wrong" from "small conditional errors COMPOUND once
+    the model starts conditioning on itself". Those have different fixes.
+
+    TWO RNG STREAMS, DELIBERATELY. Corruption draws from its own generator so the GENERATION stream
+    is untouched by the choice of mask. That is what makes `infill(..., t0=1.0)` identical to
+    `sample(..., seed=seed)`: at t0=1.0 every position masks regardless of the draw, but a SHARED
+    generator would have advanced the stream first and silently desynchronised the two paths -- a
+    difference that would look like a modelling result rather than an RNG artifact.
+
+    THE SCHEDULE STARTS AT t0, NOT AT 1.0. The reveal probability `(t - s) / t` is the correct
+    conditional for the absorbing process *given that a fraction t is still masked*. Starting at 1.0
+    while only `t0` is masked would under-reveal at every step and dump the remainder on the final
+    forced step.
+
+    Returns `(sequences, mask)`, where `mask` marks the positions this call GENERATED. Downstream
+    statistics MUST restrict to it: over the whole sequence a low `t0` is mostly real base, so any
+    fidelity metric returns its noise floor trivially and reads as a clean result.
+    """
+    import torch
+
+    if not 0.0 < t0 <= 1.0:
+        raise ValueError(f"t0 must be in (0, 1], got {t0}")
+    model.eval()
+    dev = next(model.parameters()).device
+    x0 = x0.to(dev)
+    g_mask = torch.Generator(device=dev.type).manual_seed(seed + 1 if mask_seed is None else mask_seed)
+    g_gen = torch.Generator(device=dev.type).manual_seed(seed)
+    t = torch.full((x0.shape[0],), float(t0), device=dev)
+    xt, mask = corrupt(x0, t, generator=g_mask)
+    ts = torch.linspace(float(t0), 0.0, steps + 1)
+    x = _reverse_from(model, xt, ts, g_gen, temperature, dev)
     assert_no_mask_remains(x)
-    return decode(x.cpu())
+    return decode(x.cpu()), mask.cpu()
 
 
 def assert_no_mask_remains(x) -> None:

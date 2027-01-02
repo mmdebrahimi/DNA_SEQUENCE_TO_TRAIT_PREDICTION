@@ -1,0 +1,262 @@
+{
+ "record": "glm-cds-dryrun-v1",
+ "date": "2026-12-12",
+ "commit_at_write": "16616d11",
+ "what_this_is": "The first LOCAL execution of these Kaggle CDS kernels. A sizing probe took FOUR submissions to produce one measurement, at 30-70 min per cycle, and three of the four failures were detectable locally in seconds. This records that they now are.",
+ "harness": {
+  "driver": "scripts/kaggle/dryrun_kernel.py",
+  "drives": "the EMITTED kernel, not the template -- a template carries no payload, so it cannot reproduce a payload defect",
+  "exit_codes": {
+   "0": "complete",
+   "3": "a rail fired (a RESULT)",
+   "4": "harness fault"
+  },
+  "stub_scope": "the 1.2B model FORWARD and parameters, the PEFT wrap when peft is absent, and the pip calls. NOT the tokenizer.",
+  "tokenizer": "REAL cached DNAKmerTokenizer from D:/hf_cache. The repo's FakeTok emits one token per 3 bases with no special tokens, so it is blind to BOS by construction -- which is how the BOS mismatch reached a pushed kernel.",
+  "pip_is_stubbed_for_SAFETY_not_speed": "the kernels run `pip uninstall -y -q torchao` against sys.executable. On Kaggle that is a disposable container; locally it is this project's venv, so an unstubbed dry-run would mutate the developer's environment as a side effect of a test."
+ },
+ "dry_runs": {
+  "glm_cds_sizing_probe_kernel.py": {
+   "verdict": "OK",
+   "exit": 0,
+   "wall_seconds": 21.66
+  },
+  "glm_cds_cond_kernel.py": {
+   "verdict": "OK",
+   "exit": 0,
+   "wall_seconds": 37.64,
+   "note": "this kernel did not exist before 2026-12-12; the cond template had never been emitted. The plan's Step 5 named it as if it did.",
+   "arms": 2,
+   "covered_steps": "0-7"
+  },
+  "wall_time_is_in_the_SECONDS_range": "21.7 s for the probe and 37.9 s for the two-arm cond kernel, against 30-70 min per Kaggle cycle. The plan's own bound was that a dry-run reaching MINUTES has become heavy work and belongs off this laptop; an uncapped stubbed run did reach 1.8 min at the real 6792-step cap, which is why CDS_MAX_STEPS exists.",
+  "glm_cds_capacity_kernel.py": {
+   "verdict": "OK",
+   "exit": 0,
+   "wall_seconds": 30.66,
+   "corpus": {
+    "n_sequences": 11409,
+    "atg_fraction": 0.8936,
+    "measured_at_index": 0
+   },
+   "THE_CONTRAST_THAT_VALIDATES_THE_GEOMETRY_FIX": "this kernel's corpus is BARE CDS, so reading ATG at index 0 is CORRECT here and returns 0.8936. The cond kernel's corpus is a CONDITIONED PAIR, so the same check must read index 300 and returns 0.8999. Two kernels, two offsets, both ~0.89-0.90 -- which is why the shared corpus_geometry() DERIVES cds_offset from context_bp instead of taking it as an argument. The 2026-12-10 defect was one template inheriting the other's index."
+  }
+ },
+ "what_the_dry_run_MEASURED": {
+  "corpus": {
+   "n_sequences": 11884,
+   "from_genomes": 3,
+   "atg_fraction_at_the_cds_offset": 0.8999,
+   "reading": "the comparator's regime (0.807) reproduced on real local genomes, against 0.012-0.014 when the check reads index 0 -- the chance rate, and the exact signature that refused two Kaggle runs"
+  },
+  "token_geometry_real_tokenizer": {
+   "tokens_min": 101,
+   "tokens_median": 101,
+   "tokens_p95": 101,
+   "tokens_max": 101,
+   "spread": 0,
+   "reading": "reproduces the Kaggle-measured 101 exactly, locally, under transformers 5.14.1. Structural: every pair is 600 bp by construction and the tokenizer is k=6, so 100 content tokens plus one BOS."
+  },
+  "bos": {
+   "n_rows_with_wrong_bos": 0,
+   "bos_id": 1,
+   "bos_is_masked": true,
+   "fix": "the context half is tokenized with the tokenizer's DEFAULTS (which prepend BOS, matching generate.py:229) and the CDS half with add_special_tokens=False. tok(ctx) + tok(cds, no specials) is TOKEN-IDENTICAL to tok(ctx+cds) with defaults, so the fix adds the missing BOS without moving the mask boundary."
+  },
+  "the_two_arms_are_duration_matched_BY_MEASUREMENT": {
+   "cond": {
+    "width_tokens": 101,
+    "ctx_tokens_masked_median": 51,
+    "scored_tokens_total": 594200,
+    "pad_fraction": 0.0
+   },
+   "bare_padmasked": {
+    "width_tokens": 51,
+    "ctx_tokens_masked_median": 1,
+    "scored_tokens_total": 594200,
+    "pad_fraction": 0.0
+   },
+   "reading": "IDENTICAL scored-token totals. Conditioning changes WHAT is masked (51 vs 1) and the row width (101 vs 51) but not HOW MUCH is scored, which is what makes the contrast one-variable. Checked, not argued.",
+   "pad_fraction_0_0": "longest-padding emits NO padding here, because token counts are uniform at 101 by construction. The comparator padded to 512."
+  },
+  "import_provenance": {
+   "resolved_from": "the unpacked payload under the scratch working dir, NOT the working tree",
+   "why_it_is_checked": "dna_decode is installed EDITABLE here, so from any cwd `import dna_decode` resolves to the working tree (measured 2026-12-12). A dry-run that imported it could not reproduce the dropped-unpack() defect and would test the developer's corpus.py rather than the payload the builder embedded."
+  },
+  "max_seq_is_BOUND_to_the_measurement": {
+   "value": 101,
+   "not_128": "the first version set 128 'for headroom'. That was backwards and is recorded rather than quietly corrected: MAX_SEQ is used in exactly ONE place, as the truncation-refusal threshold, and never to set the padded width (padding is 'longest'). So headroom does not cost nothing -- it costs the SIGNAL. At 128 a corpus whose pairs tokenized to 120 would train silently with the geometry assumption broken; at 101 it REFUSES.",
+   "measured_n_truncated_at_101": 0
+  },
+  "step_cap": {
+   "value": 6792,
+   "meaning": "the comparator's optimizer-step count, shared by BOTH training arms -- the matched-duration contract that makes conditioning the only variable",
+   "verified_once_uncapped": "the dry-run executed all 6792 steps in 108 s before CDS_MAX_STEPS was introduced, so the cap logic is confirmed at its real value and not merely at 24"
+  }
+ },
+ "NO_KAGGLE_SUBMISSION_WAS_MADE": {
+  "status": true,
+  "evidence": "no new slug exists; the three kernels were emitted and driven LOCALLY only. The whole point of the plan is that the next push is the first one it makes."
+ },
+ "honest_limits": [
+  "SCOPE: the harness covers steps 0-7 -- mount, payload, imports, eval reference, corpus build, manifest geometry, frame rail, tokenization, BOS, loss masking, the training loop, the save/merge call surface, the scoring grid's ORDER and completeness manifest, and the verdict's keying and arithmetic. What it does NOT cover is the real falsifier invocation inside run_arm (limit 9 below) and the peft dispatch guard when peft is absent locally (limit 2). A green dry-run does NOT mean the arm will produce a correct verdict; it means the kernel runs end to end without dying on plumbing.",
+  "peft is NOT a declared dependency of this project and is absent on this host, so the LoRA dispatch guard -- which exists because a peft dispatcher failure killed a run in 2026-10 AFTER the model download -- was NOT exercised. On a box with peft it runs as on Kaggle.",
+  "NO TIMING FIGURE from this run means anything. The forward is a 0.27M-parameter stub on CPU and the step count is capped at 24. The real rate comes from the sizing probe's T4 grid, not from here.",
+  "The eval reference is a SUBSTITUTE: the real MG1655 GCF_000005845.2 is not in this host's refseq cache, so a different cached genome is staged under that filename to exercise the copy path. Plumbing only, and no dry-run number is a statement about MG1655.",
+  "3 genomes, not the 18-species Kaggle corpus. Corpus COMPOSITION is therefore not tested; the corpus floor of 5000 sequences is cleared at 11,884 so every rail ran at full strength rather than being relaxed for the dry-run.",
+  "TOKENIZER VERSION SKEW IS REAL AND UNRESOLVED. Local transformers is 5.14.1; the Kaggle run reported 5.20.2. This bounds LOCAL agreement between training and inference, not remote agreement.",
+  "Three of the four replayed defects are ones that ALREADY HAPPENED, and the fourth (BOS) is one this plan introduced the rail for. Catching a known defect is weaker evidence than catching an unknown one, and nothing here shows the harness would catch a fifth of a different shape.",
+  "THE REMOTE STEP-COUNT BRANCH IS STILL UNTAKEN LOCALLY. On Kaggle STEP_CAP binds at 6792 and the rate gate is skipped; locally MAX_STEPS_DRYRUN binds at 24 first. The ordering was read and the arithmetic checked, but the branch itself has not been EXECUTED under remote conditions.",
+  "THE REAL FALSIFIER INVOCATION INSIDE run_arm IS STILL UNEXERCISED. The scoring grid, its order, its completeness manifest and the verdict arithmetic all run locally now, but the actual sampling-and-scoring call is replaced by a canned result. A green dry-run says the kernel runs end to end without dying on plumbing; it says nothing about whether the falsifier scores correctly."
+ ],
+ "defects_this_step_found_in_the_harness_itself": [
+  "The driver reported VERDICT: OK / exit 0 for a cond-kernel run that had printed '=== ERROR in 0.0 min ===' two lines earlier, because that kernel's main() catches its exception and returns, so the PROCESS exits 0. Branching on the exit code alone was a fail-open in the very harness built to close fail-opens. It now fails closed on the kernel's own recorded status: only COMPLETE passes, and an absent or unrecognised status is a failure rather than a default pass.",
+  "The stub model lacked save_pretrained and merge_and_unload, so the training path died after training. It now writes a MARKER file rather than weights -- a stub's weights are meaningless and persisting them would invite someone to score them."
+ ],
+ "THE_PRIMARY_SIGNAL_four_defects_replayed_both_ways": {
+  "method": "each defect reintroduced into a TEMPORARY COPY of the probe template, emitted to a scratch kernel name, driven through the harness, then the copy and the scratch kernel deleted. The real templates and the real emitted kernels were never modified.",
+  "result": "4 of 4 CAUGHT; corrected baseline passes BEFORE and the restored template passes AFTER, so each is proven in both directions rather than asserted",
+  "detail": {
+   "0_baseline_corrected": {
+    "exit": 0,
+    "verdict": "OK",
+    "kernel_status": "COMPLETE",
+    "wall_seconds": 21.88,
+    "PASSES": true
+   },
+   "1_dropped_unpack": {
+    "historical": "glm-cds-sizing-probe-v1 ERRORed at 33 s with ModuleNotFoundError for glm_generator_falsifier: a rewritten main() dropped unpack(), the call that extracts the payload onto sys.path.",
+    "expectation": "non-zero exit; the harness must not report OK",
+    "exit": 4,
+    "verdict": "KERNEL_ERROR",
+    "kernel_status": "ERROR",
+    "refusal": null,
+    "invariant_failures": [
+     "the kernel did not record `dna_decode_resolved_from`, so this run cannot show it used the unpacked payload rather than the editable working tree"
+    ],
+    "kernel_error": "ModuleNotFoundError(\"No module named 'glm_generator_falsifier'\")",
+    "CAUGHT": true
+   },
+   "2_frame_check_at_index_0": {
+    "historical": "v2 and v3 both REFUSED (37 s, 45 s) reading ATG at index 0 of a conditioned pair whose CDS starts at index 300 -- 1.4%, almost exactly 1/64, against the comparator's 80.7%.",
+    "expectation": "REFUSED by the frame rail (exit 3) OR an invariant failure -- never OK",
+    "exit": 3,
+    "verdict": "REFUSED",
+    "kernel_status": "REFUSED",
+    "refusal": "REFUSE: only 1.8% of sequences start with ATG. A frame-aligned CDS set should be heavily ATG-initiated, so this signals a phase or strand fault in extraction. Refusing rather than training on a corpus whose frame is wrong -- the one variable this arm measures.",
+    "invariant_failures": [],
+    "kernel_error": null,
+    "CAUGHT": true
+   },
+   "4_bos_dropped_on_the_context_half": {
+    "historical": "THE Arm-A blocker itself, and the only one of the four that has never been shown firing. generate.py:229 tokenizes every prompt with the tokenizer's DEFAULTS, and this tokenizer sets add_bos_token=True, so inference always supplies a leading BOS. Trained without one, the model never sees the token that leads every prompt it is asked to continue. Green is not evidence a rail works.",
+    "expectation": "REFUSED by the BOS rail (exit 3) -- never OK",
+    "exit": 3,
+    "verdict": "REFUSED",
+    "kernel_status": "REFUSED",
+    "refusal": "REFUSE: 11884 of 11884 rows do not carry exactly one BOS at position 0. Training and inference would disagree on the leading token: generate.py tokenizes every prompt with the tokenizer's defaults, and this tokenizer sets add_bos_token=True, so a model trained without BOS never sees the token that leads every prompt it is asked to continue.",
+    "invariant_failures": [],
+    "kernel_error": null,
+    "CAUGHT": true
+   },
+   "3_corpus_bp_from_bare_formula": {
+    "historical": "the committed artifact reports corpus_bp 17,657,400 for a corpus file of 35,373,658 bytes, because the probe inherited the comparator's corpus_bp = len(seqs) * LENGTH while its rows are CONTEXT+LENGTH long.",
+    "expectation": "caught by assert_manifest_matches_corpus -- never OK",
+    "exit": 4,
+    "verdict": "KERNEL_ERROR",
+    "kernel_status": "ERROR",
+    "refusal": null,
+    "invariant_failures": [
+     "manifest-vs-corpus: corpus_bp MISMATCH: manifest claims 3,565,200 bp, the corpus file holds 7,130,400 content bytes (difference +3,565,200). geometry.pair_bp=600 geometry.cds_offset=300. A conditioned corpus has rows of context+length bases; computing corpus_bp as n_sequences * length is the bare-CDS comparator's formula and under-reports it."
+    ],
+    "kernel_error": "ValueError(\"corpus_bp MISMATCH: manifest claims 3,565,200 bp, the corpus file holds 7,130,400 content bytes (difference +3,565,200). geometry.pair_bp=600 geometry.cds_offset=300. A conditioned corpus has rows of context+length bases; computing corpus_bp as n_sequences * length is the bare-CDS comparator's formula and under-reports it.\")",
+    "CAUGHT": true
+   },
+   "4_restored": {
+    "exit": 0,
+    "verdict": "OK",
+    "PASSES": true
+   }
+  },
+  "why_both_ways_matters": "a harness that has not reproduced a past failure is not evidence against the next one, and a harness that fails on everything is not evidence of anything.",
+  "the_exit_code_split_WORKED": "defect 2 is a RAIL and returned 3; defects 1 and 3 are errors and returned 4. Two of the four Kaggle runs were correctly stopped by rails, and that distinction is preserved rather than flattened into 'failed'.",
+  "the_fourth_was_added_because_green_is_not_evidence": "defects 1-3 are the three that already happened on Kaggle. The BOS mismatch -- THE Arm-A blocker, and the thing Step 4 exists to fix -- had only ever been observed GREEN through the harness, which shows the fix works and says nothing about whether the RAIL works. Dropping add_special_tokens from the context half makes it fire: exit 3, all 11,884 rows named, and the message states the mechanism (generate.py tokenizes prompts with defaults, this tokenizer sets add_bos_token=True, so a model trained without BOS never sees the token leading every prompt it is asked to continue)."
+ },
+ "guards_added_after_an_adversarial_read_of_the_committed_step": {
+  "why": "the committed Step 5 was sound; these close gaps the dry-run itself could not reach, because the harness stops before scoring and the laptop never takes the remote branch",
+  "1_the_control_arm_was_the_one_a_budget_cut_would_delete": {
+   "mechanism": "step6_score iterated ARM-MAJOR (base, cond, control) and `return`s on a budget cut, and that return is NORMAL -- so main() went on to set status COMPLETE. A run that scored base and cond and dropped the control entirely would have reported COMPLETE while containing no contrast at all.",
+   "fix": "the grid is now SEED-MAJOR, so a cut costs SEEDS evenly across all arms (less power) instead of an ARM (no design). Degrade the power, never the design. Plus an expected-cell manifest declared before scoring starts and a status of INCOMPLETE_SCORING when cells are missed."
+  },
+  "2_the_budget_arithmetic_is_tight_and_nobody_had_done_it": {
+   "derivation": "glm-cds-capacity-v1's own log shows its rate gate capped training at 6792 steps x 1.709 s/step = 193.5 min, leaving 236.5 min of its 430 min budget, in which it COMPLETED a 20-cell grid -- so a cell costs AT MOST 11.8 min. This kernel's grid is 30 cells (3 arms), so <= 355 min, and two arms at 41.0 min each (0.3618 s/step under longest-padding) gives a worst case of ~437 min against 430.",
+   "why_it_RECORDS_instead_of_REFUSING": "that is an UPPER bound, not a measurement -- nothing in this repo had ever recorded what a scoring cell costs, and the comparator may have finished early. Refusing on a worst case would block work that very likely fits. The projection is noted, the seed-major order makes a shortfall graceful, and the completeness guard catches a real one.",
+   "and_it_now_MEASURES": "step6_score records per-cell minutes (scoring_cell_minutes), so the first real run replaces this inference with a number."
+  },
+  "3_the_rate_gate_ordering_was_checked_and_is_FINE": "the step-count chain is `if MAX_STEPS_DRYRUN / elif STEP_CAP < total / elif projected > 0.45*budget`, so when STEP_CAP binds the rate gate never runs -- which looked like a way for 6792 to be overridden upward. Measured: at 0.3618 s/step the uncapped 17,826 steps project to 107.5 min, under the gate's 193.5 min threshold, so the gate would not have fired either way and STEP_CAP binds correctly. Recorded as checked, not assumed.",
+  "4_the_truncation_threshold_is_now_PER_ARM": "MAX_SEQ=101 is exact for the conditioned arm but left the bare arm (51 tokens wide) 50 tokens of slack -- the very headroom the no-headroom argument rejects, hidden behind a constant that is correct for the OTHER arm. max_seq_for_arm derives it from the same structural fact the measurement confirmed (k=6 non-overlapping, so N bases -> N/6 tokens, plus one BOS): 300/6+300/6+1=101 and 0/6+300/6+1=51, both matching measured widths.",
+  "5_the_staleness_check_named_ONE_of_three_kernels": "which is the shape of the v3 defect itself -- a fix applied to one file with the test naming the file just edited, so the sibling shipped broken. Now parametrized over all three template/kernel pairs, with a non-vacuity test that the covered set equals the kernels actually on disk. It caught a genuinely stale cond kernel on its first run.",
+  "6_a_test_failed_for_the_wrong_reason_and_was_moved_to_the_AST": "test_each_arm_trains_from_a_FRESH_base_model sliced main() between the substrings 'for _arm in TRAIN_ARMS:' and 'step6_score'. A new COMMENT mentioning step6_score above the loop moved the end boundary before the start, the slice became '', and the test failed with 'the base model must be re-loaded inside the arm loop' on code where it still was. A right verdict for a wrong reason routes the reader to the loop instead of to the test. Now reads the AST, where a comment cannot move a structural fact, plus a non-vacuity test that a hoisted load is detectable.",
+  "7_a_stale_cap_claim_in_three_files": "`TIME_BUDGET_MIN = 430.0  # hard self-budget, well under the ~9 h GPU cap` restated the exact claim Step 6 had just retracted as UNRESOLVED, in all three templates. A correction has to reach every surface that restates the claim, so all three now carry the verified facts instead (30.0 h weekly quota; longest completed session 8.57 h, self-terminated at its own 8.0 h design ceiling, hence a LOWER bound).",
+  "8_the_scoring_plumbing_is_now_EXERCISED_not_skipped": {
+   "why_it_mattered_most": "step6_score and step7_verdict were BOTH edited by Step 4 (multi-arm merged_paths, the primary-label contract) and neither had ever run. That is the one place a defect costs hours of remote quota instead of seconds. 'A stub's samples are noise' is a reason to distrust the VERDICT, not a reason to leave the PLUMBING unrun.",
+   "how": "_stub_arm_result returns a canned result shaped exactly like run_arm's, deterministic in (label, natural_set, seed), with values chosen to drive step7 down its real branches -- five seeds, a model/null gap, a separating control set.",
+   "measured_end_to_end": {
+    "status": "COMPLETE",
+    "verdict": "SYNTHETIC_DRYRUN:FRAME_CAPACITY_DEMONSTRATED",
+    "scoring_expected": {
+     "n_cells": 30,
+     "arms": [
+      "base",
+      "finetuned",
+      "finetuned_bare_padmasked"
+     ]
+    },
+    "cells_scored": 30,
+    "cells_missed": 0,
+    "summary_keys": [
+     "base/cds",
+     "base/cds_frameshift1",
+     "finetuned/cds",
+     "finetuned/cds_frameshift1",
+     "finetuned_bare_padmasked/cds",
+     "finetuned_bare_padmasked/cds_frameshift1"
+    ]
+   },
+   "THE_PREFIX_COLLISION_CONCERN_IS_EMPIRICALLY_DEAD": "step7_verdict grades summary.get('finetuned/cds') by EXACT key, and the measured summary carries 'finetuned/cds' and 'finetuned_bare_padmasked/cds' as six distinct entries. The control arm cannot fold into the primary arm, and that is now observed rather than argued.",
+   "the_verdict_cannot_be_mistaken_for_a_result": "any run whose scoring came from the stub stamps the verdict 'SYNTHETIC_DRYRUN:' and sets VERDICT_IS_NOT_A_RESULT, and prints a line saying so. Exercising the arithmetic and publishing a number are different things."
+  },
+  "9_the_completeness_guard_was_SHOWN_to_fire": {
+   "why": "a guard that has never rejected anything is a guard nobody has tested. The whole point of guard 1 is a case that had never occurred locally.",
+   "method": "a temporary copy of the cond template with TIME_BUDGET_MIN lowered to 0.4 min, so the cut fires PARTWAY THROUGH the grid rather than before it starts; emitted to a scratch kernel name and deleted afterwards (verified gone).",
+   "result": {
+    "kernel_status": "INCOMPLETE_SCORING",
+    "driver_verdict": "STATUS_NOT_COMPLETE:INCOMPLETE_SCORING",
+    "exit": 4
+   },
+   "it_proves_two_things_at_once": "the kernel refuses to call a short grid COMPLETE, AND the driver's fail-closed `status != COMPLETE` branch fires -- one of the two driver verdicts that had never been reached by any real run."
+  },
+  "10_the_driver_could_exit_OUTSIDE_its_own_contract": {
+   "found_by": "the /test-epilogue epilogue agent, 2026-12-12",
+   "mechanism": "assert_manifest_matches_corpus did int(manifest['corpus_bp']), which raises TypeError on a JSON \"corpus_bp\": null -- an ordinary way for an interrupted kernel to leave the field. check_invariants caught only ValueError, so the TypeError escaped main() and the process exited 1: a code the exit-code docstring does not define, which a caller branching on 3-vs-4 reads as neither a fired rail nor a harness fault.",
+   "fixed_at_both_levels_on_purpose": {
+    "helper": "raises the type its own docstring promises for every malformed shape -- null, unparseable string, list, dict, arbitrary object -- each verified",
+    "driver": "treats ANY exception from an invariant check as a harness fault, because the next invariant will have its own error types and a handler listing them one at a time goes stale the moment someone adds a check. The crash is still REPORTED, with its type and labelled a harness fault, so it is never silence."
+   },
+   "the_agents_reason_for_not_fixing_it_did_not_hold": "it reported rather than fixed because the fix belongs in dna_decode/glm/corpus.py, which is payload-embedded, so editing stales all three emitted kernels and trips the drift test. But re-emitting is ONE command and the drift test exists precisely to force it -- the friction is the feature, not a reason to leave a defect in.",
+   "re_verified": "all three dry-runs green after the change: probe 21.8 s, capacity 31.3 s, cond 49.5 s"
+  },
+  "11_the_sizing_probe_pin_grepped_SOURCE_TEXT_and_cost_two_rounds": {
+   "what_happened": "removing the two adapter-persisting methods left a comment explaining their absence which NAMED them, so the substring pin stayed red and the explanation re-broke the thing it explained. The reflex that follows is to keep rephrasing until the grep goes quiet -- editing prose to satisfy a check asking the wrong question.",
+   "the_right_level": "the invariant is behavioural: nothing DEFINES and nothing CALLS either method. Both are structural facts, asserted against the parse tree where a comment cannot reach them.",
+   "the_payoff_is_the_proof": "the honest comment naming both methods is restored, so the source text now CONTAINS them: the old substring pin would be RED and the AST pin is green. The discrimination is shown on the real file, not only on synthetic trees.",
+   "third_recurrence": "this repo already records two instances of the same lesson in memory/feedback_assert_structural_facts_at_the_structures_level.md"
+  }
+ },
+ "CORRECTION_2026-12-12_this_file_contradicted_itself_about_its_own_coverage": {
+  "what_was_wrong": "honest_limits[0] read 'the harness covers steps 0-5 ... It does NOT cover step6_score or step7_verdict' while the SAME file recorded covered_steps '0-7' and guard 8's measured_end_to_end showed 30 of 30 cells scored at status COMPLETE.",
+  "how_it_happened": "the limit was TRUE when written at commit fca2e6e9 and was not revised when 5dcc3690 extended the coverage to the scoring half. A limit is a claim with a timestamp, and widening what a thing covers is precisely the edit that invalidates the limit recording what it does not.",
+  "why_it_matters_more_than_an_ordinary_typo": "this file is the authoritative record of the run, and the contradiction pointed in the SAFE direction -- it under-claimed -- which is why nothing broke and also why nothing caught it. Under-claiming is as much a trust-surface falsehood as over-claiming, and this repo has the same pattern on record for the `forward` cell and the `--help` over-claim: a document drifting out of step with the enforced behaviour it describes.",
+  "found_by": "the /retrospective epilogue agent reading the artifact against its own git history, not by any test -- nothing checks a JSON artifact for internal consistency."
+ }
+}

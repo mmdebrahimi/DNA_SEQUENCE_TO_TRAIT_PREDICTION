@@ -1,0 +1,57 @@
+{
+  "schema": "encode-tiled-confound-probe-v1",
+  "date": "2026-12-01",
+  "question": "Does the ENCODE tiled-in-locus design have a locus main effect worth cancelling, where region-grouped lentiMPRA has 1.3-2.9% at every scale?",
+  "design": {
+    "bin_bp": 200,
+    "region_bp": 100000,
+    "row": "(bin, track) -- sequence varies across bins, tissue across tracks",
+    "n_rows": 1350000,
+    "n_regions": 90,
+    "n_tracks": 30,
+    "n_bins_dropped_below_25_tracks": 0
+  },
+  "region_grouping": {
+    "grouping": "region (the bar's locus)",
+    "n_groups": 90,
+    "eta_squared_observed": 0.021496,
+    "eta_squared_null_mean": 6.4e-05,
+    "eta_squared_null_max": 8.6e-05,
+    "excess_over_null": 0.021432,
+    "exceeds_null_max": true
+  },
+  "track_grouping": {
+    "grouping": "track (tissue)",
+    "n_groups": 30,
+    "eta_squared_observed": 0.00235,
+    "eta_squared_null_mean": 2.3e-05,
+    "eta_squared_null_max": 3.7e-05,
+    "excess_over_null": 0.002327,
+    "exceeds_null_max": true
+  },
+  "verdict": "REGION_CONFOUND_COMPARABLE_TO_LENTIMPRA",
+  "vocabulary_frozen_before_any_encode_number": [
+    "NO_REGION_CONFOUND",
+    "REGION_CONFOUND_COMPARABLE_TO_LENTIMPRA",
+    "REGION_CONFOUND_MODESTLY_LARGER_THAN_LENTIMPRA",
+    "REGION_CONFOUND_MATERIALLY_LARGER_THAN_LENTIMPRA"
+  ],
+  "bands_are_materiality_not_detectability": "detectability is near-automatic at this n, so the bands compare the EXCESS against lentiMPRA's measured excess at the same 100 kb scale; >=3x materially larger, >=1.5x modestly larger, below that comparable",
+  "lentimpra_excess_at_100kb": 0.0208,
+  "encode_region_excess": 0.021432,
+  "ratio_to_lentimpra": 1.03,
+  "track_effect_dominates_region_effect": false,
+  "why_that_matters": "the bar conditions on LOCUS alone. If the TRACK main effect is the larger confound, a region-conditioned statistic cancels the smaller of two and the larger one survives into the result.",
+  "cost": {
+    "n_range_requests": 20385,
+    "elapsed_s": 7087.2,
+    "checkpoint": "wiki\\.encode_tiled_checkpoint.jsonl"
+  },
+  "honest_limits": [
+    "NO SEQUENCE. There is no hg38 FASTA on this host, so no GC or k-mer feature was computed and NO predictor was scored. This measures substrate STRUCTURE only; a positive result says the substrate could support the arm's statistic, never that a model would pass it.",
+    "H3K27ac signal in a 200 bp bin is a correlative chromatin mark, not the causal reporter activity lentiMPRA measures. The two substrates are not interchangeable and the comparison is of STRUCTURE, not of biology.",
+    "Most bins in a 100 kb window are inactive background, so within-region variation here is substantially 'is this bin in a peak', an easier question than ranking elements.",
+    "Regions are evenly spaced interior windows derived from each file's own chromosome sizes -- a coverage sample, NOT regulatory elements.",
+    "eta-squared is variance-explained and the bar uses Spearman; they move together in direction but are not on one scale."
+  ]
+}

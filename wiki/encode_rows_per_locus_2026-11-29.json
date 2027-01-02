@@ -1,0 +1,1955 @@
+{
+  "record": "encode-rows-per-locus-v1",
+  "date": "2026-11-29",
+  "question": "On the real ENCODE multi-biosample substrate, how many usable rows does a locus carry, and does that reach the frozen minimum_rows_per_locus?",
+  "substrate": "ENCODE H3K27ac signal-p-value bigWigs, 30 donor-distinct tissue tracks",
+  "manifest_source": "scripts/kaggle/encode_h3k27ac_signal_probe.py::TRACK_ROWS",
+  "bar_floor": 30,
+  "n_tracks_attempted": 30,
+  "n_tracks_ok": 30,
+  "margin_above_floor": 0,
+  "max_rows_observed": 30,
+  "rows_per_locus": {
+    "chr1:62239105-62240105": 30,
+    "chr1:124478211-124479211": 30,
+    "chr1:186717316-186718316": 30,
+    "chr2:60548382-60549382": 30,
+    "chr2:121096764-121097764": 30,
+    "chr2:181645146-181646146": 30,
+    "chr7:39836493-39837493": 30,
+    "chr7:79672986-79673986": 30,
+    "chr7:119509479-119510479": 30
+  },
+  "across_track": {
+    "chr1:62239105-62240105": {
+      "n_values": 30,
+      "mean_of_means": 0.20019516092132544,
+      "sd_across_tracks": 0.17942780628517255,
+      "min": 0.02029974003462121,
+      "max": 0.7221854154393077
+    },
+    "chr1:124478211-124479211": {
+      "n_values": 30,
+      "mean_of_means": 0.14873533561555669,
+      "sd_across_tracks": 0.20217444698549242,
+      "min": 0.009569999761879444,
+      "max": 1.0658899545669556
+    },
+    "chr1:186717316-186718316": {
+      "n_values": 30,
+      "mean_of_means": 0.3177785850540405,
+      "sd_across_tracks": 0.41579176824929776,
+      "min": 0.023194190304377117,
+      "max": 2.309121789216995
+    },
+    "chr2:60548382-60549382": {
+      "n_values": 30,
+      "mean_of_means": 3.7689387032716146,
+      "sd_across_tracks": 4.031972941178129,
+      "min": 0.10048544019740074,
+      "max": 18.60124870634079
+    },
+    "chr2:121096764-121097764": {
+      "n_values": 30,
+      "mean_of_means": 0.20982307787366639,
+      "sd_across_tracks": 0.19697358195955758,
+      "min": 0.028476800348376855,
+      "max": 1.0658899545669556
+    },
+    "chr2:181645146-181646146": {
+      "n_values": 30,
+      "mean_of_means": 0.18040829901134275,
+      "sd_across_tracks": 0.19346070155728243,
+      "min": 0.04498311988729983,
+      "max": 1.050480240613222
+    },
+    "chr7:39836493-39837493": {
+      "n_values": 30,
+      "mean_of_means": 0.23367742524840746,
+      "sd_across_tracks": 0.21100482708415955,
+      "min": 0.032693829959192955,
+      "max": 1.0658899545669556
+    },
+    "chr7:79672986-79673986": {
+      "n_values": 30,
+      "mean_of_means": 0.2775817245797822,
+      "sd_across_tracks": 0.31169390567196026,
+      "min": 0.03663116980304767,
+      "max": 1.55562744769454
+    },
+    "chr7:119509479-119510479": {
+      "n_values": 30,
+      "mean_of_means": 0.1840109474532275,
+      "sd_across_tracks": 0.18111807430068744,
+      "min": 0.006360349874892563,
+      "max": 0.958541463315487
+    }
+  },
+  "floor_semantics": {
+    "floor": 30,
+    "n_loci_probed": 9,
+    "n_loci_clearing_floor": 9,
+    "n_loci_below_floor": 0,
+    "loci_clearing_floor": [
+      "chr1:124478211-124479211",
+      "chr1:186717316-186718316",
+      "chr1:62239105-62240105",
+      "chr2:121096764-121097764",
+      "chr2:181645146-181646146",
+      "chr2:60548382-60549382",
+      "chr7:119509479-119510479",
+      "chr7:39836493-39837493",
+      "chr7:79672986-79673986"
+    ],
+    "loci_below_floor": [],
+    "global_refusal_semantics": {
+      "rule": "any locus below the floor refuses the entire measurement",
+      "implemented_by": "dna_decode.eval.regulatory_metric.regulatory_association",
+      "verdict": "SCORED"
+    },
+    "filter_semantics": {
+      "rule": "loci below the floor are dropped; the remainder is scored",
+      "described_by": "the bar's honest_limits_fixed_in_advance: 'may reduce usable loci'",
+      "verdict": "SCORED",
+      "n_loci_scored": 9
+    }
+  },
+  "degenerate_loci_zero_across_track_sd": [],
+  "floor_reachable": true,
+  "verdict": "FLOOR_REACHABLE",
+  "loci": [
+    {
+      "locus_id": "chr1:62239105-62240105",
+      "chrom": "chr1",
+      "start": 62239105,
+      "end": 62240105
+    },
+    {
+      "locus_id": "chr1:124478211-124479211",
+      "chrom": "chr1",
+      "start": 124478211,
+      "end": 124479211
+    },
+    {
+      "locus_id": "chr1:186717316-186718316",
+      "chrom": "chr1",
+      "start": 186717316,
+      "end": 186718316
+    },
+    {
+      "locus_id": "chr2:60548382-60549382",
+      "chrom": "chr2",
+      "start": 60548382,
+      "end": 60549382
+    },
+    {
+      "locus_id": "chr2:121096764-121097764",
+      "chrom": "chr2",
+      "start": 121096764,
+      "end": 121097764
+    },
+    {
+      "locus_id": "chr2:181645146-181646146",
+      "chrom": "chr2",
+      "start": 181645146,
+      "end": 181646146
+    },
+    {
+      "locus_id": "chr7:39836493-39837493",
+      "chrom": "chr7",
+      "start": 39836493,
+      "end": 39837493
+    },
+    {
+      "locus_id": "chr7:79672986-79673986",
+      "chrom": "chr7",
+      "start": 79672986,
+      "end": 79673986
+    },
+    {
+      "locus_id": "chr7:119509479-119510479",
+      "chrom": "chr7",
+      "start": 119509479,
+      "end": 119510479
+    }
+  ],
+  "tracks": [
+    {
+      "file_accession": "ENCFF450ZHL",
+      "biosample_accession": "ENCBS984LMH",
+      "donor_accession": "ENCDO271OUW",
+      "tissue_term": "coronary artery",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 143,
+      "total_summary_valid_count": 3097339813,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.021317940102075227,
+          "covered_bases": 1000,
+          "sd_within_window": 0.007569825371866814
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.025129999965429306,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.05871306054573506,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09268165097099126
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.4291236894521862,
+          "covered_bases": 1000,
+          "sd_within_window": 0.34629524003955053
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.04487090952694416,
+          "covered_bases": 1000,
+          "sd_within_window": 0.055664769270455106
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.09975396067649125,
+          "covered_bases": 1000,
+          "sd_within_window": 0.10525322589932685
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.041607710437849166,
+          "covered_bases": 1000,
+          "sd_within_window": 0.03296571358072571
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.10024672958999872,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11014874715482992
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.06350475026993081,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0579273017077568
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 191207
+    },
+    {
+      "file_accession": "ENCFF421AWA",
+      "biosample_accession": "ENCBS990XOM",
+      "donor_accession": "ENCDO845WKR",
+      "tissue_term": "transverse colon",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 160,
+      "total_summary_valid_count": 3097823056,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.22890289023239166,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2510416373539226
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.03985436051338911,
+          "covered_bases": 1000,
+          "sd_within_window": 0.037167992116472606
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.1969884901205078,
+          "covered_bases": 1000,
+          "sd_within_window": 0.21869976486585152
+        },
+        "chr2:60548382-60549382": {
+          "mean": 18.60124870634079,
+          "covered_bases": 1000,
+          "sd_within_window": 9.437467482110668
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.030538259578461294,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0405973933048827
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.3096045102106873,
+          "covered_bases": 1000,
+          "sd_within_window": 0.31094783345110133
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.066637299421418,
+          "covered_bases": 1000,
+          "sd_within_window": 0.076511132348357
+        },
+        "chr7:79672986-79673986": {
+          "mean": 1.55562744769454,
+          "covered_bases": 1000,
+          "sd_within_window": 1.3461854566138771
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.2090045823631808,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1947585551881258
+        }
+      },
+      "http_requests": 41,
+      "bytes_read": 216340
+    },
+    {
+      "file_accession": "ENCFF106CEF",
+      "biosample_accession": "ENCBS972VPQ",
+      "donor_accession": "ENCDO711IWZ",
+      "tissue_term": "thymus",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 122,
+      "total_summary_valid_count": 3095886757,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.11764423102419823,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11373689641040328
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.08895000070333481,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.15389713126607238,
+          "covered_bases": 1000,
+          "sd_within_window": 0.17299971878099477
+        },
+        "chr2:60548382-60549382": {
+          "mean": 5.3474292662143705,
+          "covered_bases": 1000,
+          "sd_within_window": 5.734091135584156
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.1711432004496455,
+          "covered_bases": 1000,
+          "sd_within_window": 0.17582232994410826
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.11798952037323034,
+          "covered_bases": 1000,
+          "sd_within_window": 0.10649153167889015
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.1751686398293823,
+          "covered_bases": 1000,
+          "sd_within_window": 0.22259877203086548
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2555255415691063,
+          "covered_bases": 1000,
+          "sd_within_window": 0.27484292640061136
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.2511236788295209,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2689038213160849
+        }
+      },
+      "http_requests": 36,
+      "bytes_read": 197330
+    },
+    {
+      "file_accession": "ENCFF794BTN",
+      "biosample_accession": "ENCBS706YBS",
+      "donor_accession": "ENCDO150YZC",
+      "tissue_term": "chorionic villus",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 133,
+      "total_summary_valid_count": 3096957821,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.17795299693383276,
+          "covered_bases": 1000,
+          "sd_within_window": 0.19810750060563745
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.09307000041007996,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.2639777863044292,
+          "covered_bases": 1000,
+          "sd_within_window": 0.33091844916425733
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.510138373285532,
+          "covered_bases": 1000,
+          "sd_within_window": 0.5711658843832885
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.33062723186798393,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1991447821512802
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.20575200164504348,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3126990539006502
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.11402506968006491,
+          "covered_bases": 1000,
+          "sd_within_window": 0.15183939268375576
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.07564437995292246,
+          "covered_bases": 1000,
+          "sd_within_window": 0.05864367869189396
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.14288738052360714,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1643119102249517
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 187931
+    },
+    {
+      "file_accession": "ENCFF461WRX",
+      "biosample_accession": "ENCBS952IFF",
+      "donor_accession": "ENCDO451RUA",
+      "tissue_term": "tibial nerve",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 147,
+      "total_summary_valid_count": 3097431455,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.19598209946975112,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2142904230252927
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.011049999855458736,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.3000134749051649,
+          "covered_bases": 1000,
+          "sd_within_window": 0.4780553402227658
+        },
+        "chr2:60548382-60549382": {
+          "mean": 5.795378915905952,
+          "covered_bases": 1000,
+          "sd_within_window": 2.74700235893571
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.2583955843839794,
+          "covered_bases": 1000,
+          "sd_within_window": 0.20727532384683245
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.07791321006853832,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11846367176346603
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.4288540120311081,
+          "covered_bases": 1000,
+          "sd_within_window": 0.48273418248115474
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.18608965974673627,
+          "covered_bases": 1000,
+          "sd_within_window": 0.18707707480821076
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.14071520876768046,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1599635214721962
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 199109
+    },
+    {
+      "file_accession": "ENCFF674ECS",
+      "biosample_accession": "ENCBS832JNE",
+      "donor_accession": "ENCDO724KBU",
+      "tissue_term": "stomach smooth muscle",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 144,
+      "total_summary_valid_count": 3097192426,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.056529998779296875,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.056529998779296875,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.023194190304377117,
+          "covered_bases": 1000,
+          "sd_within_window": 0.041686555099962753
+        },
+        "chr2:60548382-60549382": {
+          "mean": 12.240053315639496,
+          "covered_bases": 1000,
+          "sd_within_window": 11.79866160883751
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.08159265851974487,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09665552380192544
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.04866867064591497,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06783672400391495
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.2135531203862047,
+          "covered_bases": 1000,
+          "sd_within_window": 0.23112991173163241
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2649988778349944,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3188457683362945
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.006360349874892563,
+          "covered_bases": 1000,
+          "sd_within_window": 0.005669171853930564
+        }
+      },
+      "http_requests": 33,
+      "bytes_read": 187244
+    },
+    {
+      "file_accession": "ENCFF116SYZ",
+      "biosample_accession": "ENCBS826CAW",
+      "donor_accession": "ENCDO017WNO",
+      "tissue_term": "skin epidermis",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 158,
+      "total_summary_valid_count": 3097815659,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.27920774700492623,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2369645705775612
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.13068271273002027,
+          "covered_bases": 1000,
+          "sd_within_window": 0.17966773755501073
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.18932251152116805,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2125104392882426
+        },
+        "chr2:60548382-60549382": {
+          "mean": 7.432452395915985,
+          "covered_bases": 1000,
+          "sd_within_window": 4.9211995518822205
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.3421431856155395,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2505511394589461
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.1513104082085192,
+          "covered_bases": 1000,
+          "sd_within_window": 0.14987746489199652
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.3334034768939018,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3359365524619325
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.08586764103453606,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06815213088113578
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.24117889827303587,
+          "covered_bases": 1000,
+          "sd_within_window": 0.23971765460372252
+        }
+      },
+      "http_requests": 38,
+      "bytes_read": 205080
+    },
+    {
+      "file_accession": "ENCFF746SPP",
+      "biosample_accession": "ENCBS628VEX",
+      "donor_accession": "ENCDO058AAA",
+      "tissue_term": "adipose tissue",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 124,
+      "total_summary_valid_count": 3096030383,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.16095334251224994,
+          "covered_bases": 1000,
+          "sd_within_window": 0.005101238831831433
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.22638000547885895,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.39558579613268374,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2039557054087166
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.3292426553443074,
+          "covered_bases": 1000,
+          "sd_within_window": 0.37864432649479657
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.3851438576169312,
+          "covered_bases": 1000,
+          "sd_within_window": 0.49562052370319476
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.4537817758768797,
+          "covered_bases": 1000,
+          "sd_within_window": 0.29669886653859845
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.34520814701914787,
+          "covered_bases": 1000,
+          "sd_within_window": 0.20618147650772084
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2933246567696333,
+          "covered_bases": 1000,
+          "sd_within_window": 0.15362340358389925
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.27239745631814005,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1641921776998575
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 188942
+    },
+    {
+      "file_accession": "ENCFF650ZIC",
+      "biosample_accession": "ENCBS341OKA",
+      "donor_accession": "ENCDO424HVB",
+      "tissue_term": "ovary",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 141,
+      "total_summary_valid_count": 3097413898,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.04688450952246785,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0020087638553334154
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.0861700028181076,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.07652851159311831,
+          "covered_bases": 1000,
+          "sd_within_window": 0.01740584665579088
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.27165015909448265,
+          "covered_bases": 1000,
+          "sd_within_window": 0.29486709994312493
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.04246842949278653,
+          "covered_bases": 1000,
+          "sd_within_window": 0.03375434667079974
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.05431638902844861,
+          "covered_bases": 1000,
+          "sd_within_window": 0.033223138557213844
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.10240341244637965,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06488661113606405
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.05112252886034548,
+          "covered_bases": 1000,
+          "sd_within_window": 0.018356784756301932
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.0861700028181076,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        }
+      },
+      "http_requests": 33,
+      "bytes_read": 188725
+    },
+    {
+      "file_accession": "ENCFF914YXU",
+      "biosample_accession": "ENCBS971GGI",
+      "donor_accession": "ENCDO575WHY",
+      "tissue_term": "right lobe of liver",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 162,
+      "total_summary_valid_count": 3097903790,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.37758179049007595,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3762949480424625
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.30761574435420336,
+          "covered_bases": 1000,
+          "sd_within_window": 0.32125818784825944
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.4144379521615338,
+          "covered_bases": 1000,
+          "sd_within_window": 0.32215336925553373
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.6032598507143557,
+          "covered_bases": 1000,
+          "sd_within_window": 0.4537921861391612
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.04331375031359494,
+          "covered_bases": 1000,
+          "sd_within_window": 0.020821657208455854
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.08551915922760964,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13811961188625924
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.2124526690142229,
+          "covered_bases": 1000,
+          "sd_within_window": 0.31248861576066284
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.33448865021020174,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2758352478020529
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.21838720998179634,
+          "covered_bases": 1000,
+          "sd_within_window": 0.16331952778401224
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 198819
+    },
+    {
+      "file_accession": "ENCFF775NLA",
+      "biosample_accession": "ENCBS995IIS",
+      "donor_accession": "ENCDO070VNS",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 152,
+      "total_summary_valid_count": 3097979407,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.21389358363859357,
+          "covered_bases": 1000,
+          "sd_within_window": 0.23617849693330747
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.28837624353170394,
+          "covered_bases": 1000,
+          "sd_within_window": 0.31752882797848814
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.15240910157602047,
+          "covered_bases": 1000,
+          "sd_within_window": 0.20731618641370841
+        },
+        "chr2:60548382-60549382": {
+          "mean": 2.6736538949012756,
+          "covered_bases": 1000,
+          "sd_within_window": 1.6227765453396976
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.17174483005702496,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2120995107956639
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.07807913102582097,
+          "covered_bases": 1000,
+          "sd_within_window": 0.035923868374166855
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.14323489108332432,
+          "covered_bases": 1000,
+          "sd_within_window": 0.15616169062976132
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.3373334601256065,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2673320615300346
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.46847862501442433,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2917394715451753
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 201443
+    },
+    {
+      "file_accession": "ENCFF416LBI",
+      "biosample_accession": "ENCBS892NYC",
+      "donor_accession": "ENCDO575EGL",
+      "tissue_term": "left lung",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 165,
+      "total_summary_valid_count": 3098001066,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.1978289562575519,
+          "covered_bases": 1000,
+          "sd_within_window": 0.21213151834169425
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.22062943690363318,
+          "covered_bases": 1000,
+          "sd_within_window": 0.250705948114661
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.6089384835774545,
+          "covered_bases": 1000,
+          "sd_within_window": 0.6440508835997707
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.3550478924436029,
+          "covered_bases": 1000,
+          "sd_within_window": 0.37166952145601306
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.2897032382180914,
+          "covered_bases": 1000,
+          "sd_within_window": 0.25117926475088603
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.0928705493346788,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13269270946522313
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.3006675200695172,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2201435884055838
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2610873291511089,
+          "covered_bases": 1000,
+          "sd_within_window": 0.18600788314792727
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.12042215995193692,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08667635948052274
+        }
+      },
+      "http_requests": 40,
+      "bytes_read": 209716
+    },
+    {
+      "file_accession": "ENCFF403GQN",
+      "biosample_accession": "ENCBS842IQY",
+      "donor_accession": "ENCDO371NVV",
+      "tissue_term": "parathyroid adenoma",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 140,
+      "total_summary_valid_count": 3097336187,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.07890591059532016,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11603756750070379
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.023730000481009483,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.39979395233094694,
+          "covered_bases": 1000,
+          "sd_within_window": 0.42590174316826324
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.2930051489621401,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1983172418334361
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.28306480709055903,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2992767640503496
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.40070025027543305,
+          "covered_bases": 1000,
+          "sd_within_window": 0.23925505449307818
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.032693829959192955,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06787033725734509
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.03663116980304767,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06381885798739136
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.06513449963524182,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08825110645988468
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 194684
+    },
+    {
+      "file_accession": "ENCFF931BVK",
+      "biosample_accession": "ENCBS769QYN",
+      "donor_accession": "ENCDO267ZBN",
+      "tissue_term": "endocrine pancreas",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 58,
+      "total_summary_valid_count": 3048483321,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.7221854154393077,
+          "covered_bases": 1000,
+          "sd_within_window": 0.32319091050263354
+        },
+        "chr1:124478211-124479211": {
+          "mean": 1.0658899545669556,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.821499186784029,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2775435694418153
+        },
+        "chr2:60548382-60549382": {
+          "mean": 1.0658899545669556,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr2:121096764-121097764": {
+          "mean": 1.0658899545669556,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr2:181645146-181646146": {
+          "mean": 1.050480240613222,
+          "covered_bases": 1000,
+          "sd_within_window": 0.736926881840488
+        },
+        "chr7:39836493-39837493": {
+          "mean": 1.0658899545669556,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr7:79672986-79673986": {
+          "mean": 1.037975077331066,
+          "covered_bases": 1000,
+          "sd_within_window": 0.033431239136016734
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.958541463315487,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1670315252474513
+        }
+      },
+      "http_requests": 25,
+      "bytes_read": 156191
+    },
+    {
+      "file_accession": "ENCFF028RHD",
+      "biosample_accession": "ENCBS754FVJ",
+      "donor_accession": "ENCDO793LXB",
+      "tissue_term": "uterus",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 143,
+      "total_summary_valid_count": 3097231358,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.09637442056182773,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13465177824032862
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.01549999974668026,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.1353963591341162,
+          "covered_bases": 1000,
+          "sd_within_window": 0.16737947170261744
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.10048544019740074,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08122225081340613
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.07510924984561279,
+          "covered_bases": 1000,
+          "sd_within_window": 0.10213948285629577
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.10263398886891081,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1345897485848976
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.10792426931826049,
+          "covered_bases": 1000,
+          "sd_within_window": 0.16910807527317193
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2461511111073196,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3678543675545088
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.06810355894267558,
+          "covered_bases": 1000,
+          "sd_within_window": 0.07757390032251116
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 192755
+    },
+    {
+      "file_accession": "ENCFF230XCC",
+      "biosample_accession": "ENCBS741NCL",
+      "donor_accession": "ENCDO176AAI",
+      "tissue_term": "spinal cord",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 110,
+      "total_summary_valid_count": 3094689284,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.5839999574571848,
+          "covered_bases": 1000,
+          "sd_within_window": 0.6585095718537899
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.18623000383377075,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.3833130047470331,
+          "covered_bases": 1000,
+          "sd_within_window": 0.37324592358935166
+        },
+        "chr2:60548382-60549382": {
+          "mean": 2.9062023389702665,
+          "covered_bases": 1000,
+          "sd_within_window": 2.7275325828811807
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.1748242831933312,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1672035011987028
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.1700521585997194,
+          "covered_bases": 1000,
+          "sd_within_window": 0.17106460856041708
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.24159320627246053,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3257142656216527
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2394473183164373,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2699417184750347
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.1286251582801342,
+          "covered_bases": 1000,
+          "sd_within_window": 0.14853468087943758
+        }
+      },
+      "http_requests": 31,
+      "bytes_read": 185725
+    },
+    {
+      "file_accession": "ENCFF839HMN",
+      "biosample_accession": "ENCBS570IQU",
+      "donor_accession": "ENCDO646IOH",
+      "tissue_term": "kidney",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 148,
+      "total_summary_valid_count": 3097443414,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.6382561219930649,
+          "covered_bases": 1000,
+          "sd_within_window": 0.47889002854896184
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.19040000438690186,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.4116610779874027,
+          "covered_bases": 1000,
+          "sd_within_window": 0.45025256719734785
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.6155185287967324,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3831004178111772
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.3343495564907789,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1728213647116521
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.20923452908173204,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1620883241994041
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.2576287079192698,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11908337535056356
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.2371993271186948,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1183233662637963
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.15505792910978197,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08462524853041013
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 191334
+    },
+    {
+      "file_accession": "ENCFF619USE",
+      "biosample_accession": "ENCBS731WAW",
+      "donor_accession": "ENCDO874DHL",
+      "tissue_term": "duodenal mucosa",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 123,
+      "total_summary_valid_count": 3095751195,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.3000198664218187,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1456520950801826
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.2415899932384491,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.23198844810947775,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11268147476056105
+        },
+        "chr2:60548382-60549382": {
+          "mean": 0.857301122032106,
+          "covered_bases": 1000,
+          "sd_within_window": 0.7212053595851011
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.2284899588227272,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08301567789249156
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.2287424310259521,
+          "covered_bases": 1000,
+          "sd_within_window": 0.24267043788223705
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.12955370988696813,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0736301592547278
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.27188923000171783,
+          "covered_bases": 1000,
+          "sd_within_window": 0.15821109254652652
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.2547892178595066,
+          "covered_bases": 1000,
+          "sd_within_window": 0.10942121202195537
+        }
+      },
+      "http_requests": 36,
+      "bytes_read": 193470
+    },
+    {
+      "file_accession": "ENCFF522NPC",
+      "biosample_accession": "ENCBS647ATB",
+      "donor_accession": "ENCDO478OMA",
+      "tissue_term": "spleen",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 104,
+      "total_summary_valid_count": 3093995433,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.35370047713816166,
+          "covered_bases": 1000,
+          "sd_within_window": 0.031638253856096234
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.44029000401496887,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.3993030042946339,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09056506732217895
+        },
+        "chr2:60548382-60549382": {
+          "mean": 3.6954426176548005,
+          "covered_bases": 1000,
+          "sd_within_window": 3.5538612826018783
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.1639339194316417,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0928603504441168
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.3084340510517359,
+          "covered_bases": 1000,
+          "sd_within_window": 0.12958517336715594
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.36228927452862264,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11268036653807618
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.4347447040528059,
+          "covered_bases": 1000,
+          "sd_within_window": 0.036141685905400615
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.3993030042946339,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09056506732217895
+        }
+      },
+      "http_requests": 31,
+      "bytes_read": 183832
+    },
+    {
+      "file_accession": "ENCFF798RPA",
+      "biosample_accession": "ENCBS056PYD",
+      "donor_accession": "ENCDO826VAK",
+      "tissue_term": "adrenal gland",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 139,
+      "total_summary_valid_count": 3097352868,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.11358920506946743,
+          "covered_bases": 1000,
+          "sd_within_window": 0.038412904187862716
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.1358799934387207,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.18299414893984794,
+          "covered_bases": 1000,
+          "sd_within_window": 0.19052819361808232
+        },
+        "chr2:60548382-60549382": {
+          "mean": 6.331071171075106,
+          "covered_bases": 1000,
+          "sd_within_window": 6.782010782951107
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.08696465716417878,
+          "covered_bases": 1000,
+          "sd_within_window": 0.05574171723514504
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.07194153072312474,
+          "covered_bases": 1000,
+          "sd_within_window": 0.020405270255906206
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.050500470141880215,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06481598002980182
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.3994981664866209,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3212738542052044
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.1305265319906175,
+          "covered_bases": 1000,
+          "sd_within_window": 0.15543932866355387
+        }
+      },
+      "http_requests": 33,
+      "bytes_read": 186358
+    },
+    {
+      "file_accession": "ENCFF178APV",
+      "biosample_accession": "ENCBS987PRB",
+      "donor_accession": "ENCDO477WED",
+      "tissue_term": "heart left ventricle",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 158,
+      "total_summary_valid_count": 3097965879,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.06369425146840513,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08248504001306835
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.033274630391970275,
+          "covered_bases": 1000,
+          "sd_within_window": 0.050730613039885575
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.1899439183147624,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2579044132208253
+        },
+        "chr2:60548382-60549382": {
+          "mean": 6.43171870213747,
+          "covered_bases": 1000,
+          "sd_within_window": 3.846105314277485
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.05223725077882409,
+          "covered_bases": 1000,
+          "sd_within_window": 0.07220066143857334
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.1114731228351593,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09646815567584452
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.03794346986105666,
+          "covered_bases": 1000,
+          "sd_within_window": 0.051039303290699674
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.07876392933132592,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06808108499559291
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.04069542007293785,
+          "covered_bases": 1000,
+          "sd_within_window": 0.058101466378802695
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 192715
+    },
+    {
+      "file_accession": "ENCFF309ARG",
+      "biosample_accession": "ENCBS967JLM",
+      "donor_accession": "ENCDO830KFO",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 159,
+      "total_summary_valid_count": 3097894421,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.043291299981065096,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06568634460276966
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.06729975023679435,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08668579912123378
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.06981356042716652,
+          "covered_bases": 1000,
+          "sd_within_window": 0.07174867196862006
+        },
+        "chr2:60548382-60549382": {
+          "mean": 2.5682259002551437,
+          "covered_bases": 1000,
+          "sd_within_window": 1.908972332033245
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.29849595090420916,
+          "covered_bases": 1000,
+          "sd_within_window": 0.282724189089271
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.1689997998822946,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13464056763661525
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.13929627044964582,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13013727921077425
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.5544488313766196,
+          "covered_bases": 1000,
+          "sd_within_window": 0.43240191652942966
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.12169055103760912,
+          "covered_bases": 1000,
+          "sd_within_window": 0.18663929674382462
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 192888
+    },
+    {
+      "file_accession": "ENCFF783QPA",
+      "biosample_accession": "ENCBS966SZA",
+      "donor_accession": "ENCDO926KEV",
+      "tissue_term": "heart left ventricle",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 161,
+      "total_summary_valid_count": 3097867527,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.02029974003462121,
+          "covered_bases": 1000,
+          "sd_within_window": 0.019734448469651323
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.019063390344381332,
+          "covered_bases": 1000,
+          "sd_within_window": 0.01583382567539304
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.38448711051279677,
+          "covered_bases": 1000,
+          "sd_within_window": 0.26029009466844655
+        },
+        "chr2:60548382-60549382": {
+          "mean": 5.060633670806885,
+          "covered_bases": 1000,
+          "sd_within_window": 3.7160496991645027
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.028476800348376855,
+          "covered_bases": 1000,
+          "sd_within_window": 0.04250229762963799
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.16799001074099215,
+          "covered_bases": 1000,
+          "sd_within_window": 0.20997542547524298
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.1108559199180454,
+          "covered_bases": 1000,
+          "sd_within_window": 0.14997953732353864
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.05354399980121525,
+          "covered_bases": 1000,
+          "sd_within_window": 0.05542367286559472
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.11163966001925292,
+          "covered_bases": 1000,
+          "sd_within_window": 0.18989421091988787
+        }
+      },
+      "http_requests": 38,
+      "bytes_read": 201337
+    },
+    {
+      "file_accession": "ENCFF053LPE",
+      "biosample_accession": "ENCBS965OCN",
+      "donor_accession": "ENCDO470GFA",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 144,
+      "total_summary_valid_count": 3097709193,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.06753889844566584,
+          "covered_bases": 1000,
+          "sd_within_window": 0.004952655384079244
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.06961999833583832,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.05557314940355718,
+          "covered_bases": 1000,
+          "sd_within_window": 0.018131669025991524
+        },
+        "chr2:60548382-60549382": {
+          "mean": 3.4448724617362023,
+          "covered_bases": 1000,
+          "sd_within_window": 1.3846193850826696
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.16659176689758898,
+          "covered_bases": 1000,
+          "sd_within_window": 0.19013584902912892
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.07596084992587566,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08666221251036593
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.21950900669768453,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3295258218652652
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.12862147027812898,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1471700086181529
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.04621216969192028,
+          "covered_bases": 1000,
+          "sd_within_window": 0.011395417023540867
+        }
+      },
+      "http_requests": 38,
+      "bytes_read": 198003
+    },
+    {
+      "file_accession": "ENCFF242SBC",
+      "biosample_accession": "ENCBS959TDJ",
+      "donor_accession": "ENCDO592ZWW",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 157,
+      "total_summary_valid_count": 3097916998,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.15929245139751583,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11949568320769303
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.055329721365123985,
+          "covered_bases": 1000,
+          "sd_within_window": 0.04651288030770594
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.14604624990932644,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1702456401263507
+        },
+        "chr2:60548382-60549382": {
+          "mean": 2.960650960803032,
+          "covered_bases": 1000,
+          "sd_within_window": 1.4319769689933144
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.18348114122264086,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2807501870486931
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.11996796146035195,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09964402077733624
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.3040929632894695,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3269851455942858
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.19003362039104105,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11372861327080187
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.1892962896581739,
+          "covered_bases": 1000,
+          "sd_within_window": 0.12587412469424097
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 196018
+    },
+    {
+      "file_accession": "ENCFF219VUF",
+      "biosample_accession": "ENCBS940YCN",
+      "donor_accession": "ENCDO666UNK",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 163,
+      "total_summary_valid_count": 3097911707,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.06863342972518877,
+          "covered_bases": 1000,
+          "sd_within_window": 0.07917274748324461
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.009569999761879444,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.0876781190210022,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08152984796101947
+        },
+        "chr2:60548382-60549382": {
+          "mean": 5.417455853700638,
+          "covered_bases": 1000,
+          "sd_within_window": 3.207760904554585
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.13023592839250342,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09659964316501891
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.04498311988729983,
+          "covered_bases": 1000,
+          "sd_within_window": 0.044796459418025375
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.2572326825656928,
+          "covered_bases": 1000,
+          "sd_within_window": 0.420807281225375
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.06168678991531488,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08334940122609069
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.006984010010317433,
+          "covered_bases": 1000,
+          "sd_within_window": 0.010187721270892751
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 198389
+    },
+    {
+      "file_accession": "ENCFF153BNC",
+      "biosample_accession": "ENCBS938UCH",
+      "donor_accession": "ENCDO980BZD",
+      "tissue_term": "caudate nucleus",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 124,
+      "total_summary_valid_count": 3095877013,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.09293044822663069,
+          "covered_bases": 1000,
+          "sd_within_window": 0.05693846573787334
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.07047999650239944,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.11484143068641424,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08946451385257109
+        },
+        "chr2:60548382-60549382": {
+          "mean": 2.2183599289655684,
+          "covered_bases": 1000,
+          "sd_within_window": 1.9904314738851447
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.34553020139224827,
+          "covered_bases": 1000,
+          "sd_within_window": 0.3501500719450931
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.09184969165208168,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1420269960208976
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.6458841833826154,
+          "covered_bases": 1000,
+          "sd_within_window": 0.5148549282744396
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.16345367610547692,
+          "covered_bases": 1000,
+          "sd_within_window": 0.16015178184710877
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.21771324807964265,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1901069611688922
+        }
+      },
+      "http_requests": 35,
+      "bytes_read": 191398
+    },
+    {
+      "file_accession": "ENCFF407YHG",
+      "biosample_accession": "ENCBS919GVI",
+      "donor_accession": "ENCDO804CLC",
+      "tissue_term": "heart left ventricle",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 165,
+      "total_summary_valid_count": 3097997522,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.11534723832365125,
+          "covered_bases": 1000,
+          "sd_within_window": 0.16810055595236414
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.09778724774345755,
+          "covered_bases": 1000,
+          "sd_within_window": 0.17603041593830424
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.19025209789909422,
+          "covered_bases": 1000,
+          "sd_within_window": 0.17841606888652545
+        },
+        "chr2:60548382-60549382": {
+          "mean": 7.6303227483034135,
+          "covered_bases": 1000,
+          "sd_within_window": 2.9435652235285428
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.2993142440766096,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2900169213442688
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.09557990925107152,
+          "covered_bases": 1000,
+          "sd_within_window": 0.14154377066858267
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.3920964711010456,
+          "covered_bases": 1000,
+          "sd_within_window": 0.28738460174880814
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.10228075967513724,
+          "covered_bases": 1000,
+          "sd_within_window": 0.10263859355111837
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.046212779896333815,
+          "covered_bases": 1000,
+          "sd_within_window": 0.053599616805133386
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 194980
+    },
+    {
+      "file_accession": "ENCFF998ZHI",
+      "biosample_accession": "ENCBS906ICM",
+      "donor_accession": "ENCDO907YUG",
+      "tissue_term": "heart left ventricle",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 164,
+      "total_summary_valid_count": 3098118548,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.22561172466073184,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2668935442988705
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.03868686998076737,
+          "covered_bases": 1000,
+          "sd_within_window": 0.06920361608299153
+        },
+        "chr1:186717316-186718316": {
+          "mean": 2.309121789216995,
+          "covered_bases": 1000,
+          "sd_within_window": 1.252520596144345
+        },
+        "chr2:60548382-60549382": {
+          "mean": 4.206072893761099,
+          "covered_bases": 1000,
+          "sd_within_window": 3.1671790425305173
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.08146882087085396,
+          "covered_bases": 1000,
+          "sd_within_window": 0.1274165312009663
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.05925641995949263,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09543225912488594
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.05601135961251566,
+          "covered_bases": 1000,
+          "sd_within_window": 0.09779802649709764
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.09156964983954094,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13936765590132152
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.2241018369316298,
+          "covered_bases": 1000,
+          "sd_within_window": 0.2071357663585393
+        }
+      },
+      "http_requests": 37,
+      "bytes_read": 199651
+    },
+    {
+      "file_accession": "ENCFF853GMX",
+      "biosample_accession": "ENCBS901JNB",
+      "donor_accession": "ENCDO871IWW",
+      "tissue_term": "temporal lobe",
+      "resolved_host": "encode-public.s3.amazonaws.com",
+      "n_chroms": 146,
+      "total_summary_valid_count": 3097376167,
+      "status": "OK",
+      "per_locus": {
+        "chr1:62239105-62240105": {
+          "mean": 0.18750388473272322,
+          "covered_bases": 1000,
+          "sd_within_window": 0.11326521199533524
+        },
+        "chr1:124478211-124479211": {
+          "mean": 0.12700000405311584,
+          "covered_bases": 1000,
+          "sd_within_window": 0.0
+        },
+        "chr1:186717316-186718316": {
+          "mean": 0.18564445389434694,
+          "covered_bases": 1000,
+          "sd_within_window": 0.13882769679027906
+        },
+        "chr2:60548382-60549382": {
+          "mean": 2.6762525401711463,
+          "covered_bases": 1000,
+          "sd_within_window": 2.654011124817827
+        },
+        "chr2:121096764-121097764": {
+          "mean": 0.10454870907962323,
+          "covered_bases": 1000,
+          "sd_within_window": 0.02107896414101849
+        },
+        "chr2:181645146-181646146": {
+          "mean": 0.15840961818397045,
+          "covered_bases": 1000,
+          "sd_within_window": 0.07747035228271619
+        },
+        "chr7:39836493-39837493": {
+          "mean": 0.12211103966832161,
+          "covered_bases": 1000,
+          "sd_within_window": 0.07632783204063143
+        },
+        "chr7:79672986-79673986": {
+          "mean": 0.19815600392222404,
+          "covered_bases": 1000,
+          "sd_within_window": 0.12049021140573528
+        },
+        "chr7:119509479-119510479": {
+          "mean": 0.13507079178467393,
+          "covered_bases": 1000,
+          "sd_within_window": 0.08503681858666044
+        }
+      },
+      "http_requests": 33,
+      "bytes_read": 187465
+    }
+  ],
+  "honest_limits": [
+    "This measures ROW AVAILABILITY per locus, not that the arm would produce a signal verdict. A locus can carry 30 usable rows and still yield no conditioned association.",
+    "The curated manifest holds exactly 30 tracks against a floor of 30, so the margin is ZERO by construction and a single unusable track fails a locus. The substrate ceiling is not 30 -- the metadata census found 4,087 distinct DNase-seq biosamples -- but expanding the manifest is curation work this probe does not do.",
+    "Loci are evenly spaced interior windows derived from each file's own chromosome sizes, NOT regulatory elements. They are a coverage sample, so a per-locus mean here is not an activity measurement and the across-track spread is not an effect size.",
+    "One assay (H3K27ac signal p-value) on three chromosomes. Nothing here generalises to DNase-seq or ATAC-seq, whose file shapes and coverage differ.",
+    "Rows are biosamples, which makes this the across-tissue reading of 'within-locus variation'. The MPRA reading (rows are elements within a region) is a different design and is not tested here."
+  ]
+}

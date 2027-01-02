@@ -1,0 +1,193 @@
+{
+  "record": "diversity-did-not-collapse-2026-12-31",
+  "verdict": "DIVERSITY_HELD",
+  "cell": "K562",
+  "facts": {
+    "steps": [
+      54000,
+      72000,
+      90000,
+      108000
+    ],
+    "hamming": [
+      0.7458,
+      0.7481,
+      0.7489,
+      0.7476
+    ],
+    "min_distinct": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "collapse_floor": 0.6741,
+    "real_hamming": 0.749,
+    "hamming_fell": -0.0018
+  },
+  "real": {
+    "per_band": {
+      "0": {
+        "n": 1966,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7495
+      },
+      "1": {
+        "n": 1967,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7494
+      },
+      "2": {
+        "n": 1966,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.75
+      },
+      "3": {
+        "n": 1967,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7509
+      },
+      "4": {
+        "n": 1967,
+        "distinct_fraction": 1.0,
+        "mean_pairwise_hamming": 0.7454
+      }
+    },
+    "mean_pairwise_hamming": 0.749,
+    "min_distinct_fraction": 1.0,
+    "ratio_to_real_hamming": 1.0001
+  },
+  "per_checkpoint": {
+    "54000": {
+      "per_band": {
+        "0": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7459
+        },
+        "1": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.749
+        },
+        "2": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7484
+        },
+        "3": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7472
+        },
+        "4": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7383
+        }
+      },
+      "mean_pairwise_hamming": 0.7458,
+      "min_distinct_fraction": 1.0,
+      "ratio_to_real_hamming": 0.9957
+    },
+    "72000": {
+      "per_band": {
+        "0": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7502
+        },
+        "1": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7482
+        },
+        "2": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7493
+        },
+        "3": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7484
+        },
+        "4": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7445
+        }
+      },
+      "mean_pairwise_hamming": 0.7481,
+      "min_distinct_fraction": 1.0,
+      "ratio_to_real_hamming": 0.9988
+    },
+    "90000": {
+      "per_band": {
+        "0": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7501
+        },
+        "1": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7499
+        },
+        "2": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7494
+        },
+        "3": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7481
+        },
+        "4": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7472
+        }
+      },
+      "mean_pairwise_hamming": 0.7489,
+      "min_distinct_fraction": 1.0,
+      "ratio_to_real_hamming": 0.9999
+    },
+    "108000": {
+      "per_band": {
+        "0": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7495
+        },
+        "1": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7493
+        },
+        "2": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7487
+        },
+        "3": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7469
+        },
+        "4": {
+          "n": 1920,
+          "distinct_fraction": 1.0,
+          "mean_pairwise_hamming": 0.7438
+        }
+      },
+      "mean_pairwise_hamming": 0.7476,
+      "min_distinct_fraction": 1.0,
+      "ratio_to_real_hamming": 0.9982
+    }
+  },
+  "rho_supplied": true,
+  "collapse_fraction_is": "ASSERTED, not derived",
+  "it_can_contradict_the_primary_never_rescue_it": true
+}

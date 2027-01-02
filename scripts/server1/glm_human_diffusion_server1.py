@@ -50,6 +50,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import random
 import signal
 import sys
@@ -86,6 +87,19 @@ def n_params_estimate(d_model: int, n_layers: int, d_ff: int, length: int = ELEM
     emb = (VOCAB + length + N_BINS) * d_model
     per_layer = 4 * d_model * d_model + 2 * d_model * d_ff
     return emb + n_layers * per_layer + d_model * len(BASES)
+
+
+def _own_sha256() -> str:
+    """sha256 of this script's own bytes, so a manifest can say which CODE produced the run.
+
+    Hashes raw bytes, not anything derived: a digest taken from interpreter output (ast.dump, a
+    repr) is version-dependent and drifts without the file changing. Returns "unavailable" rather
+    than raising -- a training run must not die over provenance metadata.
+    """
+    try:
+        return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    except Exception:
+        return "unavailable"
 
 
 def md5(path: Path) -> str:
@@ -147,7 +161,10 @@ def assert_pascal_ok(torch, device: str) -> dict:
     execution on the device`, which can surface late. sm_61 has no usable tensor cores and fp16 is
     not faster than fp32 there, so this runs fp32 and does not enable AMP.
     """
-    info = {"torch": torch.__version__, "cuda_available": bool(torch.cuda.is_available())}
+    info = {"code_sha256": _own_sha256(),
+            "code_sha256_why": ("sha256 of THIS script. Measured 2026-12-31: the manifest\n             carried NOTHING identifying the code that produced a run, so a change between\n             two runs of one seed-comparison set was invisible to every guard -- the drift\n             gate compares manifest fields and none named the code."),
+            "torch": torch.__version__,
+            "cuda_available": bool(torch.cuda.is_available())}
     if device == "cpu":
         info["device"] = "cpu"
         return info
@@ -247,6 +264,34 @@ def sample(torch, model, cfg: dict, bins, steps: int, seed: int, temperature: fl
     return ["".join(BASES[int(v)] for v in row) for row in x.cpu()]
 
 
+
+def rng_state_to_cpu(state):
+    """Bring a checkpoint-loaded RNG state back to the CPU before restoring it.
+
+    torch.load(..., map_location=dev) moves EVERY tensor in the checkpoint to that device,
+    including the RNG states saved by torch.get_rng_state() / torch.cuda.get_rng_state_all().
+    But torch.set_rng_state and torch.cuda.set_rng_state_all both REQUIRE CPU ByteTensors, so a
+    resume on cuda dies with "TypeError: RNG state must be a torch.ByteTensor".
+
+    Measured on Server1, 2026-12-31: a resume from step 36000 printed "[resume] from step 36000",
+    then died at once, exit 1, before training a single step. The consequence is wider than one
+    run -- `--resume auto` after one of that box's unexpected shutdowns would have failed the same
+    way, so every long run there was exposed.
+
+    It is INVISIBLE on a CPU drive, where map_location is cpu and the states never move, which is
+    why driving the checkpoint change locally did not catch it. A failure to reproduce is scoped to
+    the runtime it was attempted in.
+
+    Only the RNG states are touched. The model and optimizer states are deliberately left on the
+    load device: the narrowest fix on a script a peer runs.
+    """
+    if state is None:
+        return None
+    if isinstance(state, (list, tuple)):
+        return [s.cpu() if hasattr(s, "cpu") else s for s in state]
+    return state.cpu() if hasattr(state, "cpu") else state
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -276,6 +321,19 @@ def main(argv=None) -> int:
                          "on that one permutation. Hold --seed fixed and vary --shuffle-seed to separate "
                          "permutation variance from training variance. Default derives it from --seed, "
                          "which is ONE draw and is not enough.")
+    ap.add_argument("--keep-steps", default="",
+                    help="comma list of step milestones that get a PERMANENT step-tagged COPY of "
+                         "the checkpoint, e.g. 12000,24000,36000. The rolling ckpt_<tag>.pt is "
+                         "untouched and resume is unaffected -- this only ADDS copies. Without it "
+                         "every intermediate state is destroyed by the atomic replace, which makes "
+                         "the relationship between training progress and design score literally "
+                         "unmeasurable rather than merely unknown.")
+    ap.add_argument("--sample-only-from", default=None,
+                    help="path to a checkpoint. Skips training entirely: rebuild the model from "
+                         "the checkpoint's OWN stored cfg, sample, and write "
+                         "samples_<tag>_step<N>.tsv. The sampling seed is --seed, the SAME one the "
+                         "training run used, so a curve built this way isolates the TRAINING STATE "
+                         "and not the sampling draw.")
     ap.add_argument("--sample-per-bin", type=int, default=240)
     ap.add_argument("--sample-steps", type=int, default=64)
     ap.add_argument("--ckpt-every", type=int, default=250)
@@ -303,6 +361,14 @@ def main(argv=None) -> int:
     tag = "%s_%s_seed%d%s" % (a.cell, a.size, a.seed, "_shuffled" if a.shuffle_labels else "")
     ckpt_path = out_dir / ("ckpt_%s.pt" % tag)
     pause_file = out_dir / "PAUSE"
+    try:
+        keep_steps = {int(x) for x in a.keep_steps.split(",") if x.strip()}
+    except ValueError:
+        print("REFUSE: --keep-steps must be a comma list of integers, got %r" % a.keep_steps)
+        return 2
+    if keep_steps:
+        print("[ckpt] will keep permanent copies at steps %s"
+              % ",".join(str(x) for x in sorted(keep_steps)), flush=True)
 
     signal.signal(signal.SIGINT, _on_signal)
     signal.signal(signal.SIGTERM, _on_signal)
@@ -310,6 +376,59 @@ def main(argv=None) -> int:
     env = assert_pascal_ok(torch, a.device)
     dev = torch.device(a.device)
     torch.manual_seed(a.seed)
+
+    # ---- SAMPLE-ONLY: no training at all, so a kept checkpoint can be scored on its own ----
+    if a.sample_only_from:
+        src = Path(a.sample_only_from)
+        if not src.is_file():
+            print("REFUSE: --sample-only-from %s does not exist" % src)
+            return 2
+        ck = torch.load(src, map_location=dev, weights_only=False)
+        ck_cfg, ck_step = ck.get("cfg"), ck.get("step")
+        want = dict(SIZES[a.size], dropout=a.dropout)
+        if ck_cfg != want:
+            # Refusing here is the whole point. Rebuilding at the REQUESTED size when the
+            # checkpoint holds another would load weights into a different architecture, or into a
+            # same-shaped but differently-configured one, and either way the samples would be
+            # attributed to a model that never produced them.
+            print("REFUSE: checkpoint cfg does not match --size %s.\n  checkpoint: %r\n  requested : %r"
+                  % (a.size, ck_cfg, want))
+            return 2
+        model = build_model(torch, ck_cfg, a.seed).to(dev)
+        model.load_state_dict(ck["model"])
+        print("[sample-only] %s at step %s, cfg matches --size %s"
+              % (src.name, ck_step, a.size), flush=True)
+        tg = [b for b in range(N_BINS) for _ in range(a.sample_per_bin)]
+        t0 = time.time()
+        gen = sample(torch, model, ck_cfg, tg, steps=a.sample_steps, seed=a.seed)
+        sf = out_dir / ("samples_%s_step%s.tsv" % (tag, ck_step))
+        with sf.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write("target_bin\tsequence\n")
+            for b, q in zip(tg, gen):
+                fh.write("%d\t%s\n" % (b, q))
+        mf = out_dir / ("run_manifest_%s_step%s.json" % (tag, ck_step))
+        mf.write_text(json.dumps({
+            "record": "glm-human-diffusion-server1-sample-only-v1",
+            "tag": tag, "cell": a.cell, "size": a.size, "seed": a.seed,
+            "arm": "no_information_shuffled_labels" if a.shuffle_labels else "conditioned",
+            "sampled_from_checkpoint": src.name, "checkpoint_step": ck_step,
+            "config": ck_cfg,
+            "samples": {"file": sf.name, "per_bin": a.sample_per_bin, "n_bins": N_BINS,
+                        "total": len(tg), "sample_steps": a.sample_steps,
+                        "distinct": len(set(gen))},
+            "code_sha256": _own_sha256(),
+            "sample_seconds": round(time.time() - t0, 1),
+            "scored_here": False,
+            "honest_limits": [
+                "NO training happened in this process; the model is exactly the stored checkpoint.",
+                "the sampling seed is --seed, the same one the training run used, so a curve built "
+                "from several checkpoints isolates TRAINING STATE and not the sampling draw.",
+                "the checkpoint's OWN cfg was used, and a mismatch against --size is refused rather "
+                "than coerced.",
+            ]}, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print("[sample-only] wrote %s (%d distinct of %d) and %s in %.1f s"
+              % (sf.name, len(set(gen)), len(tg), mf.name, time.time() - t0), flush=True)
+        return 0
 
     bins, seqs, shard_md5 = load_shard(Path(a.shard), a.shard_md5)
     print("[data] %d rows from %s (md5 %s)" % (len(seqs), Path(a.shard).name, shard_md5), flush=True)
@@ -406,6 +525,20 @@ def main(argv=None) -> int:
                             "torch_cuda": (torch.cuda.get_rng_state_all()
                                            if dev.type == "cuda" else None)}}, tmp)
         os.replace(tmp, ckpt_path)      # atomic: a torn checkpoint is worse than none
+        # The permanent copy is taken AFTER the replace, deliberately. Copying the temp file or
+        # writing the tagged name directly would risk a torn permanent artifact; copying the
+        # already-replaced file means a kept checkpoint is always a complete one. Resume still
+        # reads ckpt_path alone, so this cannot change resume behaviour.
+        if step in keep_steps:
+            kept = out_dir / ("ckpt_%s_step%d.pt" % (tag, step))
+            shutil.copy2(ckpt_path, kept)
+            # Discard so the copy happens EXACTLY ONCE per step per process. save() is called both
+            # inside the loop and once after it, so the final step reaches here twice; found by
+            # driving this locally, where step 40 was kept twice. The content was identical, so the
+            # only costs were a redundant copy of a large file and a log line that reads as two
+            # distinct events. A resumed run rebuilds keep_steps from the CLI, so nothing is lost.
+            keep_steps.discard(step)
+            print("[ckpt] kept a permanent copy at %s" % kept.name, flush=True)
 
     def eval_loss() -> float:
         """Fixed corruption draw so eval loss is comparable step to step.
@@ -435,9 +568,9 @@ def main(argv=None) -> int:
     g_cpu = random.Random(a.seed)
     if rng_resume is not None:
         g_cpu.setstate(rng_resume["py"])
-        torch.set_rng_state(rng_resume["torch_cpu"])
+        torch.set_rng_state(rng_state_to_cpu(rng_resume["torch_cpu"]))
         if rng_resume.get("torch_cuda") is not None and dev.type == "cuda":
-            torch.cuda.set_rng_state_all(rng_resume["torch_cuda"])
+            torch.cuda.set_rng_state_all(rng_state_to_cpu(rng_resume["torch_cuda"]))
         print("[resume] RNG state restored: batch order and masking continue, not restart",
               flush=True)
     n_trn = x_trn.shape[0]

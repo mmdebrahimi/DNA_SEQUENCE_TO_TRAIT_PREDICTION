@@ -1,0 +1,48 @@
+{
+  "schema": "fba-ranking-fix-verified-v1",
+  "date": "2026-12-29",
+  "what_was_verified": "the tolerance-extended cut + lexicographic tie representative, end-to-end on the real target, on server2, under the real runner -- not in a unit test.",
+  "RECORD": {
+    "target": "EX_lac__D_e",
+    "cap": 72,
+    "floor": 0.9,
+    "n_candidates": 975,
+    "pool_size": 74,
+    "n_designs": 591,
+    "best": {
+      "knockouts": [
+        "ALCD2x",
+        "FUM",
+        "PFL"
+      ],
+      "min_product": 15.63643,
+      "growth": 0.115607
+    },
+    "status": "ok",
+    "seconds": 3038.5
+  },
+  "FOUR_THINGS_IT_CONFIRMS": {
+    "1_pool_size_74": "the tolerance cut grows the pool from 72 to exactly 74, which is what the separate pooldiff probe predicted. The cost consequence (+8.6% subsets) was priced on that number and the prediction held.",
+    "2_result_unchanged": "591 designs, min 15.63643, growth 0.115607 -- bit-identical to both earlier runs. The fix changes WHICH candidates are searched at the boundary and WHICH tied design is named; it does not move the answer.",
+    "3_the_tie_representative_WORKS_and_is_visible": "the triple is reported as ALCD2x, FUM, PFL -- CANONICAL SORTED ORDER, not pool order. The two earlier runs reported PFL,FUM,ALCD2x and PFL,MDH,ALCD2x respectively, i.e. pool order with a different tied member winning each time. Now FUM beats MDH deterministically because F sorts before M. That is the renaming defect closed at its source rather than papered over.",
+    "4_no_regression": "status ok, no error field, the record parses and carries every expected key."
+  },
+  "THE_TIMING_IS_A_SECOND_FINDING_AND_IT_CORRECTS_MY_OWN_ESTIMATE": {
+    "numbers": {
+      "solo_baseline_s": 2333.2,
+      "solo_pool": 72,
+      "this_run_s": 3038.5,
+      "this_run_pool": 74,
+      "predicted_from_pool_growth_s": 2533,
+      "actual_over_predicted": 1.2
+    },
+    "reconstruction": "this run shared the box with a second cobra process for part of its life. It ran ALONE for ~1552 s (measured: it had 1647 s CPU when the second process had 95 s), then SHARED for ~1486 s. That shared work would have taken ~981 s alone, so the slowdown while two LP processes share this box is ~1.52x.",
+    "why_this_matters": "the census plan written one tick earlier divides single-process hours by 3 -- i.e. it assumes concurrency is FREE. At 1.52x the three-shard figure moves from 15.4 h/shard to ~23.4 h/shard, and three-way contention is likely worse than two-way. This is the assumption the project's own notes already flagged as PREDICTED FROM THE CORE COUNT, NOT MEASURED.",
+    "STATUS_OF_THIS_NUMBER": "INFERRED, not measured. It reconstructs an overlap from an estimated boundary and assumes the work rate is uniform across the run. A CONTROLLED benchmark -- an identical deterministic LP workload run solo, then two-way, then three-way -- is in flight; quote that when it lands, not this."
+  },
+  "HONEST_LIMITS": [
+    "This verifies the RANKING fix only. It ran on the pre-producer-fix walk, so it is not a re-measurement of the headline under current code -- that is the second run, still in flight.",
+    "A third and fourth python process (the owner's bot) appeared on the box during the window, so even the two-way reconstruction is not a clean two-process condition.",
+    "pool_size 74 is one target's growth. A target whose capacities cluster more tightly near the boundary would grow more, and the +8.6% subset cost scales with that."
+  ]
+}

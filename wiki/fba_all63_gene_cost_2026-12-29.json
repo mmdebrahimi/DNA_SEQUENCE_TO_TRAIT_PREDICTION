@@ -1,0 +1,2451 @@
+{
+  "schema": "fba-all63-gene-cost-v1",
+  "date": "2026-12-29",
+  "target": "EX_lac__D_e",
+  "growth_floor": 0.9,
+  "pool": [
+    "PFL",
+    "ALCD2x",
+    "ACALD",
+    "FRD2",
+    "FRD3",
+    "ACKr",
+    "PTAr",
+    "PTA2",
+    "POX",
+    "MGSA",
+    "LDH_D2",
+    "L_LACD2",
+    "L_LACD3"
+  ],
+  "subsets_enumerated": 377,
+  "n_coupled": 63,
+  "reconcile": {
+    "committed_n": 63,
+    "committed_best": 13.42495,
+    "observed_n": 63,
+    "observed_best": 13.42495,
+    "verdict": "MATCH"
+  },
+  "why_this_run_exists": "The committed artifact stored 8 of 63 coupled designs and no gene cost had ever been measured across the full set, though the north star is genome edits. The run's original premise -- that `coupled[:20]` was the cause -- was refuted by this same run; see RETRACTION_SAME_DAY__MECHANISM_WAS_WRONG.",
+  "designs": [
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3951"
+      ],
+      "gene_cost": 4,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b3951"
+      ],
+      "gene_cost": 4,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 4,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "PTA2"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 4,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "PTA2": [
+          "b2297"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "PTA2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 4,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "PTA2"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 4,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "PTA2": [
+          "b2297"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "PTA2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "ACALD"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "ACALD": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "FRD2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3951",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "FRD2": [
+          "b4151"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "FRD2": 4
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "FRD3"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3951",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "FRD3": [
+          "b4151"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "FRD3": 4
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "PTA2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTA2": [
+          "b2297"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "PTA2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "POX"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0871",
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "POX": [
+          "b0871"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "POX": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "MGSA"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0902",
+        "b0963",
+        "b1241",
+        "b1478",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "MGSA": [
+          "b0963"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "MGSA": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "LDH_D2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b2133",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "LDH_D2": [
+          "b2133"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "LDH_D2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "FRD2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b3951",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "FRD2": [
+          "b4151"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "FRD2": 4
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "FRD3"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b3951",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "FRD3": [
+          "b4151"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "FRD3": 4
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "PTA2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b2297",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTA2": [
+          "b2297"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "PTA2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "POX"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0871",
+        "b0902",
+        "b1241",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "POX": [
+          "b0871"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "POX": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "MGSA"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b0963",
+        "b1241",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "MGSA": [
+          "b0963"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "MGSA": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "LDH_D2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b2133",
+        "b3951"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "LDH_D2": [
+          "b2133"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "LDH_D2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACALD",
+        "PTAr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACALD": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "FRD2",
+        "PTAr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b2297",
+        "b2458",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "FRD2": [
+          "b4151"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "FRD2": 4,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "FRD3",
+        "PTAr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b2297",
+        "b2458",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "FRD3": [
+          "b4151"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "FRD3": 4,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "POX"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b0871",
+        "b1241",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "POX": [
+          "b0871"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "POX": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "MGSA"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b0963",
+        "b1241",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "MGSA": [
+          "b0963"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "MGSA": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "LDH_D2"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b2133",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "LDH_D2": [
+          "b2133"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "LDH_D2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "FRD2",
+        "PTAr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "FRD2": [
+          "b4151"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "FRD2": 4,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "FRD3",
+        "PTAr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458",
+        "b4151"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "FRD3": [
+          "b4151"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "FRD3": 4,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "POX"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0871",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "POX": [
+          "b0871"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "POX": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "MGSA"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0963",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "MGSA": [
+          "b0963"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "MGSA": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "LDH_D2"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b2133",
+        "b2297",
+        "b2458"
+      ],
+      "gene_cost": 5,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "LDH_D2": [
+          "b2133"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "LDH_D2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "PTAr"
+      ],
+      "guaranteed": 13.42495,
+      "max": 18.46212,
+      "growth": 0.115583,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458",
+        "b3951"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "PTAr"
+      ],
+      "guaranteed": 13.42495,
+      "max": 18.46212,
+      "growth": 0.115583,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b2297",
+        "b2458",
+        "b3951"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "L_LACD2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0306",
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3605",
+        "b3951"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "L_LACD2": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "L_LACD2": 3
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "L_LACD3"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0306",
+        "b0902",
+        "b1241",
+        "b1478",
+        "b3605",
+        "b3951"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "L_LACD3": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "L_LACD3": 3
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "L_LACD2"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0306",
+        "b0351",
+        "b0902",
+        "b1241",
+        "b3605",
+        "b3951"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "L_LACD2": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "L_LACD2": 3
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "L_LACD3"
+      ],
+      "guaranteed": 10.09747,
+      "max": 18.45817,
+      "growth": 0.115879,
+      "genes": [
+        "b0306",
+        "b0351",
+        "b0902",
+        "b1241",
+        "b3605",
+        "b3951"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "L_LACD3": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "L_LACD3": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACALD",
+        "ACKr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACALD": 1,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "FRD2",
+        "ACKr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b4151"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "FRD2": [
+          "b4151"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "FRD2": 4,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "FRD3",
+        "ACKr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b4151"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "FRD3": [
+          "b4151"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "FRD3": 4,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "PTA2"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b2297",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "PTA2": [
+          "b2297"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "PTA2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "POX"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b0871",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "POX": [
+          "b0871"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "POX": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "MGSA"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b0963",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "MGSA": [
+          "b0963"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "MGSA": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "LDH_D2"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2133",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "LDH_D2": [
+          "b2133"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "LDH_D2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "L_LACD2"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b0351",
+        "b1241",
+        "b2297",
+        "b2458",
+        "b3605"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "L_LACD2": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "L_LACD2": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "PTAr",
+        "L_LACD3"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b0351",
+        "b1241",
+        "b2297",
+        "b2458",
+        "b3605"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "L_LACD3": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "PTAr": 1,
+        "L_LACD3": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "FRD2",
+        "ACKr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b4151"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "FRD2": [
+          "b4151"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "FRD2": 4,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "FRD3",
+        "ACKr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b4151"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "FRD3": [
+          "b4151"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "FRD3": 4,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "PTA2"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b2297",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "PTA2": [
+          "b2297"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "PTA2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "POX"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0871",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "POX": [
+          "b0871"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "POX": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "MGSA"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0963",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "MGSA": [
+          "b0963"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "MGSA": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "LDH_D2"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2133",
+        "b2296",
+        "b3115"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "LDH_D2": [
+          "b2133"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "LDH_D2": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "L_LACD2"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458",
+        "b3605"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "L_LACD2": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "L_LACD2": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "PTAr",
+        "L_LACD3"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b1241",
+        "b1478",
+        "b2297",
+        "b2458",
+        "b3605"
+      ],
+      "gene_cost": 6,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ],
+        "L_LACD3": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "PTAr": 1,
+        "L_LACD3": 3
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ALCD2x",
+        "ACKr"
+      ],
+      "guaranteed": 13.42495,
+      "max": 18.46212,
+      "growth": 0.115583,
+      "genes": [
+        "b0902",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3951"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ALCD2x": 1,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "PFL",
+        "ACALD",
+        "ACKr"
+      ],
+      "guaranteed": 13.42495,
+      "max": 18.46212,
+      "growth": 0.115583,
+      "genes": [
+        "b0351",
+        "b0902",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3951"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "PFL": [
+          "b0902",
+          "b3951"
+        ],
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ]
+      },
+      "n_equivalent_choices": {
+        "PFL": 2,
+        "ACALD": 1,
+        "ACKr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "PTAr"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b2297",
+        "b2458",
+        "b3115"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "L_LACD2"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3605"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "L_LACD2": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "L_LACD2": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ACALD",
+        "ACKr",
+        "L_LACD3"
+      ],
+      "guaranteed": 9.53468,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b0351",
+        "b1241",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3605"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "ACALD": [
+          "b0351",
+          "b1241"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "L_LACD3": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ACALD": 1,
+        "ACKr": 1,
+        "L_LACD3": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "PTAr"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b2297",
+        "b2458",
+        "b3115"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "PTAr": [
+          "b2297",
+          "b2458"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "PTAr": 1
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "L_LACD2"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3605"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "L_LACD2": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "L_LACD2": 3
+      }
+    },
+    {
+      "knockouts": [
+        "ALCD2x",
+        "ACKr",
+        "L_LACD3"
+      ],
+      "guaranteed": 9.10285,
+      "max": 18.42725,
+      "growth": 0.118203,
+      "genes": [
+        "b0306",
+        "b1241",
+        "b1478",
+        "b1849",
+        "b2296",
+        "b3115",
+        "b3605"
+      ],
+      "gene_cost": 7,
+      "per_reaction_closers": {
+        "ALCD2x": [
+          "b1241",
+          "b1478"
+        ],
+        "ACKr": [
+          "b1849",
+          "b2296",
+          "b3115"
+        ],
+        "L_LACD3": [
+          "b0306",
+          "b3605"
+        ]
+      },
+      "n_equivalent_choices": {
+        "ALCD2x": 1,
+        "ACKr": 1,
+        "L_LACD3": 3
+      }
+    }
+  ],
+  "THE_FINDING": "4 of the 8 designs the committed artifact stored are STRICTLY DOMINATED by designs absent from the stored record (mechanism UNKNOWN -- see the retraction field; it is NOT the truncation): each is a 3-knockout design whose PROPER SUBSET (a 2-knockout design) guarantees the IDENTICAL 10.09747 mmol/gDW/h of D-lactate at 1 FEWER gene deletion (4 vs 5). Domination is by subset, so the third knockout is not a trade -- it buys nothing and costs a gene.",
+  "pareto_frontier": [
+    {
+      "gene_cost": 4,
+      "guaranteed": 10.09747,
+      "design": "PFL+ALCD2x"
+    },
+    {
+      "gene_cost": 6,
+      "guaranteed": 13.42495,
+      "design": "PFL+ALCD2x+PTAr"
+    }
+  ],
+  "THE_TRADE": "Only TWO points are non-dominated. 6 gene deletions guarantee 13.42495; 4 guarantee 10.09747. So the whole design space reduces to one bench decision: 2 extra gene deletions buy +3.32748 mmol/gDW/h (+33.0%). Everything else in the 63 is dominated by one of these two.",
+  "CORRECTION_TO_THIS_RUNS_OWN_FIRST_OUTPUT": "The script printed the flux-best as ACKr+ALCD2x+PFL at gene_cost 7 because max(key=guaranteed) returns the FIRST maximum. Thirteen designs tie at 13.42495 and the cheapest needs 6. The trade is 6-vs-4 genes, NOT 7-vs-4; 'saves 3 deletions' was wrong and the real figure is 2. A tie-break is part of a claim: an unordered max over tied optima reports an arbitrary member as the answer.",
+  "dominated_stored_designs": [
+    {
+      "stored": "ACALD+FRD2+PFL",
+      "stored_gene_cost": 5,
+      "stored_guaranteed": 10.09747,
+      "dominated_by": "PFL+ACALD",
+      "dominator_gene_cost": 4
+    },
+    {
+      "stored": "ACALD+PFL+POX",
+      "stored_gene_cost": 5,
+      "stored_guaranteed": 10.09747,
+      "dominated_by": "PFL+ACALD",
+      "dominator_gene_cost": 4
+    },
+    {
+      "stored": "ALCD2x+FRD2+PFL",
+      "stored_gene_cost": 5,
+      "stored_guaranteed": 10.09747,
+      "dominated_by": "PFL+ALCD2x",
+      "dominator_gene_cost": 4
+    },
+    {
+      "stored": "ALCD2x+LDH_D2+PFL",
+      "stored_gene_cost": 5,
+      "stored_guaranteed": 10.09747,
+      "dominated_by": "PFL+ALCD2x",
+      "dominator_gene_cost": 4
+    }
+  ],
+  "min_gene_cost_stored_8": 5,
+  "min_gene_cost_all_63": 4,
+  "honest_limits": [
+    "MAX_CLOSER=3 in the owner module bounds the closure search to <=3 of a reaction's own genes. Here ALL 63 designs closed (0 unclosable), so the bound did not bite -- but that is a property of this pool, not a general result.",
+    "Gene costs are the union of per-reaction minimal closers, so they are additive ONLY where closers are DISJOINT. Overlapping closers would make the union smaller than the sum; the union is computed, not summed, so the number is right -- but do not re-derive it by addition.",
+    "A minimal closer is NOT unique; n_equivalent_choices per reaction ships so a bench user can pick the easiest gene to delete. The named gene is one valid choice, not the required one.",
+    "This is a STOICHIOMETRIC prediction under one model, one target, one anaerobic condition and one growth floor (0.90). FBA models no regulation, kinetics, toxicity, burden or constructibility. A coupled design is a hypothesis for the bench, never a validated strain.",
+    "The re-enumeration reproduced the committed artifact's n=63 and best 13.42495 exactly, which gates the search -- it does NOT independently validate the committed artifact's biology."
+  ],
+  "RETRACTION_SAME_DAY__MECHANISM_WAS_WRONG": "THIS RUN'S ORIGINAL ATTRIBUTION IS WITHDRAWN. It said the 55 unseen designs were hidden by `find_coupled_designs` returning `coupled[:20]`. MEASURED AND REFUTED: applying the library's OWN `rank_designs` (key `(-min_product, -growth, len(knockouts))`) to all 63 puts the two cheapest designs `PFL+ALCD2x` and `PFL+ACALD` at RANKS 5 AND 6 -- inside a cut at 20 AND inside a cut at 8. A truncation they survive cannot be what hid them. The library's third sort key is knockout COUNT ASCENDING, so it already prefers a subset over its superset at equal product and growth; `design.py` is NOT the defect and a patch to its ranking would have fixed a component that works. CORROBORATED INDEPENDENTLY, AND THE REPO ALREADY SAID SO: `scripts/fba_design_second_target.py:144` records that 'The producing script for wiki/fba_design_restricted_pool_2026-11-19.json is absent from the repo' -- so the stored 8 did not necessarily come from that code path at all. Confirmed by set comparison: the stored 8 are NOT the library-ranked top 8 in EITHER direction (3 stored designs fall outside it; 3 of its members are absent from the stored set). The true mechanism is UNKNOWN and lives in a producer that is not in the repo.",
+  "WHAT_STILL_STANDS": [
+    "All 63 enumerated; the reconcile gate MATCHED the committed n=63 and best 13.42495 exactly.",
+    "Gene costs measured for all 63; all 63 closable (0 unclosable).",
+    "4 of the 8 STORED designs are STRICTLY DOMINATED by their own proper subsets -- identical on product AND growth (checked on both axes, not just product), at one fewer gene deletion. Across all 63, ZERO supersets trade a gene for more growth, so no superset here has a legitimate reason to outrank its subset.",
+    "Minimum gene cost: stored 8 = 5, all 63 = 4.",
+    "The 63 reduce to a TWO-POINT Pareto frontier: 4 genes -> 10.09747, 6 genes -> 13.42495."
+  ],
+  "THE_LIVE_CONSEQUENCE": "The practical harm is in the ARTIFACT, not the library. `scripts/fba_gene_level_realisation.py` reads `wiki/fba_design_restricted_pool_2026-11-19.json` as its DESIGNS input, so anyone acting on the committed record is handed designs that are strictly dominated and never sees the 4-gene option at all. That is a defect in a committed artifact produced by a script that is absent -- it cannot be fixed by editing code, only by re-deriving the shortlist, which is what this run's artifact now provides.",
+  "library_rank_check": {
+    "key": "(-min_product, -growth, len(knockouts))",
+    "rank_of_PFL+ALCD2x": 5,
+    "rank_of_PFL+ACALD": 6,
+    "survives_cut_at_20": true,
+    "survives_cut_at_8": true,
+    "stored_8_equals_library_top_8": false,
+    "in_library_top8_not_stored": [
+      [
+        "ACALD",
+        "PFL"
+      ],
+      [
+        "ACALD",
+        "ALCD2x",
+        "PFL"
+      ],
+      [
+        "ALCD2x",
+        "PFL"
+      ]
+    ],
+    "stored_not_in_library_top8": [
+      [
+        "ALCD2x",
+        "LDH_D2",
+        "PFL"
+      ],
+      [
+        "ACALD",
+        "FRD2",
+        "PFL"
+      ],
+      [
+        "ACALD",
+        "PFL",
+        "POX"
+      ]
+    ]
+  }
+}

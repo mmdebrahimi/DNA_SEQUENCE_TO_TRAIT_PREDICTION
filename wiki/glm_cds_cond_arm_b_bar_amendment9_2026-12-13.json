@@ -1,0 +1,75 @@
+{
+  "record": "glm-cds-cond-arm-b-bar-amendment-9",
+  "date": "2026-12-13",
+  "amends": "wiki/glm_cds_cond_arm_b_bar_2026-12-13.json plus AMENDMENT_1..8",
+  "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
+  "legitimacy": "STILL PRE-DATA. Two real-GPU SMOKE links have run (glm-cds-chain-smoke-a, glm-cds-chain-smoke-b), at tiny step targets with NO scoring; neither produces an Arm B number and neither can. Link 1 has not been pushed, so the amendment window is still open. It closes at that push.",
+
+  "AMENDMENT_9A_8C_COVERS_THE_SUBSTRATE_AND_NOT_THE_SAMPLING_PATH": {
+    "the_defect": "AMENDMENT_8C establishes that nulls and uniform ceilings are bit-identical functions of (corpus, natural_set, seed, markov order) and uses that to admit a cross-session paired contrast. That is a statement about the SUBSTRATE. The duration contrast also pairs MODEL scores, and a model score comes from GPU sampling -- a different code path, on a different machine, in a different session. Nothing in 8C bears on it.",
+    "why_it_was_easy_to_miss": "the null and the model score sit side by side in the same result dict, so verifying one looks like verifying the cell.",
+    "what_makes_a_check_possible": "EVERY scoring link scores `base`, which is the UNTRAINED model. Its score is therefore a pure function of (weights, corpus, seed) with no training in it at all -- so if the sampling path is reproducible across sessions, base must reproduce exactly, and if it is not, base is where that shows.",
+    "it_is_reachable_and_that_was_checked": "the frozen bar records that base reproduced the predecessor run's per-seed figures exactly, cross-run. Exact equality is therefore the right bar rather than a tolerance invented here.",
+    "THE_BASE_REPRODUCTION_GATE": {
+      "link_1": "base must reproduce Arm A's committed per-seed base MODEL values EXACTLY, at all 10 cells and all 3 feature modes.",
+      "link_3": "base must reproduce LINK 1's base values exactly, at all 10 cells and all 3 feature modes.",
+      "arm_A_committed_base_model_values": {
+        "cds|7": {"kmer": 0.9304, "both": 0.9251, "codon": 0.9204},
+        "cds|11": {"kmer": 0.93, "both": 0.9325, "codon": 0.9571},
+        "cds|13": {"kmer": 0.9527, "both": 0.9497, "codon": 0.9625},
+        "cds|17": {"kmer": 0.9254, "both": 0.925, "codon": 0.9296},
+        "cds|19": {"kmer": 0.9462, "both": 0.9501, "codon": 0.9656},
+        "cds_frameshift1|7": {"kmer": 0.9371, "both": 0.9295, "codon": 0.9883},
+        "cds_frameshift1|11": {"kmer": 0.9295, "both": 0.9319, "codon": 0.976},
+        "cds_frameshift1|13": {"kmer": 0.9517, "both": 0.9509, "codon": 0.9853},
+        "cds_frameshift1|17": {"kmer": 0.9298, "both": 0.9316, "codon": 0.9884},
+        "cds_frameshift1|19": {"kmer": 0.9499, "both": 0.9548, "codon": 0.9911}
+      },
+      "consequence_if_link_1_fails_it": "the GPU sampling path is not reproducible across sessions. The cross-session paired margin is then INADMISSIBLE and the 6792-vs-88287 contrast reverts to AMENDMENT_4's cross-run rule: DIRECTION ONLY, no paired margin and no spread test. That is a reportable outcome, not a plumbing failure -- the chain still ran.",
+      "consequence_if_link_3_fails_it_after_link_1_passed": "something changed between sessions that base can see. INDETERMINATE_PLUMBING; no duration verdict.",
+      "what_it_does_NOT_establish": "that the TRAINED arms' scores are reproducible. Base shares the sampling path but carries no adapter, so this bounds the path and not the adapters."
+    }
+  },
+
+  "AMENDMENT_9B_THE_SIZING_FIGURE_COUNTED_TEN_CELLS_FOR_A_TWENTY_CELL_LINK": {
+    "the_defect": "AMENDMENT_7 sizes link 3 at 'resume to 88287 cumulative + score the full-duration model (10 cells, 43 min)' and totals the chain at 845 min = 14.1 h = 47 pct of the weekly quota. But the kernel's scoring grid is base PLUS every arm this link trained, and the bar's own DURATION_CLOSES_THE_GAP_TO_BASE outcome is defined against 'the in-run base arm' -- so link 3 must score base too. That is 20 cells, not 10.",
+    "why_base_cannot_simply_be_dropped": "an outcome the bar NAMES would become uncomputable. Scoring base again is redundant information about the untrained model and load-bearing for the contrast it anchors -- and under AMENDMENT_9A it is also the only cross-session check on the sampling path.",
+    "re_derived_total": {
+      "link_1": "2 arms x 6792 steps (96 min at the measured 0.424 s/step) + 30 cells + startup = 226 min, unchanged",
+      "link_2": "training only to the measured target (370.6 min at 0.424 s/step) + 25 min startup = 396 min",
+      "link_3": "the remainder (205.3 min) + 20 cells (86.6 min) + 25 min startup = 317 min",
+      "total_min": 939,
+      "total_h": 15.7,
+      "share_of_30h_weekly_quota_pct": 52
+    },
+    "this_supersedes_14.1_h_47_pct": "which AMENDMENT_7 had itself put in place of 12.6 h / 42 pct. Each correction has moved the figure UP; the pattern is that each one found a cost the previous had not counted.",
+    "also_corrected": "AMENDMENT_8's WHAT_THIS_AMENDMENT_DOES_NOT_TOUCH listed the 14.1 h sizing as untouched. It is touched here, and the middle-link split it also listed was already re-opened by AMENDMENT_8F. The honest statement is that the frozen quantities are link 1's 6792, the endpoint 88287, the standard, the equivalence bound and the stall rule -- not the cost projection."
+  },
+
+  "AMENDMENT_9C_THE_QUOTA_CHECK_IS_A_PRE_PUSH_REQUIREMENT_AND_HERE_IT_IS": {
+    "why_it_is_recorded_rather_than_asserted": "AMENDMENT_8 lists checking the weekly quota as non-negotiable before each push, and the honest position is that this session can account for its OWN spend and cannot see the peer session's.",
+    "known_GPU_minutes_this_week_from_this_project": {
+      "glm-cds-cond-v1_arm_A": 205.61,
+      "glm-cds-chain-smoke-a": 2.5,
+      "glm-cds-chain-smoke-b": "pending at the time of writing; smoke A's 2.5 min is the scale",
+      "known_total_min": 211,
+      "known_total_h": 3.5
+    },
+    "what_is_NOT_known": "the peer session's spend, and the exact reset boundary of Kaggle's 30.0 h weekly window. The 30.0 h figure itself is a 2026-11-15 read.",
+    "the_arithmetic_that_matters": "3.5 h known plus the re-derived 15.7 h chain is 19.2 h of 30.0 h, leaving about 10.8 h for the peer session and for anything this chain needs beyond three links. That is comfortable but it is NOT a margin to spend twice -- a fourth link would cost roughly 6.6 h and bring the total to about 25.8 h.",
+    "the_operator_check_this_does_not_replace": "the remaining figure is readable off the Kaggle UI and nothing in the API exposes it; six probe routes for the session cap failed in 2026-11-15 and that record stands. If the peer session has spent heavily this week, read it there before link 2."
+  },
+
+  "WHAT_THE_TWO_SMOKE_LINKS_ESTABLISHED": {
+    "glm-cds-chain-smoke-a": {
+      "status": "COMPLETE in 2.5 min of kernel time",
+      "rng_cuda_roundtrip": "TRUE -- the first time this branch has executed anywhere. The project host has no CUDA (available False, device_count 0), so until now the CUDA RNG save/restore had never run, while LoRA dropout on a T4 draws from exactly that generator.",
+      "chain_preflight_ok": "device cuda, optimizer_state_entries 2, rng_cuda_exercised true -- the preflight ran BEFORE the 4.8 GB model download, which is where it was placed so a CUDA fault costs minutes rather than a burned link",
+      "schedule_geometry": "total_steps 88287 on the real corpus, matching Arm A's 29429 batches x 3 epochs exactly",
+      "probe_rate_sec_per_step": 0.639,
+      "corpus_sha256": "3060d3279a478af8d593856fb1a3539c4c281473731d499837ae9c7c1c43dd5e, EQUAL to Arm A's committed value -- the corpus rebuilds bit-identically across sessions, which is the premise AMENDMENT_8C's cross-link pairing rests on and which was previously assumed",
+      "reconciled": "scripts/kaggle/reconcile_cds_chain.py RECONCILED it at --expect-target 10"
+    },
+    "what_neither_smoke_establishes": "anything numeric. Tiny targets, no scoring, and their losses and step counts describe a 10-step and a 16-step run. They test TRANSPORT and RESUME MECHANICS only."
+  }
+}

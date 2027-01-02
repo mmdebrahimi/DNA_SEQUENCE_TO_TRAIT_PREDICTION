@@ -112,6 +112,20 @@ def main(argv: list[str] | None = None) -> int:
                     default=ROOT / "wiki" / f"ecoff_tiering_result_{_date.today()}.json")
     a = ap.parse_args(argv)
 
+    # PREFLIGHT: an ABSENT cohort is a named wall, not a crash (added 2026-12-29).
+    # Without this the script died with a raw pandas FileNotFoundError traceback, which reads
+    # as a code fault; a reader scanning a log cannot tell "the data is on another machine"
+    # from "the evaluator is broken". Same idiom as external_root.describe and the TB
+    # zero-call VCF refusal: make the absence say what it is and where the data lives.
+    missing = [n for n in ("main_data.csv", "amrfinder.tsv") if not (a.oxford_dir / n).is_file()]
+    if missing:
+        print(f"COHORT_ABSENT: {a.oxford_dir} is missing {', '.join(missing)}")
+        print("  This is a DATA-PLACEMENT wall, not a defect. The Oxford deposit is not on this")
+        print("  laptop; the project cache lives on server2 at D:\\dna_decode_cache. Nothing about")
+        print("  the ECOFF catalog or the acceptance bar is implicated -- the inputs are elsewhere.")
+        print(f"  Drug requested: {a.drug} (column {a.column}). No artifact written.")
+        return 4
+
     mic_df = pd.read_csv(a.oxford_dir / "main_data.csv", low_memory=False)
     amr = pd.read_csv(a.oxford_dir / "amrfinder.tsv", sep="\t", low_memory=False)
     scanned = set(amr["Name"].astype(str))

@@ -1,0 +1,54 @@
+{
+  "record": "generated-design-bar-scorer-2026-12-31",
+  "verdict": "THE_SCORER_EXISTS_RECONCILES_EXACTLY_AND_ITS_OWN_NOISE_FLOOR_SETS_THE_RUN_SIZE",
+  "why_it_was_the_gap": "The generator DELIBERATELY does not score -- it emits samples plus a manifest so that every run is judged by ONE frozen oracle rather than each host re-deriving its own. That makes the repo-host scorer a hard dependency of the arm, and R21 found it did not exist: dna_decode/glm/design_bar_verdict.py (the verdict ladder, written 2026-12-31) was imported by NOTHING except its own test. So a completed GPU run would have produced samples nothing could grade.",
+  "not_a_duplicate_checked_first": {
+    "scripts/glm_score_generator.py": "BACTERIAL arm. It scores DISTINGUISHABILITY via falsifier.run_falsifier, where LOWER IS BETTER -- a different instrument answering the superseded question, not this bar's target monotonicity.",
+    "scripts/human_design_bar_ceiling_tripwire.py": "owns the UPPER tripwire question (is a high monotonicity oracle-circular selection?), which is a surfaced user-authority bar-hardening item, not this scorer's job.",
+    "comparators": "the ceiling and all four nulls are READ from wiki/glm_human_stratified_null_fold9_2026-11-22.json, never re-derived -- re-deriving them would be a second definition of the denominator the arm turns on."
+  },
+  "THE_RECONCILE_GATE_PASSED_EXACTLY": {
+    "quantity": "cells.K562.ceiling_diagnostics.all_held_out_records_rho",
+    "why_this_one": "the single ceiling figure with NO seed in it -- all held-out records per stratum, no sampling -- so a mismatch is a real divergence and never an unlucky draw. The matched-n real_ceiling arm (0.5094) is seed-dependent and would have been the wrong target.",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "meaning": "this scorer refits the oracle from scratch, and it lands bit-for-bit on the committed ceiling -- so a generated number scored here is comparable to every recorded comparator rather than to a different instrument. On mismatch it exits 4 and withholds every number."
+  },
+  "known_answer_check_on_the_untrained_smoke_samples": {
+    "input": "20 samples, 4 per bin x 5 bins, from the 30-step CPU smoke run",
+    "prediction_before_running": "near-zero monotonicity; 30 steps at the smallest size learns nothing",
+    "generated_rho": -0.0429,
+    "generated_lift": 0.2748,
+    "predicted_activity_by_target": [
+      0.2987,
+      0.1722,
+      -0.4289,
+      -0.5238,
+      0.5735
+    ],
+    "verdict_both_estimators": "NO_TARGET_CONTROL",
+    "copying": "AT_CHANCE_LEVEL_NO_SHARED_CONTENT -- generated median 13.0 bp vs uniform 13.0 bp vs real held-out 14.5 bp. An untrained model shares no more verbatim content with its training corpus than random sequence does. That is the three-outcome verdict's OWN separate reportable branch, deliberately not collapsed into 'no copying signal'.",
+    "seconds": 90.3
+  },
+  "THE_MEASURED_RUN_PARAMETER_THIS_PRODUCED": {
+    "finding": "the matched-n UNIFORM sanity arm scored rho -0.2146 at n=20, which is LARGER IN MAGNITUDE than the stratified null it must sit below (0.2073). At 4 sequences per bin the instrument's own noise swamps the quantity being measured, and the bar's first gate -- the uniform sanity gate -- is near-useless: the generated arm 'beat' uniform here only because uniform drew unluckily.",
+    "consequence": "--sample-per-bin must be ~240, matching the committed null's per_stratum=240 (n=1200), NOT the smoke run's 4. This is derived from the instrument's measured noise rather than guessed, and it is the one run parameter the smoke could not have given by passing.",
+    "direction": "under-sampling does not bias the verdict toward success -- it makes BOTH the generated arm and its control noisy, so it buys an uninterpretable run, not a flattering one."
+  },
+  "rails_built_in": [
+    "FOLD 10 IS REFUSED (exit 5) without --spend-final-shard: it is FINAL_ONLY reserved, and spending it during development would consume the shard reserved to settle the question, with nothing announcing it had been spent.",
+    "GEOMETRY ASSERTED FROM BOTH SIDES: a 198 bp (k-mer-framed) sample and a 230 bp (unstripped dataset row) are each REFUSED. Both would otherwise produce a number rather than an error -- the mirror of the refusal that caught the framed shard yesterday.",
+    "A SINGLE TARGET yields rho=None with an 'undefined' note, never 0.0 -- one target carries no ordering, and a 0.0 there would read as a measured absence of control.",
+    "BOTH NULL-LIFT ESTIMATORS are graded and any disagreement is printed as outcome-determinative, because which one the bar subtracts is a surfaced USER AUTHORITY call that has NOT been taken."
+  ],
+  "mandatory_co_reporting_is_carried": "the bar requires any design-success claim to ship with the oracle's own held-out Spearman (K562 0.5086 / HepG2 0.4598) -- a MODERATE judge. The scorer writes it into every record so a 0.5-correlation oracle can never be read as a perfect one.",
+  "honest_limits": [
+    "the known-answer check confirms the PLUMBING and the reconcile; it is not evidence the arm works.",
+    "n=20 is far below the size at which the sanity gate bites -- see the run parameter above.",
+    "the copying haystack defaults to a 4000-row sample of the training corpus, not all 58,767 rows; the row count ships in the record.",
+    "the reconcile gate was exercised on K562 only; HepG2 reconciles on its own first real score."
+  ],
+  "tests": "tests/test_score_generated_design_bar.py, 11 passed",
+  "frozen_surface": "untouched"
+}

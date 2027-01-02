@@ -1,0 +1,46 @@
+{
+  "schema": "wall-expiry-v1",
+  "date": "2026-12-29",
+  "headline": "The genome-map homology tier was deferred as 'heavy infra'. BOTH halves of that wall are measurably false today, and it was never a Docker-class wall.",
+  "the_recorded_wall": {
+    "where": "project_state/dna-decode-2026-05-11.md, candidate-actions row 4, written 2026-08-23",
+    "verbatim": "STILL genuinely deferred (grep-verified absent): pathway/KEGG + hmmer/Pfam/eggNOG homology tiers (heavy infra: hmmer binary + Pfam-A DB)",
+    "why_it_sat_for_four_months": "it was PROSE IN A TABLE with NO EXPIRY TEST. The constraint register held 26 entries and ZERO mentioning hmmer / pfam / homology / kegg -- so nothing could ever re-check it. Exactly the R9 shape: the pivot recorded no expiry at all.",
+    "why_it_was_PLAUSIBLE": "on this host Mash, AMRFinderPlus and Bakta all genuinely need Docker or WSL2, and `wsl --status` refuses on a BIOS virtualization setting. An external HMMER binary looked like the same wall."
+  },
+  "HALF_1_THE_BINARY_WALL_IS_DISSOLVED": {
+    "finding": "pyhmmer 0.12.3 ships a cp311-win_amd64 wheel; this venv is Python 3.11.17.",
+    "install": "`uv pip install pyhmmer==0.12.3` -- downloaded + installed in 1.3 s. No external binary, no Docker, no WSL.",
+    "REAL_SURFACE_PROOF_not_an_import_check": {
+      "step_1_synthetic": "built an HMM from a 3-sequence alignment via plan7.Builder -> M=42; searched a true hit (score 109.93, evalue 4.340e-36) and an unrelated control -> control REJECTED.",
+      "step_2_REAL_PFAM": "fetched a real Pfam HMM from InterPro (PF00521, 201,625 bytes, header `HMMER3/f [3.3 | Nov 2019]`), parsed it with plan7.HMMFile -> name `DNA_topoisoIV`, accession PF00521.28, M=431; searched real E. coli GyrA N-terminal sequence -> HIT score 296.22, evalue 4.209e-92; unrelated control REJECTED.",
+      "why_the_control_matters": "a passing import proves nothing. Finding the true hit AND rejecting the control is what makes this a test of the engine rather than of the packaging."
+    }
+  },
+  "HALF_2_THE_DB_WALL_IS_A_DISK_PLACEMENT_QUESTION": {
+    "measured_not_recalled": "Pfam-A.hmm.gz = 658,389,433 bytes = 0.66 GB, by HTTP HEAD against ftp.ebi.ac.uk. Pfam-A.hmm.dat.gz = 1,124,738 bytes. I WAS ABOUT TO ASSUME ~1.5 GB and checked instead.",
+    "where_it_must_live": "D: is ATTACHED with 754 GB free (932 GB, 20% used) and the owner authorised writing to it. C: is the WRONG home at 13 GB free / 98% full -- sustained C: pressure is this box's documented crash trigger.",
+    "so": "the DB half is not an infrastructure problem at all. It is one 0.66 GB download onto the correct drive. Note `hmmpress` expands it further, so size the D: target from the uncompressed+indexed form, not from 0.66 GB."
+  },
+  "WHY_THIS_MATTERS_BEYOND_THE_TIER": "the recorded wording steered every future session away by implying a Docker/WSL-class dependency this laptop cannot satisfy. The real blocker was a 0.66 GB file on the right disk. Those two framings invite completely different next steps -- which is the whole argument for attaching an expiry test to a scope cut.",
+  "UNBLOCKED_IS_NOT_AUTHORISED": {
+    "scope": "building the pathway/KEGG + Pfam/eggNOG tiers is a days-scale `write-plan -> edit-local-code` item per the row itself, and the planning pipeline wants a plan before execution. NOTHING was built here.",
+    "what_this_run_did": "tested the wall, registered it with an expiry test, and resolved it on measured evidence.",
+    "significance_in_context": "every other candidate row is a closed terminal (1, 5, 6, 7), an authority fork (2, 8) or machine-gated (3). With this wall down, row 4 is currently the ONLY substantive lane that is neither closed, nor awaiting the owner, nor waiting on a switched-off machine."
+  },
+  "HAZARD_for_the_next_session": "pyhmmer is INSTALLED BUT UNDECLARED in pyproject.toml, so the next `uv sync` will REMOVE it (measured lesson: uv sync removes undeclared packages). Re-install with `uv pip install pyhmmer==0.12.3`, or declare a `homology` extra if the tier is authorised. It was deliberately NOT declared here -- adding a dependency for unauthorised work is scope creep.",
+  "registered": {
+    "cid": "genome-map-homology-tier-needs-heavy-hmmer-pfam-infra",
+    "expiry_kind": "test-exit-0",
+    "expiry_arg": "python -c \"import pyhmmer\"",
+    "resolved": true,
+    "register_now_holds": 26
+  },
+  "honest_limits": [
+    "Only the hmmer/Pfam half was tested. The pathway/KEGG tier and eggNOG were NOT probed and their cost is unmeasured -- do not read this as 'row 4 is unblocked' in full.",
+    "No Pfam-A download was performed; the 0.66 GB figure is a Content-Length header, and the uncompressed + hmmpress-indexed footprint was not measured.",
+    "PF00521 was fetched from InterPro's API, not from the Pfam-A release file, so the release-level parse path is proven only for a single-HMM file.",
+    "A 431-position HMM against ~200 residues is not a throughput measurement; a genome-scale scan was not timed."
+  ],
+  "host_state_NOT_durable": {"server2": "unreachable, 18th consecutive reading", "docker": "absent", "D_drive": "ATTACHED, 754 GB free -- measured this run, and attachment here has a shelf life of minutes"}
+}

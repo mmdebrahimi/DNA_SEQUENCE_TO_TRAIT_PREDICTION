@@ -1,0 +1,85 @@
+{
+  "schema": "kmer6-slope-probe-v1",
+  "date": "2026-12-29",
+  "headline": "kmer6 is ALREADY MEASURED on both rungs and LOSES to a single GC number. The 20k/50k/150k ladder the constraint describes does not exist on record, and the slope shows no climb to extrapolate -- so the full 321k rung should not be bought on its current framing.",
+  "CORRECTION_TO_YESTERDAY": {
+    "claim": "Row 813 / wiki/kmer6_rung_memory_probe_2026-12-29.json recorded an 'unrecorded second blocker': that sklearn is not installed, so the oracle cannot run here at any --limit.",
+    "status": "WRONG -- withdrawn.",
+    "fact": "scikit-learn>=1.4 is a DECLARED default dependency (pyproject.toml line 34) and `uv run python` resolves sklearn 1.8.0. Only the plain miniforge `python` I used for probing lacks it.",
+    "cause": "I probed the dependency with a DIFFERENT interpreter than the one the project's documented commands use. Every command in this repo is `uv run python ...`; I used bare `python` because that had successfully imported dna_decode for a file read, and generalised from it.",
+    "consequence": "No install was needed and none happened; the oracle runs here at RAM-feasible --limit."
+  },
+  "THE_LADDER_DOES_NOT_EXIST": {
+    "constraint_says": "'The ladder is run at 20k/50k/150k instead, which measures the TREND but not the asymptote.'",
+    "on_record": "wiki/glm_genomewide_oracle_2026-10-07.json carries exactly TWO training sizes: 24,006 (fragment arm, from a 30,000 subsample) and 32,908 (peak-tile arm). There is no 20k, no 50k and no 150k fragment rung anywhere.",
+    "kill_test": "Grepped every wiki artifact naming kmer6 for a 150k rung. The ONLY hit is my own kmer6_rung_memory_probe artifact from yesterday, which merely quotes the constraint. No independent record pairs kmer6 with 150k.",
+    "so": "The 'TREND' that constraint says was measured was measured at ONE point, not three."
+  },
+  "KMER6_ALREADY_LOSES_ON_BOTH_RUNGS": {
+    "source": "wiki/glm_genomewide_oracle_2026-10-07.json, read not recomputed",
+    "fragment_rung_ceiling": 0.6285,
+    "fragments": {
+      "gc_1feat": 0.1023,
+      "kmer4_256feat": 0.1313,
+      "kmer6_4096feat": 0.0919
+    },
+    "peak_tile_rung_ceiling": 0.8855,
+    "peak_tiles": {
+      "gc_1feat": 0.3,
+      "kmer4_256feat": 0.2769,
+      "kmer6_4096feat": 0.2022,
+      "onehot_600feat": 0.2691
+    },
+    "reading": "kmer6 is the WORST of the k-mer/GC arms on BOTH rungs, and on the tile rung a single GC number beats everything including onehot. The constraint frames the open question as 'whether rho keeps CLIMBING from 150k to the full 321k' -- which presupposes a climb from a position that does not exist."
+  },
+  "MEASURED_THIS_TICK": {
+    "method": "Imported scripts/glm_genomewide_oracle.py's own _fit and the same position_blocked_split, so this is the real code path, not a re-implementation.",
+    "reconcile_gate": "At the 30,000 subsample the probe returns gc 0.1023 / kmer4 0.1313 / kmer6 0.0919 -- IDENTICAL to all three committed values. The harness is therefore trustworthy.",
+    "rows": [
+      {
+        "n_sub": 10000,
+        "n_train": 8024,
+        "gc": 0.1222,
+        "kmer4": 0.1538,
+        "kmer6": 0.0979
+      },
+      {
+        "n_sub": 20000,
+        "n_train": 15985,
+        "gc": 0.1059,
+        "kmer4": 0.1466,
+        "kmer6": 0.092
+      },
+      {
+        "n_sub": 30000,
+        "n_train": 24006,
+        "gc": 0.1023,
+        "kmer4": 0.1313,
+        "kmer6": 0.0919
+      }
+    ],
+    "kmer6_slope": {
+      "10k_to_20k": -0.0059,
+      "20k_to_30k": -0.0001,
+      "verdict": "FLAT to FALLING, not climbing"
+    },
+    "kmer4_slope": {
+      "10k_to_20k": -0.0072,
+      "20k_to_30k": -0.0153
+    },
+    "the_gap_closes_for_the_wrong_reason": "kmer6 minus kmer4 goes -0.0559 -> -0.0546 -> -0.0394, which looks like the expensive arm catching up. It is not: kmer6 is flat (-0.0001 over the last step) while kmer4 FALLS (-0.0153). A gap that closes because the COMPARATOR degrades is not evidence the expensive arm is winning."
+  },
+  "A_DESIGN_FLAW_THIS_EXPOSED_AND_I_DID_NOT_FIX": {
+    "flaw": "Every rung redraws a random subsample AND re-blocks THAT subsample by position, so both the training set and the HELD-OUT set change between rungs. The three points are therefore not a learning curve of one quantity.",
+    "signature": "All three arms FALL as n rises, which a genuine learning curve does not do.",
+    "the_right_experiment": "Block ONCE, freeze the held-out set, and subsample only the TRAIN side. Then the points are comparable.",
+    "why_it_is_not_in_this_artifact": "I started it and STOPPED it. Blocking the FULL 321,123-fragment library makes the fixed held-out set about 64,000 fragments -- ten times any prior run -- so each fit featurises a ~1 GB test matrix. On a host documented to crash under memory pressure, with a peer session's load invisible to me, that is exactly what the compute-placement rule forbids running locally. Stopped as a Care call, not because it was wrong. Redo it with the TEST SET capped (e.g. 6,000 held-out fragments), not the library."
+  },
+  "DECISION_RELEVANT_CONCLUSION": "Do NOT buy the full 321k kmer6 rung on its current framing, and do NOT accept a method change (with_mean=False) or spend server1 hours for it. The framing presupposes a climb; the only measurements show none, and the arm sits BELOW a one-feature GC model on both rungs. If anyone still wants it, the cheap decisive pre-test is the fixed-held-out learning curve above -- local, minutes, and it either exhibits a crossover trend or kills the rung outright.",
+  "honest_limits": [
+    "A 4096-feature ridge at 8k-24k rows is plausibly variance-limited, and 'worse than a 1-feature model at small n, better at large n' is the textbook signature of that. So the rung is a BET THAT A CROSSOVER EXISTS -- not absurd, but also not the extension of an observed climb the constraint describes.",
+    "Single seed (0) at every rung; no repeats, so none of these deltas has an interval.",
+    "Only the LB medium was run. M9 is untouched here.",
+    "The fixed-held-out curve, which is the measurement that would actually settle it, was NOT completed."
+  ]
+}

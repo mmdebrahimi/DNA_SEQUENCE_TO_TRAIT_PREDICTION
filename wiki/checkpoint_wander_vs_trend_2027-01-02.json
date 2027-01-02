@@ -1,0 +1,67 @@
+{
+ "record": "checkpoint-wander-vs-trend-v1",
+ "verdict": "WANDER_IS_REFUTED_IN_BOTH_ARMS_THE_REMAINING_RIVAL_IS_RUN_TO_RUN_ONLY",
+ "the_question": "whether five monotone points from ONE trajectory are a trend or a wander. Settleable from delivered data; run-to-run difference is not.",
+ "arms": {
+  "conditioned": {
+   "steps": [
+    36000,
+    54000,
+    72000,
+    90000,
+    108000
+   ],
+   "rho": [
+    0.0631,
+    0.0685,
+    0.1049,
+    0.1138,
+    0.1331
+   ],
+   "slope_per_1000": 0.00103,
+   "observed_sd_of_points": 0.03,
+   "sd_predicted_by_draw_noise_alone": 0.0085,
+   "chi2_vs_flat": 47.57,
+   "df_flat": 4,
+   "chi2_vs_linear": 3.61,
+   "df_linear": 3,
+   "residual_sd_about_the_line": 0.0076
+  },
+  "no_information_shuffled_labels": {
+   "steps": [
+    36000,
+    54000,
+    72000,
+    90000,
+    108000
+   ],
+   "rho": [
+    -0.0008,
+    0.0207,
+    0.0188,
+    0.0232,
+    0.0108
+   ],
+   "slope_per_1000": 0.00014,
+   "observed_sd_of_points": 0.0098,
+   "sd_predicted_by_draw_noise_alone": 0.0095,
+   "chi2_vs_flat": 4.69,
+   "df_flat": 4,
+   "chi2_vs_linear": 3.63,
+   "df_linear": 3,
+   "residual_sd_about_the_line": 0.0102
+  }
+ },
+ "reading": {
+  "control": "chi-square against a FLAT model is 4.69 on 4 degrees of freedom, so the five points of a trajectory that did NOT learn are exactly a constant plus sampling noise. A non-learning trajectory shows no spurious trend at this length.",
+  "conditioned": "flatness is rejected at 47.57 on 4 degrees of freedom, and a straight line then fits at 3.61 on 3 -- with a residual scatter of 0.0076 against the 0.0085 that draws alone predict. So the rise is a clean linear trend, not a wander that happened to come out monotone.",
+  "why_this_is_not_a_transfer_argument": "the conditioned arm's own residual is draw-sized, so wander is closed for it directly rather than by assuming the control's behaviour carries over to a learning trajectory."
+ },
+ "WHAT_THIS_DOES_NOT_SETTLE": "run-to-run difference, which is the other rival and the larger one. Another seed could carry a different slope or sit at a different level; three seeds at 36,000 steps put the run-component upper bound at 0.0650, against which this arm's whole rise is 1.1 run-SD. This analysis narrows the rival space from two to one; it does not empty it.",
+ "cost": "zero GPU -- chi-square over points already delivered and committed.",
+ "honest_limits": [
+  "five points per arm, so 4 and 3 degrees of freedom; a chi-square on few points is a blunt instrument and a modest wander would not be detected.",
+  "the standard errors are the eight-draw ones, so the test inherits whatever they mis-state; it cannot detect a bias common to all five points.",
+  "linearity in STEPS is the model tested. A curve that bends would also fit poorly, so a good linear fit here is not a claim that the trend continues past 108,000 steps."
+ ]
+}

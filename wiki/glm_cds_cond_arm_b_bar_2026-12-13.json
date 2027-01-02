@@ -1,0 +1,102 @@
+{
+  "record": "glm-cds-cond-arm-b-acceptance-bar",
+  "date": "2026-12-13",
+  "arm": "cds-conditioning-matched-full-duration-arm-B",
+  "question": "given conditioning, what does DURATION buy? Arm A measured conditioning at 6792 of 88287 steps; Arm B runs the same conditioned recipe to the full 88287 and asks whether the remaining 92.3 percent of the schedule changes the answer.",
+  "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
+  "frozen_before": "any Arm B kernel is pushed, any Arm B number exists, and any chain link is created. Arm A's bar was frozen while its run was already in flight; this one is not.",
+
+  "ONE_STANDARD_NUMERICALLY_DEFINED": {
+    "the_standard": "a contrast CLEARS when BOTH hold: (1) all 5 seeds agree in sign, and (2) a paired two-sided t-test on the per-seed differences gives p < 0.05 (|t| > 2.776 at df=4) in BOTH units -- percent-closed AND raw gap.",
+    "spread_is_defined_as": "the standard error of the per-seed paired differences, sd/sqrt(5). It is NOT max-minus-min.",
+    "why_not_max_minus_min": "it is anti-monotone in n -- E[range] grows about 2.33 sd at n=5 to 3.9 sd at n=100 -- so a criterion built on it becomes harder to satisfy as more seeds are added, penalising replication. Arm A's grade stands on it because it was frozen there; Arm B does not inherit it.",
+    "why_the_sign_requirement_is_KEPT_alongside": "the t-test is sensitive to a single extreme seed in either direction. Requiring unanimity too means no contrast can clear on four seeds dragging one outlier. Arm A is the live example: its attribution contrast is 5/5 and p=0.0098, but 4 of 5 seeds sit near 5.0 and seed 19 sits at 0.63.",
+    "why_BOTH_UNITS_CONJUNCTIVELY": "inherited from Arm A's Amendment 3 and retained because it earned its place: the base frame-band contrast CLEARS the spread rule in points (10.0267 vs 10.0259) and FAILS in gaps (0.0454 vs 0.0475). Conjunctivity is what stopped a fourth-decimal margin from licensing a frame claim for an untrained model.",
+    "disclosure": "this standard was assembled after Arm A's numbers were known. It is legitimate here ONLY because Arm B's data does not exist yet. It is NOT retro-applied to Arm A, whose verdict stays INDETERMINATE_UNDERPOWERED under its own frozen rule."
+  },
+
+  "REACHABILITY_CHECKED_AGAINST_ARM_A_AS_PILOT_DATA": {
+    "why_this_check_exists": "Arm A's bar named an outcome that no data could reach. Its Amendment 2 positive control required base-minus-model to exceed its own max-minus-min; base's per-seed range is 11.195 against a mean of 11.32, so that control could only pass if the model closed approximately nothing -- it could never coexist with an improvement. Every threshold below is therefore checked for reachability before being frozen.",
+    "minimum_detectable_mean_effect": {
+      "using_Arm_A_attribution_dispersion_sd_2.0685": "2.568 points under paired-t; 5.044 points under max-minus-min",
+      "using_Arm_A_positive_control_dispersion_sd_4.1215": "5.117 points under paired-t; 11.429 points under max-minus-min",
+      "using_base_arm_dispersion_sd_4.4977": "5.584 points under paired-t; 11.195 points under max-minus-min"
+    },
+    "verdict_on_reachability": "under paired-t every named outcome below is reachable at plausible effect sizes. A base-relative test under max-minus-min is NOT, which is why no outcome below is written that way.",
+    "caveat_stated_plainly": "Arm A's dispersions are the only pilot data available and Arm B's may differ. These figures size the bar; they do not promise power."
+  },
+
+  "THE_DEFINING_CONTRAST_IS_MADE_IN_RUN_NOT_CROSS_RUN": {
+    "the_problem": "cond-at-full-duration versus cond-at-6792 is a CROSS-RUN pair if 6792 stays in Arm A's run, and Amendment 4 permits cross-run comparisons to carry DIRECTION ONLY -- never a paired margin or a spread test. The whole of Arm B's question would then be unanswerable by its own rules.",
+    "the_fix": "the Arm B chain SAVES AND SCORES ITS OWN 6792-STEP CHECKPOINT. The chain passes 6792 on its way to 88287, so the checkpoint costs one save; scoring it costs 10 cells at the measured 4.33 min = 43.3 min. Both duration points then sit in ONE run, on the same seeds, the same nulls and the same ceilings, and the contrast is properly paired.",
+    "it_doubles_as_a_replication_gate": "the chain's own 6792 checkpoint must reproduce Arm A's 4.44 percent to within the paired spread. If it does not, the chain is not running Arm A's recipe and Arm B's duration contrast is uninterpretable -- that is INDETERMINATE_PLUMBING, not a finding.",
+    "why_not_the_cheaper_alternative": "one could instead declare the cross-run pair valid on verified per-seed null and ceiling identity -- base DID reproduce the predecessor's per-seed figures exactly, which does soften Amendment 4's 'nulls necessarily differ'. Rejected: it costs 43 minutes to remove the argument entirely, and buying the stronger design for 3 percent of the run's budget is the obvious trade."
+  },
+
+  "OUTCOMES_EACH_WITH_ITS_CONSEQUENCE": {
+    "DURATION_CLOSES_THE_GAP_TO_BASE": {
+      "criterion": "cond-at-full minus cond-at-6792 CLEARS the standard, AND cond-at-full is no longer below the in-run base arm by a contrast that clears the standard",
+      "reading": "the fine-tune's deficit to the untrained model was a duration artifact. Training to completion removes it.",
+      "consequence": "the fine-tuning direction is LIVE. The next question is whether it exceeds base, which is a new arm and not this one."
+    },
+    "DURATION_HELPS_BUT_NOT_ENOUGH": {
+      "criterion": "cond-at-full minus cond-at-6792 CLEARS the standard, AND base minus cond-at-full still CLEARS the standard",
+      "reading": "more training genuinely helps and still does not reach not-training-at-all. Both facts are real and must be reported together.",
+      "consequence": "report the duration slope and stop. A third duration point is not warranted by a measured positive slope that does not reach the anchor."
+    },
+    "DURATION_BUYS_NOTHING": {
+      "criterion": "cond-at-full minus cond-at-6792 does NOT clear the standard in either direction",
+      "reading": "92.3 percent more training changes nothing measurable. Combined with Arm A, BOTH named confounds of the original run are then discharged and neither explains the failure.",
+      "consequence": "this CLOSES the conditioned-fine-tune direction on executed evidence. Per R7 the kill must then be recorded with its SCOPE (this corpus, this LoRA config, this geometry, this readout) and its REVIVAL CONDITION -- it is not a claim about fine-tuning in general."
+    },
+    "DURATION_ACTIVELY_HURTS": {
+      "criterion": "cond-at-6792 minus cond-at-full CLEARS the standard, i.e. the full-duration model is measurably WORSE",
+      "reading": "the model is being trained away from the scored behaviour. This is the single most informative outcome available and it is the one the predecessor's -0.28 at full duration weakly hints at.",
+      "consequence": "the lever is the OBJECTIVE or the corpus, not the budget. Diagnose before spending further; do not re-run longer."
+    },
+    "INDETERMINATE_CHAIN_STALLED": {
+      "criterion": "any chain link fails to ADD optimizer steps, per reconcile_finetune_session.py",
+      "reading": "a link that seeds correctly and adds nothing is a stall, not a result.",
+      "consequence": "see THE_STALL_RULE below. No duration verdict is reported."
+    },
+    "INDETERMINATE_PLUMBING": {
+      "criterion": "the chain's own 6792 checkpoint does NOT reproduce Arm A's 4.44 percent within the paired spread, OR null_identical_across_arms is violated within the run, OR the verdict string carries SYNTHETIC_DRYRUN, OR steps_done at the final link is not 88287",
+      "reading": "the run did not measure what this bar grades.",
+      "consequence": "none. Fix and re-run."
+    }
+  },
+
+  "THE_STALL_RULE_PRE_COMMITTED": {
+    "answers": "the plan's Open Question 4, which it explicitly asked to have pre-committed in the bar rather than decided mid-chain",
+    "rule": "if a link adds no steps, STOP the chain and do not start another. Then: if total accumulated steps are at or above 44143 (half the schedule), GRADE what accumulated as a partial duration point, labelled by its true step count and never as 'full duration'. Below half, report INDETERMINATE_CHAIN_STALLED and make no duration claim.",
+    "why_a_half_schedule_floor": "a duration contrast needs the two points to be far enough apart to be a contrast. 6792 versus anything under ~44000 is a small lever on an 88287-step schedule; 6792 versus 44143+ is at least a 6.5x separation.",
+    "what_this_rule_refuses": "the corpus-subsampling fallback the plan floated. Subsampling changes the CORPUS, so it would answer a different question than duration while wearing Arm B's name."
+  },
+
+  "SIZING_RE_MEASURED_FROM_ARM_A_NOT_FROM_THE_PLAN": {
+    "the_plans_figure_was_wrong_for_this_arm": "the plan sized Arm B at 1.709 sec_per_step, which is the PREDECESSOR's rate under pad-to-512. This run measures the conditioned arm directly.",
+    "measured": {
+      "probe_rate_sec_per_step": 0.665,
+      "wall_clock_rate_sec_per_step": 0.424,
+      "how_wall_clock_was_derived": "6792 steps between the rate_measured note at 1.89 min and merged_saved at 49.88 min = 48.0 min",
+      "which_to_trust": "the wall-clock rate. The 2-point probe runs on a cold GPU and overstates."
+    },
+    "projection": {
+      "train_conditioned_to_88287_steps_min": 624,
+      "score_3_arms_x_10_cells_at_4.33_min": 130,
+      "total_min": 754,
+      "total_h": 12.6,
+      "share_of_30h_weekly_quota_pct": 42,
+      "links_at_430_min_budget": "2 training links plus a scoring link; 3 is the safe plan"
+    },
+    "what_is_deliberately_NOT_in_scope": "bare_padmasked at full duration. That would answer whether duration helps the BARE corpus, which is a second variable and not Arm B's question. Excluding it saves 5.5 h.",
+    "quota_discipline": "check the weekly quota before each link. The 30.0 h figure is shared with a peer session and 42 percent of it is not a rounding error."
+  },
+
+  "PRE_PUSH_REQUIREMENTS_NON_NEGOTIABLE": [
+    "drive the EMITTED chain kernel locally first via scripts/kaggle/dryrun_kernel.py -- the standing rule earned by four burned sizing submissions",
+    "a FRESH slug; glm-cds-cond-v1 and pa-finetune-chain-s1..s4 are burned and must never be re-pushed",
+    "machine_shape NvidiaTeslaT4 pinned explicitly; bare enable_gpu provisions a P100 that current Kaggle torch cannot run in fp16",
+    "reconcile_finetune_session.py run between every link, with added-steps confirmed before the next link starts"
+  ]
+}

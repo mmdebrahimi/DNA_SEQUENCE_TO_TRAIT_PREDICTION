@@ -1,0 +1,30 @@
+{
+ "record": "band-param-setup-built-v1",
+ "date": "2026-12-31",
+ "what": "dna_decode/glm/band_params.py -- make exactly the band-prefix embedding rows trainable, and start them at a scale where they can act as an input.",
+ "verdict": "SETUP_BUILT_AND_THE_SILENT_FAILURE_IS_EXCLUDED_BY_A_REAL_OPTIMIZER_STEP",
+ "TWO_SILENT_FAILURES_THIS_CLOSES": {
+  "wrong_rows_train": "requires_grad is per-TENSOR, so 'unfreeze three rows' is not expressible directly; the naive fix of making the whole embedding trainable lets every pretrained DNA row drift. A gradient hook zeroes every row but the band rows, and with the gradient exactly 0 from step 0 Adam's update is 0 too, so the others do not move through momentum either.",
+  "bands_start_too_small": "The reserve rows sit about 40x below the k-mer rows on the eukaryote checkpoint, so an un-reinitialised band vector barely perturbs the residual stream -- the condition would begin effectively absent. reinit_band_rows rescales them to the MEDIAN k-mer row norm (median, not mean, so one outlier row cannot set the scale) with independently randomised directions."
+ },
+ "WHY_DISTINCT_DIRECTIONS_AND_NOT_A_COPIED_KMER_ROW": "Copying one k-mer row into all three band slots would make the model's first view of every band IDENTICAL -- the one starting point guaranteed to carry no information. Pinned by a test that refuses near-collinear band rows.",
+ "VERIFIED_BY_A_REAL_OPTIMIZER_STEP_NOT_A_SHAPE_CHECK": {
+  "test": "tests/test_band_params.py::test_only_the_band_rows_move_under_a_REAL_optimizer_step",
+  "method": "3 Adam steps at lr 0.1 on an embedding shaped like the real one (tiny specials, larger k-mer rows), touching a band token AND two DNA tokens in the same batch so a leak has something to leak through; then compare every row against a snapshot.",
+  "result_with_hook": "exactly one row moved: 29, the band row that was touched",
+  "result_without_hook_naive_setup": "three rows moved: 29, 37 and 41 -- two of them pretrained DNA rows",
+  "why_this_matters": "a shape assertion passes for BOTH setups. Only stepping the optimizer and comparing the other rows afterwards distinguishes them."
+ },
+ "INHERITED_FROM_THE_EXISTING_CDS_KERNEL_RATHER_THAN_REINVENTED": {
+  "trainable_digest": "the same notion as its _trainable_digest -- a content hash of the trainable tensors, which distinguishes 'the adapter loaded' from 'a module of the right shape came back'. Lifted here so a non-kernel caller can reach it without importing a 2,300-line single-file payload.",
+  "lora_knobs": "the frozen LORA dict there is r=16, alpha=32, dropout=0.05, target_modules q_proj/k_proj/v_proj/o_proj -- ATTENTION ONLY. Worth noting because Server1's VRAM measurement used the larger q,k,v,o,gate,up,down set (14,909,440 trainable, peak 5647 MiB at batch 8), so the frozen config is SMALLER and that headroom figure is conservative rather than tight.",
+  "lora_dispatch_dead_check": "that kernel asserts peft actually produced trainable tensors and that a backward flows, rather than trusting the call. Worth reproducing in the eventual trainer."
+ },
+ "WHAT_THE_PROKARYOTE_CHECKPOINT_WOULD_HAVE_DONE_HERE": "Misled. There the unused specials sit at 0.80-0.84 against k-mers at 0.94-1.19 -- the same order of magnitude -- so re-initialisation would have looked unnecessary. The scale is therefore measured per checkpoint, not assumed from a sibling.",
+ "honest_limits": [
+  "Tested against a SMALL synthetic embedding, not the 1.2B model: the rows-that-move property is about the hook and the optimizer, which are size-independent, but nothing here has run on the real checkpoint.",
+  "Re-initialising to the k-mer median is a DECLARED choice, not a measured optimum. No sweep was run over the target scale, and reinit_report exists so the run manifest records the choice rather than leaving a reader to infer it.",
+  "The hook is registered on the TENSOR, so it fires for every backward; a module-level hook would miss a second reader of a shared embedding. That is a design argument, not a measurement -- no tied/shared configuration was exercised.",
+  "No training was run and no condition was learned. This is setup only."
+ ]
+}

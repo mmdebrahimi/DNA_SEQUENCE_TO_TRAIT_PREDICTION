@@ -1,0 +1,59 @@
+{
+  "record": "ge-block-is-accidental-not-declared-v1",
+  "date": "2026-12-30",
+  "verdict": "G-E IS HELD CLOSED BY AN ACCIDENT, NOT BY A DECLARED PREDICATE -- AND THE OBVIOUS TIDY-UP WOULD SERVE WORK THE FLOW-DOWN FORBIDS",
+  "what_this_is": "Tick 82 re-aimed to the two blocked families after tick 81 found all three eligible families parsing no next_action. The hypothesis -- that their blocked_by edges were stale now that their predecessors are terminal -- is REFUTED on both, for two DIFFERENT reasons. The second reason is a live fragility and is the reason this file exists.",
+
+  "G_B_is_refuted_by_design_and_the_umbrella_pre_answered_it": {
+    "edge": "glm-learned-representation-2026-10-07, a learned representation LANDS (G-A terminal-met is NOT sufficient)",
+    "why_my_hypothesis_was_wrong": "The free-text clause beside the slug is DELIBERATE and the flow-down says so in terms: 'do NOT tidy it back to a bare slug'. The bare edge encoded the WRONG predicate -- advance_ranker blocks on terminal_met != met, i.e. wait for G-A to FINISH, where the rule is wait for a learned representation to SUCCEED.",
+    "the_failure_it_already_prevented": "G-A closed a VALID NEGATIVE (median +0.0122 against a 0.05 bar, paired CI includes zero), so its terminal reads `met` and the ranker DULY MARKED FORBIDDEN WORK ELIGIBLE -- observed 2026-10-23, re-confirmed 10-29, fixed 10-30.",
+    "who_may_clear_it": "The flow-down: 'the block can now only be cleared by a human deleting the clause, which is the authority the rule requires.' Not mine.",
+    "measured": "G-A terminal_met = met. G-B blocked_reason names the free-text token as the unmatched predecessor, which is the fail-closed mechanism working as designed."
+  },
+
+  "G_E_is_the_live_finding": {
+    "edge": "glm-learned-representation-2026-10-07, glm-generator-finetune-2026-10-07 -- TWO BARE SLUGS, no free-text predicate",
+    "measured_blocked_reason": "predecessor(s) not terminal-met: glm-generator-finetune-2026-10-07 [never-measured:proxy-has-no-fraction]",
+    "so_exactly_ONE_predecessor_holds_it": "G-A is `met`, consistent with the flow-down's own weaker wording for this edge ('until G-A succeeds OR CLOSES'). G-D alone holds G-E.",
+
+    "G_D_terminal_condition_is_SUBSTANTIVELY_SATISFIED_in_every_clause": {
+      "condition_verbatim": "A committed artifact stating whether LoRA fine-tuning brings distinguishability below 0.6679 at mode `both`, with the corpus fingerprint stamped and the sampling lever already reported separately.",
+      "clause_1_committed_artifact": "SATISFIED -- wiki/fragment_null_batches/glm_generator_finetune_verdict.json, git-TRACKED, 3366 bytes, dated 2026-10-31.",
+      "clause_2_states_WHETHER": "SATISFIED, and note the condition says WHETHER, so a negative discharges it. verdict C_NO_IMPROVEMENT; why = 'fine-tuned 0.8058 >= baseline 0.7787'; bar mode both / threshold 0.6679 / lower is better; markov_null_reproduced true.",
+      "clause_3_corpus_fingerprint_stamped": "SATISFIED -- split.fingerprint = {n_cds_total 4340, n_windows 4340, n_skipped_edge 0, n_skipped_ambiguous 0, n_overlapping_cds 2708, strand_counts +2118/-2222}, and split.train_vs_eval_overlap = 0, which is also the bar's DISJOINTNESS validity condition.",
+      "clause_4_sampling_lever_separate": "SATISFIED -- the flow-down records the sweep as reported and the edge DISCHARGED 2026-10-31 (f9c47d7e), with the answer that no temperature setting beats the Markov null, so the two generator levers stayed attributable.",
+      "the_bar_was_a_real_pre_registration": "wiki/glm_generator_finetune_acceptance_bar.json: frozen_before = 'any fine-tuned number exists. No LoRA run has been executed at the time this file is written; the kernel had not been pushed. This is the pre-registration, not a post-hoc reading.'"
+    },
+
+    "why_terminal_met_nonetheless_reads_unknown": "The Progress proxy carries NO FRACTION. Verbatim: '- **v0.1 metric:** `unknowns-retired` + `gates-passed`. 4 unknowns, 5 hypotheses at init; **2 already falsified** (GD-H2, GD-H3).' There is no N-of-M for the ranker to parse, which is precisely what the reason string says.",
+
+    "THIS_EXACT_CONDITION_ALREADY_HAPPENED_ON_G_A_AND_WAS_FIXED_BY_ADDING_A_FRACTION": "G-A's own proxy records it: 'Refreshed 2026-10-21 ... `gates-passed` 1 of 1 ... `0 retired` was the init value and had stood unchanged since 2026-10-07, which is why the ranker read this family as never-measured:proxy-has-no-fraction AND BLOCKED TWO DEPENDENTS ON IT.' So there is in-repo precedent for the tidy-up, which is what makes it dangerous here.",
+
+    "AND_THAT_IS_WHY_I_DID_NOT_APPLY_IT": {
+      "the_substantive_predicate_STILL_HOLDS": "The flow-down's reason for G-D -> G-E is 'Characterising the output of a generator that is BELOW A TRIVIAL BASELINE measures the distribution of a known-broken sampler.' The committed verdict says the generator IS below the trivial baseline at the bar's own mode: 0.8058 against the 0.6679 Markov null, and fine-tuning made it WORSE than zero-shot (0.7787 -> 0.8058, delta_both +0.0271).",
+      "so_the_mechanical_gap_and_the_substantive_gap_point_the_SAME_WAY": "Filling G-D's proxy would read as ordinary bookkeeping, would have precedent, and would make the ranker serve G-E's row 1 next tick -- reproducing the 2026-10-23 'forbidden work eligible' failure on the OTHER edge.",
+      "which_makes_G_E_FRAGILE_rather_than_safe": "G-E's block does not rest on a declared predicate. It rests on an unparseable proxy field in a different family. Any well-meaning session tidying that field unblocks work the flow-down forbids on the merits, and nothing would say so."
+    },
+
+    "the_durable_fix_is_the_one_G_B_ALREADY_HAS_and_it_is_NOT_MINE_TO_TAKE": "Give G-E's edge the same free-text predicate treatment G-B has, so the block states its own reason and survives a proxy refresh. The flow-down ties edge changes to human authority explicitly ('Do not re-add an edge without a new user decision'), and R6 forbids my retiring or inventing arms on bookkeeping grounds. SURFACED, not applied."
+  },
+
+  "A_COMMENSURABILITY_FACT_WORTH_RECORDING_BEFORE_SOMEONE_QUOTES_IT_WRONG": {
+    "claim": "The duration curve CANNOT speak to G-D's frozen bar, and must never be quoted against it.",
+    "measured": "wiki/glm_cds_duration_curve_complete_2026-12-27.json contains ZERO occurrences of \"both\" and ZERO of 0.6679. Its readout is percent_closed in CODON mode (PRIMARY_MODE = codon); G-D's frozen bar is distinguishability AUROC at feature mode `both`.",
+    "why_it_matters": "The curve's peak (l3_88287 = 11.295784 percent closed, codon) is a POSITIVE number against its own null, while G-D's bar-mode number is a NEGATIVE result against the same generator. Reading the first as evidence about the second would be an F9 commensurability breach -- two different statistics in one comparison -- and the two happen to point in opposite directions, so the error would be outcome-determinative."
+  },
+
+  "corrections_to_my_own_reads_this_tick": [
+    "I first reported 'the Progress proxy section is literally EMPTY'. WITHDRAWN -- it carries real text with no fraction. The error was mine and mechanical: my awk range `/### Progress proxy/,/### Re-evaluation|## /` has an end pattern that matches its own START line, because '### Progress proxy' CONTAINS '## '. The range closed on its own header and printed nothing after it. An awk range whose end pattern is a substring of its start pattern returns exactly one line and reads as an empty section.",
+    "I opened the tick believing the two blocked edges were likely stale bookkeeping. Both refuted. The umbrella had pre-answered G-B in writing, and G-E turned out to be the opposite of stale -- under-declared rather than over-declared."
+  ],
+
+  "honest_limits": [
+    "I did NOT read advance_ranker's branch that emits `proxy-has-no-fraction`. I observed that the reason string says it and that G-D's proxy text contains no N-of-M, and that G-A's own proxy note describes the same mechanism in the same words. Those three agree; that is consistency, not a code read.",
+    "'Terminal condition substantively satisfied' is MY reading of a prose condition against a committed artifact, not a code verdict. The ranker's verdict is `unknown` and remains so.",
+    "The corpus fingerprint is a STRUCTURAL fingerprint (window and strand counts), not a content hash. It is the field the terminal names, so the clause is met as written, but it would not detect a corpus whose composition changed while its counts held.",
+    "Nothing was edited this tick. No proxy was filled, no edge was changed, no arm was retired."
+  ]
+}

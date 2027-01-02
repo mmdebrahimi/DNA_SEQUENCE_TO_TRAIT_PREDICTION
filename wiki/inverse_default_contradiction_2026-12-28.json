@@ -1,0 +1,85 @@
+{
+  "schema": "inverse-default-contradiction-v1",
+  "date": "2026-12-28",
+  "found_by": "Frame check after six arms on one substrate: every arm had produced a wiki artifact and none had touched the SHIPPED decoder. Asked which cell owns the proposing question, read dna_decode/forward/inverse.py, then RENDERED its notes rather than inferring from source.",
+  "verdict": "LIVE_USER_FACING_CONTRADICTION_IN_SHIPPED_NOTES_FIXED",
+  "the_defect": {
+    "where": "dna_decode/forward/inverse.py::propose_edits, notes[] -- BOTH emitted in the SAME call",
+    "note_4": "NOT GATED FOR YOUR PROTEIN + this is the WEAK default: at scale (N=200 ProteinGym) the blosum62 rank inverse beats a random pick MATERIALLY on only 13.5% of proteins and is often WORSE than guessing.",
+    "note_6_before_fix": "method=blosum62 (deterministic, no model). Measured: the learned oracle earns its keep on only 3/4 proteins, so this is often the right answer rather than a fallback",
+    "precise_diagnosis": "The NUMBERS do not contradict -- they are different comparisons (ESM-vs-blosum62 on 4 proteins; blosum62-vs-random on 200). The CONCLUSIONS cannot both hold: nothing is simultaneously 'often the right answer' and 'often worse than guessing'. The contradiction is in the INFERENCE, not the statistics, which is why it survived review.",
+    "severity": "The note that REASSURES the user carried 50x less evidence than the note that WARNS them, and a user reading top-to-bottom hits the reassurance last."
+  },
+  "three_surfaces_carried_it": {
+    "count": 3,
+    "list": [
+      "dna_decode/forward/inverse.py module docstring",
+      "the shipped notes[] entry",
+      "CLAUDE.md rail (2) of the dna-decode inverse bullet"
+    ],
+    "reading": "The at-scale correction (N=200) had reached exactly ONE place, and it was added as an EXTRA note sitting BESIDE the claim it refutes rather than replacing it. This is the measured instance of the standing rule that a correction must reach every surface that restates the claim.",
+    "all_three_now_fixed": true
+  },
+  "independent_corroboration": {
+    "source": "wiki/orthogonality_proposing_k5_2026-12-28.json (this session, arm 1)",
+    "substrate": "94 ProteinGym assays, 322,085 variants",
+    "readout": "percentile of the best-of-5 proposals within the assay's own measured DMS distribution -- the SAME percentile readout family the inverse cell is graded on",
+    "blosum62": 0.84736,
+    "random_at_percentile": 0.83429,
+    "esm2_650m": 0.91072,
+    "blosum62_minus_random": 0.01307,
+    "esm2_minus_random": 0.07643,
+    "ratio": "the learned oracle's edge over random is ~5.8x blosum62's",
+    "reading": "Independent of the N=200 measurement that produced note 4, on a different arm run for a different purpose, and agreeing in direction. blosum62 is barely distinguishable from random at proposing."
+  },
+  "fix": {
+    "docstring": "the withdrawn inference is marked WITHDRAWN with the refuting figures, and the default is re-justified on its REAL advantage (instant, wheel-only, GPU-free) rather than on accuracy",
+    "shipped_note": "rewritten to state the only advantage, carry the corroboration with its denominator, and name the withdrawal",
+    "claude_md": "rail (2) rewritten in place",
+    "retracted_wording_KEPT_visible": "The old phrase is preserved inside an explicit withdrawal rather than deleted. A reader who remembers the old guidance needs to see it retracted; a silent deletion leaves them carrying it."
+  },
+  "guard": {
+    "file": "tests/test_inverse_default_not_overclaimed.py",
+    "tests": 5,
+    "rule": "the phrase is banned AS AN ASSERTION, not as a string -- every occurrence must sit in a note that also marks it withdrawn",
+    "why_not_a_substring_ban": "The first version of this check FAILED on its own withdrawal text, because the retraction quotes the phrase it retracts. A naive substring ban would forbid the correction itself -- the self-referential-predicate trap, caught by running the check rather than reading it.",
+    "non_vacuity": "test_the_check_is_not_vacuous_it_rejects_the_real_pre_fix_note asserts the EXACT shipped-before-fix string fails the rule."
+  },
+  "what_this_does_NOT_change": [
+    "The inverse cell's SCOPE is unchanged -- it is still label-free, rank-only, Regime B.",
+    "The fitted-combiner finding is NOT a new method for this cell: that cell is explicitly scoped label-free and the combiner consults local labels. Different regime (semi-supervised), not a gap.",
+    "No frozen file touched: inverse.py is not among the five pinned in prospective_lock_manifest_2026-08-31.json (verified).",
+    "The maximizing task my arms measure and the TARGET-PERCENTILE task this cell performs are not identical; the corroboration is directional and uses the same readout family, not the same question."
+  ],
+  "FOURTH_SURFACE_found_after_reporting_three": {
+    "date": "2026-12-29",
+    "self_correction": "The 2026-12-28 record and the report to the user both said 'the withdrawn inference lived on THREE surfaces ... all three now fixed'. There were FOUR. The count was taken from the surfaces I had searched, not from a search designed to be exhaustive -- the same shape as the defect itself.",
+    "where": "dna_decode/forward/inverse_cli.py, the --method help string in `dna-decode-inverse --help`",
+    "what_it_said": "blosum62 (deterministic, wheel-only). The learned methods need a precomputed score table and stay in the Python API -- and earn their keep on only 3/4 proteins",
+    "why_it_is_worse_than_the_other_three": "It is INVERTED, not merely stale. At scale the learned method materially beats a random pick on 72.9% of 188 proteins against the shipped default's 13.5% of 200 -- 5.4x more often (wiki/esm_at_scale_2026-07-17.md line 9, read). The help told a user choosing a method that the learned option barely earns its keep, which reverses the measured relationship and steers them to the weak default. And --help is the most-read surface of the four.",
+    "the_contract_was_ALREADY_CORRECT": "dna_decode/data/cell_registry.py's finder:any:inverse demotion_rule already carried the at-scale version verbatim (13.5% N=200 / 72.9% N=188). So this is a surface-COVERAGE failure, not an unknown result: the correction had reached the registry and not the surface a user reads.",
+    "independent_agreement_NOT_conflated": "This session's arm 1 gives ESM2's mean edge over random as 5.85x blosum62's (0.07643 / 0.01307); the artifact's 5.4x is a ratio of MATERIAL-WIN RATES. Two different quantities landing at ~5.4-5.9x, agreeing in direction. They are not the same statistic and must not be quoted interchangeably.",
+    "fix": "help string rewritten to name the default as WEAK and carry both rates with their denominators plus the source artifact",
+    "guard": "3 more tests in tests/test_inverse_default_not_overclaimed.py (8 total) that RENDER the real --help through argparse rather than grepping source, because the user reads the rendered text",
+    "reusable": "A claim-correction sweep must enumerate surfaces MECHANICALLY (grep the claim's distinctive phrase across the whole tree) before reporting a count. Reporting 'all three fixed' from the three I happened to look at reproduced, one day later and in my own work, the exact failure being fixed.",
+    "COUNT_WAS_WRONG_TWICE": {
+      "reported_three_then_four_actual_is_SIX": true,
+      "surfaces_asserting_the_withdrawn_inference": [
+        "dna_decode/forward/inverse.py module docstring (fixed 12-28)",
+        "dna_decode/forward/inverse.py notes[] emitted per call (fixed 12-28)",
+        "CLAUDE.md rail (2) of the dna-decode inverse bullet (fixed 12-28)",
+        "dna_decode/forward/inverse_cli.py --method --help string, INVERTED (fixed 12-29)",
+        "dna_decode/forward/inverse_cli.py module docstring (fixed 12-29)",
+        "dna_decode/cli.py:117 unified-CLI trait-info validation string (fixed 12-29)"
+      ],
+      "checked_and_correctly_left_alone": {
+        "scripts/forward_inverse_proteingym_sweep.py:292": "uses the SAME 3/4 fact to draw the OPPOSITE and CORRECT inference -- 'so this is a floor, not the ceiling'. Scoped to its own 4-protein run. No fix.",
+        "LESSONS_LEARNED.md:629": "carries the DIFFERENT and still-true claim ('inverse utility does NOT track forward rank'), not the withdrawn one. Checked rather than assumed.",
+        "scripts/kaggle/staleness_*_kernel.py": "frozen EVAL CORPUS containing CLAUDE.md excerpts as test items. Editing them would change the eval, not fix a surface. Deliberately untouched.",
+        "dna_decode/data/cell_registry.py": "ALREADY CORRECT before any of this -- carries 13.5% N=200 / 72.9% N=188 verbatim."
+      },
+      "the_lesson_demonstrated_twice_in_one_session": "I reported THREE from the three surfaces I happened to have opened, then FOUR from a narrow grep, and the honest answer is SIX. Only a MECHANICAL sweep of the claim's distinctive phrase across every file type got it right, and it had to be run twice because the first pattern was too narrow. A correction-count is a SEARCH RESULT, not a recollection: run the sweep, widen the pattern until it returns known-irrelevant hits, and report the count the sweep gives.",
+      "also_measured": "Six surfaces carried the claim and FOUR of them drew the withdrawn inference while one drew the correct opposite one and one carried a different claim entirely -- so a blanket find-and-replace on the phrase would have corrupted two correct surfaces. Each hit needs reading."
+    }
+  }
+}

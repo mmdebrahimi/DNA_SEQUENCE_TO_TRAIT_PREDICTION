@@ -1,0 +1,134 @@
+{
+ "record": "duration-curve-PREREGISTRATION-2026-12-31",
+ "status": "WRITTEN BEFORE THE DATA EXISTS. The run was launched at 10:37 and will not finish for about 2h20m; no checkpoint past 36000 has been sampled or scored.",
+ "why_pre_register": "the control test was informative in both directions only because its reading was committed before the draws ran. The same applies here, and more so: a duration curve invites reading a trend into noise.",
+ "THE_RUN": {
+  "resumed_from": 36000,
+  "to": 108000,
+  "extra_steps": 72000,
+  "total_training_vs_runs_A_to_D": "3x",
+  "keeps": [
+   54000,
+   72000,
+   90000,
+   108000
+  ],
+  "the_36k_point_is_already_measured": {
+   "mean": 0.0631,
+   "se": 0.0109,
+   "draws": 8
+  },
+  "resume_is_genuine_not_a_restart": "eval loss at steps 36100-36500 reads 2.664-2.666, continuing from run A's final 2.6633. A silent restart would have shown ~2.77, so the trajectory is being continued rather than replayed -- an independent check on the resume beyond the printed step."
+ },
+ "PRECISION_AVAILABLE_derived_not_asserted": {
+  "se_per_point": 0.0109,
+  "se_of_a_difference": 0.0154,
+  "smallest_resolvable_change": 0.0308,
+  "slope_needed_to_close_the_gap_in_THIS_run": "0.00200 per 1000 steps",
+  "slope_needed_to_close_it_by_10x_training_360k": "0.00045 per 1000 steps",
+  "smallest_slope_THIS_RUN_CAN_DETECT": "0.00043 per 1000 steps",
+  "the_useful_coincidence": "the detection threshold (0.00043) sits almost exactly at the slope that would make the 4-mer null reachable with ten times the training (0.00045). So this run can separate 'no trend at all' from 'a trend that extrapolates to reachable' -- it is not merely a yes/no on whether the number moved."
+ },
+ "PRE_REGISTERED_OUTCOMES_ordered_first_match_wins": [
+  {
+   "name": "DURATION_CLOSES_THE_GAP",
+   "condition": "the 108000 point reaches 0.2073, the 4-mer null",
+   "meaning": "duration alone is the lever; the arm succeeds outright"
+  },
+  {
+   "name": "DURATION_HELPS_AND_EXTRAPOLATES_TO_REACHABLE",
+   "condition": "108k minus 36k >= 0.0308 AND the fitted slope >= 0.00045 per 1000 steps",
+   "meaning": "a longer run is worth buying; name the budget the slope implies"
+  },
+  {
+   "name": "DURATION_HELPS_BUT_NOT_ENOUGH",
+   "condition": "108k minus 36k >= 0.0308 AND the fitted slope < 0.00045 per 1000 steps",
+   "meaning": "real but insufficient. The honest consequence is that duration is NOT the lever even though it works, and the next arm should be size or architecture, not more steps."
+  },
+  {
+   "name": "DURATION_IS_FLAT",
+   "condition": "every point within 0.0308 of 0.0631 and no monotone trend across the five",
+   "meaning": "duration is spent as a lever at this size; the arm returns a clean negative"
+  },
+  {
+   "name": "DURATION_HURTS",
+   "condition": "108k minus 36k <= -0.0308",
+   "meaning": "over-training degrades the design score -- would need its own diagnosis, and would make the 36000-step endpoint of runs A-D look fortunate rather than chosen"
+  }
+ ],
+ "A_SECOND_QUESTION_THIS_RUN_ANSWERS_FOR_FREE": {
+  "the_hypothesis_I_withdrew_this_morning": "that eval loss and design score move together. I tested it at n=3 ACROSS SEEDS and withdrew it because run A beat run C on both axes, so it was not monotone -- but three points across three different trajectories could never settle it.",
+  "what_this_run_supplies": "five points WITHIN ONE trajectory, same seed, same data order, loss and score measured at each. That removes the seed confound entirely and is the right shape for the question.",
+  "pre_registered_reading": "if loss keeps falling across the five while the score stays flat, the two are decoupled and eval loss is NOT a usable proxy for design quality -- which would matter well beyond this arm, since loss is the only signal visible during training."
+ },
+ "WHAT_WOULD_INVALIDATE_THE_WHOLE_CURVE": [
+  "a mid-run restart that loses the RNG state, making the segments non-comparable -- the peer was told to relaunch the same command, which resumes, so this is handled but worth watching.",
+  "sampling fewer than 8 draws per checkpoint: one draw carries a 0.0817 resolvable difference, which is 2.7x the whole effect the curve is looking for.",
+  "scoring the checkpoints against separately-fitted oracles instead of one."
+ ],
+ "honest_limits_fixed_in_advance": [
+  "ONE trajectory, ONE seed, ONE cell, ONE size. A duration curve from one seed cannot separate duration from that seed's particular path.",
+  "the 36000 point comes from run A's weights and the rest from its continuation, so the five points are NOT independent -- they share everything up to 36000. That is the right design for a within-trajectory question and the wrong one for a between-run claim.",
+  "a slope fitted to five points spanning 72000 steps extrapolated to 360000 is an extrapolation, and will be labelled one."
+ ],
+ "frozen_surface": "untouched",
+ "ADDENDUM_2026-12-31_a_SECOND_instrument_added_before_any_data_exists": {
+  "what_changed": "NOTHING in the primary reading. The five ordered outcomes above are byte-unchanged and still decide the verdict. This adds a SECOND readout that costs nothing and was not available when the primary was frozen.",
+  "the_second_readout": "each checkpoint's eight draws also get a per-band 6-mer profile distance, measured by scripts/is_the_score_a_function_of_sixmer_distance.py at n=600 per band against the held bands with a disjoint matched floor. That is string counting -- seconds, no oracle.",
+  "why_it_is_worth_registering_now": "today's measurement found the oracle score to be a FUNCTION of that distance, with the generator landing 0.9 SE from the curve. But that was fitted and tested on ONE checkpoint. Four checkpoints at four training durations are an OUT-OF-SAMPLE test of the same claim, for free, on data that does not exist yet.",
+  "PRE_REGISTERED_SECOND_READING": {
+   "TWO_INSTRUMENTS_AGREE": "distance falls as score rises across the four checkpoints, and each checkpoint sits within 2 SE of what its distance predicts from the rung curve. The function claim survives out-of-sample and the cheap proxy is trustworthy for future runs.",
+   "INSTRUMENTS_DIVERGE": "score moves while distance does not, or the reverse. Then the function claim is IN-SAMPLE ONLY and today's headline must be scoped to the single checkpoint it was measured on. This is the outcome that would correct me.",
+   "BOTH_FLAT": "neither moves -- consistent with the primary DURATION_IS_FLAT outcome and adds nothing beyond corroborating it with a second instrument."
+  },
+  "what_this_canNOT_do": "it cannot RESCUE a flat primary. If the oracle score does not move, a moving distance does not mean the generator improved at the thing being measured -- the bar is the oracle score and the distance is a proxy for it, never a substitute.",
+  "the_saturation_limit_still_applies": "the proxy stops discriminating near 1.0x the floor. Run A is at 1.40x, so all four checkpoints are expected to stay in the range where it works, but if any lands under ~1.05x its distance reading must be treated as saturated, not as a good score."
+ },
+ "DISCLOSURE_the_five_conditions_are_NOT_exhaustive": {
+  "found": "while writing the scorer, before any data existed",
+  "the_hole": "a curve rising MONOTONICALLY by LESS than the resolvable 0.0308 matches none of the five. It is not CLOSES (the last point is low), not HELPS (the delta bar fails), not HURTS (the delta is positive), and not FLAT -- because FLAT additionally requires NO monotone trend.",
+  "why_that_shape_is_plausible_not_contrived": "a small steady climb is exactly what a weak-but-real duration effect looks like, so this is not an exotic corner.",
+  "how_it_is_handled": "scripts/score_duration_curve.py returns UNCLASSIFIED_BY_THE_PREREGISTRATION and reports the numbers, rather than snapping the result to the nearest rung. Pinned by test.",
+  "why_the_ladder_is_NOT_being_amended": "editing the conditions now, with the run two-thirds complete, would be editing a bar against data I can partially anticipate. The hole is DISCLOSED and given an explicit name instead. If it fires, the honest report is that the registered reading did not anticipate the shape -- which is information about my pre-registration, not a licence to pick a verdict afterwards.",
+  "the_registered_outcomes_are_BYTE_UNCHANGED_by_this_disclosure": true
+ },
+ "SCOPE_NOTE_2026-12-31_what_a_WIN_here_would_and_would_not_establish": {
+  "added": "before the run finished and before any duration number existed, which is the only honest time to bound an interpretation",
+  "the_fact": "the judge is a ridge on 6-mer frequencies (ORACLE_MODE = \"kmer6\", 4096 features)",
+  "therefore": "closing the gap to the base means the generator produces BAND-CONDITIONAL 6-MER STATISTICS as well as real held-out sequences do. It does NOT establish that it learned regulatory grammar, motif syntax or positional structure.",
+  "not_a_reason_to_discount_the_bar": "the task is real and hard -- real sequences reach only 0.4912 on this judge and the generator sits at 0.0631, between a 1st- and a 2nd-order Markov chain. A 4096-feature band-conditional composition profile is a substantive thing to learn.",
+  "no_threshold_is_changed_by_this_note": true,
+  "evidence": "wiki/saturation_order_tracks_the_judges_k_2026-12-31.json"
+ },
+ "ADDENDUM_2026-12-31_b_a_THIRD_readout_registered_while_the_draws_were_still_running": {
+  "added": "after training finished (108,000 steps, eval loss 2.6482) but BEFORE any draw had been scored, so no monotonicity number existed when this was written",
+  "the_gap_in_my_own_registration": "the primary statistic is spearman(band index, oracle score) over pooled draws, and it is BLIND to within-band variety. A generator emitting ONE band-typical sequence 1920 times per band would score a near-perfect monotonicity and be useless for design. Nothing registered so far could tell that apart from a real win.",
+  "the_reference_is_MEASURED_not_asserted": "real K562 fold-9 held-out elements: distinct fraction 1.0000 in every band, mean pairwise Hamming 0.7495/0.7494/0.7500/0.7509/0.7454 -- i.e. 0.75, the maximum for four equiprobable letters, so real elements are mutually unrelated and the reference is effectively band-independent",
+  "two_readings_of_deliberately_different_strength": {
+   "distinct_fraction": "DERIVED, no threshold needed -- real is exactly 1.0000, so any exact duplicate is collapse and its magnitude speaks for itself",
+   "pairwise_hamming": "bar ASSERTED and labelled: below 0.90 x 0.7490 = 0.6741. A significance test would be the WRONG instrument -- with 3000 sampled pairs the SE of the mean is ~0.0006, so almost any drop is significant while only a large one matters for design."
+  },
+  "PRE_REGISTERED_THIRD_READING": {
+   "RHO_ROSE_WHILE_DIVERSITY_FELL": "the curve rose and diversity broke the floor -- the apparent win was bought by narrowing. Report the primary verdict WITH this one, NEVER alone.",
+   "DIVERSITY_BELOW_THE_COLLAPSE_FLOOR": "collapse without a rising rho; still a fact about the generator, not merely a caveat on a win",
+   "DUPLICATES_PRESENT_REAL_SEQUENCES_HAVE_NONE": "named before any threshold is consulted",
+   "DIVERSITY_DRIFTED_DOWN_BUT_STAYED_ABOVE_THE_FLOOR": "a decline that is not collapse",
+   "DIVERSITY_HELD": "no narrowing",
+   "INCONCLUSIVE_A_CHECKPOINT_HAD_NO_MEASURABLE_DIVERSITY": "never a pass"
+  },
+  "direction_of_this_readout": "it can CONTRADICT the primary; it can never RESCUE or produce one. Pinned by a test asserting no DURATION_* string can come out of it.",
+  "free_by_construction": "reads the same draw directories the other two scorers read -- no GPU, no extra sampling",
+  "already_partly_answered_for_free": "Server1's own end-of-run sample at 108,000 steps is 1200 sequences, 1200 distinct -- so no exact-duplicate collapse at the final checkpoint",
+  "no_threshold_of_the_primary_or_secondary_is_changed_by_this_addendum": true
+ },
+ "DISCLOSURE_2027-01-02_what_TWO_INSTRUMENTS_AGREE_does_NOT_mean": {
+  "added": "2027-01-02, after the shuffled-label control was scored.",
+  "the_claim_being_qualified": "this artifact's secondary_verdict reads TWO_INSTRUMENTS_AGREE, and on 2026-12-31 I cited it as corroboration that the monotonicity rise reflects CONDITIONING, on the grounds that the 6-mer distance is a readout which does not share the oracle's.",
+  "what_the_control_measured": "the shuffled-label arm's distance fell 0.1620 over the same 72,000 steps against this arm's 0.0183 -- 8.9 TIMES FURTHER. A model trained on PERMUTED band labels moves toward real sequence statistics with duration at least as much as the conditioned one.",
+  "therefore": "the distance readout tracks DURATION and does not discriminate between the arms, so its agreement with the primary is NOT independent evidence about conditioning. Citing it as such was wrong and is withdrawn.",
+  "this_is_NOT_the_caveat_already_in_this_file": "what_the_secondary_cannot_do already said a moving distance cannot RESCUE a flat score -- a rule against substituting the proxy for the bar. This is a different and un-anticipated failure: even used correctly as corroboration, it corroborates the wrong quantity.",
+  "the_verdict_STRING_is_deliberately_not_rewritten": "TWO_INSTRUMENTS_AGREE is what the pre-registered scorer returned on these points and the scorer's logic is not defective -- run on the control it correctly returns INSTRUMENTS_DIVERGE. Editing a frozen bar's output after seeing a later result is the move this project exists to refuse. The name stands; what it licenses is narrowed here.",
+  "what_survives": "the PRIMARY verdict is untouched and was independently confirmed: the control's own monotonicity rise is 0.0116 against a flat threshold of 0.0190, a difference-in-differences of 0.0584 at 3.1 pre-registered standard errors. The rise IS specific to label information. What is withdrawn is only the claim that a second instrument supported it.",
+  "read": "wiki/control_arm_result_2027-01-02.json"
+ }
+}

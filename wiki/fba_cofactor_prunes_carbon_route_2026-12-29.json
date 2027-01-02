@@ -1,0 +1,44 @@
+{
+  "schema": "fba-cofactor-list-prunes-the-carbon-route-v1",
+  "date": "2026-12-29",
+  "found_by": "running the committed census at cap 48 on hexanoate to test row 733's claim that the outcome was 'entailed by two measurements'. **IT FALSIFIED THAT CLAIM**: 1 design, ACKr+LDH_D+ALCD2x, guaranteed **1.964642** at growth 0.09213 -- the LOWER flux tier -- where the recorded design is ACALD+LDH_D+PTAr at **3.91252**. The lead was a count: the census saw **141 candidates** where an earlier probe saw **556**.",
+  "THE_DEFECT_IS_MINE_AND_IT_IS_ONE_LIST_ENTRY": {
+    "measured": {
+      "with_accoa_as_cofactor": {
+        "n_candidates": 141,
+        "ACALD": false,
+        "PTAr": false,
+        "ACKr": true,
+        "LDH_D": true,
+        "ALCD2x": true
+      },
+      "removing_only_accoa": {
+        "n_candidates": 596,
+        "ACALD": true,
+        "PTAr": true,
+        "ACKr": true,
+        "LDH_D": true,
+        "ALCD2x": true
+      },
+      "also_removing_quinones": {
+        "n_candidates": 629,
+        "all_five_present": true
+      }
+    },
+    "mechanism": "`accoa` sat in the census runner's COFACTORS list, so the depth-3 carbon walk refused to traverse acetyl-CoA -- which prunes the ENTIRE CoA route and removes exactly the two reactions the recorded best design needs. Acetyl-CoA is hexanoate's GRAND-PRECURSOR (the precursor is hexanoyl-CoA); it is a 2-carbon ACYL CARRIER, i.e. the carbon backbone for this target, not a currency metabolite. Free `coa` genuinely is a cofactor and stays.",
+    "how_it_got_there": "I wrote a NEW inline cofactor list for the self-contained runner instead of porting the one that had already been measured against (the 556-candidate probe's set, which does NOT exclude accoa). Rebuilding an owned definition rather than reusing it is the same resource-ownership failure this project has a standing rule about, in miniature."
+  },
+  "THIRD_INSTANCE_TODAY_AND_IT_ERRS_IN_BOTH_DIRECTIONS": "(1) too FEW cofactors -- gtp/gdp absent -- let the walk tunnel the nucleotide network and put two nucleotide kinases in the capacity top-14. (2) too MANY cofactors -- accoa present -- pruned the actual carbon route and cost the better design. **So the deeper point is not that the list had a bug: whether a metabolite is a 'cofactor' is TARGET-DEPENDENT.** Acetyl-CoA is currency for most targets and the backbone for any fatty acid, so a single global list cannot be right for both, and a census over ~85 heterogeneous targets will be wrong for some of them whichever list it carries.",
+  "WHAT_THIS_INVALIDATES": {
+    "invalidated": "the three designability figures from the resume test (EX_hxa_e / EX_4abut_e / EX_12ppd__R_e, all '0 designs at cap 14') were computed with accoa excluded, which is provably wrong for hexanoate and untested for the other two. Do not cite them as designability evidence.",
+    "NOT_invalidated": "the resume VERIFICATION itself -- it tested the skip mechanism, the crash point and file integrity, none of which depend on which reactions entered the pool. A wrong pool still exercises resume.",
+    "also_affected": "the cap-48 hexanoate run above (141 candidates) -- its 1.964642 design is real but is the best reachable under a pruned neighbourhood, not the best available"
+  },
+  "RE_RUN_IN_FLIGHT": "hexanoate at cap 48 with accoa demoted (596 candidates) is running to see whether the recorded 3.91252 design returns under pure capacity derivation. Its outcome is NOT assumed here -- the last time I claimed an outcome was entailed, this run is what refuted it.",
+  "HONEST_LIMITS": [
+    "The fix is demonstrated on ONE target. Whether demoting accoa helps, harms or does nothing for the other ~84 is untested, and it enlarges every CoA-adjacent neighbourhood (141 -> 596 for hexanoate), raising the per-target ranking cost roughly four-fold.",
+    "Only accoa was demoted. Other acyl carriers and the quinone pool were left as cofactors; the 629-candidate variant shows demoting quinones too changes the count but was not evaluated for design quality.",
+    "The membership evidence is a presence/absence check, not a design search -- it shows the two reactions can now enter the pool, not that they will rank inside a cap of 48.",
+    "No claim is made that 141 vs 556 is fully explained by accoa alone; the residual (596 vs 556) comes from other entries that differ between the two lists and was not itemised."
+  ]
+}

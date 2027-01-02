@@ -1,0 +1,57 @@
+{
+  "record": "monotonicity-null-spread-at-this-geometry-2026-12-31",
+  "verdict": "THE_ACROSS_SEED_SPREAD_IS_MOSTLY_THE_STATISTIC_S_OWN_SAMPLING_NOISE",
+  "what_was_computed": "the null spread of the arm's PRIMARY statistic at its exact geometry, by permutation: 2000 draws of a random continuous predictor against the real band structure (5 bands x 240 sequences, n=1200), Spearman computed by the same formula the scorer uses.",
+  "why_this_and_not_a_gpu_probe": "it is the check the user registered in their own words -- 'name which variance component the power estimate uses, and confirm it is the same one the contrast varies' -- and the method is already validated in this repo: wiki/glm_spread_vs_sampling_noise_2026-11-21.json found an across-seed spread of 0.0410 against a closed-form null of 0.0409 and concluded the 'seed effect' was sampling noise. That artifact's NUMBER does not transfer (it is a held-out AUROC at a class balance, a different statistic); its METHOD does. Cost: seconds of arithmetic, zero GPU.",
+  "the_statistic_verified_not_assumed": "scripts/score_generated_design_bar.py::score_arm computes rho = spearman(targets, preds) where targets is the band index repeated once per generated sequence. So it IS a Spearman over all 1200 rows and the permutation null applies exactly. Read from the code, not assumed.",
+  "NULL": {
+    "permutation_sd_2000_draws": 0.0289,
+    "naive_1_over_sqrt_n_minus_1": 0.0289,
+    "null_mean": 0.00038,
+    "ties_make_no_difference_here": "the band variable carries only 5 distinct values with 240 ties each, which looks like it should need a tie correction -- measured, it does not: the permutation sd and the naive formula agree to four decimals with EQUAL band sizes."
+  },
+  "THE_FINDING": {
+    "observed_across_training_seed_sd": 0.0363,
+    "ratio_observed_over_null": 1.26,
+    "per_run_in_null_sd_units": {
+      "A": 1.15,
+      "B": 3.28,
+      "C": 1.06,
+      "control": -1.13
+    },
+    "plain_statement": "runs A and C sit about ONE null sd from zero, and so does the control. The generator does not merely score below the 4-mer baseline -- two of its three seeds are not distinguishable from NO target conditioning at all. And because the across-seed sd is only 1.26x the statistic's own sampling noise, training-seed identity contributes little beyond that noise.",
+    "run_B_reread": "B at +3.28 null sd is the only run nominally above noise, and it is the run whose eval loss says it learned NOTHING from its labels (0.0042 WORSE than the scrambled control). Those two facts cohere under one reading: all three runs produce ~zero monotonicity and B is the high tail of the sampling distribution. A 3.28-sd draw in the best of three is unlikely but not extraordinary; this is the simplest account, NOT a proven one."
+  },
+  "WHAT_THIS_DOES_NOT_CHANGE": "the set verdict stands and is REINFORCED, not overturned. INDISTINGUISHABLE_FROM_NULL remains correct and the promotion of the duration and size arms remains correct. What changes is the INTERPRETATION (zero, not merely low) and the DESIGN of any follow-on arm.",
+  "THE_DESIGN_CONSEQUENCE_that_a_duration_arm_must_respect": {
+    "smallest_detectable_difference_at_n_1200": 0.0817,
+    "arithmetic": "2 sd of a DIFFERENCE between two independent points = 2 * 0.0289 * sqrt(2)",
+    "against_what_span": "the whole distance from zero to the 4-mer null is 0.2073, so a duration arm scored at n=1200 per checkpoint can only resolve a change covering ~40% of that span. That is a blunt instrument, and it is how a real duration effect would be missed.",
+    "the_cheap_lever_is_n_not_steps": {
+      "n_4800": 0.0409,
+      "n_10000": 0.0283,
+      "note": "sampling is cheap relative to training; the error bar falls as 1/sqrt(n)"
+    },
+    "FLAGGED_NOT_TAKEN": "raising sequences-per-band changes the error bar of the generated arm but NOT of the committed comparators, which were computed at their own n. The point estimate of a Spearman is not biased by n, so the comparison stays defensible -- but this is a measurement-design change against a frozen bar and is named here rather than made silently."
+  },
+  "WHY_THE_CONTROL_BAND_COULD_NOT_DISCRIMINATE_derived_not_asserted": {
+    "CONTROL_BORDERLINE_ABS": {
+      "value": 0.03,
+      "in_null_sd": 1.04,
+      "pct_of_pure_noise_draws_exceeding": 29.9
+    },
+    "CONTROL_NEAR_ZERO_ABS": {
+      "value": 0.1,
+      "in_null_sd": 3.46,
+      "pct_of_pure_noise_draws_exceeding": 0.05
+    },
+    "reading": "the band's own comment says it was ASSERTED at ~3x a measured uniform draw. In the statistic's own units its lower bound is essentially ONE sampling sd, so about 30% of pure-noise controls land at 'borderline' or worse -- which is exactly what happened. The UPPER bound is sound (0.05% false-fire). It is the lower bound that is mis-scaled, and the principled fix is to express the band in null-sd units. That edits a shipped threshold, so it is the owner's call, stated with its arithmetic rather than applied."
+  },
+  "honest_limits": [
+    "a null spread says what the statistic does under NO association; it is not a confidence interval for a non-zero rho, though at these near-zero values the approximation is close.",
+    "2000 permutation draws give the sd itself a ~1.6% relative error.",
+    "the B-as-high-tail reading is the simplest account of two facts, not a measurement.",
+    "this changes no number already published and no frozen file."
+  ],
+  "frozen_surface": "untouched"
+}

@@ -1,0 +1,103 @@
+{
+  "record": "composition-only-ceiling-2026-12-31",
+  "verdict": "COMPOSITION_BUYS_NOTHING",
+  "cell": "K562",
+  "held_fold": 9,
+  "geometry": "element_200nt_iid_bases_at_measured_per_band_GC",
+  "per_band": 240,
+  "n_draws": 8,
+  "seed": 20261231,
+  "committed_ceiling": 0.4912,
+  "run_A_for_comparison": {
+    "mean": 0.0631,
+    "se": 0.0109
+  },
+  "arms": {
+    "composition_matched": {
+      "rhos": [
+        0.0445,
+        -0.021,
+        0.03,
+        0.0124,
+        0.0109,
+        0.0563,
+        0.0615,
+        0.0262
+      ],
+      "mean": 0.0276,
+      "sd": 0.027092750743642532,
+      "se": 0.009578733885913255,
+      "gc_by_band": [
+        0.50897,
+        0.49714,
+        0.5048,
+        0.52128,
+        0.56662
+      ]
+    },
+    "composition_flat": {
+      "rhos": [
+        0.0037,
+        0.0246,
+        0.0426,
+        -0.0121,
+        -0.0005,
+        0.0413,
+        0.0136,
+        0.0207
+      ],
+      "mean": 0.0167375,
+      "sd": 0.019487207342254047,
+      "se": 0.006889768229048057,
+      "gc_by_band": [
+        0.5197620000000001,
+        0.5197620000000001,
+        0.5197620000000001,
+        0.5197620000000001,
+        0.5197620000000001
+      ]
+    }
+  },
+  "reconcile": {
+    "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "tolerance": 0.0001,
+    "passed": true,
+    "why_this_quantity": "the one ceiling figure with no seed in it, so a mismatch is a divergence and never a draw"
+  },
+  "honest_limits": [
+    "independent bases are a LOWER bound on what composition is worth: a real sequence's k-mer profile carries more than its GC, so a smarter composition-only generator could score higher than this arm does.",
+    "the oracle is a 6-mer ridge, so it CAN read composition; this measures how much of its score that reading accounts for, not whether composition is biologically causal.",
+    "one cell, one held fold, one judge."
+  ],
+  "ceiling_lookup_note": "the first run printed ceiling 'unknown': the code read reconcile['committed_ceiling'], a key the dict does not carry (it is 'committed'). So the COMPOSITION_IS_NEARLY_ALL_OF_IT branch could never fire. Fixed in the script. NOT outcome-determinative here -- the bar is 0.80 x 0.4912 = 0.3930 and the matched arm scored 0.0276 -- but a branch that cannot fire covers one outcome fewer than the pre-registration claims, so it is recorded rather than quietly repaired.",
+  "THE_THREE_COMPARISONS": {
+    "does_the_real_GC_gradient_buy_anything": {
+      "delta": 0.0109,
+      "se": 0.0118,
+      "in_SE": 0.9,
+      "question": "composition_matched vs composition_flat",
+      "answer": "NO, not measurably: +0.9 SE. Handing an arm the real per-band GC EXACTLY, against a flat arm with no band information at all, is worth +0.0109 with a CI spanning zero."
+    },
+    "does_the_generator_beat_PERFECT_composition": {
+      "delta": 0.0355,
+      "se": 0.0145,
+      "in_SE": 2.4,
+      "question": "run A (8 draws) vs composition_matched (8 draws)",
+      "answer": "YES at +2.4 SE -- SUGGESTIVE, not decisive. The generator scores above an arm whose base composition is exactly right, so its signal is NOT its composition."
+    },
+    "run_A_vs_flat": {
+      "delta": 0.0464,
+      "se": 0.0129,
+      "in_SE": 3.6,
+      "question": "run A vs composition_flat",
+      "answer": "+3.6 SE."
+    }
+  },
+  "WHAT_THIS_REFRAMES_and_it_is_my_own_result_from_this_morning": "I reported this morning that the conditioned run reproduces 94% of the real per-band GC gradient at +15.7 SE, and treated that as strong evidence. It IS strong evidence that the conditioning reaches the output -- that claim stands unchanged. But it is NOT evidence about the ORACLE SCORE, and I let one stand in for the other. A perfect composition arm earns +0.0276, indistinguishable from flat. So the GC gradient is not the mechanism by which run A scores above zero; whatever the oracle is reading in run A is HIGHER-ORDER sequence structure.",
+  "it_coheres_with_the_k_mer_result_rather_than_contradicting_it": "the k-mer probe found the conditioning closes only 20% of the no-information excess at k=1 (single bases) but 70% at k=4 and k=6. This says the oracle's score tracks the orders where the generator is actually doing well. Two independent measurements pointing the same way: the action is above single-base composition.",
+  "and_it_RAISES_the_value_of_the_duration_curve": "if the generator's score comes from higher-order structure rather than composition, then more training is a plausible lever on exactly the thing that is carrying the score -- composition is already saturated and worth nothing here. That is a HYPOTHESIS about why duration might help, not a measurement that it does. The curve is what tests it.",
+  "an_oddity_recorded_not_ignored": "the FLAT arm scores +0.0167 +- 0.0069, which is 2.4 SE above zero, though an arm with no band information should average exactly zero. At 8 draws that is weak and may be chance. If it is instead a small bias in the statistic at this geometry, it inflates BOTH arms equally and CANCELS in every arm-vs-arm difference above -- the same reason a shared denominator cancels in a ratio. So the comparisons survive it; only the absolute levels would be affected."
+}

@@ -1,0 +1,53 @@
+{
+  "record": "code-identity-blind-spot-closed-2026-12-31",
+  "verdict": "NOTHING_IN_THE_MANIFEST_IDENTIFIED_THE_CODE_AND_I_NEARLY_EDITED_THE_SCRIPT_MID_SET",
+  "how_this_was_found": {
+    "the_idea_I_started_with": "run A was told to checkpoint every 2000 steps, so I expected ~18 intermediate states and therefore a DURATION CURVE on the real design metric for free -- sampling each checkpoint, no new training, which would answer 'does longer training help?' far more cheaply than buying a longer run.",
+    "KILLED_BEFORE_PROPOSING_IT": "the checkpoint path is ckpt_<tag>.pt -- ONE file per tag, written with os.replace. It OVERWRITES. There is only ever the latest state, so no curve exists. The design is resume-oriented (crash-safe single state), not history-oriented.",
+    "what_the_dead_end_exposed": "to make a FUTURE run yield a curve I would have had to edit the training script -- while Server1 is sequentially launching runs C and D from it. That made me ask what, if anything, would notice such a change."
+  },
+  "THE_BLIND_SPOT_MEASURED_NOT_ASSUMED": {
+    "checked": "the real run-A manifest, field by field",
+    "finding": "NOTHING identifies the code. The environment block records torch 2.14.0+cu126, CUDA availability, the GTX 1070, sm_61 and VRAM -- and nothing about the script. No sha, no hash, no commit, no version.",
+    "so_a_code_change_between_runs_was_invisible_to": [
+      "the manifest itself",
+      "assert_held_fixed -- it compares nine manifest fields and none names the code",
+      "the vacuity guard added earlier the same day, which only strengthens those nine"
+    ],
+    "what_actually_protected_the_in_flight_set": "only that nobody changed the script between runs. That is a convention, not a check.",
+    "why_it_matters_for_a_SEED_comparison_specifically": "the whole set exists to show the runs differ in NOTHING BUT THE SEED. A code change is the one difference that would survive every guard and silently become part of the measured spread."
+  },
+  "WHAT_SHIPPED": {
+    "producer_side": "the training script now records the sha256 of its OWN bytes in the manifest environment block, with a field saying why. Raw bytes, not anything derived -- a digest taken from interpreter output is version-dependent and drifts without the file changing. Returns 'unavailable' rather than raising: a training run must not die over provenance metadata.",
+    "verified_by_RUNNING_the_real_script": "12 steps on CPU, 10 samples, distinct 10/10. The manifest's code_sha256 matches the file's actual sha256 exactly (a9b186b3cf94f30f6ca31fe76015a19b51fe8302fea2d1e1ecd3011366033bd5), the why-field is present, and the manifest's top-level key list is UNCHANGED.",
+    "consumer_side_ADVISORY_and_the_reason_is_load_bearing": "code_drift() reports across a set, and is deliberately NOT in HELD_FIXED. A field added today cannot retroactively bind on runs that predate it -- adding it to the hard gate would make the vacuity guard correctly refuse the four-run set now in flight, blocking a legitimate set.",
+    "four_states_kept_distinct": {
+      "legacy_no_code_hash": "no run records one -- code identity is UNVERIFIED, not verified-identical",
+      "STRADDLES_THE_CHANGE": "some runs have it and some do not, so the set spans this commit; whether the code ALSO changed cannot be settled from these manifests",
+      "CODE_DIFFERS_ACROSS_RUNS": "the spread measures the code change as well as the seed",
+      "identical": "the only state that earns the word"
+    }
+  },
+  "DISCIPLINE_APPLIED_not_just_recorded": "I did NOT make the duration-curve change to the script. Server1 is launching runs C and D from it sequentially, so a change landing between runs of one set is exactly the hazard just measured. Staged for after the set completes, and Server1 should NOT pull until then.",
+  "tests": {
+    "file": "tests/test_score_run_set.py",
+    "count": 30,
+    "new": 5,
+    "includes": "a pin that code_drift is absent from HELD_FIXED and never refuses"
+  },
+  "run_B_landed_peer_reported": {
+    "steps": 36000,
+    "seconds": 3910.1,
+    "steps_per_s": "9.21-9.23",
+    "final_eval_loss": 2.7314,
+    "run_A_final_eval_loss": 2.6633,
+    "note_on_the_difference": "B's in-corpus eval loss is HIGHER than A's. That is a seed-to-seed difference in the TRAINING objective and is not the design metric -- the same distinction that stopped me reading A's converged loss as a design plateau.",
+    "preflight_knob_delta": {
+      "seed_0": 0.6903,
+      "seed_1": 1.693,
+      "reading": "the conditioning signal moves the output at both seeds; its initial magnitude varies by seed"
+    },
+    "samples": "1200 (240 x 5 bins), 64 reverse steps, distinct 1200/1200"
+  },
+  "frozen_surface": "untouched"
+}

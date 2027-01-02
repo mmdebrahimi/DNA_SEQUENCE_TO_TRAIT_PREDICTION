@@ -1,0 +1,32 @@
+{
+  "schema": "fba-no-per-reaction-ranking-v1",
+  "date": "2026-12-29",
+  "question": "Row 727 named a CARBON-RIVALRY FILTER over capacity ranking as the next fix. Does fixing the contamination rescue the ranking?",
+  "VERDICT": "NO__AND_THE_THREE_CANDIDATE_RANKINGS_ARE_NOW_ALL_CLOSED",
+  "SUPERSEDED_2026-12-29": "The CAPACITY third of this verdict is WRONG and is corrected by wiki/fba_capacity_ranking_works_weakly_2026-12-29.json. Capacity retains EVERY known design member on both targets -- PFL, the canonical solo-score-0.0 member, ranks 26 of 975 -- so capacity is a working-but-weak filter (12-14x compression) rather than a failed ranking. The FLUX and SOLO-DELETION halves still stand.",
+  "the_contamination_was_REAL_and_is_FIXED": {
+    "diagnosis": "ADK3 is `amp_c + gtp_c <=> adp_c + gdp_c` and NDPK1 is `atp_c + gdp_c <=> adp_c + gtp_c`. Both entered the neighbourhood ENTIRELY via gtp_c/gdp_c, because the cofactor list covered only the ADENINE series (atp/adp/amp in; gtp/gdp/utp/udp/ctp/cdp/gmp/ump/cmp all out). The walk therefore tunnelled through the whole nucleotide-interconversion network.",
+    "fix": "added the non-adenine nucleotide pool (plus ppi/nadp/fmn-type currency) to the cofactor set",
+    "measured_effect": {
+      "candidates": "607 -> 556",
+      "ADK3_in_set": "True -> False",
+      "NDPK1_in_set": "True -> False"
+    }
+  },
+  "BUT_IT_DID_NOT_RESCUE_THE_RANKING": {
+    "LDH_D_capacity_rank": "54 of 607 -> 48 of 556",
+    "still_in_top_14": false,
+    "reading": "removing BOTH contaminants bought 6 rank positions out of 54. The 47 reactions still ahead of the decisive rival are LEGITIMATE carbon reactions with high capacity -- VPAMTr, ICHORS, SUCOAS, SUCASPtpp, VALTA, GLUABUTt7pp, GLBRAN2, PPCSCT, ALATA_L, ACOAD1f -- that simply are not hexanoate rivals. So the failure was never a contamination artifact.",
+    "CORRECTION_TO_ROW_727": "row 727 said the capacity top-14 'is dominated by high-TURNOVER reactions that are not carbon rivals at all'. Only 2 of the 14 were that; the rest are genuine carbon reactions that are merely irrelevant to this target. 'Dominated' over-stated it and the two causes are different: one a cofactor-list bug, the other a relevance problem no cofactor list can touch."
+  },
+  "WHY_CAPACITY_CANNOT_WORK": "Capacity answers 'can this reaction carry a lot of flux?', and across central metabolism the answer is yes for dozens of reactions. The question the search actually asks is 'does blocking this reaction push carbon TOWARD my target?', which is DIRECTIONAL and TARGET-SPECIFIC. Capacity is neither.",
+  "THE_THIRD_RANKING_IS_PRE_CLOSED_BY_THIS_PROJECT_S_OWN_RECORD": "The obvious remaining score is each candidate's SINGLE-DELETION effect on the target's guaranteed flux -- and build_candidate_pool already computes single-deletion roles, so it would be cheap. It is also already known to fail: this project's recorded mechanism is that a PRE-RANKED shortlist cannot find a combination whose members are individually unremarkable, and the canonical instance is PFL, which scores EXACTLY 0.0 alone and sits in every top D-lactate design. Ranking by solo effect would discard the very reactions the winning designs need. So it is not proposed.",
+  "WHAT_THIS_MEANS__the_pool_is_a_SET_level_object": "Three per-reaction rankings now fail for three different reasons: wild-type FLUX (zero for latent rivals, and non-reproducible among the 429 that tie), CAPACITY (high for most of central metabolism, blind to target relevance), and SOLO DELETION (blind to members that only matter in combination). The common shape is that a design's value is COMBINATORIAL, so no per-reaction score can order candidates by their worth inside a set. That is also why the hand-assembled pool worked: a human applied biological knowledge about which routes JOINTLY drain this carbon -- a statement about sets, not about reactions.",
+  "SO_THE_REMAINING_OPTION_IS_TO_PAY_THE_COMBINATORIAL_COST": "If no ranking can correctly shrink the candidate set, then reaching hexanoate's design by derivation means carrying a pool large enough to contain it -- about 54 members at roughly 26,289 subsets and an hour, measured from 0.14 s per subset. Under this project's standing compute rule that belongs on server2, not this laptop. It is an engineering cost with a known price, not a wall.",
+  "HONEST_LIMITS": [
+    "ONE target, ONE rival, ONE model, ONE condition. 'No per-reaction ranking works' is an inference from three failures on this case, not a theorem.",
+    "The cofactor-list fix is CORRECT on its own terms and worth keeping -- ADK3 and NDPK1 genuinely are not carbon rivals -- even though it did not rescue the ranking.",
+    "Solo-deletion ranking is declined on the project's RECORDED mechanism rather than on a fresh measurement for this target. That record concerns D-lactate; it was not re-measured for hexanoate.",
+    "The 26,289-subset figure is arithmetic from a measured per-subset time, not a timed run."
+  ]
+}

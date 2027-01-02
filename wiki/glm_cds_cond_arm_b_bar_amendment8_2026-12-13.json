@@ -1,0 +1,206 @@
+{
+  "record": "glm-cds-cond-arm-b-bar-amendment-8",
+  "date": "2026-12-13",
+  "amends": "wiki/glm_cds_cond_arm_b_bar_2026-12-13.json",
+  "also_amends": "wiki/glm_cds_cond_arm_b_bar_amendment_2026-12-13.json (AMENDMENT_1..7)",
+  "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
+  "authorization": {
+    "the_pin_was_LIFTED_by_the_user_verbatim": "push to kaggle make sure we thoroughly test it before accepting or denying it",
+    "date": "2026-12-13",
+    "what_it_authorizes": "pushing Arm B to Kaggle, with thorough verification before the result is accepted or denied",
+    "what_it_does_NOT_authorize": "reading a green pipeline as an Arm B answer. The user's own words put the testing requirement ON the accept/deny decision, so a completed chain is the START of grading, not the end."
+  },
+  "legitimacy": "STILL PRE-DATA. No Arm B kernel has been pushed, no chain link created, no Arm B number exists. Link 1 is what closes this window, because link 1 produces Arm B data -- so every defect found below had to be fixed BEFORE that push or not at all.",
+  "how_these_were_found": "by checking the premises the bar asserts about the TRANSPORT and the TOOLING rather than about the statistics. The bar was written as if the verified local chain were the shippable chain; it is not, because Kaggle's push API has no env field and the bar's named reconciler reads a different kernel family's files.",
+  "AMENDMENT_8A_THE_NAMED_RECONCILER_CANNOT_READ_THIS_KERNEL": {
+    "the_defect": "PRE_PUSH_REQUIREMENTS lists as NON-NEGOTIABLE: 'reconcile_finetune_session.py run between every link, with added-steps confirmed before the next link starts'. That script cannot read this kernel's output at all.",
+    "measured": "scripts/kaggle/reconcile_finetune_session.py selects files with scripts/finetune_arm_run.py::CKPT_NAME_RE = '^(seed|null)_\\d+(_curve\\.json|\\.pt)$' and reconciles per-EPOCH curves. This kernel writes cds_cond_results.json, arm_<label>_<set>_s<seed>.json and chain_state.pt. Not one filename matches, so read_curves() returns an empty dict and the script would report zero accumulated epochs for a link that trained correctly.",
+    "why_it_slipped_in": "the requirement was inherited from the promoter fine-tune chain (pa-finetune-chain-s1..s4), which DID write those curves. A requirement copied across kernel families fails by PASSING or by reporting a false zero -- the same shape as the uploader/kernel selection-rule split that script's own docstring records.",
+    "now": "the added-steps check for THIS chain is scripts/kaggle/reconcile_cds_chain.py, which reconciles the chain's own evidence: link N's chain_resumed.from_step must equal link N-1's chain_checkpoint_written.at_step, link N's trained.steps_done must exceed its from_step, and the trainable_digest recorded at save must equal the digest the next link verified on load.",
+    "what_the_replacement_must_NOT_claim": "that it proves resume EQUIVALENCE. It proves the chain ADVANCED and that the weights carried over. Equivalence of the resumed stream to an uninterrupted one is what the local fresh-vs-chained driver establishes, and it cannot be re-established remotely because training is unseeded.",
+    "status_of_the_requirement": "KEPT in force, RE-POINTED at a tool that can execute it. This is not a relaxation."
+  },
+  "AMENDMENT_8B_THE_VERIFIED_KERNEL_IS_NOT_THE_SHIPPABLE_KERNEL": {
+    "the_defect": "the bar's pre-push requirement is satisfied by a local dry run of the emitted kernel, and that dry run drives the chain through ENVIRONMENT VARIABLES. Kaggle's kernel-push API has no environment field, so on Kaggle every chain knob can only return its default -- which is Arm A. The emitted kernel as verified would, if pushed, re-run Arm A (cond + bare_padmasked, no checkpoint, no preflight) and burn a slug.",
+    "it_was_already_written_down_and_still_nearly_shipped": "the template says it verbatim: 'a link past the first is launched by writing the value into the emitted kernel, not by an env var.' The mechanism was documented and not built.",
+    "now": "a link kernel is BAKED by scripts/kaggle/build_glm_cds_capacity_kernel.py --link <n>, which rewrites the default side of each os.environ.get call. The builder REFUSES unless every target line matches exactly once, and a test asserts the baked kernel differs from the unbaked one in exactly the baked lines and nothing else.",
+    "why_bake_the_DEFAULT_rather_than_the_variable": "it keeps the local dry-run override working on the very artifact that ships, so the baked link kernel is itself drivable locally. A baked constant that removed the env read would make the shipped artifact untestable by the harness that is supposed to test it.",
+    "the_code_identity_gate_is_UNAFFECTED": "AMENDMENT_7's gate is that the TEMPLATE's resume parameters are additive and default to Arm A. Baking happens in the EMITTED link kernel, not in the template, and the template's defaults are asserted unchanged by test. A link kernel is by definition not Arm A's code path -- that is what makes it a link."
+  },
+  "AMENDMENT_8C_THE_DEFINING_CONTRAST_SPANS_TWO_SESSIONS_AND_THE_BAR_CALLED_IT_IN_RUN": {
+    "the_defect": "THE_DEFINING_CONTRAST_IS_MADE_IN_RUN_NOT_CROSS_RUN says the chain scores its own 6792 checkpoint so 'both duration points then sit in ONE run, on the same seeds, the same nulls and the same ceilings'. Under AMENDMENT_5's own link plan the 6792 point is scored in LINK 1 and the 88287 point in LINK 3 -- two different Kaggle sessions. The bar solved the cross-RUN problem and left a cross-SESSION one, while describing it as in-run.",
+    "and_the_dry_run_could_never_have_caught_it": "AMENDMENT_5 requires the dry run to confirm 'per-seed nulls and ceilings are identical across links', but under the stub run_arm returns a CANNED result (_stub_arm_result) that is a deterministic function of (label, natural_set, seed). A stub will report identical nulls across links whatever the real scorer would do. That check was unfalsifiable as specified.",
+    "MEASURED_INSTEAD_FROM_ARM_A": "the null and the uniform ceiling are functions of (corpus, natural_set, seed, markov order) and NOT of the model. In the committed Arm A artifact wiki/glm_cds_cond_kernel_results_2026-12-13.json the base and finetuned arms report BIT-IDENTICAL nulls and uniforms at every one of the 10 (natural_set, seed) cells -- 0 mismatches across 30 scored cells.",
+    "now": "the cross-session pairing is admissible ONLY against a checkable identity, and the reference values are committed here so the gate cannot be re-derived after the fact.",
+    "CROSS_LINK_SUBSTRATE_IDENTITY_GATE": {
+      "corpus_sha256_must_equal": "3060d3279a478af8d593856fb1a3539c4c281473731d499837ae9c7c1c43dd5e",
+      "n_sequences_must_equal": 58858,
+      "per_cell_null_and_uniform_must_equal_EXACTLY": {
+        "cds|7": {
+          "null": {
+            "kmer": 0.5837,
+            "both": 0.6311,
+            "codon": 0.9995
+          },
+          "uniform": {
+            "kmer": 0.9993,
+            "both": 0.999,
+            "codon": 1.0
+          }
+        },
+        "cds|11": {
+          "null": {
+            "kmer": 0.5088,
+            "both": 0.5562,
+            "codon": 0.9977
+          },
+          "uniform": {
+            "kmer": 0.9968,
+            "both": 0.9976,
+            "codon": 0.9996
+          }
+        },
+        "cds|13": {
+          "null": {
+            "kmer": 0.4903,
+            "both": 0.5398,
+            "codon": 0.9989
+          },
+          "uniform": {
+            "kmer": 0.9933,
+            "both": 0.9944,
+            "codon": 0.9999
+          }
+        },
+        "cds|17": {
+          "null": {
+            "kmer": 0.5877,
+            "both": 0.6133,
+            "codon": 0.9958
+          },
+          "uniform": {
+            "kmer": 0.9994,
+            "both": 0.9988,
+            "codon": 1.0
+          }
+        },
+        "cds|19": {
+          "null": {
+            "kmer": 0.5555,
+            "both": 0.5804,
+            "codon": 0.9997
+          },
+          "uniform": {
+            "kmer": 1.0,
+            "both": 0.9997,
+            "codon": 0.9999
+          }
+        },
+        "cds_frameshift1|7": {
+          "null": {
+            "kmer": 0.5991,
+            "both": 0.6302,
+            "codon": 0.9939
+          },
+          "uniform": {
+            "kmer": 0.9992,
+            "both": 0.9989,
+            "codon": 0.9985
+          }
+        },
+        "cds_frameshift1|11": {
+          "null": {
+            "kmer": 0.5207,
+            "both": 0.5598,
+            "codon": 0.9906
+          },
+          "uniform": {
+            "kmer": 0.9965,
+            "both": 0.9973,
+            "codon": 0.9946
+          }
+        },
+        "cds_frameshift1|13": {
+          "null": {
+            "kmer": 0.4921,
+            "both": 0.5328,
+            "codon": 0.9897
+          },
+          "uniform": {
+            "kmer": 0.993,
+            "both": 0.9935,
+            "codon": 0.9973
+          }
+        },
+        "cds_frameshift1|17": {
+          "null": {
+            "kmer": 0.605,
+            "both": 0.6246,
+            "codon": 0.9934
+          },
+          "uniform": {
+            "kmer": 0.9992,
+            "both": 0.9987,
+            "codon": 0.9985
+          }
+        },
+        "cds_frameshift1|19": {
+          "null": {
+            "kmer": 0.5783,
+            "both": 0.5876,
+            "codon": 0.9907
+          },
+          "uniform": {
+            "kmer": 1.0,
+            "both": 0.9998,
+            "codon": 0.9964
+          }
+        }
+      },
+      "why_these_are_the_right_reference_values": "they are the scoring SUBSTRATE -- corpus, natural sets, seeds, markov order and binning. Everything the paired contrast needs to hold fixed except the model is exactly what they fingerprint. They were produced by Arm A's run, which is the run whose 6792 point the chain reproduces.",
+      "what_identity_here_does_and_does_not_prove": "it proves the two duration points were scored against the same nulls and the same ceilings, which is what a paired margin requires. It does NOT prove anything about the trained models, which is the quantity being measured.",
+      "consequence_if_it_fails": "INDETERMINATE_PLUMBING. The duration contrast is NOT reported, in either direction. A changed corpus digest specifically means the chain and Arm A are not the same substrate and nothing cross-link is comparable.",
+      "deliberately_NOT_the_alternative": "re-scoring the 6792 checkpoint inside link 3 would put both points in one session and cost 43 min. Rejected only because the identity above is CHECKABLE and committed; if the gate fails, re-scoring in one session is the fix, not a weaker reading."
+    }
+  },
+  "AMENDMENT_8D_THE_SHUFFLED_CONTROL_IS_MATCHED_BY_CONSTRUCTION_AND_ITS_COUNT_WAS_WRONG": {
+    "the_defect": "AMENDMENT_6 specifies the control as '6792 steps on a RANDOM 13,584 sequences'. AMENDMENT_7's fourth defect had already measured the true figure as 13,572 -- the probe trains batches 0-5 and the main loop restarts at batch 0, so batches 0-5 are trained twice and the loop reaches batch 6785. The control was therefore specified against a count the same bar knows is wrong.",
+    "now": "the control is specified as a PERMUTATION, not a count: the same corpus, permuted at a fixed seed, trained by the same step5_train at the same cumulative target of 6792. Matched duration and matched volume then hold BY CONSTRUCTION -- identical visit window, identical batch size, identical epochs -- so whatever the true distinct-sequence count is, both arms consume exactly the same number of it. The figure 13,572 is reported, never asserted as a requirement.",
+    "why_a_permutation_and_not_a_sample": "drawing 13,572 sequences and training on them would change the DATASET SIZE the loop sees (n_batches), which changes total_steps and the visit arithmetic. Permuting the full 58,858 and truncating by the step cap reproduces Arm A's mechanism exactly and differs only in WHICH sequences the truncation reaches.",
+    "THE_RNG_CONSTRAINT_IS_LOAD_BEARING": {
+      "rule": "the permutation MUST use a private random.Random(seed) and MUST NOT touch torch's global RNG.",
+      "why": "AMENDMENT_7 rests on training being UNSEEDED -- the LoRA init is a fresh draw, which is why the replication gate became code identity. Calling torch.manual_seed to shuffle would seed the LoRA init as a side effect, making the control's draw non-comparable to Arm A's and silently converting the arm into a seeded one.",
+      "fixed_seed": 4242
+    },
+    "what_the_control_can_still_do": "AMENDMENT_7's third defect stands unchanged: DURATION_PLUS_COVERAGE is the DEFAULT label, and the control can only UPGRADE the contrast to a duration claim by landing INSIDE the AMENDMENT_1 equivalence bound (3.00 points / 0.0135 gap)."
+  },
+  "AMENDMENT_8E_A_REAL_GPU_SMOKE_IS_REQUIRED_BEFORE_LINK_1": {
+    "the_defect": "nothing in the bar requires any Kaggle execution before link 1, a 226-minute link. Four properties of this chain CANNOT be tested on this host at all, and all four are in the resume path: rng_cuda save and restore (this host has no CUDA -- available False, device_count 0, so that branch has never executed anywhere), reloading a real trained LoRA adapter with PeftModel.from_pretrained, AdamW moment buffers restored onto a cuda device, and the actual /kaggle/input mount layout a resume must find its checkpoint in.",
+    "now": "a TWO-LINK SMOKE on real T4s, with the real model, tiny cumulative targets, NO scoring and fresh slugs, must COMPLETE and its link 2 must report chain_resumed with a verified adapter digest before link 1 is pushed.",
+    "why_this_is_cheap_enough_to_be_unarguable": "its cost is the model download plus a handful of optimizer steps -- minutes against link 1's 226, and against the 845 minutes of the full chain. It is the only thing standing between a resume-path defect and discovering it in link 2 after about 3 hours of a 30.0 h weekly quota shared with a peer session.",
+    "what_it_does_NOT_establish": "anything numeric. Tiny targets mean the smoke's losses and any derived figure are meaningless, and it runs no scoring at all. It tests TRANSPORT and RESUME MECHANICS only, and its output must never be read as an Arm B signal.",
+    "the_specific_failure_it_is_aimed_at": "the prior chain measured that a Kaggle dataset attached via dataset_sources did NOT appear at /kaggle/input/<slug>, and that directory structure is skipped or flattened on upload. This chain's checkpoint is a DIRECTORY (chain_state.pt beside an adapter/ subdirectory), so a flattening transport would break PeftModel.from_pretrained while the link still looked mounted. The kernel therefore locates chain_state.pt by NAME under INPUT_ROOT, requires EXACTLY ONE match, and refuses on zero or many."
+  },
+  "WHAT_THIS_AMENDMENT_DOES_NOT_TOUCH": [
+    "the standard (5/5 sign agreement AND paired t p<0.05 in both units)",
+    "the equivalence bound (3.00 points / 0.0135 gap) and INDETERMINATE_UNDERPOWERED's precedence over DURATION_BUYS_NOTHING",
+    "the stall rule and its 44143 half-schedule floor",
+    "the frameshift cells being SCORED and NOT GRADED",
+    "link 1's target of 6792, the chain's endpoint of 88287, and the 14.1 h / 47 pct sizing"
+  ],
+  "PRE_PUSH_REQUIREMENTS_AS_NOW_IN_FORCE": [
+    "drive the BAKED link kernel locally via scripts/kaggle/dryrun_kernel.py -- the artifact that ships, not the artifact it was emitted from",
+    "a FRESH slug per link; glm-cds-cond-v1, glm-cds-sizing-probe-v1..v4, glm-cds-capacity-v1, glm-generator-finetune and pa-finetune-* are burned and must never be re-pushed",
+    "machine_shape NvidiaTeslaT4 pinned explicitly",
+    "the two-link real-GPU smoke of AMENDMENT_8E must COMPLETE before link 1",
+    "scripts/kaggle/reconcile_cds_chain.py between every link, added-steps confirmed before the next link starts",
+    "check the weekly quota and the 2-concurrent-GPU-session limit before each push"
+  ],
+  "AMENDMENT_8F_THE_MIDDLE_LINKS_TARGET_IS_NOT_FROZEN_HERE": {
+    "what_changed": "AMENDMENT_5 pins link 2 at 'about 47600 cumulative' and AMENDMENT_7 re-derives it as 'about 47600'. No recipe in the builder carries that number, and links 2 and 3 are deliberately absent from LINK_RECIPES.",
+    "why": "AMENDMENT_4 already recorded the risk in full: Arm A's 0.424 s/step is measured over 6792 steps on a warm GPU and extrapolating it 13x assumes a constant rate. Freezing the middle split against an unmeasured rate is what makes a tight link 3 likely -- at 0.424 s/step the 47600->88287 segment is 287 training minutes inside a 430 minute budget that must also hold a 20-cell scoring grid.",
+    "now": "link 1 MEASURES the real rate over 6792 steps on the actual chain, and links 2 and 3 take their cumulative targets from that measurement via --link-param. The endpoints are unchanged: link 1 ends at 6792 and the chain ends at 88287.",
+    "what_this_is_NOT": "a licence to re-size after seeing a RESULT. The rate is a cost measurement, not an outcome; it is read from link 1's rate_measured and wall-clock notes before link 2 is built, and it cannot move any graded quantity. The step targets that bound the GRADING -- 6792 and 88287 -- stay frozen.",
+    "the_safety_net_that_makes_this_sound": "the link target is a CUMULATIVE optimizer-step count, so a mis-sized link shows up as a link_shortfall against its own target rather than as a quietly smaller run. Verified locally 2026-12-13: forcing the wall-clock cut left reached_step 6 against target_step 24, recorded the shortfall, and still wrote a resumable checkpoint with its adapter."
+  }
+}

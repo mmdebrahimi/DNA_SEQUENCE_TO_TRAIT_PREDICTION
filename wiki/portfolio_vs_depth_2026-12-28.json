@@ -1,0 +1,2699 @@
+{
+  "schema": "portfolio-vs-depth-v1",
+  "date": "2026-12-28",
+  "verdict": "NO_DIFFERENCE_DETECTED_CI_SPANS_ZERO",
+  "primary": "diversity_vs_depth at budget n=3, paired bootstrap CI95",
+  "n_assays": 94,
+  "gates_removed": {
+    "degenerate": 1
+  },
+  "modality_order_prespecified": [
+    "ESM2_650M",
+    "GEMME",
+    "ProSST-2048",
+    "ESM-IF1",
+    "EVmutation"
+  ],
+  "budgets": [
+    2,
+    3,
+    5
+  ],
+  "per_budget": {
+    "2": {
+      "mean_utility": {
+        "depth": 0.80577,
+        "diversity": 0.82171,
+        "consensus": 0.80626,
+        "random": 0.66799
+      },
+      "mean_duplicate_picks_before_topup": 0.021,
+      "diversity_vs_depth": {
+        "wins": 30,
+        "losses": 28,
+        "ties": 36,
+        "mean_delta": 0.01594,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01588,
+          0.04748
+        ],
+        "sign_test_p": 0.896
+      },
+      "consensus_vs_depth": {
+        "wins": 37,
+        "losses": 40,
+        "ties": 17,
+        "mean_delta": 0.00048,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.04137,
+          0.04265
+        ],
+        "sign_test_p": 0.82
+      },
+      "diversity_vs_consensus": {
+        "wins": 44,
+        "losses": 27,
+        "ties": 23,
+        "mean_delta": 0.01546,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01817,
+          0.0478
+        ],
+        "sign_test_p": 0.0568
+      }
+    },
+    "3": {
+      "mean_utility": {
+        "depth": 0.86958,
+        "diversity": 0.87218,
+        "consensus": 0.86193,
+        "random": 0.75051
+      },
+      "mean_duplicate_picks_before_topup": 0.096,
+      "diversity_vs_depth": {
+        "wins": 27,
+        "losses": 41,
+        "ties": 26,
+        "mean_delta": 0.0026,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.0301,
+          0.03741
+        ],
+        "sign_test_p": 0.114
+      },
+      "consensus_vs_depth": {
+        "wins": 34,
+        "losses": 44,
+        "ties": 16,
+        "mean_delta": -0.00765,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.03961,
+          0.0261
+        ],
+        "sign_test_p": 0.308
+      },
+      "diversity_vs_consensus": {
+        "wins": 35,
+        "losses": 42,
+        "ties": 17,
+        "mean_delta": 0.01025,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01798,
+          0.03988
+        ],
+        "sign_test_p": 0.494
+      }
+    },
+    "5": {
+      "mean_utility": {
+        "depth": 0.91072,
+        "diversity": 0.90934,
+        "consensus": 0.91976,
+        "random": 0.8343
+      },
+      "mean_duplicate_picks_before_topup": 0.436,
+      "diversity_vs_depth": {
+        "wins": 28,
+        "losses": 43,
+        "ties": 23,
+        "mean_delta": -0.00137,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.02607,
+          0.02596
+        ],
+        "sign_test_p": 0.0959
+      },
+      "consensus_vs_depth": {
+        "wins": 37,
+        "losses": 41,
+        "ties": 16,
+        "mean_delta": 0.00904,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01359,
+          0.03245
+        ],
+        "sign_test_p": 0.734
+      },
+      "diversity_vs_consensus": {
+        "wins": 36,
+        "losses": 49,
+        "ties": 9,
+        "mean_delta": -0.01041,
+        "median_delta": -0.00319,
+        "ci95": [
+          -0.02924,
+          0.00754
+        ],
+        "sign_test_p": 0.193
+      }
+    }
+  },
+  "per_assay": [
+    {
+      "assay": "A4_HUMAN_Seuma_2022",
+      "n": 796,
+      "budgets": {
+        "2": {
+          "depth": 0.8731155778894473,
+          "diversity": 0.6695979899497487,
+          "consensus": 0.49246231155778897,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6619824120603015
+        },
+        "3": {
+          "depth": 0.8731155778894473,
+          "diversity": 0.6695979899497487,
+          "consensus": 0.5188442211055276,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7481149497487437
+        },
+        "5": {
+          "depth": 0.8731155778894473,
+          "diversity": 0.6695979899497487,
+          "consensus": 0.8982412060301508,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8339717336683417
+        }
+      }
+    },
+    {
+      "assay": "ACE2_HUMAN_Chan_2020",
+      "n": 2223,
+      "budgets": {
+        "2": {
+          "depth": 0.8146648672964463,
+          "diversity": 0.8146648672964463,
+          "consensus": 0.8146648672964463,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6680713000449843
+        },
+        "3": {
+          "depth": 0.8146648672964463,
+          "diversity": 0.8146648672964463,
+          "consensus": 0.4745838956365272,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7563672964462438
+        },
+        "5": {
+          "depth": 0.8146648672964463,
+          "diversity": 0.8146648672964463,
+          "consensus": 0.6549707602339181,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8351718398560504
+        }
+      }
+    },
+    {
+      "assay": "ADRB2_HUMAN_Jones_2020",
+      "n": 7800,
+      "budgets": {
+        "2": {
+          "depth": 0.8378205128205128,
+          "diversity": 0.8378205128205128,
+          "consensus": 0.7992307692307692,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6666724358974359
+        },
+        "3": {
+          "depth": 0.913974358974359,
+          "diversity": 0.8378205128205128,
+          "consensus": 0.7992307692307692,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7497198076923076
+        },
+        "5": {
+          "depth": 0.913974358974359,
+          "diversity": 0.8378205128205128,
+          "consensus": 0.8083333333333333,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8338155128205128
+        }
+      }
+    },
+    {
+      "assay": "AICDA_HUMAN_Gajula_2014_3cycles",
+      "n": 209,
+      "budgets": {
+        "2": {
+          "depth": 0.9904306220095693,
+          "diversity": 0.9904306220095693,
+          "consensus": 0.9808612440191388,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6741602870813397
+        },
+        "3": {
+          "depth": 0.9904306220095693,
+          "diversity": 0.9904306220095693,
+          "consensus": 0.7081339712918661,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7582153110047847
+        },
+        "5": {
+          "depth": 0.9904306220095693,
+          "diversity": 0.9904306220095693,
+          "consensus": 0.9617224880382775,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8375191387559808
+        }
+      }
+    },
+    {
+      "assay": "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+      "n": 820,
+      "budgets": {
+        "2": {
+          "depth": 0.7585365853658537,
+          "diversity": 0.874390243902439,
+          "consensus": 0.9146341463414634,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6688981707317073
+        },
+        "3": {
+          "depth": 0.7585365853658537,
+          "diversity": 0.9878048780487805,
+          "consensus": 0.9975609756097561,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7519286585365853
+        },
+        "5": {
+          "depth": 0.8268292682926829,
+          "diversity": 0.9878048780487805,
+          "consensus": 0.9975609756097561,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8321963414634147
+        }
+      }
+    },
+    {
+      "assay": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+      "n": 170,
+      "budgets": {
+        "2": {
+          "depth": 0.8705882352941177,
+          "diversity": 0.9294117647058824,
+          "consensus": 0.9823529411764705,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6682382352941176
+        },
+        "3": {
+          "depth": 0.9588235294117647,
+          "diversity": 0.9294117647058824,
+          "consensus": 0.9823529411764705,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7537382352941177
+        },
+        "5": {
+          "depth": 0.9588235294117647,
+          "diversity": 0.9294117647058824,
+          "consensus": 0.9823529411764705,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8406
+        }
+      }
+    },
+    {
+      "assay": "BRCA1_HUMAN_Findlay_2018",
+      "n": 1837,
+      "budgets": {
+        "2": {
+          "depth": 0.9112683723462166,
+          "diversity": 0.9112683723462166,
+          "consensus": 0.9711486118671747,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6695043549265106
+        },
+        "3": {
+          "depth": 0.9112683723462166,
+          "diversity": 0.9112683723462166,
+          "consensus": 0.9537289058247143,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7514044637996734
+        },
+        "5": {
+          "depth": 0.9112683723462166,
+          "diversity": 0.9112683723462166,
+          "consensus": 0.9537289058247143,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.83115432770822
+        }
+      }
+    },
+    {
+      "assay": "BRCA2_HUMAN_Erwood_2022_HEK293T",
+      "n": 265,
+      "budgets": {
+        "2": {
+          "depth": 0.9471698113207547,
+          "diversity": 0.9471698113207547,
+          "consensus": 0.5811320754716981,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6754830188679246
+        },
+        "3": {
+          "depth": 0.9471698113207547,
+          "diversity": 0.9471698113207547,
+          "consensus": 0.9471698113207547,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7514924528301886
+        },
+        "5": {
+          "depth": 0.9471698113207547,
+          "diversity": 0.9471698113207547,
+          "consensus": 0.9471698113207547,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8347075471698113
+        }
+      }
+    },
+    {
+      "assay": "CALM1_HUMAN_Weile_2017",
+      "n": 1813,
+      "budgets": {
+        "2": {
+          "depth": 0.3712079426365141,
+          "diversity": 0.5990071704357418,
+          "consensus": 0.7032542746828461,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6638452840595698
+        },
+        "3": {
+          "depth": 0.7032542746828461,
+          "diversity": 0.8952013237727523,
+          "consensus": 0.8168781025923884,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7564875896304468
+        },
+        "5": {
+          "depth": 0.9895201323772752,
+          "diversity": 0.8952013237727523,
+          "consensus": 0.8565912851627138,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8325168229453943
+        }
+      }
+    },
+    {
+      "assay": "CAR11_HUMAN_Meitlis_2020_gof",
+      "n": 2374,
+      "budgets": {
+        "2": {
+          "depth": 0.945240101095198,
+          "diversity": 0.6975568660488627,
+          "consensus": 0.8938500421229991,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6628443555181129
+        },
+        "3": {
+          "depth": 0.9751474304970514,
+          "diversity": 0.6975568660488627,
+          "consensus": 0.7986520640269588,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7556432181971356
+        },
+        "5": {
+          "depth": 0.9751474304970514,
+          "diversity": 0.7729570345408593,
+          "consensus": 0.8938500421229991,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8339707245155855
+        }
+      }
+    },
+    {
+      "assay": "CAR11_HUMAN_Meitlis_2020_lof",
+      "n": 2395,
+      "budgets": {
+        "2": {
+          "depth": 0.9594989561586639,
+          "diversity": 0.8020876826722338,
+          "consensus": 0.6192066805845512,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6573749478079332
+        },
+        "3": {
+          "depth": 0.9594989561586639,
+          "diversity": 0.8020876826722338,
+          "consensus": 0.6647181628392484,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7477832985386221
+        },
+        "5": {
+          "depth": 0.9594989561586639,
+          "diversity": 0.8020876826722338,
+          "consensus": 0.681419624217119,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8331409185803758
+        }
+      }
+    },
+    {
+      "assay": "CASP3_HUMAN_Roychowdhury_2020",
+      "n": 1567,
+      "budgets": {
+        "2": {
+          "depth": 0.6394384173580089,
+          "diversity": 0.8468410976388002,
+          "consensus": 0.757498404594767,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6648375877472877
+        },
+        "3": {
+          "depth": 0.757498404594767,
+          "diversity": 0.8468410976388002,
+          "consensus": 0.8468410976388002,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7466206126356094
+        },
+        "5": {
+          "depth": 0.757498404594767,
+          "diversity": 0.8468410976388002,
+          "consensus": 0.98851308232291,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8301675175494576
+        }
+      }
+    },
+    {
+      "assay": "CASP7_HUMAN_Roychowdhury_2020",
+      "n": 1680,
+      "budgets": {
+        "2": {
+          "depth": 0.9654761904761905,
+          "diversity": 0.9654761904761905,
+          "consensus": 0.9625,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6726113095238095
+        },
+        "3": {
+          "depth": 0.9654761904761905,
+          "diversity": 0.9654761904761905,
+          "consensus": 0.9625,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7422869047619048
+        },
+        "5": {
+          "depth": 0.9654761904761905,
+          "diversity": 0.9654761904761905,
+          "consensus": 0.9625,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8289428571428572
+        }
+      }
+    },
+    {
+      "assay": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+      "n": 1357,
+      "budgets": {
+        "2": {
+          "depth": 0.7339719970523213,
+          "diversity": 0.8312453942520265,
+          "consensus": 0.8312453942520265,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6673655121591746
+        },
+        "3": {
+          "depth": 0.7339719970523213,
+          "diversity": 0.8312453942520265,
+          "consensus": 0.9469417833456153,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7480541635961679
+        },
+        "5": {
+          "depth": 0.9476787030213707,
+          "diversity": 0.9837877671333825,
+          "consensus": 0.8916728076639646,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8359653647752395
+        }
+      }
+    },
+    {
+      "assay": "CBX4_HUMAN_Tsuboyama_2023_2K28",
+      "n": 917,
+      "budgets": {
+        "2": {
+          "depth": 0.9541984732824428,
+          "diversity": 0.9727371864776445,
+          "consensus": 0.9727371864776445,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6686962922573609
+        },
+        "3": {
+          "depth": 0.9869138495092693,
+          "diversity": 0.9727371864776445,
+          "consensus": 0.9727371864776445,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7506864776444929
+        },
+        "5": {
+          "depth": 0.9869138495092693,
+          "diversity": 0.9727371864776445,
+          "consensus": 0.9869138495092693,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8320981461286805
+        }
+      }
+    },
+    {
+      "assay": "CCR5_HUMAN_Gill_2023",
+      "n": 6137,
+      "budgets": {
+        "2": {
+          "depth": 0.26576503177448263,
+          "diversity": 0.4202379012546847,
+          "consensus": 0.9942968877301613,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6732584324588561
+        },
+        "3": {
+          "depth": 0.26576503177448263,
+          "diversity": 0.9729509532344793,
+          "consensus": 0.9942968877301613,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.754138178262995
+        },
+        "5": {
+          "depth": 0.3925370702297539,
+          "diversity": 0.9729509532344793,
+          "consensus": 0.9778393351800554,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8334177122372495
+        }
+      }
+    },
+    {
+      "assay": "CD19_HUMAN_Klesmith_2019_FMC_singles",
+      "n": 3761,
+      "budgets": {
+        "2": {
+          "depth": 0.6615261898431268,
+          "diversity": 0.5346982185588939,
+          "consensus": 0.8404679606487636,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6674780643445892
+        },
+        "3": {
+          "depth": 0.9933528316936985,
+          "diversity": 0.5346982185588939,
+          "consensus": 0.9829832491358681,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7512416910396171
+        },
+        "5": {
+          "depth": 0.9933528316936985,
+          "diversity": 0.9843126827971285,
+          "consensus": 0.9898963041744216,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.833377692103164
+        }
+      }
+    },
+    {
+      "assay": "CP2C9_HUMAN_Amorosi_2021_abundance",
+      "n": 6370,
+      "budgets": {
+        "2": {
+          "depth": 0.773469387755102,
+          "diversity": 0.773469387755102,
+          "consensus": 0.9612244897959183,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6607784929356357
+        },
+        "3": {
+          "depth": 0.9621664050235479,
+          "diversity": 0.8524332810047096,
+          "consensus": 0.9379905808477237,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7461414442700156
+        },
+        "5": {
+          "depth": 0.9621664050235479,
+          "diversity": 0.8524332810047096,
+          "consensus": 0.929513343799058,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8342358712715856
+        }
+      }
+    },
+    {
+      "assay": "CP2C9_HUMAN_Amorosi_2021_activity",
+      "n": 6142,
+      "budgets": {
+        "2": {
+          "depth": 0.9890915011396939,
+          "diversity": 0.9879518072289156,
+          "consensus": 0.9812764571800716,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6676860143275806
+        },
+        "3": {
+          "depth": 0.9890915011396939,
+          "diversity": 0.9879518072289156,
+          "consensus": 0.9920221426245522,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7430631716053402
+        },
+        "5": {
+          "depth": 0.9920221426245522,
+          "diversity": 0.9879518072289156,
+          "consensus": 0.9920221426245522,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8330582057961576
+        }
+      }
+    },
+    {
+      "assay": "DLG4_HUMAN_Faure_2021",
+      "n": 1280,
+      "budgets": {
+        "2": {
+          "depth": 0.98828125,
+          "diversity": 0.98828125,
+          "consensus": 0.98828125,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6608546875
+        },
+        "3": {
+          "depth": 0.98828125,
+          "diversity": 0.98828125,
+          "consensus": 0.96171875,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.756781640625
+        },
+        "5": {
+          "depth": 0.98828125,
+          "diversity": 0.98828125,
+          "consensus": 0.98828125,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.83600078125
+        }
+      }
+    },
+    {
+      "assay": "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+      "n": 1216,
+      "budgets": {
+        "2": {
+          "depth": 0.8643092105263158,
+          "diversity": 0.8643092105263158,
+          "consensus": 0.8643092105263158,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6676451480263158
+        },
+        "3": {
+          "depth": 0.8643092105263158,
+          "diversity": 0.8643092105263158,
+          "consensus": 0.8643092105263158,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7505439967105264
+        },
+        "5": {
+          "depth": 0.9991776315789473,
+          "diversity": 0.975328947368421,
+          "consensus": 0.975328947368421,
+          "duplicate_picks_before_topup": 2,
+          "random": 0.8331624177631579
+        }
+      }
+    },
+    {
+      "assay": "EPHB2_HUMAN_Tsuboyama_2023_1F0M",
+      "n": 1239,
+      "budgets": {
+        "2": {
+          "depth": 0.9782082324455206,
+          "diversity": 0.9782082324455206,
+          "consensus": 0.9782082324455206,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.6693030669895077
+        },
+        "3": {
+          "depth": 0.9782082324455206,
+          "diversity": 0.9782082324455206,
+          "consensus": 0.9782082324455206,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7505504439063762
+        },
+        "5": {
+          "depth": 0.9830508474576272,
+          "diversity": 0.9782082324455206,
+          "consensus": 0.9822437449556094,
+          "duplicate_picks_before_topup": 2,
+          "random": 0.8324140435835351
+        }
+      }
+    },
+    {
+      "assay": "ERBB2_HUMAN_Elazar_2016",
+      "n": 326,
+      "budgets": {
+        "2": {
+          "depth": 0.9263803680981595,
+          "diversity": 0.9263803680981595,
+          "consensus": 0.4815950920245399,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6677438650306748
+        },
+        "3": {
+          "depth": 0.9263803680981595,
+          "diversity": 0.9263803680981595,
+          "consensus": 0.9263803680981595,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7544110429447853
+        },
+        "5": {
+          "depth": 0.9263803680981595,
+          "diversity": 0.9263803680981595,
+          "consensus": 0.9969325153374233,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.834575153374233
+        }
+      }
+    },
+    {
+      "assay": "FKBP3_HUMAN_Tsuboyama_2023_2KFV",
+      "n": 1237,
+      "budgets": {
+        "2": {
+          "depth": 0.7105901374292644,
+          "diversity": 0.7105901374292644,
+          "consensus": 0.994341147938561,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6773548908649959
+        },
+        "3": {
+          "depth": 0.9628132578819725,
+          "diversity": 0.7105901374292644,
+          "consensus": 0.778496362166532,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.745784155214228
+        },
+        "5": {
+          "depth": 0.9628132578819725,
+          "diversity": 0.7655618431689571,
+          "consensus": 0.994341147938561,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8344474535165725
+        }
+      }
+    },
+    {
+      "assay": "GDIA_HUMAN_Silverstein_2021",
+      "n": 1154,
+      "budgets": {
+        "2": {
+          "depth": 0.5788561525129983,
+          "diversity": 0.6906412478336221,
+          "consensus": 0.6906412478336221,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6679090121317158
+        },
+        "3": {
+          "depth": 0.8734835355285961,
+          "diversity": 0.6906412478336221,
+          "consensus": 0.6906412478336221,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7507976603119585
+        },
+        "5": {
+          "depth": 0.8734835355285961,
+          "diversity": 0.6906412478336221,
+          "consensus": 0.6230502599653379,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8359982668977469
+        }
+      }
+    },
+    {
+      "assay": "GLPA_HUMAN_Elazar_2016",
+      "n": 245,
+      "budgets": {
+        "2": {
+          "depth": 0.9306122448979591,
+          "diversity": 0.9387755102040817,
+          "consensus": 0.7551020408163265,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6731530612244898
+        },
+        "3": {
+          "depth": 0.9306122448979591,
+          "diversity": 0.9959183673469387,
+          "consensus": 0.9183673469387755,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7635285714285714
+        },
+        "5": {
+          "depth": 0.9306122448979591,
+          "diversity": 0.9959183673469387,
+          "consensus": 0.9795918367346939,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8348734693877551
+        }
+      }
+    },
+    {
+      "assay": "GRB2_HUMAN_Faure_2021",
+      "n": 1034,
+      "budgets": {
+        "2": {
+          "depth": 0.9758220502901354,
+          "diversity": 0.9593810444874274,
+          "consensus": 0.9226305609284333,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6597751450676983
+        },
+        "3": {
+          "depth": 0.9758220502901354,
+          "diversity": 0.9593810444874274,
+          "consensus": 0.9352030947775629,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7523853965183753
+        },
+        "5": {
+          "depth": 0.9758220502901354,
+          "diversity": 0.9758220502901354,
+          "consensus": 0.9593810444874274,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8326237911025145
+        }
+      }
+    },
+    {
+      "assay": "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+      "n": 1244,
+      "budgets": {
+        "2": {
+          "depth": 0.9485530546623794,
+          "diversity": 0.9485530546623794,
+          "consensus": 0.9429260450160771,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6784694533762058
+        },
+        "3": {
+          "depth": 0.9485530546623794,
+          "diversity": 0.9485530546623794,
+          "consensus": 0.9485530546623794,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7459855305466238
+        },
+        "5": {
+          "depth": 0.9991961414790996,
+          "diversity": 0.97508038585209,
+          "consensus": 0.9991961414790996,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8348408360128617
+        }
+      }
+    },
+    {
+      "assay": "HEM3_HUMAN_Loggerenberg_2023",
+      "n": 5689,
+      "budgets": {
+        "2": {
+          "depth": 0.9303919845315521,
+          "diversity": 0.9771488838108631,
+          "consensus": 0.8382844085076463,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6639773246616276
+        },
+        "3": {
+          "depth": 0.9303919845315521,
+          "diversity": 0.9771488838108631,
+          "consensus": 0.8382844085076463,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7526770082615574
+        },
+        "5": {
+          "depth": 0.9303919845315521,
+          "diversity": 0.9771488838108631,
+          "consensus": 0.9152750922833538,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8359203726489717
+        }
+      }
+    },
+    {
+      "assay": "HMDH_HUMAN_Jiang_2019",
+      "n": 16853,
+      "budgets": {
+        "2": {
+          "depth": 0.9849284993769655,
+          "diversity": 0.5961549872426274,
+          "consensus": 0.5961549872426274,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6649241381356434
+        },
+        "3": {
+          "depth": 0.9849284993769655,
+          "diversity": 0.8409778674419984,
+          "consensus": 0.8691627603394054,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7538013113392275
+        },
+        "5": {
+          "depth": 0.9849284993769655,
+          "diversity": 0.8409778674419984,
+          "consensus": 0.9669495045392512,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8305781463240965
+        }
+      }
+    },
+    {
+      "assay": "HXK4_HUMAN_Gersing_2022_activity",
+      "n": 8570,
+      "budgets": {
+        "2": {
+          "depth": 0.9995332555425904,
+          "diversity": 0.9995332555425904,
+          "consensus": 0.8287047841306885,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6771452742123687
+        },
+        "3": {
+          "depth": 0.9995332555425904,
+          "diversity": 0.9995332555425904,
+          "consensus": 0.7467911318553092,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7469320303383897
+        },
+        "5": {
+          "depth": 0.9995332555425904,
+          "diversity": 0.9995332555425904,
+          "consensus": 0.9035005834305717,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8297596849474912
+        }
+      }
+    },
+    {
+      "assay": "HXK4_HUMAN_Gersing_2023_abundance",
+      "n": 8396,
+      "budgets": {
+        "2": {
+          "depth": 0.9928537398761315,
+          "diversity": 0.9928537398761315,
+          "consensus": 0.9491424487851358,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6637217722725107
+        },
+        "3": {
+          "depth": 0.9928537398761315,
+          "diversity": 0.9928537398761315,
+          "consensus": 0.7870414483087185,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7489152572653645
+        },
+        "5": {
+          "depth": 0.9928537398761315,
+          "diversity": 0.9928537398761315,
+          "consensus": 0.862553596950929,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8326608504049547
+        }
+      }
+    },
+    {
+      "assay": "ILF3_HUMAN_Tsuboyama_2023_2L33",
+      "n": 1329,
+      "budgets": {
+        "2": {
+          "depth": 0.21143717080511662,
+          "diversity": 0.21143717080511662,
+          "consensus": 0.2144469525959368,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6674653875094055
+        },
+        "3": {
+          "depth": 0.8743416102332581,
+          "diversity": 0.6501128668171557,
+          "consensus": 0.6674191121143717,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7492848006019563
+        },
+        "5": {
+          "depth": 0.9556057185854026,
+          "diversity": 0.7208427389014297,
+          "consensus": 0.7148231753197893,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.835372460496614
+        }
+      }
+    },
+    {
+      "assay": "KCNE1_HUMAN_Muhammad_2023_expression",
+      "n": 2339,
+      "budgets": {
+        "2": {
+          "depth": 0.5686190679777683,
+          "diversity": 0.43095339888841383,
+          "consensus": 0.7050021376656691,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6634495510902095
+        },
+        "3": {
+          "depth": 0.5925609234715691,
+          "diversity": 0.43095339888841383,
+          "consensus": 0.8426678067550235,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7444993587002993
+        },
+        "5": {
+          "depth": 0.6648140230867893,
+          "diversity": 0.7392047883710987,
+          "consensus": 0.8161607524583155,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8322789653698162
+        }
+      }
+    },
+    {
+      "assay": "KCNE1_HUMAN_Muhammad_2023_function",
+      "n": 2315,
+      "budgets": {
+        "2": {
+          "depth": 0.9451403887688985,
+          "diversity": 0.9451403887688985,
+          "consensus": 0.9451403887688985,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.669509071274298
+        },
+        "3": {
+          "depth": 0.9559395248380129,
+          "diversity": 0.9451403887688985,
+          "consensus": 0.8872570194384449,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7526740820734341
+        },
+        "5": {
+          "depth": 0.9559395248380129,
+          "diversity": 0.9451403887688985,
+          "consensus": 0.991792656587473,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.836339524838013
+        }
+      }
+    },
+    {
+      "assay": "KCNH2_HUMAN_Kozek_2020",
+      "n": 200,
+      "budgets": {
+        "2": {
+          "depth": 0.825,
+          "diversity": 0.83,
+          "consensus": 0.825,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6775249999999999
+        },
+        "3": {
+          "depth": 0.825,
+          "diversity": 0.955,
+          "consensus": 0.71,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7474974999999999
+        },
+        "5": {
+          "depth": 0.825,
+          "diversity": 0.955,
+          "consensus": 0.825,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8389399999999999
+        }
+      }
+    },
+    {
+      "assay": "LYAM1_HUMAN_Elazar_2016",
+      "n": 359,
+      "budgets": {
+        "2": {
+          "depth": 0.3342618384401114,
+          "diversity": 0.766016713091922,
+          "consensus": 0.766016713091922,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6782771587743732
+        },
+        "3": {
+          "depth": 0.6350974930362117,
+          "diversity": 0.9025069637883009,
+          "consensus": 0.9275766016713092,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7475403899721448
+        },
+        "5": {
+          "depth": 0.7994428969359332,
+          "diversity": 0.9275766016713092,
+          "consensus": 0.9275766016713092,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8364805013927576
+        }
+      }
+    },
+    {
+      "assay": "MET_HUMAN_Estevam_2023",
+      "n": 5393,
+      "budgets": {
+        "2": {
+          "depth": 0.6944186908956054,
+          "diversity": 0.9030224364917485,
+          "consensus": 0.6944186908956054,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6663664008900426
+        },
+        "3": {
+          "depth": 0.6944186908956054,
+          "diversity": 0.9030224364917485,
+          "consensus": 0.6944186908956054,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7567104580011126
+        },
+        "5": {
+          "depth": 0.9460411644724643,
+          "diversity": 0.9030224364917485,
+          "consensus": 0.8980159465974411,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8384605043575004
+        }
+      }
+    },
+    {
+      "assay": "MK01_HUMAN_Brenan_2016",
+      "n": 6809,
+      "budgets": {
+        "2": {
+          "depth": 0.8794242913790571,
+          "diversity": 0.8794242913790571,
+          "consensus": 0.8794242913790571,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6658778822147158
+        },
+        "3": {
+          "depth": 0.9173153179615215,
+          "diversity": 0.8794242913790571,
+          "consensus": 0.8794242913790571,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.749940299603466
+        },
+        "5": {
+          "depth": 0.9173153179615215,
+          "diversity": 0.8794242913790571,
+          "consensus": 0.9173153179615215,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8364144514613012
+        }
+      }
+    },
+    {
+      "assay": "MSH2_HUMAN_Jia_2020",
+      "n": 16749,
+      "budgets": {
+        "2": {
+          "depth": 0.5559137858976655,
+          "diversity": 0.5391963699325333,
+          "consensus": 0.6961609648337214,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6580670189265031
+        },
+        "3": {
+          "depth": 0.6937727625529883,
+          "diversity": 0.8954564451609052,
+          "consensus": 0.995462415666607,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7500231058570661
+        },
+        "5": {
+          "depth": 0.8490656158576632,
+          "diversity": 0.8954564451609052,
+          "consensus": 0.9768344378768882,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8357000716460684
+        }
+      }
+    },
+    {
+      "assay": "MTHR_HUMAN_Weile_2021",
+      "n": 12464,
+      "budgets": {
+        "2": {
+          "depth": 0.9345314505776636,
+          "diversity": 0.9345314505776636,
+          "consensus": 0.9345314505776636,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6604379011553274
+        },
+        "3": {
+          "depth": 0.9345314505776636,
+          "diversity": 0.9345314505776636,
+          "consensus": 0.5627406931964056,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7465201781129653
+        },
+        "5": {
+          "depth": 0.9345314505776636,
+          "diversity": 0.9345314505776636,
+          "consensus": 0.983632862644416,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8291677631578946
+        }
+      }
+    },
+    {
+      "assay": "NKX31_HUMAN_Tsuboyama_2023_2L9R",
+      "n": 1149,
+      "budgets": {
+        "2": {
+          "depth": 0.9660574412532638,
+          "diversity": 0.9660574412532638,
+          "consensus": 0.7972149695387293,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6767110530896432
+        },
+        "3": {
+          "depth": 0.9660574412532638,
+          "diversity": 0.9660574412532638,
+          "consensus": 0.897302001740644,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7500152306353352
+        },
+        "5": {
+          "depth": 0.999129677980853,
+          "diversity": 0.9660574412532638,
+          "consensus": 0.9416884247171453,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8334134029590948
+        }
+      }
+    },
+    {
+      "assay": "NPC1_HUMAN_Erwood_2022_HEK293T",
+      "n": 637,
+      "budgets": {
+        "2": {
+          "depth": 0.9717425431711146,
+          "diversity": 0.9717425431711146,
+          "consensus": 0.9686028257456829,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.667828885400314
+        },
+        "3": {
+          "depth": 0.9717425431711146,
+          "diversity": 0.9717425431711146,
+          "consensus": 0.9984301412872841,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7504199372056516
+        },
+        "5": {
+          "depth": 0.9717425431711146,
+          "diversity": 0.9717425431711146,
+          "consensus": 0.9984301412872841,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8377009419152276
+        }
+      }
+    },
+    {
+      "assay": "NPC1_HUMAN_Erwood_2022_RPE1",
+      "n": 63,
+      "budgets": {
+        "2": {
+          "depth": 1.0,
+          "diversity": 0.9682539682539683,
+          "consensus": 1.0,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6809047619047619
+        },
+        "3": {
+          "depth": 1.0,
+          "diversity": 0.9841269841269841,
+          "consensus": 0.9682539682539683,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.755436507936508
+        },
+        "5": {
+          "depth": 1.0,
+          "diversity": 1.0,
+          "consensus": 1.0,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8405714285714285
+        }
+      }
+    },
+    {
+      "assay": "NUD15_HUMAN_Suiter_2020",
+      "n": 2844,
+      "budgets": {
+        "2": {
+          "depth": 0.9391701828410689,
+          "diversity": 0.9177215189873418,
+          "consensus": 0.6564697609001406,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6607209915611815
+        },
+        "3": {
+          "depth": 0.9391701828410689,
+          "diversity": 0.9177215189873418,
+          "consensus": 0.9370604781997187,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7472853375527426
+        },
+        "5": {
+          "depth": 0.9391701828410689,
+          "diversity": 0.9177215189873418,
+          "consensus": 0.9736286919831224,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8367009493670886
+        }
+      }
+    },
+    {
+      "assay": "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+      "n": 1213,
+      "budgets": {
+        "2": {
+          "depth": 0.5927452596867271,
+          "diversity": 0.5927452596867271,
+          "consensus": 0.5927452596867271,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6653478977741137
+        },
+        "3": {
+          "depth": 0.6133553173948887,
+          "diversity": 0.5927452596867271,
+          "consensus": 0.6471558120362737,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7477254740313273
+        },
+        "5": {
+          "depth": 0.9480626545754328,
+          "diversity": 0.9901071723000825,
+          "consensus": 0.9942291838417148,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8349291014014839
+        }
+      }
+    },
+    {
+      "assay": "OPSD_HUMAN_Wan_2019",
+      "n": 165,
+      "budgets": {
+        "2": {
+          "depth": 0.6727272727272727,
+          "diversity": 0.9939393939393939,
+          "consensus": 0.7878787878787878,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6748272727272727
+        },
+        "3": {
+          "depth": 0.7212121212121212,
+          "diversity": 0.9939393939393939,
+          "consensus": 0.9939393939393939,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7547030303030303
+        },
+        "5": {
+          "depth": 0.9454545454545454,
+          "diversity": 0.9939393939393939,
+          "consensus": 0.9939393939393939,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8352666666666666
+        }
+      }
+    },
+    {
+      "assay": "OTC_HUMAN_Lo_2023",
+      "n": 1570,
+      "budgets": {
+        "2": {
+          "depth": 0.9764331210191083,
+          "diversity": 0.9764331210191083,
+          "consensus": 0.9764331210191083,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.6663671974522294
+        },
+        "3": {
+          "depth": 0.9764331210191083,
+          "diversity": 0.9764331210191083,
+          "consensus": 0.9719745222929936,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7487165605095542
+        },
+        "5": {
+          "depth": 0.9764331210191083,
+          "diversity": 0.9764331210191083,
+          "consensus": 0.9885350318471338,
+          "duplicate_picks_before_topup": 2,
+          "random": 0.8375691082802548
+        }
+      }
+    },
+    {
+      "assay": "OTU7A_HUMAN_Tsuboyama_2023_2L2D",
+      "n": 635,
+      "budgets": {
+        "2": {
+          "depth": 0.5937007874015748,
+          "diversity": 0.9622047244094488,
+          "consensus": 0.6771653543307087,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6627692913385826
+        },
+        "3": {
+          "depth": 0.5937007874015748,
+          "diversity": 0.988976377952756,
+          "consensus": 0.7590551181102362,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7512661417322835
+        },
+        "5": {
+          "depth": 0.9322834645669291,
+          "diversity": 0.988976377952756,
+          "consensus": 0.9086614173228347,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8351740157480315
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+      "n": 7467,
+      "budgets": {
+        "2": {
+          "depth": 0.8414356501941878,
+          "diversity": 0.7273336011785189,
+          "consensus": 0.8109012990491495,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6653038703629301
+        },
+        "3": {
+          "depth": 0.8414356501941878,
+          "diversity": 0.7273336011785189,
+          "consensus": 0.7885362260613366,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.76333561001741
+        },
+        "5": {
+          "depth": 0.8414356501941878,
+          "diversity": 0.7273336011785189,
+          "consensus": 0.7215749296906389,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8334488415695728
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+      "n": 7467,
+      "budgets": {
+        "2": {
+          "depth": 0.770724521226731,
+          "diversity": 0.8155885897950984,
+          "consensus": 0.8809428150528994,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6633050756662648
+        },
+        "3": {
+          "depth": 0.8972813713673496,
+          "diversity": 0.8155885897950984,
+          "consensus": 0.8809428150528994,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7434782375786796
+        },
+        "5": {
+          "depth": 0.8972813713673496,
+          "diversity": 0.8155885897950984,
+          "consensus": 0.8809428150528994,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8323676844783715
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+      "n": 7467,
+      "budgets": {
+        "2": {
+          "depth": 0.5888576402839159,
+          "diversity": 0.5192178920583902,
+          "consensus": 0.6035891254854694,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6643668139815188
+        },
+        "3": {
+          "depth": 0.6757734029730815,
+          "diversity": 0.5192178920583902,
+          "consensus": 0.620731217356368,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7515881880273203
+        },
+        "5": {
+          "depth": 0.6757734029730815,
+          "diversity": 0.5607338958082229,
+          "consensus": 0.6219365206910406,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8327063747154145
+        }
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Kotler_2018",
+      "n": 1048,
+      "budgets": {
+        "2": {
+          "depth": 0.683206106870229,
+          "diversity": 0.9780534351145038,
+          "consensus": 0.9780534351145038,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6724666030534352
+        },
+        "3": {
+          "depth": 0.8062977099236641,
+          "diversity": 0.9780534351145038,
+          "consensus": 0.9885496183206107,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7515271946564885
+        },
+        "5": {
+          "depth": 0.9885496183206107,
+          "diversity": 0.9780534351145038,
+          "consensus": 0.9942748091603053,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8322080152671756
+        }
+      }
+    },
+    {
+      "assay": "PAI1_HUMAN_Huttinger_2021",
+      "n": 5345,
+      "budgets": {
+        "2": {
+          "depth": 0.8071094480823199,
+          "diversity": 0.6420954162768943,
+          "consensus": 0.9708138447146866,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6701109448082321
+        },
+        "3": {
+          "depth": 0.9369504209541628,
+          "diversity": 0.6420954162768943,
+          "consensus": 0.9708138447146866,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7425184284377923
+        },
+        "5": {
+          "depth": 0.9708138447146866,
+          "diversity": 0.9507951356407858,
+          "consensus": 0.9708138447146866,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8331918615528531
+        }
+      }
+    },
+    {
+      "assay": "PIN1_HUMAN_Tsuboyama_2023_1I6C",
+      "n": 686,
+      "budgets": {
+        "2": {
+          "depth": 0.9664723032069971,
+          "diversity": 0.9664723032069971,
+          "consensus": 0.967930029154519,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6671027696793003
+        },
+        "3": {
+          "depth": 0.967930029154519,
+          "diversity": 0.9664723032069971,
+          "consensus": 0.967930029154519,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7490415451895044
+        },
+        "5": {
+          "depth": 0.967930029154519,
+          "diversity": 0.9723032069970845,
+          "consensus": 0.9941690962099126,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.836076530612245
+        }
+      }
+    },
+    {
+      "assay": "PITX2_HUMAN_Tsuboyama_2023_2L7M",
+      "n": 938,
+      "budgets": {
+        "2": {
+          "depth": 0.9936034115138592,
+          "diversity": 0.9936034115138592,
+          "consensus": 0.896588486140725,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6652302771855011
+        },
+        "3": {
+          "depth": 0.9936034115138592,
+          "diversity": 0.9936034115138592,
+          "consensus": 0.9936034115138592,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7450804904051173
+        },
+        "5": {
+          "depth": 0.9936034115138592,
+          "diversity": 0.9936034115138592,
+          "consensus": 0.9936034115138592,
+          "duplicate_picks_before_topup": 2,
+          "random": 0.8359829424307036
+        }
+      }
+    },
+    {
+      "assay": "PKN1_HUMAN_Tsuboyama_2023_1URF",
+      "n": 1301,
+      "budgets": {
+        "2": {
+          "depth": 0.760184473481937,
+          "diversity": 0.760184473481937,
+          "consensus": 0.9062259800153728,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6688716372021523
+        },
+        "3": {
+          "depth": 0.760184473481937,
+          "diversity": 0.760184473481937,
+          "consensus": 0.541890853189854,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7505380476556495
+        },
+        "5": {
+          "depth": 0.760184473481937,
+          "diversity": 0.9454265949269792,
+          "consensus": 0.9277478862413528,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.834108762490392
+        }
+      }
+    },
+    {
+      "assay": "PPARG_HUMAN_Majithia_2016",
+      "n": 9576,
+      "budgets": {
+        "2": {
+          "depth": 0.18107769423558898,
+          "diversity": 0.6283416875522139,
+          "consensus": 0.9195906432748538,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6691534565580619
+        },
+        "3": {
+          "depth": 0.7951127819548872,
+          "diversity": 0.8073308270676691,
+          "consensus": 0.9216791979949874,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7507020154553049
+        },
+        "5": {
+          "depth": 0.7951127819548872,
+          "diversity": 0.847953216374269,
+          "consensus": 0.9216791979949874,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8321471386800334
+        }
+      }
+    },
+    {
+      "assay": "PPM1D_HUMAN_Miller_2022",
+      "n": 7889,
+      "budgets": {
+        "2": {
+          "depth": 0.9716060337178349,
+          "diversity": 0.9390290277601724,
+          "consensus": 0.5402459120294081,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6736429205222462
+        },
+        "3": {
+          "depth": 0.9716060337178349,
+          "diversity": 0.9390290277601724,
+          "consensus": 0.9704652047154265,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7509515147673976
+        },
+        "5": {
+          "depth": 0.9716060337178349,
+          "diversity": 0.9390290277601724,
+          "consensus": 0.9704652047154265,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.831209215363164
+        }
+      }
+    },
+    {
+      "assay": "PR40A_HUMAN_Tsuboyama_2023_1UZC",
+      "n": 1163,
+      "budgets": {
+        "2": {
+          "depth": 0.9793637145313844,
+          "diversity": 0.7876182287188306,
+          "consensus": 0.45571797076526227,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6743564058469474
+        },
+        "3": {
+          "depth": 0.9793637145313844,
+          "diversity": 0.8710232158211522,
+          "consensus": 0.8710232158211522,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7501384350816853
+        },
+        "5": {
+          "depth": 0.9793637145313844,
+          "diversity": 0.8710232158211522,
+          "consensus": 0.8538263112639725,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8312201203783319
+        }
+      }
+    },
+    {
+      "assay": "PRKN_HUMAN_Clausen_2023",
+      "n": 8756,
+      "budgets": {
+        "2": {
+          "depth": 0.9915486523526724,
+          "diversity": 0.9510050251256281,
+          "consensus": 0.8422795797167656,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6683249771585199
+        },
+        "3": {
+          "depth": 0.9915486523526724,
+          "diversity": 0.9510050251256281,
+          "consensus": 0.8405664687071722,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7507215623572407
+        },
+        "5": {
+          "depth": 0.9915486523526724,
+          "diversity": 0.9510050251256281,
+          "consensus": 0.9520328917313842,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8370414572864322
+        }
+      }
+    },
+    {
+      "assay": "PTEN_HUMAN_Matreyek_2021",
+      "n": 5083,
+      "budgets": {
+        "2": {
+          "depth": 0.9925240999409798,
+          "diversity": 0.9925240999409798,
+          "consensus": 0.9838677946094826,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6706562069643911
+        },
+        "3": {
+          "depth": 0.9925240999409798,
+          "diversity": 0.9925240999409798,
+          "consensus": 0.9838677946094826,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7498575644304545
+        },
+        "5": {
+          "depth": 0.9925240999409798,
+          "diversity": 0.9925240999409798,
+          "consensus": 0.9838677946094826,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8345821365335432
+        }
+      }
+    },
+    {
+      "assay": "PTEN_HUMAN_Mighell_2018",
+      "n": 7260,
+      "budgets": {
+        "2": {
+          "depth": 0.9754820936639118,
+          "diversity": 0.6447658402203856,
+          "consensus": 0.959504132231405,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6621838842975206
+        },
+        "3": {
+          "depth": 0.9754820936639118,
+          "diversity": 0.6798898071625344,
+          "consensus": 0.7253443526170799,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7462513774104683
+        },
+        "5": {
+          "depth": 0.9754820936639118,
+          "diversity": 0.9754820936639118,
+          "consensus": 0.7367768595041322,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.836825
+        }
+      }
+    },
+    {
+      "assay": "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR",
+      "n": 3344,
+      "budgets": {
+        "2": {
+          "depth": 0.8809808612440191,
+          "diversity": 0.8809808612440191,
+          "consensus": 0.8809808612440191,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6678249102870814
+        },
+        "3": {
+          "depth": 0.9895334928229665,
+          "diversity": 0.8809808612440191,
+          "consensus": 0.9895334928229665,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7549724880382775
+        },
+        "5": {
+          "depth": 0.9895334928229665,
+          "diversity": 0.8809808612440191,
+          "consensus": 0.9895334928229665,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8353122009569378
+        }
+      }
+    },
+    {
+      "assay": "Q53Z42_HUMAN_McShan_2019_expression",
+      "n": 3344,
+      "budgets": {
+        "2": {
+          "depth": 0.9674043062200957,
+          "diversity": 0.9674043062200957,
+          "consensus": 0.9674043062200957,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6614699461722487
+        },
+        "3": {
+          "depth": 0.9991028708133971,
+          "diversity": 0.9674043062200957,
+          "consensus": 0.9991028708133971,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.756415221291866
+        },
+        "5": {
+          "depth": 0.9991028708133971,
+          "diversity": 0.9674043062200957,
+          "consensus": 0.9991028708133971,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8400330442583732
+        }
+      }
+    },
+    {
+      "assay": "RAF1_HUMAN_Zinkus-Boltz_2019",
+      "n": 297,
+      "budgets": {
+        "2": {
+          "depth": 0.9494949494949495,
+          "diversity": 0.9797979797979798,
+          "consensus": 0.9797979797979798,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6813350168350168
+        },
+        "3": {
+          "depth": 0.9494949494949495,
+          "diversity": 0.98989898989899,
+          "consensus": 0.9158249158249159,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.758070707070707
+        },
+        "5": {
+          "depth": 0.9494949494949495,
+          "diversity": 0.98989898989899,
+          "consensus": 0.9158249158249159,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8384511784511784
+        }
+      }
+    },
+    {
+      "assay": "RASH_HUMAN_Bandaru_2017",
+      "n": 3134,
+      "budgets": {
+        "2": {
+          "depth": 0.5989151244416082,
+          "diversity": 0.9167198468410976,
+          "consensus": 0.7278238672622847,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6642916400765795
+        },
+        "3": {
+          "depth": 0.8337587747287811,
+          "diversity": 0.9167198468410976,
+          "consensus": 0.9167198468410976,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7528599234205489
+        },
+        "5": {
+          "depth": 0.8337587747287811,
+          "diversity": 0.9167198468410976,
+          "consensus": 0.9553286534779835,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8320757817485641
+        }
+      }
+    },
+    {
+      "assay": "RASK_HUMAN_Weng_2022_abundance",
+      "n": 3066,
+      "budgets": {
+        "2": {
+          "depth": 0.741030658838878,
+          "diversity": 0.4292237442922374,
+          "consensus": 0.1268754076973255,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6605888780169602
+        },
+        "3": {
+          "depth": 0.741030658838878,
+          "diversity": 0.9973907371167645,
+          "consensus": 0.9377038486627528,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.752490378343118
+        },
+        "5": {
+          "depth": 0.741030658838878,
+          "diversity": 0.9973907371167645,
+          "consensus": 0.9347684279191129,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8337553816046968
+        }
+      }
+    },
+    {
+      "assay": "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+      "n": 3084,
+      "budgets": {
+        "2": {
+          "depth": 0.8284695201037614,
+          "diversity": 0.8284695201037614,
+          "consensus": 0.6368352788586251,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6611535343709468
+        },
+        "3": {
+          "depth": 0.8284695201037614,
+          "diversity": 0.9980544747081712,
+          "consensus": 0.9238002594033723,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7442041180285344
+        },
+        "5": {
+          "depth": 0.8284695201037614,
+          "diversity": 0.9980544747081712,
+          "consensus": 0.9238002594033723,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.826935149156939
+        }
+      }
+    },
+    {
+      "assay": "RBP1_HUMAN_Tsuboyama_2023_2KWH",
+      "n": 975,
+      "budgets": {
+        "2": {
+          "depth": 0.9282051282051282,
+          "diversity": 0.6861538461538461,
+          "consensus": 0.6861538461538461,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6711476923076923
+        },
+        "3": {
+          "depth": 0.9620512820512821,
+          "diversity": 0.9282051282051282,
+          "consensus": 0.9282051282051282,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7478866666666667
+        },
+        "5": {
+          "depth": 0.9682051282051282,
+          "diversity": 0.9620512820512821,
+          "consensus": 0.9487179487179487,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8323938461538462
+        }
+      }
+    },
+    {
+      "assay": "RD23A_HUMAN_Tsuboyama_2023_1IFY",
+      "n": 798,
+      "budgets": {
+        "2": {
+          "depth": 0.9837092731829574,
+          "diversity": 0.9837092731829574,
+          "consensus": 0.9423558897243107,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6700037593984962
+        },
+        "3": {
+          "depth": 0.9837092731829574,
+          "diversity": 0.9837092731829574,
+          "consensus": 0.818295739348371,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7475106516290726
+        },
+        "5": {
+          "depth": 0.9837092731829574,
+          "diversity": 0.9987468671679198,
+          "consensus": 0.9837092731829574,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8352086466165414
+        }
+      }
+    },
+    {
+      "assay": "S22A1_HUMAN_Yee_2023_abundance",
+      "n": 9803,
+      "budgets": {
+        "2": {
+          "depth": 0.8873814138529021,
+          "diversity": 0.8873814138529021,
+          "consensus": 0.8873814138529021,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6617967968989085
+        },
+        "3": {
+          "depth": 0.963990615117821,
+          "diversity": 0.8873814138529021,
+          "consensus": 0.963990615117821,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7490925226971336
+        },
+        "5": {
+          "depth": 0.963990615117821,
+          "diversity": 0.8873814138529021,
+          "consensus": 0.8521881056819341,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8281703050086707
+        }
+      }
+    },
+    {
+      "assay": "S22A1_HUMAN_Yee_2023_activity",
+      "n": 10094,
+      "budgets": {
+        "2": {
+          "depth": 0.8861700019813751,
+          "diversity": 0.8802258767584704,
+          "consensus": 0.8802258767584704,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.664421042203289
+        },
+        "3": {
+          "depth": 0.8861700019813751,
+          "diversity": 0.8802258767584704,
+          "consensus": 0.8861700019813751,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7516907568852783
+        },
+        "5": {
+          "depth": 0.9257975034674064,
+          "diversity": 0.8802258767584704,
+          "consensus": 0.9034079651277986,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8328966712898751
+        }
+      }
+    },
+    {
+      "assay": "SC6A4_HUMAN_Young_2021",
+      "n": 11576,
+      "budgets": {
+        "2": {
+          "depth": 0.8095196959225984,
+          "diversity": 0.9866102280580511,
+          "consensus": 0.9030753282653766,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.673249697650311
+        },
+        "3": {
+          "depth": 0.8812197650310988,
+          "diversity": 0.9866102280580511,
+          "consensus": 0.9030753282653766,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.74782999308915
+        },
+        "5": {
+          "depth": 0.8812197650310988,
+          "diversity": 0.9866102280580511,
+          "consensus": 0.9030753282653766,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8351157567380787
+        }
+      }
+    },
+    {
+      "assay": "SCN5A_HUMAN_Glazer_2019",
+      "n": 224,
+      "budgets": {
+        "2": {
+          "depth": 0.9151785714285714,
+          "diversity": 0.9151785714285714,
+          "consensus": 0.8526785714285714,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.669921875
+        },
+        "3": {
+          "depth": 0.9151785714285714,
+          "diversity": 0.9151785714285714,
+          "consensus": 0.8526785714285714,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7545133928571429
+        },
+        "5": {
+          "depth": 0.9151785714285714,
+          "diversity": 0.9642857142857143,
+          "consensus": 0.8526785714285714,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8390044642857143
+        }
+      }
+    },
+    {
+      "assay": "SERC_HUMAN_Xie_2023",
+      "n": 1914,
+      "budgets": {
+        "2": {
+          "depth": 0.9299895506792059,
+          "diversity": 0.8275862068965517,
+          "consensus": 0.8275862068965517,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6673623301985371
+        },
+        "3": {
+          "depth": 0.9299895506792059,
+          "diversity": 0.8275862068965517,
+          "consensus": 0.9942528735632183,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7521303552769071
+        },
+        "5": {
+          "depth": 0.9911180773249739,
+          "diversity": 0.9764890282131662,
+          "consensus": 0.9942528735632183,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8328597178683386
+        }
+      }
+    },
+    {
+      "assay": "SHOC2_HUMAN_Kwon_2022",
+      "n": 10972,
+      "budgets": {
+        "2": {
+          "depth": 0.8662048851622312,
+          "diversity": 0.736875683558148,
+          "consensus": 0.7828107911046299,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6683599161502005
+        },
+        "3": {
+          "depth": 0.8662048851622312,
+          "diversity": 0.736875683558148,
+          "consensus": 0.9293656580386438,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.749648149835946
+        },
+        "5": {
+          "depth": 0.8662048851622312,
+          "diversity": 0.8662048851622312,
+          "consensus": 0.9003827925628873,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.832318264673715
+        }
+      }
+    },
+    {
+      "assay": "SOX30_HUMAN_Tsuboyama_2023_7JJK",
+      "n": 1010,
+      "budgets": {
+        "2": {
+          "depth": 0.9554455445544554,
+          "diversity": 0.8930693069306931,
+          "consensus": 0.8801980198019802,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6693752475247524
+        },
+        "3": {
+          "depth": 0.9554455445544554,
+          "diversity": 0.9554455445544554,
+          "consensus": 0.9742574257425742,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7519678217821782
+        },
+        "5": {
+          "depth": 0.9554455445544554,
+          "diversity": 0.9554455445544554,
+          "consensus": 0.8801980198019802,
+          "duplicate_picks_before_topup": 2,
+          "random": 0.8335767326732673
+        }
+      }
+    },
+    {
+      "assay": "SRBS1_HUMAN_Tsuboyama_2023_2O2W",
+      "n": 1211,
+      "budgets": {
+        "2": {
+          "depth": 0.9372419488026424,
+          "diversity": 0.7506193228736582,
+          "consensus": 0.7563996696944674,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6775057803468207
+        },
+        "3": {
+          "depth": 0.9372419488026424,
+          "diversity": 0.9372419488026424,
+          "consensus": 0.7836498761354252,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7445437654830719
+        },
+        "5": {
+          "depth": 0.9372419488026424,
+          "diversity": 0.9372419488026424,
+          "consensus": 0.9463253509496284,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8318352601156069
+        }
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Ahler_2019",
+      "n": 3372,
+      "budgets": {
+        "2": {
+          "depth": 0.4288256227758007,
+          "diversity": 0.7327995255041518,
+          "consensus": 0.678232502965599,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6718684756820879
+        },
+        "3": {
+          "depth": 0.9463226571767497,
+          "diversity": 0.7327995255041518,
+          "consensus": 0.9463226571767497,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7609390569395018
+        },
+        "5": {
+          "depth": 0.9463226571767497,
+          "diversity": 0.7876631079478055,
+          "consensus": 0.9463226571767497,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8334878410438908
+        }
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM",
+      "n": 3637,
+      "budgets": {
+        "2": {
+          "depth": 0.41380258454770413,
+          "diversity": 0.7189991751443497,
+          "consensus": 0.6992026395380808,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6613280175969205
+        },
+        "3": {
+          "depth": 0.41380258454770413,
+          "diversity": 0.7189991751443497,
+          "consensus": 0.6992026395380808,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7356593346164422
+        },
+        "5": {
+          "depth": 0.8977178993676107,
+          "diversity": 0.7189991751443497,
+          "consensus": 0.9653560626890294,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8334450096233159
+        }
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Nguyen_2022",
+      "n": 3366,
+      "budgets": {
+        "2": {
+          "depth": 0.37136066547831253,
+          "diversity": 0.750445632798574,
+          "consensus": 0.6853832442067737,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6698028817587641
+        },
+        "3": {
+          "depth": 0.9376114081996435,
+          "diversity": 0.750445632798574,
+          "consensus": 0.9376114081996435,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7470298573975044
+        },
+        "5": {
+          "depth": 0.9376114081996435,
+          "diversity": 0.750445632798574,
+          "consensus": 0.9376114081996435,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8375188651218063
+        }
+      }
+    },
+    {
+      "assay": "SUMO1_HUMAN_Weile_2017",
+      "n": 1700,
+      "budgets": {
+        "2": {
+          "depth": 0.8247058823529412,
+          "diversity": 0.8247058823529412,
+          "consensus": 0.971764705882353,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.662015294117647
+        },
+        "3": {
+          "depth": 0.8247058823529412,
+          "diversity": 0.8247058823529412,
+          "consensus": 0.9647058823529412,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7509773529411765
+        },
+        "5": {
+          "depth": 0.8964705882352941,
+          "diversity": 0.8388235294117647,
+          "consensus": 0.8411764705882353,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8356002941176471
+        }
+      }
+    },
+    {
+      "assay": "SYUA_HUMAN_Newberry_2020",
+      "n": 2497,
+      "budgets": {
+        "2": {
+          "depth": 0.828594313175811,
+          "diversity": 0.7661193432118543,
+          "consensus": 0.6459751702042451,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6634221065278334
+        },
+        "3": {
+          "depth": 0.828594313175811,
+          "diversity": 0.7661193432118543,
+          "consensus": 0.4769723668402083,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7510794953944734
+        },
+        "5": {
+          "depth": 0.828594313175811,
+          "diversity": 0.7661193432118543,
+          "consensus": 0.7244693632358831,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8311724068882659
+        }
+      }
+    },
+    {
+      "assay": "TADBP_HUMAN_Bolognesi_2019",
+      "n": 1196,
+      "budgets": {
+        "2": {
+          "depth": 0.33444816053511706,
+          "diversity": 0.45735785953177255,
+          "consensus": 0.4389632107023411,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6680639632107024
+        },
+        "3": {
+          "depth": 0.33444816053511706,
+          "diversity": 0.9347826086956522,
+          "consensus": 0.47324414715719065,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7519268394648829
+        },
+        "5": {
+          "depth": 0.33444816053511706,
+          "diversity": 0.9347826086956522,
+          "consensus": 0.6287625418060201,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8328683110367894
+        }
+      }
+    },
+    {
+      "assay": "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+      "n": 1118,
+      "budgets": {
+        "2": {
+          "depth": 0.9874776386404294,
+          "diversity": 0.644901610017889,
+          "consensus": 0.9203935599284436,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6732638640429338
+        },
+        "3": {
+          "depth": 0.9874776386404294,
+          "diversity": 0.7638640429338104,
+          "consensus": 0.9203935599284436,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7480554561717353
+        },
+        "5": {
+          "depth": 0.9874776386404294,
+          "diversity": 0.9874776386404294,
+          "consensus": 0.9633273703041145,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8376779964221824
+        }
+      }
+    },
+    {
+      "assay": "TPK1_HUMAN_Weile_2017",
+      "n": 3181,
+      "budgets": {
+        "2": {
+          "depth": 0.780886513674945,
+          "diversity": 0.7931468091795033,
+          "consensus": 0.780886513674945,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6650855077019805
+        },
+        "3": {
+          "depth": 0.780886513674945,
+          "diversity": 0.7931468091795033,
+          "consensus": 0.7931468091795033,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7476710154039611
+        },
+        "5": {
+          "depth": 0.8088651367494498,
+          "diversity": 0.7931468091795033,
+          "consensus": 0.9569317824583464,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8374888399874253
+        }
+      }
+    },
+    {
+      "assay": "TPMT_HUMAN_Matreyek_2018",
+      "n": 3648,
+      "budgets": {
+        "2": {
+          "depth": 0.6817434210526315,
+          "diversity": 0.8040021929824561,
+          "consensus": 0.737390350877193,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6792924890350877
+        },
+        "3": {
+          "depth": 0.6907894736842105,
+          "diversity": 0.8766447368421053,
+          "consensus": 0.9081688596491229,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7514329769736842
+        },
+        "5": {
+          "depth": 0.7195723684210527,
+          "diversity": 0.8766447368421053,
+          "consensus": 0.9081688596491229,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8311857182017545
+        }
+      }
+    },
+    {
+      "assay": "TPOR_HUMAN_Bridgford_2020",
+      "n": 562,
+      "budgets": {
+        "2": {
+          "depth": 0.5907473309608541,
+          "diversity": 0.5391459074733096,
+          "consensus": 0.5907473309608541,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6696752669039145
+        },
+        "3": {
+          "depth": 0.693950177935943,
+          "diversity": 0.6352313167259787,
+          "consensus": 0.693950177935943,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7560836298932385
+        },
+        "5": {
+          "depth": 0.994661921708185,
+          "diversity": 0.693950177935943,
+          "consensus": 0.9911032028469751,
+          "duplicate_picks_before_topup": 2,
+          "random": 0.837209074733096
+        }
+      }
+    },
+    {
+      "assay": "UBC9_HUMAN_Weile_2017",
+      "n": 2563,
+      "budgets": {
+        "2": {
+          "depth": 0.8201326570425282,
+          "diversity": 0.8201326570425282,
+          "consensus": 0.6348029652750683,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6640433086227078
+        },
+        "3": {
+          "depth": 0.8201326570425282,
+          "diversity": 0.8201326570425282,
+          "consensus": 0.8493952399531799,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7505877877487319
+        },
+        "5": {
+          "depth": 0.8201326570425282,
+          "diversity": 0.833008193523215,
+          "consensus": 0.9301599687865783,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8328480296527507
+        }
+      }
+    },
+    {
+      "assay": "UBE4B_HUMAN_Tsuboyama_2023_3L1X",
+      "n": 1118,
+      "budgets": {
+        "2": {
+          "depth": 0.9937388193202147,
+          "diversity": 0.9937388193202147,
+          "consensus": 0.851520572450805,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6713166368515205
+        },
+        "3": {
+          "depth": 0.9937388193202147,
+          "diversity": 0.9937388193202147,
+          "consensus": 0.9937388193202147,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7581972271914132
+        },
+        "5": {
+          "depth": 0.9937388193202147,
+          "diversity": 0.9937388193202147,
+          "consensus": 0.9919499105545617,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8336283542039356
+        }
+      }
+    },
+    {
+      "assay": "UBR5_HUMAN_Tsuboyama_2023_1I2T",
+      "n": 1094,
+      "budgets": {
+        "2": {
+          "depth": 0.7148080438756855,
+          "diversity": 0.7787934186471663,
+          "consensus": 0.7787934186471663,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6592024680073126
+        },
+        "3": {
+          "depth": 0.7148080438756855,
+          "diversity": 0.7787934186471663,
+          "consensus": 0.7787934186471663,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.7438596892138939
+        },
+        "5": {
+          "depth": 0.7787934186471663,
+          "diversity": 0.9360146252285192,
+          "consensus": 0.943327239488117,
+          "duplicate_picks_before_topup": 1,
+          "random": 0.8378802559414991
+        }
+      }
+    },
+    {
+      "assay": "VKOR1_HUMAN_Chiasson_2020_abundance",
+      "n": 2695,
+      "budgets": {
+        "2": {
+          "depth": 0.7183673469387755,
+          "diversity": 0.9955473098330241,
+          "consensus": 0.9640074211502783,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6740402597402598
+        },
+        "3": {
+          "depth": 0.8935064935064935,
+          "diversity": 0.9955473098330241,
+          "consensus": 0.9473098330241188,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7461677179962894
+        },
+        "5": {
+          "depth": 0.8935064935064935,
+          "diversity": 0.9955473098330241,
+          "consensus": 0.9955473098330241,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8397821892393321
+        }
+      }
+    },
+    {
+      "assay": "VKOR1_HUMAN_Chiasson_2020_activity",
+      "n": 697,
+      "budgets": {
+        "2": {
+          "depth": 0.9512195121951219,
+          "diversity": 0.9598278335724534,
+          "consensus": 0.9741750358680057,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.6592482065997131
+        },
+        "3": {
+          "depth": 0.9512195121951219,
+          "diversity": 0.9598278335724534,
+          "consensus": 0.9741750358680057,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.7499081779053084
+        },
+        "5": {
+          "depth": 0.9741750358680057,
+          "diversity": 0.9741750358680057,
+          "consensus": 0.9741750358680057,
+          "duplicate_picks_before_topup": 0,
+          "random": 0.8310918220946916
+        }
+      }
+    }
+  ]
+}

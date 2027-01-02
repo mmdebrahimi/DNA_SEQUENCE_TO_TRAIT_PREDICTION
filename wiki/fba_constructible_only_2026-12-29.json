@@ -1,0 +1,215 @@
+{
+ "record": "fba-constructible-only-v1",
+ "date": "2026-12-29",
+ "verdict": "NO_CONSTRUCTIBLE_DESIGN_EXISTS_IN_THIS_POOL",
+ "target": "EX_lac__D_e",
+ "condition": "glucose_anaerobic",
+ "growth_frac": 0.9,
+ "max_knockouts": 3,
+ "pool_classes": {
+  "blocked": [
+   "PFL",
+   "ALCD2x",
+   "ACALD",
+   "ACKr"
+  ],
+  "unknown": [
+   "PTAr",
+   "PTA2",
+   "L_LACD2",
+   "L_LACD3"
+  ],
+  "deletable": [
+   "FRD2",
+   "FRD3",
+   "POX",
+   "MGSA",
+   "LDH_D2"
+  ]
+ },
+ "control": {
+  "pool": [
+   "PFL",
+   "ALCD2x",
+   "ACALD",
+   "FRD2",
+   "FRD3",
+   "ACKr",
+   "PTAr",
+   "PTA2",
+   "POX",
+   "MGSA",
+   "LDH_D2",
+   "L_LACD2",
+   "L_LACD3"
+  ],
+  "pool_size": 13,
+  "n_coupled": 63,
+  "best_guaranteed": 13.42495,
+  "search": "all 13 candidates scanned exhaustively as singles; single reaction knockouts over 13; pairs are a BOUNDED heuristic over the top 13 singles: 78 pairs, 286 triples. NOT exhaustive at depth>1",
+  "top": [
+   {
+    "knockouts": [
+     "ACKr",
+     "ACALD",
+     "PFL"
+    ],
+    "n_knockouts": 3,
+    "min_product_flux": 13.42495,
+    "max_product_flux": 18.462119,
+    "growth_per_h": 0.115583,
+    "coupling": "OBLIGATORY",
+    "notes": [
+     "floor = 90% of this strain's own max growth (0.1156 /h)"
+    ],
+    "improvement_over_wildtype": 13.42495
+   },
+   {
+    "knockouts": [
+     "PTAr",
+     "ALCD2x",
+     "PFL"
+    ],
+    "n_knockouts": 3,
+    "min_product_flux": 13.42495,
+    "max_product_flux": 18.462119,
+    "growth_per_h": 0.115583,
+    "coupling": "OBLIGATORY",
+    "notes": [
+     "floor = 90% of this strain's own max growth (0.1156 /h)"
+    ],
+    "improvement_over_wildtype": 13.42495
+   },
+   {
+    "knockouts": [
+     "PTAr",
+     "ACALD",
+     "PFL"
+    ],
+    "n_knockouts": 3,
+    "min_product_flux": 13.42495,
+    "max_product_flux": 18.462119,
+    "growth_per_h": 0.115583,
+    "coupling": "OBLIGATORY",
+    "notes": [
+     "floor = 90% of this strain's own max growth (0.1156 /h)"
+    ],
+    "improvement_over_wildtype": 13.42495
+   },
+   {
+    "knockouts": [
+     "ACKr",
+     "ALCD2x",
+     "PFL"
+    ],
+    "n_knockouts": 3,
+    "min_product_flux": 13.42495,
+    "max_product_flux": 18.462119,
+    "growth_per_h": 0.115583,
+    "coupling": "OBLIGATORY",
+    "notes": [
+     "floor = 90% of this strain's own max growth (0.1156 /h)"
+    ],
+    "improvement_over_wildtype": 13.42495
+   },
+   {
+    "knockouts": [
+     "PTA2",
+     "ACALD",
+     "PFL"
+    ],
+    "n_knockouts": 3,
+    "min_product_flux": 10.097466,
+    "max_product_flux": 18.458171,
+    "growth_per_h": 0.115879,
+    "coupling": "OBLIGATORY",
+    "notes": [
+     "floor = 90% of this strain's own max growth (0.1159 /h)"
+    ],
+    "improvement_over_wildtype": 10.097466
+   }
+  ]
+ },
+ "strict": {
+  "pool": [
+   "FRD2",
+   "FRD3",
+   "POX",
+   "MGSA",
+   "LDH_D2"
+  ],
+  "pool_size": 5,
+  "n_coupled": 0,
+  "best_guaranteed": 0.0,
+  "search": "all 5 candidates scanned exhaustively as singles; single reaction knockouts over 5; pairs are a BOUNDED heuristic over the top 5 singles: 10 pairs, 10 triples. NOT exhaustive at depth>1",
+  "top": []
+ },
+ "permissive": {
+  "pool": [
+   "FRD2",
+   "FRD3",
+   "POX",
+   "MGSA",
+   "LDH_D2",
+   "PTAr",
+   "PTA2",
+   "L_LACD2",
+   "L_LACD3"
+  ],
+  "pool_size": 9,
+  "n_coupled": 0,
+  "best_guaranteed": 0.0,
+  "search": "all 9 candidates scanned exhaustively as singles; single reaction knockouts over 9; pairs are a BOUNDED heuristic over the top 9 singles: 36 pairs, 84 triples. NOT exhaustive at depth>1",
+  "top": []
+ },
+ "essentiality_source": "Orth 2011 Table S1 via dna_decode.fba.conditional_essentiality",
+ "honest_limits": [
+  "The search prints 'pairs are a BOUNDED heuristic ... NOT exhaustive at depth>1'. That disclaimer binds only when the top-N single bound is SMALLER than the pool. Here the bound EQUALS the pool, so the counts match C(n,2) and C(n,3) exactly and all three searches ARE exhaustive at depth<=3 -- verified by arithmetic in `exhaustiveness_check`, not inferred from the prose.",
+  "Depth 3 and ONE pool. A constructible design could exist at depth>3 or outside this pool.",
+  "'deletable' means not single-gene-essential in Orth's screen; synthetic lethality across the simultaneous deletions is NOT tested.",
+  "'unknown' reactions are genuinely unknown, never safe: pta (b2297) and the lldPRD operon (b0306-b0308) are outside the screen's 1,075 genes.",
+  "Orth's screen did not force product formation, so a gene dispensable there may still be needed in a strain pushed to make D-lactate.",
+  "A zero here bounds DELETION-based construction only; knock-down, conditional expression and complementation are untested and are named escapes, not refuted ones."
+ ],
+ "exhaustiveness_check": {
+  "control": {
+   "pool_size": 13,
+   "expected_if_exhaustive": {
+    "pairs": 78,
+    "triples": 286
+   },
+   "actually_searched": {
+    "pairs": 78,
+    "triples": 286
+   },
+   "exhaustive_at_depth_3": true,
+   "total_subsets": 377
+  },
+  "strict": {
+   "pool_size": 5,
+   "expected_if_exhaustive": {
+    "pairs": 10,
+    "triples": 10
+   },
+   "actually_searched": {
+    "pairs": 10,
+    "triples": 10
+   },
+   "exhaustive_at_depth_3": true,
+   "total_subsets": 25
+  },
+  "permissive": {
+   "pool_size": 9,
+   "expected_if_exhaustive": {
+    "pairs": 36,
+    "triples": 84
+   },
+   "actually_searched": {
+    "pairs": 36,
+    "triples": 84
+   },
+   "exhaustive_at_depth_3": true,
+   "total_subsets": 129
+  }
+ }
+}

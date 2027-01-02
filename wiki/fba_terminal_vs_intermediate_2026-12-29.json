@@ -1,0 +1,238 @@
+{
+  "schema": "fba-terminal-vs-intermediate-v1",
+  "date": "2026-12-29",
+  "wild_type_growth": 0.15754,
+  "part_1_pool_missing_pyruvate_consumers": {
+    "question": "The diagnosis found 7 active pyruvate consumers outside the pool. Would adding them help, or are they knockouts no growth-coupled design can use?",
+    "lethality_floor": 0.001575,
+    "per_reaction": [
+      {
+        "rxn": "ACLS",
+        "growth_after_knockout": -0.0,
+        "fraction_of_wild_type": -0.0,
+        "lethal": true
+      },
+      {
+        "rxn": "VPAMTr",
+        "growth_after_knockout": 0.15754,
+        "fraction_of_wild_type": 1.0,
+        "lethal": false
+      },
+      {
+        "rxn": "DHDPS",
+        "growth_after_knockout": 0.0,
+        "fraction_of_wild_type": 0.0,
+        "lethal": true
+      },
+      {
+        "rxn": "ACHBS",
+        "growth_after_knockout": 0.0,
+        "fraction_of_wild_type": 0.0,
+        "lethal": true
+      },
+      {
+        "rxn": "POR5",
+        "growth_after_knockout": 0.157503,
+        "fraction_of_wild_type": 0.9998,
+        "lethal": false
+      }
+    ],
+    "usable_in_a_design": [
+      "VPAMTr",
+      "POR5"
+    ],
+    "lethal_so_unusable": [
+      "ACLS",
+      "DHDPS",
+      "ACHBS"
+    ],
+    "verdict": "AUGMENTING_THE_POOL_IS_WORTH_A_RUN",
+    "SCOPING_OF_THIS_VERDICT": {
+      "why_worth_a_run_is_defensible_but_weak": "Only 2 of the 7 pool-missing consumers survive deletion (VPAMTr, POR5), and BOTH leave growth at essentially the wild-type value -- 0.157540 and 0.157503 against 0.157540, i.e. 100.0% and 100.0%. On solo effect alone they look worthless.",
+      "but_solo_effect_is_exactly_the_wrong_test_here": "This project's own recorded mechanism is that a member scoring 0.0 ALONE can sit in EVERY top design: PFL does precisely that in the D-lactate result, which is why an unrestricted pre-ranked search evaluated 780 pairs of 2.57 million and found nothing while a 13-reaction motivated pool found 63. Dismissing VPAMTr and POR5 because their own knockouts change nothing would reproduce that error verbatim. So the run is worth doing ON THAT GROUND, not because the two look promising.",
+      "the_three_lethal_ones_are_closed": "ACLS, DHDPS and ACHBS are branched-chain and lysine biosynthesis; each knockout drives growth to 0.0, so no growth-coupled design can contain them. Their absence from the pool cost nothing.",
+      "acetaldehyde_is_a_SEPARATE_and_OPPOSITE_answer": "acald has exactly ONE active consumer (ALCD2x) and it WAS in the pool, so for that target the pool was complete and the zero is a statement about the target under this regime -- not about the pool. My previous write-up said the zeros 'bound THE POOL, not the target' for BOTH; that is now measured to be WRONG for acetaldehyde and right only for pyruvate, and even there only by unusable reactions."
+    }
+  },
+  "part_2_terminal_vs_intermediate": {
+    "hypothesis": "Growth-coupling succeeds for TERMINAL products (zero active consumers at the wild-type flux distribution -- the cell's only disposal route is secretion) and fails for INTERMEDIATES (the cell can consume them internally). Suggested by n=4: lac__D and hxa worked with 0 active consumers; acald (1) and pyr (8) returned zero designs.",
+    "status": "HYPOTHESIS_NOT_A_FINDING__n=4_and_no_new_design_search_was_run",
+    "n_screened_POSSIBLE_products_classified": 83,
+    "n_terminal": 45,
+    "n_intermediate": 38,
+    "terminal_products_ranked_by_headroom": [
+      {
+        "exchange": "EX_lac__D_e",
+        "metabolite": "lac__D_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 7.256,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_hxa_e",
+        "metabolite": "hxa_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 1.814,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_dha_e",
+        "metabolite": "dha_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 1.4512,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_12ppd__R_e",
+        "metabolite": "12ppd__R_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 1.4512,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_glyc_e",
+        "metabolite": "glyc_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 1.0366,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_glyc__R_e",
+        "metabolite": "glyc__R_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 1.0366,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_12ppd__S_e",
+        "metabolite": "12ppd__S_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 1.0366,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_glyald_e",
+        "metabolite": "glyald_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.8062,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_glyclt_e",
+        "metabolite": "glyclt_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.6597,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_lac__L_e",
+        "metabolite": "lac__L_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.6596,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_4abut_e",
+        "metabolite": "4abut_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.6596,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_glcn_e",
+        "metabolite": "glcn_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.5183,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_idon__L_e",
+        "metabolite": "idon__L_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.5183,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_5dglcn_e",
+        "metabolite": "5dglcn_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.4535,
+        "class": "terminal"
+      },
+      {
+        "exchange": "EX_ptrc_e",
+        "metabolite": "ptrc_c",
+        "active_consumers": 0,
+        "headroom_at_0.90": 0.3628,
+        "class": "terminal"
+      }
+    ],
+    "intermediate_products_with_most_consumers": [
+      {
+        "exchange": "EX_glu__L_e",
+        "metabolite": "glu__L_c",
+        "active_consumers": 17,
+        "headroom_at_0.90": 0.6047,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_asp__L_e",
+        "metabolite": "asp__L_c",
+        "active_consumers": 9,
+        "headroom_at_0.90": 0.8062,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_pyr_e",
+        "metabolite": "pyr_c",
+        "active_consumers": 8,
+        "headroom_at_0.90": 2.4187,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_ser__L_e",
+        "metabolite": "ser__L_c",
+        "active_consumers": 5,
+        "headroom_at_0.90": 0.7256,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_ala__L_e",
+        "metabolite": "ala__L_c",
+        "active_consumers": 4,
+        "headroom_at_0.90": 1.814,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_fum_e",
+        "metabolite": "fum_c",
+        "active_consumers": 4,
+        "headroom_at_0.90": 1.0366,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_cys__L_e",
+        "metabolite": "cys__L_c",
+        "active_consumers": 4,
+        "headroom_at_0.90": 0.2502,
+        "class": "intermediate"
+      },
+      {
+        "exchange": "EX_gly_e",
+        "metabolite": "gly_c",
+        "active_consumers": 3,
+        "headroom_at_0.90": 0.6654,
+        "class": "intermediate"
+      }
+    ],
+    "falsifier": "Run the designer on the highest-headroom TERMINAL product not yet tried. The hypothesis predicts a non-empty design set. A zero there falsifies it, and a non-zero on an INTERMEDIATE falsifies it the other way.",
+    "STATUS_2026-12-29__FALSIFIED_SAME_DAY": "Tested on a matched-headroom pair and KILLED. Both untried TERMINAL products (dha, 12ppd__R) returned ZERO coupled designs, which this hypothesis predicted would be non-empty. Do not re-propose active-consumer count as a pre-screen for designability. Result: wiki/fba_matched_headroom_2026-12-29.json. The 45/38 terminal/intermediate split over 83 products is still a correct description of the model; it just does not predict design outcomes."
+  },
+  "seconds": 10.3,
+  "LIMITS": [
+    "Lethality is a SINGLE-deletion result at the wild-type regime. A reaction non-lethal alone can still be lethal in combination, so 'usable' bounds the candidate set from above.",
+    "Active-consumer count is taken at ONE flux distribution. It is a property of the unperturbed cell, not of the reaction, and a design changes the distribution it was measured in.",
+    "The terminal/intermediate split predicts; it does not explain. A mechanism (redox balance, the need for a terminal electron sink) is plausible and NOT tested here."
+  ],
+  "CORRECTION__MY_SINGLE_VERDICT_AGGREGATED_TWO_TARGETS_THAT_DISAGREE": "The sibling diagnosis script returned ONE verdict over BOTH zero targets by OR-ing 'any missing consumer', so pyruvate's 7 missing consumers produced a POOL_INCOMPLETE headline that is false for acetaldehyde, whose pool was complete. A verdict computed over a set whose members disagree reports the disagreement as a consensus. Per-target verdicts are in per_target; read those, not the headline."
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "self-retraction-v1",
+  "date": "2026-12-30",
+  "note": "Three claims published earlier TODAY are retracted here. All three were pushed before review. The underlying measurements stand; the readings of them did not.",
+
+  "RETRACTION_1_THE_SERIOUS_ONE": {
+    "what_I_published": "wiki/human_oracle_trainsize_disclosure_2026-12-30.json claimed the deployed human oracle gains +0.1326 (HepG2) / +0.0729 (K562) 'for free' by training on 'data already on disk', that the frozen design bar 'understates the deployable judge', and recommended refitting the oracle on the full split.",
+    "why_it_is_WRONG": "The oracle's two-fold training set is a CONTRACT, not an oversight. wiki/glm_human_activity_oracle_2026-11-22.json fold_contract: generator_reserved=[1,2,3,4,5,6], oracle_train=[7,8], held_out=[9,10]. The design bar states the reason verbatim: 'the oracle trains on folds the generator never sees, which makes it an INDEPENDENT judge. That was structurally impossible on the E. coli arm ... and it is the single reason a design question is askable here.'",
+    "what_my_runs_actually_did": "trained on 9 of 10 folds per fold, which necessarily includes the six generator-reserved folds AND both held-out folds. That is not the deployable judge -- it is a judge that has seen the generator's training sequences.",
+    "so_the_recommendation_was_ACTIVELY_HARMFUL": "'refit the oracle on the full training split' would have destroyed the independence that makes the entire human design arm askable, in exchange for a Spearman number. Retracted without qualification.",
+    "WHAT_THE_NUMBER_ACTUALLY_MEASURES": "the PRICE OF THE INDEPENDENCE CONTRACT: holding the judge independent of the generator costs roughly 0.07 to 0.13 of oracle Spearman. That is a real, previously-unquantified cost of the arm's design and it is worth knowing -- but it is a cost already paid deliberately, not a gain available for the taking.",
+    "the_REAL_user_authority_question": "not 'should the co-reported figure be corrected' but 'is the 6/2/2 fold partition between generator and oracle the right split, given it costs the judge 0.07-0.13?'. A larger oracle_train means a smaller generator_reserved. That is a genuine design trade and it is the user's call, not an executor's.",
+    "status_of_the_original_artifact": "left in place and superseded by this one rather than deleted, so the error is auditable."
+  },
+
+  "RETRACTION_2_THE_PREDICTION_IS_FALSIFIED_NOT_SPLIT_AND_MY_BAR_WAS_FINE": {
+    "what_I_published": "wiki/human_oracle_hybrid_prediction_scored_2026-12-30.json graded the registered 200-nt prediction SPLIT_NEITHER_CONFIRMED_NOR_FALSIFIED, and blamed my own registration for carrying two outcomes over a three-outcome sample space.",
+    "why_it_is_WRONG": "I classified the direction from UNPAIRED medians when both runs share the same folds and the same seed, making a paired test available for free. Run paired, per fold, over (conv-kmer6 at 200nt) minus (at 230nt):",
+    "paired_result": {
+      "HepG2": {"median": 0.0048, "mean": 0.0044, "ci95": [-0.0013, 0.0105], "narrowed_in_folds": "6/10", "ci_spans_zero": true,  "classification": "UNCHANGED"},
+      "K562":  {"median": -0.0060, "mean": -0.0064, "ci95": [-0.0108, -0.0021], "narrowed_in_folds": "2/10", "ci_spans_zero": false, "classification": "WIDER"}
+    },
+    "the_registration_said_verbatim": "falsified if unchanged or wider in both",
+    "correct_verdict": "FALSIFIED. HepG2 is UNCHANGED and K562 is WIDER, and the falsification clause is a DISJUNCTION over exactly those two states, so both cells fall inside it.",
+    "so_the_second_half_of_my_claim_is_ALSO_RETRACTED": "I said my bar had a hole in its outcome set. It did not. The clause 'unchanged OR wider in both' covers this case precisely. The bar was correctly specified and I misread it, which is a worse error than a badly-specified bar because it blamed the instrument for the reading.",
+    "the_actual_lesson": "When two runs share folds and seed, the paired test is nearly free and it is the one that decides direction. I declared NARROWED in HepG2 from an unpaired 0.0044 shift, against a K562 reconcile delta of 0.0170 at the same geometry -- i.e. the claimed effect was smaller than a known reproduction wobble. Pair it before classifying it."
+  },
+
+  "RETRACTION_3_THE_ETA_LESSON_WAS_BACKWARDS": {
+    "what_I_published": "that an over-long ETA makes a healthy run look stalled and so invites a destructive re-push.",
+    "why_it_is_WRONG": "the actual runs were 2.37 h and 1.84 h against my 3.1 h and 3.69-4.00 h estimates, so BOTH my estimates were TOO LONG. A too-long ETA cannot make a healthy run look stalled -- only a too-SHORT one does that.",
+    "the_real_hazard_of_a_too_long_ETA": "the opposite failure: it HIDES a genuinely hung job behind a deadline that has not passed yet, and delays the pull of a run that has already finished.",
+    "both_hazards_are_real_but_they_are_opposite": "too short -> premature destructive restart. Too long -> a hung job goes unnoticed and a finished one goes unread. Name which direction an estimate errs in before naming its consequence.",
+    "memory_file_corrected": "feedback_a_timing_anchor_does_not_cross_hosts.md"
+  },
+
+  "CHECKED_AND_CLEAN_not_a_retraction": {
+    "gpu_quota": "both pushed kernels carry enable_gpu: false (.humhyb/push/kern/kernel-metadata.json and kern200/). The runs were CPU, so the 5.72 h Kaggle GPU quota expiring 2027-01-02 is INTACT and unspent."
+  },
+
+  "WHAT_STILL_STANDS_unaffected_by_any_of_the_above": [
+    "failed_gates: [] on both runs; RECONCILE passes (HepG2 delta -0.0006; K562 -0.0170 against tol 0.0200, i.e. 85% of tolerance, reported not smoothed).",
+    "HepG2 HYBRID_NEUTRAL and K562 HYBRID_ADDS at BOTH geometries.",
+    "The deployed 6-mer oracle BEATS the conv encoder in both cells at both geometries by 0.079 to 0.114.",
+    "K562's hybrid gain is +0.0124 at the primary geometry, CI excluding zero, 10 of 10 folds at both geometries.",
+    "The +0.0122 numeric collision with the bacterial G-A figure, flagged with its opposite inferential status."
+  ]
+}

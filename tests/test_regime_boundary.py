@@ -661,3 +661,138 @@ def test_the_instrument_status_does_NOT_fire_on_other_verdicts():
                  ("constructed", "molecular", "supervised")):
         r = screen_proposal(*args)
         assert "BUILT_NOT_CALIBRATED" not in " ".join(r.conditions), args
+
+
+# ---------------------------------------------------------------------------------------------
+# Added 2026-12-05. `curated_catalog_cross_organism` shipped with method `curated_catalog`, a value
+# absent from METHODS, so the one row carrying held-out-organism evidence was unreachable through
+# `screen_proposal` by EITHER spelling: the row's own spelling was rejected as UNKNOWN, and the
+# declared spelling returned "no measured result ... unscreened". Nothing pinned the row
+# vocabularies against the declared ones, which is why it survived. These two tests are the pin.
+# ---------------------------------------------------------------------------------------------
+
+def test_every_regime_row_uses_only_declared_axis_values():
+    """A row whose axis value is not declared is unreachable from the screening entry point.
+
+    `screen_proposal` validates population / endpoint / method against the declared tuples BEFORE
+    matching, so an undeclared value makes the row dead code that still reads as present in the
+    table and in `wiki/learned_regime_map.json`.
+    """
+    from dna_decode.eval.regime import ENDPOINTS, METHODS, POPULATIONS
+
+    offenders = [(r.key, r.population, r.endpoint, r.method) for r in REGIMES
+                 if r.population not in POPULATIONS
+                 or r.endpoint not in ENDPOINTS
+                 or r.method not in METHODS]
+    assert offenders == [], (
+        "these rows carry an axis value absent from POPULATIONS/ENDPOINTS/METHODS, so "
+        "screen_proposal can never return them: %r" % (offenders,))
+
+
+def test_every_regime_row_is_reachable_through_screen_proposal():
+    """Round-trip every row: its own axes must screen back to its own key.
+
+    Stronger than the vocabulary check, and it is the property that actually matters -- a reader
+    asks `screen_proposal` a question and must not be told a measurement is absent when the table
+    holds one. `curated_catalog_exists` is left False so the catalog short-circuit cannot stand in
+    for a real match.
+    """
+    unreachable = []
+    for r in REGIMES:
+        got = screen_proposal(r.population, r.endpoint, r.method)
+        if got.regime != r.key:
+            unreachable.append((r.key, r.population, r.endpoint, r.method,
+                                got.regime, got.verdict, (got.reason or "")[:80]))
+    assert unreachable == [], (
+        "these rows cannot be reached by screening their own axes, so the map reports ABSENCE of a "
+        "measurement it contains: %r" % (unreachable,))
+
+
+def test_the_cross_organism_row_is_reachable_and_is_the_held_out_organism_carrier():
+    """The regression this pair was written for, stated as the concrete case.
+
+    Guards both halves at once: the row screens back, AND it is still the organism-transfer carrier.
+    If a future rename breaks reachability again, this names the row rather than only the invariant.
+    """
+    r = next(x for x in REGIMES if x.key == "curated_catalog_cross_organism")
+    got = screen_proposal(r.population, r.endpoint, r.method)
+    assert got.regime == "curated_catalog_cross_organism", (got.regime, got.verdict, got.reason)
+    assert got.verdict == OPEN
+    assert r.organism_transfer == "held_out_organism"
+    assert "coverage_lift" in got.evidence, \
+        "the reachable row must carry the measured cross-organism number, not a placeholder"
+
+
+# ---------------------------------------------------------------------------------------------
+# The generative-density baseline (added 2026-12-05). It is deliberately NOT a REGIMES row -- the
+# table's axes are population x endpoint x method for genotype->PHENOTYPE prediction, and held-out
+# cross-entropy against a Markov chain is a different question class. These tests pin that it stays
+# beside the table, that its numbers trace to its artifact, and that it is actually DISCLOSED.
+# ---------------------------------------------------------------------------------------------
+
+def test_the_generative_density_baseline_is_not_a_regime_row():
+    """Recording it must not smuggle a density endpoint into the g->p axes."""
+    from dna_decode.eval.regime import ENDPOINTS, generator_density_baseline
+
+    assert "sequence_density" not in ENDPOINTS, \
+        "a density endpoint in the g->p axes is the category error this record exists to avoid"
+    g = generator_density_baseline()
+    assert g["status"] == "NEGATIVE_ON_EVERY_ARM_MEASURED"
+    for r in REGIMES:
+        assert "density" not in r.endpoint, (r.key, r.endpoint)
+
+
+def test_the_generative_density_baseline_returns_a_defensive_copy():
+    from dna_decode.eval.regime import GENERATOR_DENSITY_BASELINE, generator_density_baseline
+
+    g = generator_density_baseline()
+    g["status"] = "MUTATED"
+    assert GENERATOR_DENSITY_BASELINE["status"] != "MUTATED"
+
+
+def test_the_generative_density_baselines_numbers_trace_to_its_artifact():
+    """Every decimal asserted in the record must appear in the artifact it cites.
+
+    The one deliberate exception is the cross-referenced oracle figure, which belongs to a DIFFERENT
+    artifact that the record names inline -- the repo's own number audit treats that as an
+    external-reference kind rather than an unsourced literal.
+    """
+    import json
+    import re
+
+    from dna_decode.eval.regime import generator_density_baseline
+
+    g = generator_density_baseline()
+    art = ROOT / g["artifact"]
+    assert art.exists(), "the cited artifact must resolve: %s" % g["artifact"]
+    payload = json.dumps(json.loads(art.read_text(encoding="utf-8")))
+
+    cross_ref = {"0.59"}          # the oracle selection figure, sourced inline to its own artifact
+    thresholds = {"1.0"}          # "below 1.0", the comparison threshold, not a measurement
+    blob = " ".join(str(v) for v in g.values())
+    unsourced = []
+    for n in sorted(set(re.findall(r"\d+\.\d+", blob))):
+        if n in cross_ref or n in thresholds:
+            continue
+        if n not in payload:
+            unsourced.append(n)
+    assert unsourced == [], \
+        "these decimals appear in the record but not in the artifact it cites: %r" % (unsourced,)
+
+    named = g["scope_limit_that_matters_most"]
+    assert "glm_oracle_selection_result" in named, \
+        "the cross-referenced figure must name its own source artifact inline"
+    assert (ROOT / "wiki" / "glm_oracle_selection_result_2026-10-07.md").exists()
+
+
+def test_the_generative_density_baseline_is_disclosed_not_only_serialised():
+    """A fact carried only into the JSON is not a disclosure -- this repo has paid for that twice.
+
+    Source-level rather than by running the script, deliberately: `regime_map.main()` rewrites
+    `wiki/learned_regime_map.json` with today's date, so invoking it from a test would make every
+    test run dirty a tracked artifact.
+    """
+    src = (ROOT / "scripts" / "regime_map.py").read_text(encoding="utf-8")
+    assert src.count("generator_density_baseline()") >= 2, \
+        "expected the baseline in BOTH the printed report and the serialised output"
+    assert "GENERATIVE-DENSITY BASELINE" in src, "the printed report must carry a visible heading"

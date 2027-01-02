@@ -1,0 +1,802 @@
+{
+  "schema": "fba-design-second-target-v1",
+  "date": "2026-12-29",
+  "question": "does the restricted-pool designer produce a growth-coupled design for a target other than D-lactate?",
+  "model": "iML1515",
+  "regime": "anaerobic",
+  "routes_union": [
+    "PFL",
+    "ALCD2x",
+    "ACALD",
+    "FRD2",
+    "FRD3",
+    "ACKr",
+    "PTAr",
+    "PTA2",
+    "POX",
+    "MGSA",
+    "LDH_D2",
+    "L_LACD2",
+    "L_LACD3",
+    "LDH_D"
+  ],
+  "control": {
+    "target": "lac__D",
+    "exchange": "EX_lac__D_e",
+    "pool": [
+      "PFL",
+      "ALCD2x",
+      "ACALD",
+      "FRD2",
+      "FRD3",
+      "ACKr",
+      "PTAr",
+      "PTA2",
+      "POX",
+      "MGSA",
+      "LDH_D2",
+      "L_LACD2",
+      "L_LACD3",
+      "LDH_D"
+    ],
+    "pool_size": 14,
+    "pool_excluded": {
+      "n_routes_in": 14,
+      "n_pool_out": 14,
+      "excluded_product_essential": [],
+      "retained_though_lethal": [],
+      "excluded_absent_from_model": [],
+      "roles": {
+        "PFL": {
+          "reaction": "PFL",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.11587938783428538,
+          "intact_max_product": 7.2559999999999505,
+          "max_product_after_deletion": 18.45817153884404,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "ALCD2x": {
+          "reaction": "ALCD2x",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.1182029119680868,
+          "intact_max_product": 7.256000000000123,
+          "max_product_after_deletion": 18.42725403304943,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "ACALD": {
+          "reaction": "ACALD",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.11820291196809077,
+          "intact_max_product": 7.255999999999331,
+          "max_product_after_deletion": 18.427254033049355,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "FRD2": {
+          "reaction": "FRD2",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693758787,
+          "intact_max_product": 7.255999999999366,
+          "max_product_after_deletion": 7.256000000004175,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "FRD3": {
+          "reaction": "FRD3",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693759606,
+          "intact_max_product": 7.255999999999366,
+          "max_product_after_deletion": 7.255999999999366,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "ACKr": {
+          "reaction": "ACKr",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.11931962573687746,
+          "intact_max_product": 7.255999999999217,
+          "max_product_after_deletion": 18.412395625191063,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "PTAr": {
+          "reaction": "PTAr",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.11931962573687305,
+          "intact_max_product": 7.256000000007754,
+          "max_product_after_deletion": 18.412395625191145,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "PTA2": {
+          "reaction": "PTA2",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693759006,
+          "intact_max_product": 7.25600000000098,
+          "max_product_after_deletion": 7.25600000000098,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "POX": {
+          "reaction": "POX",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693759006,
+          "intact_max_product": 7.25600000000098,
+          "max_product_after_deletion": 7.25600000000098,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "MGSA": {
+          "reaction": "MGSA",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693759006,
+          "intact_max_product": 7.255999999996241,
+          "max_product_after_deletion": 7.25600000000098,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "LDH_D2": {
+          "reaction": "LDH_D2",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693761537,
+          "intact_max_product": 7.255999999997881,
+          "max_product_after_deletion": 7.255999999997881,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "L_LACD2": {
+          "reaction": "L_LACD2",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693761537,
+          "intact_max_product": 7.255999999997881,
+          "max_product_after_deletion": 7.255999999997881,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "L_LACD3": {
+          "reaction": "L_LACD3",
+          "present_in_model": true,
+          "role": "unaffected",
+          "mutant_max_growth": 0.15753981693761537,
+          "intact_max_product": 7.255999999997881,
+          "max_product_after_deletion": 7.255999999997881,
+          "floor_basis": "mutant_own_maximum"
+        },
+        "LDH_D": {
+          "reaction": "LDH_D",
+          "present_in_model": true,
+          "role": "reduced",
+          "mutant_max_growth": 0.15753981693761537,
+          "intact_max_product": 7.256000000013599,
+          "max_product_after_deletion": 0.8062222222224164,
+          "floor_basis": "mutant_own_maximum"
+        }
+      },
+      "floor_basis": "mutant_own_maximum",
+      "growth_frac": 0.9,
+      "why_lethal_is_retained": "A lethal deletion is GROWTH-essential, not product-essential. It cannot appear in a viable design, and `find_coupled_designs` already filters non-viable candidates itself (reported as `n_nonviable_at_floor`). Excluding it here would re-import the growth confound that a wildtype-relative floor produces."
+    },
+    "growth_frac": 0.9,
+    "baseline_min_flux": 0.0,
+    "baseline_max_flux": 7.256,
+    "n_subsets_evaluated": 469,
+    "exhaustive_over_the_pool": true,
+    "n_coupled_designs_beating_baseline": 63,
+    "top_designs": [
+      {
+        "knockouts": [
+          "PFL",
+          "ACALD",
+          "PTAr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 13.42495,
+        "max_product_flux": 18.462119,
+        "growth_per_h": 0.115583,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1156 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "ALCD2x",
+          "PTAr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 13.42495,
+        "max_product_flux": 18.462119,
+        "growth_per_h": 0.115583,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1156 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "ACALD",
+          "ACKr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 13.42495,
+        "max_product_flux": 18.462119,
+        "growth_per_h": 0.115583,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1156 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "ALCD2x",
+          "ACKr"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 13.42495,
+        "max_product_flux": 18.462119,
+        "growth_per_h": 0.115583,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1156 /h)"
+        ]
+      },
+      {
+        "knockouts": [
+          "PFL",
+          "ALCD2x",
+          "PTA2"
+        ],
+        "n_knockouts": 3,
+        "min_product_flux": 10.097466,
+        "max_product_flux": 18.458171,
+        "growth_per_h": 0.115879,
+        "coupling": "OBLIGATORY",
+        "notes": [
+          "floor = 90% of this strain's own max growth (0.1159 /h)"
+        ]
+      }
+    ],
+    "reproduces_recorded_design": true,
+    "recorded_design_sought": {
+      "knockouts": [
+        "ACALD",
+        "PFL",
+        "PTAr"
+      ],
+      "min_product_flux": 13.42495
+    }
+  },
+  "floor_that_reproduced": 0.9,
+  "new_targets": [
+    {
+      "target": "ala__L",
+      "exchange": "EX_ala__L_e",
+      "pool": [
+        "PFL",
+        "ALCD2x",
+        "ACALD",
+        "FRD2",
+        "FRD3",
+        "ACKr",
+        "PTAr",
+        "PTA2",
+        "POX",
+        "MGSA",
+        "LDH_D2",
+        "L_LACD2",
+        "L_LACD3",
+        "LDH_D"
+      ],
+      "pool_size": 14,
+      "pool_excluded": {
+        "n_routes_in": 14,
+        "n_pool_out": 14,
+        "excluded_product_essential": [],
+        "retained_though_lethal": [],
+        "excluded_absent_from_model": [],
+        "roles": {
+          "PFL": {
+            "reaction": "PFL",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11587930028984568,
+            "intact_max_product": 1.8139999999991978,
+            "max_product_after_deletion": 1.7520000000010996,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ALCD2x": {
+            "reaction": "ALCD2x",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11820291196873581,
+            "intact_max_product": 1.813999999999554,
+            "max_product_after_deletion": 1.7519999999126892,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ACALD": {
+            "reaction": "ACALD",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11820291196809857,
+            "intact_max_product": 1.8139999999992813,
+            "max_product_after_deletion": 1.7519999999984355,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "FRD2": {
+            "reaction": "FRD2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759556,
+            "intact_max_product": 1.8140000000001408,
+            "max_product_after_deletion": 1.8140000000001408,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "FRD3": {
+            "reaction": "FRD3",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759556,
+            "intact_max_product": 1.8140000000001408,
+            "max_product_after_deletion": 1.8140000000001408,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ACKr": {
+            "reaction": "ACKr",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11931962573687661,
+            "intact_max_product": 1.8140000000012126,
+            "max_product_after_deletion": 1.971000000000349,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "PTAr": {
+            "reaction": "PTAr",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11931962573689185,
+            "intact_max_product": 1.814000000000179,
+            "max_product_after_deletion": 1.97099999999777,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "PTA2": {
+            "reaction": "PTA2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "POX": {
+            "reaction": "POX",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "MGSA": {
+            "reaction": "MGSA",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "LDH_D2": {
+            "reaction": "LDH_D2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "L_LACD2": {
+            "reaction": "L_LACD2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "L_LACD3": {
+            "reaction": "L_LACD3",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "LDH_D": {
+            "reaction": "LDH_D",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693760122,
+            "intact_max_product": 1.8140000000002905,
+            "max_product_after_deletion": 1.8140000000002905,
+            "floor_basis": "mutant_own_maximum"
+          }
+        },
+        "floor_basis": "mutant_own_maximum",
+        "growth_frac": 0.9,
+        "why_lethal_is_retained": "A lethal deletion is GROWTH-essential, not product-essential. It cannot appear in a viable design, and `find_coupled_designs` already filters non-viable candidates itself (reported as `n_nonviable_at_floor`). Excluding it here would re-import the growth confound that a wildtype-relative floor produces."
+      },
+      "growth_frac": 0.9,
+      "baseline_min_flux": 0.0,
+      "baseline_max_flux": 1.814,
+      "n_subsets_evaluated": 469,
+      "exhaustive_over_the_pool": true,
+      "n_coupled_designs_beating_baseline": 0,
+      "top_designs": []
+    },
+    {
+      "target": "dha",
+      "exchange": "EX_dha_e",
+      "pool": [
+        "PFL",
+        "ALCD2x",
+        "ACALD",
+        "FRD2",
+        "FRD3",
+        "ACKr",
+        "PTAr",
+        "PTA2",
+        "POX",
+        "MGSA",
+        "LDH_D2",
+        "L_LACD2",
+        "L_LACD3",
+        "LDH_D"
+      ],
+      "pool_size": 14,
+      "pool_excluded": {
+        "n_routes_in": 14,
+        "n_pool_out": 14,
+        "excluded_product_essential": [],
+        "retained_though_lethal": [],
+        "excluded_absent_from_model": [],
+        "roles": {
+          "PFL": {
+            "reaction": "PFL",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11587930028984575,
+            "intact_max_product": 1.4511999999993404,
+            "max_product_after_deletion": 1.3139999999999243,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ALCD2x": {
+            "reaction": "ALCD2x",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11820291196809075,
+            "intact_max_product": 1.4511999999995768,
+            "max_product_after_deletion": 1.3139999999998702,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ACALD": {
+            "reaction": "ACALD",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11820291196810054,
+            "intact_max_product": 1.451199999999142,
+            "max_product_after_deletion": 1.313999999998984,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "FRD2": {
+            "reaction": "FRD2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759203,
+            "intact_max_product": 1.4511999999999952,
+            "max_product_after_deletion": 1.4511999999999952,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "FRD3": {
+            "reaction": "FRD3",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759203,
+            "intact_max_product": 1.4511999999999952,
+            "max_product_after_deletion": 1.4511999999999952,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ACKr": {
+            "reaction": "ACKr",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11931962573687767,
+            "intact_max_product": 1.4511999999998983,
+            "max_product_after_deletion": 1.3139999999994398,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "PTAr": {
+            "reaction": "PTAr",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11931962573687864,
+            "intact_max_product": 1.4511999999996925,
+            "max_product_after_deletion": 1.313999999999569,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "PTA2": {
+            "reaction": "PTA2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "POX": {
+            "reaction": "POX",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "MGSA": {
+            "reaction": "MGSA",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "LDH_D2": {
+            "reaction": "LDH_D2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "L_LACD2": {
+            "reaction": "L_LACD2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "L_LACD3": {
+            "reaction": "L_LACD3",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "LDH_D": {
+            "reaction": "LDH_D",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759178,
+            "intact_max_product": 1.451199999999913,
+            "max_product_after_deletion": 1.451199999999913,
+            "floor_basis": "mutant_own_maximum"
+          }
+        },
+        "floor_basis": "mutant_own_maximum",
+        "growth_frac": 0.9,
+        "why_lethal_is_retained": "A lethal deletion is GROWTH-essential, not product-essential. It cannot appear in a viable design, and `find_coupled_designs` already filters non-viable candidates itself (reported as `n_nonviable_at_floor`). Excluding it here would re-import the growth confound that a wildtype-relative floor produces."
+      },
+      "growth_frac": 0.9,
+      "baseline_min_flux": 0.0,
+      "baseline_max_flux": 1.4512,
+      "n_subsets_evaluated": 469,
+      "exhaustive_over_the_pool": true,
+      "n_coupled_designs_beating_baseline": 0,
+      "top_designs": []
+    },
+    {
+      "target": "12ppd__R",
+      "exchange": "EX_12ppd__R_e",
+      "pool": [
+        "PFL",
+        "ALCD2x",
+        "ACALD",
+        "FRD2",
+        "FRD3",
+        "ACKr",
+        "PTAr",
+        "PTA2",
+        "POX",
+        "LDH_D2",
+        "L_LACD2",
+        "L_LACD3",
+        "LDH_D"
+      ],
+      "pool_size": 13,
+      "pool_excluded": {
+        "n_routes_in": 14,
+        "n_pool_out": 13,
+        "excluded_product_essential": [
+          "MGSA"
+        ],
+        "retained_though_lethal": [],
+        "excluded_absent_from_model": [],
+        "roles": {
+          "PFL": {
+            "reaction": "PFL",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11587930028984605,
+            "intact_max_product": 1.4512000000003071,
+            "max_product_after_deletion": 1.4161511027605866,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ALCD2x": {
+            "reaction": "ALCD2x",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.1182029119680936,
+            "intact_max_product": 1.451199999999365,
+            "max_product_after_deletion": 2.627999999999397,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ACALD": {
+            "reaction": "ACALD",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11820291196809209,
+            "intact_max_product": 1.4512000000006973,
+            "max_product_after_deletion": 2.6279999999993278,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "FRD2": {
+            "reaction": "FRD2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693761215,
+            "intact_max_product": 1.4511999999998892,
+            "max_product_after_deletion": 1.4511999999998892,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "FRD3": {
+            "reaction": "FRD3",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693761215,
+            "intact_max_product": 1.4511999999998892,
+            "max_product_after_deletion": 1.4511999999998892,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "ACKr": {
+            "reaction": "ACKr",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11931962573689624,
+            "intact_max_product": 1.451199999999761,
+            "max_product_after_deletion": 0.875999999998541,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "PTAr": {
+            "reaction": "PTAr",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.11931962573687845,
+            "intact_max_product": 1.4511999999996155,
+            "max_product_after_deletion": 0.87599999999984,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "PTA2": {
+            "reaction": "PTA2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.1575398169375962,
+            "intact_max_product": 1.4512000000000196,
+            "max_product_after_deletion": 1.4512000000000196,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "POX": {
+            "reaction": "POX",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.1575398169375962,
+            "intact_max_product": 1.4512000000000196,
+            "max_product_after_deletion": 1.4512000000000196,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "MGSA": {
+            "reaction": "MGSA",
+            "present_in_model": true,
+            "role": "collapsed",
+            "mutant_max_growth": 0.1575398169375962,
+            "intact_max_product": 1.4511999999987157,
+            "max_product_after_deletion": 0.0,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "LDH_D2": {
+            "reaction": "LDH_D2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759941,
+            "intact_max_product": 1.4511999999986356,
+            "max_product_after_deletion": 1.4511999999986356,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "L_LACD2": {
+            "reaction": "L_LACD2",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759941,
+            "intact_max_product": 1.4511999999986356,
+            "max_product_after_deletion": 1.4511999999986356,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "L_LACD3": {
+            "reaction": "L_LACD3",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759941,
+            "intact_max_product": 1.4511999999986356,
+            "max_product_after_deletion": 1.4511999999986356,
+            "floor_basis": "mutant_own_maximum"
+          },
+          "LDH_D": {
+            "reaction": "LDH_D",
+            "present_in_model": true,
+            "role": "unaffected",
+            "mutant_max_growth": 0.15753981693759941,
+            "intact_max_product": 1.4511999999986356,
+            "max_product_after_deletion": 1.4511999999986356,
+            "floor_basis": "mutant_own_maximum"
+          }
+        },
+        "floor_basis": "mutant_own_maximum",
+        "growth_frac": 0.9,
+        "why_lethal_is_retained": "A lethal deletion is GROWTH-essential, not product-essential. It cannot appear in a viable design, and `find_coupled_designs` already filters non-viable candidates itself (reported as `n_nonviable_at_floor`). Excluding it here would re-import the growth confound that a wildtype-relative floor produces."
+      },
+      "growth_frac": 0.9,
+      "baseline_min_flux": 0.0,
+      "baseline_max_flux": 1.4512,
+      "n_subsets_evaluated": 377,
+      "exhaustive_over_the_pool": true,
+      "n_coupled_designs_beating_baseline": 0,
+      "top_designs": []
+    }
+  ],
+  "verdict": "NO_DESIGN_FOUND_FOR_ANY_NEW_TARGET_OVER_THIS_POOL",
+  "seconds": 154.6,
+  "HONEST_LIMITS": [
+    "ONE model, ONE carbon source (the model's default glucose M9), ONE regime (anaerobic), ONE growth floor -- the same four limits the D-lactate artifact carries.",
+    "Exhaustive over THIS POOL, never over the model. A pool is a hypothesis; a null here bounds the pool, not the target.",
+    "Reaction-level knockouts are not always realisable by deleting genes.",
+    "STOICHIOMETRIC prediction and a hypothesis for the bench, never a validated strain: no regulation, no kinetics, no toxicity, no burden, no constructibility."
+  ],
+  "PREDICTION_REGISTERED_BEFORE_THE_RUN": "wiki/fba_matched_headroom_prediction_2026-12-29.json",
+  "OUTCOME__THE_TERMINAL_VS_INTERMEDIATE_HYPOTHESIS_IS_FALSIFIED": {
+    "predicted": {
+      "ala__L": "zero designs",
+      "dha": ">=1 design",
+      "12ppd__R": ">=1 design"
+    },
+    "measured": {
+      "ala__L": "0 designs",
+      "dha": "0 designs",
+      "12ppd__R": "0 designs"
+    },
+    "verdict": "FALSIFIED by the falsifier this run registered in advance, verbatim: 'BOTH dha and 12ppd__R return zero -> the split does not predict in the other direction either, and lac__D/hxa were explained by something neither variable captures.' Both terminals returned zero. The matched intermediate also returned zero, so the one prediction that held carries no information on its own -- everything returned zero.",
+    "the_harness_is_not_the_explanation": "The control reproduced EXACTLY for the second independent time: lac__D at floor 0.90 gives 63 coupled designs and min 13.42495, identical to the recorded artifact. So these zeros are results, not a broken run.",
+    "what_this_does_NOT_retract": "The hexanoate design stands. 4 coupled designs, best ACALD+ACKr+LDH_D guaranteeing 3.91252 mmol/gDW/h at growth 0.091548, produced under the same reproducing control. What is retracted is my EXPLANATION of why some targets work, not any measurement.",
+    "what_survives": "Across 6 targets now searched over this pool, 2 yield designs (lac__D, hxa) and 4 do not (acald, pyr, ala__L, dha, 12ppd__R -- 5 by count, 4 distinct failure analyses). Neither headroom nor terminal-vs-intermediate separates them. The pool itself remains the best candidate explanation: it is 13 mixed-acid fermentation routes selected as COMPETITORS for D-lactate specifically, so it should be expected to generalise only to targets competing for the same carbon through the same routes. 12ppd__R is direct evidence the mechanism is live -- its pool came back 13 not 14, because MGSA, the methylglyoxal entry to that product, was correctly dropped as product-essential.",
+    "the_next_falsifiable_move_NOT_taken_here": "Build a per-target COMPETITOR pool the way the D-lactate pool was built -- the routes draining the target's immediate precursor -- rather than reusing lactate's. That is the one explanation still standing and it has not been tested."
+  }
+}

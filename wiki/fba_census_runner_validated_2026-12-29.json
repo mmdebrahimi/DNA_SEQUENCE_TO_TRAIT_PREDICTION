@@ -1,0 +1,54 @@
+{
+  "schema": "fba-census-runner-validated-v1",
+  "date": "2026-12-29",
+  "what": "a resumable per-target designability census, self-contained on cobra alone (server2 does not carry this repo), staged at D:/fba_census/census.py. Derives each target's pool by FVA-CAPACITY rank over a depth-3 carbon neighbourhood with a DETERMINISTIC (-capacity, id) tiebreak, then searches all k<=3 subsets for designs that guarantee product above the WILD TYPE'S OWN guaranteed product at a growth floor. Appends one JSON line per finished target and skips any target already present, so a killed run loses at most the target in flight.",
+  "SELF_TEST_PASSES_IN_BOTH_DIRECTIONS": {
+    "positive_control": {
+      "pool": "12 hand-named reactions (the recorded restricted pool minus one)",
+      "n_designs": 51,
+      "best": {
+        "knockouts": [
+          "PFL",
+          "ALCD2x",
+          "PPC"
+        ],
+        "min_product": 14.771882,
+        "growth": 0.083384
+      },
+      "reading": "search() finds designs on a pool known to contain them"
+    },
+    "negative_controls": {
+      "lac__D_cap20": {
+        "n_candidates": 958,
+        "n_designs": 0
+      },
+      "hxa_cap20": {
+        "n_candidates": 141,
+        "n_designs": 0
+      },
+      "reading": "both correctly return ZERO, and the reason is measured rather than assumed: lactate's design members sit at capacity ranks 26-72 and hexanoate's at 35-48, so a top-20 pool CANNOT contain one. A zero here is the right answer, which is what makes the positive control meaningful."
+    },
+    "why_this_shape": "the first self-test ran the whole pipeline at cap 20 and returned 0 on the control, which is uninformative -- it conflates pool derivation with search. Adding a --pool override isolates search() from derivation, and only then does a zero mean something."
+  },
+  "IT_DOES_NOT_REPRODUCE_THE_RECORDED_HEADLINE_DESIGN_AND_THAT_IS_NOT_A_DEFECT": "wiki/fba_design_restricted_pool_2026-11-19.json records **63** designs with a headline of PTAr+ACALD+PFL at min 13.42495 / growth 0.115583. This run reports **51** designs and a different best. Two causes, both known: the pool passed here is **12** reactions against the recorded **13**, which strictly reduces the subset count; and this runner ranks `best` by MAXIMUM guaranteed product, so it reports PFL+ALCD2x+PPC at 14.771882 instead. PTAr, ACALD and PFL are all IN the pool, so the recorded subset was evaluated -- it is not the maximum under this criterion. **Do NOT quote 51 as a reproduction of 63**, and do not quote 14.771882 as beating 13.42495 without saying they are selected by different criteria at different growths.",
+  "AND_IT_REVISES_MY_OWN_COST_ESTIMATE_UPWARD": {
+    "the_error": "the timing artifact earlier this tick priced the census at cap 48 because that is the cap that works for HEXANOATE. But the sufficient cap is TARGET-SPECIFIC -- lactate's worst design member is at rank 72 -- and for the other 83 targets it is unknown a priori. A census must therefore run at a cap that covers the worst KNOWN case, not the convenient one.",
+    "cap_48_as_published": {
+      "h_single_core": 27.0,
+      "h_on_8_cores": 3.37
+    },
+    "cap_72_the_defensible_choice": {
+      "min_per_target": 64.2,
+      "h_single_core": 91.0,
+      "h_on_8_cores": 11.38
+    },
+    "reading": "the trustworthy census is ~91 h single-core or ~11.4 h on 8 cores, not the ~27 / ~3.4 h I published hours ago"
+  },
+  "HONEST_LIMITS": [
+    "Even cap 72 is only the worst SUFFICIENT cap among the two targets whose designs are known. For the other 83 it is a guess, and the zero-margin finding says the worst member sits exactly on the boundary -- so cap 72 carries NO margin even for lactate.",
+    "The runner's `best` criterion (max guaranteed product) is a CHOICE and differs from whatever the 2026-11-19 artifact used; comparing bests across the two is not like-for-like.",
+    "Resume was implemented but NOT exercised -- no run was killed and restarted to prove a skip. The skip path is unverified.",
+    "The 12-reaction control pool is the recorded 13 minus one, chosen by hand; the omitted reaction was not identified.",
+    "cobra 0.32.1 on server2 vs 0.31.1 locally: counts and wild-type growth match, design numbers were not compared head-to-head."
+  ]
+}

@@ -14,8 +14,11 @@ TARGET protein's own DMS (which would make the inverse unnecessary), and its con
 uninformative even where it brackets. See `dna_decode/forward/inverse.py` + `wiki/forward_inverse_*`.
 
 Measured: beats an exact no-oracle null on 4/4 proteins across 4 kingdoms (~2-5 percentile points at
-top-5), graded against measured wet-lab DMS. The learned oracle beats plain BLOSUM62 on only 3/4, so the
-BLOSUM62 default is often the right answer rather than a fallback.
+top-5), graded against measured wet-lab DMS. The learned oracle beat plain BLOSUM62 on only 3/4 of THOSE FOUR -- but the inference once drawn from that
+("the BLOSUM62 default is often the right answer rather than a fallback") is WITHDRAWN: at scale the
+default materially beats a random pick on just 13.5% of 200 proteins while the learned method wins on
+72.9% of 188, i.e. 5.4x more often (wiki/esm_at_scale_2026-07-17.md). The default ships for being instant
+and GPU-free, not for being accurate.
 
 SCOPE: Regime B (molecular fitness) ONLY -- never clinical resistance (use `dna-decode amr`, the frozen
 determinant catalogue; this scorer class is below chance on antagonistically-selected resistance). NOT a
@@ -52,8 +55,10 @@ def main(argv=None) -> int:
                     help="how many edits to propose (default 5). Assay ALL of them and keep the best -- "
                          "single-shot is ~4x worse than best-of-5")
     ap.add_argument("--method", choices=["blosum62"], default="blosum62",
-                    help="blosum62 (deterministic, wheel-only). The learned methods need a precomputed "
-                         "score table and stay in the Python API -- and earn their keep on only 3/4 proteins")
+                    help="blosum62 (deterministic, wheel-only) is the ONLY CLI method and it is WEAK: it "
+                         "materially beats a random pick on just 13.5%% of 200 proteins. The learned methods "
+                         "need a precomputed score table and stay in the Python API, where they win on 72.9%% "
+                         "of 188 -- 5.4x more often (wiki/esm_at_scale_2026-07-17.md)")
     ap.add_argument("--cds-fasta", help="the protein's CDS -> restrict proposals to single-nt-reachable "
                                         "edits (real genome editing). Without it, all substitutions.")
     ap.add_argument("--no-diverse", action="store_true",

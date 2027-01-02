@@ -1,0 +1,68 @@
+{
+  "record": "human-sampling-spread-CONSEQUENCES-2026-12-31",
+  "verdict": "PREDICTION_CONFIRMED_TO_6_PERCENT_AND_IT_RETRACTS_THIS_MORNING_S_ZERO_CLAIM",
+  "THE_CORRECTION_READ_THIS_FIRST": {
+    "what_I_published_an_hour_earlier": "that runs A and C were 'not distinguishable from NO target conditioning at all', because each sat about one null sd from zero.",
+    "why_it_was_wrong": "each of those was a SINGLE sampling draw. Eight draws from run A's own MD5-verified-identical weights give a mean of 0.0631 with a standard error of 0.0109 -- 5.8 SE ABOVE ZERO. The generator has a small but real target-ordering effect; what looked like zero was one low draw of a wide sampling distribution.",
+    "status": "RETRACTED. Do not restate 'indistinguishable from zero' for this arm.",
+    "what_does_NOT_change": "the set verdict. 0.0631 against the 4-mer null 0.2073 is still 13.3 SE BELOW it, so INDISTINGUISHABLE_FROM_NULL_PROMOTES_DURATION_AND_SIZE stands exactly as written. The generator is real but small: 12.8% of the real-sequence ceiling against the 4-mer null's 42.2%."
+  },
+  "THE_MEASUREMENT": {
+    "design": "eight sampling draws from ONE checkpoint -- run A's final weights at step 36000, MD5 E7CCEDDDBB6ED0488876DD83709A30A6, confirmed the same file for every draw. No training in any of them. 240 sequences per band, 1200 per draw, 1200 distinct of 1200 each.",
+    "non_vacuity_checked_before_scoring": "all 8 sample files have DISTINCT md5 digests (8 of 8), so the sampling seed genuinely changed the output. Eight identical files would have made the whole measurement vacuous while looking exactly the same in the verdict.",
+    "draws": [
+      0.063,
+      0.0814,
+      0.0567,
+      0.0622,
+      0.0323,
+      0.112,
+      0.0134,
+      0.0839
+    ],
+    "mean": 0.0631,
+    "sd": 0.0308,
+    "se_of_mean": 0.0109,
+    "predicted_null_sd": 0.0289,
+    "ratio": 1.06,
+    "pre_registered_band_k8": [
+      0.0142,
+      0.0441
+    ],
+    "cost": "88.4 to 93.3 s per draw on the GTX 1070, about 12 min for all eight"
+  },
+  "THE_RANGE_COMPARISON_that_settles_run_B": {
+    "fixed_weight_range": "0.0134 to 0.1120 = 8.4x, from ONE set of weights",
+    "across_training_seed_range": "0.0306 to 0.0948 = 3.1x, from THREE different training runs",
+    "reading": "the same weights scatter WIDER than three different training runs did. Run B's 0.0948 sits comfortably inside the fixed-weight range, so it needs no training explanation at all -- and the morning's reading of B as 'the high tail of the sampling distribution' is now measured rather than merely the simplest account.",
+    "and_the_eval_loss_half_still_stands": "B's loss being 0.0042 WORSE than the scrambled control is a TRAINING fact and is untouched by this. B genuinely learned less from its labels; what this retires is the idea that B's higher SCORE meant anything."
+  },
+  "THE_LEVER_IS_NOW_MEASURED_NOT_PREDICTED": {
+    "claim": "averaging k draws buys the same precision as sampling k times the sequences",
+    "check": "SE of the mean of 8 draws = 0.0109; predicted null sd at n = 8 x 1200 = 0.0102",
+    "consequence_for_the_duration_arm": {
+      "at_one_draw_per_checkpoint": "smallest resolvable difference 0.0817 = 40% of the whole span",
+      "at_eight_draws_per_checkpoint": "0.031, and it costs about 12 min of sampling per checkpoint",
+      "so": "a duration arm is now AFFORDABLE AND WELL-POWERED, which it was not this morning. Each kept checkpoint needs 8 draws, not 1."
+    }
+  },
+  "WHAT_THIS_MAKES_THE_NEXT_MEASUREMENT": {
+    "the_question_0.0631_raises": "is that small real effect actually TARGET CONDITIONING, or something structural that any model of this shape would show?",
+    "the_decisive_test": "eight draws from the SCRAMBLED-LABEL CONTROL's checkpoint. Its labels carry no information by construction, so if it also lands near 0.0631 then 0.0631 is not conditioning at all; if it lands near zero, the generator's small effect is real conditioning.",
+    "why_it_is_the_highest_value_move": "12 minutes of an idle card, no training, and it is the only measurement that can tell signal from artifact at this precision. The control's committed -0.0328 is a SINGLE draw and settles nothing at this resolution.",
+    "status": "requested from Server1"
+  },
+  "instrument": {
+    "reconcile": "0.4912 vs committed 0.4912, delta 0.0000 -- the SIXTH pass today",
+    "one_oracle_for_every_draw": true,
+    "null_recomputed_not_restated": "recomputed at the actual 240-per-band geometry found in the files"
+  },
+  "honest_limits": [
+    "ONE checkpoint (run A's). The fixed-weight spread is not yet measured for B, C or the control.",
+    "the sd estimate from 8 draws carries about 27% relative error, so 'confirmed to 6%' is a point agreement inside a wide interval, not a precise match.",
+    "0.0631 is run A's weights specifically; it is not yet shown to replicate across training seeds at this precision.",
+    "whether 0.0631 is conditioning or artifact is UNRESOLVED until the control is run at 8 draws.",
+    "the peer reported sampling cost drifting up ~5 s across the eight draws and did not investigate; unexplained, recorded, almost certainly thermal."
+  ],
+  "frozen_surface": "untouched"
+}

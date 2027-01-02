@@ -1,0 +1,50 @@
+{
+  "record": "cds-arm-plateau-and-reaim-wall-classification",
+  "date": "2026-12-27",
+  "what_this_is": "A re-aim, not a result. Five ticks today worked the CDS duration arm to analysis saturation; this names the plateau, re-aims, and classifies the walls. No new compute.",
+  "WHY_RE_AIM_rather_than_another_CDS_artifact": {
+    "the_pattern": "the last three ticks were increasingly me auditing my OWN same-day prose -- a correction of a correction. Real findings came out of it (the epoch conversion, a 19-day-old verdict discharged, the no-shuffle fact), but the marginal tick was producing artifact churn rather than project progress. That is the motion-not-signal advisory, whose remedy is RE-AIM.",
+    "the_frame_check_R8": "the CDS arm measures whether generated sequence LOOKS REAL. That is not the north star, which is name-a-trait-get-edits. 'Looks real' is a prerequisite at best and a weak proxy."
+  },
+  "THE_CDS_ARM_HAS_NO_CHEAP_MOVES_LEFT": {
+    "duration": "CLOSED -- six points, peak at the designed endpoint, no checkpoint beats base.",
+    "adapter_width": "WITHDRAWN on measured grounds (a decline is not capacity starvation).",
+    "corpus_breadth": "GATED on a scope decision that is the user's (widening breaks the species-matched CDS-vs-promoter contrast it was set to protect).",
+    "whole_boundary_test": "NEEDS TRAINING, not just scoring. The checkpoints it wants (58,858 and 117,716 steps = exactly 2 and 4 passes) DO NOT EXIST -- l2 sits 2,340 steps away and l4a 1,070 -- and there is no checkpoint before them to resume from, so reaching an exact boundary means re-training to it. I am not calling a second thing cheap today without arithmetic.",
+    "so": "every remaining CDS question costs GPU hours. That is the checkable plateau for this arm."
+  },
+  "THE_RE_AIM_CANDIDATE_WAS_ALREADY_BUILT_fourth_time_today": {
+    "what_I_was_about_to_propose": "design-scored-by-a-validated-oracle -- the route CLAUDE.md names as NOT blocked by the label wall.",
+    "what_the_registry_says": "finder:any:inverse is INDEPENDENT_MEASURED -- the effect-to-EDIT cell shipped 2026-07-17, built precisely to use the forward cell as LABEL-FREE ground truth and dodge the label wall. Also finder:any:forward and essentiality:any:essentiality INDEPENDENT_MEASURED; fba KNOWLEDGE_BASELINE.",
+    "the_standing_rule_paid_again": "CHECK wiki/ AND THE REGISTRY FIRST. Four catches today: H8 strain design, three Tier-1 hypotheses, the fair-test arms, and now this."
+  },
+  "A_REAL_GAP_FOUND_and_it_is_specific": {
+    "the_asymmetry": "the FORWARD cell can score with ORTHOGONAL-MODALITY hybrids -- dna_decode/forward/prosst_scorer.py and gemme_scorer.py both present, and the measured lift is +0.0668 paired median on 52 of 56 proteins, sign-p 1.1e-11. The INVERSE cell's PROPOSER accepts only method='blosum62' or method='esm2' (inverse.py:163-192).",
+    "so": "the inverse cell cannot propose using the modality combination that measurably improves its own grading oracle. That is a concrete, named, code-closable gap.",
+    "why_it_is_not_circular": "the roundtrip falsifier grades against MEASURED wet-lab DMS, not against the oracle, so changing the PROPOSER does not make the model grade itself. The standing warning (the generating model must never grade its own proposals) is respected by construction.",
+    "the_open_question_it_poses": "orthogonality measurably helps SCORING. Does it help PROPOSING? Unattempted."
+  },
+  "WALL_CLASSIFICATION_the_lane_is_EXTERNAL_not_code_closable": {
+    "verdict": "blocked:substrate -- and per the standing rule this names WHAT WAS LOOKED FOR, because a substrate blocker is a claim about the search, not about the world.",
+    "what_was_looked_for": [
+      "D:/dna_decode_cache/proteingym -- ABSENT",
+      "D:/dna_decode_cache/esm -- ABSENT",
+      "E:/dna_decode_cache/proteingym -- ABSENT",
+      "every resolving drive letter A-Z: only C:/ and S:/ resolve, and S: is a subst of C:, so there is no second physical disk attached",
+      "any local proteingym CSV: exactly one, wiki/refs/proteingym_v1.3_DMS_level_Spearman.csv, which is per-ASSAY Spearman summaries and NOT per-variant scores"
+    ],
+    "why_that_blocks_it": "scripts/forward_inverse_roundtrip.py pins its substrate to D:/dna_decode_cache/proteingym and D:/dna_decode_cache/esm/esm2_t33_650M_UR50D__<DMS_ID>.json. Without per-variant DMS there is nothing to grade proposals against.",
+    "what_is_needed_and_from_whom": "the external disk attached, from the user. This is an ATTACHMENT wall, not a design or compute wall -- nothing more to build until it is reachable.",
+    "a_second_dependency_named_separately": "GEMME can read a GEMME column from a shipped table (gemme_table_from_column) OR run JET2 (find_jet2). The table route needs the same absent per-variant files; the JET2 route needs an external binary not verified here."
+  },
+  "WHAT_IS_NOW_THE_USERS_TO_RELEASE": [
+    "the corpus-breadth scope decision (widening the 18-species CDS corpus breaks the species-matched contrast it protects)",
+    "the external disk, which gates the one genuinely open LOCAL lane",
+    "the .l4log/hf_cache delete, still parked (4,556 MB; C: ~5.9 GB free)"
+  ],
+  "honest_limits": [
+    "This is a re-aim and a wall classification, not a measurement.",
+    "The orthogonality-helps-proposing question is a NAMED HYPOTHESIS, unfalsified -- no cheap kill-test exists while the substrate is unreachable.",
+    "The drive measurement is a point-in-time read; this project's own record says the letter is unreliable and must be re-measured, never inherited."
+  ]
+}

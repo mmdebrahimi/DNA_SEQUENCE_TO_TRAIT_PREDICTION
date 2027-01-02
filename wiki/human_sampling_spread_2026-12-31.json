@@ -1,0 +1,95 @@
+{
+  "record": "human-sampling-spread-at-fixed-weights-v1",
+  "cell": "K562",
+  "held_fold_scored": 9,
+  "one_oracle_for_every_draw": true,
+  "reconcile": {
+    "quantity": "ceiling_diagnostics.all_held_out_records_rho",
+    "committed": 0.4912,
+    "reproduced": 0.4912,
+    "delta": 0.0,
+    "tolerance": 0.0001,
+    "passed": true,
+    "why_this_quantity": "the one ceiling figure with no seed in it, so a mismatch is a divergence and never a draw"
+  },
+  "weights_held_fixed": {
+    "checkpoint": "ckpt_K562_l_seed0.pt",
+    "step": 36000,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ]
+  },
+  "draws": [
+    {
+      "seed": 101,
+      "monotonicity": 0.063,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed101_step36000.tsv"
+    },
+    {
+      "seed": 102,
+      "monotonicity": 0.0814,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed102_step36000.tsv"
+    },
+    {
+      "seed": 103,
+      "monotonicity": 0.0567,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed103_step36000.tsv"
+    },
+    {
+      "seed": 104,
+      "monotonicity": 0.0622,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed104_step36000.tsv"
+    },
+    {
+      "seed": 105,
+      "monotonicity": 0.0323,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed105_step36000.tsv"
+    },
+    {
+      "seed": 106,
+      "monotonicity": 0.112,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed106_step36000.tsv"
+    },
+    {
+      "seed": 107,
+      "monotonicity": 0.0134,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed107_step36000.tsv"
+    },
+    {
+      "seed": 108,
+      "monotonicity": 0.0839,
+      "n_scored": 1200,
+      "samples_file": "samples_K562_l_seed108_step36000.tsv"
+    }
+  ],
+  "mean_monotonicity": 0.0631,
+  "null_recomputed_at_this_geometry": {
+    "per_bin": 240,
+    "n_bins": 5,
+    "permutation_sd": 0.0289,
+    "note": "recomputed here from the ACTUAL per-bin count scored, never restated from the memo"
+  },
+  "verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE",
+  "observed_sd": 0.0308,
+  "predicted_null_sd": 0.0289,
+  "acceptance_band_8_draws": [
+    0.0142,
+    0.0441
+  ],
+  "band_is": "pre-registered, two-sided alpha 0.05, from the null itself not a normal approximation",
+  "what_this_does_NOT_say": "nothing about whether the generator designs to spec. Every draw here comes from the same weights, so there is no control and no verdict about the arm -- only about how much the ruler wobbles."
+}

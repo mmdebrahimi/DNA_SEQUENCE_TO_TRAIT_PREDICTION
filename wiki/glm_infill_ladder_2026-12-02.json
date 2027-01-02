@@ -1,0 +1,559 @@
+{
+  "record": "glm-infill-ladder-v1",
+  "date": "2026-12-02",
+  "prediction_being_tested": "P4-v2 in glm_eval_axis_preregistration_v2_2026-12-02.json",
+  "k": 4,
+  "n_windows_per_half": 48,
+  "steps": 64,
+  "mask_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "t0_grid": [
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.7,
+    0.9,
+    1.0
+  ],
+  "statistic": "position = (observed - floor) / (uniform - floor), all three on the SAME positions at the SAME count; 0 = indistinguishable from natural, 1 = uniform",
+  "counting_rule": "a k-mer counts when its START index is a GENERATED position",
+  "verdict": "UNDERPOWERED_MATCHED_BUDGET_TOO_SMALL_TO_RESOLVE",
+  "rise_across_grid": 2.4112999999999998,
+  "typical_seed_spread": 2.9091,
+  "monotone_in_medians": false,
+  "rungs": [
+    {
+      "t0": 0.1,
+      "n_seeds": 5,
+      "n_kmers_median": 329,
+      "position_median": -2.3541,
+      "position_min": -9.0,
+      "position_max": -0.9375,
+      "position_spread": 8.0625,
+      "floor_median": 0.9277,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 332,
+          "floor": 0.9277,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.7651,
+          "uniform": 0.9759,
+          "position": -3.375
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 329,
+          "floor": 0.9058,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8146,
+          "uniform": 1.003,
+          "position": -0.9375
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 325,
+          "floor": 1.0154,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8492,
+          "uniform": 1.0338,
+          "position": -9.0
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 332,
+          "floor": 0.9217,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.7771,
+          "uniform": 1.0301,
+          "position": -1.3333
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 328,
+          "floor": 0.9573,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.811,
+          "uniform": 0.9451,
+          "position": null
+        }
+      ]
+    },
+    {
+      "t0": 0.2,
+      "n_seeds": 5,
+      "n_kmers_median": 329,
+      "position_median": -1.5455,
+      "position_min": -2.8,
+      "position_max": -1.2,
+      "position_spread": 1.6,
+      "floor_median": 0.955,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 327,
+          "floor": 1.0092,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8563,
+          "uniform": 0.9908,
+          "position": null
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 331,
+          "floor": 0.9789,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8097,
+          "uniform": 1.0393,
+          "position": -2.8
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 329,
+          "floor": 0.8875,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.7842,
+          "uniform": 0.9544,
+          "position": -1.5455
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 327,
+          "floor": 0.9297,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8196,
+          "uniform": 1.0214,
+          "position": -1.2
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 333,
+          "floor": 0.955,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8649,
+          "uniform": 0.955,
+          "position": null
+        }
+      ]
+    },
+    {
+      "t0": 0.3,
+      "n_seeds": 5,
+      "n_kmers_median": 330,
+      "position_median": -0.4,
+      "position_min": -3.6667,
+      "position_max": 0.32,
+      "position_spread": 3.9867,
+      "floor_median": 0.9009,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 327,
+          "floor": 0.9297,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8624,
+          "uniform": 0.948,
+          "position": -3.6667
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 330,
+          "floor": 0.8909,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8667,
+          "uniform": 0.9515,
+          "position": -0.4
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 328,
+          "floor": 0.9207,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9146,
+          "uniform": 1.0122,
+          "position": -0.0667
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 333,
+          "floor": 0.9009,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8228,
+          "uniform": 0.955,
+          "position": -1.4444
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 332,
+          "floor": 0.8012,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8494,
+          "uniform": 0.9518,
+          "position": 0.32
+        }
+      ]
+    },
+    {
+      "t0": 0.5,
+      "n_seeds": 5,
+      "n_kmers_median": 331,
+      "position_median": -0.7667,
+      "position_min": -3.0,
+      "position_max": -0.1667,
+      "position_spread": 2.8333,
+      "floor_median": 0.9518,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 332,
+          "floor": 0.9518,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8855,
+          "uniform": 1.0422,
+          "position": -0.7333
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 331,
+          "floor": 0.9547,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9063,
+          "uniform": 0.8943,
+          "position": null
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 327,
+          "floor": 0.9602,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9235,
+          "uniform": 0.9725,
+          "position": -3.0
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 328,
+          "floor": 0.9024,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8902,
+          "uniform": 0.9756,
+          "position": -0.1667
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 334,
+          "floor": 0.9102,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8862,
+          "uniform": 0.9401,
+          "position": -0.8
+        }
+      ]
+    },
+    {
+      "t0": 0.7,
+      "n_seeds": 5,
+      "n_kmers_median": 330,
+      "position_median": 0.3333,
+      "position_min": -0.8889,
+      "position_max": 0.4286,
+      "position_spread": 1.3175,
+      "floor_median": 0.9337,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 330,
+          "floor": 0.9697,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9758,
+          "uniform": 0.9879,
+          "position": 0.3333
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 329,
+          "floor": 0.9119,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9362,
+          "uniform": 0.9848,
+          "position": 0.3333
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 332,
+          "floor": 0.9337,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9699,
+          "uniform": 1.0181,
+          "position": 0.4286
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 329,
+          "floor": 0.9301,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9483,
+          "uniform": 1.0881,
+          "position": 0.1154
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 330,
+          "floor": 0.9515,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.903,
+          "uniform": 1.0061,
+          "position": -0.8889
+        }
+      ]
+    },
+    {
+      "t0": 0.9,
+      "n_seeds": 5,
+      "n_kmers_median": 329,
+      "position_median": 0.0729,
+      "position_min": -2.0,
+      "position_max": 0.9091,
+      "position_spread": 2.9091,
+      "floor_median": 0.9113,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 330,
+          "floor": 0.9455,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.897,
+          "uniform": 0.9697,
+          "position": -2.0
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 328,
+          "floor": 0.9451,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8902,
+          "uniform": 0.9085,
+          "position": null
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 327,
+          "floor": 0.9113,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8991,
+          "uniform": 0.9847,
+          "position": -0.1667
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 329,
+          "floor": 0.8632,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.8936,
+          "uniform": 0.9605,
+          "position": 0.3125
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 330,
+          "floor": 0.8121,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9939,
+          "uniform": 1.0121,
+          "position": 0.9091
+        }
+      ]
+    },
+    {
+      "t0": 1.0,
+      "n_seeds": 5,
+      "n_kmers_median": 331,
+      "position_median": 0.0572,
+      "position_min": -0.375,
+      "position_max": 3.5,
+      "position_spread": 3.875,
+      "floor_median": 0.961,
+      "per_seed": [
+        {
+          "mask_seed": 0,
+          "n_kmers": 333,
+          "floor": 0.961,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9069,
+          "uniform": 0.9069,
+          "position": null
+        },
+        {
+          "mask_seed": 1,
+          "n_kmers": 331,
+          "floor": 0.9728,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9607,
+          "uniform": 1.0151,
+          "position": -0.2857
+        },
+        {
+          "mask_seed": 2,
+          "n_kmers": 325,
+          "floor": 0.9046,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9169,
+          "uniform": 0.9354,
+          "position": 0.4
+        },
+        {
+          "mask_seed": 3,
+          "n_kmers": 329,
+          "floor": 0.924,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 0.9058,
+          "uniform": 0.9726,
+          "position": -0.375
+        },
+        {
+          "mask_seed": 4,
+          "n_kmers": 332,
+          "floor": 0.9639,
+          "counts_matched": true,
+          "budget_per_window": 7,
+          "n_windows_dropped_a": 0,
+          "n_windows_dropped_b": 0,
+          "observed": 1.006,
+          "uniform": 0.9759,
+          "position": 3.5
+        }
+      ]
+    }
+  ],
+  "honest_limits": [
+    "The floor is recomputed per rung from the real bases at the same masked positions, so the curve's shape is not a function of how many k-mers each rung generates. A FIXED floor would have made it one.",
+    "Monotonicity is judged against the measured seed-to-seed spread, not against zero.",
+    "The t0=1.0 rung is free-running generation and should land near the committed 0.49.",
+    "One checkpoint, one k, one corpus split. This measures sample fidelity on k-mer marginals, which is NOT the same as the distinguishability axis and must not replace it."
+  ],
+  "verdict_as_computed": "FLAT_WITHIN_SEED_SPREAD_COMPOUNDING_NOT_SUPPORTED",
+  "power_diagnosis": {
+    "what_the_count_matching_achieved": "It worked: the counted k-mer total is 329-331 at EVERY rung, against 719-7,056 before, so the confound that withdrew the first run is removed. The monotone rise disappeared with it (rise 2.411 against a typical seed spread of 2.909), which CONFIRMS the first run's rise was the count artifact rather than compounding.",
+    "why_this_run_is_still_not_a_result": "The budget collapsed to 7 positions per window, set by the unluckiest of 240 real masks at t0=0.1. That leaves ~330 counted k-mers against a 4-mer vocabulary of 256 cells, i.e. 1.29 observations per cell. At that density every distribution is a sparse random sample, so natural-vs-natural (floor ~0.93) and uniform-vs-natural (~0.98) are nearly equidistant and the floor-to-uniform SPAN collapses to 0.012-0.075. Position divides by that span, and the span is 20x to 330x SMALLER than the seed spread at every rung (ratio 0.003 to 0.055). The denominator is noise.",
+    "span_over_spread_by_rung": {
+      "0.1": 0.0093,
+      "0.2": 0.0224,
+      "0.3": 0.0128,
+      "0.5": 0.0073,
+      "0.7": 0.055,
+      "0.9": 0.0201,
+      "1.0": 0.003
+    },
+    "so_the_flat_verdict_is_blindness_not_absence": "FLAT_WITHIN_SEED_SPREAD_COMPOUNDING_NOT_SUPPORTED is arithmetically correct and epistemically empty: the rise is smaller than the spread because the instrument resolves nothing, not because the model shows no compounding. Reporting it as a negative would be a test that errors wearing the costume of a finding.",
+    "the_requirement_this_exposes": "Equal counts across rungs is necessary and still not sufficient. The counted total must also substantially EXCEED the k-mer vocabulary size (4**k). The withdrawn run's top rung had 27.6 observations per cell and could at least resolve; this run has 1.29 and cannot.",
+    "the_fix_and_its_cost": "Raise the window count rather than the per-window budget, since the budget is pinned by the lowest rung: the held-out split has 1,278 windows and this run used 96. At ~600 windows per half the counted total reaches ~4,200 (16 observations per cell). Cost scales linearly: this run took 1,021 s at 48 windows, so ~600 would be roughly 3.5 hours on CPU for 7 rungs x 5 seeds. Alternatively drop the lowest rungs so the budget itself rises, or move to a GPU. Choosing among those is a budget decision, not a technical one."
+  }
+}

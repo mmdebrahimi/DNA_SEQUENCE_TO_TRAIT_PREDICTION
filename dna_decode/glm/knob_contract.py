@@ -161,7 +161,7 @@ class ComparisonModeError(ValueError):
     """A (natural_set, conditional) pairing that cannot produce a meaningful number."""
 
 
-def validate_comparison_mode(natural_set: str, conditional: bool) -> None:
+def validate_comparison_mode(natural_set: str, conditional: bool, *, context: int | None = None) -> None:
     """Refuse every (reference, conditioning) pairing but the one that is meaningful.
 
     Called before any corpus build or model load, so a mis-specified run costs
@@ -210,8 +210,37 @@ def validate_comparison_mode(natural_set: str, conditional: bool) -> None:
             "generator from a bad one."
         )
 
+    if natural_set in ("cds", "cds_frameshift1"):
+        if not conditional:
+            raise ComparisonModeError(
+                "natural_set='cds' without --conditional is refused. The CDS reference is "
+                "ALIGNED BY CONSTRUCTION -- index 0 IS codon position 0 -- so it has shared offset "
+                "structure to score against, exactly like the promoter set. An UNCONDITIONAL sample "
+                "carries no frame anchor, so its codon phase is arbitrary and any frame-periodic "
+                "structure the model did learn would be smeared across all three phases and become "
+                "invisible to the discriminator -- reading as 'no frame capacity' when the real "
+                "cause is a missing anchor. Pass --conditional."
+            )
+        if context is None:
+            raise ComparisonModeError(
+                "natural_set='cds' requires an explicit `context` so the codon phase can be "
+                "checked. Refusing rather than assuming a default, because a wrong phase is silent."
+            )
+        if context % 3 != 0:
+            raise ComparisonModeError(
+                f"natural_set='cds' with context={context} is refused: the prompt length MUST be "
+                "a multiple of 3. The continuation is scored against a reference whose index 0 is "
+                "codon position 0, so a prompt of length 3k+1 or 3k+2 makes the continuation START "
+                "mid-codon and the model output is compared against a reference in a DIFFERENT "
+                "reading frame. Nothing downstream can detect it: both sequences are valid DNA of "
+                "the right length, the discriminator runs clean, and the number measures a frame "
+                "OFFSET rather than frame CAPACITY. This is the one knob whose silent failure would "
+                "invert the verdict."
+            )
+        return  # aligned reference + anchored continuation + correct codon phase
+
     raise ComparisonModeError(
-        f"unknown natural_set {natural_set!r}; expected 'promoter', 'genomic' or 'both'"
+        f"unknown natural_set {natural_set!r}; expected 'promoter', 'genomic', 'cds', 'cds_frameshift1' or 'both'"
     )
 
 

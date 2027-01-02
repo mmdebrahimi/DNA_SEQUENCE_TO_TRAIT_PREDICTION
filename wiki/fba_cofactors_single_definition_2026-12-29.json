@@ -1,0 +1,93 @@
+{
+  "schema": "fba-cofactors-single-definition-v1",
+  "date": "2026-12-29",
+  "why": "the accoa defect shipped because I wrote a FRESH cofactor list for the self-contained runner instead of porting the owned one. This asks the follow-up question the standing prior-art rule implies: how many copies exist, and have they diverged?",
+  "MEASURED__THREE_COPIES_AND_NO_PACKAGE_OWNER": {
+    "package": "dna_decode/ declared NO cofactor set at all -- one passing mention in a comment in essentiality/core_decoder.py",
+    "copies": [
+      "scripts/fba_derived_competitor_pool.py (declared, 47 entries)",
+      "scripts/fba_designability_census.py (declared, 53 entries)",
+      "scripts/fba_upstream_pool_probe.py (IMPORTS from the first -- done correctly)"
+    ],
+    "note": "so I imported it correctly in one script and re-declared it in another, in the same week"
+  },
+  "THEY_DIVERGED_INTO_COMPLEMENTARY_DEFECTS": {
+    "shared_entries": 24,
+    "in_owner_missing_from_census": [
+      "2dmmq8",
+      "2dmmql8",
+      "5mthf",
+      "accoa_x",
+      "ca2",
+      "cl",
+      "cobalt2",
+      "cu2",
+      "fe2",
+      "fe3",
+      "h2s",
+      "hco3",
+      "mg2",
+      "mlthf",
+      "mn2",
+      "mobd",
+      "nad_p",
+      "ni2",
+      "no2",
+      "no3",
+      "pheme",
+      "thf",
+      "zn2"
+    ],
+    "in_census_missing_from_owner": [
+      "cdp",
+      "cmp",
+      "ctp",
+      "dadp",
+      "damp",
+      "datp",
+      "dcdp",
+      "dcmp",
+      "dctp",
+      "dgdp",
+      "dgmp",
+      "dgtp",
+      "dtdp",
+      "dtmp",
+      "dttp",
+      "fmn",
+      "fmnh2",
+      "gdp",
+      "gmp",
+      "gtp",
+      "idp",
+      "imp",
+      "itp",
+      "nmn",
+      "pppi",
+      "thmpp",
+      "udp",
+      "ump",
+      "utp"
+    ],
+    "reading": "each copy carried the OTHER's live defect. The owner lacked the non-adenine nucleotides, which is the under-coverage that let the walk tunnel the nucleotide network and crown two nucleotide kinases. The census lacked the METAL IONS and one-carbon FOLATES, so its walk traversed mg2 / fe2 / zn2 / thf as if they carried the target's carbon. Neither file had the union.",
+    "measured_consequence": "modest, not catastrophic: hexanoate's neighbourhood is 596 candidates under the census set against 556 under the owner's set plus nucleotides -- about 7%, and both contain the design members, so the hexanoate result stands. The divergence is UNVERIFIED for other targets."
+  },
+  "FIX": {
+    "canonical": "dna_decode/fba/design.py now declares COFACTORS -- 75 entries, the union of both copies MINUS accoa and accoa_x",
+    "owner": "scripts/fba_derived_competitor_pool.py now IMPORTS it instead of declaring its own",
+    "self_contained_copy": "the census runs on a host without the package, so it still carries a literal copy -- but tests/test_fba_cofactors_pinned.py pins that copy to the package definition and names the exact drift",
+    "non_vacuity": "proven by injection: restoring `accoa` into the copy turns the test red with `only-in-copy=['accoa'] only-in-package=[]`, and removing it turns it green again",
+    "three_tests": [
+      "copy matches the package definition",
+      "acyl carriers are NOT currency while free coa IS (pins the decision against a future tidy-up)",
+      "BOTH historical defect classes are covered -- nucleotides present AND metals/folates present"
+    ]
+  },
+  "PROVENANCE_NOTE_ON_THE_RUN_IN_FLIGHT": "the lactate cap-72 run launched before this fix is using the **53-entry** census set (accoa removed, metals and folates absent), NOT the canonical 75. Its scientific question -- does pure derivation reproduce the lactate design -- is answered either way, but its cofactor set is the older one and a canonical-set re-check is a named follow-up.",
+  "HONEST_LIMITS": [
+    "The canonical set is the UNION minus two acyl carriers. It is not an audit: no entry was independently checked against the model's stoichiometry, and `accoa_x` was excluded for consistency with `accoa` rather than from evidence.",
+    "The pin guards the census copy only. A FOURTH copy written elsewhere tomorrow is invisible to it -- the test names the two files it knows about.",
+    "Target-dependence is unresolved and is the deeper problem: a single set cannot be right for both a fatty-acid target and a nucleotide one, so this removes the DRIFT surface without removing the underlying modelling question.",
+    "Changing the owner's set changes what it would produce in future compared with its committed artifacts, which were generated under the 47-entry version. Nothing was re-run to compare."
+  ]
+}

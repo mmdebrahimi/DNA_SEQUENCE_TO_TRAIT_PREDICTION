@@ -1,0 +1,20 @@
+{
+  "record": "stage-b between-replicate sd, full precision, for Stage C to read directly",
+  "sd": 0.6911001075655343,
+  "n_replicates": 3,
+  "df": 2,
+  "seeds_per_replicate": 10,
+  "pin_seed_excluded": 11,
+  "skipped_preconditions": false,
+  "replicates": [
+    "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\retrain_replicates\\a1",
+    "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\retrain_replicates\\a2",
+    "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\retrain_replicates\\a3"
+  ],
+  "trainable_digests": [
+    "8e5681b83ef2ef52",
+    "99a41687e2956d55",
+    "4962f65123647230"
+  ],
+  "why": "a 4-dp print retyped by hand is how 4.41539644 became 4.4151 on 2026-12-24"
+}

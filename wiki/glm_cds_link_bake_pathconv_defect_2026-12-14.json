@@ -1,0 +1,22 @@
+{
+  "record": "glm-cds-link-bake-pathconv-defect",
+  "date": "2026-12-14",
+  "severity": "would have cost link 2's full session (~6.6 h of a 30.0 h weekly quota) and left link 3 with nothing to resume from",
+  "caught_by": "reading the builder's own per-knob bake report before pushing, not by any test",
+
+  "what_happened": "baking link 2 through `--link-param CDS_CHECKPOINT_OUT=/kaggle/working/chain_ck` from Git Bash emitted `baked CDS_CHECKPOINT_OUT: '' -> 'C:/Program Files/Git/kaggle/working/chain_ck'`. MSYS path conversion rewrote the Linux absolute path into a Windows one before Python ever saw the argument, so a Windows path would have been baked as the DEFAULT into a kernel that runs on Kaggle's Linux.",
+
+  "why_it_is_severe_rather_than_cosmetic": "the kernel would still have run. It would have trained all 54406 of link 2's steps and then written its checkpoint to a path that is meaningless on that host, and link 3's AUTO discovery -- which walks the input mount for chain_state.pt by name -- would have found nothing and REFUSED. The failure surfaces at the END of a ~6.6 h paid session, and the work is unrecoverable because the slug cannot be re-pushed.",
+
+  "why_link_1_escaped_it": "link 1 was baked with `--link 1`, a NAMED RECIPE whose values are Python string literals in `LINK_RECIPES` inside build_glm_cds_capacity_kernel.py. Those never pass through a shell. Only the `--link-param` path -- which is what `size_cds_chain_links.py` prints, because links 2 and 3 are sized from a measurement rather than frozen -- crosses the shell and is exposed.",
+
+  "why_no_test_caught_it": "the builder's own guards all PASSED. It matched exactly one pattern per knob, changed exactly one line per knob, and the emitted file parsed. Every guard is about the SHAPE of the bake and none is about the MEANING of a value, so a well-formed path pointing at the wrong filesystem is invisible to all of them. The builder does refuse a value carrying a quote or a newline; a drive letter is neither.",
+
+  "the_immediate_fix": "re-baked with MSYS_NO_PATHCONV=1 and verified the emitted file directly rather than trusting the builder's report: `os.environ.get(\"CDS_CHECKPOINT_OUT\", \"/kaggle/working/chain_ck\")`, and zero occurrences of 'Program Files' anywhere in the file.",
+
+  "the_durable_fix": "put the measured link-2 and link-3 parameters into `LINK_RECIPES` as named recipes, so the values live in Python and the shell is out of the path entirely -- which is also why link 1 was never at risk. A named recipe is additionally covered by the builder-staleness test, which rebuilds each emitted link kernel from its template plus its recipe and demands byte equality; a kernel baked from ad-hoc --link-param arguments has no recipe to be compared against and is therefore outside that test.",
+
+  "the_generalizable_rule": "A VALUE THAT CROSSES GIT BASH IS NOT THE VALUE PYTHON RECEIVES. This repo already records the sibling traps -- robocopy needing MSYS_NO_PATHCONV=1 or /E becoming E:/, `cmd /c` versus `cmd //c`, and docker -v mounts silently rewritten -- and the shared shape is that each one EXITS 0 while doing the wrong thing. The new instance extends it from command arguments to a value BAKED INTO A SHIPPED ARTIFACT, where the damage is deferred to a remote run hours later. Any absolute POSIX path handed to a builder from this shell needs MSYS_NO_PATHCONV=1, and the emitted artifact should be grepped for a drive letter before it is pushed.",
+
+  "what_is_still_unguarded_and_named_as_such": "nothing refuses a baked value that is well-formed but wrong for the target platform. A cheap guard would be for the builder to refuse any baked value matching a Windows drive-letter or UNC prefix, since no knob this kernel reads can legitimately carry one on Kaggle. That is NOT implemented here -- it is recorded as the next cheap guard rather than claimed."
+}

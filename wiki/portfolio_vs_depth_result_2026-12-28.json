@@ -1,0 +1,186 @@
+{
+  "schema": "portfolio-vs-depth-v1",
+  "date": "2026-12-28",
+  "host": "server2 (substrate attached there; CPU-only, zero model runs)",
+  "VERDICT": "NO_DIFFERENCE_DETECTED_CI_SPANS_ZERO",
+  "HEADLINE": "A DIVERSE PORTFOLIO -- one proposal from each orthogonal modality, at equal assay budget -- does not beat DEPTH in the incumbent's own ranked list. n=3: +0.0026, bootstrap CI95 [-0.030, +0.037], 27W/41L. Same at n=2 and n=5. All three strategies beat random decisively.",
+  "THE_MOST_INFORMATIVE_NUMBER_IS_THE_OVERLAP": {
+    "duplicate_picks_before_topup": {
+      "n2": 0.021,
+      "n3": 0.096,
+      "n5": 0.436
+    },
+    "reading": "the modalities almost NEVER pick the same top variant -- at n=3 only 0.096 of 3 picks collide, about 3%. So the portfolio genuinely held n DISTINCT proposals from n DIFFERENT methods: the hypothesis's own premise was satisfied, not quietly violated.",
+    "what_that_makes_the_finding": "the modalities propose DIFFERENT variants that are EQUALLY GOOD. Their disagreement is real at the level of WHICH variant is picked and carries NO selection value -- the picks are substitutable, not complementary. That is a stronger statement than 'averaging does not help'."
+  },
+  "why_this_arm_existed": "Both prior arms tested a CONSENSUS LIST. A rank-average collapses n modalities into one ordering, destroying proposal diversity BY CONSTRUCTION, so a negative on the average left the portfolio untested -- and the project's own propose-k / assay-k / keep-best rule licenses exactly that portfolio.",
+  "arms": {
+    "DEPTH": "top-n from ESM2-650M alone (incumbent)",
+    "DIVERSITY": "top-1 from each of the first n modalities, deduped, then TOPPED UP from ESM2's ranked list until n UNIQUE variants are held -- without the top-up a diverse arm whose modalities agreed would assay fewer than n and win on a smaller spend",
+    "CONSENSUS": "top-n from the rank-average of those same n modalities",
+    "modality_order_prespecified": [
+      "ESM2_650M",
+      "GEMME",
+      "ProSST-2048",
+      "ESM-IF1",
+      "EVmutation"
+    ],
+    "note": "one per orthogonal family, then a SECOND method within two families (ESM-IF1 is inverse folding, a different structure method from ProSST; EVmutation is Potts, a different evolution method from GEMME)"
+  },
+  "per_budget": {
+    "2": {
+      "mean_utility": {
+        "depth": 0.80577,
+        "diversity": 0.82171,
+        "consensus": 0.80626,
+        "random": 0.66799
+      },
+      "mean_duplicate_picks_before_topup": 0.021,
+      "diversity_vs_depth": {
+        "wins": 30,
+        "losses": 28,
+        "ties": 36,
+        "mean_delta": 0.01594,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01588,
+          0.04748
+        ],
+        "sign_test_p": 0.896
+      },
+      "consensus_vs_depth": {
+        "wins": 37,
+        "losses": 40,
+        "ties": 17,
+        "mean_delta": 0.00048,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.04137,
+          0.04265
+        ],
+        "sign_test_p": 0.82
+      },
+      "diversity_vs_consensus": {
+        "wins": 44,
+        "losses": 27,
+        "ties": 23,
+        "mean_delta": 0.01546,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01817,
+          0.0478
+        ],
+        "sign_test_p": 0.0568
+      }
+    },
+    "3": {
+      "mean_utility": {
+        "depth": 0.86958,
+        "diversity": 0.87218,
+        "consensus": 0.86193,
+        "random": 0.75051
+      },
+      "mean_duplicate_picks_before_topup": 0.096,
+      "diversity_vs_depth": {
+        "wins": 27,
+        "losses": 41,
+        "ties": 26,
+        "mean_delta": 0.0026,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.0301,
+          0.03741
+        ],
+        "sign_test_p": 0.114
+      },
+      "consensus_vs_depth": {
+        "wins": 34,
+        "losses": 44,
+        "ties": 16,
+        "mean_delta": -0.00765,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.03961,
+          0.0261
+        ],
+        "sign_test_p": 0.308
+      },
+      "diversity_vs_consensus": {
+        "wins": 35,
+        "losses": 42,
+        "ties": 17,
+        "mean_delta": 0.01025,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01798,
+          0.03988
+        ],
+        "sign_test_p": 0.494
+      }
+    },
+    "5": {
+      "mean_utility": {
+        "depth": 0.91072,
+        "diversity": 0.90934,
+        "consensus": 0.91976,
+        "random": 0.8343
+      },
+      "mean_duplicate_picks_before_topup": 0.436,
+      "diversity_vs_depth": {
+        "wins": 28,
+        "losses": 43,
+        "ties": 23,
+        "mean_delta": -0.00137,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.02607,
+          0.02596
+        ],
+        "sign_test_p": 0.0959
+      },
+      "consensus_vs_depth": {
+        "wins": 37,
+        "losses": 41,
+        "ties": 16,
+        "mean_delta": 0.00904,
+        "median_delta": 0.0,
+        "ci95": [
+          -0.01359,
+          0.03245
+        ],
+        "sign_test_p": 0.734
+      },
+      "diversity_vs_consensus": {
+        "wins": 36,
+        "losses": 49,
+        "ties": 9,
+        "mean_delta": -0.01041,
+        "median_delta": -0.00319,
+        "ci95": [
+          -0.02924,
+          0.00754
+        ],
+        "sign_test_p": 0.193
+      }
+    }
+  },
+  "THIS_IS_THE_BEST_POWERED_OF_THE_THREE_ARMS": "No selection step -- every arm is pre-specified, so no assays were spent choosing a winner and all 94 carry the comparison. CI half-width is about 0.03 here against 0.077 in the best-proposer holdout, which had to spend half its assays on selection.",
+  "THE_ONE_NOMINALLY_INTERESTING_CELL_AND_WHY_IT_DOES_NOT_HOLD": "diversity_vs_consensus at n=2 shows 44W/27L with sign-test p=0.0568, but the bootstrap CI95 spans zero [-0.018, +0.048] and NINE comparisons were run, so a single p near 0.057 is expected noise. Reported rather than hinted at.",
+  "THREE_ARMS_NOW_AGREE_AND_THAT_IS_THE_CLOSURE": "Orthogonality's scoring advantage does not convert into proposing value under ANY combination strategy tested: (1) rank-AVERAGE of three modalities -- no, (2) picking the single BEST of 95 scorers -- no, survived a protein-level holdout that killed an apparent +0.090, (3) a DIVERSE PORTFOLIO at equal budget -- no, with the disagreement premise measured as satisfied. Three different strategies, three independent measurements, one coherent answer.",
+  "HONEST_LIMITS": [
+    "utility is percentile-of-best-of-n, chosen here; not the shipped inverse cell's own metric",
+    "selection among MEASURED variants only -- bounds SELECTION, never generation of unmeasured sequence",
+    "94 assays are not 94 independent proteins; several share a protein, so the sign test over-states independence (the bootstrap is paired per assay and inherits the same caveat)",
+    "five PRE-SPECIFIED modalities, not an exhaustive portfolio search over the 95 available scorers",
+    "a non-difference at n=94 with CI half-width about 0.03 -- it excludes moderate effects, NOT tiny ones"
+  ],
+  "WHAT_THIS_CLOSES": "Do NOT propose another combination strategy over these modalities for proposing. Average, best-single and diverse-portfolio are all measured. Re-opening needs a different TASK (generation of unmeasured sequence), a different SUBSTRATE, or a learned combiner trained on held-out proteins -- not another pass over these 94 assays.",
+  "artifacts": {
+    "runner": "scripts/portfolio_vs_depth.py",
+    "full": "wiki/portfolio_vs_depth_2026-12-28.json",
+    "sibling_arms": [
+      "wiki/orthogonality_proposing_result_2026-12-28.json",
+      "wiki/best_proposer_result_2026-12-28.json"
+    ]
+  }
+}

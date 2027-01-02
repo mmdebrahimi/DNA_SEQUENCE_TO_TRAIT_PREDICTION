@@ -1,0 +1,41 @@
+{
+  "record": "step-tagged-checkpoints-and-sample-only-driven-locally-2026-12-31",
+  "verdict": "BOTH_HALVES_WORK_AND_DRIVING_IT_LOCALLY_FOUND_A_REAL_DEFECT",
+  "why_this_change_exists": "measured this morning: the script writes ONE checkpoint filename per run and replaces it atomically, so every intermediate training state is destroyed and only the endpoint can ever be scored. That makes the relationship between training progress and design score not merely unknown but UNMEASURABLE. Two of three runs were still improving when training stopped, so the question is live rather than academic.",
+  "what_changed": {
+    "--keep-steps": "a comma list of step milestones that each get a PERMANENT step-tagged COPY, taken AFTER the atomic replace so a kept file is always complete. The rolling ckpt_<tag>.pt is byte-untouched and resume reads it alone, so resume cannot be affected.",
+    "--sample-only-from": "loads a checkpoint, rebuilds the model from the CHECKPOINT'S OWN stored cfg, samples, and writes samples_<tag>_step<N>.tsv plus its own manifest. No training runs. The sampling seed is --seed, the SAME one the training run used, so a curve assembled from several checkpoints isolates TRAINING STATE and not the sampling draw."
+  },
+  "THE_DEFECT_LOCAL_DRIVING_FOUND": {
+    "symptom": "step 40 was kept TWICE on a 40-step drive",
+    "cause": "save() is called both inside the training loop at every --ckpt-every and once more after the loop, so the FINAL step always reaches the keep branch twice",
+    "severity_stated_honestly": "the content was identical, so the only real costs were a redundant copy of a large file and a log line that reads as two distinct events. Not a correctness bug, and it would have been invisible without running it.",
+    "fix": "keep_steps.discard(step) after the copy, making it exactly once per step per process; a resumed run rebuilds keep_steps from the CLI so nothing is lost",
+    "verified": "re-driven; each kept step now prints exactly once"
+  },
+  "LOCAL_DRIVE_EVIDENCE_real_surface_not_a_mock": {
+    "shard": ".genshard200/train_K562_folds1-6.tsv (the same 200 bp shard Server1 trains on)",
+    "run": "size s, 40 steps, batch 8, CPU, --ckpt-every 10 --keep-steps 20,40",
+    "files_written": [
+      "ckpt_K562_s_seed0.pt (rolling, 9,925,580 B)",
+      "ckpt_K562_s_seed0_step20.pt (permanent, same size)",
+      "ckpt_K562_s_seed0_step40.pt (permanent, same size)",
+      "samples_K562_s_seed0.tsv",
+      "run_manifest_K562_s_seed0.json"
+    ],
+    "sample_only_run": "from the step-20 copy: wrote samples_K562_s_seed0_step20.tsv and run_manifest_K562_s_seed0_step20.json in 0.2 s, 10 of 10 distinct, and left the main samples file in place rather than overwriting it",
+    "refusals_all_exercised": {
+      "wrong_--size": "REFUSED, printing the checkpoint cfg and the requested cfg side by side",
+      "missing_checkpoint": "REFUSED by path",
+      "malformed_--keep-steps": "REFUSED, naming the bad value"
+    }
+  },
+  "WHY_THE_SIZE_REFUSAL_IS_THE_LOAD_BEARING_ONE": "rebuilding at the REQUESTED size when the checkpoint holds another would either fail to load or, worse, load into a same-shaped but differently-configured model -- and then the samples would be attributed to a model that never produced them. Refusing is the point; coercing would be silent.",
+  "NOT_YET_SENT_TO_SERVER1": "the peer is mid-run on the scrambled-label control and has committed not to pull until it finishes. A code change arriving between runs of one set would be invisible to every guard, so this waits for run D by agreement, and goes over as an exact diff rather than a description.",
+  "honest_limits": [
+    "driven at size s for 40 CPU steps, not at size l for 36,000 GPU steps; the copy cost at the real checkpoint size is untested and will be larger than 9.9 MB.",
+    "a duration CURVE from these checkpoints is not yet measured -- this change only makes it possible to measure.",
+    "the change is additive but it is still a change to a script a peer runs, so the no-pull-mid-set agreement is doing real work here."
+  ],
+  "frozen_surface": "untouched; this script is not one of the frozen five"
+}

@@ -1,0 +1,107 @@
+{
+  "record": "glm-cds-capacity-control-structure-check-v1",
+  "date": "2026-12-08",
+  "status": "PRE-RESULT. No run output for glm-cds-capacity-v1 had been retrieved when this was measured; the kernel was RUNNING.",
+  "supersedes_the_reasoning_in": "wiki/glm_cds_capacity_mode_audit_2026-12-08.json finding_1 'consequence' clause, and clause 1's stated reason plus clause 2's stated consequence in wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json",
+  "why_the_earlier_reasoning_was_WRONG": "The audit measured AUROC(natural, rotated-natural) -- 'can this mode see a frame shift'. The kernel does NOT grade that. It grades a DIFFERENCE OF GAPS: gap(ns) = AUROC(model, ns) - AUROC(null, ns), and the control fires on gap(cds_frameshift1) - gap(cds). The NULL faces the same rotated reference as the model, so the rotation artifact appears in BOTH terms and largely CANCELS. The claim that 'both' would let the mandatory control pass VACUOUSLY therefore did not follow, and is RETRACTED.",
+  "method": {
+    "genomes": [
+      "GCA_059754755.1",
+      "GCA_059754775.1",
+      "GCA_059819935.1"
+    ],
+    "seeds": [
+      7,
+      11,
+      13
+    ],
+    "cells": 9,
+    "settings": {
+      "length": 300,
+      "bins": 6,
+      "markov_order": 3,
+      "n_per_set": 500
+    },
+    "split": "each genome's CDS windows cut into three DISJOINT thirds: train (fits the chains), reference (the natural set scored against), held-out (the frame-aware stand-in)",
+    "stand_ins": {
+      "no_frame_model": "an INDEPENDENT order-3 chain (different seed from the null) -- has composition, has no frame",
+      "frame_aware_model": "held-out REAL CDS -- perfect frame and perfect composition, the ideal frame-aware generator",
+      "null": "the seed-matched order-3 chain, exactly as the bar specifies"
+    }
+  },
+  "result_control_separation": {
+    "codon": {
+      "no_frame": {
+        "mean": -0.0015,
+        "min": -0.0077,
+        "max": 0.0056,
+        "max_abs": 0.0077,
+        "n_positive": 2,
+        "n": 9
+      },
+      "frame_aware": {
+        "mean": 0.4912,
+        "min": 0.4653,
+        "max": 0.5321,
+        "max_abs": 0.5321,
+        "n_positive": 9,
+        "n": 9
+      }
+    },
+    "both": {
+      "no_frame": {
+        "mean": -0.0076,
+        "min": -0.0564,
+        "max": 0.0306,
+        "max_abs": 0.0564,
+        "n_positive": 4,
+        "n": 9
+      },
+      "frame_aware": {
+        "mean": 0.1366,
+        "min": 0.1081,
+        "max": 0.153,
+        "max_abs": 0.153,
+        "n_positive": 9,
+        "n": 9
+      }
+    }
+  },
+  "finding_A_both_does_NOT_pass_vacuously": {
+    "verdict": "The original justification is RETRACTED.",
+    "evidence": "A no-frame chain gets mean control separation 0.0007 in codon and -0.0075 in both -- near zero in BOTH modes. The artifact cancels as predicted.",
+    "but": "In 'both' the no-frame band is WIDE and 4 of 9 no-frame cells show FALSELY POSITIVE separation (max +0.0306, min -0.0564)."
+  },
+  "finding_B_codon_is_still_the_better_instrument_on_BETTER_grounds": {
+    "signal_to_noise_on_control_separation": {
+      "codon": "frame-aware mean +0.4912 against a no-frame max-abs of 0.0077 -- about 64x",
+      "both": "frame-aware mean +0.1366 against a no-frame max-abs of 0.0564 -- about 2.4x"
+    },
+    "false_positive_cells": {
+      "codon": 2,
+      "both": 4,
+      "of": 9,
+      "note": "codon's 2 are +0.0040 and +0.0056, two orders of magnitude below its frame-aware signal; both's reach +0.0306 against a signal of 0.1366."
+    },
+    "verdict": "Choosing codon remains correct, but for signal-to-noise and false-positive rate, NOT because 'both' is vacuous."
+  },
+  "finding_C_the_control_is_NEARLY_REDUNDANT_under_codon": {
+    "this_contradicts_my_own_amendment_clause_2": true,
+    "mechanism": "Under codon the CONTROL ARM SATURATES: the null scores 0.9858 to 0.9964 against rotated natural, and the frame-aware model scores ~1.0, so gap(fs1) is pinned near zero (mean 0.0082, max 0.0142).",
+    "arithmetic_consequence": "separation = gap(fs1) - gap(cds), and with gap(fs1) ~ 0 that is just -gap(cds). The control contributes under 3 percent of the separation magnitude (gap_fs1 max 0.0142 against a separation of ~0.49).",
+    "so": "Under codon, 'the control separates' is very nearly the SAME QUANTITY as 'the model beats the chain on real CDS'. They are not independent, so resting the verdict on control separation WHILE withdrawing the win claim is CIRCULAR -- amendment clause 2's stated consequence is WRONG.",
+    "and_the_mirror_image": "Under 'both' the control arm does NOT saturate (null scores 0.7164 to 0.7824 against rotated natural), so there the control DOES carry information independent of the win claim.",
+    "the_real_tradeoff_stated_plainly": "codon has ~64x signal-to-noise but a saturated, nearly redundant control. 'both' has a genuinely informative control but only ~2.4x signal-to-noise and 4 of 9 false positives. Neither is strictly better; the earlier framing claimed codon was better on a ground that does not hold."
+  },
+  "what_is_actually_informative_under_codon": {
+    "primary": "gap(cds) itself -- how far BELOW its seed-matched chain the model scores on real CDS. Frame-aware stand-in: -0.483 mean. No-frame stand-in: ~0.",
+    "the_controls_residual_job": "ONE-SIDED. Because gap(fs1) is pinned near zero by saturation, the control can only ever fail INFORMATIVELY -- a strongly NEGATIVE gap(fs1) would say the model also matches ROTATED natural, i.e. composition without frame. It cannot supply positive evidence of frame.",
+    "honest_label": "Under codon the control is a FALSIFIER, not a source of positive evidence."
+  },
+  "scope_limits": [
+    "3 genomes x 3 seeds = 9 cells, LOCAL refseq cache, NOT the 18-species Kaggle corpus.",
+    "The frame-aware stand-in is REAL held-out CDS -- an UPPER BOUND on any generator. A real generator sits between the two stand-ins and the signal-to-noise ratios shrink accordingly.",
+    "Unconditional comparison; the kernel generates CONDITIONALLY at CONTEXT=300.",
+    "Bounds the INSTRUMENT only. Predicts nothing about GENERator's frame capacity."
+  ]
+}

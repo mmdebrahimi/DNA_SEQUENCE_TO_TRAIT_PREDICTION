@@ -1,0 +1,48 @@
+{
+ "record": "human-ceiling-purge-sensitivity-v1",
+ "date": "2026-12-31",
+ "question": "Does applying the RULED coordinate-overlap purge move the committed fold-9 real_ceiling, which is the denominator of the human design bar?",
+ "committed_artifact": "glm_human_stratified_null_fold9_2026-11-22.json",
+ "purge_list": "wiki/human_fold_leak_purge_list_2026-11-23.json",
+ "held_out_fold_read": 9,
+ "fold_10_read": false,
+ "cells": {
+  "K562": {
+   "n_oracle_fit": 19666,
+   "n_held_fold9": 9833,
+   "n_ruled_in_fold9": 141,
+   "ruled_share_of_fold9": 0.014339,
+   "committed_ceiling": 0.4912,
+   "reconciled_unpurged_ceiling": 0.4912,
+   "reconcile_delta": 0.0,
+   "reconciled": true,
+   "purged_ceiling": 0.4895,
+   "delta_purged_minus_unpurged": -0.0017,
+   "ceiling_sd_matched_n": 0.0254,
+   "delta_in_sd_units": -0.067
+  },
+  "HepG2": {
+   "n_oracle_fit": 12292,
+   "n_held_fold9": 6146,
+   "n_ruled_in_fold9": 29,
+   "ruled_share_of_fold9": 0.004719,
+   "committed_ceiling": 0.4537,
+   "reconciled_unpurged_ceiling": 0.4537,
+   "reconcile_delta": 0.0,
+   "reconciled": true,
+   "purged_ceiling": 0.4528,
+   "delta_purged_minus_unpurged": -0.0009,
+   "ceiling_sd_matched_n": 0.0253,
+   "delta_in_sd_units": -0.036
+  }
+ },
+ "worst_abs_delta_sd": 0.067,
+ "verdict": "PURGE_DOES_NOT_MOVE_THE_DENOMINATOR",
+ "verdict_detail": "Applying the ruled purge moves the fold-9 ceiling by at most 0.067 sd of its own matched-n spread, so every fraction-of-ceiling in the human design bar is unaffected and the committed denominator stands. This bounds the DENOMINATOR only -- it says nothing about whether the purge matters for a predictor scored ON fold 9, which is the question the purge was ruled to answer.",
+ "honest_limits": [
+  "ONE quantity: the all-held-out-records ceiling on fold 9. The matched-n draws, the stratified/pooled/uniform null arms and fold 10 were NOT recomputed.",
+  "The oracle is refit here from folds 7+8 exactly as committed; the reconcile check is what establishes that the refit matches, and it is reported per cell rather than assumed.",
+  "A ceiling unchanged by the purge does NOT mean the purge is unnecessary. The purge was ruled to protect a PREDICTOR scored on held-out folds; this measures a DENOMINATOR. Those are different consumers of the same fold.",
+  "Read on the LOCAL workbooks at data/mpra_human; lentimpra's DEFAULT_DIR points at a D: path which was not present at measurement time, so the directory is passed explicitly."
+ ]
+}

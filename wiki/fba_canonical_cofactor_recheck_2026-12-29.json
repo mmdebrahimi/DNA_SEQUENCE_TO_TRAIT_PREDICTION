@@ -1,0 +1,100 @@
+{
+  "schema": "fba-canonical-cofactor-recheck-v1",
+  "date": "2026-12-29",
+  "question": "row 739's +16.5% headline ran under the OLD 53-entry census cofactor set, not the canonical 75 shipped the same day. Does it survive, and does the named third knockout survive?",
+  "ANSWER": "the HEADLINE survives identically; the NAMED REACTION does not, and that turns out to be the finding.",
+  "side_by_side": {
+    "old_53_entry": {
+      "n_candidates": 1014,
+      "n_designs": 591,
+      "best": [
+        "PFL",
+        "FUM",
+        "ALCD2x"
+      ],
+      "min_product": 15.63643,
+      "growth": 0.115607,
+      "seconds": 2270.1
+    },
+    "canonical_75": {
+      "n_candidates": 975,
+      "n_designs": 591,
+      "best": [
+        "PFL",
+        "MDH",
+        "ALCD2x"
+      ],
+      "min_product": 15.63643,
+      "growth": 0.115607,
+      "seconds": 2333.2
+    },
+    "identical": [
+      "n_designs 591",
+      "min_product 15.63643",
+      "growth 0.115607"
+    ],
+    "differs": [
+      "n_candidates 1014 -> 975",
+      "third knockout FUM -> MDH",
+      "2270.1 s -> 2333.2 s"
+    ]
+  },
+  "THE_CANDIDATE_DROP_CONFIRMS_THE_COFACTOR_DIAGNOSIS": "1014 -> 975 is a drop of 39, and the canonical set adds exactly the metal ions and one-carbon folates the census copy was missing. So the earlier claim that the census walk was TRAVERSING magnesium, iron, zinc and tetrahydrofolate as if they carried the target's carbon is confirmed by the candidate count moving in the predicted direction and by roughly the predicted amount.",
+  "WHY_THE_REACTION_CHANGED__MEASURED_NOT_INFERRED": {
+    "FUM": "Fumarase -- fum_c + h2o_c <=> mal__L_c",
+    "MDH": "Malate dehydrogenase -- mal__L_c + nad_c <=> h_c + nadh_c + oaa_c",
+    "relationship": "CONSECUTIVE steps in the same reductive branch: fumarate -> malate -> oxaloacetate. Blocking either one blocks the same route.",
+    "measured_through_the_shipped_library": {
+      "PFL+FUM+ALCD2x": {
+        "growth": 0.115607,
+        "guaranteed_min": 15.63643,
+        "max": 18.38801,
+        "class": "OBLIGATORY"
+      },
+      "PFL+MDH+ALCD2x": {
+        "growth": 0.115607,
+        "guaranteed_min": 15.63643,
+        "max": 18.4618,
+        "class": "OBLIGATORY"
+      }
+    },
+    "reading": "identical guaranteed minimum and identical growth; the ceilings differ slightly (18.388 vs 18.462). For the coupling question -- which is about the MINIMUM -- the two are interchangeable."
+  },
+  "THE_REAL_FINDING__A_BEST_DESIGN_NAMES_A_REPRESENTATIVE_NOT_THE_ANSWER": {
+    "statement": "the runner reports ONE best design. Two different cofactor sets produced two different third knockouts with the SAME guaranteed product, because the ranking picked different members of a stoichiometric EQUIVALENCE CLASS. So a reported design is a representative of a class, not a unique answer, and a reader taking one reaction name to a bench would be over-reading it.",
+    "consequence_for_the_census": "the 85-target census will report one knockout triple per target. That triple is ONE way to achieve the reported flux, not THE way. The census output must say so, or every row will read as a unique prescription."
+  },
+  "THE_EQUIVALENCE_IS_NOT_GENERAL__MEASURED_COUNTEREXAMPLE": {
+    "PFL+FUM+MDH": {
+      "growth": 0.115607,
+      "guaranteed_min": 0.0,
+      "max": 18.38801,
+      "class": "POSSIBLE"
+    },
+    "reading": "knocking out BOTH branch reactions and leaving ALCD2x open gives ZERO guaranteed product -- carbon escapes to ethanol. So FUM and MDH substitute for each other only WITHIN the triple that also blocks the ethanol route; they are not interchangeable in isolation and the combination is what couples. Stated because 'FUM and MDH are equivalent' would otherwise read as a general claim."
+  },
+  "ROW_739_STATUS": {
+    "provisional_clause": "DISCHARGED -- the +16.5% over the recorded 13.42495 holds under the canonical set.",
+    "amendment_needed": "row 739 names FUM as the third knockout. Under the canonical set it is MDH. The STRUCTURAL claim is unaffected: the curated 13-reaction pool contains NEITHER (verified against the verbatim list), so the curated exhaustive search could not have returned this design under either cofactor set. Only the reaction NAME was contingent.",
+    "recorded_curated_pool": [
+      "PFL",
+      "ALCD2x",
+      "ACALD",
+      "FRD2",
+      "FRD3",
+      "ACKr",
+      "PTAr",
+      "PTA2",
+      "POX",
+      "MGSA",
+      "LDH_D2",
+      "L_LACD2",
+      "L_LACD3"
+    ]
+  },
+  "HONEST_LIMITS": [
+    "Two cofactor sets, one target. Whether a reported best design is a class representative on OTHER targets is untested, though the mechanism (adjacent reactions on a blocked route) is generic enough to expect it.",
+    "591 designs in BOTH runs is identical and unexplained. The candidate sets differ by 39 and the top-72 pools differ by at least one member, so exact equality of the design count is either a coincidence or a sign the two top-72 pools are nearly the same; it was NOT investigated.",
+    "All the original stoichiometric limits carry: one model, one anaerobic condition, one floor, reaction-level knockouts, a hypothesis for the bench and never a validated strain."
+  ]
+}

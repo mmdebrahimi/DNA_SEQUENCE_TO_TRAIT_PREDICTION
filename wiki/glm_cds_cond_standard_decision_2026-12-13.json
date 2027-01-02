@@ -1,0 +1,65 @@
+{
+ "record": "glm-cds-cond-standard-decision",
+ "date": "2026-12-13",
+ "decides": "which of the two standards in wiki/glm_cds_cond_matched_bar_2026-12-13.json grades Arm A, and what follows for Arm B",
+ "HOW_THIS_DECISION_WAS_DELEGATED": {
+  "user_words_verbatim": "you pick sign vs spread standard, which decides the verdict and whether Arm B runs. (turn off recaps in /config) ==> sounds likea  technical choice to me. use your best judgement and move forward",
+  "status": "AGENT_DECIDED_UNDER_EXPLICIT_DELEGATION",
+  "what_this_is_NOT": "this does NOT flip the bar or the amendment to user-ratified. Both remain AGENT_DRAFTED_AWAITING_USER_RATIFICATION. The user delegated the choice BETWEEN two standards already written into the frozen bar; they did not ratify the bar itself.",
+  "disclosure": "the delegation arrived AFTER the numbers were known to me. Every reasoning step below is therefore post-hoc with respect to Arm A's data, and is recorded as such."
+ },
+ "THE_DECISION": {
+  "chosen": "KEEP THE FROZEN SPREAD RULE as Arm A's grading standard. No edit to either bar file.",
+  "verdict_unchanged": "INDETERMINATE_UNDERPOWERED",
+  "sign_unanimity_is_reported_as": "DIRECTION ONLY, which is what the frozen bar already does with it",
+  "both_bar_files_remain": "byte-unchanged"
+ },
+ "WHY_THIS_IS_NOT_A_FREE_CHOICE_BETWEEN_EQUALS": {
+  "the_asymmetry_that_settles_it": "the two standards do not occupy the same role in the frozen bar. EVERY outcome criterion is written in spread terms ('by a paired margin exceeding the per-seed paired spread'). The sign test appears in exactly ONE place -- /powering/derivation_NOT_habit -- where it justifies the SAMPLE SIZE of 5. So the frozen bar uses the sign test to SIZE the run and the spread rule to GRADE it.",
+  "consequence": "'picking sign' would not be selecting an option the bar offers for grading. It would be REPLACING the grading standard of a frozen bar, after seeing that the replacement clears and the incumbent does not. That is the exact move the standing lesson prove_outcome_neutrality_before_editing_a_frozen_bar exists to prevent, and it is not outcome-neutral here: it flips the verdict.",
+  "so_the_technical_answer": "the bar as frozen does not license the swap. The honest grade is the one its own criteria produce."
+ },
+ "THE_ARGUMENT_AGAINST_THE_SPREAD_RULE_IS_REAL_AND_IS_NOT_BEING_USED_HERE": {
+  "the_argument": "max-minus-min is anti-monotone in n. Its expectation grows without bound as seeds are added (about 2.33 sd at n=5, 3.08 at n=20, 3.9 at n=100), so a criterion built on it gets HARDER to satisfy as more data arrives. A standard of evidence that penalises replication is not a standard of evidence.",
+  "corroborating_measurement_found_today": "the base arm's frame-band contrast lands at mean 10.0267 against spread 10.0259 in points -- it CLEARS by 0.0008, one part in 12,500 of the quantity -- while FAILING in raw gaps (0.0454 vs 0.0475). Amendment 3's conjunctive rule is what stops that fourth-decimal coin-flip from licensing a frame claim for an UNTRAINED model. The near-tie is evidence that the spread rule resolves on arithmetic noise at the margin.",
+  "why_it_is_recorded_and_not_applied": "this argument was assembled after the numbers. Applying it to Arm A would be using a post-hoc argument to overturn a pre-registered grade. Its correct use is PROSPECTIVE: it is the reason Arm B's bar does not inherit the spread rule. See wiki/glm_cds_cond_arm_b_bar_2026-12-13.json.",
+  "withdrawn_from_my_earlier_framing": "I previously offered 'the frame control separates vacuously for the untrained base under the sign standard' as an argument against the SIGN standard. That was mis-aimed, but my replacement for it was ALSO WRONG and is corrected here. I wrote that frame-shifted CDS scores worse than in-frame CDS 'for any model that has seen DNA at all'. Measured: the band decomposes into a model term plus a CONSTANT null offset of +0.0067 that every arm inherits because the two natural sets have different nulls. The bare arm's model term is NEGATIVE (-0.0020) -- it scores marginally BETTER on frameshifted sequence -- so its 5/5 positive band is entirely the offset. The correct conclusion is narrower and more useful: a positive band is not by itself evidence of frame sensitivity, and once the offset is removed the band DOES discriminate (base 0.0388 > finetuned 0.0194 > bare -0.0020). See wiki/glm_cds_cond_arm_b_bar_amendment_2026-12-13.json AMENDMENT_3."
+ },
+ "THE_PAIRED_T_IS_A_POST_HOC_DESCRIPTIVE_AND_NEVER_THE_GRADE": {
+  "what_was_computed": "a paired t on the per-seed differences, both units, every contrast",
+  "results": {
+   "attribution_finetuned_minus_bare_points": "mean 4.2789, t=4.63, p=0.0098",
+   "attribution_finetuned_minus_bare_gaps": "mean 0.0192, t=4.54, p=0.0105",
+   "positive_control_base_minus_finetuned_points": "mean 6.8805, t=3.73, p=0.0202",
+   "frame_band_finetuned_points": "mean 5.7827, t=5.81, p=0.0044",
+   "frame_band_base_points": "mean 10.0267, t=5.15, p=0.0068",
+   "frame_band_bare_points": "mean 1.0218, t=3.94, p=0.0169"
+  },
+  "status": "DESCRIPTIVE ONLY. Computed after the numbers, offered by neither the bar nor the user. It does NOT grade Arm A and is not cited as though it did.",
+  "what_it_is_good_for": "it is pilot data for sizing Arm B's bar, and it is the honest answer to 'how big is the dispersion really' for a reader who distrusts max-minus-min."
+ },
+ "WHAT_THE_FROZEN_BAR_LITERALLY_SAYS_ABOUT_ARM_B": {
+  "quoted_verbatim": "no gate decision is made. The cheap correction is to re-run Arm A with a reduced grid that fits, not to escalate to Arm B.",
+  "so_the_bar_does_NOT_say": "'Arm B is not warranted'. It declines to decide.",
+  "its_prescribed_remedy_is_VOID_ON_THE_FACTS": "the grid was not cut. All 30 of 30 cells completed, in 205.6 of 430 budget minutes, measured at 4.33 min per cell. There is nothing to reduce, so the one corrective action the bar names cannot be taken. The gate is simply undecided, and no further Arm A data can decide it: max-minus-min GROWS with n, so adding seeds moves the test away from clearing.",
+  "net": "the bar neither authorizes nor forbids Arm B. The decision falls to rules outside it."
+ },
+ "ARM_B_THEREFORE_RUNS": {
+  "decision": "RUN ARM B",
+  "the_pin_is_lifted_by_todays_message": "the standing pin was 'ok lets not close it but put a pin on it until we are further ahead. then we can do a full run at a later poin'. Today's message puts 'whether Arm B runs' inside the delegated technical call. I read that as lifting the pin, and I am saying so explicitly rather than inferring it silently -- if that reading is wrong, this is the sentence to correct.",
+  "every_standing_rule_points_the_same_way": {
+   "longer_path": "'if we are in doubt always take the longer path'. INDETERMINATE is doubt.",
+   "ladder_order": "'lets plan to run both, cheap first, expensive after, but run everything either on server1 or kaggle'. The cheap arm is done.",
+   "R6": "a declared arm dies only by its own executed evidence. Arm B has produced no number. Cancelling it because the cheap arm came back inconclusive is the 2026-07-09 defect verbatim.",
+   "R5_ceiling": "the arms ledger has cds-conditioning-matched-full-duration-arm-B as `planned`, which blocks the ceiling criterion. That block is discharged by RUNNING it, not by reasoning about it."
+  },
+  "what_would_have_been_the_failure": "declaring 'spread standard, therefore Arm B not warranted'. That kills the expensive arm on the cheap arm's inconclusive result, which is precisely what R6 forbids. It is also what this project's own result artifact said until today."
+ },
+ "ARM_A_CLAIM_SCOPE_CORRECTED": {
+  "the_omission": "every statement of Arm A's 4.44 percent has been made without its duration denominator.",
+  "measured": "the kernel's own explicit_step_cap note records from_steps 88287 to_steps 6792. So Arm A trained 6792 of 88287 scheduled steps = 7.7 percent, which at 58858 sequences and batch 2 is about 0.23 of ONE epoch of a 3-epoch schedule.",
+  "correct_scoping": "'conditioning closes 4.44 percent of codon headroom AT 6792 of 88287 steps (7.7 percent of the schedule, ~0.23 epochs)'. Unqualified, the figure reads as what conditioning buys, when it is what conditioning buys in the first quarter-epoch.",
+  "why_this_matters_for_arm_B": "it moves Arm B from a long-shot to the obvious next measurement. The duration question is not 'does a bit more training help a converged model' -- it is 'what happens over the remaining 92.3 percent of the schedule'.",
+  "what_must_NOT_be_cited_here": "the teacher-forced loss trace. The kernel pre-registered that a TF loss drop is not evidence about this readout, because the failure mode is exposure bias. It is cited neither for nor against Arm B."
+ }
+}

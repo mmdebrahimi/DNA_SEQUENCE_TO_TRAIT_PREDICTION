@@ -1,0 +1,99 @@
+{
+ "record": "glm-diffusion-step-sweep-v1",
+ "date": "2026-12-02",
+ "question": "Is the diffusion generator's 0.9574 distinguishability a property of the WEIGHTS or of the reverse-diffusion STEP COUNT?",
+ "why_this_runs_before_any_retrain": "The GC-cause probe located most of the sample-level GC error on the sampler side. If the step count also moves distinguishability, the first score under-measured the checkpoint and training is the wrong spend. This costs no training to settle.",
+ "what_varies": "ONLY the reverse-diffusion step count. Same checkpoint, same seed (0), same n (120), same length (150).",
+ "scoring_provenance": "the COMMITTED scorer scripts/glm_diffusion_first_score.py invoked as a subprocess per step count -- natural-window construction, fit/eval split, leak gate, Markov null, uniform control, instrument check and null-reproduction gate are all its, not reimplemented here. Any row whose Markov null failed to reproduce is REFUSED rather than reported.",
+ "reading_rule_fixed_before_numbers": {
+  "mode_of_record": "both",
+  "d_star_bar": 0.85,
+  "flatness_bar": 0.03,
+  "bar_rationale": "0.85 sits below the uniform-random control (0.9641) by more than the swept GC range and above the autoregressive LoRA arm (0.8058), so clearing it would place diffusion between noise and the incumbent. 0.03 is the scorer's own NULL_TOLERANCE plus slack.",
+  "rule": "d*<=0.85 and falling -> SAMPLER_WAS_THE_BOTTLENECK; d*>0.90 and range<=0.03 -> SAMPLER_EXONERATED_ON_DISTINGUISHABILITY; else PARTIAL_SAMPLER_EFFECT"
+ },
+ "checkpoint": {
+  "path": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\data\\glm_diffusion_ckpt\\latest.pt",
+  "step": 6000,
+  "config": {
+   "length": 150,
+   "d_model": 128,
+   "n_layers": 4,
+   "n_heads": 4,
+   "d_ff": 512,
+   "dropout": 0.1,
+   "seed": 0,
+   "vocab": 5,
+   "mask_id": 4,
+   "n_params_estimate": 806784
+  }
+ },
+ "step_counts": [
+  64,
+  256,
+  512,
+  1024
+ ],
+ "measured": {
+  "per_step": {
+   "64": {
+    "gc_sampled": 0.5399,
+    "distinguishability_by_mode_LOWER_IS_BETTER": {
+     "kmer": 0.9627,
+     "both": 0.9574
+    },
+    "samples_file": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\samples_steps64.txt",
+    "scorer_artifact": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\score_steps64.json"
+   },
+   "256": {
+    "gc_sampled": 0.5239,
+    "distinguishability_by_mode_LOWER_IS_BETTER": {
+     "kmer": 0.905,
+     "both": 0.905
+    },
+    "samples_file": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\samples_steps256.txt",
+    "scorer_artifact": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\score_steps256.json"
+   },
+   "512": {
+    "gc_sampled": 0.5256,
+    "distinguishability_by_mode_LOWER_IS_BETTER": {
+     "kmer": 0.9326,
+     "both": 0.9378
+    },
+    "samples_file": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\samples_steps512.txt",
+    "scorer_artifact": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\score_steps512.json"
+   },
+   "1024": {
+    "gc_sampled": 0.5235,
+    "distinguishability_by_mode_LOWER_IS_BETTER": {
+     "kmer": 0.9345,
+     "both": 0.9246
+    },
+    "samples_file": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\samples_steps1024.txt",
+    "scorer_artifact": "C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\wiki\\.step_sweep_work\\score_steps1024.json"
+   }
+  },
+  "curve_mode_of_record": {
+   "64": 0.9574,
+   "256": 0.905,
+   "512": 0.9378,
+   "1024": 0.9246
+  },
+  "recorded_first_score": {
+   "kmer": 0.9627,
+   "both": 0.9574
+  },
+  "recorded_uniform_control": {
+   "kmer": 0.9408,
+   "both": 0.9641
+  }
+ },
+ "verdict": "PARTIAL_SAMPLER_EFFECT",
+ "reading": "Best distinguishability 0.905, swept range 0.0328 from 64 to 1024 steps. The step count matters but does not account for the gap. Report the curve; do NOT convert it into a verdict about the generator family.",
+ "honest_limits": [
+  "ONE checkpoint at ONE training budget. This bounds how much of THIS model's gap the sampler explains; it is not a statement about masked diffusion as a family.",
+  "The committed sample file's own step count is not recorded in its artifact, so this sweep cannot reproduce that exact set -- it is internally controlled across its own step counts, not anchored to the committed file.",
+  "Saturation above ~150 steps is expected by construction (fewer than one position unmasked per step at length 150), so a flat 512-vs-1024 segment is the sampler running out of room rather than evidence about the weights.",
+  "A single seed per step count. The step effect is not separated from seed variance, so a range smaller than the first score's own tolerance should not be over-read."
+ ]
+}

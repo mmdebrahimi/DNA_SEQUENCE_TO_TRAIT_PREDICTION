@@ -1,0 +1,321 @@
+{
+  "schema": "fba-edit-constructibility-v1",
+  "date": "2026-12-29",
+  "model": "iML1515",
+  "regime": "anaerobic",
+  "question": "is any gene the shipped genome edits require deleting EXPERIMENTALLY ESSENTIAL in the regime the designs were computed in?",
+  "essentiality_source": "Orth et al. 2011 Mol Syst Biol 7:535 Supplementary Table 1, via dna_decode/fba/conditional_essentiality.py::load_labels (OWNER, not re-read)",
+  "essentiality_condition": "glucose_anaerobic",
+  "orth_gene_count": 1075,
+  "model_gene_count": 1516,
+  "orth_coverage_of_model": 0.7091,
+  "designs": {
+    "D-lactate (cheapest, 4 genes)": {
+      "target": "EX_lac__D_e",
+      "reactions": [
+        "PFL",
+        "ALCD2x"
+      ],
+      "committed_guaranteed": 10.09747,
+      "closers": [
+        {
+          "reaction": "PFL",
+          "minimal_genes": [
+            "b0902",
+            "b3951"
+          ],
+          "n_alternatives": 2
+        },
+        {
+          "reaction": "ALCD2x",
+          "minimal_genes": [
+            "b1241",
+            "b1478"
+          ],
+          "n_alternatives": 1
+        }
+      ],
+      "n_genes": 4,
+      "gene_verdicts": [
+        {
+          "gene": "b0902",
+          "gene_name": "pflA",
+          "in_orth": true,
+          "experimentally_essential_here": true,
+          "n_conditions_essential": 1,
+          "conditionally_essential": true,
+          "status": "BLOCKS_CONSTRUCTION"
+        },
+        {
+          "gene": "b3951",
+          "gene_name": "pflD",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        },
+        {
+          "gene": "b1241",
+          "gene_name": "adhE",
+          "in_orth": true,
+          "experimentally_essential_here": true,
+          "n_conditions_essential": 1,
+          "conditionally_essential": true,
+          "status": "BLOCKS_CONSTRUCTION"
+        },
+        {
+          "gene": "b1478",
+          "gene_name": "adhP",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        }
+      ],
+      "n_blocking": 2,
+      "n_not_covered": 0,
+      "model_growth_with_all_genes_deleted": 0.115879,
+      "verdict": "BLOCKED__A_REQUIRED_GENE_IS_EXPERIMENTALLY_ESSENTIAL"
+    },
+    "D-lactate (best flux, 6 genes)": {
+      "target": "EX_lac__D_e",
+      "reactions": [
+        "PFL",
+        "ALCD2x",
+        "PTAr"
+      ],
+      "committed_guaranteed": 13.42495,
+      "closers": [
+        {
+          "reaction": "PFL",
+          "minimal_genes": [
+            "b0902",
+            "b3951"
+          ],
+          "n_alternatives": 2
+        },
+        {
+          "reaction": "ALCD2x",
+          "minimal_genes": [
+            "b1241",
+            "b1478"
+          ],
+          "n_alternatives": 1
+        },
+        {
+          "reaction": "PTAr",
+          "minimal_genes": [
+            "b2297",
+            "b2458"
+          ],
+          "n_alternatives": 1
+        }
+      ],
+      "n_genes": 6,
+      "gene_verdicts": [
+        {
+          "gene": "b0902",
+          "gene_name": "pflA",
+          "in_orth": true,
+          "experimentally_essential_here": true,
+          "n_conditions_essential": 1,
+          "conditionally_essential": true,
+          "status": "BLOCKS_CONSTRUCTION"
+        },
+        {
+          "gene": "b3951",
+          "gene_name": "pflD",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        },
+        {
+          "gene": "b1241",
+          "gene_name": "adhE",
+          "in_orth": true,
+          "experimentally_essential_here": true,
+          "n_conditions_essential": 1,
+          "conditionally_essential": true,
+          "status": "BLOCKS_CONSTRUCTION"
+        },
+        {
+          "gene": "b1478",
+          "gene_name": "adhP",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        },
+        {
+          "gene": "b2297",
+          "in_orth": false,
+          "experimentally_essential_here": null,
+          "status": "NOT_COVERED__UNKNOWN_NOT_SAFE"
+        },
+        {
+          "gene": "b2458",
+          "gene_name": "eutI",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        }
+      ],
+      "n_blocking": 2,
+      "n_not_covered": 1,
+      "model_growth_with_all_genes_deleted": 0.115583,
+      "verdict": "BLOCKED__A_REQUIRED_GENE_IS_EXPERIMENTALLY_ESSENTIAL"
+    },
+    "hexanoate (only design, 5 genes)": {
+      "target": "EX_hxa_e",
+      "reactions": [
+        "ACALD",
+        "PTAr",
+        "LDH_D"
+      ],
+      "committed_guaranteed": 3.91252,
+      "closers": [
+        {
+          "reaction": "ACALD",
+          "minimal_genes": [
+            "b0351",
+            "b1241"
+          ],
+          "n_alternatives": 1
+        },
+        {
+          "reaction": "PTAr",
+          "minimal_genes": [
+            "b2297",
+            "b2458"
+          ],
+          "n_alternatives": 1
+        },
+        {
+          "reaction": "LDH_D",
+          "minimal_genes": [
+            "b1380"
+          ],
+          "n_alternatives": 1
+        }
+      ],
+      "n_genes": 5,
+      "gene_verdicts": [
+        {
+          "gene": "b0351",
+          "gene_name": "mhpF",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        },
+        {
+          "gene": "b1241",
+          "gene_name": "adhE",
+          "in_orth": true,
+          "experimentally_essential_here": true,
+          "n_conditions_essential": 1,
+          "conditionally_essential": true,
+          "status": "BLOCKS_CONSTRUCTION"
+        },
+        {
+          "gene": "b2297",
+          "in_orth": false,
+          "experimentally_essential_here": null,
+          "status": "NOT_COVERED__UNKNOWN_NOT_SAFE"
+        },
+        {
+          "gene": "b2458",
+          "gene_name": "eutI",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        },
+        {
+          "gene": "b1380",
+          "gene_name": "ldhA",
+          "in_orth": true,
+          "experimentally_essential_here": false,
+          "n_conditions_essential": 0,
+          "conditionally_essential": false,
+          "status": "deletable"
+        }
+      ],
+      "n_blocking": 1,
+      "n_not_covered": 1,
+      "model_growth_with_all_genes_deleted": 0.091548,
+      "verdict": "BLOCKED__A_REQUIRED_GENE_IS_EXPERIMENTALLY_ESSENTIAL"
+    }
+  },
+  "honest_limits": [
+    "Orth covers 1,075 of 1,516 model genes (70.9%). `pta` (b2297) is NOT covered -- recorded as NOT_COVERED__UNKNOWN_NOT_SAFE, never as deletable. The two are deliberately not collapsed.",
+    "Single-gene essentiality only. A COMBINATION of individually-deletable genes can still be lethal (synthetic lethality); untested here, and every design deletes 4-6 genes at once.",
+    "'Deletable' means the single knockout GREW in Orth's screen -- not that the strain is easy to build, stable, or free of regulatory, burden or toxicity effects.",
+    "Orth's essentiality screen did not force product formation; the designs do. A gene dispensable for growth alone could still be required once flux is forced through the product.",
+    "The escapes named above are NOT evaluated. Calling a design 'blocked' is scoped to deletion-only construction in this condition.",
+    "Model growth after deletion is the model's own number and is on the WRONG side of a known discrepancy for two of these genes; it is reported for the contrast, not as support."
+  ],
+  "HEADLINE": "ALL THREE shipped genome-edit designs require deleting at least one gene that is EXPERIMENTALLY ESSENTIAL in exactly the regime the designs were computed in (minimal M9 glucose, anaerobic), and NO alternative gene set avoids it. The blocking genes are pflA (b0902) and pflB (b0903) for PFL, and adhE (b1241) for both ALCD2x and ACALD.",
+  "NO_ESCAPE__EXHAUSTIVE_NOT_MINIMAL": {
+    "why_this_check": "a minimal closer is NOT unique, so a blocked gene could have been an arbitrary choice rather than a structural fact. Checked EVERY subset of each reaction's NON-essential genes, not just the minimal ones.",
+    "PFL": {
+      "gpr_genes": 6,
+      "essential_among_them": [
+        "pflA",
+        "pflB"
+      ],
+      "non_essential_available": 4,
+      "any_size_essential_free_closer": "NONE -- exhaustive over all 15 subsets"
+    },
+    "ALCD2x": {
+      "gpr_genes": 2,
+      "essential_among_them": [
+        "adhE"
+      ],
+      "non_essential_available": 1,
+      "any_size_essential_free_closer": "NONE"
+    },
+    "ACALD": {
+      "gpr_genes": 2,
+      "essential_among_them": [
+        "adhE"
+      ],
+      "non_essential_available": 1,
+      "any_size_essential_free_closer": "NONE"
+    },
+    "PTAr": {
+      "essential_free": true,
+      "closer": [
+        "b2297 pta",
+        "b2458 eutD"
+      ]
+    },
+    "LDH_D": {
+      "essential_free": true,
+      "closer": [
+        "b1380 ldhA"
+      ]
+    }
+  },
+  "THREE_INDEPENDENT_CORROBORATIONS": {
+    "1_the_source_paper_already_disagrees": "both blocking genes sit in the 48 genes that Orth's OWN iJO1366 FBA calls NON-essential while the experiment calls them essential anaerobically. This is a documented, pre-existing model-vs-experiment discrepancy in the source, not an artefact of this setup.",
+    "2_the_biology_is_textbook": "anaerobic glucose fermentation in E. coli requires pyruvate formate-lyase (pfl) and AdhE for redox balance; a strain lacking both cannot ferment glucose.",
+    "3_the_essentiality_is_CONDITION_SPECIFIC": "pflA and adhE are each essential in exactly 1 of Orth's 4 media -- the anaerobic one -- and dispensable in all three aerobic conditions. They are not generically essential genes, which is why a generic essentiality filter would not have caught this."
+  },
+  "THE_MECHANISM__COUPLING_AND_LETHALITY_SHARE_A_CAUSE": "The designs work BECAUSE they close the competing fermentation routes, and those routes are exactly what E. coli needs in order to grow anaerobically on glucose. So the property that makes the product obligatory is the same property that makes the strain non-viable. This is NOT a fixable defect in the search -- it is a consequence of forcing a fermentation product by closing fermentation. FBA predicts the cell reroutes (model growth 0.0915-0.1159 after all deletions); the experiment says it does not.",
+  "WHAT_THIS_DOES_AND_DOES_NOT_SAY": {
+    "does": "the three designs cannot be built by GENE DELETION ALONE under THIS condition, and no choice of gene set changes that.",
+    "does_NOT": "it does not say the strains are impossible. Standard escapes exist and NONE is evaluated here: aerobic pre-growth then an anaerobic shift, inducible or tunable knock-down instead of deletion, a different carbon source, or a complementing route added rather than removed.",
+    "relation_to_the_record": "CLAUDE.md already states the designs are 'a STOICHIOMETRIC prediction and a HYPOTHESIS FOR THE BENCH, never a validated strain' and names constructibility among the things FBA does not model. This does not contradict the record -- it DISCHARGES that caveat with a measurement instead of leaving it as prose."
+  },
+  "verdict_overall": "ALL_THREE_DESIGNS_BLOCKED_FOR_DELETION_ONLY_CONSTRUCTION_IN_THIS_CONDITION"
+}

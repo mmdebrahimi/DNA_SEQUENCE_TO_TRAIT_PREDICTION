@@ -1,0 +1,73 @@
+{
+  "_schema": "atlas-vs-fixed-features-on-one-ceiling-v1",
+  "date": "2026-12-30",
+  "WHAT_THIS_IS": "Places the FROZEN PromoterAtlas-embedding arm -- raw and composition-adjusted -- on the SAME fraction-of-ceiling scale the 2026-10-08 tile-headroom gate already used for four fixed-feature arms. The scale existed and was committed; the learned arm had never been put on it. No new compute: both inputs are committed artifacts.",
+  "COMMENSURABILITY_VERIFIED_NOT_ASSUMED": {
+    "why_it_was_in_doubt": "Two artifacts dated seven weeks apart, built by different scripts, could easily be on different splits or metrics -- and comparing them would then be the F9 failure (incommensurable metrics in one comparison).",
+    "the_shared_anchor": "Both carry a `gc` arm. Its PER-SEED values are BIT-IDENTICAL across the two: [0.3, 0.3151, 0.3073, 0.2917, 0.3191, 0.3347, 0.3091, 0.3191, 0.3133, 0.2747]. Same 44,106-tile cohort, same leave-peak-out splits, same 10 seeds, same metric.",
+    "verdict": "PASS"
+  },
+  "THE_F8_PROBLEM_AND_WHY_THE_COMPARISON_SURVIVES_IT": "The denominator 0.941 is the exact worked example of this project's own F8 rule (dna_decode/eval/preregistration.py): 'a pooled average over deciles whose own ceilings run 0.5013 to 0.9823'. So NO absolute 'percent of achievable signal' claim is sound here -- and the committed headroom artifact's four `fraction_of_ceiling` fields are themselves that breach. BUT the comparison survives, because every arm here is divided by the SAME number: a shared denominator cancels in a ratio, so the ORDERING and the RATIOS between arms are invariant to whether 0.941 is the right ceiling. Quote the RATIOS; do not quote any single fraction as 'percent of achievable'.",
+  "RESULT": {
+    "ceiling_denominator_shared_by_all_rows": 0.941,
+    "rows": [
+      {
+        "arm": "ATLAS raw",
+        "features": "learned",
+        "median": 0.5076601683784219,
+        "frac": 0.5394900832926907
+      },
+      {
+        "arm": "ATLAS adj k=4",
+        "features": "learned",
+        "median": 0.40611667246440114,
+        "frac": 0.4315798857219991
+      },
+      {
+        "arm": "gc",
+        "features": 1,
+        "median": 0.3112,
+        "frac": 0.3307
+      },
+      {
+        "arm": "gc_posgc",
+        "features": 11,
+        "median": 0.3044,
+        "frac": 0.3235
+      },
+      {
+        "arm": "dinuc_posgc",
+        "features": 26,
+        "median": 0.2797,
+        "frac": 0.2972
+      },
+      {
+        "arm": "gc_dinuc",
+        "features": 17,
+        "median": 0.2785,
+        "frac": 0.296
+      }
+    ],
+    "best_fixed_feature_arm": {
+      "name": "gc",
+      "n_features": 1,
+      "median": 0.3112
+    },
+    "atlas_raw_over_best_fixed": 1.631298741575906,
+    "atlas_composition_adjusted_over_best_fixed": 1.305002160875325
+  },
+  "FINDING": "A LEARNED REPRESENTATION CLEARS EVERY FIXED-FEATURE ARM ON THIS SUBSTRATE, AND KEEPS MOST OF THE LEAD AFTER COMPOSITION IS REMOVED. All four fixed arms sit in a narrow band -- gc 0.3112, gc_posgc 0.3044, dinuc_posgc 0.2797, gc_dinuc 0.2785 -- while the atlas scores 0.5077 raw and 0.4061 after 256 compositional features are partialled out. That is 1.631x the best fixed arm raw and still 1.305x composition-adjusted. Note the direction inside the fixed arms: adding features made them WORSE (1 feature beats 26), which is what the headroom gate's NO_POSITIONAL_HEADROOM verdict recorded.",
+  "WHAT_THIS_DOES_NOT_OVERTURN": [
+    "It does NOT overturn NO_POSITIONAL_HEADROOM. That gate asked a NARROWER question -- does adding POSITION to COMPOSITION buy anything -- and answered no (position gain -0.0068 against a 0.02 bar). Nothing here adds position to composition.",
+    "It does NOT say a CONV ENCODER would work. The atlas is a PRETRAINED transformer embedding scored through a ridge; the gate's `recommend_user_ratification_before_cnn` concerns an encoder TRAINED HERE. A pretrained representation clearing fixed features is not evidence that a from-scratch conv encoder would -- different arm, different cost, untested.",
+    "It does NOT make the atlas a good predictor in absolute terms -- see the F8 note; no 'percent of achievable' claim is licensed by this denominator."
+  ],
+  "WHY_IT_STILL_MATTERS": "The headroom gate's pessimism was measured entirely on FIXED features, and its four arms agree with each other inside 0.033. The one LEARNED arm on the same cohort sits 1.3x to 1.6x above all of them. So 'fixed features top out around 0.31 here' is a statement about fixed features, not about the substrate -- which is this project's own standing lesson that a proxy's failure is not the claim's failure.",
+  "honest_limits": [
+    "ONE learned arm, not a class. A single pretrained embedding beating four fixed arms bounds nothing about learned representations in general.",
+    "The atlas arm is FROZEN embeddings plus a ridge -- no encoder was trained on this task, so this says nothing about fine-tuning (whose own figures are a different quantity, median(final) 0.6316).",
+    "The composition adjustment is linear-on-ranks and covers k<=4 only, so the 0.4061 is an UPPER bound on what survives a stricter compositional control.",
+    "All rows are medians over 10 splits of ONE cohort: split variance only, not cohort or assay variance.",
+    "The fixed-arm numbers are READ FROM the committed artifact, not recomputed here; only the gc anchor was re-verified (and it matched bit-for-bit)."
+  ]
+}

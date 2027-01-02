@@ -1,0 +1,45 @@
+{
+  "schema": "fba-zero-margin-cap-v1",
+  "date": "2026-12-29",
+  "question": "A passed membership check does not prove members survive build_candidate_pool's filters, which run afterwards. Do they?",
+  "RESULT": {
+    "hexanoate_cap48": {
+      "pool_kept": "48 of 48",
+      "product_essential": 0,
+      "lethal": 0,
+      "absent": 0,
+      "members": {
+        "ACALD": "in_top48 KEPT",
+        "ACKr": "in_top48 KEPT",
+        "LDH_D": "in_top48 KEPT",
+        "PTAr": "in_top48 KEPT"
+      },
+      "verdict": "ALL MEMBERS SURVIVE -- the filters drop NOTHING at this cap"
+    },
+    "d_lactate_cap72": {
+      "pool_kept": "72 of 72",
+      "product_essential": 0,
+      "lethal": 0,
+      "absent": 0,
+      "members": {
+        "ACALD": "KEPT",
+        "ACKr": "KEPT",
+        "PFL": "KEPT",
+        "PPC": "KEPT",
+        "PTAr": "KEPT",
+        "ALCD2x": "in_top72=False -- NOT PRESENT TO BE FILTERED"
+      },
+      "verdict": "five of six survive; the sixth never entered the top-72 in THIS run although the probe one step earlier ranked it EXACTLY 72"
+    }
+  },
+  "A_HYPOTHESIS_I_PUBLISHED_NOTHING_ON_BECAUSE_MEASUREMENT_KILLED_IT": "my first reading was the tie defect that retired flux ranking: capacity ties, sorted() breaks ties by input order, and the candidates come from a set, so the rank floats. **REFUTED.** Across 6 shuffled input orders ALCD2x ranks **72 every time**, the sufficient cap is **72 every time**, and only **3** reactions tie at its 20.0000 value. Capacity has 131 distinct values over 975 candidates against flux's 429-way tie, and its zero-capacity tie is 258 of 975 (26.5%) versus flux's 70.7%. A deterministic (-capacity, id) tiebreak gives the same 72. So this is NOT the flux defect recurring, and saying so would have been the third tie story in a row -- a pattern I was primed to see.",
+  "THE_ACTUAL_MECHANISM__A_SUFFICIENT_CAP_IS_BY_CONSTRUCTION_A_ZERO_MARGIN_CAP": "ALCD2x's rank is 72 and the smallest sufficient cap is 72 -- the SAME NUMBER, necessarily, because the cap is DEFINED as the worst member's rank. So the worst member always sits exactly on the boundary with zero slack, and any run-to-run jitter of a single position drops it. 'Smallest sufficient cap' is therefore the one cap guaranteed to be fragile, and it is fragile for every target by construction, not by bad luck. Hexanoate is unaffected only because all four of its members sit at 35-48 inside a cap of 48 -- LDH_D is ALSO its boundary member, so that target has the same latent fragility and simply did not trip it here.",
+  "THE_FIX_IS_A_MARGIN_NOT_A_TIEBREAK": "a deterministic tiebreak does not help, as measured -- it returns the identical 72. What a boundary member needs is HEADROOM: take the sufficient cap and add slack. The cost is modest because subsets grow as the cube: lactate 72 -> 80 moves 62,268 -> 85,400 [CORRECTED: published as 85,560, an arithmetic error] subsets (~145 -> ~200 min), hexanoate 48 -> 56 moves 18,472 -> 29,316 [CORRECTED: published as 28,840, an arithmetic error] (~43 -> ~67 min). That is the price of a cap that cannot silently lose its own worst member.",
+  "WHAT_THE_HEXANOATE_RESULT_SETTLES": "all three members of the recorded hexanoate design are in the cap-48 pool AND survive every filter (nothing was dropped at all), and the reach-sufficiency falsifier already showed that exact subset yields a coupled design at min 3.91252 / growth 0.091548. So the cap-48 outcome is now ENTAILED BY TWO MEASUREMENTS rather than probable, which LOWERS the value of spending ~43 min of server2 time to observe it. Row 728's framing -- 'what remains is to pay the cost' -- is therefore wrong twice over: capacity is not a failed ranking, and the run it recommended buying is the one that would confirm something already composed from evidence in hand.",
+  "HONEST_LIMITS": [
+    "The cross-run disagreement itself is NOT fully diagnosed. Input-order ties are excluded by measurement; what remains untested is whether capacity VALUES differ slightly across processes (LP degeneracy) or whether set iteration under a different hash seed shifts the boundary. Both are consistent with a one-position jitter; neither was isolated.",
+    "The margin sizes (+8) are asserted, not derived -- nothing measures how large the jitter can be.",
+    "Two targets, one model, one condition, one growth floor.",
+    "The subset counts are arithmetic from a measured 0.14 s per subset, not timed runs."
+  ]
+}

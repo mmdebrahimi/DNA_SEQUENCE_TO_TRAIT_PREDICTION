@@ -1,0 +1,182 @@
+{
+  "status": "RATIFIED",
+  "RATIFICATION": {
+    "date": "2026-12-21",
+    "user_words_verbatim": "I accept it",
+    "what_was_ratified": "The arrangement recommended in this file and restated to the user as: n=34 unexposed seeds as the PRIMARY, n=45 as a DECLARED SECONDARY, both emitted from ONE run, both declared before either number is seen.",
+    "FROZEN_BEFORE_ANY_NUMBER_WAS_SEEN": "This block is committed in its own commit, before the grader was run on the real grids. That ordering is the whole content of the pre-registration claim; if it were written afterwards it would be worthless.",
+    "direction_of_the_contrast": "l3_88287 MINUS base. Positive favours l3 (the trained checkpoint).",
+    "graded_mode": "codon (PRIMARY_MODE; the same mode the n=45 gate reconciled)",
+    "minuend_grid": "wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json",
+    "subtrahend_grid": "wiki/glm_cds_base_n45_grid_2026-12-21.json",
+    "primary_seeds_n": 34,
+    "primary_definition": "the 45 fresh seeds MINUS the 11 with any prior base exposure",
+    "excluded_from_primary_because_exposed": [
+      23,
+      29,
+      31,
+      199,
+      211,
+      223,
+      227,
+      229,
+      233,
+      239,
+      241
+    ],
+    "secondary_seeds_n": 45,
+    "secondary_status": "DECLARED SECONDARY, not a fallback. Reported whatever the primary says.",
+    "bounds_inherited_unchanged": {
+      "EQUIV_POINTS": 3.0,
+      "EQUIV_GAP": 0.0135,
+      "ALPHA": 0.05
+    },
+    "THE_EXACT_COMMAND": "uv run python scripts/grade_cds_duration_nway.py --fresh wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json --fresh-subtrahend wiki/glm_cds_base_n45_grid_2026-12-21.json --minuend l3_88287 --subtrahend base --drop-seed 23 --drop-seed 29 --drop-seed 31 --drop-seed 199 --drop-seed 211 --drop-seed 223 --drop-seed 227 --drop-seed 229 --drop-seed 233 --drop-seed 239 --drop-seed 241 --drop-reason \"exposed: a base arm_done line for this seed appeared in the session transcript\"",
+    "what_is_NOT_pre_registered": "The 34/11 split itself was chosen AFTER the exposure happened, from a measurement of which cells were read. The primary's CELLS are unread; the RULE that selected them is post-exposure. Both are true and both are stated.",
+    "NOT_A_PRE_REGISTRATION_OF_THE_SECONDARY": "The n=45 figure includes 11 cells already read. It is disclosed, never described as pre-registered."
+  },
+  "record": "glm-cds-base-vs-l3-reporting-spec",
+  "date": "2026-12-20",
+  "WHAT_THIS_IS_AND_IS_NOT": {
+    "is": "A drafted reporting specification for the base-vs-l3_88287 contrast, written so the user can ratify or redirect it in one read. It is Soraya's draft of a technical document; the ACCEPTANCE BAR it proposes is a user authority call.",
+    "is_not": [
+      "Frozen. No sha256 is stamped, no lock manifest references it, and no script reads it.",
+      "Wired. scripts/grade_cds_duration_nway.py does not consult this file. Grading still requires an explicit invocation.",
+      "A grade. No base cell value is read or quoted anywhere in this document. The 45 base cells remain ungraded.",
+      "A prediction. Every threshold below is stated as a function of the sd that will be observed. Nothing here says where the interval will land."
+    ],
+    "why_it_is_a_draft_and_not_frozen": "Freezing an acceptance bar is the decision that determines what counts as a result. The user has asked for exactly one thing to be explicit in it (see THE_DISCLOSURE), and ratifying a bar is theirs. Soraya drafts; the user ratifies."
+  },
+  "THE_DISCLOSURE": {
+    "THIS_IS_THE_THIRD_ACCOUNT_AND_THE_FIRST_TWO_WERE_BOTH_WRONG": "Stated up front because the pattern matters more than the number: both earlier versions of this section were pushed as corrections and both were false, each caught from OUTSIDE this session. Do not treat this version as self-certified either.",
+    "attribution_of_the_phrase_that_governs_this_section": {
+      "phrase": "That must remain explicit.",
+      "CORRECTED_ATTRIBUTION": "Earlier labelled `user_instruction_verbatim`. That is NOT established. The phrase arrived inside a block the user PASTED relaying Codex Review 05; it is not present in .codex-cowork/codex.md as stored, and it is not confirmed to be the user's own wording. Treated as binding on this spec either way -- the user pasted it without disputing it -- but no longer asserted as their words."
+    },
+    "WHAT_WAS_ACTUALLY_SEEN_verbatim_from_ledger_row_58": "DISCLOSURE: I have now seen 6 of the 45 base model values, read incidentally from arm_done lines while grepping status, so any reporting spec can no longer claim to have been written before any base value was read.",
+    "why_both_earlier_versions_missed_it": {
+      "version_1_claimed": "Exposure is THREE fresh seeds (23, 29, 31), all CPU, and never reaches the graded cells.",
+      "why_version_1_was_false": "It counted base|cds|<seed> keys in committed wiki/*.json grids. The six values were read from arm_done lines in the RUN LOG -- not from any grid, and the n=45 grid is not in wiki/ at all. A committed-grid scan is structurally incapable of seeing log-read values. It answered a question nobody asked.",
+      "version_2_claimed": "The string 'six' appears in no artifact, no ledger row and no mailbox file.",
+      "why_version_2_was_false": "The grep patterns were 'six of', '6 of 45', 'six base' and 'six of forty'. The actual wording is 'six values' and '6 of the 45', so every pattern missed. It is in ledger row 58 as a first-person disclosure, in .codex-cowork/codex.md line 13 ('Ledger row 58 records prior access to six values'), and in my OWN reply at .codex-cowork/claude.md line 17. A negative grep result is evidence about the patterns, not about the corpus."
+    },
+    "THE_ESTABLISHED_ACCOUNT": {
+      "count": 6,
+      "of": 45,
+      "which_arm": "base, the n=45 GPU run -- these ARE the cells that would be graded.",
+      "source": "arm_done lines in the run log, read incidentally while grepping run status.",
+      "WHICH_SEEDS_IS_NOT_RECORDED": "Searched: no ledger row, artifact or mailbox file names the six seeds. Only seed 23 is independently identifiable, from the gate record's CPU_VS_GPU_DIVERGENCE_SEEDS_CORRECTED key ('a GPU value read incidentally from an arm_done line'). The other five are unidentified.",
+      "separately_and_additionally": "Four CPU cells in the probe-a grid at seeds 11, 23, 29, 31. Different device, different artifact."
+    },
+    "THE_CONSEQUENCE_THAT_CHANGES_THE_USERS_DECISION": "Option B -- primary on the 42 unseen fresh seeds -- is NOT IMPLEMENTABLE. It requires naming the 42, which requires knowing the 6, and the record does not. The only way to identify them is to re-read the arm_done lines in the run log, which is the exact act that caused the exposure and risks widening it past six. So the option this file previously RECOMMENDED cannot be executed as written.",
+    "REVISED_RECOMMENDATION_all_45_with_disclosure": "Primary on all 45 fresh seeds, carrying this disclosure. Reasons, in order. (1) Option B is unidentifiable, above. (2) Partial pre-registration cannot be recovered by excluding an unknown set; excluding 42 nameable-but-arbitrary seeds would LOOK like the disciplined choice while resting on a set chosen after exposure -- strictly worse than disclosing. (3) 6 of 45 is 13.3% of the cells and the direction of any bias is unknown, since the values were read without being compared to anything. (4) All 45 is the full-power estimate (half-width 1.3457 at the measured sd 4.4793), so the honest option is also the better-powered one. THIS REVERSES THIS FILE'S OWN EARLIER RECOMMENDATION.",
+    "what_this_costs_and_it_is_real": "The spec cannot claim to predate exposure to the cells it governs. It is a DISCLOSED-EXPOSURE reporting rule, not a pre-registration, and must not be described as one.",
+    "the_merge_hazard_is_untouched_by_any_of_this": "Seeds 23, 29 and 31 appear in BOTH grids under byte-identical keys whether or not their values were read or compared. That is why the grader now takes a second grid instead of merging.",
+    "FOURTH_AND_MEASURED_ACCOUNT_2026-12-21": {
+      "why_a_fourth": "The first three were all ARGUED from records. This one is MEASURED from the session transcript, which is where the exposure physically happened. It supersedes the count in every earlier version including the one committed hours ago.",
+      "method": "Scanned the session .jsonl for arm_done segments naming the base arm and extracted ONLY the seed integers and counts -- never line text, never a value. 124 transcript lines mention arm_done; 57 segments name base.",
+      "what_arm_done_carries_and_why_it_is_real_exposure": "kernel line 1937: note('arm_done', arm=..., natural_set=..., seed=..., model=got['model'][PRIMARY_MODE], null=got['null'][PRIMARY_MODE]). It carries model AND null AT THE GRADED MODE (codon). So each such line is an exposure of the graded value, not merely of a seed id. All 16 base seeds found carry a numeric model value.",
+      "MEASURED_RESULT": {
+        "distinct_base_seeds_with_an_arm_done_line": 16,
+        "published_among_them": [
+          7,
+          11,
+          13,
+          17,
+          19
+        ],
+        "note_on_published": "Excluded from the primary by standing rule regardless, so they cost nothing.",
+        "FRESH_SET_SEEDS_EXPOSED_n": 11,
+        "FRESH_SET_SEEDS_EXPOSED": [
+          23,
+          29,
+          31,
+          199,
+          211,
+          223,
+          227,
+          229,
+          233,
+          239,
+          241
+        ],
+        "certainly_n45_GPU_not_in_probe_a": [
+          199,
+          211,
+          223,
+          227,
+          229,
+          233,
+          239,
+          241
+        ],
+        "ambiguous_in_both_probe_a_and_n45": [
+          23,
+          29,
+          31
+        ],
+        "unexposed_fresh_seeds_n": 34
+      },
+      "WHY_ROW_58_SAID_SIX_AND_WAS_NOT_WRONG_WHEN_WRITTEN": "Row 58 recorded 6 as a point-in-time count and was accurate then. Exposure CONTINUED afterwards -- the tail seeds 199 to 241 look like a later status grep of the run's end -- and nothing updated the disclosure. THE LESSON IS THE SHAPE, NOT THE NUMBER: a disclosure written as a snapshot inside an ongoing session decays silently, because the act it describes can recur. The count must be re-measured at freeze time, which is what this section does.",
+      "THIS_REOPENS_OPTION_B_RATHER_THAN_CLOSING_IT": "The previous version said option B was unimplementable because the exposed seeds were unidentifiable. They ARE identifiable -- from the transcript, not from the records I searched. So option B is buildable TODAY with the existing --drop-seed / --drop-reason mechanism, which was rehearsed on twin grids carrying the real keys and yields PRIMARY (n=34 fresh seeds). Both of this file's earlier conclusions about option B -- 'recommended' then 'unimplementable' -- were reached without measuring the thing they turned on."
+    }
+  },
+  "THE_BAR": {
+    "units_are_BOTH_and_this_is_inherited_not_chosen": {
+      "EQUIV_POINTS": 3.0,
+      "EQUIV_GAP": 0.0135,
+      "source": "scripts/grade_cds_duration_nway.py lines 56-57, which carry the frozen bar at wiki/glm_cds_cond_arm_b_bar_amendment12_2026-12-15.json. NOT re-chosen here.",
+      "the_conjunction": "Equivalence requires the CI to lie entirely within +/-3.00 points AND entirely within +/-0.0135 gap. A points-only interval can satisfy its bound while the gap interval does not; treating either alone as settling the verdict is the error already retracted once in the n45 gate record."
+    },
+    "ALPHA": 0.05,
+    "test": "Paired, per seed, both units. Signed-rank passed method='exact'.",
+    "verdict_vocabulary": "Inherited verbatim from the existing grader: CLEARS_THE_STANDARD / REAL_BUT_WITHIN_THE_EQUIVALENCE_BOUND / INDETERMINATE_UNDERPOWERED, under both the literal and amended robustness rules. No new verdict string is introduced.",
+    "one_sided_alternative_is_DATA_CHOSEN_and_this_is_existing_behaviour": "Read from the code rather than assumed: signed_rank_p sets alt = 'greater' if the observed mean is >= 0 else 'less' (line 139). So the alternative follows the sign of the data. TWO CONSEQUENCES. First, the orientation of the contrast is NOT outcome-determinative -- grading base minus l3 or l3 minus base cannot by itself decide whether CLEARS is reachable, because the test adapts either way. Second, and the user should know it: an alternative chosen from the observed sign makes a nominally one-sided test behave closer to two-sided at the same alpha. That is EXISTING frozen behaviour inherited from the amended standard, not something this spec introduces, and it is recorded here rather than changed, because changing it would be a bar edit."
+  },
+  "THE_ONE_OPEN_CHOICE_FOR_THE_USER": {
+    "status": "LIVE AND WELL-POSED FOR THE FIRST TIME. Earlier versions posed it against a wrong exposure set.",
+    "option_A_all_45": {
+      "primary_n": 45,
+      "half_width_points": 1.3457,
+      "t_crit_df44": 2.0154,
+      "pre_registration": "NONE for 11 of the 45 cells; carries the disclosure instead.",
+      "command_shape": "no --drop-seed"
+    },
+    "option_B_34_unexposed": {
+      "primary_n": 34,
+      "half_width_points": 1.5629,
+      "t_crit_df33": 2.0345,
+      "pre_registration": "GENUINE: not one of these 34 cells has been read.",
+      "cost_vs_A": "half-width widens by 0.2172 points, from 1.3457 to 1.5629 -- both far inside the +/-3.00 equivalence bound, so neither option is disqualified on power.",
+      "command_shape": "--drop-seed for each of [23, 29, 31, 199, 211, 223, 227, 229, 233, 239, 241], with --drop-reason",
+      "mechanism_exists": "scripts/grade_cds_duration_nway.py --drop-seed/--drop-reason; rehearsed on twins at n=34, exit 0, and the guard refuses a drop with no reason."
+    },
+    "MY_RECOMMENDATION_under_delegation": "Option B as the PRIMARY and option A as a DECLARED SECONDARY, both emitted from one run. That is the only arrangement where the headline rests on cells nobody has read while the full-power estimate is still reported, and it costs 0.2172 points of half-width. Declaring A as secondary BEFORE seeing either is what keeps it honest; computing A first and B afterwards would not be.",
+    "WHAT_REMAINS_GENUINELY_THE_USERS": "Ratifying that arrangement, since it is an acceptance-bar choice. Proceeding under delegation on the recommendation above; redirect costs nothing because both numbers are reported."
+  },
+  "WHAT_IS_NEW_HERE_AND_THEREFORE_CHOSEN_POST_EXPOSURE": "Everything except the 34/11 split is inherited UNCHANGED from the frozen bar: EQUIV_POINTS 3.00, EQUIV_GAP 0.0135, ALPHA 0.05, PRIMARY_MODE 'codon', the published-seed exclusion, both verdict rules and every verdict string. The split is the one new element and it is chosen post-exposure; it is derived from a measurement of which cells were read, not selected to favour an outcome, and the alternative is reported beside it.",
+  "NO_PREDICTION_IS_MADE": {
+    "statement": "This document states thresholds as a function of the sd that will be observed and predicts nothing about where the interval will be centred.",
+    "why_it_says_so_explicitly": "An earlier version of the n45 gate record called INDETERMINATE 'the likeliest landing' and was struck the same day: the verdict inverts with whichever spread is borrowed, and a borrowed interval WIDTH says nothing about the interval's CENTRE. The three candidate spreads above are listed precisely so that no one of them can be presented as the expected one."
+  },
+  "HOW_TO_RUN_IT_ONCE_RATIFIED": {
+    "note": "Recorded for completeness. Nothing below has been run against real base cells.",
+    "invocation": "uv run python scripts/grade_cds_duration_nway.py --fresh <base grid> --fresh-subtrahend wiki/glm_cds_scoreonly_pooled_grid_2026-12-16.json --minuend base --subtrahend l3_88287 --drop-seed 11 --drop-reason \"published reconcile pin, absent from the base run\" --out wiki/glm_cds_base_vs_l3_grade_<date>.json",
+    "why_two_grids_and_not_a_merge": "The base arm and l3 were produced by different runs and live in different files. contrast() has always read each arm from its own grid; only main() passed one grid twice, which is what --fresh-subtrahend fixes. Keeping the arms in separate files means their '<arm>|<set>|<seed>' keys are never combined, so a same-named cell cannot be overwritten invisibly. That is why this is a second-grid argument rather than a merge.",
+    "do_NOT_pass_the_pooled_arguments": "--pooled-l1/--pooled-l3 render the duration contrast via the 'finetuned' arm of each file and cannot express base-vs-l3. As of 2026-12-20 the grader REFUSES that combination; before that fix it exited 0 and reported a figure computed from neither requested arm.",
+    "do_NOT_merge_in_the_probe_a_grid": "wiki/glm_cds_base_probe_a_grid_2026-12-19.json holds CPU base cells at seeds 11, 23, 29 and 31. Three of those are in the fresh 45 under byte-identical keys, so admitting that file substitutes CPU values for GPU ones invisibly.",
+    "outcome_neutrality_of_the_2026_12_20_grader_change": "Measured, and stated precisely rather than as 'byte-identical'. STDOUT for the published l3-vs-l1 invocation is byte-identical before and after. The --out JSON is ADDITIVE-ONLY: it gains exactly three keys (fresh_grid_subtrahend, dropped_seeds, drop_reason), no shared key differs, the per-seed points list is identical in order and value, and n_seeds is 45 both sides. Compared against b29943a7, not against prose."
+  },
+  "WHAT_THIS_SPEC_DOES_NOT_SETTLE": [
+    "Whether DURATION_CLOSES_THE_GAP_TO_BASE should be retired. Open since 2026-12-16 and still the user's call.",
+    "Whether the seven red tests are left red, re-emitted, or scoped.",
+    "Whether 75811625 should have been scoped to n != 5. Outcome-neutral for everything archived.",
+    "The variance-floor arm (retrain-variance-floor-seeded-replicates), which remains declared and unrun. A base-vs-l3 grade does not answer what the noise floor is, and clearing a floor never retires a sibling arm."
+  ],
+  "HONEST_LIMITS_OF_WHATEVER_THIS_GRADE_RETURNS": {
+    "THE_TRAINING_LEVEL_IS_n_EQUALS_1_AND_NO_SEED_COUNT_FIXES_IT": "l3_88287 is ONE training trajectory. Every seed in this grid is a SCORING seed on that one trajectory, so the interval -- at n=45 or n=34 -- describes how this contrast behaves across scoring noise, NOT across retraining. A clearing verdict therefore supports 'THIS trained checkpoint beats the untrained base', and does NOT support 'training a model this way beats not training it'. The second claim needs independent training replicates, which is a different arm.",
+    "the_retrain_floor_is_UNRESOLVED_and_the_usual_number_for_it_is_overstated": "wiki/glm_cds_duration_power_rootcause_2026-12-15.json, verbatim: '3.5472 at t=2.209 against the bar's own 2.776 threshold does not clear. Calling it an established retrain spread (as the retrospective did) overstates it.' So the floor is ONE UNRESOLVED DRAW, not a measured spread. Do not quote 3.55 as the retrain variance; quote it as a single non-clearing difference.",
+    "why_the_remedy_is_NOT_to_buy_retrain_replicates_here": "The same artifact's own proposal is verbatim: 'RE-SCORE the two ALREADY-SAVED adapters on more scoring seeds. Do NOT buy retrain replicates for the duration question.' That re-score IS the arm recorded measured at +4.5072, so the cheap route was taken and it worked. retrain-variance-floor-seeded-replicates stays PLANNED and LARGE-tier, and its own declaration says running it is a USER QUOTA DECISION rather than a technical call -- several full training runs, against Arm B's measured 14.53 h for one. It is NOT a prerequisite for this grade; it bounds how far the grade GENERALISES, which is why the limit is disclosed here instead of being bought.",
+    "what_this_limit_does_NOT_do": "It does not weaken the contrast as a measurement of these two checkpoints, and it is not a reason to withhold the grade. It is a scope statement about the sentence the result licenses."
+  }
+}

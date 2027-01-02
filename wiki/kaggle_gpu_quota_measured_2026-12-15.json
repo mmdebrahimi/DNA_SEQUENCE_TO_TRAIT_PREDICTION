@@ -1,0 +1,65 @@
+{
+ "record": "kaggle-gpu-quota-measured-2026-12-15",
+ "WHY_THIS_EXISTS": "Earlier today I told the user the quota headroom was '<= 12.06 h', derived by subtracting the four GPU runs this project can account for (17.94 h) from a 30 h weekly total, and I wrote into the frozen amendment that the figure 'cannot be tightened' because 'Kaggle exposes no quota endpoint'. BOTH halves were wrong. The endpoint exists (`kaggle quota` / `KaggleApi.quota_view()`), and the measured remaining is 9.28 h, not 12.06 -- 2.78 h LESS, in the unsafe direction. The 2.78 h is the uncounted smokes and probes I named but could not size.",
+ "A_SELF_CORRECTION_MADE_TWO_CALLS_LATER": "My FIRST read of this endpoint was also wrong and is recorded rather than quietly fixed. The raw API field `gpuQuota.totalTimeAllowed` is 21600 s, and I read that as a 6.00 h weekly total -- which would have meant the quota had been cut 5x and that block B was unpurchasable. The CLI resolves the same payload to total 30.00 h, so 21600 s is NOT the weekly total (it equals `minimumTimeAllowed`, consistent with a floor/grant field rather than the period allowance). `timeUsed` additionally serialises MALFORMED, with two decimal points ('74542.707169.0s'), so the raw object is a poor surface to parse. USE THE CLI's used/remaining/total, not the raw fields.",
+ "measured": {
+  "read_at": "2026-12-15T23:10:42.457056+00:00",
+  "route": "uv run kaggle quota (OAUTH, emanueleebrahimi) -- the SAME route wiki/kaggle_session_limits_2026-11-15.json used",
+  "verbatim": "GPU       20.72h  9.28h      30.00h  2026-12-19T00:00:00+00:00",
+  "gpu_used_h": 20.72,
+  "gpu_remaining_h": 9.28,
+  "gpu_total_h": 30.0,
+  "refresh_at": "2026-12-19T00:00:00+00:00",
+  "raw_api_fields_do_not_parse_cleanly": {
+   "has_ever_run": "True",
+   "is_pay_to_scale_enabled": "False",
+   "minimum_time_allowed": "1 day, 6:00:00",
+   "time_reserved": "0:00:00",
+   "time_used": "20:44:15.002253",
+   "total_time_allowed": "1 day, 6:00:00"
+  }
+ },
+ "WHAT_THE_COMMITTED_ARTIFACT_GOT_RIGHT": "wiki/kaggle_session_limits_2026-11-15.json is NOT stale on the total -- it reported 30.00 h and the total is still 30.00 h. Its honest-limit #0 says, verbatim, 'Re-read `kaggle quota` rather than quoting 30.00 h from this file', and its honest-limit #1 says six failed routes are 'evidence about six routes, not proof the figure is unobtainable'. Both were correct. The failure was that nothing re-read it for a month while usage climbed from 0.41 h to 20.72 h.",
+ "DECISION_THIS_SETTLES": {
+  "block_A_running": {
+   "cells": 48,
+   "cost_h": 4.05
+  },
+  "block_B": {
+   "cells": 44,
+   "cost_h": 3.75,
+   "verdict": "FITS",
+   "margin_after_both_h": 1.49,
+   "why": "9.28 remaining - 4.05 (A) - 3.75 (B) leaves about 1.48 h before the 2026-12-19 refresh. Tight but purchasable, and it was NOT purchasable under a 6.00 h misreading."
+  },
+  "base_arm_at_fresh_scoring_seeds": {
+   "cells": 45,
+   "cost_h": 3.82,
+   "verdict": "DOES NOT FIT THIS QUOTA WEEK",
+   "why": "3.46 h needed against about 1.48 h left after both blocks. It is REFRESH-GATED, not money-gated and not deprioritised -- it becomes purchasable on 2026-12-19 without any new decision."
+  }
+ },
+ "THE_REUSABLE_RULE": "A budget figure derived by SUBTRACTING known spend from a known total is an upper bound on remaining, and it errs in the UNSAFE direction by exactly the spend you could not account for. Fetch the balance; do not reconstruct it. And when six routes have failed, that is a fact about six routes -- retest the fetch per source rather than inheriting 'unobtainable'.",
+ "HONEST_LIMITS": [
+  "A point reading. Kaggle describes the GPU allowance as floating, so the total may differ in a later week; the refresh date is the only part that is a schedule rather than a reading.",
+  "The per-cell cost 4.54 min and the 25 min startup are measured from glm-cds-chain-l3, not from a score-only run. A score-only kernel skips training setup, so its startup may be lower; that would make both blocks cheaper than quoted, never dearer.",
+  "`timeReserved` reads 0 s while a job is RUNNING, so a live session's consumption is not reflected until it ends. The 9.28 h therefore does NOT yet net out block A."
+ ],
+ "RECHECK": {
+  "recheck_after": "2026-12-19",
+  "why": "This file is a BALANCE READING, the archetypal claim that decays -- the whole reason it exists is that the 2026-11-15 reading was quoted for a month while usage climbed from 0.41 h to 20.72 h. The refresh date IS the recheck date: on 2026-12-19 every number in `measured` is void and `DECISION_THIS_SETTLES` must be re-derived from a fresh `uv run kaggle quota`.",
+  "how": "uv run kaggle quota   # read used / remaining / total, not the raw API object",
+  "FIELD_NOT_HEADER_AND_WHY": "The repo's validity convention is an HTML comment (`<!-- recheck-after: ... -->`, scanned in the first 30 lines by doc_validity). That is STRUCTURALLY IMPOSSIBLE here: prepending it makes the file fail json.loads at char 0, verified. So this is a FIELD, and nothing currently reads it -- see HANDOFF_DOC_VALIDITY_DOES_NOT_COVER_JSON below. It is written anyway so a human reader sees the obligation and so the field is already in place if a JSON-side convention lands."
+ },
+ "HANDOFF_DOC_VALIDITY_DOES_NOT_COVER_JSON": {
+  "owner": "C:/my_skills/skills/soraya/scripts/doc_validity.py (the soraya SKILL, NOT this repo -- not patched here)",
+  "measured_2026-12-15": {
+   "wiki_md_files": 767,
+   "wiki_json_files": 990,
+   "ranker_call": "advance_ranker._attach_doc_validity_warning calls dv.sweep(root / 'wiki') with NO pattern argument, and sweep's signature defaults to pattern='*.md'",
+   "consequence": "the UNDECLARED DOCUMENT VALIDITY warning (undeclared 760/767) is computed over markdown ONLY. The 990 JSON sidecars are not scanned at all -- and in this repo the JSON side is where the NUMBERS live (every *_result_*.json, every provenance_disjoint_validation_*.json, the validation report card, this file). So the rail covers the PROSE and misses the MEASUREMENTS, which is the half that decays."
+  },
+  "why_widening_the_glob_is_NOT_the_fix": "A .json cannot carry the HTML-comment header (json.loads fails at char 0, tested). Widening the pattern would report all 990 as UNDECLARED with no reachable way to declare any of them -- turning a true warning into an unactionable one. A JSON-side convention needs a FIELD (e.g. a reserved `doc_status` / `measured_on` / `recheck_after` key) plus a parser branch on suffix.",
+  "evidence_this_gap_is_live": "the stale 2026-11-15 quota reading this very file corrects is a JSON artifact."
+ }
+}

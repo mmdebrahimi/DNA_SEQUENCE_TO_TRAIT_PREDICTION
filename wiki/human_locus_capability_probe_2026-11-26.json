@@ -1,0 +1,66 @@
+{
+  "record": "human-locus-capability-probe-v1",
+  "date": "2026-11-26",
+  "question": "Can the local lentiMPRA two-cell panel support a within-locus across-tissue conditioned statistic?",
+  "substrate": "Agarwal lentiMPRA, HepG2 and K562",
+  "summary": {
+    "n_shared_elements": 7321,
+    "n_tissues": 2,
+    "tissue_names": [
+      "HepG2",
+      "K562"
+    ],
+    "observations_per_shared_locus": {
+      "min": 2,
+      "median": 2,
+      "max": 2
+    },
+    "per_locus_tissue_counts": {
+      "2": 7321
+    },
+    "n_loci_meeting_min_n": 0,
+    "minimum_rows_per_locus": 30,
+    "cross_tissue_spearman": 0.8594580981030969,
+    "gc_mean": 0.5990183094492912,
+    "fold_overlap_cross_cell": {
+      "HepG2": {
+        "distinct_shared_folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "n_shared": 7321
+      },
+      "K562": {
+        "distinct_shared_folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "n_shared": 7321
+      }
+    },
+    "verdict": "WITHIN_LOCUS_SUBSTRATE_UNAVAILABLE",
+    "reading": "No 30-row-per-locus conditioned measurement is possible: the shared elements have exactly two tissue observations each."
+  },
+  "does_not_test": [
+    "A real multi-tissue panel",
+    "A within-locus learned predictor",
+    "Endogenous chromatin function",
+    "WTC11, because that join is not part of this two-cell probe"
+  ]
+}

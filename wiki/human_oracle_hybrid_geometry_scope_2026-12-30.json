@@ -1,0 +1,47 @@
+{
+  "schema": "human-oracle-hybrid-geometry-scope-v1",
+  "date": "2026-12-30",
+  "status": "SCOPE CORRECTION to my own arm, written WHILE the run is in flight and BEFORE its result landed",
+  "what_is_wrong": "wiki/human_oracle_hybrid_acceptance_bar.json, which I froze today, names NO SEQUENCE GEOMETRY. The run it governs (human-oracle-hybrid-v2) is on the FULL 230 nt as shipped, inherited from the 2026-11-01 eukaryotic arm so the reconcile anchor would hold. That is the geometry at which the 6-mer arm's advantage is a DOCUMENTED LIBRARY-CONSTRUCTION ARTEFACT.",
+  "how_it_was_found": "Not by review and not after the fact. Reading the DOWNSTREAM CONSUMER -- wiki/human_design_bar_2026-11-22.json, a frozen bar with no result -- to see what the judge question feeds.",
+  "the_prior_warning_I_did_not_read_before_freezing": {
+    "source": "wiki/human_design_bar_2026-11-22.json -> primary_geometry",
+    "verbatim": "The oracle scores HIGHER on the full 230 nt (HepG2 0.4929 vs 0.4598; K562 0.5302 vs 0.5086). The primary is kept at 200 nt anyway. The mechanism for the gap is that 6-mers spanning the adaptor/element junction act as a positional probe of the element edges -- library construction, not regulatory biology. Recorded so nobody later 'corrects' the primary toward the better number.",
+    "and_it_quantifies_the_cost": "Leaving them in inflated a distinguishability margin by up to 0.4296 (wiki/human_adaptor_probe_2026-11-21.json).",
+    "so_the_record_anticipated_exactly_this": "That sentence exists to stop a later session drifting the primary toward 230 nt because the number there looks better. I froze a bar at 230 nt without reading it."
+  },
+  "independently_re_verified_here_2026-12-30": {
+    "why_re_verified": "a recorded claim is not a measurement; the check costs seconds",
+    "HepG2": {"n": 61463, "flank5_distinct": 1, "flank5_share": 1.0, "flank3_distinct": 1, "flank3_share": 1.0},
+    "K562": {"n": 98332, "flank5_distinct": 1, "flank5_share": 1.0, "flank3_distinct": 1, "flank3_share": 1.0},
+    "flank5_sequence": "AGGACCGGATCAACT",
+    "flank3_sequence": "CATTGCGTGAACCGA",
+    "identical_across_both_cells": true,
+    "stripped_length": 200,
+    "reading": "Both flanks are ONE constant value in both cells. A 6-mer feature set at 230 nt therefore has access to 6-mers straddling two perfectly constant 15 nt blocks, which encode WHERE the element edge is. Constant positions carry zero natural variability, so they cannot characterise real sequence."
+  },
+  "what_the_running_230nt_arm_IS_and_IS_NOT": {
+    "is": "An internally-controlled comparison: both arms ran on IDENTICAL rows and identical published folds, and it reconciles against the 2026-11-01 incumbent, which is itself a 230 nt measurement. It answers the redundancy question AT THE GEOMETRY THE EUKARYOTIC ARM USED.",
+    "is_not": "The judge question for the design bar. That bar's PRIMARY geometry is element_200nt_adaptors_stripped, fixed on a-priori grounds, and 230 nt is explicitly its SECONDARY.",
+    "not_void": "A geometry scope limit is not a validity failure. Nothing about the 230 nt run is wrong; what would be wrong is reading it as the 200 nt answer.",
+    "the_concrete_contamination": "fold-1 measured kmer6 0.5928 vs conv 0.4826. Part of that 0.11 lead is the junction probe rather than regulatory signal. The size of that part is UNKNOWN until the 200 nt companion runs."
+  },
+  "REGISTERED_PREDICTION_before_the_200nt_run": {
+    "registered": "2026-12-30, before any 200 nt number exists",
+    "prediction": "The conv-minus-kmer6 gap NARROWS at 200 nt relative to 230 nt, in both cells, because part of kmer6's 230 nt edge is the constant-flank junction probe and stripping removes it.",
+    "falsified_if": "the gap is unchanged or WIDENS at 200 nt in both cells. That would mean the 6-mer's lead is regulatory k-mer content rather than the junction probe, and the documented mechanism does not account for it.",
+    "why_register_it": "The mechanism is already in the record, so a post-hoc 'as expected' would be unfalsifiable storytelling. Writing the direction down first makes it a test.",
+    "what_it_does_NOT_predict": "the HYBRID verdict. A narrower single-arm gap does not entail that the rank-average combination clears zero; those are different quantities and the primary stays the hybrid delta."
+  },
+  "actions_taken": [
+    "The frozen bar is left BYTE-UNCHANGED. Editing its predicates mid-run, after reading one fold, is exactly the failure its own design guards against.",
+    "The 230 nt run is allowed to finish. It is a real measurement at a real geometry and it carries the reconcile anchor; killing it would discard the only anchored arm.",
+    "A 200 nt companion is prepared on the design bar's PRIMARY geometry. Its reconcile is NOT APPLICABLE by construction -- no 200 nt conv incumbent exists -- so it must be reported as no_incumbent_at_this_geometry rather than scored as a reconcile failure.",
+    "Every number from the 230 nt run is to be reported WITH its geometry named, never bare."
+  ],
+  "honest_limits": [
+    "This correction does not establish how much of the 6-mer's 230 nt lead is artefactual. It establishes only that an artefact is present and documented, and that the size is unmeasured.",
+    "One fold of one cell informed the contamination statement. The per-fold spread across all 10 folds is not yet known.",
+    "The design bar it feeds has NO RESULT and no generator has been trained, so nothing downstream is currently mis-stated because of this -- the correction is preventive, not a retraction of a published claim."
+  ]
+}

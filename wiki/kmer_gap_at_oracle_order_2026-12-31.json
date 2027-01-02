@@ -1,0 +1,157 @@
+{
+  "record": "kmer-gap-at-the-oracles-order-v1",
+  "cell": "K562",
+  "n_per_band_each_side": 1920,
+  "orders": [
+    1,
+    4,
+    6
+  ],
+  "median_ratio_by_order": {
+    "1": 6.226,
+    "4": 4.039,
+    "6": 2.021
+  },
+  "by_order": [
+    {
+      "k": 1,
+      "by_band": [
+        {
+          "band": 0,
+          "distance": 0.01597,
+          "floor": 0.00257,
+          "ratio": 6.226
+        },
+        {
+          "band": 1,
+          "distance": 0.01466,
+          "floor": 0.00267,
+          "ratio": 5.498
+        },
+        {
+          "band": 2,
+          "distance": 0.01115,
+          "floor": 0.00278,
+          "ratio": 4.012
+        },
+        {
+          "band": 3,
+          "distance": 0.03766,
+          "floor": 0.00334,
+          "ratio": 11.29
+        },
+        {
+          "band": 4,
+          "distance": 0.01301,
+          "floor": 0.00146,
+          "ratio": 8.908
+        }
+      ],
+      "median_ratio": 6.226,
+      "mean_ratio": 7.187
+    },
+    {
+      "k": 4,
+      "by_band": [
+        {
+          "band": 0,
+          "distance": 0.06056,
+          "floor": 0.01859,
+          "ratio": 3.258
+        },
+        {
+          "band": 1,
+          "distance": 0.06245,
+          "floor": 0.014,
+          "ratio": 4.461
+        },
+        {
+          "band": 2,
+          "distance": 0.06589,
+          "floor": 0.01631,
+          "ratio": 4.039
+        },
+        {
+          "band": 3,
+          "distance": 0.09476,
+          "floor": 0.01371,
+          "ratio": 6.913
+        },
+        {
+          "band": 4,
+          "distance": 0.06744,
+          "floor": 0.02048,
+          "ratio": 3.293
+        }
+      ],
+      "median_ratio": 4.039,
+      "mean_ratio": 4.393
+    },
+    {
+      "k": 6,
+      "by_band": [
+        {
+          "band": 0,
+          "distance": 0.10835,
+          "floor": 0.05521,
+          "ratio": 1.962
+        },
+        {
+          "band": 1,
+          "distance": 0.11199,
+          "floor": 0.05541,
+          "ratio": 2.021
+        },
+        {
+          "band": 2,
+          "distance": 0.11378,
+          "floor": 0.05692,
+          "ratio": 1.999
+        },
+        {
+          "band": 3,
+          "distance": 0.14154,
+          "floor": 0.05746,
+          "ratio": 2.463
+        },
+        {
+          "band": 4,
+          "distance": 0.12738,
+          "floor": 0.05932,
+          "ratio": 2.147
+        }
+      ],
+      "median_ratio": 2.021,
+      "mean_ratio": 2.118
+    }
+  ],
+  "escalation_rule_fixed_in_advance": "k=6 median ratio > 2x the max of k=1 and k=4",
+  "verdict": "THE_GAP_IS_NOT_ORDER_SPECIFIC_UP_TO_THE_ORACLES_ORDER",
+  "floor_is": "two DISJOINT real subsamples of the same size as the generated side; one is the reference, the other measures real-vs-real distance at that n",
+  "what_this_does_NOT_say": "nothing about whether a longer run helps. It localises the composition deficit by order, or shows it is not localisable.",
+  "HYPOTHESIS_REFUTED": "the pre-registered hypothesis was that the composition gap would ESCALATE at k=6, the order the deployed oracle actually reads, since the committed probe had only tested k=1 and k=4. It does the opposite: median ratio to floor 6.21 at k=1, 3.26 at k=4, 1.96 at k=6. The gap is LARGEST at single-base composition and smallest at the oracle's own order.",
+  "THE_CAVEAT_THAT_BOUNDS_IT_and_it_is_not_small": {
+    "problem": "the floor inflates with k as well: 0.00257 -> 0.01859 -> 0.05521, a factor of 21 from k=1 to k=6, while the generated distance inflates only 6.8x. So the ratio compresses toward 1 PARTLY BY CONSTRUCTION.",
+    "consequence": "the test has less power at high k, and the declining trend must NOT be read as 'the generator is better at k=6'. What it supports is the weaker claim that the gap does not VISIBLY escalate at the oracle's order -- a 4096-dimensional profile from 1920 sequences is noisy enough that a real escalation could hide inside the floor.",
+    "what_survives_regardless": "the gap is present at EVERY order measured, between 2x and 6x its own floor."
+  },
+  "RECONCILING_IT_WITH_THE_94_PERCENT_GRADIENT": {
+    "apparent_contradiction": "the same generator matches the real GC gradient to 94% yet sits at 6.2x the floor on single-base composition. Those look incompatible.",
+    "resolution": "they are DIFFERENT quantities and both are true. The GRADIENT ACROSS bands matches to 94%; the ABSOLUTE composition WITHIN each band is off by up to +0.0372 (band 3), which is many floor-widths. A model can track the trend while sitting on a shifted, over-spread baseline.",
+    "per_band_offset": {
+      "0": 0.0174,
+      "1": -0.0095,
+      "2": 0.0031,
+      "3": 0.0372,
+      "4": 0.0138
+    },
+    "note": "checked rather than assumed; neither figure needed correcting once the quantities were separated."
+  },
+  "honest_limits": [
+    "the declining ratio is partly a floor-inflation artifact (see the caveat); low power at high k.",
+    "ONE checkpoint (run A's), ONE cell, generated side pooled from 8 draws of the same weights.",
+    "a frequency profile of any order says nothing about positional or motif structure.",
+    "the real side is the training folds the generator saw, so this is a reproduction check, not generalisation.",
+    "this localises the deficit by ORDER or fails to; it does not say what the oracle reads instead."
+  ]
+}

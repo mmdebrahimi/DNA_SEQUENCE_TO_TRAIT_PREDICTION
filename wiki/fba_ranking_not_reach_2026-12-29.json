@@ -1,0 +1,80 @@
+{
+  "schema": "fba-ranking-not-reach-v1",
+  "date": "2026-12-29",
+  "question": "Row 726 licensed ADAPTIVE REACH as the next derivation attempt. Is reach actually the binding constraint?",
+  "VERDICT": "NO__THE_RANKING_IS_THE_BINDING_CONSTRAINT_NOT_REACH",
+  "1_reach_DOES_reach_it": {
+    "hxa_candidate_set_by_depth": {
+      "1": 4,
+      "2": 54,
+      "3": 607,
+      "4": 1212
+    },
+    "LDH_D_first_appears_at_depth": 3,
+    "reading": "the rival hexanoate's winning design needs is INSIDE the depth-3 neighbourhood, so a deeper walk is not what was missing"
+  },
+  "2_but_flux_ranking_buries_it__and_is_NOT_EVEN_REPRODUCIBLE": {
+    "LDH_D_wild_type_flux": 0.0,
+    "candidates_tying_at_zero_flux": "429 of 607 (70.7%)",
+    "measured_flux_rank_in_two_independent_runs": [
+      470,
+      575
+    ],
+    "why_two_numbers_for_one_quantity": "429 candidates tie at exactly 0.0, so Python's STABLE sort breaks the tie by input order, and the input order differs between runs because the candidate set is built from a SET. The rank of a zero-flux reaction is therefore an artifact of iteration order, not a measurement. This is the same family as the already-recorded BLOSUM mid-rank lesson, where sorted()-order tie-breaking silently shifted a median.",
+    "reading": "flux-ranking is not merely weaker for latent rivals -- for them it returns a different answer each run"
+  },
+  "3_CAPACITY_ranking_sees_the_latent_rival": {
+    "LDH_D_capacity_FVA": 20.0,
+    "LDH_D_wild_type_flux": 0.0,
+    "rank_by_capacity": "54 of 607",
+    "rank_by_flux": "470 or 575 of 607 (non-reproducible)",
+    "candidates_tying_LDH_D_capacity": 2,
+    "zero_capacity_candidates_correctly_dropped": "155 of 607",
+    "cost": "2 LPs per candidate, 607 candidates, 61.6 s total",
+    "reading": "capacity asks what a reaction CAN carry rather than what it DOES carry, which is exactly the question a knockout poses. It moves the decisive rival from un-rankable to rank 54 and ties with only 2 others, so it discriminates where flux cannot."
+  },
+  "4_STILL_INSUFFICIENT_AT_CAP_14__AND_THE_REASON_IS_CONTAMINATION_NOT_DEPTH": {
+    "capacity_top_14": [
+      "SUCASPtpp",
+      "ICHORS_copy1",
+      "ALATA_L",
+      "ADK3",
+      "GLBRAN2",
+      "GLUABUTt7pp",
+      "ACOAD1fr",
+      "ACOAD1f",
+      "VALTA",
+      "SUCOAS",
+      "NDPK1",
+      "PPCSCT",
+      "ICHORS_copy2",
+      "VPAMTr"
+    ],
+    "reading": "the capacity top-14 is dominated by HIGH-TURNOVER reactions that are not carbon rivals for hexanoate at all -- ADK3 and NDPK1 are nucleotide kinases. They entered the depth-3 neighbourhood because walking three steps through non-cofactor metabolites still admits reactions that share a metabolite without competing for the target's carbon. So the next fix is a CARBON-RIVALRY filter on top of capacity ranking, NOT a bigger cap."
+  },
+  "5_THE_TRADE_IS_NOW_QUANTIFIED": {
+    "subsets_by_cap": {
+      "14": 469,
+      "20": 1350,
+      "40": 10700,
+      "54": 26289,
+      "60": 36050
+    },
+    "minutes_at_0.14s_per_subset": {
+      "14": 1.1,
+      "20": 3.2,
+      "40": 25.0,
+      "54": 61.3,
+      "60": 84.1
+    },
+    "smallest_cap_that_includes_LDH_D_under_capacity_ranking": 54,
+    "reading": "a cap of 54 would make hexanoate's design reachable by derivation alone, at about 26,289 subset evaluations and roughly 61 minutes. That is a real option with a measured price, not a wall -- but per this project's standing compute rule anything measured in minutes goes to server2 rather than this laptop."
+  },
+  "THE_ROOT_CAUSE_THIS_SHARES_WITH_AN_EARLIER_CORRECTION": "Ranking candidates by the UNPERTURBED flux distribution reasons about an INTERVENTION from the state before it. That is the same error already corrected on 2026-12-29 when 'headroom is an upper bound on what a design could add' was retracted -- knockouts REDIRECT flux, so a design's guaranteed minimum routinely exceeds the wild type's maximum. Both mistakes read the pre-intervention state as if it bounded the post-intervention one.",
+  "HONEST_LIMITS": [
+    "ONE target (hexanoate), ONE rival (LDH_D), ONE model, ONE condition. The capacity improvement is measured on a single decisive case.",
+    "Capacity here is a per-reaction FVA range at the wild-type objective, not under any knockout. A full knockout-conditional capacity would be far more expensive and is untested.",
+    "Rank 54 is capacity's rank among depth-3 candidates; it is not a claim that 54 is a stable number across targets.",
+    "No design was searched at cap 54 -- the 61-minute figure is an arithmetic projection from a measured 0.14 s per subset, not a timed run."
+  ]
+}

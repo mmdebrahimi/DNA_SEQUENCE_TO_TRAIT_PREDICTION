@@ -1,0 +1,25 @@
+{
+  "schema": "glm-ceiling-verdict-reading-v1",
+  "date": "2026-12-29",
+  "what_changed": "The ceiling criterion 'can GENERator-v2-prokaryote-1.2b-base beat an order-3 Markov chain at GENERATING bacterial DNA' moved from blocked:untried-arm to met, because its last planned arm (continue-l3-adapter-past-88287-steps) was found to have ALREADY RUN under a different name eight days earlier -- it is the duration curve's two l4 rungs, digest-verified as the same chain past 88,287 steps.",
+  "WHAT_met_DOES_NOT_MEAN": {
+    "it_does_not_mean_the_model_beats_base": "met is a BOOKKEEPING state: >=2 arms measured and none still planned. It says the arm set was run to exhaustion. It says NOTHING about which way the answer came out.",
+    "the_best_field_is_a_CROSS_SCALE_SORT_ARTIFACT": "ceiling_verdict reports best='cds-conditioning-matched-full-duration-arm-B' at 12.5921 by taking a numeric max over arm metrics. That arm's OWN evidence string forbids the comparison in two places: 'NOT comparable to the sibling arms metrics on this criterion' and 'MECHANICAL VERDICT INDETERMINATE_UNDERPOWERED ... the 5 seeds DISAGREE in sign ... It kills NOTHING and establishes NOTHING'. So the headline number is the largest value among quantities that are not on one scale.",
+    "the_only_WITHIN_SCALE_comparison": {
+      "source": "base-arm-at-fresh-scoring-seeds evidence, verbatim: 'COMPARABLE ONLY TO THE OTHER n=45 LEVELS ON THESE SAME SEEDS: base 9.2172 / l1_6792 5.8291 / l3_88287 10.3364'",
+      "base_0": 9.2172,
+      "best_finetuned_same_seeds": 10.3364,
+      "delta": 1.1192,
+      "resolution_floor_points": 1.97,
+      "resolvable": false,
+      "reading": "On the one comparison the evidence permits, the best fine-tuned rung exceeds the untrained base by 1.1192 points against a measured resolution floor of about 1.97 points. That is BELOW the floor: the two are not distinguishable by this instrument. The honest status of the project's central generative question is UNSEPARATED, not won."
+    }
+  },
+  "why_the_arm_sat_planned_for_eight_days": "It was declared 2026-12-21 as 'resume the saved l3 adapter (88,287 steps) and train further'. The duration curve ran 2026-12-27 and IS that continuation, but was recorded under the duration arm's name, so nothing connected the executed run to the declared arm. A declared arm and an executed run can be the same experiment under two names, and no mechanism here reconciles them.",
+  "the_arms_answer": "Continuing past 88,287 steps does NOT keep climbing: on the duration run's own scale l3_88287 = 11.295784 -> l4_118786 = 10.2945 -> l4_265948 = 7.1512, falling back toward and through that run's base_0 = 8.63.",
+  "LIMITS": [
+    "The 1.1192 delta is a difference of LEVELS, not a paired contrast with its own interval; it is quoted because it is the only same-seed comparison the arms' evidence allows, not because it is the best available statistic.",
+    "The l4 rungs inherit the n=1-trajectory caveat the arm's own declaration predicted.",
+    "ceiling_verdict's best-field behaviour is a property of a SHARED helper outside this repo; it is surfaced here, deliberately NOT patched."
+  ]
+}

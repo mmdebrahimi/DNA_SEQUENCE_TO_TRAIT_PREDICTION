@@ -1,0 +1,1686 @@
+{
+  "schema": "encode-rows-per-locus-on-elements-v1",
+  "date": "2026-11-29",
+  "question": "On REAL regulatory elements rather than evenly spaced coverage windows, does every locus still reach the bar's frozen rows-per-locus floor -- and therefore does the deployed global-refusal rule still return SCORED?",
+  "bar": {
+    "path": "wiki/regulatory_activity_acceptance_bar.json",
+    "sha256": "5ea5e8edc40edfec492ac156cc85c1c9c183983e895e0d5d36c6fc1a099a58c2",
+    "floor": 30,
+    "read_only": true
+  },
+  "locus_source": {
+    "path": "data/mpra_human/Table S3 - large-scale lib design.xlsx",
+    "sha256": "cc5164f62629a218d2d99485f220e9f4f29ccd4c8f7879003760b8163975fde3",
+    "sheet": "K562 large-scale",
+    "header_row_1based": 2,
+    "columns_read_by_name": [
+      "chr.hg38",
+      "start.hg38",
+      "stop.hg38"
+    ],
+    "sheet_note_row_1": "All coordinates are given for human genome build hg38 (elements of \"control\" type may have missing coordinates if they were synthetically designed).",
+    "coordinate_schema_pinned_by": "wiki/oracle_locus_w0_probe_2026-11-23.json"
+  },
+  "locus_sampling": {
+    "chromosomes": [
+      "chr1",
+      "chr2",
+      "chr7"
+    ],
+    "per_chromosome": 20,
+    "seed": 20261129,
+    "rule": "dedupe by (chrom,start,end), sort, then seeded sample per chromosome"
+  },
+  "locus_accounting": {
+    "n_data_rows": 243780,
+    "n_off_probed_chromosomes": 187064,
+    "n_duplicate_intervals_dropped": 28233,
+    "n_unparseable_rows": 338,
+    "n_distinct_intervals_available": {
+      "chr1": 11919,
+      "chr2": 10267,
+      "chr7": 5959
+    },
+    "width_bp": {
+      "modal": 200,
+      "min": 200,
+      "max": 221,
+      "mean": 200.001
+    }
+  },
+  "n_loci_probed": 60,
+  "n_tracks_attempted": 30,
+  "n_tracks_ok": 30,
+  "min_tracks_ok_required": 25,
+  "margin_above_floor": 0,
+  "assembly_rail": {
+    "n_tracks_compared": 30,
+    "declared_lengths": {
+      "chr1": 248956422,
+      "chr2": 242193529,
+      "chr7": 159345973
+    },
+    "chromosomes_with_disagreeing_lengths": {},
+    "consistent": true,
+    "what_this_does_not_prove": "identical lengths across tracks, and every element inside its chromosome, are NECESSARY for a single assembly and not SUFFICIENT: both are blind to an hg19 coordinate in the body of a chromosome. The matched-control contrast is the only check here with power against that, and it is a diagnostic, not a gate."
+  },
+  "floor_semantics": {
+    "floor": 30,
+    "n_loci_probed": 60,
+    "n_loci_clearing_floor": 60,
+    "n_loci_below_floor": 0,
+    "loci_clearing_floor": [
+      "chr1:12774753-12774953",
+      "chr1:179527198-179527398",
+      "chr1:183685204-183685404",
+      "chr1:203776745-203776945",
+      "chr1:204320523-204320723",
+      "chr1:20588857-20589057",
+      "chr1:210921396-210921596",
+      "chr1:214943161-214943361",
+      "chr1:224529019-224529219",
+      "chr1:225694187-225694387",
+      "chr1:226197060-226197260",
+      "chr1:230113433-230113633",
+      "chr1:24887961-24888161",
+      "chr1:27192844-27193044",
+      "chr1:42740139-42740339",
+      "chr1:51719222-51719422",
+      "chr1:53189144-53189344",
+      "chr1:76279140-76279340",
+      "chr1:87130247-87130447",
+      "chr1:89995044-89995244",
+      "chr2:10435289-10435489",
+      "chr2:11394010-11394210",
+      "chr2:130342117-130342317",
+      "chr2:138115762-138115962",
+      "chr2:15542401-15542601",
+      "chr2:16525366-16525566",
+      "chr2:169285630-169285830",
+      "chr2:196373369-196373569",
+      "chr2:204435182-204435382",
+      "chr2:239911674-239911874",
+      "chr2:30421814-30422014",
+      "chr2:59568498-59568698",
+      "chr2:59661898-59662098",
+      "chr2:59714098-59714298",
+      "chr2:59725098-59725298",
+      "chr2:59775098-59775298",
+      "chr2:60419898-60420098",
+      "chr2:60527898-60528098",
+      "chr2:62297310-62297510",
+      "chr2:96830136-96830336",
+      "chr7:105664956-105665156",
+      "chr7:127447422-127447622",
+      "chr7:127994113-127994313",
+      "chr7:134670150-134670350",
+      "chr7:135621339-135621539",
+      "chr7:142855000-142855200",
+      "chr7:149262039-149262239",
+      "chr7:149318103-149318303",
+      "chr7:23191153-23191353",
+      "chr7:29872772-29872972",
+      "chr7:3134751-3134951",
+      "chr7:4103708-4103908",
+      "chr7:44280361-44280561",
+      "chr7:50333349-50333549",
+      "chr7:51355010-51355210",
+      "chr7:6430239-6430439",
+      "chr7:73612760-73612960",
+      "chr7:74560192-74560392",
+      "chr7:76383204-76383404",
+      "chr7:95527519-95527719"
+    ],
+    "loci_below_floor": [],
+    "global_refusal_semantics": {
+      "rule": "any locus below the floor refuses the entire measurement",
+      "implemented_by": "dna_decode.eval.regulatory_metric.regulatory_association",
+      "verdict": "SCORED"
+    },
+    "filter_semantics": {
+      "rule": "loci below the floor are dropped; the remainder is scored",
+      "described_by": "the bar's honest_limits_fixed_in_advance: 'may reduce usable loci'",
+      "verdict": "SCORED",
+      "n_loci_scored": 60
+    }
+  },
+  "loci": [
+    {
+      "locus_id": "chr1:12774753-12774953",
+      "chrom": "chr1",
+      "start": 12774753,
+      "end": 12774953,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2098,
+      "across_track_median": 0.1081
+    },
+    {
+      "locus_id": "chr1:20588857-20589057",
+      "chrom": "chr1",
+      "start": 20588857,
+      "end": 20589057,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 4.2684,
+      "across_track_median": 1.4686
+    },
+    {
+      "locus_id": "chr1:24887961-24888161",
+      "chrom": "chr1",
+      "start": 24887961,
+      "end": 24888161,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.1551,
+      "across_track_median": 0.1049
+    },
+    {
+      "locus_id": "chr1:27192844-27193044",
+      "chrom": "chr1",
+      "start": 27192844,
+      "end": 27193044,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.5578,
+      "across_track_median": 0.2703
+    },
+    {
+      "locus_id": "chr1:42740139-42740339",
+      "chrom": "chr1",
+      "start": 42740139,
+      "end": 42740339,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 2.3635,
+      "across_track_median": 0.2252
+    },
+    {
+      "locus_id": "chr1:51719222-51719422",
+      "chrom": "chr1",
+      "start": 51719222,
+      "end": 51719422,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.4098,
+      "across_track_median": 0.3019
+    },
+    {
+      "locus_id": "chr1:53189144-53189344",
+      "chrom": "chr1",
+      "start": 53189144,
+      "end": 53189344,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2854,
+      "across_track_median": 0.1751
+    },
+    {
+      "locus_id": "chr1:76279140-76279340",
+      "chrom": "chr1",
+      "start": 76279140,
+      "end": 76279340,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 9.7539,
+      "across_track_median": 0.3679
+    },
+    {
+      "locus_id": "chr1:87130247-87130447",
+      "chrom": "chr1",
+      "start": 87130247,
+      "end": 87130447,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 9.7519,
+      "across_track_median": 1.4982
+    },
+    {
+      "locus_id": "chr1:89995044-89995244",
+      "chrom": "chr1",
+      "start": 89995044,
+      "end": 89995244,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 27.9054,
+      "across_track_median": 24.6776
+    },
+    {
+      "locus_id": "chr1:179527198-179527398",
+      "chrom": "chr1",
+      "start": 179527198,
+      "end": 179527398,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.1714,
+      "across_track_median": 0.1123
+    },
+    {
+      "locus_id": "chr1:183685204-183685404",
+      "chrom": "chr1",
+      "start": 183685204,
+      "end": 183685404,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.3116,
+      "across_track_median": 0.1549
+    },
+    {
+      "locus_id": "chr1:203776745-203776945",
+      "chrom": "chr1",
+      "start": 203776745,
+      "end": 203776945,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.196,
+      "across_track_median": 0.4407
+    },
+    {
+      "locus_id": "chr1:204320523-204320723",
+      "chrom": "chr1",
+      "start": 204320523,
+      "end": 204320723,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.7785,
+      "across_track_median": 0.5144
+    },
+    {
+      "locus_id": "chr1:210921396-210921596",
+      "chrom": "chr1",
+      "start": 210921396,
+      "end": 210921596,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.5827,
+      "across_track_median": 0.2175
+    },
+    {
+      "locus_id": "chr1:214943161-214943361",
+      "chrom": "chr1",
+      "start": 214943161,
+      "end": 214943361,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2098,
+      "across_track_median": 0.137
+    },
+    {
+      "locus_id": "chr1:224529019-224529219",
+      "chrom": "chr1",
+      "start": 224529019,
+      "end": 224529219,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2387,
+      "across_track_median": 0.1958
+    },
+    {
+      "locus_id": "chr1:225694187-225694387",
+      "chrom": "chr1",
+      "start": 225694187,
+      "end": 225694387,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.7274,
+      "across_track_median": 1.0804
+    },
+    {
+      "locus_id": "chr1:226197060-226197260",
+      "chrom": "chr1",
+      "start": 226197060,
+      "end": 226197260,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2064,
+      "across_track_median": 0.2023
+    },
+    {
+      "locus_id": "chr1:230113433-230113633",
+      "chrom": "chr1",
+      "start": 230113433,
+      "end": 230113633,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 10.2016,
+      "across_track_median": 2.8468
+    },
+    {
+      "locus_id": "chr2:10435289-10435489",
+      "chrom": "chr2",
+      "start": 10435289,
+      "end": 10435489,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2989,
+      "across_track_median": 0.2444
+    },
+    {
+      "locus_id": "chr2:11394010-11394210",
+      "chrom": "chr2",
+      "start": 11394010,
+      "end": 11394210,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 6.5458,
+      "across_track_median": 3.5657
+    },
+    {
+      "locus_id": "chr2:15542401-15542601",
+      "chrom": "chr2",
+      "start": 15542401,
+      "end": 15542601,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.1685,
+      "across_track_median": 0.0782
+    },
+    {
+      "locus_id": "chr2:16525366-16525566",
+      "chrom": "chr2",
+      "start": 16525366,
+      "end": 16525566,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2186,
+      "across_track_median": 0.1147
+    },
+    {
+      "locus_id": "chr2:30421814-30422014",
+      "chrom": "chr2",
+      "start": 30421814,
+      "end": 30422014,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 18.5071,
+      "across_track_median": 5.6298
+    },
+    {
+      "locus_id": "chr2:59568498-59568698",
+      "chrom": "chr2",
+      "start": 59568498,
+      "end": 59568698,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.3166,
+      "across_track_median": 0.1957
+    },
+    {
+      "locus_id": "chr2:59661898-59662098",
+      "chrom": "chr2",
+      "start": 59661898,
+      "end": 59662098,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2372,
+      "across_track_median": 0.1185
+    },
+    {
+      "locus_id": "chr2:59714098-59714298",
+      "chrom": "chr2",
+      "start": 59714098,
+      "end": 59714298,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.1908,
+      "across_track_median": 0.116
+    },
+    {
+      "locus_id": "chr2:59725098-59725298",
+      "chrom": "chr2",
+      "start": 59725098,
+      "end": 59725298,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2143,
+      "across_track_median": 0.1674
+    },
+    {
+      "locus_id": "chr2:59775098-59775298",
+      "chrom": "chr2",
+      "start": 59775098,
+      "end": 59775298,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2878,
+      "across_track_median": 0.1702
+    },
+    {
+      "locus_id": "chr2:60419898-60420098",
+      "chrom": "chr2",
+      "start": 60419898,
+      "end": 60420098,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2063,
+      "across_track_median": 0.0918
+    },
+    {
+      "locus_id": "chr2:60527898-60528098",
+      "chrom": "chr2",
+      "start": 60527898,
+      "end": 60528098,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.8767,
+      "across_track_median": 0.5133
+    },
+    {
+      "locus_id": "chr2:62297310-62297510",
+      "chrom": "chr2",
+      "start": 62297310,
+      "end": 62297510,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.424,
+      "across_track_median": 0.2918
+    },
+    {
+      "locus_id": "chr2:96830136-96830336",
+      "chrom": "chr2",
+      "start": 96830136,
+      "end": 96830336,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.7155,
+      "across_track_median": 0.3588
+    },
+    {
+      "locus_id": "chr2:130342117-130342317",
+      "chrom": "chr2",
+      "start": 130342117,
+      "end": 130342317,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 19.7999,
+      "across_track_median": 25.0166
+    },
+    {
+      "locus_id": "chr2:138115762-138115962",
+      "chrom": "chr2",
+      "start": 138115762,
+      "end": 138115962,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2631,
+      "across_track_median": 0.1282
+    },
+    {
+      "locus_id": "chr2:169285630-169285830",
+      "chrom": "chr2",
+      "start": 169285630,
+      "end": 169285830,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.8527,
+      "across_track_median": 0.3679
+    },
+    {
+      "locus_id": "chr2:196373369-196373569",
+      "chrom": "chr2",
+      "start": 196373369,
+      "end": 196373569,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.23,
+      "across_track_median": 0.7885
+    },
+    {
+      "locus_id": "chr2:204435182-204435382",
+      "chrom": "chr2",
+      "start": 204435182,
+      "end": 204435382,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2114,
+      "across_track_median": 0.12
+    },
+    {
+      "locus_id": "chr2:239911674-239911874",
+      "chrom": "chr2",
+      "start": 239911674,
+      "end": 239911874,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 3.2374,
+      "across_track_median": 0.9149
+    },
+    {
+      "locus_id": "chr7:3134751-3134951",
+      "chrom": "chr7",
+      "start": 3134751,
+      "end": 3134951,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2801,
+      "across_track_median": 0.1251
+    },
+    {
+      "locus_id": "chr7:4103708-4103908",
+      "chrom": "chr7",
+      "start": 4103708,
+      "end": 4103908,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.4057,
+      "across_track_median": 0.0935
+    },
+    {
+      "locus_id": "chr7:6430239-6430439",
+      "chrom": "chr7",
+      "start": 6430239,
+      "end": 6430439,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.5611,
+      "across_track_median": 0.3001
+    },
+    {
+      "locus_id": "chr7:23191153-23191353",
+      "chrom": "chr7",
+      "start": 23191153,
+      "end": 23191353,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.1422,
+      "across_track_median": 0.4889
+    },
+    {
+      "locus_id": "chr7:29872772-29872972",
+      "chrom": "chr7",
+      "start": 29872772,
+      "end": 29872972,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.8294,
+      "across_track_median": 0.1911
+    },
+    {
+      "locus_id": "chr7:44280361-44280561",
+      "chrom": "chr7",
+      "start": 44280361,
+      "end": 44280561,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.7581,
+      "across_track_median": 0.3827
+    },
+    {
+      "locus_id": "chr7:50333349-50333549",
+      "chrom": "chr7",
+      "start": 50333349,
+      "end": 50333549,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 7.8888,
+      "across_track_median": 0.3701
+    },
+    {
+      "locus_id": "chr7:51355010-51355210",
+      "chrom": "chr7",
+      "start": 51355010,
+      "end": 51355210,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.3202,
+      "across_track_median": 0.2203
+    },
+    {
+      "locus_id": "chr7:73612760-73612960",
+      "chrom": "chr7",
+      "start": 73612760,
+      "end": 73612960,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.3746,
+      "across_track_median": 0.266
+    },
+    {
+      "locus_id": "chr7:74560192-74560392",
+      "chrom": "chr7",
+      "start": 74560192,
+      "end": 74560392,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.3476,
+      "across_track_median": 0.1537
+    },
+    {
+      "locus_id": "chr7:76383204-76383404",
+      "chrom": "chr7",
+      "start": 76383204,
+      "end": 76383404,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.1044,
+      "across_track_median": 0.3923
+    },
+    {
+      "locus_id": "chr7:95527519-95527719",
+      "chrom": "chr7",
+      "start": 95527519,
+      "end": 95527719,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.998,
+      "across_track_median": 0.5982
+    },
+    {
+      "locus_id": "chr7:105664956-105665156",
+      "chrom": "chr7",
+      "start": 105664956,
+      "end": 105665156,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.3345,
+      "across_track_median": 0.2824
+    },
+    {
+      "locus_id": "chr7:127447422-127447622",
+      "chrom": "chr7",
+      "start": 127447422,
+      "end": 127447622,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2097,
+      "across_track_median": 0.1126
+    },
+    {
+      "locus_id": "chr7:127994113-127994313",
+      "chrom": "chr7",
+      "start": 127994113,
+      "end": 127994313,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.4603,
+      "across_track_median": 0.4328
+    },
+    {
+      "locus_id": "chr7:134670150-134670350",
+      "chrom": "chr7",
+      "start": 134670150,
+      "end": 134670350,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.1523,
+      "across_track_median": 0.8379
+    },
+    {
+      "locus_id": "chr7:135621339-135621539",
+      "chrom": "chr7",
+      "start": 135621339,
+      "end": 135621539,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 1.1064,
+      "across_track_median": 0.4948
+    },
+    {
+      "locus_id": "chr7:142855000-142855200",
+      "chrom": "chr7",
+      "start": 142855000,
+      "end": 142855200,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 5.2091,
+      "across_track_median": 1.8391
+    },
+    {
+      "locus_id": "chr7:149262039-149262239",
+      "chrom": "chr7",
+      "start": 149262039,
+      "end": 149262239,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 15.842,
+      "across_track_median": 10.2773
+    },
+    {
+      "locus_id": "chr7:149318103-149318303",
+      "chrom": "chr7",
+      "start": 149318103,
+      "end": 149318303,
+      "n_rows": 30,
+      "clears_floor": true,
+      "across_track_sd": 0.2535,
+      "across_track_median": 0.1141
+    }
+  ],
+  "degenerate_loci_zero_across_track_sd": [],
+  "matched_random_control": {
+    "n_matched_pairs_scored": 60,
+    "n_pairs_element_above_control": 46,
+    "fraction_element_above_control": 0.7667,
+    "element_median_of_medians": 0.2763,
+    "control_median_of_medians": 0.136,
+    "pairs": [
+      {
+        "locus_id": "chr1:12774753-12774953",
+        "control_id": "ctrl:chr1:60005415-60005615",
+        "n_tracks_shared": 30,
+        "element_median": 0.1081,
+        "control_median": 0.1406,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr1:20588857-20589057",
+        "control_id": "ctrl:chr1:189062854-189063054",
+        "n_tracks_shared": 30,
+        "element_median": 1.4686,
+        "control_median": 0.1672,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:24887961-24888161",
+        "control_id": "ctrl:chr1:211139753-211139953",
+        "n_tracks_shared": 30,
+        "element_median": 0.1049,
+        "control_median": 0.1534,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr1:27192844-27193044",
+        "control_id": "ctrl:chr1:64461667-64461867",
+        "n_tracks_shared": 30,
+        "element_median": 0.2703,
+        "control_median": 0.0837,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:42740139-42740339",
+        "control_id": "ctrl:chr1:130457157-130457357",
+        "n_tracks_shared": 30,
+        "element_median": 0.2252,
+        "control_median": 0.0474,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:51719222-51719422",
+        "control_id": "ctrl:chr1:152075314-152075514",
+        "n_tracks_shared": 30,
+        "element_median": 0.3019,
+        "control_median": 0.0923,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:53189144-53189344",
+        "control_id": "ctrl:chr1:218704790-218704990",
+        "n_tracks_shared": 30,
+        "element_median": 0.1751,
+        "control_median": 0.0876,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:76279140-76279340",
+        "control_id": "ctrl:chr1:49983481-49983681",
+        "n_tracks_shared": 30,
+        "element_median": 0.3679,
+        "control_median": 0.1129,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:87130247-87130447",
+        "control_id": "ctrl:chr1:58527599-58527799",
+        "n_tracks_shared": 30,
+        "element_median": 1.4982,
+        "control_median": 0.2191,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:89995044-89995244",
+        "control_id": "ctrl:chr1:240126074-240126274",
+        "n_tracks_shared": 30,
+        "element_median": 24.6776,
+        "control_median": 0.2164,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:179527198-179527398",
+        "control_id": "ctrl:chr1:178099414-178099614",
+        "n_tracks_shared": 30,
+        "element_median": 0.1123,
+        "control_median": 0.249,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr1:183685204-183685404",
+        "control_id": "ctrl:chr1:169843474-169843674",
+        "n_tracks_shared": 30,
+        "element_median": 0.1549,
+        "control_median": 0.1376,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:203776745-203776945",
+        "control_id": "ctrl:chr1:219159779-219159979",
+        "n_tracks_shared": 30,
+        "element_median": 0.4407,
+        "control_median": 0.2421,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:204320523-204320723",
+        "control_id": "ctrl:chr1:203507371-203507571",
+        "n_tracks_shared": 30,
+        "element_median": 0.5144,
+        "control_median": 1.8739,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr1:210921396-210921596",
+        "control_id": "ctrl:chr1:137740053-137740253",
+        "n_tracks_shared": 30,
+        "element_median": 0.2175,
+        "control_median": 0.0474,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:214943161-214943361",
+        "control_id": "ctrl:chr1:60125553-60125753",
+        "n_tracks_shared": 30,
+        "element_median": 0.137,
+        "control_median": 0.1526,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr1:224529019-224529219",
+        "control_id": "ctrl:chr1:22405475-22405675",
+        "n_tracks_shared": 30,
+        "element_median": 0.1958,
+        "control_median": 0.1272,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:225694187-225694387",
+        "control_id": "ctrl:chr1:92030790-92030990",
+        "n_tracks_shared": 30,
+        "element_median": 1.0804,
+        "control_median": 0.3803,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:226197060-226197260",
+        "control_id": "ctrl:chr1:11364375-11364575",
+        "n_tracks_shared": 30,
+        "element_median": 0.2023,
+        "control_median": 0.1117,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr1:230113433-230113633",
+        "control_id": "ctrl:chr1:206000801-206001001",
+        "n_tracks_shared": 30,
+        "element_median": 2.8468,
+        "control_median": 0.8955,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:10435289-10435489",
+        "control_id": "ctrl:chr2:95533756-95533956",
+        "n_tracks_shared": 30,
+        "element_median": 0.2444,
+        "control_median": 0.1392,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:11394010-11394210",
+        "control_id": "ctrl:chr2:228717264-228717464",
+        "n_tracks_shared": 30,
+        "element_median": 3.5657,
+        "control_median": 0.1848,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:15542401-15542601",
+        "control_id": "ctrl:chr2:151029586-151029786",
+        "n_tracks_shared": 30,
+        "element_median": 0.0782,
+        "control_median": 0.1723,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr2:16525366-16525566",
+        "control_id": "ctrl:chr2:137406589-137406789",
+        "n_tracks_shared": 30,
+        "element_median": 0.1147,
+        "control_median": 0.1224,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr2:30421814-30422014",
+        "control_id": "ctrl:chr2:121163973-121164173",
+        "n_tracks_shared": 30,
+        "element_median": 5.6298,
+        "control_median": 0.1552,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:59568498-59568698",
+        "control_id": "ctrl:chr2:44923466-44923666",
+        "n_tracks_shared": 30,
+        "element_median": 0.1957,
+        "control_median": 0.1103,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:59661898-59662098",
+        "control_id": "ctrl:chr2:202622710-202622910",
+        "n_tracks_shared": 30,
+        "element_median": 0.1185,
+        "control_median": 0.0803,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:59714098-59714298",
+        "control_id": "ctrl:chr2:93455995-93456195",
+        "n_tracks_shared": 30,
+        "element_median": 0.116,
+        "control_median": 0.0474,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:59725098-59725298",
+        "control_id": "ctrl:chr2:122819152-122819352",
+        "n_tracks_shared": 30,
+        "element_median": 0.1674,
+        "control_median": 0.1092,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:59775098-59775298",
+        "control_id": "ctrl:chr2:236988096-236988296",
+        "n_tracks_shared": 30,
+        "element_median": 0.1702,
+        "control_median": 0.6052,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr2:60419898-60420098",
+        "control_id": "ctrl:chr2:27340956-27341156",
+        "n_tracks_shared": 30,
+        "element_median": 0.0918,
+        "control_median": 0.1447,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr2:60527898-60528098",
+        "control_id": "ctrl:chr2:191205071-191205271",
+        "n_tracks_shared": 30,
+        "element_median": 0.5133,
+        "control_median": 0.1842,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:62297310-62297510",
+        "control_id": "ctrl:chr2:167834664-167834864",
+        "n_tracks_shared": 30,
+        "element_median": 0.2918,
+        "control_median": 0.1183,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:96830136-96830336",
+        "control_id": "ctrl:chr2:155019447-155019647",
+        "n_tracks_shared": 30,
+        "element_median": 0.3588,
+        "control_median": 0.0978,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:130342117-130342317",
+        "control_id": "ctrl:chr2:136665832-136666032",
+        "n_tracks_shared": 30,
+        "element_median": 25.0166,
+        "control_median": 0.1313,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:138115762-138115962",
+        "control_id": "ctrl:chr2:173684011-173684211",
+        "n_tracks_shared": 30,
+        "element_median": 0.1282,
+        "control_median": 0.1496,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr2:169285630-169285830",
+        "control_id": "ctrl:chr2:212461972-212462172",
+        "n_tracks_shared": 30,
+        "element_median": 0.3679,
+        "control_median": 0.1875,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:196373369-196373569",
+        "control_id": "ctrl:chr2:122046174-122046374",
+        "n_tracks_shared": 30,
+        "element_median": 0.7885,
+        "control_median": 0.1177,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr2:204435182-204435382",
+        "control_id": "ctrl:chr2:75449256-75449456",
+        "n_tracks_shared": 30,
+        "element_median": 0.12,
+        "control_median": 0.1344,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr2:239911674-239911874",
+        "control_id": "ctrl:chr2:644219-644419",
+        "n_tracks_shared": 30,
+        "element_median": 0.9149,
+        "control_median": 0.0541,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:3134751-3134951",
+        "control_id": "ctrl:chr7:115061475-115061675",
+        "n_tracks_shared": 30,
+        "element_median": 0.1251,
+        "control_median": 0.0919,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:4103708-4103908",
+        "control_id": "ctrl:chr7:75415151-75415351",
+        "n_tracks_shared": 30,
+        "element_median": 0.0935,
+        "control_median": 0.2216,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr7:6430239-6430439",
+        "control_id": "ctrl:chr7:143166724-143166924",
+        "n_tracks_shared": 30,
+        "element_median": 0.3001,
+        "control_median": 0.0915,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:23191153-23191353",
+        "control_id": "ctrl:chr7:151496261-151496461",
+        "n_tracks_shared": 30,
+        "element_median": 0.4889,
+        "control_median": 0.2935,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:29872772-29872972",
+        "control_id": "ctrl:chr7:72801799-72801999",
+        "n_tracks_shared": 30,
+        "element_median": 0.1911,
+        "control_median": 0.091,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:44280361-44280561",
+        "control_id": "ctrl:chr7:116926916-116927116",
+        "n_tracks_shared": 30,
+        "element_median": 0.3827,
+        "control_median": 0.131,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:50333349-50333549",
+        "control_id": "ctrl:chr7:137545597-137545797",
+        "n_tracks_shared": 30,
+        "element_median": 0.3701,
+        "control_median": 0.1293,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:51355010-51355210",
+        "control_id": "ctrl:chr7:87527284-87527484",
+        "n_tracks_shared": 30,
+        "element_median": 0.2203,
+        "control_median": 0.1439,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:73612760-73612960",
+        "control_id": "ctrl:chr7:156093953-156094153",
+        "n_tracks_shared": 30,
+        "element_median": 0.266,
+        "control_median": 0.0933,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:74560192-74560392",
+        "control_id": "ctrl:chr7:39161800-39162000",
+        "n_tracks_shared": 30,
+        "element_median": 0.1537,
+        "control_median": 0.1335,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:76383204-76383404",
+        "control_id": "ctrl:chr7:153828413-153828613",
+        "n_tracks_shared": 30,
+        "element_median": 0.3923,
+        "control_median": 0.0993,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:95527519-95527719",
+        "control_id": "ctrl:chr7:13643850-13644050",
+        "n_tracks_shared": 30,
+        "element_median": 0.5982,
+        "control_median": 0.1306,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:105664956-105665156",
+        "control_id": "ctrl:chr7:43882551-43882751",
+        "n_tracks_shared": 30,
+        "element_median": 0.2824,
+        "control_median": 0.6492,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr7:127447422-127447622",
+        "control_id": "ctrl:chr7:662946-663146",
+        "n_tracks_shared": 30,
+        "element_median": 0.1126,
+        "control_median": 0.4225,
+        "element_higher": false
+      },
+      {
+        "locus_id": "chr7:127994113-127994313",
+        "control_id": "ctrl:chr7:116589984-116590184",
+        "n_tracks_shared": 30,
+        "element_median": 0.4328,
+        "control_median": 0.1668,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:134670150-134670350",
+        "control_id": "ctrl:chr7:80042655-80042855",
+        "n_tracks_shared": 30,
+        "element_median": 0.8379,
+        "control_median": 0.1659,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:135621339-135621539",
+        "control_id": "ctrl:chr7:28501625-28501825",
+        "n_tracks_shared": 30,
+        "element_median": 0.4948,
+        "control_median": 0.2551,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:142855000-142855200",
+        "control_id": "ctrl:chr7:17938790-17938990",
+        "n_tracks_shared": 30,
+        "element_median": 1.8391,
+        "control_median": 0.6542,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:149262039-149262239",
+        "control_id": "ctrl:chr7:18417926-18418126",
+        "n_tracks_shared": 30,
+        "element_median": 10.2773,
+        "control_median": 0.1036,
+        "element_higher": true
+      },
+      {
+        "locus_id": "chr7:149318103-149318303",
+        "control_id": "ctrl:chr7:118748917-118749117",
+        "n_tracks_shared": 30,
+        "element_median": 0.1141,
+        "control_median": 0.0905,
+        "element_higher": true
+      }
+    ],
+    "status": "DIAGNOSTIC_NEVER_A_GATE",
+    "how_to_read_a_null": "a fraction near 0.5 is consistent with a coordinate error AND with K562-defined elements being inactive across these tissues. It establishes neither."
+  },
+  "cost": {
+    "n_range_requests": 7867,
+    "bytes_read": 35473831,
+    "elapsed_s": 2541.0,
+    "note": "nothing downloaded whole; byte-range reads only"
+  },
+  "tracks": [
+    {
+      "file_accession": "ENCFF450ZHL",
+      "biosample_accession": "ENCBS984LMH",
+      "donor_accession": "ENCDO271OUW",
+      "tissue_term": "coronary artery",
+      "status": "OK",
+      "requests": 285,
+      "bytes_read": 1285525,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF421AWA",
+      "biosample_accession": "ENCBS990XOM",
+      "donor_accession": "ENCDO845WKR",
+      "tissue_term": "transverse colon",
+      "status": "OK",
+      "requests": 304,
+      "bytes_read": 1361377,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF106CEF",
+      "biosample_accession": "ENCBS972VPQ",
+      "donor_accession": "ENCDO711IWZ",
+      "tissue_term": "thymus",
+      "status": "OK",
+      "requests": 266,
+      "bytes_read": 1207167,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF794BTN",
+      "biosample_accession": "ENCBS706YBS",
+      "donor_accession": "ENCDO150YZC",
+      "tissue_term": "chorionic villus",
+      "status": "OK",
+      "requests": 292,
+      "bytes_read": 1292702,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF461WRX",
+      "biosample_accession": "ENCBS952IFF",
+      "donor_accession": "ENCDO451RUA",
+      "tissue_term": "tibial nerve",
+      "status": "OK",
+      "requests": 303,
+      "bytes_read": 1364729,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF674ECS",
+      "biosample_accession": "ENCBS832JNE",
+      "donor_accession": "ENCDO724KBU",
+      "tissue_term": "stomach smooth muscle",
+      "status": "OK",
+      "requests": 226,
+      "bytes_read": 1037177,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF116SYZ",
+      "biosample_accession": "ENCBS826CAW",
+      "donor_accession": "ENCDO017WNO",
+      "tissue_term": "skin epidermis",
+      "status": "OK",
+      "requests": 265,
+      "bytes_read": 1188875,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF746SPP",
+      "biosample_accession": "ENCBS628VEX",
+      "donor_accession": "ENCDO058AAA",
+      "tissue_term": "adipose tissue",
+      "status": "OK",
+      "requests": 244,
+      "bytes_read": 1108522,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF650ZIC",
+      "biosample_accession": "ENCBS341OKA",
+      "donor_accession": "ENCDO424HVB",
+      "tissue_term": "ovary",
+      "status": "OK",
+      "requests": 224,
+      "bytes_read": 1057707,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF914YXU",
+      "biosample_accession": "ENCBS971GGI",
+      "donor_accession": "ENCDO575WHY",
+      "tissue_term": "right lobe of liver",
+      "status": "OK",
+      "requests": 289,
+      "bytes_read": 1296386,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF775NLA",
+      "biosample_accession": "ENCBS995IIS",
+      "donor_accession": "ENCDO070VNS",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "status": "OK",
+      "requests": 262,
+      "bytes_read": 1177714,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF416LBI",
+      "biosample_accession": "ENCBS892NYC",
+      "donor_accession": "ENCDO575EGL",
+      "tissue_term": "left lung",
+      "status": "OK",
+      "requests": 317,
+      "bytes_read": 1386207,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF403GQN",
+      "biosample_accession": "ENCBS842IQY",
+      "donor_accession": "ENCDO371NVV",
+      "tissue_term": "parathyroid adenoma",
+      "status": "OK",
+      "requests": 270,
+      "bytes_read": 1230041,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF931BVK",
+      "biosample_accession": "ENCBS769QYN",
+      "donor_accession": "ENCDO267ZBN",
+      "tissue_term": "endocrine pancreas",
+      "status": "OK",
+      "requests": 137,
+      "bytes_read": 659086,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF028RHD",
+      "biosample_accession": "ENCBS754FVJ",
+      "donor_accession": "ENCDO793LXB",
+      "tissue_term": "uterus",
+      "status": "OK",
+      "requests": 317,
+      "bytes_read": 1394651,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF230XCC",
+      "biosample_accession": "ENCBS741NCL",
+      "donor_accession": "ENCDO176AAI",
+      "tissue_term": "spinal cord",
+      "status": "OK",
+      "requests": 219,
+      "bytes_read": 1009564,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF839HMN",
+      "biosample_accession": "ENCBS570IQU",
+      "donor_accession": "ENCDO646IOH",
+      "tissue_term": "kidney",
+      "status": "OK",
+      "requests": 259,
+      "bytes_read": 1175844,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF619USE",
+      "biosample_accession": "ENCBS731WAW",
+      "donor_accession": "ENCDO874DHL",
+      "tissue_term": "duodenal mucosa",
+      "status": "OK",
+      "requests": 252,
+      "bytes_read": 1127944,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF522NPC",
+      "biosample_accession": "ENCBS647ATB",
+      "donor_accession": "ENCDO478OMA",
+      "tissue_term": "spleen",
+      "status": "OK",
+      "requests": 177,
+      "bytes_read": 847701,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF798RPA",
+      "biosample_accession": "ENCBS056PYD",
+      "donor_accession": "ENCDO826VAK",
+      "tissue_term": "adrenal gland",
+      "status": "OK",
+      "requests": 232,
+      "bytes_read": 1046421,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF178APV",
+      "biosample_accession": "ENCBS987PRB",
+      "donor_accession": "ENCDO477WED",
+      "tissue_term": "heart left ventricle",
+      "status": "OK",
+      "requests": 266,
+      "bytes_read": 1197582,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF309ARG",
+      "biosample_accession": "ENCBS967JLM",
+      "donor_accession": "ENCDO830KFO",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "status": "OK",
+      "requests": 270,
+      "bytes_read": 1201643,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF783QPA",
+      "biosample_accession": "ENCBS966SZA",
+      "donor_accession": "ENCDO926KEV",
+      "tissue_term": "heart left ventricle",
+      "status": "OK",
+      "requests": 285,
+      "bytes_read": 1281673,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF053LPE",
+      "biosample_accession": "ENCBS965OCN",
+      "donor_accession": "ENCDO470GFA",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "status": "OK",
+      "requests": 283,
+      "bytes_read": 1215624,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF242SBC",
+      "biosample_accession": "ENCBS959TDJ",
+      "donor_accession": "ENCDO592ZWW",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "status": "OK",
+      "requests": 284,
+      "bytes_read": 1273236,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF219VUF",
+      "biosample_accession": "ENCBS940YCN",
+      "donor_accession": "ENCDO666UNK",
+      "tissue_term": "dorsolateral prefrontal cortex",
+      "status": "OK",
+      "requests": 293,
+      "bytes_read": 1295877,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF153BNC",
+      "biosample_accession": "ENCBS938UCH",
+      "donor_accession": "ENCDO980BZD",
+      "tissue_term": "caudate nucleus",
+      "status": "OK",
+      "requests": 248,
+      "bytes_read": 1151160,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF407YHG",
+      "biosample_accession": "ENCBS919GVI",
+      "donor_accession": "ENCDO804CLC",
+      "tissue_term": "heart left ventricle",
+      "status": "OK",
+      "requests": 273,
+      "bytes_read": 1213141,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF998ZHI",
+      "biosample_accession": "ENCBS906ICM",
+      "donor_accession": "ENCDO907YUG",
+      "tissue_term": "heart left ventricle",
+      "status": "OK",
+      "requests": 294,
+      "bytes_read": 1314254,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    },
+    {
+      "file_accession": "ENCFF853GMX",
+      "biosample_accession": "ENCBS901JNB",
+      "donor_accession": "ENCDO871IWW",
+      "tissue_term": "temporal lobe",
+      "status": "OK",
+      "requests": 231,
+      "bytes_read": 1074301,
+      "chrom_lengths": {
+        "chr1": 248956422,
+        "chr2": 242193529,
+        "chr7": 159345973
+      }
+    }
+  ],
+  "verdict": "FLOOR_REACHABLE_ON_ELEMENTS",
+  "verdict_vocabulary_frozen_before_any_count": [
+    "FLOOR_REACHABLE_ON_ELEMENTS",
+    "FLOOR_PARTIAL_ON_ELEMENTS",
+    "FLOOR_UNREACHABLE_ON_ELEMENTS",
+    "REFUSED_TRACK_ATTRITION",
+    "REFUSED_ASSEMBLY_INCONSISTENT",
+    "REFUSED_ELEMENT_OUT_OF_BOUNDS"
+  ],
+  "honest_limits": [
+    "Elements are K562 lentiMPRA candidate regions. They are real regulatory elements with real hg38 coordinates, but they were chosen for a K562 library and are not a tissue-matched element set for these 30 donors.",
+    "Three chromosomes, a seeded stratified sample. A floor failure elsewhere in the genome is not excluded by a pass here; the sample size is in `n_loci_probed`.",
+    "Identical declared chromosome lengths plus in-bounds elements are NECESSARY for a single assembly, not sufficient. See assembly_rail.what_this_does_not_prove.",
+    "Rows are counted as tracks returning a non-None mean. A track that failed to open contributes no row anywhere and is counted in n_tracks_attempted, never imputed.",
+    "The matched-control contrast is a coordinate-plausibility diagnostic and never sets the verdict.",
+    "This measures SUBSTRATE CAPABILITY. It is not a model score and grades nothing against the bar."
+  ]
+}

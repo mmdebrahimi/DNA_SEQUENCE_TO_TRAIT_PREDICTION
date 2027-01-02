@@ -1,0 +1,87 @@
+{
+  "record": "packaged-human-arm-driven-locally-2026-12-31",
+  "verdict": "THE_PACKAGED_ARM_RUNS_END_TO_END_AFTER_A_REAL_SHARD_GEOMETRY_BLOCKER_WAS_FOUND_AND_FIXED",
+  "what_prior_art_found_before_any_code_was_written": {
+    "the_tick_opened_intending": "to write a ~700-line trainer forking scripts/kaggle/cds_cond_kernel_template.py",
+    "what_already_existed": "scripts/server1/glm_human_diffusion_server1.py -- 562 lines, ZERO dna_decode imports (standalone by necessity, the repo is not importable on Server1), an ACTIVITY-CONDITIONED generator for THIS substrate (N_BINS 5, ELEMENT_LEN 200), torch-only, Pascal-guarded, with the resume machinery already in place",
+    "so_the_work_changed": "from writing a second trainer to DEMONSTRATING the one that exists, which is strictly cheaper and was the project's own rule anyway: never push a kernel without driving it locally first"
+  },
+  "THE_BLOCKER_FOUND_IN_3_6_SECONDS": {
+    "symptom": "REFUSE: shard line 2 sequence is 198 bp, expected 200",
+    "cause": "the committed shard was exported with --kmer-frame 6 for the GENERator 6-mer tokenizer. 200 %% 6 == 2, so framing drops the 2 bp tail and emits 198. The manifest records it plainly: kmer_frame.applied true, k 6, emitted_bp 198, tail_bp_dropped 2.",
+    "the_real_finding": "THE TWO ARMS NEED DIFFERENT SHARD GEOMETRIES and nothing connects them. The per-base diffusion arm works on nucleotides (vocab 5) and needs the full 200 bp; the k-mer arm needs 198 so no example ends in <oov>. One exporter currently serves whichever flag it was last given.",
+    "what_saved_it": "the diffusion script's own 200-bp length assertion, which refused at line 2 of the data in 3.6 s rather than training on malformed input. Note the manifest ALREADY carries emitted_bp, so a consumer could refuse from the MANIFEST before opening the data -- a cheaper check that nothing does.",
+    "would_have_cost": "a Server1 run, since the refusal only happens once the job starts"
+  },
+  "fix_applied": {
+    "action": "exported a SECOND, UNFRAMED shard to .genshard200/ (the framed .genshard/ is byte-untouched)",
+    "K562": {
+      "rows": 58767,
+      "bytes": 11929714,
+      "md5": "4381e5ccea4bc5b0b03d911f355bbc62",
+      "per_bin": {
+        "0": 11753,
+        "1": 11753,
+        "2": 11754,
+        "3": 11753,
+        "4": 11754
+      },
+      "seconds": 41.4
+    },
+    "HepG2": {
+      "rows": 36841,
+      "bytes": 7478736,
+      "md5": "e2cd18ca813c095a4614a07feff8b84b",
+      "per_bin": {
+        "0": 7368,
+        "1": 7368,
+        "2": 7368,
+        "3": 7368,
+        "4": 7369
+      }
+    },
+    "overlap_exclusion_still_applied": "K562 dropped 231 of 58998 (0.392%), HepG2 35 of 36876 (0.095%)"
+  },
+  "the_run_that_proves_it": {
+    "command_shape": "scripts/server1/glm_human_diffusion_server1.py --shard <unframed .tsv> --shard-md5 <md5> --out-dir <dir> --size s --seed 0 --cell K562 --steps 30 --batch 16 --sample-per-bin 4 --sample-steps 8 --device cpu",
+    "data": "58767 rows, md5 verified; split train 57592 / val 512 with the val seed fixed at 12345 across every run",
+    "model": "size s -> d_model 128, 4 layers, 4 heads, d_ff 512, dropout 0.1; 820,740 params",
+    "PREFLIGHT_PASSED": "[preflight] conditioning knob moves the logits (max|delta| 1.102, bins 0 vs 4) -- the arm refuses to spend before proving the label REACHES the logits, because a dead embedding would make both arms read zero and look like a clean negative",
+    "training": "30 steps in 45.7 s on CPU at 0.66 step/s; train loss 3.4924 -> 3.0494, eval 2.7860 -> 2.7159",
+    "samples": "20 sequences, 4 per bin x 5 bins, 8 reverse steps; n_distinct 20, distinct_fraction 1.000",
+    "output_shape_is_directly_scoreable": "samples TSV is target_bin + sequence, all 20 rows exactly 200 bp, alphabet exactly ACGT -- which maps straight onto the bar's PRIMARY quantity (Spearman between the requested target and the oracle-predicted activity)",
+    "manifest_keys": [
+      "record",
+      "tag",
+      "cell",
+      "size",
+      "seed",
+      "arm",
+      "scored_here",
+      "why_not_scored_here",
+      "config",
+      "n_params",
+      "training",
+      "data",
+      "samples",
+      "final_losses",
+      "history",
+      "environment",
+      "honest_limits"
+    ],
+    "total_wall_clock_s": 55.2
+  },
+  "the_separation_was_already_decided_and_is_correct": {
+    "verbatim_from_the_script": "THIS SCRIPT DELIBERATELY DOES NOT SCORE ... If this box scored its own output with its own re-derived oracle, every number it produced would be a different generator seen through a different judge, and the Kaggle run and these runs would not be comparable. So this emits SAMPLES and a MANIFEST; the repo host scores every run with the one frozen oracle.",
+    "and_the_folds": "it never sees folds 7-10 -- a fold that is not on the machine cannot be read by a later edit, which is a stronger guarantee than a code rule"
+  },
+  "kinship_with_this_morning_work_NOT_a_duplicate": "the LoRA/band path's assert_band_gradient_flows (built earlier today) and this arm's conditioning preflight close the SAME hazard class by DIFFERENT mechanisms -- gradient reaching the band rows versus the label moving the forward logits. Both exist because an unverified knob reads as a clean negative.",
+  "honest_limits": [
+    "30 steps at size s on CPU is a PLUMBING demonstration, not training. No design claim follows from it.",
+    "the losses falling over 30 steps says the optimizer runs, nothing about whether conditioning works.",
+    "only K562 was smoked; the HepG2 shard was exported but not run through the script.",
+    "0.66 step/s is a CPU figure on a 820k-param model; it does not estimate the 1070's throughput at a real size.",
+    "the unframed shards live in .genshard200/ which is untracked scratch, re-creatable in 41 s per cell."
+  ],
+  "frozen_surface": "untouched"
+}

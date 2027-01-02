@@ -1,0 +1,185 @@
+{
+  "record": "glm-cds-duration-power-rootcause-v2",
+  "date": "2026-12-15",
+  "status": "DIAGNOSTIC",
+  "question_put_by_the_user": "check carefully first, if we have already done this and you just haven't read the files correctly, and secondly the root cause of the issue so we don't repeat the same mistake",
+  "supersedes_the_root_cause_in": "wiki/decisions-log.md entry 83 (commit 0a2b8e2d) and memory/feedback_power_must_be_sized_from_the_variance_the_contrast_varies.md",
+  "reproduce": "uv run python scripts/glm_cds_duration_power_audit.py",
+  "version_note": "v1 of THIS file, written earlier the same day, claimed 'eleven amendments, zero power calculations'. That was FALSE and is retracted below. It was written after keyword-grepping the bar and reading only amendments 8-11; reading the base bar and AMENDMENT_1 in full showed both contain explicit minimum-detectable-effect work. The error is the same class as the one being diagnosed: a confident claim from a partial read.",
+  "ANSWER_1_HAD_WE_ALREADY_DONE_IT": {
+    "verdict": "YES, MORE THAN THE RETROSPECTIVE CREDITED - TWICE IN THE BAR, AND ONCE AS A SEPARATE MEASUREMENT FOR A DIFFERENT CONTRAST",
+    "the_power_work_that_EXISTS_in_the_bar": {
+      "base_bar_section": "REACHABILITY_CHECKED_AGAINST_ARM_A_AS_PILOT_DATA, whose stated purpose is 'Arm A's bar named an outcome that no data could reach ... Every threshold below is therefore checked for reachability before being frozen'. It computes THREE minimum detectable mean effects under paired-t: 2.568 points at sd 2.0685, 5.117 at sd 4.1215, 5.584 at sd 4.4977.",
+      "AMENDMENT_1_section": "equivalence_bound_derived_not_asserted.REACHABILITY_CHECKED, verbatim: 'at Arm A's dispersion the 95 percent CI half-width is 2.5683 points / 0.0117 gap, so a zero point estimate yields a CI inside both bounds. A tighter bound would have been UNREACHABLE.'",
+      "so_the_check_I_was_about_to_call_missing_WAS_PERFORMED": "the bar compared its own CI half-width against its own equivalence bound and confirmed reachability. Any claim that the pre-flight never asked 'can this design resolve the question' is wrong."
+    },
+    "the_separate_measurement_designed_and_executed": "bar AMENDMENT_7 repurposed the link-1 replication gate into, verbatim, 'THE FIRST MEASUREMENT OF RETRAIN VARIANCE in this arm', and build_glm_cds_capacity_kernel.py calls link 1 'the replication/variance point AND the coverage control, both of which are guards that the bar deliberately puts AHEAD of about ten hours of quota'. It ran: link1 cond 7.9893 vs Arm A cond 4.4421 at matched 6792 steps, difference 3.5472.",
+    "why_that_measurement_does_not_bear_on_DURATION": "link 3 resumed link 1's adapter through link 2 (adapter_roundtrip_verified digest 8989d36d29f50986, from_step 61198), so 6792 and 88287 are two checkpoints of ONE trajectory. The bar engineered this deliberately - section THE_DEFINING_CONTRAST_IS_MADE_IN_RUN_NOT_CROSS_RUN, 'Both duration points then sit in ONE run' - precisely so the contrast would be properly paired. Retrain variance therefore never entered the duration CI. The floor belongs to the COVERAGE control (cond vs shuffled-slice, genuinely two trained models), which clears at t=4.876.",
+    "and_the_floor_itself_is_one_unresolved_draw": "3.5472 at t=2.209 against the bar's own 2.776 threshold does not clear. Calling it an established 'retrain spread' (as the retrospective did) overstates it."
+  },
+  "ANSWER_2_THE_ROOT_CAUSE": {
+    "what_the_retrospective_said_and_why_it_is_WRONG": "entry 83 said the bar 'sized its power from Arm A's dispersion across five scoring seeds ... while the duration contrast compares two separately trained models. Wrong variance component.' The second half is false: the contrast compared two checkpoints of one run, so scoring-seed dispersion IS the right component. The component was never the defect.",
+    "the_actual_mechanism_THE_BOUND_WAS_CALIBRATED_TO_THE_DESIGN_OWN_ESTIMATED_RESOLUTION": {
+      "what_AMENDMENT_1_did": "it correctly identified that 'a failure to clear is not evidence of smallness', replaced the negation-of-another-branch criterion with a positive equivalence test (95% CI entirely within the bound, both units), and DERIVED the bound rather than asserting it.",
+      "how_the_bound_was_chosen": "verbatim: 'the bound is set just above what the design can resolve. It is the smallest defensible bound that is reachable, not the smallest effect that would matter.'",
+      "the_arithmetic_that_makes_this_fragile": {
+        "pilot_sd_used": 2.0685,
+        "CI_half_width_at_n5": 2.5684,
+        "bound_chosen": 3.0,
+        "cushion_points": 0.4316,
+        "cushion_as_fraction_of_bound": 0.14,
+        "max_sd_underestimate_the_bound_tolerates": 1.17,
+        "actual_sd": 6.763,
+        "actual_sd_as_multiple_of_pilot": 3.27,
+        "resulting_half_width": 8.397,
+        "half_width_as_multiple_of_the_bound": 2.8
+      },
+      "so_the_defect_is_not_a_missing_check_but_a_bound_with_no_margin": "a bound set just above the estimated resolution inherits every error in the pilot sd. This one tolerated a 1.17x underestimate and received a 3.27x one, so equivalence became unreachable and the only remaining outcome was INDETERMINATE_UNDERPOWERED - which is exactly what it returned.",
+      "and_the_bar_NAMED_this_risk_in_writing_then_accepted_it": "'Arm A's dispersions are the only pilot data available and Arm B's may differ. These figures size the bar; they do not promise power.' The risk was stated and the bound was still set with a 14% cushion against it. This is the recorded pattern a_frozen_bar_can_enshrine_the_risk_it_names, in its sharpest form."
+    },
+    "WHY_THE_PILOT_SD_WAS_UNDERSTATED_and_this_is_the_transferable_part": {
+      "where_2.0685_comes_from": "Arm A's attribution contrast, cond minus bare, per-seed [5.34, 4.96, 5.67, 4.80, 0.63]",
+      "the_defect_in_it": "the bare arm is DEGENERATE - mean 0.163, sd 0.352 - so it contributes almost no variance and 2.0685 is effectively the spread of a SINGLE arm.",
+      "what_the_tested_contrast_differences": "two NON-degenerate cond arms, each carrying cond-like spread (Arm A cond alone: sd 2.194). For two independent such arms the sd is at minimum sqrt(2) x 2.194 = 3.103, already enough to make the half-width 3.853 and the bound unreachable.",
+      "the_rule": "a pilot sd must be measured on a contrast of the same SHAPE as the one being tested. An arm pinned near the floor of its metric makes any difference computed across it a lower bound on the spread of a difference between two live arms.",
+      "the_bar_did_offer_larger_pilots_and_AMENDMENT_1_used_the_smallest": "the base bar listed sd 4.1215 and 4.4977 alongside 2.0685. Had AMENDMENT_1's reachability check used 4.4977 its half-width would have been 5.584, visibly above any defensible bound, and the arm would have been declared unsizeable at n=5 before the spend."
+    },
+    "the_one_line_check_I_PROPOSED_AFTER_THE_RESULT_WOULD_ALSO_NOT_HAVE_FIRED": {
+      "attribution": "this check was proposed in MY OWN post-result assessment, which the user quoted back above the '==>' in their instruction. It is not the user's proposal and is not recorded here as theirs.",
+      "the_proposal": "name which variance component the power estimate uses, and confirm it is the same one the contrast varies",
+      "why_it_misses": "the component was already correct - scoring-seed spread for a within-trajectory contrast. The check passes and the design is still incapable.",
+      "the_check_that_WOULD_have_fired": "state the cushion between the CI half-width and the bound as a RATIO, and refuse a bound whose cushion cannot absorb a plausible pilot error. Here: half-width 2.5684, bound 3.00, cushion 1.17x, against a pilot drawn from a contrast of a different shape. A 1.17x tolerance on an uncertain pilot is not a margin."
+    }
+  },
+  "ANSWER_3_PRIOR_ART_NOT_CARRIED_ACROSS": {
+    "wiki/glm_representative_repretrain_reading_rule_2026-11-24.json": "three weeks earlier the same project froze a noise floor that GATES its primary, plus a PRE-REGISTERED ESCALATION: 'if |representative - committed| lands within 2x the single floor draw, additional reseeds will be run before any branch is reported.' That is margin-against-pilot-error made explicit, and the CDS bar has no equivalent - its cushion is 1.17x where that rule demands 2x.",
+    "wiki/glm_instrument_reconciled_2026-11-21.md": "had already measured that across-seed spread at this project's discriminator geometry IS held-out-AUROC sampling noise (closed form 0.0409 against an observed 0.0410), and that raising sequences per cell turns unresolvable margins into resolvable ones.",
+    "examined_and_excluded": {
+      "wiki/glm_seed_role_variance_2026-11-21.json": "SUPERSEDED, and measures the Markov null's nuisance variance, not retrain. Its own honest-limits section says so.",
+      "wiki/finetune_arm_session{1,2,3,4}_seed_*_curve_2026-11-16.json": "real seed replicates, but of the MPRA regulatory regression head (val_spearman), a different arm; and each seed moves the train/val SPLIT as well as the init, so it bounds a combined quantity."
+    }
+  },
+  "THE_MEASUREMENTS": {
+    "geometry_per_cell": "LIMIT_NATURAL=1200 natural, N_GEN=120 generated, heldout_auroc splits the COMBINED set 50/50, so the scored half holds about 600 natural against 60 generated",
+    "percent_closed_points_per_1.0_AUROC": 219.1,
+    "mean_model_auroc": 0.9514,
+    "hanley_mcneil_sampling_sd_per_cell_points": 1.88,
+    "difference_of_two_such_cells_points": 2.66,
+    "observed_duration_diff_sd": 6.763,
+    "sampling_floor_share": "the AUROC sampling floor accounts for about 15 percent of the observed VARIANCE and 39 percent of the sd. The remainder is generation sampling (120 drawn sequences per cell) plus discriminator fit. BOTH of those shrink with more sequences per cell and with more scoring seeds; NEITHER shrinks with more training.",
+    "contrasts": {
+      "ArmA_cond_minus_bare_THE_PILOT": {
+        "mean": 4.279,
+        "sd": 2.069,
+        "se": 0.925,
+        "t": 4.626,
+        "half_width": 2.568,
+        "note": "bare is degenerate: mean 0.163, sd 0.352"
+      },
+      "DURATION_l3_minus_l1_WITHIN_ONE_TRAJECTORY": {
+        "mean": 4.603,
+        "sd": 6.763,
+        "se": 3.024,
+        "t": 1.522,
+        "half_width": 8.397,
+        "per_seed": [
+          -0.3,
+          15.01,
+          1.41,
+          -0.9,
+          7.79
+        ]
+      },
+      "RETRAIN_l1_minus_ArmA_both_6792": {
+        "mean": 3.547,
+        "sd": 3.591,
+        "se": 1.606,
+        "t": 2.209,
+        "half_width": 4.458,
+        "reading": "does not clear t=2.776; ONE unresolved draw"
+      },
+      "COVERAGE_l1cond_minus_l1shuffled": {
+        "mean": 5.516,
+        "sd": 2.529,
+        "se": 1.131,
+        "t": 4.876,
+        "half_width": 3.14,
+        "reading": "clears"
+      }
+    },
+    "levels": {
+      "base_identical_in_all_three_grids": 11.3226,
+      "ArmA_cond_6792": 4.4421,
+      "l1_cond_6792": 7.9893,
+      "l3_cond_88287": 12.5921,
+      "l1_shuffled_slice_6792": 2.4732,
+      "ArmA_bare_padmasked": 0.1632
+    }
+  },
+  "HIGHEST_VOI_NEXT_MOVE": {
+    "proposal": "RE-SCORE the two ALREADY-SAVED adapters on more scoring seeds. Do NOT buy retrain replicates for the duration question.",
+    "why": "the duration contrast is within one trajectory, so its error bar is scoring-and-generation sampling noise. More samples of the SAME checkpoints shrink it as 1/sqrt(n); no amount of retraining shrinks it at all.",
+    "SIZING_AGAINST_THE_BAR_OWN_STANDARD_not_against_a_bare_minimum": {
+      "why_n22_is_the_WRONG_target": "AMENDMENT_1 requires the 95% CI to lie ENTIRELY WITHIN the bound. A half-width equal to the bound (2.999 at n=22) makes equivalence reachable only at a point estimate near zero, and the observed point estimate is 4.60 - so n=22 buys the ability to detect an effect and NOT the ability to declare equivalence. It repeats the same half-check at a bigger n.",
+      "options_at_the_observed_sd_6.763": [
+        {
+          "n": 22,
+          "added_seeds": 17,
+          "cells": 34,
+          "hours": 2.6,
+          "half_width": 3.0,
+          "buys": "clears-direction only; equivalence reachable only near zero"
+        },
+        {
+          "n": 30,
+          "added_seeds": 25,
+          "cells": 50,
+          "hours": 3.8,
+          "half_width": 2.525,
+          "buys": "achieves half-width 2.525, at or inside AMENDMENT_1's OWN accepted robustness (its frozen half-width was 2.5683) -- 2.568 is the TARGET, 2.525 is what n=30 delivers"
+        },
+        {
+          "n": 81,
+          "added_seeds": 76,
+          "cells": 152,
+          "hours": 11.5,
+          "half_width": 1.5,
+          "buys": "NO DEAD ZONE at any point estimate - every outcome reachable"
+        }
+      ],
+      "with_a_25_percent_margin_on_the_sd_because_it_is_itself_an_sd_at_n5": {
+        "half_width_3.00": 33,
+        "half_width_2.568": 45,
+        "half_width_1.50": 125
+      },
+      "recommendation": "n=30 with the 25 percent margin, i.e. n=45 / 80 cells / about 6.1 h, OR n=30 / 50 cells / 3.8 h accepting the margin risk explicitly. Do NOT pick n=22.",
+      "the_honest_tension": "removing the dead zone entirely costs about as much as the original run. That is a real cost and it is the user's call, not a technicality to bury."
+    },
+    "feasibility_CHECKED_BUT_NOT_YET_PROVEN": {
+      "listing": "adapter_config.json, adapter_model.safetensors and chain_state.pt all appear under BOTH glm-cds-chain-l1 and glm-cds-chain-l3",
+      "NOT_YET_VERIFIED_and_this_matters": "every file lists at 0.00 MB and l3's listing shows MORE THAN ONE adapter_model.safetensors - its log wrote a 1-step /kaggle/working/_chain_preflight checkpoint as well as the real /kaggle/working/chain_ck, and l1 additionally holds the shuffled-slice adapter. So the adapters must be PULLED and HASHED against the recorded trainable_digests (l1 cond, and l3 cond 0b8abe1b68981ad2) before any claim that the right weights are retrievable. Select by digest, never by filename.",
+      "mechanism_proven": "l3 resolved its resume root from an attached kernel source at /kaggle/input/notebooks/emanueleebrahimi/glm-cds-chain-l2/chain_ck"
+    },
+    "THREE_LOCAL_BLOCKERS_all_cheap_none_started": {
+      "1_the_kernel_REFUSES_a_zero_training_link": "glm_cds_cond_link3_kernel.py raises 'REFUSE: target_step does not advance past resume_step, so this link would do no work while still looking like a completed link'. A score-only mode must be added EXPLICITLY and must NOT be faked by advancing the target one step - that would train a batch and change the checkpoint being measured.",
+      "2_AUTO_resume_trips_refuse_on_many": "with both adapters attached, two chain_ck directories match arm 'cond' and the resolver refuses rather than pick one. Explicit per-arm adapter paths are required.",
+      "3_the_grader_hardcodes_the_seed_list": "scripts/grade_cds_cond_arm_b.py pins SEEDS=[7,11,13,17,19] and T_CRIT_DF4=2.776. A newly frozen grader is needed; reusing this one at n>5 would apply a df=4 critical value to a larger sample."
+    },
+    "what_must_be_frozen_BEFORE_any_push": [
+      "the full seed list, and every seed reported whether or not it helps",
+      "n, the resulting CI half-width, and the CUSHION RATIO against the 3.00 bound - the check this memo exists to add",
+      "that the NEW seeds are the primary analysis, because the first five motivated the extension; the pooled figure is reported beside it, not instead of it",
+      "the sign rule, which does not survive as written - '5 of 5 agree' is not transferable to n=30, so restate it as a proportion or drop it with a reason",
+      "a REPRODUCTION GATE: the score-only path must reproduce one committed cell per adapter EXACTLY before any new seed counts. Base percent-closed is 11.3226 in all three grids, so scoring at a fixed seed is deterministic and this gate is available and cheap.",
+      "weekly Kaggle quota, which is NOT checked in this memo"
+    ],
+    "what_this_does_NOT_resolve": "whether duration helps IN GENERAL. One trajectory is n=1 at the training level, so even a tight within-trajectory interval describes THIS run's schedule and not the effect of duration across retrains. That is the retrain question, it is still unmeasured beyond one unresolved draw, and it is a separate and more expensive arm."
+  },
+  "HONEST_LIMITS": [
+    "v1 of this file asserted 'eleven amendments, zero power calculations' from a partial read. Retracted above. The base bar and AMENDMENT_1 both contain explicit MDE work and the second one performs exactly the half-width-versus-bound comparison v1 claimed was absent.",
+    "the Hanley-McNeil decomposition assumes independent cells and folds discriminator fit variance into the residual, so it bounds the sampling share rather than isolating it",
+    "every n in the sizing table derives from an sd estimated at n=5 and is therefore coarse; the 25 percent margin column is a judgement, not a measurement, and the frozen plan should say what happens if the realised sd is larger still",
+    "one seed (11) contributes +15.01 of the duration difference. A larger run may show it is an outlier and the point estimate shrinks toward zero - a real possible outcome, not a failure",
+    "the Arm A versus link 1 comparison was checked at artifact level only: l3 records corpus sha 3060d3279a47 and AMENDMENT_7 records that no manual_seed exists anywhere in the template, but Arm A's own corpus sha and the two sessions' library versions were NOT diffed, so 'independent retrain draw' is supported rather than proven"
+  ]
+}

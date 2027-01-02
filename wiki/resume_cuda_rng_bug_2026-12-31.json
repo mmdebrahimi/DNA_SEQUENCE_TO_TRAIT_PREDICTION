@@ -1,0 +1,25 @@
+{
+  "record": "resume-on-cuda-rng-device-bug-2026-12-31",
+  "verdict": "A_REAL_BUG_THAT_BROKE_EVERY_LONG_RUN_ON_THAT_BOX_NOT_JUST_THIS_ONE",
+  "found_by": "Server1, running the duration arm. It stopped and reported rather than editing or working around, which is what the instruction asked for and what made the diagnosis clean.",
+  "THE_BUG": {
+    "symptom": "a resume on cuda printed \"[resume] from step 36000\" and then died at once, exit 1, in 10 s, before training a single step: \"TypeError: RNG state must be a torch.ByteTensor\".",
+    "mechanism": "torch.load(ckpt_path, map_location=dev) moves EVERY tensor in the checkpoint to that device, including the RNG states saved by torch.get_rng_state() and torch.cuda.get_rng_state_all(). Both torch.set_rng_state and torch.cuda.set_rng_state_all REQUIRE CPU ByteTensors.",
+    "WHY_IT_IS_WIDER_THAN_ONE_RUN": "--resume auto is the DEFAULT, so after any of that box's unexpected shutdowns -- it has three on record and no UPS -- every long run would have failed to restart in exactly this way. The duration arm did not expose a new fault; it exposed a latent one that the project's own chunk-and-resume strategy depended on.",
+    "why_driving_it_locally_did_NOT_catch_it": "on a CPU-only host torch.load's map_location is cpu, so the states never move and the bug cannot fire. A failure to reproduce is scoped to the runtime it was attempted in -- the local drive of the checkpoint change was real and still could not have found this."
+  },
+  "THE_FIX": {
+    "shape": "rng_state_to_cpu(state) -- handles a single tensor, a list or tuple (one state PER CUDA DEVICE), None, and an object with no .cpu() at all",
+    "applied_at": "the resume site only",
+    "deliberately_NOT_applied_at": "the eval site, which captures cpu_state/cuda_state LIVE via torch.get_rng_state() and so is already on the CPU. A blanket fix would have been harmless but would blur the diagnosis: only checkpoint-LOADED state is ever on the wrong device. A test pins that site as untouched.",
+    "scope": "RNG states only. Model and optimizer states are left on the load device -- the narrowest change to a script a peer runs."
+  },
+  "VERIFICATION_AND_ITS_HONEST_LIMIT": {
+    "what_was_verified_locally": "a real CPU resume: trained 20 steps, resumed in the same directory, printed '[resume] from step 20' and 'RNG state restored', trained 20 -> 40 and took its kept copy. So the resume path is not regressed on the path this host can run.",
+    "what_CANNOT_be_verified_here": "the GPU path itself. There is no CUDA on this machine, so the bug cannot be reproduced and the fix cannot be proven end to end locally.",
+    "so_the_tests_prove_the_MECHANISM_not_the_path": "8 tests using a stub tensor that RECORDS whether .cpu() was called -- including one that every element of a multi-device list is moved, not just the first, and two WIRING tests, because a fix applied to the helper but never called would pass every other test.",
+    "the_real_verification": "Server1 re-running the same command on the card. Until then the fix is tested, not witnessed."
+  },
+  "state_preserved": "Server1 confirmed run A's original checkpoint is byte-identical after the failure -- MD5 E7CCEDDDBB6ED0488876DD83709A30A6, timestamp unchanged, nothing written to its directory. The copy-never-move instruction held, so the evidence behind 0.0631 survived a crash in the run that would otherwise have overwritten it.",
+  "frozen_surface": "untouched; this script is not one of the frozen five"
+}

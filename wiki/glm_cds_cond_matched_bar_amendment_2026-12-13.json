@@ -1,0 +1,90 @@
+{
+  "record": "glm-cds-cond-matched-bar-amendment-v1",
+  "date": "2026-12-13",
+  "amends": "wiki/glm_cds_cond_matched_bar_2026-12-13.json",
+  "amended_artifact_is_byte_unchanged": true,
+  "ratification_status": "AGENT_DRAFTED_AWAITING_USER_RATIFICATION",
+
+  "why_a_separate_artifact": "The amended bar is a dated pre-registration whose whole value is recording what was committed before any number existed, so it is not mutated. This supersedes five of its clauses and adds one requirement, leaving the rest standing. Same pattern as wiki/glm_generator_cds_capacity_bar_amendment_2026-12-08.json.",
+
+  "provenance": {
+    "kernel_status_when_written": "RUNNING",
+    "any_run_output_downloaded": false,
+    "claim": "glm-cds-cond-v1 was still RUNNING and no output had been retrieved. Kaggle exposes neither the log nor the output file list while a kernel is RUNNING; both were queried and both reported exactly that. So this is pre-result in the sense that matters -- it was not selected to fit an observed value.",
+    "what_prompted_it": "A review of the frozen bar against the kernel's actual emitted shape found that the bar's primary statistic depends on a field the kernel's SUMMARY discards, plus four under-specifications that would otherwise have been resolved by the grader AFTER seeing the numbers. Resolving them now is the only honest moment."
+  },
+
+  "AMENDMENT_1_THE_GRADE_REQUIRES_THE_RAW_PER_ARM_FILES": {
+    "was": "the bar named 'the kernel's own emitted state and per-cell arm records' without distinguishing them.",
+    "now": "the grade REQUIRES the raw per-arm files arm_<label>_<set>_s<seed>.json. The kernel's summary is NOT sufficient and a grade computed from it alone must be refused.",
+    "the_mechanism_measured_not_assumed": "percent-of-codon-headroom-closed has denominator (chain - ceiling). The per-seed ceiling is the falsifier's control_self_natural_vs_natural_max. The falsifier writes it into each raw arm file via as_dict(), but the kernel's run_arm keeps ONLY distinguishability_auroc_LOWER_IS_BETTER per candidate, folded into model/null/uniform -- so the ceiling is present in the raw files and ABSENT from the summary. Grading from the summary would silently lose the denominator.",
+    "why_this_is_stated_so_loudly": "This exact error has already been made once on this substrate and was corrected in wiki/glm_cds_capacity_confound_2026-12-08.json under CORRECTION_1_the_in_run_noise_ceiling_EXISTS, whose own account of the cause is: 'I read two fields of one 890-byte arm file (model and null) and never printed the rest, then reasoned about the absence from the kernel's step-7 inputs rather than from the data it had already written.' A superseded claim to the contrary still sits in wiki/glm_cds_capacity_regrade_2026-12-08.json under no_in_run_noise_ceiling; that key is FALSE and was corrected the same day. A future reader who finds it first will conclude the readout is uncomputable. It is computable.",
+    "retrieval_consequence": "pull with --pattern 'arm_*.json' (30 small files). A bare pull also drags ~4.8 GB of hf_cache onto a near-full C:, which is why scripts/kaggle_push_poll.py gained selective pull.",
+    "measured_ceilings_for_reference_NOT_for_substitution": {
+      "codon": 0.5418,
+      "kmer": 0.5512,
+      "both": 0.5501,
+      "source": "wiki/glm_cds_capacity_confound_2026-12-08.json, mean over seeds on the PREDECESSOR run",
+      "DO_NOT_SUBSTITUTE": "these are the predecessor's ceilings on the 18-species corpus. Arm A must use ITS OWN per-seed ceilings from its own arm files. The regrade artifact's warning stands on this point even though its headline claim does not: 'Local-genome ceilings are a DIFFERENT substrate and are not substituted here.' A ceiling imported from another run is an imported denominator, and every percent would be wrong in a way nothing downstream could catch."
+    }
+  },
+
+  "AMENDMENT_2_NO_MOVEMENT_AND_UNDERPOWERED_NO_LONGER_SHARE_A_CRITERION": {
+    "the_defect": "the frozen bar gave NO_MOVEMENT the criterion 'stays within the per-seed paired spread' and INDETERMINATE_UNDERPOWERED the criterion 'the per-seed paired spread exceeds the observed effect'. Those are the same condition with OPPOSITE Arm B consequences -- NO_MOVEMENT makes Arm B the sole live lever, INDETERMINATE makes no gate decision at all. A grader reaching that state after the fact would pick one.",
+    "PRECEDENCE": "INDETERMINATE_UNDERPOWERED is evaluated FIRST and wins. A power failure is not a finding, so it can never be reported as a null result.",
+    "THE_DISCRIMINATOR_IS_A_POSITIVE_CONTROL": "the run is adequately powered iff it re-detects an effect ALREADY KNOWN PRESENT on this substrate: the in-run base-over-finetuned deficit. The predecessor measured that deficit at paired mean 11.61 points (raw gap 0.0526) favouring base on 5/5 seeds. Arm A ships its own base arm, so the same contrast is available in-run.",
+    "powered": "the in-run base-vs-finetuned paired contrast resolves on 5/5 seeds with magnitude exceeding its own spread. Then NO_MOVEMENT is readable.",
+    "underpowered": "that contrast does NOT resolve. Then the run cannot resolve an effect it is known to be able to resolve, and NO result about conditioning may be declared -- INDETERMINATE_UNDERPOWERED, whatever the finetuned number looks like.",
+    "why_this_is_the_right_control": "it is measured on the same seeds, the same nulls and the same scoring as the quantity being graded, and its expected value is known from the committed run. A spread-versus-effect test on the quantity of interest asks the data to certify its own power; this asks it to re-find something else first."
+  },
+
+  "AMENDMENT_3_THE_SPREAD_RULE_IS_PINNED_IN_BOTH_UNITS_CONJUNCTIVELY": {
+    "the_defect": "the bar's statistic is percent-closed while base_anchor computes raw gaps, and the bar never said which unit the 'exceeds its own spread' rule is evaluated in.",
+    "why_it_is_outcome_determinative": "on the committed data the mean-to-spread ratio is 1.15 in raw gaps (0.0526 / 0.0457) and 1.02 in points (11.61 / 11.34). A borderline Arm A result flips on the unit, so leaving it open leaves a free choice to be made after the numbers land.",
+    "now": "a margin claim must exceed its own per-seed paired spread in BOTH units -- raw gap AND percent-closed. Conjunctive, deliberately: it is strictly more conservative than either alone and cannot be unit-shopped.",
+    "report_both": "both units ship for every contrast regardless of verdict, so a reader can see the divergence rather than infer it.",
+    "note_on_conversion": "percent-closed is computed PER SEED against that seed's OWN ceiling and chain, then averaged -- not pooled-then-converted. Mean-of-ratios is not ratio-of-means: the committed per-seed array averages to 11.32 while the pooled gap -0.0513 converted with the pooled headroom 0.4565 gives 11.24. The 0.08-point difference is small here and is the signature of the per-seed convention, which is the one the committed numbers used. The conversion was validated against a known point before being trusted: the committed finetuned gap +0.0013 converts to -0.28, reproducing the committed finetuned_mean_percent exactly."
+  },
+
+  "AMENDMENT_4_THE_CROSS_RUN_COMPARATOR_IS_DIRECTIONAL_ONLY": {
+    "the_defect": "all four substantive outcomes were defined against the committed -0.28, but Arm A's nulls are refit on its own corpus and therefore CANNOT equal the predecessor's. The bar asserted null_identical_across_arms as mandatory without saying that the requirement is WITHIN a run, and had no outcome for a cross-run null difference.",
+    "now": "null_identical_across_arms is a WITHIN-RUN requirement across Arm A's three arms, and its violation is INDETERMINATE_PLUMBING as already frozen. ACROSS runs the nulls necessarily differ, so the cross-run comparator yields DIRECTION ONLY and may never carry a paired margin or a spread test.",
+    "consequence_for_the_outcomes": "every outcome's margin test is evaluated against the IN-RUN base anchor, which shares this run's nulls, seeds and scoring. The committed -0.28 bounds the direction and the rough scale, nothing finer. This is a tightening, not a weakening: it removes a comparison the data cannot support rather than permitting one it cannot.",
+    "what_this_does_not_change": "the committed -0.28 and +11.32 remain pre-committed and remain reported. Only their role changes, from margin comparator to direction anchor."
+  },
+
+  "AMENDMENT_5_THE_BARE_PADMASKED_ARM_IS_READ": {
+    "the_defect": "the kernel scores a third arm, finetuned_bare_padmasked, and the frozen bar's outcomes never mentioned it. An arm that is scored and never read is compute spent for nothing, and it is the one arm that can separate two explanations of a win.",
+    "what_it_isolates": "it is trained on BARE CDS like the confounded predecessor but scored through the same padding and loss-masking path as the conditioned arm. So it holds the conditioning change OUT while holding everything else about this run IN -- same seeds, same nulls, same scoring, same duration.",
+    "how_it_is_read": "it GATES the winning branch. If finetuned improves on the committed -0.28 but does NOT improve on its own in-run bare_padmasked arm by a margin exceeding the paired spread in both units, then the movement is attributable to the masking and padding change rather than to conditioning, and CONDITIONING_EXPLAINS_THE_CONFOUND must NOT be declared.",
+    "the_outcome_in_that_case": "MOVEMENT_NOT_ATTRIBUTABLE_TO_CONDITIONING. Arm B consequence: NOT warranted on this evidence -- full duration would buy more of a change whose cause is not the one Arm B tests. Diagnose the masking path first.",
+    "why_this_matters_more_than_it_looks": "without this gate the most likely false positive in the whole design passes: the conditioned arm differs from the predecessor in TWO ways at once, and only one of them is the hypothesis."
+  },
+
+  "AMENDMENT_6_FIVE_SEEDS_COMPLETE_IS_DEFINED_PER_CONTRAST": {
+    "the_defect": "'fewer than 5 seeds complete' did not say complete for WHAT. The worst-case budget is about 437 minutes against 430.0, so a cut is expected to land INSIDE the last seed, leaving some contrasts whole and others partial at the same seed count.",
+    "now": "a seed counts as complete FOR A CONTRAST iff every arm that contrast needs is scored at that seed on every natural set it needs.",
+    "per_contrast": {
+      "in_run_base_anchor": "needs base + finetuned on natural_set cds at that seed.",
+      "conditioning_attribution": "needs finetuned + finetuned_bare_padmasked on cds at that seed.",
+      "frame_control_band": "needs the graded arm on BOTH cds and cds_frameshift1 at that seed."
+    },
+    "consequence": "the floor of 5 is applied to each contrast separately, and a contrast below its floor is reported INDETERMINATE_UNDERPOWERED for that contrast alone rather than collapsing the whole run. A run can legitimately carry a powered base anchor and an underpowered control band; saying so is more informative than one verdict over the lot.",
+    "unchanged": "the floor itself stays 5, on the derivation the frozen bar gives."
+  },
+
+  "what_this_amendment_does_NOT_touch": [
+    "the powering floor of 5 and both routes deriving it.",
+    "the four substantive outcome NAMES and their Arm B consequences, except that the winning branch now carries the Amendment 5 gate and a fifth outcome name is added for the case that gate catches.",
+    "the anti-patterns, all of which stand.",
+    "the rule that no outcome authorizes Arm B.",
+    "the frozen bar's file, which is byte-unchanged."
+  ],
+
+  "honest_limits": [
+    "This is agent-drafted and NOT user-ratified, exactly like the bar it amends. Six resolutions is a lot to take without a human read, and they were taken because the alternative was leaving them to be resolved after the numbers.",
+    "Amendment 2's positive control assumes the base-over-finetuned deficit is genuinely present on the conditioned corpus. If conditioning itself removed that deficit, the control would read as underpowered when it is not. That is the conservative direction -- it withholds a verdict rather than declaring one -- but it is a real failure mode and it is not detectable from this run alone.",
+    "Amendment 5's gate rests on the bare_padmasked arm actually training and scoring. If the budget cut drops that arm, the gate cannot be applied and the winning branch is not declarable; that is by design and it is the reason the grid is seed-major.",
+    "None of this has been run against real output. It is a specification, and a specification can be wrong in ways only data shows."
+  ]
+}

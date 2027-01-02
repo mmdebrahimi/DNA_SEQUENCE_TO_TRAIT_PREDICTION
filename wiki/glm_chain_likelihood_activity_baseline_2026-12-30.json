@@ -1,0 +1,274 @@
+{
+  "_schema": "glm-chain-likelihood-activity-baseline-v1",
+  "date": "2026-12-30",
+  "what": "Per-sequence log-likelihood of a fitted order-4 Markov chain vs MEASURED expression on the GSE144621 peak-tile rung. This is the CHAIN HALF of the readout-validity gate's baseline set; the generator-likelihood half is NOT measured here.",
+  "substrate": {
+    "loader": "dna_decode.glm.genomewide.load_peak_tiles('data/mpra', allow_download=False)",
+    "n_tiles_loaded": 46713,
+    "n_scored": 45512,
+    "filter": "length==150 AND numeric expression",
+    "tile_bp": 150,
+    "split": "dna_decode.glm.genomewide.leave_peak_out(frac=0.25, seed=0..9) -- the BAR'S OWN split, not a fresh one",
+    "peaks_held_per_seed": 725
+  },
+  "method": {
+    "fit": "baselines.MarkovGenerator(order=4).fit(train seqs) -- the EXISTING owner's fit, reused rather than duplicated; add-one smoothing is its own",
+    "score": "mean log P(base | preceding 4-mer) over positions 4..149, per tile",
+    "note": "scoring reads MarkovGenerator._counts (private). Duplicating the fit was the alternative and is exactly what R21 warns against; recorded rather than hidden."
+  },
+  "result_median_over_10_seeds": {
+    "chain_k4": 0.12319017457871222,
+    "gc": -0.32099960838536923,
+    "chain_shuffled_null": 0.001519753869811343
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "n_train": 33095,
+      "n_test": 12417,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1698170285822623,
+      "gc": -0.3231714457174391,
+      "chain_shuffled_null": -0.0020097998325985817
+    },
+    {
+      "seed": 1,
+      "n_train": 34205,
+      "n_test": 11307,
+      "n_peaks_held": 725,
+      "chain_k4": 0.12462614201384781,
+      "gc": -0.30680042113971023,
+      "chain_shuffled_null": -0.023275833845822106
+    },
+    {
+      "seed": 2,
+      "n_train": 34072,
+      "n_test": 11440,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1133602459082158,
+      "gc": -0.30565460473304673,
+      "chain_shuffled_null": -0.00161043687002567
+    },
+    {
+      "seed": 3,
+      "n_train": 33208,
+      "n_test": 12304,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1746554863927379,
+      "gc": -0.33198389774714215,
+      "chain_shuffled_null": -0.0006659539277114084
+    },
+    {
+      "seed": 4,
+      "n_train": 34713,
+      "n_test": 10799,
+      "n_peaks_held": 725,
+      "chain_k4": 0.12175420714357663,
+      "gc": -0.2952081169556981,
+      "chain_shuffled_null": 0.011502926080616965
+    },
+    {
+      "seed": 5,
+      "n_train": 34167,
+      "n_test": 11345,
+      "n_peaks_held": 725,
+      "chain_k4": 0.11345063263722018,
+      "gc": -0.3250463109946244,
+      "chain_shuffled_null": -0.01469822780727721
+    },
+    {
+      "seed": 6,
+      "n_train": 34659,
+      "n_test": 10853,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1566488240795879,
+      "gc": -0.3475178434117761,
+      "chain_shuffled_null": 0.00643371254562691
+    },
+    {
+      "seed": 7,
+      "n_train": 34292,
+      "n_test": 11220,
+      "n_peaks_held": 725,
+      "chain_k4": 0.12023931421349274,
+      "gc": -0.3188277710532994,
+      "chain_shuffled_null": 0.015948616628932204
+    },
+    {
+      "seed": 8,
+      "n_train": 34576,
+      "n_test": 10936,
+      "n_peaks_held": 725,
+      "chain_k4": 0.11659376902284634,
+      "gc": -0.3044331651915569,
+      "chain_shuffled_null": 0.007527655587728145
+    },
+    {
+      "seed": 9,
+      "n_train": 34481,
+      "n_test": 11031,
+      "n_peaks_held": 725,
+      "chain_k4": 0.1371678291323951,
+      "gc": -0.32493920170150153,
+      "chain_shuffled_null": 0.0037054616673340944
+    }
+  ],
+  "order_sweep_seed0_context_only": {
+    "k1": 0.2695,
+    "k2": 0.2186,
+    "k3": 0.1909,
+    "k4": 0.1698,
+    "k5": 0.1624,
+    "k6": 0.1602
+  },
+  "direction": "HIGHER chain likelihood -> HIGHER expression (positive). HIGHER GC -> LOWER expression (negative).",
+  "pipeline_anchor": {
+    "my_gc_median_abs": 0.32099960838536923,
+    "committed_gc_single_feature_arm": 0.3112,
+    "delta": 0.0098,
+    "reading": "reproduces the committed GC arm within 0.01 on the bar's own splits, which is what validates the split + scoring pipeline before any chain number is trusted"
+  },
+  "controls": {
+    "shuffled_expression_null_median": 0.001519753869811343,
+    "reading": "~0, so the chain correlation is not an artifact of the split or the scorer"
+  },
+  "what_this_bounds": "A generator's per-sequence likelihood must substantially EXCEED +0.1232 to carry any information beyond an order-4 chain, and must exceed |0.3210| to beat GC alone. A generator landing near 0.12 would be chain-level and would mean nothing.",
+  "honest_limits": [
+    "This is the BASELINE half only. wiki/glm_likelihood_activity_gate.json is deliberately NOT written -- writing it would make the gate read as done while the generator half is unmeasured.",
+    "n_scored 45,512 is the length-150 numeric-expression subset, NOT the 44,106 the arm set uses; the GC anchor agreeing within 0.01 is what makes the subsets comparable, not an identity claim.",
+    "The order sweep is CONTEXT, not model selection -- k=4 is the order the bar names. Selecting an order by its correlation with the target would be tuning on the answer.",
+    "Ceiling framing per rule F8: the rung ceiling is 0.941 POOLED over deciles running 0.5013 to 0.9823; it is not a scalar and nothing here should be read as a percent of it."
+  ],
+  "order_sweep_reading": {
+    "pattern": "MONOTONE DECLINE in |spearman| as chain order rises: k1 +0.2695, k2 +0.2186, k3 +0.1909, k4 +0.1698, k5 +0.1624, k6 +0.1602 (seed 0).",
+    "interpretation": "A chain's per-sequence likelihood tracks expression only insofar as it tracks COMPOSITION. k=1 IS mononucleotide composition, and it is the strongest of the family; every added order of context WEAKENS the association. So the local dependency structure a higher-order chain captures is LESS related to activity than plain base composition is.",
+    "corroborates": "GC alone reaches |0.3210| on the same splits -- ABOVE every chain order. The chain family tops out below GC, which is consistent with composition carrying the signal and context diluting it.",
+    "consequence_for_the_gate": "The first question for any generator likelihood is whether it beats GC, not whether it beats the order-4 chain -- because the whole chain family sits BELOW GC here. A likelihood that merely beats 0.1232 has cleared the weakest comparator in the set.",
+    "RETRACTED": "See CORRECTIONS_2026-12-30 c3 and c4: the composition premise named an unmeasured point (order 0) and mislabelled order 1, and the ordering rests on one seed. The GC-above-every-order observation stands on its own and does not depend on either."
+  },
+  "CORRECTIONS_2026-12-30": {
+    "status": "THIS ARTIFACT IS NOT THE GATE'S NAMED BASELINE. Three claims in it are wrong; the numbers are internally valid but describe a different instrument on a different population.",
+    "c1_tuned_chain_has_an_owner": {
+      "wrong": "This run was presented as the gate's missing 'tuned order-4 chain' baseline.",
+      "right": "`scripts/glm_markov_order_sweep.py` ALREADY OWNS the tuned chain: smoothing tuned PER ORDER on a disjoint TUNE split, never on the scored split, with a frozen two-sided bar (WEAK_NULL / AT_PLATEAU at 0.0100 nats). It scores CROSS-ENTROPY IN NATS on rebuilt 150bp promoter windows -- a different readout on a different substrate from a Spearman against MPRA expression. What I ran is an UNTUNED add-one chain fitted on tiles.",
+      "how_i_missed_it": "MY OWN SEARCH TRUNCATED THE OWNER OUT. The prior-art grep was `grep -rln 'markov|Markov' --include=*.py dna_decode scripts | head -8` and all eight surviving lines were dna_decode/*; the scripts/ hits were CUT BY `head -8`. The owner was in the result set and the pipe removed it, so the search read as 'no scorer exists'. REUSABLE: a head/limit on a prior-art search can discard the owner and leave a clean-looking negative. Sort or count before truncating, and never conclude absence from a truncated list."
+    },
+    "c2_wrong_population": {
+      "wrong": "Described as the bar's own split on the gate's substrate.",
+      "right": "The gate names **44,106** tiles (`glm-umbrella-2026-10-07.md` candidate 2). I scored 45,512. The cohort contract is `positional_arm_probe.load_arm_cohort`, whose filter is `category == 'tile' AND len(seq) == 150` -- I filtered on NUMERIC EXPRESSION instead, a different predicate that admits 1,406 extra tiles. `leave_peak_out` shuffles the sorted peak list, so a different peak set makes EVERY seed's held-out set different.",
+      "why_the_gc_anchor_did_not_catch_it": "Per-seed GC ran 0.2952 to 0.3475, so agreeing with the committed 0.3112 within 0.0098 would happen on ANY peak split. The anchor shows the scorer works; it CANNOT show the population matches. A verification that cannot fail is not a verification."
+    },
+    "c3_order_1_is_not_composition": {
+      "wrong": "'k=1 IS mononucleotide composition and it is the STRONGEST of the family'.",
+      "right": "order=1 conditions on ONE preceding base -- it is DINUCLEOTIDE TRANSITIONS. `MarkovGenerator` refuses order < 1, so order 0 (true composition) was never in the sweep. The composition claim therefore rested on a point that was not measured."
+    },
+    "c4_seed0_only": {
+      "wrong": "The sweep was reported beside a ten-seed median without saying it is seed 0 alone.",
+      "right": "k4 at seed 0 is +0.1698 against a +0.1232 ten-seed median -- the second highest of ten. The k4/k5/k6 gaps (0.1698/0.1624/0.1602) are FAR INSIDE the seed spread, so the monotone tail is not established at one seed."
+    },
+    "what_survives": "An untuned add-one order-4 chain's per-sequence log-likelihood correlates with measured expression at +0.1232 (median, 10 leave-peak-out seeds) on the length-150 numeric-expression MPRA subset, shuffled null +0.0015, with GC on the same splits at |0.3210|. That number is real and self-consistent. It is NOT the gate's baseline and does not discharge candidate 2.",
+    "superseded_by": "a re-run on load_arm_cohort('data/mpra') with order 0 and partial-correlation controls"
+  },
+  "RESOLVED_ON_THE_CORRECT_COHORT_2026-12-30": {
+    "what_changed": "Re-run on `positional_arm_probe.load_arm_cohort('data/mpra')`, which REFUSES any count but 44,106 -- so the population matches the gate's substrate BY CONSTRUCTION, not by a statistic agreeing. Adds order 0 (true composition, absent from the sweep because MarkovGenerator refuses order<1) and the discriminating control: the PARTIAL Spearman of likelihood against expression GIVEN GC.",
+    "n_fits_instrumented": 18,
+    "median_over_3_seeds": {
+      "order_0": {
+        "raw_spearman": 0.307,
+        "partial_given_gc": 0.0048,
+        "corr_with_gc": -0.9982
+      },
+      "order_1": {
+        "raw_spearman": 0.2362,
+        "partial_given_gc": -0.0248,
+        "corr_with_gc": -0.8133
+      },
+      "order_2": {
+        "raw_spearman": 0.175,
+        "partial_given_gc": -0.0519,
+        "corr_with_gc": -0.701
+      },
+      "order_3": {
+        "raw_spearman": 0.1487,
+        "partial_given_gc": -0.044,
+        "corr_with_gc": -0.6067
+      },
+      "order_4": {
+        "raw_spearman": 0.1423,
+        "partial_given_gc": -0.0318,
+        "corr_with_gc": -0.558
+      },
+      "order_5": {
+        "raw_spearman": 0.1314,
+        "partial_given_gc": -0.0247,
+        "corr_with_gc": -0.4822
+      },
+      "order_6": {
+        "raw_spearman": 0.1119,
+        "partial_given_gc": -0.0125,
+        "corr_with_gc": -0.3897
+      }
+    },
+    "VERDICT": "LIKELIHOOD_TRACKS_ACTIVITY_ONLY_THROUGH_GC",
+    "the_measurement": "Raw Spearman falls monotonically from order 0: +0.3070, +0.2362, +0.1750, +0.1487, +0.1423, +0.1314, +0.1119 -- and order 0 (+0.3070) essentially EQUALS |GC| (0.3073). The partial given GC is ~0 at EVERY order: +0.0048, -0.0192, -0.0519, -0.0440, -0.0360, -0.0247, -0.0125. Meanwhile the likelihood's own correlation WITH GC declines in lockstep: -0.9982, -0.8133, -0.6944, -0.6026, -0.5463, -0.4822, -0.3897.",
+    "mechanism_now_measured_not_asserted": "The chain likelihood correlates with expression ONLY insofar as it is a GC PROXY. Order-0 likelihood IS composition (corr with GC -0.9982) and carries the full +0.307; each added order of context makes the likelihood LESS GC-like and its activity correlation falls by the same amount. Condition on GC and NOTHING survives at ANY order -- including 4 and 6.",
+    "consistency": "monotone decline in 3 of 3 seeds; all 21 partial cells within +/-0.07 of zero",
+    "supersedes": "the RETRACTED `order_sweep_reading`. Its DIRECTION was right and its MECHANISM was wrong in a specific way: it said higher-order context is 'less related to activity', when the measurement says the likelihood never had any activity signal beyond GC at ANY order -- what declines is how much GC the likelihood still encodes.",
+    "consequence_for_the_gate": "The readout-validity question is NOT 'does the generator beat the order-4 chain' (0.1423). On this substrate a per-sequence likelihood can only reach activity THROUGH composition, so the one comparator that matters is GC at |0.3073|. A likelihood scoring ~0.30 here is reporting GC.",
+    "honest_limits": [
+      "3 seeds, not 10. Direction is consistent in all 3; the exact medians would move.",
+      "MARKOV CHAINS ONLY. A trained transformer's likelihood could in principle carry non-GC information -- this measures the CHAIN family and does NOT settle the generator's own likelihood.",
+      "Add-one smoothing, NOT the alpha=4.0 the sweep tuned for cross-entropy on promoter windows; tuning is per-substrate so that alpha was deliberately not imported.",
+      "The partial is a rank-based LINEAR partial computed from Spearman coefficients. A near-zero value bounds the linear-in-ranks component; it is NOT a full conditional-independence test.",
+      "Rule F8 unchanged: the rung ceiling is 0.941 POOLED over deciles 0.5013-0.9823, never a scalar."
+    ]
+  },
+  "PAIRED_AGAINST_COMMITTED_SCORERS_2026-12-30": {
+    "split_identity": "PROVEN, not claimed: compared my held-out sets against data/promcalc/tile_predictions by TILE INDEX. Seeds 0/1/2 -> tile_indices IDENTICAL, n_test 11198/11018/11373, held_out_peaks 608 each. The manifest's own gc reconcile anchor (seed 0, 0.30 +/- 0.01) matches my -0.3000.",
+    "table_median_over_3_seeds": {
+      "conv": {
+        "raw_spearman": 0.3293,
+        "partial_given_gc": 0.2268,
+        "corr_with_gc": -0.4415
+      },
+      "decomposition": {
+        "raw_spearman": 0.395,
+        "partial_given_gc": 0.2728,
+        "corr_with_gc": -0.6079
+      },
+      "gc": {
+        "raw_spearman": 0.3073,
+        "partial_given_gc": 0.0,
+        "corr_with_gc": -1.0
+      },
+      "max_tx": {
+        "raw_spearman": 0.3973,
+        "partial_given_gc": 0.2813,
+        "corr_with_gc": -0.5502
+      },
+      "_gcfeature": {
+        "raw_spearman": -0.3073,
+        "partial_given_gc": 0.0,
+        "corr_with_gc": -1.0
+      }
+    },
+    "chain_for_comparison": {
+      "k4": {
+        "raw_spearman": 0.1423,
+        "partial_given_gc": -0.036,
+        "corr_with_gc": -0.5463
+      },
+      "k0": {
+        "raw_spearman": 0.307,
+        "partial_given_gc": 0.0048,
+        "corr_with_gc": -0.9982
+      }
+    },
+    "VERDICT": "CHAIN_UNIQUELY_GC_BOUND_SUBSTRATE_IS_SOUND",
+    "the_controlled_contrast": "chain_k4 and max_tx have essentially the SAME correlation with GC (-0.5463 vs -0.5502), yet max_tx keeps +0.2813 after conditioning and the chain keeps -0.0360. So this is NOT 'the chain is more GC-like'; at MATCHED GC-correlation the chain has no residual signal and the biophysical model has a lot.",
+    "sanity_check": "the gc scorer returns exactly 0.0000 partial and -1.0000 corr-with-gc, the arithmetic identity",
+    "reading": "The SUBSTRATE is sound -- three scorers recover 0.23-0.28 of non-GC signal from this readout. What cannot see past composition is the UNSUPERVISED per-sequence likelihood.",
+    "asymmetry_that_bounds_the_claim": "conv / max_tx / decomposition are FITTED on log1p(expression) per the manifest; a chain likelihood never sees the target. A supervised predictor retaining non-GC signal is EXPECTED. The finding is that the UNSUPERVISED likelihood retains none -- and the generator's likelihood is unsupervised too, so the chain is its right comparison class while the supervised scorers establish that non-GC signal EXISTS to be found.",
+    "design_requirement_for_the_generator_half": "Report the generator likelihood's PARTIAL GIVEN GC, not its raw correlation. A raw ~0.30 is indistinguishable from GC; only the partial separates 'learned regulatory structure' from 'learned base composition'."
+  }
+}

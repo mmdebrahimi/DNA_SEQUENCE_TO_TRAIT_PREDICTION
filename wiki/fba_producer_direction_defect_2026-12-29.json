@@ -1,0 +1,101 @@
+{
+  "schema": "fba-producer-direction-defect-v1",
+  "date": "2026-12-29",
+  "headline": "the candidate-pool walk tested the direction the MODEL WRITES a reaction in, not whether the reaction CAN make the target -- so it skipped the reactions by which E. coli makes four amino acids, and 15 of 85 census targets would have been reported as a clean `0 designs`.",
+  "HOW_IT_WAS_CAUGHT__A_DOMAIN_CHECK_ON_THE_OUTPUT_NOT_A_TEST_OF_THE_CODE": "a pre-launch probe counted how many of the 85 targets derive an empty pool: 15. Reading the LIST rather than the count, four of them were phenylalanine, tyrosine, isoleucine and homoserine -- amino acids E. coli manifestly synthesises de novo. A metabolite the organism makes cannot have no producing reaction, so the result was biologically impossible while the code was self-consistent. No unit test of the walk would have found this; the count alone would not have either.",
+  "THE_FIRST_DIAGNOSIS_WAS_WRONG_AND_THE_DATA_REFUTED_IT": {
+    "story": "the probe's own detail field listed the producers, and they were TRANSPORTERS -- 4ABZGLUtr, CGLYabcpp, CYTDt2pp, PHEt2rpp. The obvious reading was 'these are transport-only metabolites whose only neighbour is themselves in another compartment, so the carbon filter empties the walk'. That fit every visible fact and was WRONG.",
+    "why_it_was_tested_instead_of_published": "it is a causal root-cause claim, so it was checked before being written down. Listing every reaction touching each metabolite with its coefficient AND its bounds refuted it immediately.",
+    "what_the_check_showed": {
+      "PHETA1": {
+        "reaction": "akg_c + phe__L_c <=> glu__L_c + phpyr_c",
+        "coef_on_target": -1,
+        "bounds": [
+          -1000,
+          1000
+        ]
+      },
+      "TYRTA": {
+        "reaction": "akg_c + tyr__L_c <=> 34hpp_c + glu__L_c",
+        "coef_on_target": -1,
+        "bounds": [
+          -1000,
+          1000
+        ]
+      },
+      "ILETA": {
+        "reaction": "akg_c + ile__L_c <=> 3mop_c + glu__L_c",
+        "coef_on_target": -1,
+        "bounds": [
+          -1000,
+          1000
+        ]
+      },
+      "HSDy": {
+        "reaction": "hom__L_c + nadp_c <=> aspsa_c + h_c + nadph_c",
+        "coef_on_target": -1,
+        "bounds": [
+          -1000,
+          1000
+        ]
+      }
+    },
+    "reading": "every one is the genuine BIOSYNTHETIC producer, freely reversible at full rate, and iML1515 writes it DEGRADATIVELY -- so its coefficient on its own product is NEGATIVE and the test `r.metabolites[tgt] > 0` is false. The transporters were a true observation about which reactions passed the test, not the reason the others failed it."
+  },
+  "THE_FIX": {
+    "before": "r.metabolites[tgt] > 0",
+    "after": "(coef > 0 and r.upper_bound > 0) or (coef < 0 and r.lower_bound < 0)",
+    "principle": "ask what a reaction CAN do under its bounds, never how it happens to be written.",
+    "guards_kept": "an irreversible consumer and the biomass drain are still NOT producers, pinned by test, so the fix does not simply admit every reaction touching the target."
+  },
+  "MEASURED_EFFECT_ON_ALL_85_TARGETS": {
+    "empty_pools": {
+      "before": 15,
+      "after": 6
+    },
+    "searchable": {
+      "before": 70,
+      "after": 79
+    },
+    "recovered": [
+      "EX_phe__L_e",
+      "EX_tyr__L_e",
+      "EX_ile__L_e",
+      "EX_hom__L_e",
+      "EX_adn_e",
+      "EX_gsn_e",
+      "EX_thymd_e",
+      "EX_dxylnt_e",
+      "EX_4abzglu_e"
+    ],
+    "still_empty": [
+      "EX_cgly_e",
+      "EX_cytd_e",
+      "EX_eca4colipa_e",
+      "EX_enlipa_e",
+      "EX_fe3dcit_e",
+      "EX_feenter_e"
+    ],
+    "still_empty_reading": "metal chelates (fe3dcit at ONE reaction total, feenter) and outer-membrane macromolecules (enlipa, eca4colipa) reached only by ABC transporters. These look like real structural limits of a reaction-knockout design method, NOT further instances of the defect -- but that is a reading, not a measurement.",
+    "candidate_sizes": {
+      "median_before": 634,
+      "median_after": 723,
+      "max_before": 1175,
+      "max_after": 1223
+    }
+  },
+  "SECOND_FIX__AN_UNDERIVABLE_POOL_IS_NOT_A_MEASURED_ZERO": "the runner now emits `status: no_pool_derivable` with `n_designs: null` instead of 0. `0 designs` means searched-and-found-nothing; an empty pool means the search never ran. Writing the second as the first is the same class of error as a broken check reporting a clean verdict.",
+  "COST_RECHECK": {
+    "pool_growth_from_the_tolerance_cut": "+2 on the largest target (74 vs 72), ~+8.6% subsets -- affordable",
+    "searchable_targets": 79,
+    "per_target_measured_seconds": 2333,
+    "single_process_hours": 51.2,
+    "three_shard_hours": 17.1
+  },
+  "HONEST_LIMITS": [
+    "The effect is measured on ONE model (iML1515). Whether other models write transaminases the same way is untested, though the fix is direction-agnostic by construction.",
+    "Widening the producer set widens the walk, so every pool may now differ. The lactate result (591 designs / 15.63643) was produced by the OLD walk and has NOT been re-measured under the fix -- do not treat it as reproduced until it is.",
+    "The 6 remaining empty pools are explained by a reading of their reaction lists, not by a test that they are genuinely undesignable.",
+    "`_can_produce` admits a reversible reaction on bounds alone; it does not check that the reaction can carry flux in that direction in the actual network. A thermodynamically or stoichiometrically blocked reversal still counts as a producer here."
+  ]
+}

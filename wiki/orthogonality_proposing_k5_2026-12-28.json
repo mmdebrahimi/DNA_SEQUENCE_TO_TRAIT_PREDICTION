@@ -1,0 +1,1219 @@
+{
+  "schema": "orthogonality-proposing-result-v1",
+  "date": "2026-12-28",
+  "verdict": "FALSIFIED_HYBRID_DOES_NOT_HELP_PROPOSING",
+  "k": 5,
+  "n_assays_scored": 94,
+  "n_variants_total": 322085,
+  "gates_removed": {
+    "no_columns": 0,
+    "too_few": 0,
+    "degenerate": 1
+  },
+  "utility_definition": "percentile of the best-of-5 proposals within the assay's own measured DMS distribution",
+  "mean_utility_percentile_by_arm": {
+    "esm2_650m_only": 0.91072,
+    "hybrid_rank_average": 0.90571,
+    "blosum62": 0.84736,
+    "gemme_only": 0.89908,
+    "prosst_only": 0.85525,
+    "random_at_percentile": 0.83429
+  },
+  "paired_comparisons": {
+    "PRIMARY_hybrid_vs_esm2": {
+      "wins": 28,
+      "losses": 44,
+      "ties": 22,
+      "win_rate_of_decided": 0.3889,
+      "median_delta": 0.0,
+      "mean_delta": -0.00501,
+      "sign_test_p": 0.0764
+    },
+    "hybrid_vs_blosum62": {
+      "wins": 63,
+      "losses": 30,
+      "ties": 1,
+      "win_rate_of_decided": 0.6774,
+      "median_delta": 0.04834,
+      "mean_delta": 0.05835,
+      "sign_test_p": 0.00081
+    },
+    "esm2_vs_blosum62": {
+      "wins": 62,
+      "losses": 31,
+      "ties": 1,
+      "win_rate_of_decided": 0.6667,
+      "median_delta": 0.04757,
+      "mean_delta": 0.06336,
+      "sign_test_p": 0.00171
+    },
+    "esm2_vs_random": {
+      "wins": 76,
+      "losses": 18,
+      "ties": 0,
+      "win_rate_of_decided": 0.8085,
+      "median_delta": 0.10972,
+      "mean_delta": 0.07643,
+      "sign_test_p": 1.18e-09
+    },
+    "hybrid_vs_random": {
+      "wins": 78,
+      "losses": 16,
+      "ties": 0,
+      "win_rate_of_decided": 0.8298,
+      "median_delta": 0.10394,
+      "mean_delta": 0.07142,
+      "sign_test_p": 5.78e-11
+    },
+    "gemme_only_vs_esm2": {
+      "wins": 37,
+      "losses": 53,
+      "ties": 4,
+      "win_rate_of_decided": 0.4111,
+      "median_delta": -0.00767,
+      "mean_delta": -0.01164,
+      "sign_test_p": 0.113
+    },
+    "prosst_only_vs_esm2": {
+      "wins": 41,
+      "losses": 48,
+      "ties": 5,
+      "win_rate_of_decided": 0.4607,
+      "median_delta": -0.00943,
+      "mean_delta": -0.05546,
+      "sign_test_p": 0.525
+    }
+  },
+  "per_assay": [
+    {
+      "assay": "A4_HUMAN_Seuma_2022",
+      "n": 796,
+      "utility": {
+        "esm2_650m_only": 0.8731155778894473,
+        "hybrid_rank_average": 0.6532663316582915,
+        "blosum62": 0.6507537688442211,
+        "gemme_only": 0.7374371859296482,
+        "prosst_only": 0.6532663316582915,
+        "random_at_percentile": 0.8311765075376886
+      }
+    },
+    {
+      "assay": "ACE2_HUMAN_Chan_2020",
+      "n": 2223,
+      "utility": {
+        "esm2_650m_only": 0.8146648672964463,
+        "hybrid_rank_average": 0.6549707602339181,
+        "blosum62": 0.9086819613135403,
+        "gemme_only": 0.8146648672964463,
+        "prosst_only": 0.5960413855150697,
+        "random_at_percentile": 0.8333362573099431
+      }
+    },
+    {
+      "assay": "ADRB2_HUMAN_Jones_2020",
+      "n": 7800,
+      "utility": {
+        "esm2_650m_only": 0.913974358974359,
+        "hybrid_rank_average": 0.7992307692307692,
+        "blosum62": 0.9674358974358974,
+        "gemme_only": 0.8083333333333333,
+        "prosst_only": 0.8557692307692307,
+        "random_at_percentile": 0.8339059615384624
+      }
+    },
+    {
+      "assay": "AICDA_HUMAN_Gajula_2014_3cycles",
+      "n": 209,
+      "utility": {
+        "esm2_650m_only": 0.9904306220095693,
+        "hybrid_rank_average": 0.9521531100478469,
+        "blosum62": 1.0,
+        "gemme_only": 0.937799043062201,
+        "prosst_only": 0.9521531100478469,
+        "random_at_percentile": 0.8396555023923539
+      }
+    },
+    {
+      "assay": "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+      "n": 820,
+      "utility": {
+        "esm2_650m_only": 0.8268292682926829,
+        "hybrid_rank_average": 0.9975609756097561,
+        "blosum62": 0.7024390243902439,
+        "gemme_only": 0.874390243902439,
+        "prosst_only": 0.9878048780487805,
+        "random_at_percentile": 0.8335591463414705
+      }
+    },
+    {
+      "assay": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+      "n": 170,
+      "utility": {
+        "esm2_650m_only": 0.9588235294117647,
+        "hybrid_rank_average": 0.9823529411764705,
+        "blosum62": 0.9823529411764705,
+        "gemme_only": 0.9823529411764705,
+        "prosst_only": 0.8117647058823529,
+        "random_at_percentile": 0.835505882352947
+      }
+    },
+    {
+      "assay": "BRCA1_HUMAN_Findlay_2018",
+      "n": 1837,
+      "utility": {
+        "esm2_650m_only": 0.9112683723462166,
+        "hybrid_rank_average": 0.9537289058247143,
+        "blosum62": 0.7152966793685357,
+        "gemme_only": 0.9711486118671747,
+        "prosst_only": 0.9314099074578116,
+        "random_at_percentile": 0.8349039194338573
+      }
+    },
+    {
+      "assay": "BRCA2_HUMAN_Erwood_2022_HEK293T",
+      "n": 265,
+      "utility": {
+        "esm2_650m_only": 0.9471698113207547,
+        "hybrid_rank_average": 0.9471698113207547,
+        "blosum62": 0.9358490566037736,
+        "gemme_only": 0.8339622641509434,
+        "prosst_only": 1.0,
+        "random_at_percentile": 0.8379207547169821
+      }
+    },
+    {
+      "assay": "CALM1_HUMAN_Weile_2017",
+      "n": 1813,
+      "utility": {
+        "esm2_650m_only": 0.9895201323772752,
+        "hybrid_rank_average": 0.8565912851627138,
+        "blosum62": 0.9404302261445119,
+        "gemme_only": 0.8929950358521788,
+        "prosst_only": 0.8952013237727523,
+        "random_at_percentile": 0.8346627137341427
+      }
+    },
+    {
+      "assay": "CAR11_HUMAN_Meitlis_2020_gof",
+      "n": 2374,
+      "utility": {
+        "esm2_650m_only": 0.9751474304970514,
+        "hybrid_rank_average": 0.8938500421229991,
+        "blosum62": 0.9713563605728728,
+        "gemme_only": 0.6689132266217355,
+        "prosst_only": 0.8264532434709352,
+        "random_at_percentile": 0.8350979359730402
+      }
+    },
+    {
+      "assay": "CAR11_HUMAN_Meitlis_2020_lof",
+      "n": 2395,
+      "utility": {
+        "esm2_650m_only": 0.9594989561586639,
+        "hybrid_rank_average": 0.6647181628392484,
+        "blosum62": 0.9762004175365344,
+        "gemme_only": 0.9252609603340293,
+        "prosst_only": 0.2906054279749478,
+        "random_at_percentile": 0.8371889352818369
+      }
+    },
+    {
+      "assay": "CASP3_HUMAN_Roychowdhury_2020",
+      "n": 1567,
+      "utility": {
+        "esm2_650m_only": 0.757498404594767,
+        "hybrid_rank_average": 0.9074664964901085,
+        "blosum62": 0.9112954690491385,
+        "gemme_only": 0.9808551372048501,
+        "prosst_only": 0.95022335673261,
+        "random_at_percentile": 0.833614550095724
+      }
+    },
+    {
+      "assay": "CASP7_HUMAN_Roychowdhury_2020",
+      "n": 1680,
+      "utility": {
+        "esm2_650m_only": 0.9654761904761905,
+        "hybrid_rank_average": 0.9625,
+        "blosum62": 0.6994047619047619,
+        "gemme_only": 0.9625,
+        "prosst_only": 0.9839285714285714,
+        "random_at_percentile": 0.8318595238095243
+      }
+    },
+    {
+      "assay": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+      "n": 1357,
+      "utility": {
+        "esm2_650m_only": 0.9476787030213707,
+        "hybrid_rank_average": 0.9469417833456153,
+        "blosum62": 0.7494473102431835,
+        "gemme_only": 0.9918938835666913,
+        "prosst_only": 0.9778924097273397,
+        "random_at_percentile": 0.8374900515843776
+      }
+    },
+    {
+      "assay": "CBX4_HUMAN_Tsuboyama_2023_2K28",
+      "n": 917,
+      "utility": {
+        "esm2_650m_only": 0.9869138495092693,
+        "hybrid_rank_average": 0.9869138495092693,
+        "blosum62": 0.787350054525627,
+        "gemme_only": 0.9847328244274809,
+        "prosst_only": 0.9869138495092693,
+        "random_at_percentile": 0.8353914940021812
+      }
+    },
+    {
+      "assay": "CCR5_HUMAN_Gill_2023",
+      "n": 6137,
+      "utility": {
+        "esm2_650m_only": 0.3925370702297539,
+        "hybrid_rank_average": 0.9942968877301613,
+        "blosum62": 0.7992504481016783,
+        "gemme_only": 0.9053283363206779,
+        "prosst_only": 0.9995111618054424,
+        "random_at_percentile": 0.8361613980772351
+      }
+    },
+    {
+      "assay": "CD19_HUMAN_Klesmith_2019_FMC_singles",
+      "n": 3761,
+      "utility": {
+        "esm2_650m_only": 0.9933528316936985,
+        "hybrid_rank_average": 0.9917575113001861,
+        "blosum62": 0.9391119383142781,
+        "gemme_only": 0.9944163786227067,
+        "prosst_only": 0.9074714171762829,
+        "random_at_percentile": 0.8310023929805903
+      }
+    },
+    {
+      "assay": "CP2C9_HUMAN_Amorosi_2021_abundance",
+      "n": 6370,
+      "utility": {
+        "esm2_650m_only": 0.9621664050235479,
+        "hybrid_rank_average": 0.9427001569858713,
+        "blosum62": 0.9442700156985872,
+        "gemme_only": 0.9612244897959183,
+        "prosst_only": 0.8524332810047096,
+        "random_at_percentile": 0.8307509419152287
+      }
+    },
+    {
+      "assay": "CP2C9_HUMAN_Amorosi_2021_activity",
+      "n": 6142,
+      "utility": {
+        "esm2_650m_only": 0.9920221426245522,
+        "hybrid_rank_average": 0.9920221426245522,
+        "blosum62": 0.9495278410941062,
+        "gemme_only": 0.9814392705958971,
+        "prosst_only": 0.7180071637902963,
+        "random_at_percentile": 0.8308464669488766
+      }
+    },
+    {
+      "assay": "DLG4_HUMAN_Faure_2021",
+      "n": 1280,
+      "utility": {
+        "esm2_650m_only": 0.98828125,
+        "hybrid_rank_average": 0.96171875,
+        "blosum62": 0.91015625,
+        "gemme_only": 0.98828125,
+        "prosst_only": 0.9953125,
+        "random_at_percentile": 0.8368691406249994
+      }
+    },
+    {
+      "assay": "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+      "n": 1216,
+      "utility": {
+        "esm2_650m_only": 0.9991776315789473,
+        "hybrid_rank_average": 0.9925986842105263,
+        "blosum62": 0.953125,
+        "gemme_only": 0.8626644736842105,
+        "prosst_only": 0.9991776315789473,
+        "random_at_percentile": 0.835283305921054
+      }
+    },
+    {
+      "assay": "EPHB2_HUMAN_Tsuboyama_2023_1F0M",
+      "n": 1239,
+      "utility": {
+        "esm2_650m_only": 0.9830508474576272,
+        "hybrid_rank_average": 0.9782082324455206,
+        "blosum62": 0.9265536723163842,
+        "gemme_only": 0.9782082324455206,
+        "prosst_only": 0.9725585149313963,
+        "random_at_percentile": 0.8382558514931394
+      }
+    },
+    {
+      "assay": "ERBB2_HUMAN_Elazar_2016",
+      "n": 326,
+      "utility": {
+        "esm2_650m_only": 0.9263803680981595,
+        "hybrid_rank_average": 0.9263803680981595,
+        "blosum62": 0.8312883435582822,
+        "gemme_only": 0.8374233128834356,
+        "prosst_only": 0.9570552147239264,
+        "random_at_percentile": 0.8386487730061338
+      }
+    },
+    {
+      "assay": "FKBP3_HUMAN_Tsuboyama_2023_2KFV",
+      "n": 1237,
+      "utility": {
+        "esm2_650m_only": 0.9628132578819725,
+        "hybrid_rank_average": 0.994341147938561,
+        "blosum62": 0.666127728375101,
+        "gemme_only": 0.7970897332255457,
+        "prosst_only": 0.9652384801940178,
+        "random_at_percentile": 0.83367340339531
+      }
+    },
+    {
+      "assay": "GDIA_HUMAN_Silverstein_2021",
+      "n": 1154,
+      "utility": {
+        "esm2_650m_only": 0.8734835355285961,
+        "hybrid_rank_average": 0.6906412478336221,
+        "blosum62": 0.9116117850953206,
+        "gemme_only": 0.8847487001733102,
+        "prosst_only": 0.7218370883882149,
+        "random_at_percentile": 0.8373773830155964
+      }
+    },
+    {
+      "assay": "GLPA_HUMAN_Elazar_2016",
+      "n": 245,
+      "utility": {
+        "esm2_650m_only": 0.9306122448979591,
+        "hybrid_rank_average": 0.9183673469387755,
+        "blosum62": 0.9102040816326531,
+        "gemme_only": 0.9795918367346939,
+        "prosst_only": 0.9959183673469387,
+        "random_at_percentile": 0.83857755102041
+      }
+    },
+    {
+      "assay": "GRB2_HUMAN_Faure_2021",
+      "n": 1034,
+      "utility": {
+        "esm2_650m_only": 0.9758220502901354,
+        "hybrid_rank_average": 0.971953578336557,
+        "blosum62": 0.995164410058027,
+        "gemme_only": 0.9593810444874274,
+        "prosst_only": 0.8413926499032882,
+        "random_at_percentile": 0.832365570599614
+      }
+    },
+    {
+      "assay": "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+      "n": 1244,
+      "utility": {
+        "esm2_650m_only": 0.9991961414790996,
+        "hybrid_rank_average": 0.9991961414790996,
+        "blosum62": 0.9107717041800643,
+        "gemme_only": 0.9678456591639871,
+        "prosst_only": 0.9372990353697749,
+        "random_at_percentile": 0.8330474276527333
+      }
+    },
+    {
+      "assay": "HEM3_HUMAN_Loggerenberg_2023",
+      "n": 5689,
+      "utility": {
+        "esm2_650m_only": 0.9303919845315521,
+        "hybrid_rank_average": 0.8382844085076463,
+        "blosum62": 0.9782035507119001,
+        "gemme_only": 0.9771488838108631,
+        "prosst_only": 0.9391808753735279,
+        "random_at_percentile": 0.8340428897873075
+      }
+    },
+    {
+      "assay": "HMDH_HUMAN_Jiang_2019",
+      "n": 16853,
+      "utility": {
+        "esm2_650m_only": 0.9849284993769655,
+        "hybrid_rank_average": 0.8843529341956922,
+        "blosum62": 0.9833857473446864,
+        "gemme_only": 0.8943808224055064,
+        "prosst_only": 0.8409778674419984,
+        "random_at_percentile": 0.8282497774876862
+      }
+    },
+    {
+      "assay": "HXK4_HUMAN_Gersing_2022_activity",
+      "n": 8570,
+      "utility": {
+        "esm2_650m_only": 0.9995332555425904,
+        "hybrid_rank_average": 0.8799299883313886,
+        "blosum62": 0.352975495915986,
+        "gemme_only": 0.9252042007001167,
+        "prosst_only": 0.902683780630105,
+        "random_at_percentile": 0.8354253208868151
+      }
+    },
+    {
+      "assay": "HXK4_HUMAN_Gersing_2023_abundance",
+      "n": 8396,
+      "utility": {
+        "esm2_650m_only": 0.9928537398761315,
+        "hybrid_rank_average": 0.862553596950929,
+        "blosum62": 0.810981419723678,
+        "gemme_only": 0.827060505002382,
+        "prosst_only": 0.8178894711767508,
+        "random_at_percentile": 0.8327143282515455
+      }
+    },
+    {
+      "assay": "ILF3_HUMAN_Tsuboyama_2023_2L33",
+      "n": 1329,
+      "utility": {
+        "esm2_650m_only": 0.9556057185854026,
+        "hybrid_rank_average": 0.746425884123401,
+        "blosum62": 0.6433408577878104,
+        "gemme_only": 0.9623777276147479,
+        "prosst_only": 0.9382994732881866,
+        "random_at_percentile": 0.83571783295711
+      }
+    },
+    {
+      "assay": "KCNE1_HUMAN_Muhammad_2023_expression",
+      "n": 2339,
+      "utility": {
+        "esm2_650m_only": 0.6648140230867893,
+        "hybrid_rank_average": 0.8426678067550235,
+        "blosum62": 0.9893116716545532,
+        "gemme_only": 0.7050021376656691,
+        "prosst_only": 0.21462163317657118,
+        "random_at_percentile": 0.8356539119281747
+      }
+    },
+    {
+      "assay": "KCNE1_HUMAN_Muhammad_2023_function",
+      "n": 2315,
+      "utility": {
+        "esm2_650m_only": 0.9559395248380129,
+        "hybrid_rank_average": 0.8920086393088553,
+        "blosum62": 0.7032397408207344,
+        "gemme_only": 0.9654427645788337,
+        "prosst_only": 0.9796976241900648,
+        "random_at_percentile": 0.8363892008639309
+      }
+    },
+    {
+      "assay": "KCNH2_HUMAN_Kozek_2020",
+      "n": 200,
+      "utility": {
+        "esm2_650m_only": 0.825,
+        "hybrid_rank_average": 0.85,
+        "blosum62": 0.945,
+        "gemme_only": 0.83,
+        "prosst_only": 0.955,
+        "random_at_percentile": 0.8422924999999979
+      }
+    },
+    {
+      "assay": "LYAM1_HUMAN_Elazar_2016",
+      "n": 359,
+      "utility": {
+        "esm2_650m_only": 0.7994428969359332,
+        "hybrid_rank_average": 0.9275766016713092,
+        "blosum62": 0.7298050139275766,
+        "gemme_only": 0.9777158774373259,
+        "prosst_only": 0.9693593314763231,
+        "random_at_percentile": 0.8295710306406703
+      }
+    },
+    {
+      "assay": "MET_HUMAN_Estevam_2023",
+      "n": 5393,
+      "utility": {
+        "esm2_650m_only": 0.9460411644724643,
+        "hybrid_rank_average": 0.9673651029111812,
+        "blosum62": 0.8186538104950862,
+        "gemme_only": 0.9280548859632858,
+        "prosst_only": 0.8594474318561097,
+        "random_at_percentile": 0.8390097348414615
+      }
+    },
+    {
+      "assay": "MK01_HUMAN_Brenan_2016",
+      "n": 6809,
+      "utility": {
+        "esm2_650m_only": 0.9173153179615215,
+        "hybrid_rank_average": 0.9117344690850345,
+        "blosum62": 0.30327507710383317,
+        "gemme_only": 0.8794242913790571,
+        "prosst_only": 0.8798648847114113,
+        "random_at_percentile": 0.8303794242913801
+      }
+    },
+    {
+      "assay": "MSH2_HUMAN_Jia_2020",
+      "n": 16749,
+      "utility": {
+        "esm2_650m_only": 0.8490656158576632,
+        "hybrid_rank_average": 0.995462415666607,
+        "blosum62": 0.9768344378768882,
+        "gemme_only": 0.8273329751029912,
+        "prosst_only": 0.9814317272672995,
+        "random_at_percentile": 0.8306938921726666
+      }
+    },
+    {
+      "assay": "MTHR_HUMAN_Weile_2021",
+      "n": 12464,
+      "utility": {
+        "esm2_650m_only": 0.9345314505776636,
+        "hybrid_rank_average": 0.6102374839537869,
+        "blosum62": 0.7988607188703466,
+        "gemme_only": 0.9569961489088575,
+        "prosst_only": 0.8498074454428755,
+        "random_at_percentile": 0.8315357028241326
+      }
+    },
+    {
+      "assay": "NKX31_HUMAN_Tsuboyama_2023_2L9R",
+      "n": 1149,
+      "utility": {
+        "esm2_650m_only": 0.999129677980853,
+        "hybrid_rank_average": 0.897302001740644,
+        "blosum62": 0.9355961705831157,
+        "gemme_only": 0.8825065274151436,
+        "prosst_only": 0.9756309834638817,
+        "random_at_percentile": 0.8313785900783295
+      }
+    },
+    {
+      "assay": "NPC1_HUMAN_Erwood_2022_HEK293T",
+      "n": 637,
+      "utility": {
+        "esm2_650m_only": 0.9717425431711146,
+        "hybrid_rank_average": 0.9984301412872841,
+        "blosum62": 0.8995290423861853,
+        "gemme_only": 0.9701726844583988,
+        "prosst_only": 0.7111459968602826,
+        "random_at_percentile": 0.8340188383045525
+      }
+    },
+    {
+      "assay": "NPC1_HUMAN_Erwood_2022_RPE1",
+      "n": 63,
+      "utility": {
+        "esm2_650m_only": 1.0,
+        "hybrid_rank_average": 1.0,
+        "blosum62": 0.9682539682539683,
+        "gemme_only": 1.0,
+        "prosst_only": 0.9841269841269841,
+        "random_at_percentile": 0.8459603174603321
+      }
+    },
+    {
+      "assay": "NUD15_HUMAN_Suiter_2020",
+      "n": 2844,
+      "utility": {
+        "esm2_650m_only": 0.9391701828410689,
+        "hybrid_rank_average": 0.9370604781997187,
+        "blosum62": 0.9620253164556962,
+        "gemme_only": 0.9444444444444444,
+        "prosst_only": 0.4068213783403657,
+        "random_at_percentile": 0.8310560829817174
+      }
+    },
+    {
+      "assay": "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+      "n": 1213,
+      "utility": {
+        "esm2_650m_only": 0.9480626545754328,
+        "hybrid_rank_average": 0.754328112118714,
+        "blosum62": 0.9183841714756801,
+        "gemme_only": 0.8359439406430338,
+        "prosst_only": 0.998351195383347,
+        "random_at_percentile": 0.8340020610057725
+      }
+    },
+    {
+      "assay": "OPSD_HUMAN_Wan_2019",
+      "n": 165,
+      "utility": {
+        "esm2_650m_only": 0.9454545454545454,
+        "hybrid_rank_average": 0.9939393939393939,
+        "blosum62": 0.9454545454545454,
+        "gemme_only": 0.9939393939393939,
+        "prosst_only": 1.0,
+        "random_at_percentile": 0.8400272727272775
+      }
+    },
+    {
+      "assay": "OTC_HUMAN_Lo_2023",
+      "n": 1570,
+      "utility": {
+        "esm2_650m_only": 0.9764331210191083,
+        "hybrid_rank_average": 0.9764331210191083,
+        "blosum62": 0.7375796178343949,
+        "gemme_only": 0.978343949044586,
+        "prosst_only": 0.9898089171974522,
+        "random_at_percentile": 0.8306601910828036
+      }
+    },
+    {
+      "assay": "OTU7A_HUMAN_Tsuboyama_2023_2L2D",
+      "n": 635,
+      "utility": {
+        "esm2_650m_only": 0.9322834645669291,
+        "hybrid_rank_average": 0.7590551181102362,
+        "blosum62": 0.9574803149606299,
+        "gemme_only": 0.9622047244094488,
+        "prosst_only": 0.9937007874015747,
+        "random_at_percentile": 0.83444409448819
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+      "n": 7467,
+      "utility": {
+        "esm2_650m_only": 0.8414356501941878,
+        "hybrid_rank_average": 0.8414356501941878,
+        "blosum62": 0.8299183072184277,
+        "gemme_only": 0.8388911209321013,
+        "prosst_only": 0.6744341770456675,
+        "random_at_percentile": 0.8353779965180131
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+      "n": 7467,
+      "utility": {
+        "esm2_650m_only": 0.8972813713673496,
+        "hybrid_rank_average": 0.8809428150528994,
+        "blosum62": 0.8042051694120799,
+        "gemme_only": 0.9185750636132316,
+        "prosst_only": 0.4793089594214544,
+        "random_at_percentile": 0.8404389982590063
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+      "n": 7467,
+      "utility": {
+        "esm2_650m_only": 0.6757734029730815,
+        "hybrid_rank_average": 0.620731217356368,
+        "blosum62": 0.5765367617517075,
+        "gemme_only": 0.8169278157225124,
+        "prosst_only": 0.2847194321682068,
+        "random_at_percentile": 0.8277087183607879
+      }
+    },
+    {
+      "assay": "P53_HUMAN_Kotler_2018",
+      "n": 1048,
+      "utility": {
+        "esm2_650m_only": 0.9885496183206107,
+        "hybrid_rank_average": 0.9885496183206107,
+        "blosum62": 0.9933206106870229,
+        "gemme_only": 0.9780534351145038,
+        "prosst_only": 0.8129770992366412,
+        "random_at_percentile": 0.8402123091603046
+      }
+    },
+    {
+      "assay": "PAI1_HUMAN_Huttinger_2021",
+      "n": 5345,
+      "utility": {
+        "esm2_650m_only": 0.9708138447146866,
+        "hybrid_rank_average": 0.9708138447146866,
+        "blosum62": 0.8462114125350795,
+        "gemme_only": 0.9208606173994387,
+        "prosst_only": 0.9885874649204864,
+        "random_at_percentile": 0.831162768942938
+      }
+    },
+    {
+      "assay": "PIN1_HUMAN_Tsuboyama_2023_1I6C",
+      "n": 686,
+      "utility": {
+        "esm2_650m_only": 0.967930029154519,
+        "hybrid_rank_average": 0.967930029154519,
+        "blosum62": 0.9533527696793003,
+        "gemme_only": 0.934402332361516,
+        "prosst_only": 0.9970845481049563,
+        "random_at_percentile": 0.8331005830903785
+      }
+    },
+    {
+      "assay": "PITX2_HUMAN_Tsuboyama_2023_2L7M",
+      "n": 938,
+      "utility": {
+        "esm2_650m_only": 0.9936034115138592,
+        "hybrid_rank_average": 0.9936034115138592,
+        "blosum62": 0.8315565031982942,
+        "gemme_only": 0.896588486140725,
+        "prosst_only": 0.9936034115138592,
+        "random_at_percentile": 0.834306503198296
+      }
+    },
+    {
+      "assay": "PKN1_HUMAN_Tsuboyama_2023_1URF",
+      "n": 1301,
+      "utility": {
+        "esm2_650m_only": 0.760184473481937,
+        "hybrid_rank_average": 0.9062259800153728,
+        "blosum62": 0.8039969254419678,
+        "gemme_only": 0.9062259800153728,
+        "prosst_only": 0.9938508839354343,
+        "random_at_percentile": 0.8272125288239817
+      }
+    },
+    {
+      "assay": "PPARG_HUMAN_Majithia_2016",
+      "n": 9576,
+      "utility": {
+        "esm2_650m_only": 0.7951127819548872,
+        "hybrid_rank_average": 0.964390142021721,
+        "blosum62": 0.77109440267335,
+        "gemme_only": 0.9195906432748538,
+        "prosst_only": 0.8073308270676691,
+        "random_at_percentile": 0.8288131787802833
+      }
+    },
+    {
+      "assay": "PPM1D_HUMAN_Miller_2022",
+      "n": 7889,
+      "utility": {
+        "esm2_650m_only": 0.9716060337178349,
+        "hybrid_rank_average": 0.9704652047154265,
+        "blosum62": 0.9165927240461402,
+        "gemme_only": 0.9530992521232096,
+        "prosst_only": 0.8113829382684751,
+        "random_at_percentile": 0.82829065787806
+      }
+    },
+    {
+      "assay": "PR40A_HUMAN_Tsuboyama_2023_1UZC",
+      "n": 1163,
+      "utility": {
+        "esm2_650m_only": 0.9793637145313844,
+        "hybrid_rank_average": 0.8710232158211522,
+        "blosum62": 0.6130696474634566,
+        "gemme_only": 0.8615649183147034,
+        "prosst_only": 0.9793637145313844,
+        "random_at_percentile": 0.8345417024935531
+      }
+    },
+    {
+      "assay": "PRKN_HUMAN_Clausen_2023",
+      "n": 8756,
+      "utility": {
+        "esm2_650m_only": 0.9915486523526724,
+        "hybrid_rank_average": 0.9138876199177707,
+        "blosum62": 0.8262905436272271,
+        "gemme_only": 0.9547738693467337,
+        "prosst_only": 0.34627683873915027,
+        "random_at_percentile": 0.8315458542713565
+      }
+    },
+    {
+      "assay": "PTEN_HUMAN_Matreyek_2021",
+      "n": 5083,
+      "utility": {
+        "esm2_650m_only": 0.9925240999409798,
+        "hybrid_rank_average": 0.9838677946094826,
+        "blosum62": 0.8876647649026166,
+        "gemme_only": 0.9978359236671257,
+        "prosst_only": 0.9411764705882353,
+        "random_at_percentile": 0.8364863269722607
+      }
+    },
+    {
+      "assay": "PTEN_HUMAN_Mighell_2018",
+      "n": 7260,
+      "utility": {
+        "esm2_650m_only": 0.9754820936639118,
+        "hybrid_rank_average": 0.7994490358126721,
+        "blosum62": 0.9895316804407713,
+        "gemme_only": 0.8517906336088155,
+        "prosst_only": 0.9090909090909091,
+        "random_at_percentile": 0.8316885674931132
+      }
+    },
+    {
+      "assay": "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR",
+      "n": 3344,
+      "utility": {
+        "esm2_650m_only": 0.9895334928229665,
+        "hybrid_rank_average": 0.9895334928229665,
+        "blosum62": 0.6725478468899522,
+        "gemme_only": 0.8809808612440191,
+        "prosst_only": 0.8758971291866029,
+        "random_at_percentile": 0.8371601375598081
+      }
+    },
+    {
+      "assay": "Q53Z42_HUMAN_McShan_2019_expression",
+      "n": 3344,
+      "utility": {
+        "esm2_650m_only": 0.9991028708133971,
+        "hybrid_rank_average": 0.9991028708133971,
+        "blosum62": 0.680921052631579,
+        "gemme_only": 0.9748803827751196,
+        "prosst_only": 0.9907296650717703,
+        "random_at_percentile": 0.834683911483254
+      }
+    },
+    {
+      "assay": "RAF1_HUMAN_Zinkus-Boltz_2019",
+      "n": 297,
+      "utility": {
+        "esm2_650m_only": 0.9494949494949495,
+        "hybrid_rank_average": 0.9158249158249159,
+        "blosum62": 0.8148148148148148,
+        "gemme_only": 0.9797979797979798,
+        "prosst_only": 0.98989898989899,
+        "random_at_percentile": 0.8412188552188627
+      }
+    },
+    {
+      "assay": "RASH_HUMAN_Bandaru_2017",
+      "n": 3134,
+      "utility": {
+        "esm2_650m_only": 0.8337587747287811,
+        "hybrid_rank_average": 0.9167198468410976,
+        "blosum62": 0.9620293554562859,
+        "gemme_only": 0.9333120612635609,
+        "prosst_only": 0.9728781110402042,
+        "random_at_percentile": 0.833721442246332
+      }
+    },
+    {
+      "assay": "RASK_HUMAN_Weng_2022_abundance",
+      "n": 3066,
+      "utility": {
+        "esm2_650m_only": 0.741030658838878,
+        "hybrid_rank_average": 0.9377038486627528,
+        "blosum62": 0.7899543378995434,
+        "gemme_only": 0.9377038486627528,
+        "prosst_only": 0.9973907371167645,
+        "random_at_percentile": 0.8377364644487949
+      }
+    },
+    {
+      "assay": "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+      "n": 3084,
+      "utility": {
+        "esm2_650m_only": 0.8284695201037614,
+        "hybrid_rank_average": 0.9238002594033723,
+        "blosum62": 0.8330090791180286,
+        "gemme_only": 0.9238002594033723,
+        "prosst_only": 0.9980544747081712,
+        "random_at_percentile": 0.8310933852140086
+      }
+    },
+    {
+      "assay": "RBP1_HUMAN_Tsuboyama_2023_2KWH",
+      "n": 975,
+      "utility": {
+        "esm2_650m_only": 0.9682051282051282,
+        "hybrid_rank_average": 0.9282051282051282,
+        "blosum62": 0.88,
+        "gemme_only": 0.8297435897435897,
+        "prosst_only": 0.9005128205128206,
+        "random_at_percentile": 0.833147179487179
+      }
+    },
+    {
+      "assay": "RD23A_HUMAN_Tsuboyama_2023_1IFY",
+      "n": 798,
+      "utility": {
+        "esm2_650m_only": 0.9837092731829574,
+        "hybrid_rank_average": 0.8295739348370927,
+        "blosum62": 0.9724310776942355,
+        "gemme_only": 0.9423558897243107,
+        "prosst_only": 0.9949874686716792,
+        "random_at_percentile": 0.8341992481203026
+      }
+    },
+    {
+      "assay": "S22A1_HUMAN_Yee_2023_abundance",
+      "n": 9803,
+      "utility": {
+        "esm2_650m_only": 0.963990615117821,
+        "hybrid_rank_average": 0.963990615117821,
+        "blosum62": 0.6953993675405488,
+        "gemme_only": 0.9508313781495461,
+        "prosst_only": 0.3236764255840049,
+        "random_at_percentile": 0.8329243088850349
+      }
+    },
+    {
+      "assay": "S22A1_HUMAN_Yee_2023_activity",
+      "n": 10094,
+      "utility": {
+        "esm2_650m_only": 0.9257975034674064,
+        "hybrid_rank_average": 0.8861700019813751,
+        "blosum62": 0.7589657222112146,
+        "gemme_only": 0.8859718644739449,
+        "prosst_only": 0.5307113136516742,
+        "random_at_percentile": 0.8339166336437486
+      }
+    },
+    {
+      "assay": "SC6A4_HUMAN_Young_2021",
+      "n": 11576,
+      "utility": {
+        "esm2_650m_only": 0.8812197650310988,
+        "hybrid_rank_average": 0.9030753282653766,
+        "blosum62": 0.8251554941257775,
+        "gemme_only": 0.9923980649619903,
+        "prosst_only": 0.8206634416033172,
+        "random_at_percentile": 0.831175967519006
+      }
+    },
+    {
+      "assay": "SCN5A_HUMAN_Glazer_2019",
+      "n": 224,
+      "utility": {
+        "esm2_650m_only": 0.9151785714285714,
+        "hybrid_rank_average": 0.9732142857142857,
+        "blosum62": 0.9330357142857143,
+        "gemme_only": 0.8526785714285714,
+        "prosst_only": 0.7723214285714286,
+        "random_at_percentile": 0.8362232142857142
+      }
+    },
+    {
+      "assay": "SERC_HUMAN_Xie_2023",
+      "n": 1914,
+      "utility": {
+        "esm2_650m_only": 0.9911180773249739,
+        "hybrid_rank_average": 0.9942528735632183,
+        "blosum62": 0.7596656217345873,
+        "gemme_only": 0.8098223615464994,
+        "prosst_only": 0.9059561128526645,
+        "random_at_percentile": 0.8394746603970746
+      }
+    },
+    {
+      "assay": "SHOC2_HUMAN_Kwon_2022",
+      "n": 10972,
+      "utility": {
+        "esm2_650m_only": 0.8662048851622312,
+        "hybrid_rank_average": 0.9293656580386438,
+        "blosum62": 0.9831388990156763,
+        "gemme_only": 0.8823368574553409,
+        "prosst_only": 0.7380605176813707,
+        "random_at_percentile": 0.8405380969741152
+      }
+    },
+    {
+      "assay": "SOX30_HUMAN_Tsuboyama_2023_7JJK",
+      "n": 1010,
+      "utility": {
+        "esm2_650m_only": 0.9554455445544554,
+        "hybrid_rank_average": 0.9742574257425742,
+        "blosum62": 0.8603960396039604,
+        "gemme_only": 0.8801980198019802,
+        "prosst_only": 0.9792079207920792,
+        "random_at_percentile": 0.8336019801980178
+      }
+    },
+    {
+      "assay": "SRBS1_HUMAN_Tsuboyama_2023_2O2W",
+      "n": 1211,
+      "utility": {
+        "esm2_650m_only": 0.9372419488026424,
+        "hybrid_rank_average": 0.9372419488026424,
+        "blosum62": 0.8629232039636664,
+        "gemme_only": 0.9834847233691164,
+        "prosst_only": 0.9372419488026424,
+        "random_at_percentile": 0.8322869529314622
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Ahler_2019",
+      "n": 3372,
+      "utility": {
+        "esm2_650m_only": 0.9463226571767497,
+        "hybrid_rank_average": 0.9463226571767497,
+        "blosum62": 0.858244365361803,
+        "gemme_only": 0.74644128113879,
+        "prosst_only": 0.9810201660735468,
+        "random_at_percentile": 0.8374725682087761
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM",
+      "n": 3637,
+      "utility": {
+        "esm2_650m_only": 0.8977178993676107,
+        "hybrid_rank_average": 0.8977178993676107,
+        "blosum62": 0.5372559802034644,
+        "gemme_only": 0.7759142150123728,
+        "prosst_only": 0.9450096233159198,
+        "random_at_percentile": 0.8324811657959852
+      }
+    },
+    {
+      "assay": "SRC_HUMAN_Nguyen_2022",
+      "n": 3366,
+      "utility": {
+        "esm2_650m_only": 0.9376114081996435,
+        "hybrid_rank_average": 0.9376114081996435,
+        "blosum62": 0.4679144385026738,
+        "gemme_only": 0.750445632798574,
+        "prosst_only": 0.9913844325609031,
+        "random_at_percentile": 0.832718062982771
+      }
+    },
+    {
+      "assay": "SUMO1_HUMAN_Weile_2017",
+      "n": 1700,
+      "utility": {
+        "esm2_650m_only": 0.8964705882352941,
+        "hybrid_rank_average": 0.9647058823529412,
+        "blosum62": 0.9217647058823529,
+        "gemme_only": 0.83,
+        "prosst_only": 0.5688235294117647,
+        "random_at_percentile": 0.8295788235294173
+      }
+    },
+    {
+      "assay": "SYUA_HUMAN_Newberry_2020",
+      "n": 2497,
+      "utility": {
+        "esm2_650m_only": 0.828594313175811,
+        "hybrid_rank_average": 0.8249899879855827,
+        "blosum62": 0.9567480977172607,
+        "gemme_only": 0.7661193432118543,
+        "prosst_only": 0.8982779335202242,
+        "random_at_percentile": 0.8314233079695627
+      }
+    },
+    {
+      "assay": "TADBP_HUMAN_Bolognesi_2019",
+      "n": 1196,
+      "utility": {
+        "esm2_650m_only": 0.33444816053511706,
+        "hybrid_rank_average": 0.5284280936454849,
+        "blosum62": 0.8311036789297659,
+        "gemme_only": 0.6045150501672241,
+        "prosst_only": 1.0,
+        "random_at_percentile": 0.8314406354515049
+      }
+    },
+    {
+      "assay": "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+      "n": 1118,
+      "utility": {
+        "esm2_650m_only": 0.9874776386404294,
+        "hybrid_rank_average": 0.9445438282647585,
+        "blosum62": 0.7558139534883721,
+        "gemme_only": 0.962432915921288,
+        "prosst_only": 0.9042933810375671,
+        "random_at_percentile": 0.8332334525939162
+      }
+    },
+    {
+      "assay": "TPK1_HUMAN_Weile_2017",
+      "n": 3181,
+      "utility": {
+        "esm2_650m_only": 0.8088651367494498,
+        "hybrid_rank_average": 0.7931468091795033,
+        "blosum62": 0.9515875510845646,
+        "gemme_only": 0.9160641307764854,
+        "prosst_only": 0.9317824583464319,
+        "random_at_percentile": 0.8387203709525297
+      }
+    },
+    {
+      "assay": "TPMT_HUMAN_Matreyek_2018",
+      "n": 3648,
+      "utility": {
+        "esm2_650m_only": 0.7195723684210527,
+        "hybrid_rank_average": 0.9213267543859649,
+        "blosum62": 0.9577850877192983,
+        "gemme_only": 0.8618421052631579,
+        "prosst_only": 0.8766447368421053,
+        "random_at_percentile": 0.8352306743421039
+      }
+    },
+    {
+      "assay": "TPOR_HUMAN_Bridgford_2020",
+      "n": 562,
+      "utility": {
+        "esm2_650m_only": 0.994661921708185,
+        "hybrid_rank_average": 0.9911032028469751,
+        "blosum62": 0.8594306049822064,
+        "gemme_only": 0.8096085409252669,
+        "prosst_only": 1.0,
+        "random_at_percentile": 0.8329154804270461
+      }
+    },
+    {
+      "assay": "UBC9_HUMAN_Weile_2017",
+      "n": 2563,
+      "utility": {
+        "esm2_650m_only": 0.8201326570425282,
+        "hybrid_rank_average": 0.9301599687865783,
+        "blosum62": 0.9695669137729224,
+        "gemme_only": 0.8263753413968006,
+        "prosst_only": 0.8493952399531799,
+        "random_at_percentile": 0.8271662114709344
+      }
+    },
+    {
+      "assay": "UBE4B_HUMAN_Tsuboyama_2023_3L1X",
+      "n": 1118,
+      "utility": {
+        "esm2_650m_only": 0.9937388193202147,
+        "hybrid_rank_average": 0.9937388193202147,
+        "blosum62": 0.9660107334525939,
+        "gemme_only": 0.851520572450805,
+        "prosst_only": 0.9785330948121646,
+        "random_at_percentile": 0.8315773703041128
+      }
+    },
+    {
+      "assay": "UBR5_HUMAN_Tsuboyama_2023_1I2T",
+      "n": 1094,
+      "utility": {
+        "esm2_650m_only": 0.7787934186471663,
+        "hybrid_rank_average": 0.7787934186471663,
+        "blosum62": 0.8793418647166362,
+        "gemme_only": 0.7787934186471663,
+        "prosst_only": 0.8491773308957953,
+        "random_at_percentile": 0.839080895795246
+      }
+    },
+    {
+      "assay": "VKOR1_HUMAN_Chiasson_2020_abundance",
+      "n": 2695,
+      "utility": {
+        "esm2_650m_only": 0.8935064935064935,
+        "hybrid_rank_average": 0.9955473098330241,
+        "blosum62": 0.9766233766233766,
+        "gemme_only": 0.9955473098330241,
+        "prosst_only": 0.9925788497217068,
+        "random_at_percentile": 0.8304447124304263
+      }
+    },
+    {
+      "assay": "VKOR1_HUMAN_Chiasson_2020_activity",
+      "n": 697,
+      "utility": {
+        "esm2_650m_only": 0.9741750358680057,
+        "hybrid_rank_average": 0.9741750358680057,
+        "blosum62": 0.9311334289813487,
+        "gemme_only": 0.9598278335724534,
+        "prosst_only": 0.1291248206599713,
+        "random_at_percentile": 0.8340925394548134
+      }
+    }
+  ],
+  "host": "server2",
+  "substrate": "D:/dna_decode_cache/proteingym/pg_zeroshot"
+}

@@ -49,6 +49,22 @@ Scored here on five criteria, in this precedence:
 
 ## TIER 0 — not a hypothesis: a built capability that has never been run
 
+> **CORRECTED 2026-12-27 -- THE TIER-0 PREMISE IS FALSE AND THIS DOCUMENT'S OWN DAY REFUTES IT.**
+> H8 has been RUN THREE TIMES and the third SUCCEEDED. `wiki/fba_strain_design_succ_2026-08-07.json`
+> (2026-08-07, three months BEFORE this document) returned `designs: 0`; `fba_design_milp_long_2026-11-18.json`
+> returned `milp-truncated-by-its-own-time-limit-no-claim`; and `fba_design_restricted_pool_2026-11-19.json`
+> -- the DAY AFTER this document -- returned **`designs-exist-the-wall-was-the-candidate-pool`: 63 coupled
+> D-lactate designs found EXHAUSTIVELY in seconds**, best guaranteeing 13.42495 mmol/gDW/h at 0.115583 /h
+> growth, ~67% of the 20.0 theoretical ceiling. So 'no artifact in wiki/' was wrong WHEN WRITTEN (ten exist)
+> and 'run it' is DISCHARGED. **Do NOT re-run it as a new arm -- that is a duplicate.**
+> **THE MECHANISM IS THE REUSABLE PART:** the unrestricted search evaluated 780 pairs of a possible 2.57
+> MILLION and found nothing, because the pair/triple pool is **PRE-RANKED** and a pre-ranked shortlist is
+> **blind to a combination whose members are individually unremarkable**. `PFL` scores EXACTLY 0.0
+> improvement alone and is a member of every top design, so it can never be promoted onto the shortlist and
+> the triple containing it is never built. Restricting to the 13 reactions that compete for fermentative
+> carbon and redox evaluates 78 pairs + 286 triples and finds 63. Neither biology nor compute was the wall.
+> The depth-1 exhaustive null STANDS (no SINGLE knockout couples D-lactate); coupling first appears at DEPTH 2.
+
 **H8 · growth-coupled strain design.** `fba/design.py` exists, is CLI-adjacent under `dna-fba`, and has
 **no artifact in `wiki/`** — it has never produced a result. `compose.py` has (`fba_composed_selector_2026-08-22.json`).
 
@@ -73,6 +89,11 @@ run here produces **bench hypotheses**, which is exactly what `design.py`'s own 
 
 ### 1. H5 · predict a nearer-to-sequence target and compose upward — PROMOTED from months-tier
 
+> **STATUS 2026-12-27: ATTEMPTED, verdict `H1_WEAKLY_SUPPORTED`.** `wiki/fba_composed_selector_2026-08-22.json`
+> (+ its `_prereg_` and `_result_` siblings and `fba_variant_compose_2026-08-03.md`). Weak support is not no
+> support and not a closed negative -- but it is NOT an unrun arm, and a session picking it off this ranking
+> should read those four artifacts before designing anything.
+
 My own `why_not_trivial` said the composition model *"does not exist here"*. It exists in **both** places.
 
 - **In the repo:** `fba/compose.py` is a working oracle-composition chain.
@@ -91,6 +112,25 @@ lost"*, so the linear law has a validity range.
 
 ### 2. H2 · bound every proposal by the oracle's measured decay radius
 
+> **STATUS 2026-12-27: THE PREREQUISITE MEASUREMENT WAS ATTEMPTED TWICE AND IS NOT MEASURABLE ON THIS
+> SUBSTRATE. Treat this as BLOCKED, not as rank-2, and do NOT re-run it as written.** You cannot bound a
+> proposal by a radius nobody can measure here.
+> (1) `wiki/oracle_decay_curve_2026-11-18.json` -- verdict **`confounded:distance_collinear_with_mutation_order`**.
+> Observed distances run **1..4 with median 2**, so **5 of the 7 pre-registered bins are empty or near-empty**
+> and only 2 scored -- and those 2 turn out to be the **single-mutant and double-mutant held-out groups wearing
+> distance labels**, not two distances. `wiki/decay_curve_confound_2026-11-18.json` re-derives it independently
+> and agrees (`confounded:collinear`, over a closed 4-value verdict enum).
+> (2) The curve measured distance to the HELD-IN GSE108535 split, which the frozen encoder never saw. The route
+> that would answer the ORIGINAL question is distance to **GSE144621**, the corpus the encoder was actually
+> fine-tuned on -- and `wiki/oracle_decay_substrate_feasibility_2026-11-19.json` checked exactly that and
+> returned **`not-measurable-the-axis-saturates-at-the-far-end`**: every sampled designed variant sits **84-96
+> bases from its nearest genomic tile out of 150**, 12 values over 12 levels, and **ALL 250 land in ONE
+> pre-registered bin.** Its own words: *"A decay curve over a single bin is not a curve."*
+> **So the axis is degenerate at BOTH ends** -- too little range against the held-in split, saturated against
+> the training corpus. REVIVAL CONDITION: a substrate whose designed variants span a real range of distances
+> to the fine-tuning corpus. Nothing about the PHENOMENON is refuted; what is measured is that THIS substrate
+> cannot show it.
+
 **The phenomenon is established and the exact measurement is NOT published** — the best outcome a
 hypothesis can have.
 
@@ -107,6 +147,15 @@ without eliminating it, and the honest deliverable is a decay curve plus a state
 not a guarantee.
 
 ### 3. H7 · cross-paradigm oracle disagreement as the exploration reward — PROMOTED
+
+> **STATUS 2026-12-27: the specific disagreement-as-reward proposal is NOT run, but its governing condition is
+> ALREADY MEASURED and must be carried in.** `wiki/esm_am_ensemble_paired_2026-07-09.{json,md}` measured the
+> nearest thing: ESM2+AlphaMissense gives **no paired lift** (-0.002 median, loses 4/7 proteins). CLAUDE.md
+> records why and it is the load-bearing qualifier -- those were **two SEQUENCE-ish predictors, and
+> ORTHOGONALITY is the condition**: a rank-average of genuinely orthogonal modalities (ESM2+GEMME+ProSST) beat
+> ESM2 on **90.5% of proteins (+0.056)** *even though GEMME alone loses to ESM2*. So an H7 built on predictors
+> that are not orthogonal is already answered NO; the live form needs the modality axis. This is the one Tier-1
+> entry that is genuinely open, and it is open only in that narrowed form.
 
 **A 2026 preprint across ten predictors and more than 13,000 proteins explicitly proposes using predictor
 DISAGREEMENT to choose which proteins to assay next.** That is this hypothesis, endorsed in print. Our

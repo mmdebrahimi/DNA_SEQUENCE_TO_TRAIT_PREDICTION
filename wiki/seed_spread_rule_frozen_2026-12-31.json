@@ -1,0 +1,45 @@
+{
+  "record": "seed-spread-rule-frozen-2026-12-31",
+  "verdict": "THE_MULTI_SEED_DECISION_RULE_IS_FROZEN_WHILE_THE_FOUR_RUNS_ARE_STILL_IN_FLIGHT",
+  "frozen_before": "the three real seeds and the shuffled-label control were STARTED on Server1 at 04:58 box clock and none had finished when this was written. Run A was at step 400 of 36,000. So no number this rule grades existed when the rule was fixed.",
+  "why_the_timing_is_the_whole_point": "Writing the rule afterwards means choosing a threshold the numbers have already suggested. This project has paid for the opposite error too: a bar frozen BEFORE the mechanism analysis that said what a correct result could achieve, which then rejected a real gain and demanded an impossible one. The resolution is not 'freeze later', it is 'freeze after the mechanism analysis and before the result' -- which is where this sits: the instrument, its noise floor (n=20 uniform control -0.2146) and its VRAM headroom (12.3%) were all measured first.",
+  "what_it_is_not": "it does NOT replace the frozen design bar. design_bar_verdict.grade_cell grades ONE run against the bar's four outcomes; this reads a SET and answers a different question -- is the set interpretable at all, and does its centre clear the null once its own spread is accounted for. A single run cannot answer that, which is why three were bought.",
+  "ordered_outcomes_first_match_wins": [
+    "CONTROL_FAILED_EVERYTHING_WITHHELD",
+    "INSUFFICIENT_SEEDS",
+    "SCATTERED_NEEDS_MORE_SEEDS",
+    "BEATS_NULL",
+    "INDISTINGUISHABLE_FROM_NULL_PROMOTES_DURATION_AND_SIZE"
+  ],
+  "the_control_is_evaluated_FIRST_and_can_withhold_everything": "with activity labels permuted the model must score near zero. If it does not, something connects the label to the output that should not, and every real seed is uninterpretable however good it looks -- pinned by a test where the seeds read 0.45/0.46/0.44 and the verdict still withholds, with the numbers absent from the report. The ordering mirrors the bacterial arm's recorded failure, where model and both nulls all scored worse than uniform and the delta between them carried no information.",
+  "A_REAL_DEFECT_ITS_OWN_TEST_CAUGHT_BEFORE_ANY_DATA": {
+    "first_rule": "SCATTERED fires when the seed-to-seed sd exceeds the gap between mean and null",
+    "the_case_that_killed_it": "[0.2070, 0.2073, 0.2076] -- tight, and sitting almost exactly ON the null -- graded SCATTERED, because ANY nonzero spread exceeds a near-zero gap. That is precisely backwards: it is the tightest possible NULL result.",
+    "why_it_matters_more_than_a_typo": "the degenerate regime is the one the experiment is MOST LIKELY to produce. A rule that mis-files the expected outcome would have mis-read the actual result and sent the project to buy more seeds when the honest reading was buy more duration.",
+    "the_generalisable_lesson": "a ratio whose DENOMINATOR CAN APPROACH ZERO is not scale-free, it is unstable -- and it fails hardest exactly where the measurement is expected to land.",
+    "fixed_rule": "precision is compared against the DYNAMIC RANGE OF THE QUESTION: if twice the standard error of the mean exceeds the whole null-to-ceiling span (0.4912 - 0.2073 = 0.2839 on K562), the set cannot distinguish 'at the null' from 'at the ceiling' and supports no claim in either direction -- the limiting factor is PRECISION, not the effect.",
+    "why_the_distinction_is_the_actionable_part": "imprecise -> buy more SEEDS; precise and sitting at the null -> buy more DURATION or SIZE. Collapsing them would spend the wrong budget."
+  },
+  "the_ceiling_is_DISCLOSED_never_enforced": "a mean above the committed real-sequence ceiling is the signature of oracle-circular selection rather than design. Whether that should be a hard tripwire is a SURFACED and UNADOPTED user authority question, so the rule attaches a loud disclosure and leaves the outcome unchanged -- pinned by a test asserting a 0.60/0.61/0.62 set still returns BEATS_NULL. Enforcing an unratified bar would be taking the decision quietly, which is the thing being avoided.",
+  "asserted_vs_derived_stated_plainly": {
+    "derived_from_committed_artifacts": [
+      "null_monotonicity 0.2073",
+      "ceiling 0.4912",
+      "the null-to-ceiling span 0.2839"
+    ],
+    "ASSERTED": {
+      "CONTROL_NEAR_ZERO_ABS": 0.1,
+      "CONTROL_BORDERLINE_ABS": 0.03,
+      "SE_MULTIPLE": 2.0
+    },
+    "how_the_control_band_was_chosen": "roughly 3x the committed uniform arm's measured draw (0.0301 at the same per-stratum count), deliberately wide so one unlucky control does not false-fire. That is a SINGLE DRAW's worth of evidence, not a measured noise band, and the verdict says so in its own reportable payload. A control landing between 0.03 and 0.10 is flagged BORDERLINE rather than silently passed."
+  },
+  "tests": "tests/test_seed_spread.py, 17 passed, incl. the degenerate case and the ordering pin",
+  "honest_limits": [
+    "n=3 is the FLOOR for a spread; the more-seeds arm is declared planned for exactly that.",
+    "the rule reads monotonicity only. The bar's SECONDARY (top-target lift) still turns on the open null-estimator decision, and the per-run scorer grades that under both answers.",
+    "it cannot detect a control that is broken in a way that still scores near zero.",
+    "K562 only -- HepG2 has its own committed null and ceiling and is not covered by these constants."
+  ],
+  "frozen_surface": "untouched"
+}

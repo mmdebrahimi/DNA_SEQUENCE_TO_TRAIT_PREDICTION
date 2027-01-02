@@ -210,6 +210,14 @@ def main() -> int:
     art = {
         "_schema": "external-validation-v1", "date": _date.today().isoformat(),
         "cohort": "sci234_lanellaecoli_PRJNA854358", "organism": REGISTRY_ORGANISM,
+        # DECLARE the tier these per-drug metrics are. `score()` builds its labels with
+        # `binary_labels` -- R if MIC >= CLSI-R, S if MIC <= CLSI-S, intermediate/None
+        # excluded -- which is semantically identical to oxford_score.build_binary_labels.
+        # The per-drug blocks are FLAT (sens/spec/n_scored directly), so without this the
+        # external roll-up REFUSES them rather than guess a tier: see
+        # build_external_validation_report._declared_tier.
+        "primary_metric": ("binary (clean measured MIC; strict/relaxed tiers over-exclude "
+                           "gold-standard labels)"),
         "drugs": {drug: {k: v for k, v in c.items()} for drug, c in results.items()},
         "discordances": discordances,
         "unresolved_acquired_genes": dict(unresolved_pool.most_common()),

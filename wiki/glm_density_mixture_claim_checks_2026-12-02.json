@@ -1,0 +1,69 @@
+{
+  "record": "glm-density-mixture-claim-checks",
+  "date": "2026-12-02",
+  "reading_rule_frozen_at": "wiki/glm_density_mixture_claim_reading_rule_2026-12-02.json",
+  "reading_rule_frozen_before_any_value_was_read": true,
+  "source_artifact": "wiki/glm_density_eval_set_reconcile_2026-12-02.json",
+  "cost": "free - both checks read cells already present in the source artifact; no model rerun",
+
+  "headline": "ONE RETRACTION AND ONE DIRECTIONAL CONFIRMATION. The word 'loses' is retracted for three of the four negative cells - they are statistical TIES. The in-distribution WIN is real and strongly significant. The mixture MECHANISM gains directional support: on identical windows the sign flips by null choice alone in 4 of 4 cells, though each individual flip is itself a tie.",
+
+  "check_2_exact_binomial_sign_test": {
+    "substitution_declared": "stands in for the paired bootstrap the review asked for; per-window deltas are not stored in the source artifact, so a bootstrap needs a model rerun. This test uses only the SIGN of each window's delta and discards every magnitude, so it is strictly weaker.",
+    "test": "exact two-sided binomial on n_windows_diffusion_better against p=0.5",
+    "cells": [
+      {"eval_set": "in_distribution", "arm": "left_only", "null": "markov_pooled",
+       "delta": 0.0467, "better": 85, "n": 120, "p_two_sided": 0.0,
+       "verdict": "WINS", "note": "real and strongly significant"},
+      {"eval_set": "in_distribution", "arm": "bidirectional", "null": "markov_pooled",
+       "delta": 0.0564, "better": 87, "n": 120, "p_two_sided": 0.0,
+       "verdict": "WINS", "note": "real and strongly significant"},
+      {"eval_set": "ecoli_heldout", "arm": "left_only", "null": "markov_ecoli",
+       "delta": -0.0097, "better": 22, "n": 55, "p_two_sided": 0.177,
+       "verdict": "TIE", "note": "'loses' RETRACTED - this is the cell the published claim leaned on"},
+      {"eval_set": "ecoli_heldout", "arm": "bidirectional", "null": "markov_ecoli",
+       "delta": -0.0019, "better": 27, "n": 55, "p_two_sided": 1.0,
+       "verdict": "TIE", "note": "'loses' RETRACTED - as close to an exact tie as the test can report"},
+      {"eval_set": "orthology_free", "arm": "left_only", "null": "markov_ecoli",
+       "delta": -0.0191, "better": 48, "n": 120, "p_two_sided": 0.0353,
+       "verdict": "LOSES", "note": "the ONLY genuine loss among the four negative cells, and marginal"},
+      {"eval_set": "orthology_free", "arm": "bidirectional", "null": "markov_ecoli",
+       "delta": -0.0038, "better": 60, "n": 120, "p_two_sided": 1.0,
+       "verdict": "TIE", "note": "'loses' RETRACTED - exactly half the windows"}
+    ],
+    "what_this_changes": "The published wording said the model loses to a lineage-matched chain on E. coli. It does not. It FAILS TO BEAT one - three of four negative cells are ties and the fourth is marginal. The corrected statement is directional and weaker: the model clearly beats the pooled chain on the 18-lineage mixture and does NOT beat a lineage-matched chain on E. coli.",
+    "what_this_does_NOT_change": "The in-distribution win is real at p < 0.0001 on 85 of 120 windows, so scoping it remains necessary; and 'the checkpoint is the better density model' remains withdrawn, because a win confined to one eval set against one handicapped null is not a general density claim.",
+    "test_weakness_direction": "Windows from one genome are not independent, so this p-value overstates the available independence and is anti-conservative. That cuts AGAINST significance, so it cannot manufacture a tie - which is the direction the test is being relied on here. It does mean the in-distribution WIN's p is overstated too, though 85 of 120 is far from the boundary."
+  },
+
+  "check_1_mismatched_null_cells": {
+    "question": "on the SAME windows, with identical model predictions, does the null choice alone flip the sign?",
+    "why_it_discriminates": "composition is held exactly constant; only the null changes. That isolates the variable the matched-null rule confounded with composition by construction.",
+    "cells": [
+      {"eval_set": "ecoli_heldout", "arm": "left_only",
+       "vs_markov_pooled": 0.0048, "vs_markov_ecoli": -0.0097, "sign_flips": true,
+       "better_vs_pooled": "29/55", "better_vs_ecoli": "22/55"},
+      {"eval_set": "ecoli_heldout", "arm": "bidirectional",
+       "vs_markov_pooled": 0.0125, "vs_markov_ecoli": -0.0019, "sign_flips": true,
+       "better_vs_pooled": "33/55", "better_vs_ecoli": "27/55"},
+      {"eval_set": "orthology_free", "arm": "left_only",
+       "vs_markov_pooled": 0.0052, "vs_markov_ecoli": -0.0191, "sign_flips": true,
+       "better_vs_pooled": "64/120", "better_vs_ecoli": "48/120"},
+      {"eval_set": "orthology_free", "arm": "bidirectional",
+       "vs_markov_pooled": 0.0205, "vs_markov_ecoli": -0.0038, "sign_flips": true,
+       "better_vs_pooled": "76/120", "better_vs_ecoli": "60/120"}
+    ],
+    "frozen_branch_reached": "SUPPORTS_MIXTURE_EFFECT",
+    "strength_stated_honestly": "4 of 4 cells flip in the PREDICTED direction - positive against the pooled chain, negative against the lineage-matched chain, on identical windows. The consistency is the evidence. But the individual magnitudes are small (+0.0048 to +0.0205 against pooled) and each would itself be a tie under the sign test (29/55, 33/55, 64/120, 76/120), so this is CONSISTENT DIRECTION ACROSS FOUR CELLS, not four significant results. The frozen rule for check 1 was written in terms of delta sign and did not specify a significance test; that looseness is recorded rather than reinterpreted after the fact.",
+    "corroborating_cell": "On the 18-lineage mixture the model beats the MISMATCHED E. coli chain by MORE than it beats its own matched pooled chain (+0.0734 on 92/120 versus +0.0467 on 85/120), which is what a handicapped null should look like and is consistent with the same mechanism."
+  },
+
+  "mechanism_status": "LEADING HYPOTHESIS, NOT A FINDING. Check 3 - grading the 120 in-distribution windows against a chain fit on each window's OWN lineage, train split only - is the test that actually discriminates, and it needs a model rerun queued behind a running job. Until it lands, the supportable claims are: (a) the in-distribution win is real but scoped to the mixture against a pooled chain; (b) the model does not beat a lineage-matched chain on E. coli; (c) on identical windows the sign tracks null choice in 4 of 4 cells. What is NOT yet supported is that GC heterogeneity is the cause, or that the same flip would appear on the other 17 lineages.",
+
+  "honest_limits": [
+    "One lineage carries the whole single-lineage side. E. coli is the only lineage with its own fitted chain, so 'the model does not beat a lineage-matched chain' is measured on one of eighteen.",
+    "The sign test discards magnitudes. A cell can be a tie by sign while carrying a consistent small effect, which is exactly what check 1's four cells look like.",
+    "No multiple-comparison correction is applied across the six matched cells. The in-distribution wins survive any reasonable correction; the marginal orthology_free loss at p=0.0353 would not.",
+    "Both checks reuse one scorer run and one split. They re-read a measurement rather than replicating it."
+  ]
+}

@@ -35,8 +35,17 @@ def _ledger() -> dict:
 
 
 def _crit(d: dict) -> str:
-    crits = [k for k in d["criteria"] if k.startswith("ceiling:")]
-    assert len(crits) == 1, "expected exactly one ceiling criterion, found %r" % crits
+    # FOURTH resolver site, anchored 2026-12-14 with the other three. It held its own
+    # `startswith("ceiling:")` + `len == 1`, whose premise ended on 2026-12-07 when a second
+    # criterion was declared under the tag deliberately (the R12 auto-optimize opt-in). All 8
+    # failures in this file traced to the assert below -- they were reported once as "pre-existing",
+    # which was true only against a baseline taken seven days into the breakage. Every test here
+    # concerns the positional PROMOTER arm, so the promoter anchor is this resolver's actual intent.
+    from scripts.declare_successor_arms import CRITERION_PREFIX, CRITERION_PREFIX_BARE
+    crits = [k for k in d["criteria"] if k.startswith(CRITERION_PREFIX)]
+    if not crits:  # an uncrowded namespace needs no anchor -- same fallback as the three scripts
+        crits = [k for k in d["criteria"] if k.startswith(CRITERION_PREFIX_BARE)]
+    assert len(crits) == 1, "expected exactly one promoter ceiling criterion, found %r" % crits
     return crits[0]
 
 

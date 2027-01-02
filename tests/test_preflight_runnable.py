@@ -187,12 +187,25 @@ def test_host_fingerprint_with_gpu():
 
 
 def test_ep_profiles_pinned():
-    """Pin the 5 EPs so accidental edits show up in code review."""
+    """Pin the EPs so accidental edits show up in code review.
+
+    Kept as an EXACT-set pin, deliberately: loosening it to a subset check would destroy
+    the drift detection this exists for. Updated 2026-12-29 from 7 to 6: the ECOFF lane RAN
+    and is CLOSED, so its profile was REMOVED rather than given a third verdict state --
+    `runnable` is a bool feeding four readers, and one closed lane does not justify
+    breaking them. The closure and its revival condition live in the constraint register
+    (cid ecoff-tiering-cohort-panel-floor), which is where a closure belongs.
+    Earlier the same day it went from 5 to 7 -- the four v0-era
+    (May 2026) profiles described no work this project is currently attempting, so two of
+    today's actually-blocked lanes were added. The FBA designability census is deliberately
+    NOT a profile: its blocker is the compute-placement policy, not a host capability.
+    """
     from scripts.preflight_runnable import EP_PROFILES
     assert set(EP_PROFILES.keys()) == {
         "EP_1A_genome_input",
         "EP_1B_external_benchmark",
         "EP_1_5_architecture_poc",
         "cef_slice",
+        "prospective_lock_scoring",
         "post_push_checklist",
     }

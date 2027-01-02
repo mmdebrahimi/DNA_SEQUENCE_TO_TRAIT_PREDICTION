@@ -1,5 +1,21 @@
 # Generator-side hypotheses — and why the two I recommended first are both BROKEN
 
+> **CORRECTED 2026-12-27 -- THE TIER-0 PREMISE IS FALSE AND THIS DOCUMENT'S OWN DAY REFUTES IT.**
+> H8 has been RUN THREE TIMES and the third SUCCEEDED. `wiki/fba_strain_design_succ_2026-08-07.json`
+> (2026-08-07, three months BEFORE this document) returned `designs: 0`; `fba_design_milp_long_2026-11-18.json`
+> returned `milp-truncated-by-its-own-time-limit-no-claim`; and `fba_design_restricted_pool_2026-11-19.json`
+> -- the DAY AFTER this document -- returned **`designs-exist-the-wall-was-the-candidate-pool`: 63 coupled
+> D-lactate designs found EXHAUSTIVELY in seconds**, best guaranteeing 13.42495 mmol/gDW/h at 0.115583 /h
+> growth, ~67% of the 20.0 theoretical ceiling. So 'no artifact in wiki/' was wrong WHEN WRITTEN (ten exist)
+> and 'run it' is DISCHARGED. **Do NOT re-run it as a new arm -- that is a duplicate.**
+> **THE MECHANISM IS THE REUSABLE PART:** the unrestricted search evaluated 780 pairs of a possible 2.57
+> MILLION and found nothing, because the pair/triple pool is **PRE-RANKED** and a pre-ranked shortlist is
+> **blind to a combination whose members are individually unremarkable**. `PFL` scores EXACTLY 0.0
+> improvement alone and is a member of every top design, so it can never be promoted onto the shortlist and
+> the triple containing it is never built. Restricting to the 13 reactions that compete for fermentative
+> carbon and redox evaluates 78 pairs + 286 triples and finds 63. Neither biology nor compute was the wall.
+> The depth-1 exhaustive null STANDS (no SINGLE knockout couples D-lactate); coupling first appears at DEPTH 2.
+
 > **RANKING SUPERSEDED the same day by `wiki/generator_hypotheses_ranked_researched_2026-11-18.md`.**
 > That file re-ranks on MERIT (this one orders by EFFORT, which put the two refuted picks on top) after
 > a literature pass, and **corrects a false claim traceable to this set**: H8 is NOT unbuilt —

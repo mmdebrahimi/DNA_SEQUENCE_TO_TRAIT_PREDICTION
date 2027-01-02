@@ -1,0 +1,112 @@
+{
+  "schema": "orthogonality-proposing-result-v1",
+  "date": "2026-12-28",
+  "host": "server2 (the substrate is attached there; CPU-only, no model runs)",
+  "PRE_REGISTERED_VERDICT_AT_k5": "FALSIFIED_HYBRID_DOES_NOT_HELP_PROPOSING -- reported exactly as the bar in wiki/orthogonality_proposing_design_2026-12-28.json registered it. The bar was NOT edited after seeing the result.",
+  "HEADLINE": "The orthogonality advantage that is large and reproducible in SCORING does NOT clearly transfer to PROPOSING at any k tested. At k=1 the direction favours the hybrid but is NOT significant (p=0.235); from k=5 up the measurement saturates and no oracle separates from another.",
+  "what_ran": {
+    "assays_scored": 94,
+    "variants": 322085,
+    "k_values": [
+      1,
+      5,
+      20,
+      50
+    ],
+    "model_runs": 0,
+    "utility": "percentile of the best-of-k proposals within the assay's OWN measured DMS distribution (scale-free, comparable across assays in different units)",
+    "grade_source": "measured DMS_score only -- no oracle grades its own proposals"
+  },
+  "gates_removed": {
+    "no_columns": 0,
+    "too_few": 0,
+    "degenerate": 1,
+    "note": "1 of 95 removed: CBS_HUMAN_Sun_2020, mode-share 0.2566 just over the 0.25 bar despite 5342 distinct levels -- a borderline exclusion, conservative, and immaterial at 1 of 95. Reported because a filter that removes nothing is not a control and this project has shipped that over-claim before."
+  },
+  "k_sweep": {
+    "1": {
+      "hybrid": 0.7419,
+      "esm2": 0.6735,
+      "random": 0.501,
+      "W": 49,
+      "L": 37,
+      "T": 8,
+      "win_rate": 0.5698,
+      "med_delta": 0.01346,
+      "p": 0.235,
+      "verdict": "WEAK_NO_DEFAULT_CHANGE"
+    },
+    "5": {
+      "hybrid": 0.9057,
+      "esm2": 0.9107,
+      "random": 0.8343,
+      "W": 28,
+      "L": 44,
+      "T": 22,
+      "win_rate": 0.3889,
+      "med_delta": 0.0,
+      "p": 0.0764,
+      "verdict": "FALSIFIED_HYBRID_DOES_NOT_HELP_PROPOSING"
+    },
+    "20": {
+      "hybrid": 0.9702,
+      "esm2": 0.9657,
+      "random": 0.9535,
+      "W": 35,
+      "L": 33,
+      "T": 26,
+      "win_rate": 0.5147,
+      "med_delta": 0.0,
+      "p": 0.904,
+      "verdict": "WEAK_NO_DEFAULT_CHANGE"
+    },
+    "50": {
+      "hybrid": 0.9858,
+      "esm2": 0.9867,
+      "random": 0.9815,
+      "W": 29,
+      "L": 31,
+      "T": 34,
+      "win_rate": 0.4833,
+      "med_delta": 0.0,
+      "p": 0.897,
+      "verdict": "FALSIFIED_HYBRID_DOES_NOT_HELP_PROPOSING"
+    }
+  },
+  "THE_SWEEP_FALSIFIED_MY_OWN_MECHANISM": "I expected top-of-distribution DILUTION: averaging in two modalities that are individually weaker at the top (GEMME 0.899, ProSST 0.855 vs ESM2 0.911 at k=5) should hurt most at SMALL k and wash out as k grows. The sweep INVERTS that -- k=1 is the one place the hybrid is AHEAD. The hypothesis was measured instead of published, and it died.",
+  "WHAT_ACTUALLY_HAPPENS_saturation": {
+    "claim": "best-of-k reaches the extreme tail regardless of ranker quality, so the metric loses resolution as k grows",
+    "evidence_1_random_control": "random selection from the same pool reaches percentile 0.5010 at k=1, 0.8343 at k=5, 0.9535 at k=20, 0.9815 at k=50 -- at k=50 random is within 0.005 of the best oracle",
+    "evidence_2_ties": "exact ties between hybrid and ESM2 climb 8 -> 22 -> 26 -> 34 of 94 as k goes 1 -> 5 -> 20 -> 50; ties destroy sign-test power (only 72 of 94 decided at k=5)",
+    "evidence_3_spread": "the whole arm spread collapses: at k=1 best-minus-random is 0.241, at k=50 it is 0.005"
+  },
+  "THE_BAR_WAS_FROZEN_AT_THE_WRONG_k_AND_THAT_IS_THE_REUSABLE_LESSON": "k=5 was pre-registered from this project's own recorded lesson that top-1 is about 4x worse than best-of-5. That lesson is about DEPLOYING the inverse cell. As a MEASUREMENT INSTRUMENT for comparing rankers, k=5 is already near-saturated. The deployment-optimal k and the measurement-informative k are DIFFERENT, and the bar was frozen at the deployment one. A pre-registered threshold can be honest and still measure the wrong quantity.",
+  "controls_that_make_this_a_result_not_a_broken_join": {
+    "non_vacuity": "every oracle beats random decisively at k=5: ESM2 76/18 p=1.18e-09, hybrid 78/16 p=5.78e-11",
+    "known_answer_fixture": "on 8 synthetic assays (6 built so the hybrid MUST win, 2 so it MUST lose) the harness recovered 6/2 exactly, and the random arm landed at 0.8348 against the closed-form E[max of 5 uniform] = 5/6 = 0.8333",
+    "refusal_proved_itself": "an empty input directory made the harness print REFUSED rather than a verdict -- exercised for real when a shell typo skipped the fixture writer"
+  },
+  "single_modality_diagnostics_at_k5": {
+    "gemme_only_vs_esm2": {
+      "win_rate": 0.4111,
+      "med_delta": -0.00767
+    },
+    "prosst_only_vs_esm2": {
+      "win_rate": 0.4607,
+      "med_delta": -0.00943
+    },
+    "why_it_matters": "in the SCORING sweep GEMME alone also lost to ESM2 (-0.010) and yet the rank-average WON on 84-90% of proteins. Here both components lose AND the average does not win. That contrast is the scoring-vs-selecting dissociation, visible in one table."
+  },
+  "HONEST_LIMITS": [
+    "selection among MEASURED variants only -- this bounds SELECTION, never generation of unmeasured sequence",
+    "utility is percentile-of-best-of-k, chosen here; it is NOT the shipped inverse cell's own metric, so this does not re-score that cell",
+    "94 assays are not 94 independent proteins -- several share a protein, so the sign test over-states independence",
+    "k=1's positive direction is NOT significant (p=0.235); do not quote +0.068 as a win",
+    "three modalities only, naive rank-average, no learned combiner -- deliberately matching the scoring finding's own shape"
+  ],
+  "artifacts": {
+    "runner": "scripts/ortho_proposing.py",
+    "k5_full": "wiki/orthogonality_proposing_k5_2026-12-28.json",
+    "design": "wiki/orthogonality_proposing_design_2026-12-28.json"
+  }
+}

@@ -1,0 +1,165 @@
+{
+ "record": "human-design-bar-ceiling-tripwire-v1",
+ "date": "2026-12-30",
+ "bar_under_test": "wiki/human_design_bar_2026-11-22.json",
+ "ceiling_source": "wiki/glm_human_stratified_null_fold9_2026-11-22.json",
+ "geometry": "element_200nt_adaptors_stripped",
+ "oracle_mode": "kmer6",
+ "oracle_train_folds": [
+  7,
+  8
+ ],
+ "generator_folds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "seed": 606,
+ "cells": {
+  "K562": {
+   "n_oracle_fit": 19666,
+   "n_held": 19668,
+   "arms": {
+    "reconcile_real_ceiling": {
+     "target_monotonicity_spearman": 0.4819,
+     "what": "REAL held-out sequence stratified by its OWN MEASURED activity, oracle-scored"
+    },
+    "oracle_selected_real": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    },
+    "oracle_selected_markov": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    }
+   },
+   "flanks": {
+    "five_prime": "AGGACCGGATCAACT",
+    "three_prime": "CATTGCGTGAACCGA",
+    "flank_bp": 15,
+    "distinct_five": 1,
+    "distinct_three": 1
+   },
+   "committed_ceiling": 0.4912,
+   "committed_ceiling_sd": 0.0254,
+   "reconcile_delta_vs_committed": 0.0093,
+   "reconcile_sd_units": 0.37
+  },
+  "HepG2": {
+   "n_oracle_fit": 12292,
+   "n_held": 12295,
+   "arms": {
+    "reconcile_real_ceiling": {
+     "target_monotonicity_spearman": 0.4753,
+     "what": "REAL held-out sequence stratified by its OWN MEASURED activity, oracle-scored"
+    },
+    "oracle_selected_real": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    },
+    "oracle_selected_markov": {
+     "target_monotonicity_spearman": 0.9798,
+     "pool_size": 9600,
+     "what": "candidates filtered by ORACLE SCORE to match each target -- the scorer and the targeting mechanism are the SAME oracle"
+    }
+   },
+   "flanks": {
+    "five_prime": "AGGACCGGATCAACT",
+    "three_prime": "CATTGCGTGAACCGA",
+    "flank_bp": 15,
+    "distinct_five": 1,
+    "distinct_three": 1
+   },
+   "committed_ceiling": 0.4537,
+   "committed_ceiling_sd": 0.0253,
+   "reconcile_delta_vs_committed": 0.0216,
+   "reconcile_sd_units": 0.85
+  }
+ },
+ "verdict": "BAR_HAS_NO_UPPER_TRIPWIRE",
+ "verdict_detail": "Oracle-guided selection EXCEEDS the bar's own ceiling in K562:oracle_selected_real, K562:oracle_selected_markov, HepG2:oracle_selected_real, HepG2:oracle_selected_markov. A generator cannot honestly beat the ceiling, so any design number above it is evidence of oracle-circular selection. The bar quotes the ceiling only as a lower context ('beating the null while far below the ceiling is a partial result') and sets no upper bound, so this passes its success condition while designing nothing.",
+ "honest_limits": [
+  "This tests the BAR's discriminating power, not any generator. No generator was run and no claim is made about GENERator-v2 or any model.",
+  "The selector arms use REAL and MARKOV candidate pools because those bound the question from both ends; a neural pool was not needed and was not used.",
+  "Exceeding the ceiling is evidence of circularity under THIS bar's primary quantity (oracle-predicted activity). A bar scoring against MEASURED activity would not have this hole -- but measuring activity requires the wet-lab assay the arm does not have.",
+  "No bar file was edited. Hardening a frozen bar is a user authority call."
+ ],
+ "seconds": 168.9,
+ "CONTENT_BLINDNESS_CONTROL": {
+  "what": "the SAME selection procedure run on scores that are PURE NOISE instead of oracle predictions",
+  "results": {
+   "gaussian_noise": 0.9798,
+   "uniform_noise": 0.9798,
+   "pareto_noise": 0.9798
+  },
+  "observed_on_real_data": {
+   "K562": 0.9798,
+   "HepG2": 0.9798
+  },
+  "observed_on_markov_pool": {
+   "K562": 0.9798,
+   "HepG2": 0.9798
+  },
+  "reading": "every one of these is 0.9798 -- real human sequence, an unconditioned order-3 Markov chain, gaussian noise, uniform noise and a heavy-tailed draw, IDENTICALLY. Under oracle-guided selection the bar's primary quantity is a CONSTANT OF THE BANDING (5 equal bands, ties within band) and does not depend on the sequences at all. It is not a weak measurement of design; it is not a measurement of the sequences in any degree.",
+  "why_this_was_checked": "the two selector arms returned bit-identical numbers, which is the signature of a statistic that is not reading its input. Three noise controls confirmed it rather than leaving the identity as a curiosity."
+ },
+ "THE_FIX_two_parts_neither_applied_here": {
+  "part_1_upper_tripwire": "add to outcomes_ordered_first_match_wins, ABOVE the success condition: a target monotonicity exceeding the cell's measured ceiling (K562 0.4912, HepG2 0.4537, each with its own sd) is INSTRUMENT_INVALID, not a strong result. A generator cannot honestly beat sequence that genuinely has the target activity, so a number above the ceiling is evidence about the oracle's error structure.",
+  "part_2_the_deeper_one": "the tripwire catches the symptom. The cause is that the bar lets the TARGET and the SCORE come from the same oracle. A generator must be CONDITIONED on the target (the target enters before generation and is never consulted again), never FILTERED by it. The bar should require the conditioning seam to be named and should refuse a run whose targets are assigned post-hoc.",
+  "status": "NEITHER APPLIED. Editing a frozen bar is a user authority call. This artifact is the evidence, not the edit."
+ },
+ "I_TRIED_TO_KILL_MY_OWN_FIX_FIRST": {
+  "the_worry": "the ceiling arm samples UNIFORMLY within each activity quintile, so its targeting carries the quintile's own WIDTH plus MPRA label noise. A perfect designer hits the target more tightly than that, so it might HONESTLY exceed the ceiling -- in which case a tripwire AT the ceiling would reject good work, and the tick-107 recommendation would be actively harmful.",
+  "test": "re-ran the ceiling arm picking the 240 real sequences CLOSEST TO EACH QUINTILE'S MEDIAN activity instead of a uniform sample -- the tightest targeting available without a generator.",
+  "measured": {
+   "K562": {
+    "uniform": 0.4819,
+    "centred": 0.506,
+    "delta": 0.0241,
+    "ceiling_sd": 0.0254
+   },
+   "HepG2": {
+    "uniform": 0.4753,
+    "centred": 0.4532,
+    "delta": -0.0221,
+    "ceiling_sd": 0.0253
+   }
+  },
+  "reading": "the worry is NOT borne out: both deltas are inside the ceiling's own ~0.025 spread and the SIGN FLIPS between cells, so tighter targeting does not systematically raise the score. Two effects cancel -- centring shrinks within-stratum activity spread (helps) and also shrinks the true-activity range the oracle has to resolve (hurts).",
+  "honest_limit_of_this_check": "real sequence near a quintile median is a PROXY for a perfect designer, not one. A true designer emits novel sequence at an exact target, which cannot be tested without a generator. So this bounds ONE refinement of the targeting, not every possible one."
+ },
+ "THE_FIX_REFINED_BY_THAT_TEST": {
+  "what_changed": "the tick-107 wording said the tripwire fires ABOVE THE CEILING. At the bare point estimate it would fire on honest noise -- K562's own ceiling arm measured 0.4819 and 0.5060 across two samplings, straddling its 0.4912 point value. A bar that rejects its own ceiling arm is mis-specified.",
+  "corrected_form": "the tripwire fires above CEILING + 3 SD, each cell using its own measured pair",
+  "thresholds": {
+   "K562": {
+    "ceiling": 0.4912,
+    "sd": 0.0254,
+    "tripwire": 0.5674
+   },
+   "HepG2": {
+    "ceiling": 0.4537,
+    "sd": 0.0253,
+    "tripwire": 0.5296
+   }
+  },
+  "separation": {
+   "selection_scores": 0.9798,
+   "K562_margin": 0.4124,
+   "HepG2_margin": 0.4502,
+   "reading": "no ambiguity zone in practice -- honest design tops out near 0.5 and selection sits at 0.98."
+  },
+  "why_3_sd_and_not_a_tuned_value": "the separation is ~0.41-0.45, roughly 16 sd, so any k between about 2 and 10 gives the same verdict on every case measured here. The choice is therefore NOT load-bearing and is not fitted; 3 sd is stated so the threshold is derived from the ceiling's own measured spread rather than asserted as a constant."
+ },
+ "A_SECOND_AND_SIMPLER_TRIPWIRE_FOUND_BY_THE_SAME_CHECK": {
+  "fact": "0.9798 is the MATHEMATICAL MAXIMUM of the bar's primary quantity for its own banding (5 equal bands; the target is a 5-level tied variable, so the Spearman against any perfectly rank-consistent score is a constant). Verified independently against a sorted synthetic score.",
+  "consequence": "oracle-guided selection does not merely beat the ceiling -- it ATTAINS the metric's mathematical maximum, exactly. No noisy process can do that. A score at or near the banding maximum is therefore self-evidently a measurement artifact and needs no ceiling comparison to diagnose.",
+  "why_this_is_the_better_tripwire": "it needs no per-cell calibration and no sd: it is a property of the banding, computable before any data is collected. The ceiling+3sd rule is the sensitive one; this is the one that cannot be argued with."
+ }
+}

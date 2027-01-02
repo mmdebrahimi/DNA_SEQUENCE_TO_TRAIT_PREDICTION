@@ -1,0 +1,39 @@
+{
+  "schema": "fba-design-exceeds-wildtype-max-v1",
+  "date": "2026-12-29",
+  "finding": "BOTH demonstrated designs produce a GUARANTEED minimum flux that EXCEEDS their target's wild-type MAXIMUM at the same 0.90 growth floor -- by 1.850x and 2.157x. 2 of 2 cases.",
+  "numbers": {
+    "EX_lac__D_e": {
+      "design_guaranteed_min": 13.42495,
+      "wt_min_at_floor_0.90": 0.0,
+      "wt_max_at_floor_0.90": 7.256,
+      "ratio_design_min_over_wt_max": 1.85,
+      "design_growth": 0.115583,
+      "sources": [
+        "wiki/fba_design_restricted_pool_2026-11-19.json",
+        "wiki/fba_target_coupling_screen_2026-12-29.json"
+      ]
+    },
+    "EX_hxa_e": {
+      "design_guaranteed_min": 3.91252,
+      "wt_min_at_floor_0.90": 0.0,
+      "wt_max_at_floor_0.90": 1.814,
+      "ratio_design_min_over_wt_max": 2.157,
+      "design_growth": 0.091548,
+      "sources": [
+        "wiki/fba_derivation_reproduces_recorded_2026-12-29.json",
+        "wiki/fba_target_coupling_screen_2026-12-29.json"
+      ]
+    },
+    "wild_type_growth": 0.15754
+  },
+  "WHY_IT_MATTERS__THE_CENSUS_ORDERING": "the natural instinct for an 85-target census is to start with the targets that have the most HEADROOM, or to pre-screen out targets whose wild-type envelope looks small. BOTH measured designs refute that: hexanoate's wild-type can secrete at most 1.814 and its design GUARANTEES 3.91252. A target with a narrow envelope is not a target with a small design. So the census must NOT rank or pre-screen by the wild-type envelope -- it has to run every target.",
+  "RELATION_TO_THE_RECORDED_CORRECTION": "the coupling screen already carries `CORRECTION_2026-12-29__HEADROOM_IS_NOT_AN_UPPER_BOUND`, which states that knockouts REDIRECT carbon so a design's guaranteed minimum routinely exceeds the wild-type headroom. This does not overturn that; it QUANTIFIES it on a second, independent target and converts it from a direction into a magnitude (~2x on both), which is what makes the census-ordering consequence concrete.",
+  "THE_CAVEAT_THAT_BOUNDS_IT__NOT_AN_EQUAL_GROWTH_COMPARISON": "the design figures are taken at the MUTANT'S OWN 0.90 floor, which is a LOWER absolute growth rate than the wild type's (0.115583 and 0.091548 against 0.157540). A slower-growing strain has more carbon free for product, so some unknown share of the ~2x is simply reduced growth rather than redirection. The comparison is nonetheless the RIGHT one for the question asked, because headroom itself was computed at the wild type's own floor -- so a bound derived from it is refuted on its own terms.",
+  "HONEST_LIMITS": [
+    "n=2. Two targets is a pattern, not a rate, and both are targets that already had recorded designs -- i.e. the ones that worked.",
+    "The ~2x similarity across the two is not explained and may be a coincidence of two cases; do NOT quote it as a typical factor.",
+    "Everything here is read from committed artifacts; no new LP was solved for it.",
+    "It says nothing about whether a design EXISTS for any of the other 83 targets -- only that their wild-type envelope cannot be used to guess."
+  ]
+}

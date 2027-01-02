@@ -1,0 +1,74 @@
+{
+  "record": "human-design-run-A-scored-2026-12-31",
+  "headline": "RUN_A_SHOWS_NO_TARGET_CONTROL_AND_MY_LADDER_GRADED_IT_AS_SUCCESS",
+  "THE_RESULT": {
+    "what_ran": "the first real activity-conditioned generator run: size l, 36,000 steps, batch 16, 9.26 steps/s on the Server1 GTX 1070, 1200 sequences at 240 per band, 64 reverse steps, all 1200 distinct. Scored against the deployed kmer6 oracle on held-out fold 9.",
+    "instrument_check_FIRST": {
+      "reconcile": "all-held-out-records rho 0.4912 vs committed 0.4912, delta +0.0000 -- EXACT",
+      "why_it_matters": "the oracle was refit from scratch in this process; an exact match against the committed figure is what licenses reading any other number from this run."
+    },
+    "measured": {
+      "generated_monotonicity": 0.0332,
+      "generated_top_target_lift": 0.0457,
+      "predicted_activity_by_requested_band": [
+        -0.3132,
+        -0.4068,
+        -0.384,
+        -0.3026,
+        -0.2675
+      ]
+    },
+    "every_comparator_on_the_same_fold": {
+      "matched_uniform_control_same_n": {
+        "monotonicity": 0.0301,
+        "lift": 0.0269
+      },
+      "committed_pooled_null": {
+        "monotonicity": 0.0245,
+        "lift": 0.0313
+      },
+      "committed_stratified_4mer_null": {
+        "monotonicity": 0.2073,
+        "lift": 0.3913
+      },
+      "committed_real_ceiling_matched_n": {
+        "monotonicity": 0.5094,
+        "lift": 1.1572
+      },
+      "committed_ceiling_all_records": 0.4912
+    },
+    "the_reading": "the generator sits ON its own noise arm. It clears the matched uniform control by 0.0031, which is 0.12x the known seed-to-seed noise of this very statistic (0.0254), and the stratified 4-mer Markov null orders the requested bands about SIX TIMES better. The by-band means are not even ordered -- they fall then rise.",
+    "copying": "AT_OR_BELOW_REAL_LEVEL: generated median longest shared substring 14.0 bp against real held-out 14.0 bp and uniform 13.0 bp. The generated arm was scored COMPLETE at n=1200.",
+    "NOT_a_dead_knob": "the run's own preflight measured the conditioning signal moving the logits, max|delta| 0.6903 between bands 0 and 4. So this is not an unwired control -- the knob moves the output and the output does not track the target under the oracle. That distinction is the bar's own rail and it is discharged here."
+  },
+  "THE_CORRECTION_TO_MY_OWN_INSTRUMENT": {
+    "what_the_ladder_said": "DESIGNS_TO_SPEC_NOT_BEYOND_4MERS -- a SUCCESS-family verdict whose shipped prose reads 'the generator hits the target and so does a 4-mer model: target-hitting is real'. For a monotonicity of 0.0332.",
+    "the_defect": "the branch test was `monotonicity is not None and monotonicity > 0`. A positive SIGN was treated as target control. I wrote that two days ago.",
+    "why_I_wrote_it": "the frozen bar carries `no_numeric_tolerance_is_frozen_here`, and I read 'no threshold' as 'any positive value counts'. The bar freezes no ABSOLUTE tolerance because the tolerance is meant to come from the run's OWN controls -- which is exactly how I DID grade the secondary quantity, against the generated set's seed spread. I applied the run-derived-tolerance principle to the secondary and forgot it on the primary.",
+    "the_fix_took_TWO_attempts_and_the_first_was_insufficient": "requiring monotonicity > control still passed, because 0.0332 > 0.0301 is true by 0.0031. A margin with no scale is as empty as a sign with no margin. The primary now requires a SPREAD on the same footing the secondary already had.",
+    "what_it_does_now": {
+      "one_seed": "REFUSES -- a single run has no spread, which is a real answer, not a gap to fill",
+      "with_a_spread": "NO_TARGET_CONTROL, naming the margin and the spread",
+      "a_genuine_result": "still reaches DESIGNS_TO_SPEC_BEYOND_4MERS, so the fix is not 'always fail'"
+    },
+    "three_landings_now_read_differently": "unresolved / negative / positive-but-on-the-noise-floor were collapsed into one sentence that said 'not positive'. They are different objects and the third is the one the old test hid.",
+    "HONESTY_ABOUT_WHEN_THIS_WAS_FOUND": "AFTER seeing the number. Changing a bar after seeing results is the move that voids a pre-registration, so it has to be said plainly. Two things bound it: the change makes the verdict on my own work HARSHER (success -> no-control), which is the opposite direction from the pre-registration hazard; and it removes a contradiction between the implementation and the bar's own stated logic rather than moving a threshold to suit an outcome. It is still a post-hoc change and is recorded as one.",
+    "not_a_frozen_file": "design_bar_verdict.py is NOT one of the sha256-pinned five. The frozen BAR artifact wiki/human_design_bar_2026-11-22.json is byte-unchanged -- no threshold was written into it, because the bar is right that the tolerance belongs to the run.",
+    "outcome_determinative": "stated rather than buried: this flips run A from DESIGNS_TO_SPEC_NOT_BEYOND_4MERS to a refusal, and to NO_TARGET_CONTROL once a spread exists."
+  },
+  "WHAT_THIS_IS_NOT": [
+    "NOT the arm's verdict. ONE seed. The frozen multi-seed rule needs >=3 real seeds AND the shuffled-labels control, and returns INSUFFICIENT_SEEDS below that. Runs B, C and D are still training; the control has not run at all.",
+    "NOT evidence the architecture cannot do this. It is one duration, one size, one seed, one cell.",
+    "NOT an in-vivo claim either way -- the oracle is a ~0.49-correlation MPRA-trained predictor.",
+    "NOT contradicted by the run's converged eval loss: that is an in-corpus loss on the training folds, a different quantity on different data from the bar's."
+  ],
+  "tests": {
+    "design_bar_verdict": 28,
+    "score_generated_design_bar": 14,
+    "score_run_set": 23,
+    "seed_spread": 17,
+    "total": 82,
+    "non_vacuity": "restoring the old `> 0` test fails exactly the 3 tests that encode the fix"
+  },
+  "frozen_surface": "untouched; frozen bar artifact byte-unchanged"
+}

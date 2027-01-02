@@ -1,0 +1,55 @@
+{
+  "36000": {
+    "rho": 0.0631,
+    "sd": 0.0308,
+    "n_draws": 8,
+    "se": 0.0109,
+    "distance": 0.11378,
+    "ratio": 2.021,
+    "n_per_band_each_side": 1920,
+    "provenance": {
+      "rho_and_sd": "human_sampling_spread_2026-12-31.json",
+      "distance": "kmer_gap_at_oracle_order_2026-12-31.json"
+    }
+  },
+  "54000": {
+    "rho": 0.0685,
+    "sd": 0.0278,
+    "n_draws": 8,
+    "se": 0.0098,
+    "distance": 0.12541,
+    "ratio": 2.264,
+    "n_per_band_each_side": 1920,
+    "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+  },
+  "72000": {
+    "rho": 0.1049,
+    "sd": 0.0148,
+    "n_draws": 8,
+    "se": 0.0052,
+    "distance": 0.11178,
+    "ratio": 1.956,
+    "n_per_band_each_side": 1920,
+    "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+  },
+  "90000": {
+    "rho": 0.1138,
+    "sd": 0.0219,
+    "n_draws": 8,
+    "se": 0.0077,
+    "distance": 0.09546,
+    "ratio": 1.709,
+    "n_per_band_each_side": 1920,
+    "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+  },
+  "108000": {
+    "rho": 0.1331,
+    "sd": 0.0218,
+    "n_draws": 8,
+    "se": 0.0077,
+    "distance": 0.0955,
+    "ratio": 1.678,
+    "n_per_band_each_side": 1920,
+    "spread_verdict": "FIXED_WEIGHT_SPREAD_IS_CONSISTENT_WITH_THE_STATISTIC_S_OWN_SAMPLING_NOISE"
+  }
+}

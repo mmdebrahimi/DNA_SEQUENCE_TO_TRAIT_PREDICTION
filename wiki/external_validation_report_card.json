@@ -1,9 +1,246 @@
 {
   "_schema": "external-validation-report-card-v1",
-  "date": "2026-06-16",
-  "n_cells": 2,
+  "date": "2026-12-30",
+  "n_cells": 8,
   "note": "external clinical re-validation of the frozen decoder; strict-tier is the primary metric, relaxed secondary; raw sens/spec is clonality-inflated \u2014 see the cluster-weighted block. Separate from the frozen decoder report card.",
   "cells": [
+    {
+      "cohort": "oxford_lipworth_ecoli_mic_arg",
+      "organism": "Escherichia_coli_Shigella",
+      "drug": "ciprofloxacin",
+      "evidence_tier": "external_clinical",
+      "strict": {
+        "n_scored": 1005,
+        "tp": 346,
+        "fp": 6,
+        "tn": 629,
+        "fn": 24,
+        "abstain": 0,
+        "acc": 0.97,
+        "sens": 0.935,
+        "spec": 0.991
+      },
+      "relaxed": {
+        "n_scored": 1005,
+        "tp": 346,
+        "fp": 6,
+        "tn": 629,
+        "fn": 24,
+        "abstain": 0,
+        "acc": 0.97,
+        "sens": 0.935,
+        "spec": 0.991
+      },
+      "binary": {
+        "n_scored": 2841,
+        "tp": 346,
+        "fp": 91,
+        "tn": 2380,
+        "fn": 24,
+        "abstain": 0,
+        "acc": 0.96,
+        "sens": 0.935,
+        "spec": 0.963
+      },
+      "lineage": {
+        "status": "unavailable",
+        "reason": "no clonality computed"
+      },
+      "independence_tier": "Oxford OUH measured MIC (broth microdilution) + Oxford's OWN AMRFinder genotype, joined by study guuid. MORE independent than NCBI-PD provdisjoint (independent genotype caller too). CAVEAT: AMRFinder version/DB differs from the frozen Docker pipeline (header-normalized in the adapter; Gene symbol -> Element symbol); the decoder's call_resistance RULE is what is validated.",
+      "rule_status": null,
+      "rule_scope": null,
+      "not_in_shipped_surface": null,
+      "strata_reproduced": null
+    },
+    {
+      "cohort": "oxford_lipworth_ecoli_mic_arg",
+      "organism": "Escherichia_coli_Shigella",
+      "drug": "ceftriaxone",
+      "evidence_tier": "external_clinical",
+      "strict": {
+        "n_scored": 234,
+        "tp": 222,
+        "fp": 0,
+        "tn": 0,
+        "fn": 12,
+        "abstain": 0,
+        "acc": 0.949,
+        "sens": 0.949,
+        "spec": null
+      },
+      "relaxed": {
+        "n_scored": 234,
+        "tp": 222,
+        "fp": 0,
+        "tn": 0,
+        "fn": 12,
+        "abstain": 0,
+        "acc": 0.949,
+        "sens": 0.949,
+        "spec": null
+      },
+      "binary": {
+        "n_scored": 2868,
+        "tp": 225,
+        "fp": 765,
+        "tn": 1865,
+        "fn": 13,
+        "abstain": 0,
+        "acc": 0.729,
+        "sens": 0.945,
+        "spec": 0.709
+      },
+      "lineage": {
+        "status": "unavailable",
+        "reason": "no clonality computed"
+      },
+      "independence_tier": "Oxford OUH measured MIC (broth microdilution) + Oxford's OWN AMRFinder genotype, joined by study guuid. MORE independent than NCBI-PD provdisjoint (independent genotype caller too). CAVEAT: AMRFinder version/DB differs from the frozen Docker pipeline (header-normalized in the adapter; Gene symbol -> Element symbol); the decoder's call_resistance RULE is what is validated.",
+      "rule_status": null,
+      "rule_scope": null,
+      "not_in_shipped_surface": null,
+      "strata_reproduced": null
+    },
+    {
+      "cohort": "oxford_lipworth_ecoli_mic_arg",
+      "organism": "Escherichia_coli_Shigella",
+      "drug": "gentamicin",
+      "evidence_tier": "external_clinical",
+      "strict": {
+        "n_scored": 2250,
+        "tp": 0,
+        "fp": 9,
+        "tn": 2241,
+        "fn": 0,
+        "abstain": 0,
+        "acc": 0.996,
+        "sens": null,
+        "spec": 0.996
+      },
+      "relaxed": {
+        "n_scored": 2250,
+        "tp": 0,
+        "fp": 9,
+        "tn": 2241,
+        "fn": 0,
+        "abstain": 0,
+        "acc": 0.996,
+        "sens": null,
+        "spec": 0.996
+      },
+      "binary": {
+        "n_scored": 2873,
+        "tp": 177,
+        "fp": 14,
+        "tn": 2667,
+        "fn": 15,
+        "abstain": 0,
+        "acc": 0.99,
+        "sens": 0.922,
+        "spec": 0.995
+      },
+      "lineage": {
+        "status": "unavailable",
+        "reason": "no clonality computed"
+      },
+      "independence_tier": "Oxford OUH measured MIC (broth microdilution) + Oxford's OWN AMRFinder genotype, joined by study guuid. MORE independent than NCBI-PD provdisjoint (independent genotype caller too). CAVEAT: AMRFinder version/DB differs from the frozen Docker pipeline (header-normalized in the adapter; Gene symbol -> Element symbol); the decoder's call_resistance RULE is what is validated.",
+      "rule_status": null,
+      "rule_scope": null,
+      "not_in_shipped_surface": null,
+      "strata_reproduced": null
+    },
+    {
+      "cohort": "sci234_lanellaecoli_PRJNA854358",
+      "organism": "Escherichia_coli_Shigella",
+      "drug": "ciprofloxacin",
+      "evidence_tier": "external_clinical",
+      "strict": {},
+      "relaxed": {},
+      "binary": {
+        "n_scored": 231,
+        "tp": 45,
+        "fp": 3,
+        "tn": 183,
+        "fn": 0,
+        "abstain": 0,
+        "acc": 0.987,
+        "sens": 1.0,
+        "spec": 0.984,
+        "mic_source": "CIPROF MIC",
+        "powering": "SCORED",
+        "powering_reason": "45R/186S both classes >=5"
+      },
+      "lineage": {
+        "status": "unavailable",
+        "reason": "no clonality computed"
+      },
+      "independence_tier": "Sci Rep 2023 234-isolate E. coli cohort (Spain/Europe): own measured MIC (broth microdilution) + own ResFinder/PointFinder-style genotype, joined by study Key. Independent genotype caller; the call_resistance RULE is validated. cipro = QRDR-count (no Subclass lookup); gent+cef use the deployed fam.tsv per-gene Subclass resolver (scripts/fam_subclass_resolver.py) to reproduce AMRFinder v4.2.7 Class/Subclass.",
+      "rule_status": null,
+      "rule_scope": null,
+      "not_in_shipped_surface": null,
+      "strata_reproduced": null
+    },
+    {
+      "cohort": "sci234_lanellaecoli_PRJNA854358",
+      "organism": "Escherichia_coli_Shigella",
+      "drug": "gentamicin",
+      "evidence_tier": "external_clinical",
+      "strict": {},
+      "relaxed": {},
+      "binary": {
+        "n_scored": 221,
+        "tp": 0,
+        "fp": 2,
+        "tn": 219,
+        "fn": 0,
+        "abstain": 0,
+        "acc": 0.991,
+        "sens": null,
+        "spec": 0.991,
+        "mic_source": "GENTAM MIC",
+        "powering": "UNDERPOWERED",
+        "powering_reason": "0R/221S (no resistant isolates); sensitivity unmeasurable"
+      },
+      "lineage": {
+        "status": "unavailable",
+        "reason": "no clonality computed"
+      },
+      "independence_tier": "Sci Rep 2023 234-isolate E. coli cohort (Spain/Europe): own measured MIC (broth microdilution) + own ResFinder/PointFinder-style genotype, joined by study Key. Independent genotype caller; the call_resistance RULE is validated. cipro = QRDR-count (no Subclass lookup); gent+cef use the deployed fam.tsv per-gene Subclass resolver (scripts/fam_subclass_resolver.py) to reproduce AMRFinder v4.2.7 Class/Subclass.",
+      "rule_status": null,
+      "rule_scope": null,
+      "not_in_shipped_surface": null,
+      "strata_reproduced": null
+    },
+    {
+      "cohort": "sci234_lanellaecoli_PRJNA854358",
+      "organism": "Escherichia_coli_Shigella",
+      "drug": "ceftriaxone",
+      "evidence_tier": "external_clinical",
+      "strict": {},
+      "relaxed": {},
+      "binary": {
+        "n_scored": 231,
+        "tp": 10,
+        "fp": 0,
+        "tn": 219,
+        "fn": 2,
+        "abstain": 0,
+        "acc": 0.991,
+        "sens": 0.833,
+        "spec": 1.0,
+        "mic_source": "CEFOTA (cefotaxime) MIC \u2014 3GC proxy; CLSI E.coli S<=1/R>=4 == ceftriaxone",
+        "powering": "SCORED",
+        "powering_reason": "12R/219S both classes >=5"
+      },
+      "lineage": {
+        "status": "unavailable",
+        "reason": "no clonality computed"
+      },
+      "independence_tier": "Sci Rep 2023 234-isolate E. coli cohort (Spain/Europe): own measured MIC (broth microdilution) + own ResFinder/PointFinder-style genotype, joined by study Key. Independent genotype caller; the call_resistance RULE is validated. cipro = QRDR-count (no Subclass lookup); gent+cef use the deployed fam.tsv per-gene Subclass resolver (scripts/fam_subclass_resolver.py) to reproduce AMRFinder v4.2.7 Class/Subclass.",
+      "rule_status": null,
+      "rule_scope": null,
+      "not_in_shipped_surface": null,
+      "strata_reproduced": null
+    },
     {
       "cohort": "oxford",
       "organism": "Escherichia_coli_Shigella",

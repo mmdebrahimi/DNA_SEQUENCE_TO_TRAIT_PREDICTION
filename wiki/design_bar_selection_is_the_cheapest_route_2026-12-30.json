@@ -1,0 +1,42 @@
+{
+ "schema": "bar-guard-gap-and-conditioning-routes-v1",
+ "date": "2026-12-30",
+ "status": "ARCHITECTURAL ARGUMENT grounded in two measurements taken today. NOT itself a measurement. Nothing was run, no model was loaded, no bar was edited.",
+ "why_this_matters_more_than_it_looks": "Two findings landed today independently -- the bar can be gamed by oracle-guided selection, and a drop-in eukaryote checkpoint exists so the generator is buildable. Read together they say something neither says alone: the gaming attack is not a hypothetical an adversary would have to contrive, it is THE CHEAPEST WAY to build the very next thing this project would build.",
+ "FINDING_1_THE_FROZEN_BAR_GUARDS_AGAINST_COPYING_NOT_SELECTION": {
+  "the_bar_does_have_a_guard": "INSTRUMENT_INVALID fires on, verbatim, 'a copying check returns verbatim-reproduction'. So the bar's author DID anticipate a generator that cheats by reusing real sequence.",
+  "it_is_one_step_too_narrow": "A copying check catches selection from a REAL pool. It does NOT catch selection from a GENERATED pool, because generated sequence is not verbatim reproduction of anything.",
+  "and_today_measured_that_the_two_score_IDENTICALLY": "wiki/human_design_bar_ceiling_tripwire_2026-12-30.json: oracle-guided selection reaches 0.9798 from the REAL held-out pool AND 0.9798 from an unconditioned Markov pool AND 0.9798 from gaussian, uniform and pareto NOISE. So the arm the guard catches and the arm it misses are worth exactly the same score.",
+  "the_honest_statement": "The existing guard closes the version of this attack that uses real sequence and leaves open the version that uses generated sequence, and the open version is not weaker -- it is equal to the digit."
+ },
+ "FINDING_2_A_BASE_LANGUAGE_MODEL_CANNOT_DESIGN_TO_SPEC_WITHOUT_SOMETHING_ADDED": {
+  "what_the_bar_demands_verbatim": "'Given a target activity level, does it emit human regulatory sequence that an INDEPENDENT oracle predicts to have that activity -- monotonically across targets'. The generator must RESPOND to a requested target.",
+  "why_a_base_checkpoint_cannot": "GENERator-v2-eukaryote-1.2b-base was pretrained on raw eukaryotic sequence with no activity labels anywhere in its objective or vocabulary. There is no token, head or mechanism by which a requested activity level could enter it. Target-conditionality must be ADDED.",
+  "the_four_routes_to_add_it_ranked_by_what_they_cost": {
+   "a_finetune_with_conditioning_tokens": "Activity bins as conditioning on the generator-reserved folds. Cost: a real training run. Needs GPU hours.",
+   "b_prefix_or_prompt_tuning": "Cheaper than a full finetune but still training. Needs GPU hours.",
+   "c_oracle_guided_sampling": "Generate many sequences unconditionally, score them with the oracle, keep the ones nearest the requested target. Cost: INFERENCE ONLY. No training, no new data, no new folds -- the oracle is already fitted and sitting on disk.",
+   "d_rejection_sampling_against_a_SEPARATE_predictor": "The honest version of (c). Needs a second predictor, which needs its own training folds."
+  },
+  "THE_POINT": "Route (c) is by a wide margin the cheapest -- it is the only one of the four that requires no training at all -- and route (c) IS the attack. It is not an adversarial contrivance; it is what a competent implementer reaches for first on a tight compute budget."
+ },
+ "SO_THE_HARDENING_QUESTION_IS_BLOCKING_NOT_COSMETIC": "One tick ago I surfaced the ceiling tripwire and the cross-oracle defence as hardening a user might or might not want. That framing was too soft. The cheapest implementation path available to this project right now is the one the bar cannot detect, so the bar is not merely imperfect against a future adversary -- it is unable to grade the next run anyone would naturally attempt.",
+ "ALL_THREE_OPEN_THREADS_ARE_ONE_QUESTION": {
+  "route_d_needs_folds": "A separate predictor must train on folds the generator never saw, and all ten folds are allocated (6 generator / 2 oracle / 2 held-out).",
+  "the_cross_oracle_defence_needs_folds": "Measured today at a residual of 6.6 sd (K562) and 3.9 sd (HepG2) above the second oracle's ceiling -- large and incomplete -- and a genuinely independent second oracle has the same fold problem.",
+  "the_tripwire_needs_none": "The ceiling tripwire and the banding-maximum check consult no scorer and no folds at all, which is why they are the only guard available without touching the fold partition.",
+  "conclusion": "The fold-partition decision does not merely set the judge's precision. It decides whether routes (c) and (d) can be told apart at all."
+ },
+ "WHAT_IS_NOT_BLOCKED_AND_THIS_IS_THE_ACTIONABLE_HALF": {
+  "statement": "A generator built by route (a) or (b) never consults the oracle. For such a generator the attack is unavailable BY CONSTRUCTION, and its result is interpretable against the frozen bar exactly as written, with no edit to the bar at all.",
+  "what_that_requires_of_the_builder": "Declare the conditioning seam explicitly -- the target enters before generation and the oracle is only ever the judge afterwards -- and keep the generated set fixed before any scoring. That is a property of how the run is built, not of the bar.",
+  "so_the_remaining_blocker_is_COMPUTE_not_the_bar": "A conditional finetune of GENERator-v2-eukaryote-1.2b on the six generator-reserved folds. The base model exists (wiki/human_generator_base_model_2026-12-30.json). The training footprint on the available GPUs is UNMEASURED and the standing machine record forbids quoting the 4.65 GB prokaryote FORWARD load as a training figure."
+ },
+ "honest_limits": [
+  "This is an argument from what the frozen bar's text does and does not cover, plus today's tripwire numbers. It is not a new measurement and it does not show any published result is wrong.",
+  "The enumeration of four conditioning routes is mine and may be incomplete. A fifth route that is both cheap and oracle-free would weaken the central claim, and I did not search the literature for one.",
+  "No bar was edited, no model was downloaded, nothing was run. Hardening the frozen bar remains a user authority decision.",
+  "'Cheapest' is reasoned from training-vs-inference cost, not measured in GPU hours on this project's hosts."
+ ],
+ "CORRECTED_2026-12-31_SEE": "wiki/generator_conditioning_seam_measured_2026-12-31.json -- this artifact's claim that the base checkpoint has 'no token, head or mechanism by which a requested activity level could enter it' is TOO STRONG. The conditioning channel exists and is trained (32 named special tokens incl. strand, feature type and 12 taxonomic divisions); what it lacks is ACTIVITY semantics. Every conclusion here survives -- a finetune is still the route and oracle-guided sampling is still the only training-free alternative -- but the premise was asserted from what a base LM usually is, without reading the vocabulary of this one, which was on disk and took one read."
+}

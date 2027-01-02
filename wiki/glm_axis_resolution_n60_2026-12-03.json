@@ -1,0 +1,129 @@
+{
+  "record": "glm-axis-resolution",
+  "date": "2026-12-03",
+  "question": "for each eval axis, how large must a difference be before the axis can see it",
+  "declared_seeds": 5,
+  "k": 4,
+  "n_per_replicate": 60,
+  "steps": 256,
+  "verdict": "INCOMPLETE_FEWER_REPLICATES_THAN_DECLARED: distinguishability_both",
+  "floor_l1": 0.206122,
+  "uniform_anchor_l1": 0.333787,
+  "floor_to_uniform_span": 0.127664,
+  "axes": [
+    {
+      "axis": "distinguishability_both",
+      "noise_source": "generation seed (sample(seed=...))",
+      "lower_is_better": true,
+      "n_replicates": 0,
+      "values": [],
+      "mean": null,
+      "sd": null,
+      "min": null,
+      "max": null,
+      "observed_range": null,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect",
+      "scorer_rows": [
+        {
+          "status": "INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_1",
+          "stderr_tail": "pts\\glm_diffusion_first_score.py\", line 437, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 218, in main\n    diffusion = load_samples(samples_path)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 151, in load_samples\n    raise Refusal(f\"REFUSED sample-shape: expected {N_GENERATED} sequences, found {len(seqs)}\")\nRefusal: REFUSED sample-shape: expected 120 sequences, found 60\n",
+          "seed": 0
+        },
+        {
+          "status": "INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_1",
+          "stderr_tail": "pts\\glm_diffusion_first_score.py\", line 437, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 218, in main\n    diffusion = load_samples(samples_path)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 151, in load_samples\n    raise Refusal(f\"REFUSED sample-shape: expected {N_GENERATED} sequences, found {len(seqs)}\")\nRefusal: REFUSED sample-shape: expected 120 sequences, found 60\n",
+          "seed": 1
+        },
+        {
+          "status": "INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_1",
+          "stderr_tail": "pts\\glm_diffusion_first_score.py\", line 437, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 218, in main\n    diffusion = load_samples(samples_path)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 151, in load_samples\n    raise Refusal(f\"REFUSED sample-shape: expected {N_GENERATED} sequences, found {len(seqs)}\")\nRefusal: REFUSED sample-shape: expected 120 sequences, found 60\n",
+          "seed": 2
+        },
+        {
+          "status": "INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_1",
+          "stderr_tail": "pts\\glm_diffusion_first_score.py\", line 437, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 218, in main\n    diffusion = load_samples(samples_path)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 151, in load_samples\n    raise Refusal(f\"REFUSED sample-shape: expected {N_GENERATED} sequences, found {len(seqs)}\")\nRefusal: REFUSED sample-shape: expected 120 sequences, found 60\n",
+          "seed": 3
+        },
+        {
+          "status": "INDETERMINATE_SCORER_PRODUCED_NO_ARTIFACT_exit_1",
+          "stderr_tail": "pts\\glm_diffusion_first_score.py\", line 437, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 218, in main\n    diffusion = load_samples(samples_path)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Laptop Portable\\pythonprojects\\dna_decode\\scripts\\glm_diffusion_first_score.py\", line 151, in load_samples\n    raise Refusal(f\"REFUSED sample-shape: expected {N_GENERATED} sequences, found {len(seqs)}\")\nRefusal: REFUSED sample-shape: expected 120 sequences, found 60\n",
+          "seed": 4
+        }
+      ],
+      "n_indeterminate": 5
+    },
+    {
+      "axis": "kmer_l1_vs_natural",
+      "noise_source": "generation seed (sample(seed=...))",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        0.235034,
+        0.230272,
+        0.225057,
+        0.213265,
+        0.252834
+      ],
+      "mean": 0.231293,
+      "sd": 0.014517,
+      "min": 0.213265,
+      "max": 0.252834,
+      "observed_range": 0.039569,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect"
+    },
+    {
+      "axis": "kmer_position_floor_to_uniform",
+      "noise_source": "generation seed (sample(seed=...))",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        0.226465,
+        0.189165,
+        0.148313,
+        0.05595,
+        0.365897
+      ],
+      "mean": 0.197158,
+      "sd": 0.113711,
+      "min": 0.05595,
+      "max": 0.365897,
+      "observed_range": 0.309947,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect"
+    },
+    {
+      "axis": "density_bound_E_t_c_t_nats",
+      "noise_source": "MASK seed (corrupt generator) -- NOT the generation seed",
+      "lower_is_better": true,
+      "n_replicates": 5,
+      "values": [
+        1.312648,
+        1.31349,
+        1.315447,
+        1.312411,
+        1.311011
+      ],
+      "mean": 1.313001,
+      "sd": 0.001632,
+      "min": 1.311011,
+      "max": 1.315447,
+      "observed_range": 0.004436,
+      "smallest_resolvable_difference": "a difference must exceed roughly this axis's own replicate spread to be readable; below it, two conditions are indistinguishable BY THIS INSTRUMENT, which is not the same as having no effect"
+    }
+  ],
+  "standard_deviations_are_never_pooled": "Each axis is replicated over ITS OWN noise source and carries its own standard deviation, named beside it. The three are denominated in different units (AUROC, L1 distance, nats), so a single pooled measurement error would be meaningless and would hide the asymmetry this script exists to surface.",
+  "wrong_noise_source_demonstration": {
+    "what_was_done": "the density bound computed twice at the SAME mask seed, which is what replicating it across GENERATION seeds amounts to",
+    "values": [
+      1.312648,
+      1.312648
+    ],
+    "sd": 0.0,
+    "why_it_matters": "The plan asked for all three axes replicated across generation seeds. The density bound never calls the generator -- it is the model's cross-entropy on held-out windows at a grid of masking fractions -- so that replication returns an identical number and a standard deviation of zero. Zero reads as a perfectly precise axis, which is the flattering direction. Hence the per-axis noise sources above."
+  },
+  "honest_limits": [
+    "A replicate spread is a lower bound on what the axis cannot see, not a confidence interval. It captures seed-to-seed variation at a FIXED N, step count and eval set; changing any of those changes the resolution, as the infill ladder demonstrated when equalising its counts collapsed its budget to 7 positions per window.",
+    "One step count and one N. Resolution is a function of both and this measures a point.",
+    "Standard deviation over a handful of replicates is itself poorly estimated. The observed range is reported beside it and is the more conservative read.",
+    "The distinguishability axis routes through a separate committed scorer, so its spread includes that scorer's own variation, which is not separable here."
+  ]
+}

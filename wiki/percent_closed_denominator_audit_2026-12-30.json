@@ -1,0 +1,141 @@
+{
+  "record": "percent-closed-denominator-audit-v1",
+  "date": "2026-12-30",
+  "verdict": "CODON IS THE ONLY MODE WHOSE PERCENT-CLOSED DENOMINATOR EXCEEDS ITS OWN CEILING NOISE, AND ITS DENOMINATOR COMES ALMOST ENTIRELY FROM THE NULL BEING FRAME-BLIND BY CONSTRUCTION",
+  "what_prompted_it": "Tick 82 recorded that the duration curve carries no mode-`both` figure and so cannot speak to G-D's frozen bar. True of the CURVE ARTIFACT; NOT true of the grids it was built from -- every duration cell was scored at kmer, both AND codon, and the curve reported only the codon slice. So the bar-mode question was answerable from already-computed numbers with zero new compute.",
+  "RECONCILE_GATE_PASSED_and_my_first_loader_FAILED_it": {
+    "why_this_block_is_first": "My first pass re-implemented percent_closed and pooled both grids, and it did NOT reproduce the committed curve. Everything below is computed through the grader's OWN scripts.grade_cds_cond_arm_b.cell() and .percent_closed().",
+    "the_aggregation_is_MEAN_not_median": "mean over the 23 shared seeds reproduces the curve EXACTLY -- l3_88287 11.295784 vs committed 11.295784; l4_118786 10.294534 vs 10.2945; l4_265948 7.151229 vs 7.1512. Median reproduces NONE of the three (12.666526 / 10.197159 / 6.158125).",
+    "the_pooling_defect_my_first_pass_had": "l3_88287 appears in BOTH grids with the SAME 24 seeds, so pooling double-counted it as n=48. l3 also carries one seed (11) that neither l4 arm has; the curve's `n23` is the shared set with seed 11 DROPPED. Correct denominators: 23 seeds per arm, l3 read from the final grid, l4_118786 from chunk1, l4_265948 from final -- matching the curve's own provenance key.",
+    "lesson_restated_because_it_bit_here": "Gate a re-implemented harness against its runner BEFORE reading anything off it. The first loader's numbers were close enough to look right (codon 12.72 vs 11.30) and would have shipped a figure that contradicts the committed curve in the same file that cites it."
+  },
+  "measurement_medians_over_the_23_shared_seeds_via_the_grader": {
+    "statistic": "distinguishability_auroc_LOWER_IS_BETTER. ceiling = control_self_natural_vs_natural_max. 94 cells -> 9 medians.",
+    "l3_88287": {
+      "kmer": {
+        "null": 0.5323,
+        "ceiling": 0.5343,
+        "model": 0.9067
+      },
+      "both": {
+        "null": 0.5899,
+        "ceiling": 0.546,
+        "model": 0.9016
+      },
+      "codon": {
+        "null": 0.9993,
+        "ceiling": 0.5421,
+        "model": 0.9429
+      }
+    },
+    "l4_118786": {
+      "kmer": {
+        "null": 0.5323,
+        "ceiling": 0.5343,
+        "model": 0.9013
+      },
+      "both": {
+        "null": 0.5899,
+        "ceiling": 0.546,
+        "model": 0.9111
+      },
+      "codon": {
+        "null": 0.9993,
+        "ceiling": 0.5421,
+        "model": 0.9547
+      }
+    },
+    "l4_265948": {
+      "kmer": {
+        "null": 0.5323,
+        "ceiling": 0.5343,
+        "model": 0.9171
+      },
+      "both": {
+        "null": 0.5899,
+        "ceiling": 0.546,
+        "model": 0.9173
+      },
+      "codon": {
+        "null": 0.9993,
+        "ceiling": 0.5421,
+        "model": 0.9703
+      }
+    },
+    "median_ceiling_spread_max_minus_min_of_the_five_ceiling_values": {
+      "kmer": 0.0864,
+      "both": 0.0818,
+      "codon": 0.081
+    }
+  },
+  "FINDING_1_ONLY_CODON_HAS_A_DENOMINATOR_LARGER_THAN_ITS_OWN_NOISE": {
+    "the_comparison_that_settles_it": "percent_closed divides by (null - ceiling). Measured denominators: codon 0.4572, both 0.0439, kmer -0.0020. The ceiling's OWN spread across its five control values is ~0.081-0.086 in every mode. So codon's denominator is about 5.6x its ceiling noise; `both`'s is about HALF its ceiling noise; kmer's is NEGATIVE and about 2% of it.",
+    "consequence": "A percent-closed ratio is interpretable in codon mode and is noise-dominated arithmetic in the other two. I therefore quote NO percentage for kmer or `both` anywhere in this file -- only absolute AUROCs, whose ORDERING is robust even where the ratio is not.",
+    "this_CORROBORATES_the_project_s_existing_rule_rather_than_amending_it": "PRIMARY_MODE = codon is already documented as load-bearing, with percent_closed valid ONLY in codon mode. This audit supplies the NUMBER behind that rule, so it stops being an assertion. A would-be reader scanning for the largest closed fraction would otherwise pick kmer, where a vanishing negative denominator produces a large POSITIVE ratio -- the artefact points the flattering way, which is why the rule matters."
+  },
+  "FINDING_2_THE_CODON_NULL_IS_NEAR_PERFECT_BY_CONSTRUCTION_NOT_BY_SURPRISE": {
+    "measured": "codon-mode null = 0.9993 (median) across all three arms; raw cell values run 0.9990-0.9999 and the same values sit in every CDS grid back to 2026-12-21.",
+    "why_it_is_EXPECTED": "The null is `MarkovGenerator(order=3)` -- a FRAME-BLIND nucleotide chain modelling P(base | previous 3 bases), with no representation of reading frame or codon boundary. Scored in codon-frame features it should be almost perfectly separable from real CDS. So 0.999 is the predictable value, NOT a defect and NOT a discovery.",
+    "what_IS_worth_recording": "codon's usable denominator therefore comes almost entirely from the null's frame-blindness. A positive codon percent_closed is substantially a measure of 'the model has acquired SOME frame structure that a frame-blind chain lacks' -- it is NOT a measure of approaching natural sequence. The peak point closes 11.3% of a 0.999 -> 0.542 journey and the model still sits at 0.9429, i.e. a classifier separates its output from real DNA at ~94% AUROC.",
+    "so_quote_the_pair_not_the_percentage": "Report `11.3% closed, model AUROC 0.9429 against a 0.542 ceiling`. The percentage alone reads as meaningful progress; the pair reads as what it is.",
+    "nothing_here_retracts_the_curve": "The curve's values are correct, its internal comparisons (which duration is best) are unaffected, and the non-monotone shape stands. Only the gloss on an isolated percentage changes.",
+    "record_check": "A grep for prose naming a near-perfect or degenerate codon null across wiki/*.json, wiki/*.md, the grader and the power audit returned only raw grid VALUES -- no text anywhere states it. So the value has been on disk since 2026-12-21 and the reading of it is new. That is an absence-of-prose claim from one grep, not a proof that nobody knew."
+  },
+  "FINDING_3_AT_THE_BAR_S_MODE_THE_DURATION_RUNS_SIT_AT_0.90_AGAINST_A_0.6679_BAR": {
+    "bar": "G-D frozen bar (wiki/glm_generator_finetune_acceptance_bar.json): mode `both`, fine-tuned value must be STRICTLY BELOW 0.6679 (lower is better).",
+    "measured": "both-mode model medians 0.9016 / 0.9111 / 0.9173, and the single best (minimum) cell across all arms and seeds is 0.8600. Every value is far ABOVE 0.6679. In `both` space the frame-blind null sits at 0.5899 against a 0.5460 ceiling, so the generator is markedly MORE detectable than the null -- stated as absolute AUROCs, deliberately without a ratio (FINDING 1).",
+    "INSTRUMENT_IDENTITY_VERIFIED_NOT_ASSUMED": "Both arms call the SAME feature builder, dna_decode/glm/falsifier.py:175, where `both` = kmer + positional and `bins` is a parameter. Matching geometry: bins 6 = 6, context 300 = 300, n_gen 120 = 120. DIFFERING geometry: natural_set promoter vs cds, and length 150 vs 300.",
+    "SO_IT_DOES_NOT_DISCHARGE_THE_BAR_AND_THE_REASON_IS_SHARPER_THAN_TICK_82_S": "Same instrument, different substrate and different window length -- which is precisely why the nulls differ (promoter both-null 0.6679 vs CDS both-null 0.5899). Tick 82's CONCLUSION (the curve cannot discharge the bar) STANDS; its stated REASON (the figures do not exist) was wrong -- they exist in the grids and are on another substrate at another length.",
+    "what_it_DOES_support": "Read at the bar's mode, the duration work points the SAME WAY as the 2026-10-31 C_NO_IMPROVEMENT verdict rather than against it: more training did not move both-mode distinguishability toward the null on the CDS substrate either. Anyone reading the positive codon curve as 'the fine-tune is working after all' is answered by the bar-mode numbers from THE SAME RUNS. Corroboration across substrates, never a discharge."
+  },
+  "corrections_to_the_record": [
+    "Ledger row 892 (tick 82) said the duration curve 'contains ZERO occurrences of both and ZERO of 0.6679' and concluded it cannot speak to G-D's bar. The quoted fact is true OF THE CURVE ARTIFACT and was verified there, but the conclusion's REASON was wrong: the mode-`both` figures exist in the source grids (46-48 occurrences each). The conclusion survives on the stronger ground of substrate plus window length.",
+    "Reusable: an aggregate artifact that reports one slice of its own source grid reads as evidence that the other slices were never measured. Check the GRID, not the write-up, before claiming a figure does not exist.",
+    "WITHDRAWN from my own first draft of this file, before commit: three claims. (a) percent-closed figures for kmer (+718%) and `both` (-258%) -- both noise-dominated per FINDING 1 and now quoted only as absolute AUROCs. (b) medians computed by a re-implemented formula over double-counted pooled cells. (c) presenting the 0.999 codon null as a finding rather than as expected from a frame-blind null."
+  ],
+  "honest_limits": [
+    "All figures are medians (and, for the reconcile, means) over 23 seed cells from two committed grids, computed through the grader's own functions. No new compute was spent and no scoring was re-run.",
+    "FINDING 2's mechanism -- frame-blindness explains a 0.999 codon null -- is read off MarkovGenerator's definition and docstring, not demonstrated by an ablation. A frame-aware null was not built or scored, so the claim is 'expected by construction', not 'measured to be the cause'.",
+    "The substrate claim rests on the grid keys (`...|cds|...`), the kernel constants (LENGTH 300 / natural_set cds) and the verdict's recorded geometry (length 150 / natural_set promoter). I did not re-derive either window set from sequence.",
+    "Nothing was edited beyond adding this artifact and its ledger rows. No bar, proxy, edge or arm was touched; the frozen five are unchanged."
+  ],
+  "FINDING_4_IN_CODON_MODE_THE_NULL_AND_THE_POWER_CONTROL_HAVE_COLLAPSED_ONTO_EACH_OTHER": {
+    "added": "2026-12-30, tick 84 -- a direct corollary of FINDING 2, measured on the same 23 seeds through the same grader.",
+    "measured_uniform_minus_null_median": {
+      "kmer": 0.4665,
+      "both": 0.4087,
+      "codon": 0.0007
+    },
+    "the_numbers": "codon: uniform 1.0000 vs null 0.9993. kmer: uniform 0.9988 vs null 0.5323. both: uniform 0.9986 vs null 0.5899. Identical to 4 dp across all three arms.",
+    "what_control_uniform_IS_FOR_verbatim_from_the_source": "dna_decode/glm/falsifier.py:53-55 -- `control_uniform` must reach this or the instrument has no power. Uniform random vs real DNA is a GROSS difference; anything below this means the features or the split are broken, not that uniform noise is subtly DNA-like. MIN_POWER_AUROC = 0.90.",
+    "so_what_this_says": "The power control is designed to be the EASY, gross case. In codon mode the Markov null has become equally gross -- the discriminator separates a 3-mer chain from natural CDS no more easily than it separates uniform random sequence from natural CDS. The null therefore carries essentially NO discriminative content beyond the power control in the primary mode.",
+    "consequence_for_reading_the_curve": "MarkovGenerator's own docstring calls it 'THE NULL a learned generator must beat'. In codon mode that bar has collapsed to approximately 'beat uniform random'. So a positive codon percent_closed is progress measured from a starting point that is, in codon-feature terms, indistinguishable from random noise. 11.3% closed from THAT origin, with the model still at 0.9429, is a weaker statement than the percentage suggests -- which is the same conclusion FINDING 2 reached by a different route, now with the null's own reference point pinned.",
+    "EXPECTED_BY_THE_SAME_CONSTRUCTION_NOT_A_SECOND_DEFECT": "A frame-blind order-3 chain and uniform random sequence BOTH lack codon-frame structure, so in codon-frame features both should be near-perfectly separable from real CDS. The collapse is predicted by the same frame-blindness that FINDING 2 names. It is not a new defect and nothing is retracted.",
+    "what_it_does_NOT_mean": [
+      "It does NOT mean the metric is broken. The ceiling (0.5421) stays well separated from both, so the SCALE retains range -- that is exactly why codon is still the only mode with a usable denominator (FINDING 1).",
+      "It does NOT mean the instrument lacks power. control_uniform = 1.0000 clears MIN_POWER_AUROC = 0.90 by the widest possible margin; the instrument works. What has collapsed is the null's value as a REFERENCE, not the discriminator's ability.",
+      "It does NOT retract the curve, its values, its duration comparisons or its shape."
+    ],
+    "record_check": "A grep for prose on a uniform/null collapse across wiki/*.md, the grader, the power audit and falsifier.py returned only unrelated hits (cipro uniform-error nulls, a dog masked-reconstruct table). So this reading is not recorded. Absence-of-prose from one grep, not proof nobody knew.",
+    "honest_limit": "This is one more reading of the same committed cells, not a new measurement. No frame-aware null was built or scored, so 'the null would be informative if it were frame-aware' remains an untested hypothesis -- naming it, not claiming it."
+  },
+  "FINDING_5_THE_BAR_DEFICIT_BELONGS_TO_THE_BASE_GENERATOR_AND_FINE_TUNING_DOES_NOT_WORSEN_IT_ON_CDS": {
+    "added": "2026-12-30, tick 85. This is the CLOSING reading of this thread -- it separates the two hypotheses FINDING 3 left open and then stops.",
+    "the_question": "FINDING 3 showed the duration arms sit at ~0.90 against a 0.6679 bar. That is consistent with two different things: the GENERATOR is bad at the bar mode, or FINE-TUNING made it bad. The untrained base arm answers it, and it was already scored.",
+    "reconcile_gate_passed_again": "base codon percent_closed over the same 23 seeds through the grader's own functions = 8.6288; the committed curve records base_0 = 8.63.",
+    "both_mode_model_medians_over_the_23_shared_seeds": {
+      "base_UNTRAINED": 0.9235,
+      "l3_88287": 0.9016,
+      "l4_118786": 0.9111,
+      "l4_265948": 0.9173,
+      "bar": 0.6679,
+      "null": 0.5899,
+      "ceiling": 0.546
+    },
+    "ANSWER_1_THE_DEFICIT_IS_THE_BASE_GENERATOR_S": "The UNTRAINED base already sits at 0.9235 at the bar's mode -- far above 0.6679 before any adapter exists. So the bar deficit on the CDS substrate is a property of the base generator, NOT something fine-tuning caused.",
+    "ANSWER_2_AND_IT_CORRECTS_HOW_MY_OWN_TICK_83_WORDING_READS": "Fine-tuning does NOT make the bar-mode figure worse on CDS -- it makes it slightly BETTER. Paired on the same 23 seeds (lower is better): l3_88287 median -0.0191, better on 19/23, two-sided exact sign p = 0.0026. The other two arms do NOT clear a sign test: l4_118786 -0.0177 at 16/23 (p = 0.0931) and l4_265948 -0.0216 at 15/23 (p = 0.2100).",
+    "SO_SAME_VERDICT_OPPOSITE_DIRECTION_AND_THIS_IS_THE_PART_THAT_WOULD_GET_CONFLATED": "Tick 83 said the duration runs 'point the SAME WAY as the 2026-10-31 C_NO_IMPROVEMENT verdict'. That is right about the VERDICT -- the bar is unmet on both substrates -- and WRONG if read as the same directional effect. The promoter verdict recorded fine-tuning making it WORSE (0.7787 -> 0.8058, delta_both +0.0271). On CDS the best arm makes it slightly BETTER (-0.0191). Quote it as 'the bar is unmet on both substrates', never as 'fine-tuning made it worse on both'.",
+    "MAGNITUDE_IS_SMALL_AND_SAID_SO_PLAINLY": "The deltas (~0.018 to 0.022) sit well inside the ceiling's own spread of 0.0818 in this mode. The paired design controls much of that and the SIGN is robust for l3_88287, but this is a DIRECTION, not a meaningful move toward a bar 0.23 AUROC away. Nothing here suggests more training closes it.",
+    "THREAD_CLOSED": "Ticks 83-85 read the same committed grids three times. This reading answers the last question those grids can answer without new compute, so the metric-audit thread stops here. A further reading of these cells would be motion, not signal."
+  }
+}

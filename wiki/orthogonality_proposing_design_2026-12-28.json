@@ -1,0 +1,96 @@
+{
+  "schema": "orthogonality-proposing-design-v1",
+  "date": "2026-12-28",
+  "status": "DRAFTED, proceeding on it; surfaced for redirect (execute-mode draft-then-ratify)",
+  "THE_QUESTION": "Orthogonal modalities measurably improve SCORING (rank-average ESM2+GEMME+ProSST beat ESM2-650M on 84-90% of proteins, wiki/forward_modality_hybrid_2026-07-17). The open hypothesis is whether they improve PROPOSING -- using the oracle to SELECT edits rather than to rank all of them. Scoring and selecting are different tasks and the project already records that utility does NOT track forward rank.",
+  "WHY_IT_IS_NOW_CHEAP": {
+    "substrate": "D:/dna_decode_cache/proteingym/pg_zeroshot on server2 -- 95 files, 963 MB, one CSV per DMS assay",
+    "contents": "99 columns per variant: mutant, DMS_score, DMS_score_bin, plus ~96 pre-computed scorers",
+    "modality_families_present": {
+      "sequence": [
+        "ESM1b",
+        "ESM1v",
+        "ESM2_8M..15B",
+        "ESM3",
+        "ESMC",
+        "Progen2",
+        "Progen3",
+        "RITA",
+        "ProtGPT2",
+        "xTrimoPGLM"
+      ],
+      "evolution_alignment": [
+        "Site_Independent",
+        "EVmutation",
+        "DeepSequence",
+        "EVE",
+        "GEMME",
+        "ESCOTT",
+        "MSA_Transformer",
+        "Tranception",
+        "TranceptEVE",
+        "PoET"
+      ],
+      "structure": [
+        "ESM-IF1",
+        "ProteinMPNN",
+        "MIF",
+        "MIFST",
+        "ProtSSN",
+        "SaProt",
+        "ProSST-20..4096",
+        "VenusREM",
+        "S2F",
+        "S3F",
+        "RSALOR",
+        "SiteRM"
+      ],
+      "other": [
+        "VESPA",
+        "VespaG",
+        "CARP",
+        "Unirep",
+        "Wavenet",
+        "MULAN"
+      ]
+    },
+    "cost": "ZERO model runs, ZERO GPU, ZERO downloads -- a table join plus ranking. The 95 files match the N=95 the scoring sweep reported, so this IS that table.",
+    "host": "server2 (the data is attached there; the work is CPU-only). Use an ISOLATED WORKTREE -- the main checkout holds a peer's uncommitted work."
+  },
+  "OPERATIONAL_DEFINITION_of_proposing": "For each assay: take the candidate pool of all measured single substitutions, have an oracle RANK them, take the top k, and score the PROPOSAL by the MEASURED DMS_score of the best of those k. k=5, because the project measured top-1 at about 4x worse than best-of-5 (propose-k / assay-k / keep-best).",
+  "THE_GRADE_CANNOT_COME_FROM_A_SCORER": "Utility is measured DMS_score only. An oracle must never grade its own proposals -- that is the project's own recorded rule from the roundtrip falsifier, and it is clean here because DMS_score is a wet-lab measurement sitting in the same row.",
+  "ARMS_all_four_declared_now_so_none_can_evaporate": [
+    {
+      "arm": "esm2_650m_only",
+      "role": "the incumbent single-modality oracle"
+    },
+    {
+      "arm": "hybrid_rank_average",
+      "role": "ESM2_650M + GEMME + ProSST-2048, rank-averaged -- the shape that won at scoring"
+    },
+    {
+      "arm": "blosum62",
+      "role": "NOT a baseline footnote. The project measured that blosum62 is often RIGHT and that the learned oracle earns its keep on only 3 of 4 proteins, so it is a real competitor."
+    },
+    {
+      "arm": "random_at_percentile",
+      "role": "THE NON-VACUITY CONTROL. If no oracle beats random selection from the same candidate pool, the framing is wrong and the other three comparisons mean nothing."
+    }
+  ],
+  "PRE_REGISTERED_BAR_two_parts_and_the_second_is_the_decision": {
+    "significance": "paired per-assay sign test, hybrid vs esm2_650m_only. With n about 90 usable assays a 60/40 split reaches p<0.05 (binomial, 54/90 gives p about 0.03), so 60% is DETECTABLE -- this is a power statement, not a preference.",
+    "materiality": "the scoring effect was 84-90% of proteins. A proposing result at 55% would be nominally positive and practically nil. So the DECISION threshold is: hybrid wins on >=70% of usable assays AND the median paired delta in measured DMS_score is >0. Between 50% and 70% is reported as WEAK and does NOT license changing the shipped default.",
+    "falsified_if": "hybrid wins on <=50% of usable assays, or random_at_percentile is not beaten by at least one learned arm."
+  },
+  "GATES_that_run_BEFORE_scoring": [
+    "assay_degeneracy() on every assay -- the CcdB lesson (79.3% of values tied at the assay ceiling posted the sweep's BEST number until it was gated). With 95 assays, dropping degenerate ones is affordable and mandatory.",
+    "position-disjoint splits for any calibration or selection, mirroring the existing roundtrip falsifier",
+    "report how many assays each gate REMOVED -- a filter that removes nothing is not a control, which this project has shipped as an over-claim before"
+  ],
+  "WHAT_THIS_DOES_NOT_TEST": [
+    "generation of novel sequence -- the candidate pool is the assay's measured substitutions, so this bounds SELECTION among measured variants, never proposal of unmeasured ones",
+    "transfer beyond ProteinGym assay types",
+    "whether a 4th modality or a learned combiner would do better -- a rank-average is deliberately naive, matching the scoring finding's own shape"
+  ],
+  "next_concrete_step": "write the runner as a pure table-join script, drive it on ONE assay locally against a copied single CSV to prove the plumbing, then run all 95 on server2 in an isolated worktree."
+}
