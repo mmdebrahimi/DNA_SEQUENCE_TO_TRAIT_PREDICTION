@@ -353,11 +353,11 @@
       "human-diffusion-longer-duration": {
         "name": "human-diffusion-longer-duration",
         "cost_tier": "large",
-        "status": "planned",
-        "metric": null,
-        "evidence": "",
+        "status": "measured",
+        "metric": 0.1331,
+        "evidence": "wiki/duration_curve_scored_2026-12-31.json (DURATION_HELPS_AND_EXTRAPOLATES_TO_REACHABLE; five checkpoints 36k/54k/72k/90k/108k at rho 0.0631/0.0685/0.1049/0.1138/0.1331, monotone, rise +0.0700, slope +0.00103 per 1000 steps) + wiki/duration_curve_points_2026-12-31.json + wiki/control_arm_result_2027-01-02.json (shuffled-label control CONTROL_FLAT, DiD +0.0584 at 3.1 pre-registered SE) + wiki/checkpoint_wander_vs_trend_2027-01-02.json (chi2 vs flat 47.57 on 4 df, vs linear 3.61 on 3 df) + wiki/anchor_comparability_2027-01-02.json. NOT generalised across seeds: against the n=3 run-to-run upper bound 0.0650 the whole rise is 1.1 run-SD, so the second-seed arm stays PLANNED and this arm is measured on ONE trajectory.",
         "declared_at": "2026-12-31T09:55:42Z",
-        "resolved_at": ""
+        "resolved_at": "2027-01-02T18:47:05Z"
       },
       "human-diffusion-larger-model": {
         "name": "human-diffusion-larger-model",
