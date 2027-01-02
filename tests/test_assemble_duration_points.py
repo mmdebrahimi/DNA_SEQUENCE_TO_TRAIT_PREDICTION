@@ -242,3 +242,47 @@ def test_the_guard_records_provenance_per_step_not_globally(tmp_path):
     """Two different steps legitimately come from two different directories in a resumed run."""
     _prov(tmp_path, 126000, "draws_a", reuse=False)
     _prov(tmp_path, 144000, "draws_b", reuse=True)   # different STEP -> no collision, no raise
+
+
+# --- artifact-names-these-draws: catches CROSS-ARM adoption (2027-01-02) ---
+
+def _spread(files):
+    return {"draws": [{"seed": i, "samples_file": f} for i, f in enumerate(files)]}
+
+
+def test_cross_arm_adoption_is_refused(tmp_path):
+    """A control artifact adopted by a conditioned run names _shuffled_ files that are simply
+    not present among conditioned draws. The two real arms avoided this by CONVENTION only."""
+    d = tmp_path / "draws_step54000"
+    d.mkdir()
+    (d / "samples_K562_l_seed101_step54000.tsv").write_text("x", encoding="utf-8")
+    art = _spread(["samples_K562_l_seed201_shuffled_step54000.tsv"])
+    with pytest.raises(adp.AssemblyRefused) as e:
+        adp._assert_artifact_names_these_draws(tmp_path / "spread_54000.json", art, d)
+    assert "shuffled" in str(e.value) and "another arm" in str(e.value)
+
+
+def test_matching_names_pass(tmp_path):
+    d = tmp_path / "draws_step54000"
+    d.mkdir()
+    (d / "samples_K562_l_seed101_step54000.tsv").write_text("x", encoding="utf-8")
+    adp._assert_artifact_names_these_draws(
+        tmp_path / "spread_54000.json", _spread(["samples_K562_l_seed101_step54000.tsv"]), d)
+
+
+def test_an_artifact_with_no_per_draw_filenames_is_not_refused(tmp_path):
+    """Older artifacts carry no samples_file. Absence of evidence is not a mismatch, and
+    refusing on it would false-block every pre-existing work dir."""
+    d = tmp_path / "draws_step54000"
+    d.mkdir()
+    (d / "samples_K562_l_seed101_step54000.tsv").write_text("x", encoding="utf-8")
+    adp._assert_artifact_names_these_draws(
+        tmp_path / "spread_54000.json", {"draws": [{"seed": 1}]}, d)
+
+
+def test_an_empty_draws_dir_does_not_manufacture_a_mismatch(tmp_path):
+    """With nothing to compare against, refusing would be inventing a finding."""
+    d = tmp_path / "draws_step54000"
+    d.mkdir()
+    adp._assert_artifact_names_these_draws(
+        tmp_path / "spread_54000.json", _spread(["samples_anything.tsv"]), d)

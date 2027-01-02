@@ -213,6 +213,38 @@ def _assert_reuse_provenance(work: Path, step: int, draws_dir: Path, *, reuse: b
     work.mkdir(parents=True, exist_ok=True)
     ledger.write_text(json.dumps(seen, indent=1) + "\n", encoding="utf-8")
 
+
+def _assert_artifact_names_these_draws(path: Path, spread: dict, draws_dir: Path) -> None:
+    """Check a spread artifact's own draws name sample files that EXIST in this draws dir.
+
+    Complements _assert_reuse_provenance rather than duplicating it, and the two catch
+    DIFFERENT collisions:
+
+      * the provenance ledger catches SAME-step-DIFFERENT-draws-dir (a dry-run, a re-pull) --
+        the artifact's contents look right there, because a faithful rebuild rewrites them.
+      * this catches CROSS-ARM adoption: a control artifact picked up by a conditioned run
+        names `..._shuffled_step54000.tsv`, which is simply not present among conditioned
+        draws. The two real arms avoided that only by CONVENTION (separate --work dirs), with
+        no guard behind the convention.
+
+    Runs on every read, reuse or not, because a freshly written artifact naming files that are
+    not there means the scorer and the assembler disagree about which directory they are on.
+    """
+    named = {str(x.get("samples_file")) for x in (spread.get("draws") or [])
+             if isinstance(x, dict) and x.get("samples_file")}
+    if not named:
+        return  # older artifacts carry no per-draw filename; absence is not evidence
+    present = {f.name for f in draws_dir.glob("samples_*.tsv")}
+    if not present:
+        return  # nothing to compare against -- do not invent a mismatch
+    missing = sorted(named - present)
+    if missing:
+        raise AssemblyRefused(
+            "%s names sample files that are NOT in %s (e.g. %s). That artifact was produced "
+            "from different draws -- most likely another arm or another pull. Scoring it into "
+            "this curve would pass every downstream check."
+            % (path.name, draws_dir, ", ".join(missing[:3])))
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -268,6 +300,7 @@ def main() -> int:
                  "kmer_gap_at_the_oracles_order")
         sp = json.loads(sp_out.read_text(encoding="utf-8"))
         ds = json.loads(ds_out.read_text(encoding="utf-8"))
+        _assert_artifact_names_these_draws(sp_out, sp, d)
         n_draws = len(sp["draws"])
         dist, ratio, n_band = median_distance_at_k(ds)
         points[st] = {"rho": sp["mean_monotonicity"], "sd": sp["observed_sd"],
