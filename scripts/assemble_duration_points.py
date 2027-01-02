@@ -190,6 +190,29 @@ def _run(cmd: list[str], label: str) -> None:
                               "work around" % (label, r.returncode))
 
 
+
+def _assert_reuse_provenance(work: Path, step: int, draws_dir: Path, *, reuse: bool) -> None:
+    """Refuse to REUSE a work-dir artifact produced from different draws.
+
+    The work-dir filenames key on the step number alone, so two runs over different draws
+    collide by construction. This records which draws each step's artifacts came from and
+    refuses a mismatch -- the failure it prevents is SILENT (a plausible curve), not loud.
+    """
+    ledger = work / "provenance.json"
+    seen = json.loads(ledger.read_text(encoding="utf-8")) if ledger.is_file() else {}
+    key, now = str(step), str(draws_dir.resolve())
+    prior = seen.get(key)
+    if reuse and prior is not None and prior != now:
+        raise AssemblyRefused(
+            "work dir %s already holds step %d scored from a DIFFERENT draws dir:\n"
+            "    recorded: %s\n    this run: %s\n"
+            "--reuse would splice that artifact into this curve and every downstream check "
+            "would pass. Use a separate --work dir, or drop --reuse to rescore."
+            % (work, step, prior, now))
+    seen[key] = now
+    work.mkdir(parents=True, exist_ok=True)
+    ledger.write_text(json.dumps(seen, indent=1) + "\n", encoding="utf-8")
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -229,6 +252,13 @@ def main() -> int:
             raise AssemblyRefused("missing draw directory %s" % d)
         sp_out, ds_out = work / ("spread_%d.json" % st), work / ("dist_%d.json" % st)
         print("  step %d  <- %s" % (st, d))
+        # --reuse adopts whatever already sits at these names, and the names carry ONLY the step
+        # number -- not which draws produced it. So a run over a DIFFERENT draws_root writing the
+        # same step (a dry-run on synthetic folders, another arm, a re-pull) leaves a file that a
+        # later --reuse silently splices into a real curve. It would pass every downstream check:
+        # same n per band, same arm, same record string. Found 2027-01-02 when a synthetic
+        # extension dry-run wrote spread_126000..180000 into the REAL .duration_scoring dir.
+        _assert_reuse_provenance(work, st, d, reuse=a.reuse)
         if not (a.reuse and sp_out.exists()):
             _run([sys.executable, "scripts/score_sampling_spread.py", "--run-dir", str(d),
                   "--cell", a.cell, "--out", str(sp_out)], "score_sampling_spread")

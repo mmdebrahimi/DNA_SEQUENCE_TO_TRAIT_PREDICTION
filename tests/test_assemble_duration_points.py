@@ -202,3 +202,43 @@ def test_agreeing_arm_and_checkpoint_pass(tmp_path):
 def test_a_manifest_stating_no_checkpoint_is_passed_through_not_guessed_at(tmp_path):
     _manifest(tmp_path, 54000, 201, "conditioned")
     assert adp.detect_arm(tmp_path, [54000]) == "conditioned"
+
+
+# --- reuse-provenance guard (2027-01-02): work-dir names key on the step alone ---
+
+def _prov(tmp_path, step, draws_name, reuse):
+    work = tmp_path / "work"
+    d = tmp_path / draws_name
+    d.mkdir(parents=True, exist_ok=True)
+    return adp._assert_reuse_provenance(work, step, d, reuse=reuse)
+
+
+def test_reuse_refuses_a_work_artifact_from_different_draws(tmp_path):
+    """The failure this prevents is SILENT: --reuse would splice a synthetic or other-arm
+    artifact into a real curve and every downstream check would pass."""
+    _prov(tmp_path, 126000, "draws_real", reuse=False)          # record real provenance
+    with pytest.raises(adp.AssemblyRefused) as e:
+        _prov(tmp_path, 126000, "draws_synthetic", reuse=True)  # different draws, reusing
+    msg = str(e.value)
+    assert "DIFFERENT draws dir" in msg
+    assert "every downstream check" in msg
+    assert "separate --work" in msg
+
+
+def test_reuse_from_the_SAME_draws_is_allowed(tmp_path):
+    """The guard must not break the legitimate resume it exists to protect."""
+    _prov(tmp_path, 126000, "draws_real", reuse=False)
+    _prov(tmp_path, 126000, "draws_real", reuse=True)   # must not raise
+
+
+def test_without_reuse_a_mismatch_is_NOT_refused(tmp_path):
+    """Without --reuse everything is rescored, so a stale artifact is harmless and refusing
+    would be a false block. Scope the guard to the path where the hazard is real."""
+    _prov(tmp_path, 126000, "draws_real", reuse=False)
+    _prov(tmp_path, 126000, "draws_synthetic", reuse=False)   # must not raise
+
+
+def test_the_guard_records_provenance_per_step_not_globally(tmp_path):
+    """Two different steps legitimately come from two different directories in a resumed run."""
+    _prov(tmp_path, 126000, "draws_a", reuse=False)
+    _prov(tmp_path, 144000, "draws_b", reuse=True)   # different STEP -> no collision, no raise
